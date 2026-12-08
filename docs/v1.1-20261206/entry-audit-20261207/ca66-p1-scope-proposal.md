@@ -1,4 +1,6 @@
-# ca66：P1 后的实现范围提案（待批准）
+# ca66：P1 后的实现范围提案（已被 Q1–Q5 新计划替代）
+
+2026-12-08：负责人曾批准本提案；随后附件 4762d122 / 4596ac78 将目标改为 Qwen4 官方镜像，并要求 Q1→资源审批→Q2→Q3→Q4 范围审批→Q5。原 0.32/V1 实现未开始，不沿用此次批准实施新范围。
 
 依据：p1-032-qwen4-no-device-findings.md、p1-capability-families-65.md、p1-experiment-ladder-and-hardware.md。本提案不授权新增窗口，也不把 Qwen4 的公开参考镜像当作黄区实际镜像。
 

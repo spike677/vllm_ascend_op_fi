@@ -1,0 +1,2711 @@
+{
+  "checks": [
+    {
+      "key": "attention.backend",
+      "relative_path": "vllm_ascend/attention/attention_v1.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C11",
+        "C12",
+        "C16",
+        "C18",
+        "C19",
+        "C29",
+        "C31"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "attention.alias_write_loss",
+        "attention.denominator_proxy",
+        "attention.destination_misdirect",
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.tail_corruption",
+        "kv.zero"
+      ],
+      "observation": {
+        "key": "attention.backend",
+        "kind": "source_sha256",
+        "expected": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+        "actual": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.attention.backend",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "entries",
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "AscendAttentionBackendImpl.forward": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AttentionLayer\"},\"node\":\"Name\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output_scale\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output_block_scale\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "NotImplementedError",
+                    "isinstance",
+                    "kv_cache.dim",
+                    "len",
+                    "output.fill_",
+                    "self._forward_encoder_attention",
+                    "self._reshape_and_cache_pcp",
+                    "self.forward_impl",
+                    "self.reshape_and_cache"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"args\":[{\"fields\":{\"kind\":null,\"value\":0},\"node\":\"Constant\"}],\"func\":{\"fields\":{\"attr\":\"fill_\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}",
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+                  ]
+                },
+                "AscendAttentionBackendImpl.forward_impl": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "attention_transfer_window",
+                    "diffusion_causal[:num_tokens].view",
+                    "getattr",
+                    "isinstance",
+                    "output.zero_",
+                    "output[:num_tokens].copy_",
+                    "replace",
+                    "self.forward_fused_infer_attention",
+                    "self.forward_paged_attention",
+                    "torch.empty_like",
+                    "torch.where",
+                    "using_paged_attention"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"args\":[],\"func\":{\"fields\":{\"attr\":\"zero_\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}",
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+                  ]
+                }
+              }
+            },
+            {
+              "contract": "030.attention.backend",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "entries",
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "AscendAttentionBackendImpl._reshape_and_cache_pcp": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "RuntimeError",
+                    "_gather_prefill_cache_inputs",
+                    "get_pcp_num_replicated_tokens",
+                    "len",
+                    "self.reshape_and_cache"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"query\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"cache_key\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"cache_value\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}",
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"query\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"key\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"value\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}"
+                  ]
+                },
+                "AscendAttentionBackendImpl.forward": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AttentionLayer\"},\"node\":\"Name\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output_scale\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output_block_scale\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "NotImplementedError",
+                    "isinstance",
+                    "kv_cache.dim",
+                    "len",
+                    "output.fill_",
+                    "self._forward_encoder_attention",
+                    "self._reshape_and_cache_pcp",
+                    "self.forward_impl",
+                    "self.reshape_and_cache"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"args\":[{\"fields\":{\"kind\":null,\"value\":0},\"node\":\"Constant\"}],\"func\":{\"fields\":{\"attr\":\"fill_\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}",
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+                  ]
+                },
+                "AscendAttentionBackendImpl.forward_impl": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "attention_transfer_window",
+                    "diffusion_causal[:num_tokens].view",
+                    "getattr",
+                    "isinstance",
+                    "output.zero_",
+                    "output[:num_tokens].copy_",
+                    "replace",
+                    "self.forward_fused_infer_attention",
+                    "self.forward_paged_attention",
+                    "torch.empty_like",
+                    "torch.where",
+                    "using_paged_attention"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"args\":[],\"func\":{\"fields\":{\"attr\":\"zero_\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}",
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+                  ]
+                },
+                "AscendAttentionBackendImpl.reshape_and_cache": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "DeviceOperator.reshape_and_cache",
+                    "attn_metadata.reshape_cache_event.record",
+                    "len",
+                    "notify_kv_cache_written",
+                    "slots.to"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"query\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"key\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"value\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/attention/attention_v1.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": [
+        "attention.alias_write_loss",
+        "attention.denominator_proxy",
+        "attention.destination_misdirect",
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.tail_corruption",
+        "kv.zero"
+      ]
+    },
+    {
+      "key": "gdn.device",
+      "relative_path": "vllm_ascend/device/device_op.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C03"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.swiglu_precision",
+        "activation.zero",
+        "mlp.contribution_loss",
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under",
+        "projection.nonfinite",
+        "vision.output_gain"
+      ],
+      "observation": {
+        "key": "gdn.device",
+        "kind": "source_sha256",
+        "expected": "9b78eaa5232b6aba526d1ab23e04955b4b932e1cef4ef8d392891b00badec827",
+        "actual": "3cf0a262953fe54beee3f86ab4bec8c7868fcc58731ef4a5d6dac92b0a2086a8",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "3cf0a262953fe54beee3f86ab4bec8c7868fcc58731ef4a5d6dac92b0a2086a8",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.gdn.device",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "entries",
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "BaseDeviceAdaptor.fused_gdn_gating": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"A_log\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"a\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"b\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"dt_bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"output_head_major\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"output_raw_beta\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":false},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":false},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"staticmethod\"},\"node\":\"Name\"}"
+                  ],
+                  "calls": [
+                    "fused_gdn_gating_patch"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"A_log\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"a\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"b\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"dt_bias\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"fused_gdn_gating_patch\"},\"node\":\"Name\"},\"keywords\":[{\"fields\":{\"arg\":\"output_head_major\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output_head_major\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"output_raw_beta\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output_raw_beta\"},\"node\":\"Name\"}},\"node\":\"keyword\"}]},\"node\":\"Call\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/device/device_op.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": []
+    },
+    {
+      "key": "gdn.kernel",
+      "relative_path": "vllm_ascend/ops/triton/fused_gdn_gating.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C03"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.swiglu_precision",
+        "activation.zero",
+        "mlp.contribution_loss",
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under",
+        "projection.nonfinite",
+        "vision.output_gain"
+      ],
+      "observation": {
+        "key": "gdn.kernel",
+        "kind": "source_sha256",
+        "expected": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+        "actual": "8c12fefaaa5c23a8a51bd3f9ca6c106904fa10dcd3451b7d7e5b994e2cf734a5",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "8c12fefaaa5c23a8a51bd3f9ca6c106904fa10dcd3451b7d7e5b994e2cf734a5",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.gdn.kernel",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "entries",
+                "local_dependencies"
+              ],
+              "entry_observations": {
+                "fused_gdn_gating_patch": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"A_log\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"a\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"b\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"dt_bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"float\"},\"node\":\"Name\"},\"arg\":\"beta\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"float\"},\"node\":\"Name\"},\"arg\":\"threshold\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"output_head_major\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"output_raw_beta\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":1.0},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":20.0},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":false},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":false},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "fused_gdn_gating_kernel[grid]",
+                    "get_vectorcore_num",
+                    "torch.empty",
+                    "triton.cdiv"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"g\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"beta_output\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/fused_gdn_gating.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": []
+    },
+    {
+      "key": "mla.backend",
+      "relative_path": "vllm_ascend/attention/mla_v1.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C14"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "rope.position_clip",
+        "rope.position_row_swap"
+      ],
+      "observation": {
+        "key": "mla.backend",
+        "kind": "source_sha256",
+        "expected": "67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545",
+        "actual": "acec3a08b9f1d23ff0a45238bc1707dcdd91e5860e1320a7fd0c5d3574fc19c7",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "acec3a08b9f1d23ff0a45238bc1707dcdd91e5860e1320a7fd0c5d3574fc19c7",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_DEFINED"
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/attention/mla_v1.py",
+        "review_base": "v2-actual-source-review.json"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": []
+    },
+    {
+      "key": "mla.model",
+      "relative_path": "vllm/model_executor/models/deepseek_v2.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C14"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "rope.position_clip",
+        "rope.position_row_swap"
+      ],
+      "observation": {
+        "key": "mla.model",
+        "kind": "source_sha256",
+        "expected": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+        "actual": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_DEFINED"
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm/vllm/model_executor/models/deepseek_v2.py",
+        "review_base": "v2-actual-source-review.json"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": []
+    },
+    {
+      "key": "mla.rotary",
+      "relative_path": "vllm_ascend/ops/rotary_embedding.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C14"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "rope.position_clip",
+        "rope.position_row_swap"
+      ],
+      "observation": {
+        "key": "mla.rotary",
+        "kind": "source_sha256",
+        "expected": "7f041448559229932b804872dbb9d77a8a83c5c206e5aa52e30b58daf5cf4d38",
+        "actual": "054adc3c7be19fb4b2bfa1bab392e18cd56cda8f4bb698857888074a041bdc4c",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "054adc3c7be19fb4b2bfa1bab392e18cd56cda8f4bb698857888074a041bdc4c",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_DEFINED"
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/rotary_embedding.py",
+        "review_base": "v2-actual-source-review.json"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": []
+    },
+    {
+      "key": "native.decoder",
+      "relative_path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C28",
+        "C30"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "attention.destination_misdirect",
+        "projection.input_buffer_swap"
+      ],
+      "observation": {
+        "key": "native.decoder",
+        "kind": "source_sha256",
+        "expected": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+        "actual": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.native.decoder",
+              "reason": "ENTRY_MISSING:Qwen3NextDecoderLayer.forward"
+            },
+            {
+              "contract": "030.native.decoder",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "AscendQwen3_5DecoderLayer.forward": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"hidden_states\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"residual\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"positions\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"object\"},\"node\":\"Name\"},\"arg\":\"kwargs\",\"type_comment\":null},\"node\":\"arg\"},\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "ValueError",
+                    "_sequence_parallel_dense_mlp_forward",
+                    "getattr",
+                    "isinstance",
+                    "len",
+                    "self.attn_layer_scale.to",
+                    "self.ffn_layer_scale.to",
+                    "self.input_layernorm",
+                    "self.linear_attn",
+                    "self.mlp",
+                    "self.post_attention_layernorm",
+                    "self.self_attn",
+                    "sp_all_gather",
+                    "sp_reduce_scatter"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"hidden_states\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"residual\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/patch/worker/patch_qwen3_5.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": [
+        "attention.destination_misdirect",
+        "projection.input_buffer_swap"
+      ]
+    },
+    {
+      "key": "native.norm",
+      "relative_path": "vllm_ascend/ops/layernorm.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C28",
+        "C30"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "attention.destination_misdirect",
+        "projection.input_buffer_swap"
+      ],
+      "observation": {
+        "key": "native.norm",
+        "kind": "source_sha256",
+        "expected": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+        "actual": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.native.norm",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "entries",
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "AscendGemmaRMSNorm.forward_oot": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"residual\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "DeviceOperator.npu_gemma_rms_norm",
+                    "torch_npu.npu_add_rms_norm"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"residual\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}",
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"}"
+                  ]
+                },
+                "AscendRMSNorm.forward_oot": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"residual\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "enable_custom_op",
+                    "torch.ops._C_ascend.npu_add_rms_norm_bias",
+                    "torch_npu.npu_add_rms_norm",
+                    "torch_npu.npu_rms_norm",
+                    "x.add_"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"residual\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}",
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"}"
+                  ]
+                }
+              }
+            },
+            {
+              "contract": "030.native.norm",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "entries",
+                "local_dependencies"
+              ],
+              "entry_observations": {
+                "AscendRMSNorm.forward_oot": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"residual\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "enable_custom_op",
+                    "torch.ops._C_ascend.npu_add_rms_norm_bias",
+                    "torch_npu.npu_add_rms_norm",
+                    "torch_npu.npu_rms_norm",
+                    "x.add_"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"residual\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}",
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/layernorm.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": [
+        "attention.destination_misdirect",
+        "projection.input_buffer_swap"
+      ]
+    },
+    {
+      "key": "quant.dynamic",
+      "relative_path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C32",
+        "C33",
+        "C34",
+        "C35"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "lm_head.vocabulary_collapse",
+        "matmul.accumulation_range",
+        "projection.input_attenuation",
+        "projection.input_buffer_swap",
+        "quant.activation_requant",
+        "quant.batch_scale_crowding",
+        "quant.requant_path",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption",
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.requant_bias",
+        "weight.scale_corruption",
+        "weight.sign_corruption",
+        "weight.zero"
+      ],
+      "observation": {
+        "key": "quant.dynamic",
+        "kind": "source_sha256",
+        "expected": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+        "actual": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.quant.dynamic",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "entries",
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "AscendW8A8DynamicLinearMethod.apply": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Module\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"nn\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"PreparedLinearInput\"},\"node\":\"Name\"}},\"node\":\"BinOp\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"tp_rank\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":0},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "isinstance",
+                    "output.unsqueeze",
+                    "pertoken_scale.dim",
+                    "pertoken_scale.squeeze",
+                    "quantized_x.squeeze",
+                    "torch_npu.npu_dynamic_quant",
+                    "torch_npu.npu_quant_matmul"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+                  ]
+                },
+                "AscendW8A8DynamicLinearMethod.process_weights_after_loading": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":null,\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "layer.weight.data.transpose",
+                    "layer.weight.data.transpose(0, 1).contiguous",
+                    "layer.weight_offset.data.flatten",
+                    "layer.weight_scale.data.flatten",
+                    "layer.weight_scale.data.to",
+                    "maybe_trans_nz"
+                  ],
+                  "returns": []
+                }
+              }
+            },
+            {
+              "contract": "030.quant.dynamic",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "module_context"
+              ],
+              "entry_observations": {
+                "AscendW8A8DynamicLinearMethod.apply": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Module\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"nn\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"PreparedLinearInput\"},\"node\":\"Name\"}},\"node\":\"BinOp\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"tp_rank\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":0},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "isinstance",
+                    "output.unsqueeze",
+                    "pertoken_scale.dim",
+                    "pertoken_scale.squeeze",
+                    "quantized_x.squeeze",
+                    "torch_npu.npu_dynamic_quant",
+                    "torch_npu.npu_quant_matmul"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+                  ]
+                },
+                "AscendW8A8DynamicLinearMethod.prepare_input_for_overlap": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Module\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"nn\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "PreparedLinearInput",
+                    "torch_npu.npu_dynamic_quant",
+                    "x.dim"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"quantized_x\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"pertoken_scale\"},\"node\":\"Name\"},{\"fields\":{\"attr\":\"dtype\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}],\"func\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"PreparedLinearInput\"},\"node\":\"Name\"},\"keywords\":[]},\"node\":\"Call\"}",
+                    "{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": [
+        "matmul.accumulation_range",
+        "projection.input_attenuation",
+        "projection.input_buffer_swap",
+        "quant.activation_requant",
+        "quant.batch_scale_crowding",
+        "quant.requant_path",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption",
+        "weight.scale_corruption"
+      ]
+    },
+    {
+      "key": "quant.prepared",
+      "relative_path": "vllm_ascend/quantization/prepared_linear_input.py",
+      "verdict": "DRIFT_ACCEPTABLE",
+      "contract_ids": [
+        "C06"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "matmul.accumulation_range",
+        "projection.input_attenuation",
+        "projection.input_buffer_swap",
+        "quant.activation_requant",
+        "quant.batch_scale_crowding",
+        "quant.requant_path",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption"
+      ],
+      "observation": {
+        "key": "quant.prepared",
+        "kind": "source_sha256",
+        "expected": null,
+        "actual": "1f70a1aacdfd6c5627b22628355333646c5cefb8f62dcda28c88d8759996610e",
+        "status": "UNKNOWN",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": true,
+          "runtime_structure_required": true,
+          "actual_sha256": "1f70a1aacdfd6c5627b22628355333646c5cefb8f62dcda28c88d8759996610e",
+          "status": "PROBE_PASSED",
+          "reason": null,
+          "contract": "030.quant.prepared",
+          "entry_observations": {
+            "PreparedLinearInput": {
+              "signature": {
+                "kind": "class",
+                "bases": [],
+                "keywords": []
+              },
+              "decorators": [
+                "{\"fields\":{\"args\":[],\"func\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"dataclass\"},\"node\":\"Name\"},\"keywords\":[{\"fields\":{\"arg\":\"frozen\",\"value\":{\"fields\":{\"kind\":null,\"value\":true},\"node\":\"Constant\"}},\"node\":\"keyword\"}]},\"node\":\"Call\"}"
+              ],
+              "calls": [
+                "dataclass"
+              ],
+              "returns": []
+            }
+          },
+          "dependency_names": [
+            "PreparedLinearInput"
+          ]
+        },
+        "admissible": true,
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/prepared_linear_input.py",
+        "review_base": "v2-actual-source-review.json"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": []
+    },
+    {
+      "key": "rope.attention",
+      "relative_path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C13",
+        "C15"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_pre",
+        "rope.position_clip",
+        "rope.position_row_swap"
+      ],
+      "observation": {
+        "key": "rope.attention",
+        "kind": "source_sha256",
+        "expected": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127",
+        "actual": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.rope.attention",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "entries",
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "AscendQwen3NextAttention.forward": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"positions\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"hidden_states\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "_uses_multimodal_rope",
+                    "cos_sin.to",
+                    "gate.reshape",
+                    "k.view",
+                    "positions.unsqueeze",
+                    "positions.unsqueeze(0).expand",
+                    "q.reshape",
+                    "q.view",
+                    "q_gate.view",
+                    "qkv.split",
+                    "self.attn",
+                    "self.k_norm",
+                    "self.k_norm(k.view(-1, self.num_kv_heads, self.head_dim)).view",
+                    "self.o_proj",
+                    "self.q_norm",
+                    "self.q_norm(q.view(-1, self.num_heads, self.head_dim)).view",
+                    "self.qkv_proj",
+                    "self.rotary_emb",
+                    "torch.chunk",
+                    "torch.ops.vllm.triton_split_qkv_rmsnorm_mrope",
+                    "torch.sigmoid"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"out\"},\"node\":\"Name\"}"
+                  ]
+                }
+              }
+            },
+            {
+              "contract": "030.rope.attention",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "AscendQwen3NextAttention.forward": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"positions\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"hidden_states\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "_uses_multimodal_rope",
+                    "cos_sin.to",
+                    "gate.reshape",
+                    "k.view",
+                    "positions.unsqueeze",
+                    "positions.unsqueeze(0).expand",
+                    "q.reshape",
+                    "q.view",
+                    "q_gate.view",
+                    "qkv.split",
+                    "self.attn",
+                    "self.k_norm",
+                    "self.k_norm(k.view(-1, self.num_kv_heads, self.head_dim)).view",
+                    "self.o_proj",
+                    "self.q_norm",
+                    "self.q_norm(q.view(-1, self.num_heads, self.head_dim)).view",
+                    "self.qkv_proj",
+                    "self.rotary_emb",
+                    "torch.chunk",
+                    "torch.ops.vllm.triton_split_qkv_rmsnorm_mrope",
+                    "torch.sigmoid"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"out\"},\"node\":\"Name\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/patch/worker/patch_qwen3_5.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": [
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_pre",
+        "rope.position_clip",
+        "rope.position_row_swap"
+      ]
+    },
+    {
+      "key": "rope.kernel",
+      "relative_path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C15"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_pre"
+      ],
+      "observation": {
+        "key": "rope.kernel",
+        "kind": "source_sha256",
+        "expected": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+        "actual": "695ee59e9c921cbf458933dc043751b80de76674fe19891ba022ca50d448a5cf",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "695ee59e9c921cbf458933dc043751b80de76674fe19891ba022ca50d448a5cf",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.rope.kernel",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "entries",
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "triton_split_qkv_rmsnorm_mrope": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"qkv\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"q_weight\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"k_weight\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"cos_sin\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"arg\":\"num_q_heads\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"arg\":\"num_kv_heads\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"arg\":\"head_size\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"float\"},\"node\":\"Name\"},\"arg\":\"eps\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"list\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"mrope_section\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"is_interleaved\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"rope_dim\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"q_bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"k_bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"has_gate\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"positions\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"float\"},\"node\":\"Name\"},\"arg\":\"weight_offset\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":false},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":0.0},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "_triton_split_qkv_rmsnorm_mrope"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"args\":[],\"func\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"_triton_split_qkv_rmsnorm_mrope\"},\"node\":\"Name\"},\"keywords\":[{\"fields\":{\"arg\":\"qkv\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"qkv\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"q_weight\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"q_weight\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"k_weight\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"k_weight\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"cos_sin\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"cos_sin\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"num_q_heads\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"num_q_heads\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"num_kv_heads\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"num_kv_heads\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"head_size\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"head_size\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"eps\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"eps\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"mrope_section\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"mrope_section\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"is_interleaved\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"is_interleaved\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"rope_dim\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"rope_dim\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"q_bias\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"q_bias\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"k_bias\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"k_bias\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"has_gate\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"has_gate\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"positions\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"positions\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"weight_offset\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"weight_offset\"},\"node\":\"Name\"}},\"node\":\"keyword\"}]},\"node\":\"Call\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": [
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_pre"
+      ]
+    },
+    {
+      "key": "sampling.exponential",
+      "relative_path": "vllm_ascend/sample/sampler.py",
+      "verdict": "SOURCE_MISSING",
+      "contract_ids": [
+        "C22"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "sampling.noise_bias"
+      ],
+      "observation": {
+        "key": "sampling.exponential",
+        "kind": "source_sha256",
+        "expected": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+        "actual": null,
+        "status": "UNKNOWN",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "admissible": false,
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/sample/sampler.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": [
+        "sampling.noise_bias"
+      ]
+    },
+    {
+      "key": "tp.communicator",
+      "relative_path": "vllm/distributed/device_communicators/base_device_communicator.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C24",
+        "C25"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native"
+      ],
+      "observation": {
+        "key": "tp.communicator",
+        "kind": "source_sha256",
+        "expected": "c4fafc71bbb3a7652ecdf425bf116e3a9ad203ba44baf005cbab5db88a8b8221",
+        "actual": "396ed5e6bedf9ded2b5737923708ff6bee84e9a5fa5aa625e2ef279b3085a7d8",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "396ed5e6bedf9ded2b5737923708ff6bee84e9a5fa5aa625e2ef279b3085a7d8",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.tp.communicator",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "DeviceCommunicatorBase.all_reduce": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"input_\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "dist.all_reduce"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm/vllm/distributed/device_communicators/base_device_communicator.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": [
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native"
+      ]
+    },
+    {
+      "key": "tp.parallel_state",
+      "relative_path": "vllm/distributed/parallel_state.py",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C23",
+        "C24",
+        "C25"
+      ],
+      "contract_dependent_names_not_guard_call_sites": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.swiglu_precision",
+        "activation.zero",
+        "attention.alias_write_loss",
+        "attention.denominator_proxy",
+        "attention.destination_misdirect",
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native",
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.tail_corruption",
+        "kv.zero",
+        "lm_head.accumulation_precision",
+        "lm_head.vocabulary_collapse",
+        "logits.inf",
+        "logits.nan",
+        "logits.random",
+        "matmul.accumulation_range",
+        "mlp.contribution_loss",
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under",
+        "projection.input_attenuation",
+        "projection.input_buffer_swap",
+        "projection.nonfinite",
+        "quant.activation_requant",
+        "quant.batch_scale_crowding",
+        "quant.requant_path",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption",
+        "rope.position_clip",
+        "rope.position_row_swap",
+        "sampling.noise_bias",
+        "vision.compute_precision",
+        "vision.input_quant",
+        "vision.operand_quant",
+        "vision.output_gain",
+        "vision.spatial_padding",
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.requant_bias",
+        "weight.scale_corruption",
+        "weight.sign_corruption",
+        "weight.zero"
+      ],
+      "observation": {
+        "key": "tp.parallel_state",
+        "kind": "source_sha256",
+        "expected": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+        "actual": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.tp.parallel_state",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "GroupCoordinator.all_reduce": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"input_\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "self._all_reduce_out_place",
+                    "torch.ops.vllm.all_reduce"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"attr\":\"_all_reduce_out_place\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"self\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}",
+                    "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"attr\":\"all_reduce\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"vllm\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"ops\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"keywords\":[{\"fields\":{\"arg\":\"group_name\",\"value\":{\"fields\":{\"attr\":\"unique_name\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"self\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"keyword\"}]},\"node\":\"Call\"}",
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}"
+                  ]
+                },
+                "get_tp_group": {
+                  "signature": "{\"fields\":{\"args\":[],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"_TP\"},\"node\":\"Name\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "/vllm-workspace/vllm/vllm/distributed/parallel_state.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      },
+      "runtime_verified": false,
+      "direct_guard_names_qwen_reference": [
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native"
+      ]
+    }
+  ],
+  "actual_path_associations": [
+    {
+      "public_name": "activation.bitflip_exponent",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "activation.bitflip_sign",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "activation.inf",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "activation.nan",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "activation.precision",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "activation.random",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "activation.swiglu_precision",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "activation.zero",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "attention.alias_write_loss",
+      "required_contract_ids": [
+        "C02",
+        "C11",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "attention.denominator_proxy",
+      "required_contract_ids": [
+        "C02",
+        "C12",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "attention.destination_misdirect",
+      "required_contract_ids": [
+        "C23",
+        "C26",
+        "C27",
+        "C29",
+        "C30",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "native.decoder",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "native.norm",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend",
+        "native.decoder",
+        "native.norm"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "comm.allreduce_quant.entry",
+      "required_contract_ids": [
+        "C23",
+        "C24",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "tp.communicator",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "tp.parallel_state",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "tp.communicator",
+        "tp.parallel_state"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "comm.allreduce_quant.native",
+      "required_contract_ids": [
+        "C23",
+        "C25",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "tp.communicator",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "tp.parallel_state",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "tp.communicator",
+        "tp.parallel_state"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.bitflip_exponent",
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.bitflip_sign",
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "required_contract_ids": [
+        "C15",
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "rope.attention",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "rope.kernel",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend",
+        "rope.attention",
+        "rope.kernel"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "required_contract_ids": [
+        "C15",
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "rope.attention",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "rope.kernel",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend",
+        "rope.attention",
+        "rope.kernel"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_post",
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_pre",
+      "required_contract_ids": [
+        "C15",
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "rope.attention",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "rope.kernel",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend",
+        "rope.attention",
+        "rope.kernel"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_post",
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_pre",
+      "required_contract_ids": [
+        "C15",
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "rope.attention",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "rope.kernel",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend",
+        "rope.attention",
+        "rope.kernel"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.misdirect.cross_block",
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.misdirect.in_block",
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.nan",
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.precision",
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.random",
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.tail_corruption",
+      "required_contract_ids": [
+        "C17",
+        "C18",
+        "C20",
+        "C23",
+        "C26",
+        "C27",
+        "C31",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "kv.zero",
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "attention.backend",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "attention.backend"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "lm_head.accumulation_precision",
+      "required_contract_ids": [
+        "C02",
+        "C08",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "lm_head.vocabulary_collapse",
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "logits.inf",
+      "required_contract_ids": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "logits.nan",
+      "required_contract_ids": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "logits.random",
+      "required_contract_ids": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "matmul.accumulation_range",
+      "required_contract_ids": [
+        "C02",
+        "C04",
+        "C05",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "quant.dynamic",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "quant.dynamic"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "mlp.contribution_loss",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "norm.output_gain",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "norm.variance_over",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "norm.variance_under",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "projection.input_attenuation",
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "quant.dynamic",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "quant.dynamic"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "projection.input_buffer_swap",
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C26",
+        "C27",
+        "C28",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "native.decoder",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "native.norm",
+          "verdict": "DRIFT_REJECTED"
+        },
+        {
+          "key": "quant.dynamic",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "native.decoder",
+        "native.norm",
+        "quant.dynamic"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "projection.nonfinite",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "quant.activation_requant",
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "quant.dynamic",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "quant.dynamic"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "quant.batch_scale_crowding",
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "quant.dynamic",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "quant.dynamic"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "quant.requant_path",
+      "required_contract_ids": [
+        "C02",
+        "C04",
+        "C05",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "quant.dynamic",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "quant.dynamic"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "quant.rounding_bias",
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "quant.dynamic",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "quant.dynamic"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "quant.saturation",
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "quant.dynamic",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "quant.dynamic"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "quant.scale_overestimate",
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "quant.dynamic",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "quant.dynamic"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "quant.scale_transfer_corruption",
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "quant.dynamic",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "quant.dynamic"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "rope.position_clip",
+      "required_contract_ids": [
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "rope.attention",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "rope.attention"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "rope.position_row_swap",
+      "required_contract_ids": [
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "rope.attention",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "rope.attention"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "sampling.noise_bias",
+      "required_contract_ids": [
+        "C22",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "sampling.exponential",
+          "verdict": "SOURCE_MISSING"
+        }
+      ],
+      "associated_source_rejections": [
+        "sampling.exponential"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "required_contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "vision.input_quant",
+      "required_contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "vision.operand_quant",
+      "required_contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "vision.output_gain",
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "vision.spatial_padding",
+      "required_contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "weight.bitflip_sign",
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "weight.precision",
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "weight.random",
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "weight.requant_bias",
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "weight.scale_corruption",
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [
+        {
+          "key": "quant.dynamic",
+          "verdict": "DRIFT_REJECTED"
+        }
+      ],
+      "associated_source_rejections": [
+        "quant.dynamic"
+      ],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "weight.sign_corruption",
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    },
+    {
+      "public_name": "weight.zero",
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "qwen_reference_path_source_checks": [],
+      "associated_source_rejections": [],
+      "status": "NOT_LIVE_VERIFIED",
+      "enabled": false,
+      "note": "Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded."
+    }
+  ],
+  "separate_kv_release_checks": [
+    {
+      "key": "engine.step",
+      "relative_path": "vllm/v1/engine/core.py",
+      "actual": "7d1fd5b0f520a087e26459a06f9161e5ad710f71e9e39b5c1d8380d72c32a973",
+      "expected": "3ae1381a6af841e21058c825702382dc66faae45c950ac5acb8495d2d3d05aad",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C17",
+        "C20"
+      ],
+      "gate": "persistent_kv_release.verify_sources / v11_kv_release.verify_worker_sources",
+      "foundation_c36_same_gate": false
+    },
+    {
+      "key": "engine.free_request",
+      "relative_path": "vllm/v1/core/sched/scheduler.py",
+      "actual": "0f75e0e91ea22af8a79e80af4d187630c043509bdcd7b18098f4ec10e6b10c47",
+      "expected": "2ed2a550b6558b2495eda845a97ae38bcf0225027b9e25fbf00fc3880c1d3941",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C17",
+        "C20"
+      ],
+      "gate": "persistent_kv_release.verify_sources / v11_kv_release.verify_worker_sources",
+      "foundation_c36_same_gate": false
+    },
+    {
+      "key": "engine.free",
+      "relative_path": "vllm/v1/core/kv_cache_manager.py",
+      "actual": "bd3ebe1055a1cdc12e05d4068de124fd2ed13005eb5fb3418a43d4f29d09a02d",
+      "expected": "3f4af8d247f3fe9570b0132818b832b66ae6a2ac12942588828f899f6ff77ccf",
+      "verdict": "DRIFT_REJECTED",
+      "contract_ids": [
+        "C17",
+        "C20"
+      ],
+      "gate": "persistent_kv_release.verify_sources / v11_kv_release.verify_worker_sources",
+      "foundation_c36_same_gate": false
+    }
+  ],
+  "foundation_note": "Readonly C23 survey requires admissible tp.parallel_state. Foundation.prepare uses live protocol/identity evidence; audit its separate path before claiming all 65 are refused.",
+  "source_receipt_sha256": "d0f497e3bd92afa5ad2a86cf0fa6f7b77bac6dc4345b0c7cb8eaa1685c494a8e"
+}

@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T08:00:53.320875+00:00",
-  "status": "CA65_SINGLE_CANDIDATE_REGRESSION_R1_ITEM_RUNNING",
+  "updated_at": "2026-12-08T08:23:21.287072+00:00",
+  "status": "Q1_REPORT_READY_AWAITING_STORAGE_DRIVER_DOWNLOAD_APPROVALS",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1144,10 +1144,10 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
     "last_completed_deployment_bound_contracts": 10,
-    "current_deployment": "ca65-regression-r1-w01",
-    "current_deployment_open_names": 21,
+    "current_deployment": null,
+    "current_deployment_open_names": 0,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 9
+    "current_deployment_bound_contracts": 0
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -1174,13 +1174,13 @@
     "source_manifest_sha256": "92ee8198d83f3396c7519fe337ac2a2c2e8c5dfe45bac666cab7cd9ff6029b6c",
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "closed": false,
-    "status": "ITEM_RUNNING",
-    "open_names": 21,
+    "closed": true,
+    "status": "INDEPENDENTLY_PASSED",
+    "open_names": 0,
     "fault_active": false,
-    "independent_review_pending": true,
+    "independent_review_pending": false,
     "phase": "restored",
-    "item": "quant.saturation",
+    "item": "quant.batch_scale_crowding",
     "bound_contracts": 9,
     "window_completed_names": [
       "activation.swiglu_precision",
@@ -1198,10 +1198,15 @@
       "activation.inf",
       "projection.input_attenuation",
       "quant.scale_overestimate",
-      "quant.activation_requant"
+      "quant.activation_requant",
+      "quant.saturation",
+      "quant.requant_path",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias",
+      "quant.batch_scale_crowding"
     ],
     "failed_items": [],
-    "seconds": 3106.1009678472765
+    "seconds": 3764.732530240901
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
@@ -1732,13 +1737,55 @@
   "ca65_regression": {
     "candidate": "ca65",
     "source_manifest_sha256": "92ee8198d83f3396c7519fe337ac2a2c2e8c5dfe45bac666cab7cd9ff6029b6c",
-    "passed": 0,
+    "passed": 21,
     "total": 61,
-    "status": "R1_ITEM_RUNNING",
-    "windows": [],
+    "status": "R1_INDEPENDENTLY_PASSED_FOLLOWING_WINDOWS_PAUSED_BY_OWNER",
+    "windows": [
+      {
+        "group": "R1",
+        "window": "ca65-regression-r1-w01",
+        "candidate": "ca65",
+        "source_manifest_sha256": "92ee8198d83f3396c7519fe337ac2a2c2e8c5dfe45bac666cab7cd9ff6029b6c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "activation.swiglu_precision",
+          "mlp.contribution_loss",
+          "norm.output_gain",
+          "projection.nonfinite",
+          "norm.variance_over",
+          "norm.variance_under",
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent",
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "seconds": 3764.732530240901,
+        "review": "ca65-regression-r1-independent-review.json",
+        "review_sha256": "06613ce5408b6c438f8886b7623142c138a83a2236e0fafcb6d6cb8230e26578",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca65-regression-r1-w01-originals.tar.gz",
+          "bytes": 253478524,
+          "sha256": "22c0af7a444ed4dfee1c099e955679a73820122129b4e4df4e9a0973aec7138e",
+          "raw_manifest_sha256": "50041e2d374f89c0213117cdb9353d4750f914fecbfc4957bcc438a45e8b1ac5"
+        },
+        "reviewed_at": "2026-12-08T08:18:19.509388+00:00",
+        "qualification_granted": false
+      }
+    ],
     "historical_passed": 61,
     "historical_total": 65,
-    "current_window_completed_count": 16
+    "current_window_completed_count": 21
   },
   "active_candidate": "ca65",
   "active_regression_key": "ca65_regression",
@@ -1749,8 +1796,15 @@
     "after_window": "INDEPENDENT_REVIEW_THEN_PAUSE",
     "start_following_ca65_windows": false,
     "next_candidate": "ca66",
-    "product_change_approval": "PENDING_P1_REVIEW",
-    "decision_document": "decision-qwen4-032-ca66-20261208.md"
+    "product_change_approval": "PENDING_Q4_SCOPE_APPROVAL",
+    "decision_document": "q1-qwen4-report-20261208.md",
+    "target": "QWEN4_OFFICIAL_IMAGE",
+    "ca66_032_proposal": "SUPERSEDED_BEFORE_IMPLEMENTATION",
+    "current_authorized_phase": "Q1_REPORT_COMPLETE_WAIT_APPROVAL",
+    "yellow86_87_tasks": "PAUSED_BY_OWNER",
+    "driver_upgrade_authorized": false,
+    "weight_download_authorized": false,
+    "new_npu_windows_authorized": false
   },
   "p1_supplement": {
     "updated_at": "2026-12-08T08:00:38.627907+00:00",
@@ -1759,13 +1813,33 @@
     "internal_recipes": 67,
     "classification_only": true,
     "experiment_ladder": "p1-experiment-ladder-and-hardware.md",
-    "blue_qwen4_feasibility": "WAITING_ACTUAL_YELLOW_COMBINATION",
+    "blue_qwen4_feasibility": "Q1_MODEL_SOURCE_CONFIRMED_METADATA_ONLY",
     "nodevice_032": "p1-032-no-device-receipt.json",
     "nodevice_qwen4_reference": "p1-qwen4-no-device-receipt.json",
     "source_findings": "p1-032-qwen4-no-device-findings.md",
     "impact_report_cpu_tests": 18,
     "candidate_product_changed": false,
-    "ca66": "PENDING_P1_SCOPE_REVIEW_AND_OWNER_APPROVAL",
+    "ca66": "TARGET_CHANGED_QWEN4_Q4_APPROVAL_REQUIRED",
     "new_npu_windows_authorized": false
+  },
+  "qwen4_q1": {
+    "status": "REPORT_READY_WITH_EXPLICIT_UNPROVEN_PREREQUISITES",
+    "attachments": [
+      "4762d122-7fa7-425e-bf50-20b26ffc1487",
+      "4596ac78-7529-49e1-abb8-385a07dcb4aa"
+    ],
+    "next_approval": [
+      "driver_upgrade",
+      "storage_changes",
+      "weight_download"
+    ],
+    "ca66_scope_approval": "AFTER_Q3_Q4",
+    "product_changed": false,
+    "updated_at": "2026-12-08T08:08:44.174543+00:00",
+    "report": "q1-qwen4-report-20261208.md",
+    "format_proposal": "q1-w4a8-format-proposal.md",
+    "model_manifest": "q1-model-file-manifest.json",
+    "source_guard_impact": "q1-source-guard-impact.json",
+    "prediction": "q1-prediction-65.json"
   }
 }
