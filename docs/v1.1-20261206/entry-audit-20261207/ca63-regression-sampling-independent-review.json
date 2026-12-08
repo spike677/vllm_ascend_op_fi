@@ -1,0 +1,86 @@
+{
+  "status": "PASSED",
+  "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+  "raw_manifest_sha256": "dd18cd51577af84d531fb5d09f883353ac0da62ae5c1cb08d755cefe0b181d3a",
+  "bindings": "18/38",
+  "open_names": "41/65",
+  "name_states": {
+    "unavailable": 0,
+    "unknown": 24,
+    "available_unvalidated": 41,
+    "validated": 0
+  },
+  "results": {
+    "sampling.noise_bias": {
+      "status": "PASSED",
+      "cases": 16,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 1,
+          "applied": 93,
+          "consumed": 93,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 1,
+          "applied": 93,
+          "consumed": 93,
+          "failed": 0
+        }
+      ],
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "inject_seconds": 3.549210723955184,
+      "clean_seconds": 0.3163575497455895
+    }
+  },
+  "capture_proofs": {
+    "baseline": [
+      {
+        "rank": 0,
+        "calls": 4,
+        "report_sha256": "a4caa08af895480eb6d61d63a140a658c2c0c5acb3ef000327960f77b31259a1",
+        "counts": null
+      },
+      {
+        "rank": 1,
+        "calls": 4,
+        "report_sha256": "9edb1b7d97f4bed1c40f93c75d63146c103fe3838e3bc79b3de458cfa8f49ea5",
+        "counts": null
+      }
+    ],
+    "sampling.noise_bias": [
+      {
+        "rank": 0,
+        "calls": 8,
+        "report_sha256": "6cd7a23f2cfdbc9ec7b646caefb61e666196db99584be69f3aeba1d88c41a348",
+        "counts": {
+          "@runner.sampler": [
+            12,
+            12,
+            0
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "calls": 8,
+        "report_sha256": "ab990e027363d7461f817ba0e246e7513690904e6620b3f7ac556f0d152ff7da",
+        "counts": {
+          "@runner.sampler": [
+            12,
+            12,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "sampling_scope": "REAL_EXPONENTIAL_STREAM_EVENT_DIVISION_ORIGINAL_NOISE_UNCHANGED",
+  "qualification_granted": false,
+  "seconds": 844.5885133109987,
+  "external_request_order_and_parameters_equal_to_c22": true,
+  "review_orchestrator_sha256": "836c40b2c65d0cda2d106561c8eba04aae775e57837d54096e49081a7bef4231"
+}

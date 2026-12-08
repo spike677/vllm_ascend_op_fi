@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-08T04:32:48.067771+00:00",
+  "updated_at": "2026-12-08T04:43:17.726898+00:00",
   "cumulative_fault_recovery": 61,
   "total_public_names": 65,
-  "current_window": "ca63-regression-sampling-w06",
-  "current_open_names": 41,
+  "current_window": "ca63-regression-collective-w07",
+  "current_open_names": 0,
   "last_completed_deployment_open_names": 1,
   "rows": [
     {
@@ -1718,8 +1718,34 @@
       ],
       "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
       "qualification_granted": false,
-      "evidence": "ca31-sampling-independent-review.json",
+      "evidence": "ca63-regression-sampling-independent-review.json",
       "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 93,
+            "consumed": 93,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 93,
+            "consumed": 93,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.549210723955184,
+        "clean_seconds": 0.3163575497455895
+      },
+      "historical_evidence": "ca31-sampling-independent-review.json",
+      "single_candidate_status": "INDEPENDENTLY_PASSED",
+      "historical_result": {
         "status": "PASSED",
         "cases": 16,
         "counts": [
@@ -1743,8 +1769,10 @@
         "inject_seconds": 3.650721719954163,
         "clean_seconds": 0.3200811338610947
       },
-      "historical_evidence": "ca31-sampling-independent-review.json",
-      "single_candidate_status": "PENDING"
+      "single_candidate": "ca63",
+      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+      "raw_window": "ca63-regression-sampling-w06",
+      "raw_manifest_sha256": "dd18cd51577af84d531fb5d09f883353ac0da62ae5c1cb08d755cefe0b181d3a"
     },
     {
       "public_name": "attention.destination_misdirect",
@@ -4250,7 +4278,7 @@
   "single_candidate": {
     "candidate": "ca63",
     "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-    "passed": 40,
+    "passed": 41,
     "total": 61
   }
 }

@@ -4,9 +4,9 @@
 
 ## 拟改范围
 
-仅 `fault_injection/b3/capability_inventory.py` 的 W8A8 方案类型匹配：显式保留旧全名，增加已核实的新全名；继续同时要求真实 INT8 weight 和 apply 源码契约 admissible。不给未知类、同短名伪造类、未审 apply、非 INT8 权重放行。不改 model_roles、故障数学、配方、Native、生命周期、执行层、参数或命名。
+仅 `fault_injection/b3/capability_inventory.py` 的 W8A8 方案类型匹配：显式保留旧全名，增加已核实的新全名；继续同时要求真实 INT8 weight 和 apply 绑定身份 admissible；源码契约仍由后续 StackAdapter/evaluate 单独审查。不给未知类、同短名伪造类、未审 apply、非 INT8 权重放行。不改 model_roles、故障数学、配方、Native、生命周期、执行层、参数或命名。
 
-测试文件补：旧全名保持；新全名加真实已审 apply 可识别；错误路径、同短名、未知 apply、非 INT8 分别仍拒绝；inventory 指纹和 prerequisite 检查不变。先完成 CPU、无设备安装和字节差异证明。
+测试文件补：旧全名保持；新全名加普通合法绑定可形成模型事实，仍不替代已审源码及消费者证明；错误路径、同短名、未知 apply、非 INT8 分别仍拒绝；inventory 指纹和 prerequisite 检查不变。先完成 CPU、无设备安装和字节差异证明。
 
 ## 回归与顺序
 

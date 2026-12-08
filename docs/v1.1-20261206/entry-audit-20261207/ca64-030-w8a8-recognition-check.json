@@ -1,0 +1,222 @@
+{
+  "status": "PASSED_CPU_FIXTURE_REAL_030_CLASS",
+  "source_manifest_sha256": "c09c40d50962cf0a627edba21f6a967eea2615a7dcf4ab551c523763b74b6b68",
+  "ca63": {
+    "candidate": "ca63",
+    "installed_path": "/usr/local/python3.12.16/lib/python3.12/site-packages/fault_injection/b3/capability_inventory.py",
+    "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+    "w8a8": {
+      "status": "unknown",
+      "value": null,
+      "evidence": {
+        "modules": [],
+        "config": null
+      },
+      "reason": "ACTUAL_W8A8_SCHEME_UNPROVEN"
+    },
+    "scheme": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod",
+    "apply_binding": {
+      "name": "apply",
+      "object_type": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod",
+      "mro": [
+        "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod",
+        "vllm_ascend.quantization.methods.base.AscendLinearScheme",
+        "vllm_ascend.weight_switch.linear.WeightSwitchMixin",
+        "abc.ABC",
+        "builtins.object"
+      ],
+      "descriptor_type": "builtins.function",
+      "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "source_sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+      "package": "vllm_ascend",
+      "module": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic",
+      "qualname": "AscendW8A8DynamicLinearMethod.apply",
+      "wrapped_chain": [
+        {
+          "module": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic",
+          "qualname": "AscendW8A8DynamicLinearMethod.apply"
+        }
+      ],
+      "instance_bound_to_self": false,
+      "function_matches_class": true,
+      "admissible": true,
+      "inner_references": [],
+      "reason": null,
+      "signature": "(self, layer: torch.nn.modules.module.Module, x: torch.Tensor | vllm_ascend.quantization.prepared_linear_input.PreparedLinearInput, bias: torch.Tensor | None = None, tp_rank: int | None = 0) -> torch.Tensor"
+    },
+    "source_guard": {
+      "key": "quant.dynamic",
+      "kind": "source_sha256",
+      "expected": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+      "actual": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+      "status": "DRIFT",
+      "qualified": false,
+      "reason": "REVIEW_REQUIRED",
+      "source_probe": {
+        "qualified": false,
+        "admissible": true,
+        "runtime_structure_required": true,
+        "actual_sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+        "status": "PROBE_PASSED",
+        "reason": null,
+        "contract": "030.quant.dynamic",
+        "entry_observations": {
+          "AscendW8A8DynamicLinearMethod.apply": {
+            "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Module\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"nn\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"PreparedLinearInput\"},\"node\":\"Name\"}},\"node\":\"BinOp\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"tp_rank\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":0},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+            "decorators": [],
+            "calls": [
+              "isinstance",
+              "output.unsqueeze",
+              "pertoken_scale.dim",
+              "pertoken_scale.squeeze",
+              "quantized_x.squeeze",
+              "torch_npu.npu_dynamic_quant",
+              "torch_npu.npu_quant_matmul"
+            ],
+            "returns": [
+              "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+            ]
+          },
+          "AscendW8A8DynamicLinearMethod.prepare_input_for_overlap": {
+            "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Module\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"nn\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+            "decorators": [],
+            "calls": [
+              "PreparedLinearInput",
+              "torch_npu.npu_dynamic_quant",
+              "x.dim"
+            ],
+            "returns": [
+              "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"quantized_x\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"pertoken_scale\"},\"node\":\"Name\"},{\"fields\":{\"attr\":\"dtype\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}],\"func\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"PreparedLinearInput\"},\"node\":\"Name\"},\"keywords\":[]},\"node\":\"Call\"}",
+              "{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}"
+            ]
+          }
+        },
+        "dependency_names": [
+          "AscendW8A8DynamicLinearMethod"
+        ]
+      },
+      "admissible": true,
+      "path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+    },
+    "fixture_only": true,
+    "actual_qwen_model_loaded": false,
+    "forward_executed": false,
+    "device_access": false
+  },
+  "ca64": {
+    "candidate": "ca64",
+    "installed_path": "/usr/local/python3.12.16/lib/python3.12/site-packages/fault_injection/b3/capability_inventory.py",
+    "source_manifest_sha256": "c09c40d50962cf0a627edba21f6a967eea2615a7dcf4ab551c523763b74b6b68",
+    "w8a8": {
+      "status": "known",
+      "value": true,
+      "evidence": {
+        "modules": [
+          "projection"
+        ],
+        "config": null
+      },
+      "reason": null
+    },
+    "scheme": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod",
+    "apply_binding": {
+      "name": "apply",
+      "object_type": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod",
+      "mro": [
+        "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod",
+        "vllm_ascend.quantization.methods.base.AscendLinearScheme",
+        "vllm_ascend.weight_switch.linear.WeightSwitchMixin",
+        "abc.ABC",
+        "builtins.object"
+      ],
+      "descriptor_type": "builtins.function",
+      "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "source_sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+      "package": "vllm_ascend",
+      "module": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic",
+      "qualname": "AscendW8A8DynamicLinearMethod.apply",
+      "wrapped_chain": [
+        {
+          "module": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic",
+          "qualname": "AscendW8A8DynamicLinearMethod.apply"
+        }
+      ],
+      "instance_bound_to_self": false,
+      "function_matches_class": true,
+      "admissible": true,
+      "inner_references": [],
+      "reason": null,
+      "signature": "(self, layer: torch.nn.modules.module.Module, x: torch.Tensor | vllm_ascend.quantization.prepared_linear_input.PreparedLinearInput, bias: torch.Tensor | None = None, tp_rank: int | None = 0) -> torch.Tensor"
+    },
+    "source_guard": {
+      "key": "quant.dynamic",
+      "kind": "source_sha256",
+      "expected": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+      "actual": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+      "status": "DRIFT",
+      "qualified": false,
+      "reason": "REVIEW_REQUIRED",
+      "source_probe": {
+        "qualified": false,
+        "admissible": true,
+        "runtime_structure_required": true,
+        "actual_sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+        "status": "PROBE_PASSED",
+        "reason": null,
+        "contract": "030.quant.dynamic",
+        "entry_observations": {
+          "AscendW8A8DynamicLinearMethod.apply": {
+            "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Module\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"nn\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"PreparedLinearInput\"},\"node\":\"Name\"}},\"node\":\"BinOp\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"tp_rank\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":0},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+            "decorators": [],
+            "calls": [
+              "isinstance",
+              "output.unsqueeze",
+              "pertoken_scale.dim",
+              "pertoken_scale.squeeze",
+              "quantized_x.squeeze",
+              "torch_npu.npu_dynamic_quant",
+              "torch_npu.npu_quant_matmul"
+            ],
+            "returns": [
+              "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+            ]
+          },
+          "AscendW8A8DynamicLinearMethod.prepare_input_for_overlap": {
+            "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Module\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"nn\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+            "decorators": [],
+            "calls": [
+              "PreparedLinearInput",
+              "torch_npu.npu_dynamic_quant",
+              "x.dim"
+            ],
+            "returns": [
+              "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"quantized_x\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"pertoken_scale\"},\"node\":\"Name\"},{\"fields\":{\"attr\":\"dtype\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}],\"func\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"PreparedLinearInput\"},\"node\":\"Name\"},\"keywords\":[]},\"node\":\"Call\"}",
+              "{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}"
+            ]
+          }
+        },
+        "dependency_names": [
+          "AscendW8A8DynamicLinearMethod"
+        ]
+      },
+      "admissible": true,
+      "path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+    },
+    "fixture_only": true,
+    "actual_qwen_model_loaded": false,
+    "forward_executed": false,
+    "device_access": false
+  },
+  "raw_sha256": {
+    "ca63.json": "559a9393fffb0dc3b260d27b3ea849f9c34568432db95d7b3bd808f76b8ccc76",
+    "ca64.json": "0f65a62bb0c8272add76b77189e8599d4897642173bb4a400900a00e0c92c03a",
+    "container-inspect.json": "4389e60f9c8573c9051f57c90d2a0a074506d338f356fe26a588ea34d27f26c7",
+    "launch.json": "99e4f6d2051672f10e2d45c2a0ae1a35a90f201d971d0230e400f6d20450daab",
+    "run.log": "f7d9ea4ca0216099aa816f98cf46509d09128868b09744e28bb1d077b7c13574",
+    "run.sh": "cf16361337e4ba0e0ab6633a374227fc32e1de424f844a312e16cf43af169fdf"
+  },
+  "cross_environment_npu_names_passed": 0,
+  "qualification_granted": false
+}

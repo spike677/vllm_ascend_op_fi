@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T04:32:48.067771+00:00",
-  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_sampling_ITEM_RUNNING",
+  "updated_at": "2026-12-08T04:43:17.726898+00:00",
+  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_collective_STARTING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1144,10 +1144,10 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
     "last_completed_deployment_bound_contracts": 10,
-    "current_deployment": "ca63-regression-sampling-w06",
-    "current_deployment_open_names": 41,
+    "current_deployment": "ca63-regression-collective-w07",
+    "current_deployment_open_names": 0,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 18
+    "current_deployment_bound_contracts": 0
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -1167,24 +1167,24 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca63-regression-sampling-w06",
-    "group": "sampling",
-    "controller_pid": 3565811,
-    "home_free_bytes": 48922677248,
+    "window": "ca63-regression-collective-w07",
+    "group": "collective",
+    "controller_pid": 3622862,
+    "home_free_bytes": 48186466304,
     "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
     "closed": false,
-    "status": "ITEM_RUNNING",
-    "open_names": 41,
+    "status": "STARTING",
+    "open_names": 0,
     "fault_active": false,
     "independent_review_pending": true,
-    "phase": "baseline",
-    "item": "sampling.noise_bias",
-    "bound_contracts": 18,
+    "phase": null,
+    "item": null,
+    "bound_contracts": 0,
     "window_completed_names": [],
     "failed_items": [],
-    "seconds": 700.9479372291826
+    "seconds": 311.6943473801948
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
@@ -1210,9 +1210,9 @@
   },
   "single_candidate_regression": {
     "candidate": "ca63",
-    "passed": 40,
+    "passed": 41,
     "total": 61,
-    "status": "sampling_ITEM_RUNNING",
+    "status": "collective_STARTING",
     "historical_passed": 61,
     "historical_total": 65,
     "windows": [
@@ -1355,6 +1355,27 @@
         },
         "reviewed_at": "2026-12-08T04:20:40.869759+00:00",
         "qualification_granted": false
+      },
+      {
+        "group": "sampling",
+        "window": "ca63-regression-sampling-w06",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "sampling.noise_bias"
+        ],
+        "seconds": 844.5885133109987,
+        "review": "ca63-regression-sampling-independent-review.json",
+        "review_sha256": "d8b59367c91735f96aadde799b2dcc7304723f1586b9eecce7e8e98201c1fedb",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-sampling-w06-originals.tar.gz",
+          "bytes": 51338153,
+          "sha256": "a6e92591dce1374904679200ec9a409a9bd152c440adff0d989121c043f38441",
+          "raw_manifest_sha256": "dd18cd51577af84d531fb5d09f883353ac0da62ae5c1cb08d755cefe0b181d3a"
+        },
+        "reviewed_at": "2026-12-08T04:36:54.256159+00:00",
+        "qualification_granted": false
       }
     ],
     "excluded": [
@@ -1424,7 +1445,7 @@
       "no_startup_injection": true
     },
     "ca64": {
-      "status": "APPROVED_PENDING_IMPLEMENTATION",
+      "status": "CPU_668_NO_DEVICE_668_PASSED",
       "approved_at": "2026-12-08T04:32:51.154998+00:00",
       "scope": [
         "capability_inventory explicit 0.30 W8A8 full name",
@@ -1433,7 +1454,33 @@
       ],
       "development_worktree": "../blue-v11-ca64-20261208",
       "ca63_stage4_continues": true,
-      "v030_npu_window": "SEPARATE_APPROVAL_REQUIRED"
+      "v030_npu_window": "SEPARATE_APPROVAL_REQUIRED",
+      "source_commit": "b3da492d69820024e10839bb6fc05472fba0d695",
+      "source_manifest_sha256": "c09c40d50962cf0a627edba21f6a967eea2615a7dcf4ab551c523763b74b6b68",
+      "real_030_class_cpu_check": "PASSED_CA63_UNKNOWN_CA64_KNOWN_SOURCE_GUARD_RETAINED"
+    }
+  },
+  "ca64_candidate": {
+    "candidate": "ca64",
+    "published": false,
+    "frozen": false,
+    "files": 466,
+    "source_manifest_sha256": "c09c40d50962cf0a627edba21f6a967eea2615a7dcf4ab551c523763b74b6b68",
+    "wheel_sha256": "dc618a4c80364bd18153ff48f6529b000bcd659bccb3a45373ae014761281f1e",
+    "archive_sha256": "d97a718787d70f8be596e58fa0765592e97684d8a5a710e12e4eeb11a929a19d",
+    "source_commit": "b3da492d69820024e10839bb6fc05472fba0d695",
+    "branch": "codex/blue-v11-ca64-20261208",
+    "no_device": {
+      "status": "PASSED",
+      "tests": 668,
+      "skipped": 0,
+      "receipt": "ca64-no-device.json"
+    },
+    "a2_regression": {
+      "required": 61,
+      "passed": 0,
+      "migration": false,
+      "status": "WAITING_CA63_STAGE4_COMPLETION"
     }
   }
 }
