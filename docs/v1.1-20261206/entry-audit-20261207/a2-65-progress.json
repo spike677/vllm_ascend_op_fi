@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-08T04:43:17.726898+00:00",
+  "updated_at": "2026-12-08T05:09:57.309049+00:00",
   "cumulative_fault_recovery": 61,
   "total_public_names": 65,
-  "current_window": "ca63-regression-collective-w07",
-  "current_open_names": 0,
+  "current_window": "ca63-regression-attention-w08",
+  "current_open_names": 14,
   "last_completed_deployment_open_names": 1,
   "rows": [
     {
@@ -2382,8 +2382,34 @@
       ],
       "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
       "qualification_granted": false,
-      "evidence": "ca37-collective-independent-review.json",
+      "evidence": "ca63-regression-collective-independent-review.json",
       "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 12384,
+            "consumed": 12384,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 12384,
+            "consumed": 12384,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 5.591440930962563,
+        "clean_seconds": 0.30887564877048135
+      },
+      "historical_evidence": "ca37-collective-independent-review.json",
+      "single_candidate_status": "INDEPENDENTLY_PASSED",
+      "historical_result": {
         "status": "PASSED",
         "cases": 16,
         "counts": [
@@ -2407,8 +2433,10 @@
         "inject_seconds": 5.226554880384356,
         "clean_seconds": 0.3219410330057144
       },
-      "historical_evidence": "ca37-collective-independent-review.json",
-      "single_candidate_status": "PENDING"
+      "single_candidate": "ca63",
+      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+      "raw_window": "ca63-regression-collective-w07",
+      "raw_manifest_sha256": "a70cc5b9804e3645569c2de4380535f592aa2608cf914617044a68d10dd93337"
     },
     {
       "public_name": "comm.allreduce_quant.native",
@@ -4278,7 +4306,7 @@
   "single_candidate": {
     "candidate": "ca63",
     "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-    "passed": 41,
+    "passed": 42,
     "total": 61
   }
 }

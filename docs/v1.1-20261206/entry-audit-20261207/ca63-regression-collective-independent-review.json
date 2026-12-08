@@ -1,0 +1,86 @@
+{
+  "status": "PASSED",
+  "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+  "raw_manifest_sha256": "a70cc5b9804e3645569c2de4380535f592aa2608cf914617044a68d10dd93337",
+  "bindings": "19/38",
+  "open_names": "42/65",
+  "name_states": {
+    "unavailable": 0,
+    "unknown": 23,
+    "available_unvalidated": 42,
+    "validated": 0
+  },
+  "results": {
+    "comm.allreduce_quant.entry": {
+      "status": "PASSED",
+      "cases": 16,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 1,
+          "applied": 12384,
+          "consumed": 12384,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 1,
+          "applied": 12384,
+          "consumed": 12384,
+          "failed": 0
+        }
+      ],
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "inject_seconds": 5.591440930962563,
+      "clean_seconds": 0.30887564877048135
+    }
+  },
+  "capture_proofs": {
+    "baseline": [
+      {
+        "rank": 0,
+        "calls": 516,
+        "report_sha256": "ee58cc884d2ee4415ab196ac1895be537ea962cc825e7a746236a45a23a593ce",
+        "counts": null
+      },
+      {
+        "rank": 1,
+        "calls": 516,
+        "report_sha256": "55a8c699fd90e8680727da1ff23a4efeedb0d4de1dece0d8db504013f66b450c",
+        "counts": null
+      }
+    ],
+    "comm.allreduce_quant.entry": [
+      {
+        "rank": 0,
+        "calls": 1032,
+        "report_sha256": "6b3ef5ec67e83cefc8b35a0b8308504894c1b717c945428c2d66cd826a19b559",
+        "counts": {
+          "@tp": [
+            1548,
+            1548,
+            0
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "calls": 1032,
+        "report_sha256": "604fe44fb7215b3a7728ab535c79af8c4fab12b1171fcf2db41356b245519670",
+        "counts": {
+          "@tp": [
+            1548,
+            1548,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "collective_scope": "REAL_TP_ENTRY_PRIVATE_OPERAND_SYNC_SUM_CALLER_UNCHANGED",
+  "qualification_granted": false,
+  "seconds": 1063.61268960312,
+  "external_request_order_and_parameters_equal_to_c22": true,
+  "review_orchestrator_sha256": "836c40b2c65d0cda2d106561c8eba04aae775e57837d54096e49081a7bef4231"
+}

@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T04:43:17.726898+00:00",
-  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_collective_STARTING",
+  "updated_at": "2026-12-08T05:09:57.309049+00:00",
+  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_attention_ITEM_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1144,10 +1144,10 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
     "last_completed_deployment_bound_contracts": 10,
-    "current_deployment": "ca63-regression-collective-w07",
-    "current_deployment_open_names": 0,
+    "current_deployment": "ca63-regression-attention-w08",
+    "current_deployment_open_names": 14,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 0
+    "current_deployment_bound_contracts": 7
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -1167,24 +1167,24 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca63-regression-collective-w07",
-    "group": "collective",
-    "controller_pid": 3622862,
-    "home_free_bytes": 48186466304,
+    "window": "ca63-regression-attention-w08",
+    "group": "attention",
+    "controller_pid": 3695402,
+    "home_free_bytes": 47190745088,
     "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
     "closed": false,
-    "status": "STARTING",
-    "open_names": 0,
-    "fault_active": false,
+    "status": "ITEM_RUNNING",
+    "open_names": 14,
+    "fault_active": true,
     "independent_review_pending": true,
-    "phase": null,
-    "item": null,
-    "bound_contracts": 0,
+    "phase": "fault",
+    "item": "attention.denominator_proxy",
+    "bound_contracts": 7,
     "window_completed_names": [],
     "failed_items": [],
-    "seconds": 311.6943473801948
+    "seconds": 682.8378901998512
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
@@ -1210,9 +1210,9 @@
   },
   "single_candidate_regression": {
     "candidate": "ca63",
-    "passed": 41,
+    "passed": 42,
     "total": 61,
-    "status": "collective_STARTING",
+    "status": "attention_ITEM_RUNNING",
     "historical_passed": 61,
     "historical_total": 65,
     "windows": [
@@ -1376,6 +1376,27 @@
         },
         "reviewed_at": "2026-12-08T04:36:54.256159+00:00",
         "qualification_granted": false
+      },
+      {
+        "group": "collective",
+        "window": "ca63-regression-collective-w07",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "comm.allreduce_quant.entry"
+        ],
+        "seconds": 1063.61268960312,
+        "review": "ca63-regression-collective-independent-review.json",
+        "review_sha256": "db548ffd4774cb1ebe113ca80ebdb04cc0541de80c28ab2649b7ff238ca6fe5b",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-collective-w07-originals.tar.gz",
+          "bytes": 70751666,
+          "sha256": "d2f4fd4e3d66ddaa157090ce35a8e29bdf357b10b4f33aa89b3c9479307a7d66",
+          "raw_manifest_sha256": "a70cc5b9804e3645569c2de4380535f592aa2608cf914617044a68d10dd93337"
+        },
+        "reviewed_at": "2026-12-08T04:57:24.950452+00:00",
+        "qualification_granted": false
       }
     ],
     "excluded": [
@@ -1426,7 +1447,7 @@
     },
     "control_discovery_review": "DOCUMENTED_6_CONTROL_CONTRACTS_FIXED_LAYER_UNCHANGED",
     "injection_point_map": {
-      "status": "QUEUED_AFTER_STAGE4_AND_030_PREFLIGHT",
+      "status": "DRAFT_38_SOURCE_REFS_VERIFIED_WAITING_STAGE4_RAW",
       "request_attachment": "d6e0e5a9-1813-427e-963f-4a2f6cc14fd6",
       "scope": "Documentation catalog and generator only; frozen candidate unchanged",
       "requirements": [
@@ -1434,15 +1455,26 @@
         "impact_scope and enabled-period meaning; shared rank weights and actual vocabulary owner",
         "retain control discovery_provider and evidence_sources",
         "generate injection-point-map.md from catalog and a2-65-progress.json; observed positions only",
-        "unused readonly observed operators in appendix; no claimed unobserved kernel internals"
+        "unused readonly observed operators in appendix; no claimed unobserved kernel internals",
+        "depends_on: nine closed dimensions, individually grounded in ca63 functions/guards",
+        "readonly deployment comparison: changed/unknown dimensions, affected contracts/public names; prediction is not admission",
+        "after .86 actual originals: compare prediction to observation and record reuse/data/code/unavailable/insufficient evidence plus human time"
       ],
       "not_in_scope": [
         "new eager gate",
         "service lifecycle/stack architecture prose",
-        "product list/show behavior change"
+        "product list/show behavior change",
+        "profiles directories or new model/backend/hardware profiles",
+        "compatibility declarations or JSON admission/recovery logic"
       ],
       "product_scope_display": "SEPARATE_REVIEW_AFTER_YELLOW86_VALIDATION",
-      "no_startup_injection": true
+      "no_startup_injection": true,
+      "additional_request_attachment": "d77d02e6-e8ca-46f4-b6b7-cd0e0844d00c",
+      "draft": ".codex-tmp/entry-contract-catalog-annotated-draft.json",
+      "tool": "tools/deployment_impact_report.py",
+      "tool_tests": 13,
+      "observed_contracts_in_draft": 19,
+      "source_verified_files": 465
     },
     "ca64": {
       "status": "CPU_668_NO_DEVICE_668_PASSED",
@@ -1457,7 +1489,8 @@
       "v030_npu_window": "SEPARATE_APPROVAL_REQUIRED",
       "source_commit": "b3da492d69820024e10839bb6fc05472fba0d695",
       "source_manifest_sha256": "c09c40d50962cf0a627edba21f6a967eea2615a7dcf4ab551c523763b74b6b68",
-      "real_030_class_cpu_check": "PASSED_CA63_UNKNOWN_CA64_KNOWN_SOURCE_GUARD_RETAINED"
+      "real_030_class_cpu_check": "PASSED_CA63_UNKNOWN_CA64_KNOWN_SOURCE_GUARD_RETAINED",
+      "queue_preflight": "14_GROUPS_61_NAMES_PLAN_ONLY_PASSED"
     }
   },
   "ca64_candidate": {
