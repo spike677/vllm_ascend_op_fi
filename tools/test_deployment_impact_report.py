@@ -1,9 +1,10 @@
 import copy
+import hashlib
 import json
 import tempfile
 import unittest
 from pathlib import Path
-from tools.deployment_impact_report import FIELDS, compare, read_json, select
+from tools.deployment_impact_report import FIELDS, compare, read_json, select, normalize_identity, fact_at
 
 
 def catalog():
@@ -107,6 +108,27 @@ class ImpactReportTests(unittest.TestCase):
         self.assertEqual(select(data, '/ranks/1/environment'), {'rank': 9})
         with self.assertRaises(KeyError):
             select(data, '/environment')
+
+    def test_unknown_fact_object_is_not_equal_evidence(self):
+        self.assertIsNone(fact_at({'topology': {'ep': {'status': 'unknown', 'value': [0, 1]}}}, 'topology.ep'))
+
+    def test_existing_inventory_extracts_only_observed_fields(self):
+        inventory = dict(schema='dcat.model-capabilities.v1', complete_module_tree=True,
+            environment={'launch': {'enable_expert_parallel': False}}, config={'hidden_size': 5120},
+            modules=[dict(path='', type='actual.Model', parameters={}, quantization=None)],
+            topology={'ep': {'status': 'unknown', 'value': None}})
+        inventory['sha256'] = hashlib.sha256(json.dumps(inventory, sort_keys=True,
+            separators=(',', ':'), ensure_ascii=True, allow_nan=False).encode()).hexdigest()
+        result = normalize_identity(inventory)
+        self.assertEqual(result['model_class'], 'actual.Model')
+        self.assertIn('observed_model_config_sha256', result)
+        self.assertNotIn('model_config_sha256', result)
+        self.assertNotIn('runtime_source_manifest_sha256', result)
+        self.assertIsNone(result['topology']['ep'])
+
+    def test_inventory_sha_mismatch_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'OBSERVATION_RECORD_SHA_MISMATCH'):
+            normalize_identity({'schema': 'dcat.model-capabilities.v1', 'sha256': 'bad'})
 
 
 if __name__ == '__main__':

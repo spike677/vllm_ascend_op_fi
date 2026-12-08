@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T05:09:57.309049+00:00",
-  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_attention_ITEM_RUNNING",
+  "updated_at": "2026-12-08T05:32:38.434506+00:00",
+  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_kv_ITEM_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1144,10 +1144,10 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
     "last_completed_deployment_bound_contracts": 10,
-    "current_deployment": "ca63-regression-attention-w08",
-    "current_deployment_open_names": 14,
+    "current_deployment": "ca63-regression-kv-w09",
+    "current_deployment_open_names": 10,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 7
+    "current_deployment_bound_contracts": 8
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -1167,24 +1167,28 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca63-regression-attention-w08",
-    "group": "attention",
-    "controller_pid": 3695402,
-    "home_free_bytes": 47190745088,
+    "window": "ca63-regression-kv-w09",
+    "group": "kv",
+    "controller_pid": 3760333,
+    "home_free_bytes": 46827491328,
     "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
     "closed": false,
     "status": "ITEM_RUNNING",
-    "open_names": 14,
+    "open_names": 10,
     "fault_active": true,
     "independent_review_pending": true,
     "phase": "fault",
-    "item": "attention.denominator_proxy",
-    "bound_contracts": 7,
-    "window_completed_names": [],
+    "item": "kv.key_quant.fp8_coarse.head_post",
+    "bound_contracts": 8,
+    "window_completed_names": [
+      "kv.key_quant.int4.token_post",
+      "kv.key_quant.int4.head_post",
+      "kv.key_quant.fp8_coarse.token_post"
+    ],
     "failed_items": [],
-    "seconds": 682.8378901998512
+    "seconds": 873.8667883281596
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
@@ -1210,9 +1214,9 @@
   },
   "single_candidate_regression": {
     "candidate": "ca63",
-    "passed": 42,
+    "passed": 43,
     "total": 61,
-    "status": "attention_ITEM_RUNNING",
+    "status": "kv_ITEM_RUNNING",
     "historical_passed": 61,
     "historical_total": 65,
     "windows": [
@@ -1397,6 +1401,27 @@
         },
         "reviewed_at": "2026-12-08T04:57:24.950452+00:00",
         "qualification_granted": false
+      },
+      {
+        "group": "attention",
+        "window": "ca63-regression-attention-w08",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "attention.denominator_proxy"
+        ],
+        "seconds": 725.4129057065584,
+        "review": "ca63-regression-attention-independent-review.json",
+        "review_sha256": "ca52b149c22845bf2afa26c9fbf935e8ee4e3dd765d48c0a0d863c9978e054c9",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-attention-w08-originals.tar.gz",
+          "bytes": 25595605,
+          "sha256": "39576f9ea7426e85e0cdb0ba0d6e0b94888f1b90b859b63145454e6d7e59b6e4",
+          "raw_manifest_sha256": "f75e36709404f8d9d6555cd41b680d372f7fad49bef4f5dda36a72357c56f6c5"
+        },
+        "reviewed_at": "2026-12-08T05:11:48.590937+00:00",
+        "qualification_granted": false
       }
     ],
     "excluded": [
@@ -1408,7 +1433,7 @@
     "yellow_approval": "WITHDRAWN_FOR_030_SOURCE_PREFLIGHT",
     "preflight": "ca63-regression-no-device.json",
     "diff": "ca21-ca63-contract-diff.json",
-    "current_window_completed_count": 0
+    "current_window_completed_count": 3
   },
   "phases_are_historical": true,
   "parallel_work": {
@@ -1447,7 +1472,7 @@
     },
     "control_discovery_review": "DOCUMENTED_6_CONTROL_CONTRACTS_FIXED_LAYER_UNCHANGED",
     "injection_point_map": {
-      "status": "DRAFT_38_SOURCE_REFS_VERIFIED_WAITING_STAGE4_RAW",
+      "status": "DRAFT_38_CONTRACTS_VERIFIED_19_TOOL_TESTS_PASSED_WAITING_STAGE4_RAW",
       "request_attachment": "d6e0e5a9-1813-427e-963f-4a2f6cc14fd6",
       "scope": "Documentation catalog and generator only; frozen candidate unchanged",
       "requirements": [
@@ -1472,9 +1497,11 @@
       "additional_request_attachment": "d77d02e6-e8ca-46f4-b6b7-cd0e0844d00c",
       "draft": ".codex-tmp/entry-contract-catalog-annotated-draft.json",
       "tool": "tools/deployment_impact_report.py",
-      "tool_tests": 13,
-      "observed_contracts_in_draft": 19,
-      "source_verified_files": 465
+      "tool_tests": 16,
+      "observed_contracts_in_draft": 20,
+      "source_verified_files": 465,
+      "map_tool_tests": 3,
+      "archive_replay": "CA05_SELF_COMPARISON_PASSED_WITH_EXPLICIT_GAPS"
     },
     "ca64": {
       "status": "CPU_668_NO_DEVICE_668_PASSED",

@@ -18,14 +18,14 @@
 
 | 维度 | 记录字段 |
 |---|---|
-| model_structure | model_class、model_config_sha256、module_structure_sha256 |
+| model_structure | model_class、model_config_sha256、observed_model_config_sha256、module_structure_sha256 |
 | quant_scheme | quantization_config_sha256、actual_quant_methods_sha256 |
-| runtime_source | software.vllm、software.vllm-ascend、runtime_source_manifest_sha256 |
+| runtime_source | software.vllm、software.vllm-ascend、runtime_source_manifest_sha256、observed_runtime_sources_sha256 |
 | torch_npu_schema | software.torch、software.torch-npu、operator_schema_manifest_sha256 |
 | cann_acl | cann_version、driver_version、cann_binary_manifest_sha256 |
 | native_abi | native_library_manifest_sha256、native_abi_observation_sha256 |
 | hardware | hardware.soc、hardware.sku、hardware.firmware |
-| topology | topology.tp、topology.ep、topology.pp、topology.cp |
+| topology | topology.tp、topology.ep、topology.pp、topology.pcp、topology.dcp |
 | exec_mode | launch.enforce_eager、compilation_config、enable_chunked_prefill、max_num_seqs、max_num_batched_tokens、plugins |
 
 `source_manifest_sha256` 是产品身份，不能冒充 vLLM 源码清单。`model_artifact_manifest_sha256` 是制品身份，不能冒充模型结构。镜像、产品、模型制品的变化另列在 `identity_changes`，不能静默忽略。
@@ -45,3 +45,11 @@
 先由缺口报告说明需求，再实施：封闭格式与 `schema_version`，有限谓词、禁止 eval/地址/执行层；JSON SHA 进入身份，变化使已有绑定失效；随候选编号发布并回归，解释语义改变升 schema；用归档普查原件回放且逐项核对目标；按维度以 SHA 组合引用，不继承。工具起草后人工审查，被检查部署不生成自己的放行规则。
 
 模型角色路径的数据化等待第二模型或 .87 的实际缺口；同一个 Qwen 模型的 .86 试验不能单独证明模型泛化。
+
+现有 `dcat.contract-survey.v1`（显式选择某个 rank）和 `dcat.model-capabilities.v1` 可直接读取：先验证记录自身 SHA，再从实际模块树、类型、量化类和已知组事实提取摘要。`observed_*` 只覆盖原件已记录的字段/函数，不冒充完整 config 文件或安装源码清单；EP 未知时不能由 `enable_expert_parallel=false` 补造 EP 组。字段状态 `known/unknown` 按原件保留。
+
+## 当前交付状态
+
+38 项源码标注由 `tools/review_ca63_catalog_annotations.py` 固定核对 ca63 的 465 个文件及所引用的基础 wheel 原件；Native HCCL 和 postwrite 区域 ABI 分别引用各自实现，不混用。当前生成草稿，等 ca63 阶段 4 完成再更新正式目录。`tools/generate_injection_point_map.py` 用独立复核通过的窗口和逐文件 SHA 提取实际 binding 位置；归档 ca05 的只读算子另列，不能当作 ca63 可开启位置。
+
+影响工具 16 项检查、总表生成器 3 项检查均通过。ca05 实物普查记录已回放，未采集字段仍列为缺口；当前没有 .86 原件，因此不报跨环境复用率。

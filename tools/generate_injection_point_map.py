@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 
@@ -76,6 +77,39 @@ def cell(value):
     return str(value).replace('|', '\\|').replace('\n', ' ')
 
 
+def readonly_appendix(root, review_path):
+    review = load(review_path)
+    if review.get('status') != 'READONLY_A2_REVIEW_PASSED':
+        raise ValueError('READONLY_REVIEW_REQUIRED')
+    manifest = root/'SHA256SUMS.json'
+    if sha(manifest) != review['evidence_manifest_sha256']:
+        raise ValueError('READONLY_MANIFEST_SHA_MISMATCH')
+    hashes = load(manifest)
+    # ca63 reviewed handlers do not target these operators for direct writes.
+    # They may participate in normal inference; this list grants no capability.
+    names = {'aten::cumsum', 'aten::diff', 'aten::embedding', 'aten::sigmoid', 'aten::topk'}
+    counts, schemas, files, ranks = Counter(), {}, {}, {}
+    for path in sorted(root.glob('capture-page-*.json')):
+        digest = sha(path)
+        if hashes.get(path.name) != digest:
+            raise ValueError('READONLY_CAPTURE_SHA_MISMATCH')
+        for page in load(path)['ranks']:
+            for event in page.get('events', []):
+                name = event.get('name')
+                if event.get('kind') != 'operator' or name not in names:
+                    continue
+                counts[name] += 1
+                schemas.setdefault(name, set()).add(event['schema'])
+                files.setdefault(name, {})[path.name] = digest
+                ranks.setdefault(name, set()).add(page['rank'])
+    return dict(candidate='ca05', kind='HISTORICAL_READONLY_NOT_CA63_BINDING',
+        review_sha256=sha(review_path), raw_manifest_sha256=sha(manifest),
+        operators=[dict(name=n, calls=counts[n], ranks=sorted(ranks[n]), schemas=sorted(schemas[n]),
+                        source_files=files[n], injection_allowed=False,
+                        note='ca63未将此算子作为独立配方的直接写入点；不代表允许新增注入')
+                   for n in sorted(counts)])
+
+
 def render(catalog, progress):
     lines = ['# 注入点总表（ca63 代码与 A2 原件）', '',
         '由 entry-contract-catalog.json 与 a2-65-progress.json 自动生成。位置仅来自已独立复核窗口的 PASS binding 原件；关闭窗口后这些位置不能直接开启。', '',
@@ -106,9 +140,17 @@ def render(catalog, progress):
         for file, digest, window in sorted({(o['file'], o['file_sha256'], o['window']) for o in observed}):
             lines.append('- 原件：`'+window+'/'+file+'`；SHA256 `'+digest+'`。')
         lines.append('')
-    lines += ['## 只读发现但未用于配方的算子', '',
-        '仅凭 binding 原件不能判定一个算子“未用于任何配方”。本版不虚构该清单；待只读普查逐算子原件与实际配方消费清单联合核对后追加。', '',
-        '融合核内部未暴露的 aten/torch_npu 调用仍不可拦截；模块边界可见不代表内部算子可见。执行模式以对应窗口的实际启动与观测证据为准。', '']
+    lines += ['## 只读发现但未作为配方直接写入点的算子', '']
+    appendix = catalog.get('readonly_operator_appendix')
+    if appendix:
+        lines += ['来源为 ca05 历史只读原件，不计入 ca63 的 live binding；这些算子可参与正常推理，但 ca63 未将其作为独立配方的直接写入点。', '',
+                  '只读原件清单 SHA256：`'+appendix['raw_manifest_sha256']+'`。', '',
+                  '| 算子 | 观测调用数 | rank | 原件 schema |', '|---|---:|---|---|']
+        for row in appendix['operators']:
+            lines.append('| '+' | '.join(cell(v) for v in (row['name'], row['calls'], row['ranks'], '; '.join(row['schemas'])))+' |')
+    else:
+        lines.append('未提供可核对的只读原件，不推定任何额外算子可见。')
+    lines += ['', '融合核内部未暴露的 aten/torch_npu 调用仍不可拦截；模块边界可见不代表内部算子可见。执行模式以对应窗口的实际启动与观测证据为准。', '']
     return '\n'.join(lines)
 
 
@@ -119,10 +161,16 @@ def main():
     p.add_argument('--evidence-root', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--write-observations', action='store_true')
+    p.add_argument('--readonly-root', type=Path)
+    p.add_argument('--readonly-review', type=Path)
     a = p.parse_args()
     if a.output.resolve() in {a.catalog.resolve(), a.progress.resolve()}:
         raise ValueError('OUTPUT_OVERWRITES_INPUT')
     catalog, progress = load(a.catalog), load(a.progress)
+    if bool(a.readonly_root) != bool(a.readonly_review):
+        raise ValueError('READONLY_ROOT_AND_REVIEW_REQUIRED_TOGETHER')
+    if a.readonly_root:
+        catalog['readonly_operator_appendix'] = readonly_appendix(a.readonly_root, a.readonly_review)
     observed = observations(catalog, progress, a.evidence_root, a.progress.parent)
     for c in catalog['contracts']:
         c['a2_observations'] = observed[c['id']]

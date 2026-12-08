@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-08T05:09:57.309049+00:00",
+  "updated_at": "2026-12-08T05:32:38.434506+00:00",
   "cumulative_fault_recovery": 61,
   "total_public_names": 65,
-  "current_window": "ca63-regression-attention-w08",
-  "current_open_names": 14,
+  "current_window": "ca63-regression-kv-w09",
+  "current_open_names": 10,
   "last_completed_deployment_open_names": 1,
   "rows": [
     {
@@ -1835,8 +1835,34 @@
       ],
       "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
       "qualification_granted": false,
-      "evidence": "ca39-attention-independent-review.json",
+      "evidence": "ca63-regression-attention-independent-review.json",
       "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 256,
+            "consumed": 256,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 256,
+            "consumed": 256,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.572713222820312,
+        "clean_seconds": 0.32623426616191864
+      },
+      "historical_evidence": "ca39-attention-independent-review.json",
+      "single_candidate_status": "INDEPENDENTLY_PASSED",
+      "historical_result": {
         "status": "PASSED",
         "cases": 16,
         "counts": [
@@ -1860,8 +1886,10 @@
         "inject_seconds": 3.534897551871836,
         "clean_seconds": 0.3231965722516179
       },
-      "historical_evidence": "ca39-attention-independent-review.json",
-      "single_candidate_status": "PENDING"
+      "single_candidate": "ca63",
+      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+      "raw_window": "ca63-regression-attention-w08",
+      "raw_manifest_sha256": "f75e36709404f8d9d6555cd41b680d372f7fad49bef4f5dda36a72357c56f6c5"
     },
     {
       "public_name": "activation.swiglu_precision",
@@ -4306,7 +4334,7 @@
   "single_candidate": {
     "candidate": "ca63",
     "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-    "passed": 42,
+    "passed": 43,
     "total": 61
   }
 }

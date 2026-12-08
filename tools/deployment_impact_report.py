@@ -4,6 +4,7 @@ Missing facts remain unknown, including when both sides omit them. No imports
 from candidate code, network access, model loading, binding, or repair occur.
 """
 import argparse
+import copy
 import hashlib
 import json
 from pathlib import Path
@@ -12,14 +13,14 @@ from pathlib import Path
 # These paths select recorded facts, not alternative semantic implementations.
 # A version alone does not prove that installed source/schema/ABI is unchanged.
 FIELDS = {
-    'model_structure': ('model_class', 'model_config_sha256', 'module_structure_sha256'),
+    'model_structure': ('model_class', 'model_config_sha256', 'observed_model_config_sha256', 'module_structure_sha256'),
     'quant_scheme': ('quantization_config_sha256', 'actual_quant_methods_sha256'),
-    'runtime_source': ('software.vllm', 'software.vllm-ascend', 'runtime_source_manifest_sha256'),
+    'runtime_source': ('software.vllm', 'software.vllm-ascend', 'runtime_source_manifest_sha256', 'observed_runtime_sources_sha256'),
     'torch_npu_schema': ('software.torch', 'software.torch-npu', 'operator_schema_manifest_sha256'),
     'cann_acl': ('cann_version', 'driver_version', 'cann_binary_manifest_sha256'),
     'native_abi': ('native_library_manifest_sha256', 'native_abi_observation_sha256'),
     'hardware': ('hardware.soc', 'hardware.sku', 'hardware.firmware'),
-    'topology': ('topology.tp', 'topology.ep', 'topology.pp', 'topology.cp'),
+    'topology': ('topology.tp', 'topology.ep', 'topology.pp', 'topology.pcp', 'topology.dcp'),
     'exec_mode': ('launch.enforce_eager', 'launch.compilation_config',
                   'launch.enable_chunked_prefill', 'launch.max_num_seqs',
                   'launch.max_num_batched_tokens', 'launch.plugins'),
@@ -40,11 +41,79 @@ def fact_at(identity, path):
         if not isinstance(value, dict) or key not in value:
             return None
         value = value[key]
+    if isinstance(value, dict) and 'status' in value and 'value' in value:
+        value = value['value'] if value['status'] == 'known' else None
     if (value is None or value == '' or (isinstance(value, dict) and not value)
             or isinstance(value, str) and value.lower() in
             ('unknown', 'not_observed', 'pending', 'unproven')):
         return None
     return value
+
+
+def verified_embedded_record(value):
+    expected = value.get('sha256')
+    actual = hashlib.sha256(json.dumps({k:v for k,v in value.items() if k!='sha256'},
+        sort_keys=True, separators=(',', ':'), ensure_ascii=True, allow_nan=False).encode()).hexdigest()
+    if expected != actual:
+        raise ValueError('OBSERVATION_RECORD_SHA_MISMATCH')
+
+
+def normalize_identity(value):
+    """Select facts from the existing survey schema; never infer compatibility.
+
+    A selected rank must be explicit. Config hashes below cover recorded config
+    fields only, and are deliberately distinct from the full config-file SHA.
+    """
+    if not isinstance(value, dict):
+        raise ValueError('DEPLOYMENT_IDENTITY_OBJECT_REQUIRED')
+    if value.get('schema') == 'dcat.contract-survey.v1':
+        verified_embedded_record(value)
+        inventory = value['model_capabilities']
+    elif value.get('schema') == 'dcat.model-capabilities.v1':
+        inventory = value
+    else:
+        return copy.deepcopy(value)
+    verified_embedded_record(inventory)
+    if inventory.get('complete_module_tree') is not True:
+        raise ValueError('COMPLETE_MODULE_INVENTORY_REQUIRED')
+    result = copy.deepcopy(inventory.get('environment', {}))
+    modules = inventory['modules']
+    roots = [m for m in modules if m['path'] == '']
+    if len(roots) == 1:
+        result['model_class'] = roots[0]['type']
+    result['observed_model_config_sha256'] = digest(dict(config=inventory['config'],
+                                                       vision_config=inventory.get('vision_config')))
+    fields = ('path', 'type', 'mro', 'geometry', 'vocabulary_shard')
+    structure = []
+    for m in modules:
+        row = {k:m.get(k) for k in fields}
+        row['parameters'] = {name:{k:p.get(k) for k in ('shape', 'dtype', 'stride', 'storage_offset')}
+                             for name,p in m.get('parameters', {}).items()}
+        structure.append(row)
+    result['module_structure_sha256'] = digest(structure)
+    quant = inventory['config'].get('quantization_config')
+    if quant is not None:
+        result['quantization_config_sha256'] = digest(quant)
+    result['actual_quant_methods_sha256'] = digest([
+        dict(path=m['path'], outer=m['quantization'].get('outer'), scheme=m['quantization'].get('scheme'))
+        for m in modules if m.get('quantization')])
+    # Record the observed subset separately. It is not a complete installed
+    # source manifest, and does not prove any unobserved callable equivalent.
+    sources = {}
+    for m in modules:
+        bindings = [(k, m.get(k)) for k in ('forward', 'forward_oot', 'active_forward')]
+        if m.get('quantization'):
+            bindings.append(('quant.apply', m['quantization'].get('apply')))
+        for role, binding in bindings:
+            if isinstance(binding, dict) and binding.get('source_sha256'):
+                sources[m['path']+'/'+role] = {k:binding.get(k) for k in ('module', 'qualname', 'source_sha256')}
+    if sources:
+        result['observed_runtime_sources_sha256'] = digest(sources)
+    result['topology'] = {k:(v.get('value') if v.get('status') == 'known' else None)
+                          for k,v in inventory.get('topology', {}).items()}
+    result['_fact_extraction'] = dict(schema=inventory['schema'], inventory_sha256=inventory['sha256'],
+        config_scope='RECORDED_FIELDS_ONLY', source_scope='OBSERVED_CALLABLES_ONLY')
+    return result
 
 
 def compare(left, right, catalog):
@@ -169,8 +238,10 @@ def main():
     inputs = (args.left, args.right, args.catalog)
     if args.output.resolve() in {p.resolve() for p in inputs}:
         raise ValueError('OUTPUT_MUST_NOT_OVERWRITE_INPUT')
-    report = compare(select(read_json(args.left), args.left_at),
-                     select(read_json(args.right), args.right_at), read_json(args.catalog))
+    left = normalize_identity(select(read_json(args.left), args.left_at))
+    right = normalize_identity(select(read_json(args.right), args.right_at))
+    report = compare(left, right, read_json(args.catalog))
+    report['fact_extraction'] = dict(left=left.get('_fact_extraction'), right=right.get('_fact_extraction'))
     report['inputs'] = {key: dict(file=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
                         for key, path in zip(('left', 'right', 'catalog'), inputs)}
     report['selectors'] = dict(left=args.left_at, right=args.right_at)
