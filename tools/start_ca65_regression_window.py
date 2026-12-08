@@ -15,6 +15,7 @@ def main():
     args = parser.parse_args()
     assert re.fullmatch(r'ca65-regression-[a-z0-9-]+', args.window)
     state = read(DOCS / 'implementation-state.json')
+    assert state.get('execution_directive', {}).get('start_following_ca65_windows') is not False, 'OWNER_PAUSED_FOLLOWING_CA65_WINDOWS'
     assert state['ca65_candidate']['source_manifest_sha256'] == SHA
     assert state['ca65_regression']['source_manifest_sha256'] == SHA
     assert state['current_window']['closed'], 'PREVIOUS_WINDOW_NOT_CLOSED'

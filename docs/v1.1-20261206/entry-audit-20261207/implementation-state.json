@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T07:08:51.877320+00:00",
-  "status": "CA65_SINGLE_CANDIDATE_REGRESSION_R1_STARTING",
+  "updated_at": "2026-12-08T07:28:15.022303+00:00",
+  "status": "CA65_SINGLE_CANDIDATE_REGRESSION_R1_ITEM_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1145,9 +1145,9 @@
     "last_completed_deployment_open_names": 1,
     "last_completed_deployment_bound_contracts": 10,
     "current_deployment": "ca65-regression-r1-w01",
-    "current_deployment_open_names": 0,
+    "current_deployment_open_names": 21,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 0
+    "current_deployment_bound_contracts": 9
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -1175,16 +1175,21 @@
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
     "closed": false,
-    "status": "STARTING",
-    "open_names": 0,
-    "fault_active": false,
+    "status": "ITEM_RUNNING",
+    "open_names": 21,
+    "fault_active": true,
     "independent_review_pending": true,
-    "phase": null,
-    "item": null,
-    "bound_contracts": 0,
-    "window_completed_names": [],
+    "phase": "fault",
+    "item": "norm.variance_over",
+    "bound_contracts": 9,
+    "window_completed_names": [
+      "activation.swiglu_precision",
+      "mlp.contribution_loss",
+      "norm.output_gain",
+      "projection.nonfinite"
+    ],
     "failed_items": [],
-    "seconds": 3.2940855380147696
+    "seconds": 1166.985012815334
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
@@ -1696,8 +1701,8 @@
     "cpu_skipped": 4,
     "no_device_status": "BOTH_IMAGES_PASSED_675_ZERO_SKIP",
     "approval": "批准宿主最小修复，ca65 完整回归",
-    "a2_regression_status": "WAIT_CA63_COMPLETION",
-    "a2_030_status": "SEPARATE_APPROVAL_REQUIRED",
+    "a2_regression_status": "R1_RUNNING_PAUSE_AFTER_REVIEW",
+    "a2_030_status": "SUPERSEDED_BY_032_PLAN",
     "changed_product_files": [
       "dcatpfi_tools/b3_serve.py"
     ],
@@ -1707,22 +1712,32 @@
     "host_entry_status": "BOTH_REAL_FACTORIES_AND_PROTOCOLS_PASSED"
   },
   "next_steps": [
-    "ca65在0.26完成R1/R2及其余32名，逐窗独立复核",
-    "ca65完整61项后报批蓝区0.30 R1/R2",
-    "蓝区0.30通过后再修订.86方案；.87仅kit-a5只读"
+    "ca65 R1标准收尾并独立复核；后续窗口暂停",
+    "P1：0.32/Qwen4无设备与源码核查，不加载权重",
+    "提交ca66范围审批，批准后实施及完整61项回归",
+    "0.32实机和.86只读普查分别报批"
   ],
   "ca65_regression": {
     "candidate": "ca65",
     "source_manifest_sha256": "92ee8198d83f3396c7519fe337ac2a2c2e8c5dfe45bac666cab7cd9ff6029b6c",
     "passed": 0,
     "total": 61,
-    "status": "R1_STARTING",
+    "status": "R1_ITEM_RUNNING",
     "windows": [],
     "historical_passed": 61,
     "historical_total": 65,
-    "current_window_completed_count": 0
+    "current_window_completed_count": 4
   },
   "active_candidate": "ca65",
   "active_regression_key": "ca65_regression",
-  "active_progress_file": "a2-ca65-progress.json"
+  "active_progress_file": "a2-ca65-progress.json",
+  "execution_directive": {
+    "owner_decision": "当前 R1 后暂停，新范围用 ca66",
+    "finish_window": "ca65-regression-r1-w01",
+    "after_window": "INDEPENDENT_REVIEW_THEN_PAUSE",
+    "start_following_ca65_windows": false,
+    "next_candidate": "ca66",
+    "product_change_approval": "PENDING_P1_REVIEW",
+    "decision_document": "decision-qwen4-032-ca66-20261208.md"
+  }
 }
