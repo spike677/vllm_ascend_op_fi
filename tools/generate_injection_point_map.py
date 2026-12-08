@@ -29,7 +29,7 @@ def binding_records(value, pointer='', rank=None):
                         sites = [s['site_id'] for s in record['sites'] if isinstance(s, dict) and s.get('site_id')]
                         if sites:
                             yield dict(contract=cid, rank=rank, sites=sites, pointer=here+'/'+cid,
-                                       binding_sha256=record.get('sha256'),
+                                       binding_sha256=record.get('binding_sha256', record.get('sha256')),
                                        recovery_boundary=record.get('proofs', {}).get('recovery_boundary', []))
             yield from binding_records(child, here, rank)
 

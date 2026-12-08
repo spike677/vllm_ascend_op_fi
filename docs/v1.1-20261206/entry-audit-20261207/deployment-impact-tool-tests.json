@@ -10,5 +10,31 @@
     "tools/test_deployment_impact_report.py": "177f31cb36b4efadcb93167813d4d9895dd24b971d11256635f8a924ca72f996"
   },
   "archive_replay": "CA05_RANK0_RECORD_SHA_VERIFIED_AND_PARSED_NO_INFERRED_FACTS",
-  "archive_replay_report_sha256": "bdc8548c4da2095974cc38a46cb2feca47c398ed060f555625096041ef880999"
+  "archive_replay_report_sha256": "bdc8548c4da2095974cc38a46cb2feca47c398ed060f555625096041ef880999",
+  "archived_026_030_fact_comparison": {
+    "status": "PASSED",
+    "scope": "0.26 installed identity versus 0.30 no-device partial facts; not a live 0.30 deployment",
+    "report_sha256": "cd7eaab10616139f4550f916207eb1568cf699aab6eb86f96b4696e46f45089c",
+    "inputs": {
+      "left": {
+        "file": "installed-identity.json",
+        "sha256": "ce6337c72c9abb2d21de26f8d10b1949b2072233bdacfc598c37a8b948685e4f"
+      },
+      "right": {
+        "file": "source-guards.json",
+        "sha256": "7bc8f4b56abd391a6e10882e7fb97e0621c057cb297e42f6099086abf21efffd"
+      },
+      "catalog": {
+        "file": "entry-contract-catalog-annotated-draft.json",
+        "sha256": "c12fbb710ff511c3f0f1dc1a60bd9476d4dd48aaba5c0da0d6777d406daea45e"
+      }
+    },
+    "changed_runtime_fields": [
+      "software.vllm",
+      "software.vllm-ascend"
+    ],
+    "topology": "INSUFFICIENT_EVIDENCE",
+    "affected_review_names": 65,
+    "qualification_granted": false
+  }
 }

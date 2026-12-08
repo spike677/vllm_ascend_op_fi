@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T05:52:12.957187+00:00",
-  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_pre_rope_STARTING",
+  "updated_at": "2026-12-08T06:51:08.183237+00:00",
+  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_native20_ITEM_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1144,10 +1144,10 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
     "last_completed_deployment_bound_contracts": 10,
-    "current_deployment": "ca63-regression-pre-rope-w10",
-    "current_deployment_open_names": 0,
+    "current_deployment": "ca63-regression-native20-w13",
+    "current_deployment_open_names": 1,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 0
+    "current_deployment_bound_contracts": 9
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -1167,24 +1167,24 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca63-regression-pre-rope-w10",
-    "group": "pre_rope",
-    "controller_pid": 3863528,
-    "home_free_bytes": 46498099200,
+    "window": "ca63-regression-native20-w13",
+    "group": "native20",
+    "controller_pid": 4044084,
+    "home_free_bytes": 45440212992,
     "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
     "closed": false,
-    "status": "STARTING",
-    "open_names": 0,
-    "fault_active": false,
+    "status": "ITEM_RUNNING",
+    "open_names": 1,
+    "fault_active": true,
     "independent_review_pending": true,
-    "phase": null,
-    "item": null,
-    "bound_contracts": 0,
+    "phase": "inject",
+    "item": "projection.input_buffer_swap",
+    "bound_contracts": 9,
     "window_completed_names": [],
     "failed_items": [],
-    "seconds": 241.2616988499649
+    "seconds": 523.5309002427384
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
@@ -1210,9 +1210,9 @@
   },
   "single_candidate_regression": {
     "candidate": "ca63",
-    "passed": 53,
+    "passed": 59,
     "total": 61,
-    "status": "pre_rope_STARTING",
+    "status": "native20_ITEM_RUNNING",
     "historical_passed": 61,
     "historical_total": 65,
     "windows": [
@@ -1448,6 +1448,72 @@
         },
         "reviewed_at": "2026-12-08T05:47:53.425023+00:00",
         "qualification_granted": false
+      },
+      {
+        "group": "pre_rope",
+        "window": "ca63-regression-pre-rope-w10",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "kv.key_quant.int4.token_pre",
+          "kv.key_quant.int4.head_pre",
+          "kv.key_quant.fp8_coarse.token_pre",
+          "kv.key_quant.fp8_coarse.head_pre"
+        ],
+        "seconds": 1010.4152009747922,
+        "review": "ca63-regression-pre_rope-independent-review.json",
+        "review_sha256": "d0af9a05f5e1ae812d2e518c48dae87f77337b795001773e8cb3110f81b12938",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-pre-rope-w10-originals.tar.gz",
+          "bytes": 12942523,
+          "sha256": "556b55acf9eb23035856176e22a7ad5f21345834ebda92c315472a53908ef173",
+          "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa"
+        },
+        "reviewed_at": "2026-12-08T06:06:37.224510+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "native_hccl",
+        "window": "ca63-regression-native-hccl-w11",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "comm.allreduce_quant.native"
+        ],
+        "seconds": 802.7118098293431,
+        "review": "ca63-regression-native_hccl-independent-review.json",
+        "review_sha256": "3c46a3723f3ed2609da3aea84f54f86e3116805861c3d0d5bbf86ea39169eacf",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-native-hccl-w11-originals.tar.gz",
+          "bytes": 39900886,
+          "sha256": "a4888201bb13164cd77ea857d8969524c0b61f893f74d4a3571507114f553ac0",
+          "raw_manifest_sha256": "dddbe4d4a2aba946de9c92d23eb57b73573118d2645622c27c35da45acdcbe8e"
+        },
+        "reviewed_at": "2026-12-08T06:22:28.802895+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "native26",
+        "window": "ca63-regression-native26-w12",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "attention.destination_misdirect"
+        ],
+        "seconds": 713.136398319155,
+        "review": "ca63-regression-native26-independent-review.json",
+        "review_sha256": "9fdaaa025221de527d796db51f4dd968ddc98d439a028701fa4e872ba3e09c3f",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-native26-w12-originals.tar.gz",
+          "bytes": 20656029,
+          "sha256": "04a9ee304b4fbef38874e63951a4a264d86fff80f71371ab920596eadf49bfc3",
+          "raw_manifest_sha256": "02880f29919a8fdaab3c7c004d95e3e76c5194924bd78d92e184e3ea9118ffb6"
+        },
+        "reviewed_at": "2026-12-08T06:36:45.069778+00:00",
+        "qualification_granted": false
       }
     ],
     "excluded": [
@@ -1571,6 +1637,37 @@
       "passed": 0,
       "migration": false,
       "status": "WAITING_CA63_STAGE4_COMPLETION"
-    }
-  }
+    },
+    "regression_status": "SUPERSEDED_BY_APPROVED_CA65_NO_A2_STARTED"
+  },
+  "ca65_candidate": {
+    "candidate": "ca65",
+    "published": false,
+    "frozen": false,
+    "files": 467,
+    "source_manifest_sha256": "92ee8198d83f3396c7519fe337ac2a2c2e8c5dfe45bac666cab7cd9ff6029b6c",
+    "wheel_sha256": "4fd9320512c287f059d186ed722ed74a2ec54e102252dfeff3ede77be65eb9f0",
+    "archive_sha256": "682365f465b232b1998563353e7b03d1c3a10d3e73007847d6047e9242b2b3d7",
+    "source_commit": "5464d726bd97170a4d9b0e328c26c7037b721693",
+    "branch": "codex/blue-v11-ca65-20261208",
+    "cpu_tests": 675,
+    "cpu_skipped": 4,
+    "no_device_status": "BOTH_IMAGES_PASSED_675_ZERO_SKIP",
+    "approval": "批准宿主最小修复，ca65 完整回归",
+    "a2_regression_status": "WAIT_CA63_COMPLETION",
+    "a2_030_status": "SEPARATE_APPROVAL_REQUIRED",
+    "changed_product_files": [
+      "dcatpfi_tools/b3_serve.py"
+    ],
+    "call_chain": "ca65-host-call-chain-and-approval.md",
+    "upload_status": "UPLOADED_ARCHIVE_SHA_VERIFIED",
+    "upload_authorization": "授权 ca65 上传并继续验证",
+    "host_entry_status": "BOTH_REAL_FACTORIES_AND_PROTOCOLS_PASSED"
+  },
+  "next_steps": [
+    "ca63 Native20/41完成并独立复核",
+    "ca65双镜像无设备和真实宿主入口检查（上传具体授权待答）",
+    "ca65在0.26上从0开始完整61项",
+    "报批ca65蓝区0.30 R1/R2；其后再更新.86"
+  ]
 }

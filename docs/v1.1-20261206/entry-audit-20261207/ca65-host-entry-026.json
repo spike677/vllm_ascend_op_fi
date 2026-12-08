@@ -1,0 +1,42 @@
+{
+  "status": "PASSED",
+  "model_loaded": false,
+  "inference_executed": false,
+  "devices": false,
+  "arguments_sha256": "45d3bc9aa6b138949f6a7a28d28843c29edc22c898b265414e110d188fa0d917",
+  "host_source_sha256": "5220e8df544b206363362fe5b578fce2c4fcf20c3810a0c875aaf445244503f4",
+  "vllm_version": "0.26.0+empty",
+  "unknown_option_exit": 2,
+  "selected_entry": "vllm.entrypoints.openai.api_server",
+  "error_protocol": "vllm.entrypoints.openai.engine.protocol",
+  "sources": {
+    "/vllm-workspace/vllm/vllm/entrypoints/openai/api_server.py": "cce85dec645515eb38e7b4eb7711eb6a265731b9e1d3bd958ac8a1b1e87ac207",
+    "/vllm-workspace/vllm/vllm/entrypoints/serve/utils/api_utils.py": "806006f39f8e2605094cae9754ba993a9a5c3f69f32ba3fc7e8141a5b776fd07",
+    "/vllm-workspace/vllm/vllm/entrypoints/openai/cli_args.py": "c0deeb051627e1eb54d0b4bb00cf0f751d55729c3ff41377cef58d9c48d9d129",
+    "/vllm-workspace/vllm/vllm/utils/argparse_utils.py": "e00efebd4e4f459391769ab8a46af9401e830e3be5226abcacfdfd09a77c6a4d",
+    "/vllm-workspace/vllm/vllm/entrypoints/openai/engine/protocol.py": "301f15fe94aa47d786883da1a07ea7bb62592978a63aac849f588f1cd5bdad56"
+  },
+  "actual_factory_callers": [
+    "build_and_serve",
+    "build_and_serve_renderer"
+  ],
+  "routes_first": [
+    "/b3/control",
+    "/b3/readiness",
+    "/v1/completions",
+    "/v1/chat/completions"
+  ],
+  "asgi": {
+    "/v1/completions": {
+      "success": 200,
+      "error": 400,
+      "real_error_type": "vllm.entrypoints.openai.engine.protocol.ErrorResponse"
+    },
+    "/v1/chat/completions": {
+      "success": 200,
+      "error": 400,
+      "real_error_type": "vllm.entrypoints.openai.engine.protocol.ErrorResponse"
+    },
+    "readiness": 200
+  }
+}

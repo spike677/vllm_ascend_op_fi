@@ -5,7 +5,7 @@ from tools.generate_injection_point_map import binding_records, render
 class InjectionPointMapTests(unittest.TestCase):
     def test_only_passed_actual_sites_are_positions(self):
         raw = {'ranks': [{'rank': 1, 'value': {'bindings': {
-            'C01': {'status': 'PASS', 'sites': [{'site_id': 'real.layer'}]},
+            'C01': {'status': 'PASS', 'sites': [{'site_id': 'real.layer'}], 'binding_sha256': 'binding-proof'},
             'C06': {'status': 'unknown', 'sites': [{'site_id': 'hypothetical'}]},
             'C14': {'status': 'PASS', 'sites': []},
         }}}]}
@@ -13,6 +13,7 @@ class InjectionPointMapTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]['sites'], ['real.layer'])
         self.assertEqual(rows[0]['rank'], 1)
+        self.assertEqual(rows[0]['binding_sha256'], 'binding-proof')
         self.assertEqual(rows[0]['pointer'], '/ranks/0/value/bindings/C01')
 
     def test_unknown_contract_has_no_invented_location(self):

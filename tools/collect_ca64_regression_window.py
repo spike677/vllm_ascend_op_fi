@@ -128,12 +128,12 @@ print(json.dumps(dict(path=str(a),bytes=a.stat().st_size,sha256=hashlib.sha256(a
         name = row['public_name']
         if name in review['results']:
             row.setdefault('historical_result', row.get('result'))
-            row.update(evidence=review_path.name, result=review['results'][name],
+            row.update(status='A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED', evidence=review_path.name, result=review['results'][name],
                 single_candidate_status='INDEPENDENTLY_PASSED', single_candidate='ca64',
                 source_manifest_sha256=SHA, raw_window=args.window,
                 raw_manifest_sha256=meta['raw_manifest_sha256'])
     passed = sum(r.get('single_candidate_status') == 'INDEPENDENTLY_PASSED' for r in progress['rows'])
-    progress.update(updated_at=now, current_open_names=0, current_window=None)
+    progress.update(updated_at=now, current_open_names=0, current_window=None, cumulative_fault_recovery=passed)
     progress['single_candidate'].update(passed=passed)
     write(DOCS / 'a2-ca64-progress.json', progress)
     state = read(DOCS / 'implementation-state.json')

@@ -1,0 +1,86 @@
+{
+  "status": "PASSED",
+  "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+  "raw_manifest_sha256": "dddbe4d4a2aba946de9c92d23eb57b73573118d2645622c27c35da45acdcbe8e",
+  "bindings": "5/38",
+  "open_names": "1/65",
+  "name_states": {
+    "unavailable": 0,
+    "unknown": 64,
+    "available_unvalidated": 1,
+    "validated": 0
+  },
+  "results": {
+    "comm.allreduce_quant.native": {
+      "status": "PASSED",
+      "cases": 16,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 1,
+          "applied": 12384,
+          "consumed": 12384,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 1,
+          "applied": 12384,
+          "consumed": 12384,
+          "failed": 0
+        }
+      ],
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "inject_seconds": 5.364803642965853,
+      "clean_seconds": 0.31676635006442666
+    }
+  },
+  "capture_proofs": {
+    "baseline": [
+      {
+        "rank": 0,
+        "calls": 516,
+        "report_sha256": "7ddc80dd0d84961e07e7ddc088471cd4c359958edeef5445cd9acd685899e552",
+        "counts": null
+      },
+      {
+        "rank": 1,
+        "calls": 516,
+        "report_sha256": "ccdb44fd04f353686aab97732aacf21fdcc21c37fb517d1654e2e21c10d5d865",
+        "counts": null
+      }
+    ],
+    "comm.allreduce_quant.native": [
+      {
+        "rank": 0,
+        "calls": 1032,
+        "report_sha256": "1cdbafd4a04a7f478ec5921ea29c7f345d6159e9747beeee32138999e5bf3891",
+        "counts": {
+          "@tp": [
+            1548,
+            1548,
+            0
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "calls": 1032,
+        "report_sha256": "c82ed05acd27afca895f88170e7217c7e44f474a3b75fa7fae53f7981754b63e",
+        "counts": {
+          "@tp": [
+            1548,
+            1548,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "collective_scope": "REAL_NATIVE_HCCL_PRIVATE_OPERAND_SYNC_SUM_CALLER_UNCHANGED",
+  "qualification_granted": false,
+  "seconds": 802.7118098293431,
+  "external_request_order_and_parameters_equal_to_c22": true,
+  "review_orchestrator_sha256": "836c40b2c65d0cda2d106561c8eba04aae775e57837d54096e49081a7bef4231"
+}

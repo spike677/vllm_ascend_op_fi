@@ -41,7 +41,7 @@
 
 ### 已独立复核的 ca63 窗口
 
-截至 2026-12-08T05:47:53.425023+00:00：历史累计 **61/65**；单一 ca63 **53/61**。下表均为新进程、新绑定、新原件；当前部署状态以 implementation-state.json 为准。
+截至 2026-12-08T06:36:45.069778+00:00：历史累计 **61/65**；单一 ca63 **59/61**。下表均为新进程、新绑定、新原件；当前部署状态以 implementation-state.json 为准。
 
 |窗口|通过名字数|失败|窗口秒数|独立复核|
 |---|---:|---:|---:|---|
@@ -54,3 +54,6 @@
 |collective|1|0|1063.61|[ca63-regression-collective-independent-review.json](ca63-regression-collective-independent-review.json)|
 |attention|1|0|725.41|[ca63-regression-attention-independent-review.json](ca63-regression-attention-independent-review.json)|
 |kv|10|0|1685.93|[ca63-regression-kv-independent-review.json](ca63-regression-kv-independent-review.json)|
+|pre_rope|4|0|1010.42|[ca63-regression-pre_rope-independent-review.json](ca63-regression-pre_rope-independent-review.json)|
+|native_hccl|1|0|802.71|[ca63-regression-native_hccl-independent-review.json](ca63-regression-native_hccl-independent-review.json)|
+|native26|1|0|713.14|[ca63-regression-native26-independent-review.json](ca63-regression-native26-independent-review.json)|
