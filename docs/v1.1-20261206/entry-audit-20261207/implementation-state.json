@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T08:23:21.287072+00:00",
-  "status": "Q1_REPORT_READY_AWAITING_STORAGE_DRIVER_DOWNLOAD_APPROVALS",
+  "updated_at": "2026-12-08T22:39:25.962332+08:00",
+  "status": "S0_BACKUP_FILE_RESTORE_VERIFIED_UPGRADE_BLOCKED",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1800,11 +1800,11 @@
     "decision_document": "q1-qwen4-report-20261208.md",
     "target": "QWEN4_OFFICIAL_IMAGE",
     "ca66_032_proposal": "SUPERSEDED_BEFORE_IMPLEMENTATION",
-    "current_authorized_phase": "SYSTEM_BACKUP_AND_RESCUE_VALIDATION_NO_UPGRADE",
+    "current_authorized_phase": "BACKUP_REPORT_COMPLETE_NO_UPGRADE",
     "yellow86_87_tasks": "PAUSED_BY_OWNER",
     "driver_upgrade_authorized": false,
     "weight_download_authorized": true,
-    "new_npu_windows_authorized": "S2_S3_ONLY_AFTER_S1_GATES",
+    "new_npu_windows_authorized": "PAUSED: latest instruction says report before any upgrade; S1-S4 not started",
     "driver_upgrade_conditions": "s0-upgrade-runbook-20261208.md",
     "latest_owner_instruction": "2026-12-08: 完成备份、救援恢复验证及驱动/固件配套核实后报告；暂不升级。",
     "previous_conditional_upgrade_authorization": "SUPERSEDED_BY_NO_UPGRADE_PENDING_REPORT"
@@ -1845,10 +1845,12 @@
     "state": "s0-state.json",
     "model": "SHA_VERIFIED_COMPLETE",
     "maintenance_started": false,
-    "updated_at": "2026-12-08T20:01:45.562029+08:00",
+    "updated_at": "2026-12-08T22:39:25.962332+08:00",
     "materials_research": "s0-materials-research-receipt.json",
-    "status": "S0_GATES_NOT_MET",
-    "current_directive": "READ_ONLY_FEASIBILITY_NO_UPGRADE",
-    "backup_review": "s0-backup-rollback-feasibility-20261208.md"
+    "status": "S0_BACKUP_FILE_RESTORE_VERIFIED_UPGRADE_BLOCKED",
+    "current_directive": "BACKUP_REPORT_COMPLETE_NO_UPGRADE",
+    "backup_review": "s0-backup-rollback-feasibility-20261208.md",
+    "backup_result": "cold partitions and independent file-image restore PASS; restored-copy boot/NPU not proven",
+    "report": "s0-system-backup-and-rescue-20261208.md"
   }
 }

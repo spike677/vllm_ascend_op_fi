@@ -1,0 +1,67 @@
+{
+  "purpose": "Return to original OS after rescue; not booting a restored backup",
+  "checked_regular_files": 34306,
+  "matching_regular_files": 34306,
+  "mismatched_paths": [],
+  "services": {
+    "actions.runner.Computing-Availability-Tools-DemonCAT.linux-arm64-npu-910b-2.service": "active",
+    "atd.service": "active",
+    "atk-relay-precision-liv.service": "active",
+    "crond.service": "active",
+    "kubelet.service": "active",
+    "mindcluster-containerd.service": "active",
+    "precision-op22-cann930-relay.service": "active",
+    "pt-expm1-relay.service": "active",
+    "docker.service": "active"
+  },
+  "extra_checks": {
+    "firmware-components": {
+      "exit": 0,
+      "sha256": "cf485cefda3447263bbf90ea79f4e04c6079d794855c8e93c1ef2501900abf8d"
+    },
+    "hardware-base": {
+      "exit": 0,
+      "sha256": "81e5ff154f09e37e272aa6236017662fc98f4596957f0b8f0fd020a6629fc82d"
+    },
+    "docker-timeout": {
+      "exit": 0,
+      "sha256": "d6f8258a87788bd2b49d9df9dc5c6dcf84e835ad5ba58de6d616a3702bd4f103"
+    },
+    "original_containers": [
+      {
+        "id": "fdbf2e5e36a66c2a54b44e61478ac64c257cbfa4a5258629e9e64882bc76674a",
+        "name": "/ptq_02ce82e595c6c57e_op22-r1-062928-aclnnLogicalOr-c00_dev5_slot0_80826b03",
+        "state": "exited",
+        "restart_policy": {
+          "Name": "no",
+          "MaximumRetryCount": 0
+        }
+      },
+      {
+        "id": "005685fc5fa2acd7a5c0d7008032d650ede40fb56bb07b2e082b36ca78a61ab5",
+        "state": "NOT_PRESENT",
+        "exit": 1
+      },
+      {
+        "id": "e55c62ed7220f9f7c0613c19906057901ef043ff50e957bb04bf71c28e04457c",
+        "name": "/atk_npu_bridge",
+        "state": "running",
+        "restart_policy": {
+          "Name": "unless-stopped",
+          "MaximumRetryCount": 0
+        }
+      },
+      {
+        "id": "a8eeda3a5db34389fbcc83fdd8cabc99d687ac1db5aa4011a0586f2a9f0ddc4c",
+        "name": "/gyl_test",
+        "state": "running",
+        "restart_policy": {
+          "Name": "no",
+          "MaximumRetryCount": 0
+        }
+      }
+    ]
+  },
+  "original_receipt_sha256": "8f194e3975ce75bb1539f01972ba7715f2bcdec711f0413e1a1a1ac7cd8d2d73",
+  "note": "Temporary jobs not blindly replayed; one original stopped, one absent; new ATK abs dispatched by controller. auditd/libvirt were not in pre-maintenance running list and fail at current boot; no package changes made."
+}

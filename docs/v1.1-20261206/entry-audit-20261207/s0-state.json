@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-08T21:40:46.552124+08:00",
-  "status": "S0_PREPARATION_S1_BLOCKED",
+  "updated_at": "2026-12-08T22:39:25.962332+08:00",
+  "status": "S0_BACKUP_FILE_RESTORE_VERIFIED_UPGRADE_BLOCKED",
   "authorization_attachment": "da56ae1e-7a12-4e4d-bd8e-2adc0924cf86",
   "driver_target": "26.1.0",
   "driver_installed": false,
-  "services_stopped": true,
+  "services_stopped": false,
   "host_rebooted": true,
   "model_verified_files": 37,
   "dual_custody_verified_archives": 15,
@@ -63,7 +63,7 @@
     "local_tcp_443": "TIMEOUT",
     "independent_recovery_confirmed": true,
     "history_review": "s0-bmc-recovery-check-20261208.md",
-    "verification_scope": "Official ISO boot, SOL rescue shell, production LVM visible and unmounted/read-only; normal OS return pending",
+    "verification_scope": "Official ISO rescue boot, serial shell, LVM/network access, independent cold copy and new-file restore verified; original OS return verified; restored-copy boot not proven",
     "console_recovery_drill_performed": true,
     "power_action_performed": false,
     "jump_endpoint": "123.60.231.86:2167",
@@ -79,13 +79,14 @@
       "KVM": 2198,
       "VMM": 8208
     },
-    "boot_override": "CD/DVD once"
+    "boot_override": "Unspecified / Once",
+    "session_closed": true,
+    "normal_reboot_performed": true
   },
   "blockers": [
-    "exact_25.5.0.b060_rollback_package",
-    "official_2610_install_rollback_procedure",
-    "exact_hardware_kernel_support_evidence",
-    "firmware_retention_or_official_upgrade_rollback_evidence"
+    "official_2610_pairing_for_910B4_current_kernel_and_7.8.0.5.201",
+    "exact_b060_package_or_validated_restored_copy_boot_and_NPU_acceptance",
+    "firmware_flash_rollback_if_firmware_upgrade_required"
   ],
   "baseline_reproduction": "DUAL_CUSTODY_VERIFIED",
   "runbook": "s0-upgrade-runbook-20261208.md",
@@ -103,7 +104,7 @@
   ],
   "materials_research": "s0-materials-research-receipt.json",
   "driver_signature": "VALIDSIG_OFFICIAL_FINGERPRINT_MATCHED",
-  "maintenance_started": true,
+  "maintenance_started": false,
   "current_directive": "BACKUP_AND_RESCUE_VALIDATION_NO_UPGRADE",
   "backup_rollback_review": "s0-backup-rollback-feasibility-20261208.md",
   "backup_replaces_exact_package": false,
@@ -125,7 +126,7 @@
       "independent_jump_copy_sha_match": true,
       "virtual_cd_full_read_sha_match": true,
       "virtual_media_protocol": "NFS; temporary read-only public ISO export restricted to 124 BMC",
-      "virtual_media_session_count": 1
+      "virtual_media_session_count": 0
     },
     "sol_login_prompt_seen": true,
     "html5_console_picture_seen": true,
@@ -136,7 +137,7 @@
     "offline_backup_tool_sha256": "34aca9c8aa653c697c86ffdc49226018e5bb92d31c84d81567f989ad5eb4458b",
     "live_root_rejection_test": "PASS: SOURCE_MOUNTED_WRITABLE:root",
     "pre_rescue_inventory": "pre-rescue-20261208T130412Z; all commands passed; private local copy stored",
-    "rescue_phase": "COLD_PARTITION_STREAM_TO_INDEPENDENT_JUMP",
+    "rescue_phase": "COMPLETE: original OS and recorded services restored; no upgrade",
     "rescue_shell_and_storage_verified": true,
     "offline_stream_tool_sha256": "34ee41b65dc8426c4774dcfa0f1737e107e79c002745d104d87522f3a352ebce",
     "cold_destination": "/home/dcat-s0-rescue-20261208/private-system-backup/cold-20261208T133949Z",
@@ -144,7 +145,75 @@
     "receiver_tests": "3/3: valid data, wrong length rejected, truncated gzip rejected",
     "source_partitions": "root/boot/EFI/home/swap unmounted, block-device read-only; /dev/sdb untouched",
     "production_home_rw_mount": "Rejected by automatic review; never executed; replaced with SSH stream to independent jump",
-    "keyboard_issue": "Nested HTML5 KVM keys appeared as Unidentified; preset Ctrl+Alt+Del gracefully restarted rescue; second ISO boot uses rd.break=pre-pivot and serial root shell"
+    "keyboard_issue": "Nested HTML5 KVM keys appeared as Unidentified; preset Ctrl+Alt+Del gracefully restarted rescue; second ISO boot uses rd.break=pre-pivot and serial root shell",
+    "cold_partition_images": {
+      "status": "COLD_PARTITION_IMAGES_VERIFIED",
+      "elapsed_seconds": 2452.1,
+      "partitions": [
+        {
+          "name": "root",
+          "raw_bytes": 75161927680,
+          "raw_sha256": "4098b3e66f538651a1708a8e6aece2171288ef5b7b17a1b9ef995f916c623bae",
+          "gzip_bytes": 28071526412,
+          "gzip_sha256": "0049b1a72f57cba2c984fd3335d3310fb5b959e712abf56ef8b053ac100cf8c6",
+          "path": "/home/dcat-s0-rescue-20261208/private-system-backup/cold-20261208T133949Z/root.img.gz",
+          "decompression_verified": true,
+          "source_sha256": "4098b3e66f538651a1708a8e6aece2171288ef5b7b17a1b9ef995f916c623bae"
+        },
+        {
+          "name": "boot",
+          "raw_bytes": 1073741824,
+          "raw_sha256": "71348b32fa532ed4690a1583192b701ac457a6d3dcede6029ab2d2d7a7e0417c",
+          "gzip_bytes": 440363732,
+          "gzip_sha256": "216926a6d318f6e971b113a7a19a3ba70ddfa2c91013505d2a8f0e5954667727",
+          "path": "/home/dcat-s0-rescue-20261208/private-system-backup/cold-20261208T133949Z/boot.img.gz",
+          "decompression_verified": true,
+          "source_sha256": "71348b32fa532ed4690a1583192b701ac457a6d3dcede6029ab2d2d7a7e0417c"
+        },
+        {
+          "name": "efi",
+          "raw_bytes": 629145600,
+          "raw_sha256": "a5b00e63d928419c327b8685d6a8568ba4c1953679732d9d14ad397727bb1808",
+          "gzip_bytes": 83505955,
+          "gzip_sha256": "a806a7ac145ebf2af89a05f4cb9ad3956716843242878c94d97b9e67bbc9f64d",
+          "path": "/home/dcat-s0-rescue-20261208/private-system-backup/cold-20261208T133949Z/efi.img.gz",
+          "decompression_verified": true,
+          "source_sha256": "a5b00e63d928419c327b8685d6a8568ba4c1953679732d9d14ad397727bb1808"
+        }
+      ],
+      "receipt_sha256": "0af928e071be5ddabbfda184573b6f2e1d8dd2416a4ecee0def80a3e7374f0b0"
+    },
+    "return_to_original_os": {
+      "kernel": "4.19.90-2112.8.0.0131.oe1.aarch64",
+      "driver": "25.5.0.b060",
+      "firmware_components": "7.8.0.5.201 on both devices",
+      "npu_health": {
+        "2": "OK",
+        "5": "OK"
+      },
+      "matching_regular_files": 34306,
+      "services": {
+        "actions.runner.Computing-Availability-Tools-DemonCAT.linux-arm64-npu-910b-2.service": "active",
+        "atd.service": "active",
+        "atk-relay-precision-liv.service": "active",
+        "crond.service": "active",
+        "kubelet.service": "active",
+        "mindcluster-containerd.service": "active",
+        "precision-op22-cann930-relay.service": "active",
+        "pt-expm1-relay.service": "active",
+        "docker.service": "active"
+      },
+      "temporary_docker_timeout_removed": true,
+      "note": "Original OS boot; not restored-image boot"
+    },
+    "temporary_nfs_cleanup": "export removed, nfs-server inactive as before, ISO loop mount removed; files retained",
+    "cold_file_restore": {
+      "status": "PASS_FILE_RESTORE_ONLY",
+      "elapsed_seconds": 1015.8,
+      "partitions_passed": 3,
+      "receipt": "s0-cold-file-restore-receipt.json"
+    },
+    "remaining_restore_gap": "Booting restored copy and validating NPU/inference not performed; production partitions not overwritten; home and NPU Flash excluded"
   },
   "maintenance_purpose": "RESCUE_BACKUP_ONLY_NO_UPGRADE"
 }
