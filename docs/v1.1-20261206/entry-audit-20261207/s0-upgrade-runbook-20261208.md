@@ -11,7 +11,7 @@
 - 公开 25.5.0 RPM 内部版本 `V100R001C23SPC005B219`，当前 b060 为 `V100R001C23SPC003B219`，不能替代精确回退包。
 - 26.1.0 RPM 的 `compatible_version_fw=[7.0.0,9.9.9]` 只是包内元数据，尚不能替代固件升级要求的官方说明。当前固件 7.8.0.5.201 保持不动。
 - 910B4 + 当前实际内核的官方支持、26.1.0 安装/降级步骤、CANN 9.1 兼容说明尚需归档，不能用相近系统版本代替。
-- BMC `51.62.9.124` 地址已核实，但独立远程接管未证实，见 `s0-bmc-recovery-check-20261208.md`。
+- BMC `51.62.9.124` 已通过独立跳板机 `123.60.231.86:2167` 成功登录并只读核对，带外访问已确认，见 `s0-bmc-recovery-check-20261208.md`。未进行重启/控制台恢复演练。发现现存 PSU 2 输入电源 Critical 告警，维护前需评估供电状态；未操作电源或清除告警。
 
 官方包地址：<https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/Ascend%20HDK/Ascend%20HDK%2026.1.0/Ascend-hdk-910b-npu-driver_26.1.0_linux-aarch64.run>。华为要求校验软件签名的说明：<https://support.huaweicloud.com/intl/en-us/bpicg-bms/en-us_topic_0000001163456401.html>。
 

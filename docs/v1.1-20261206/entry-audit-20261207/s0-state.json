@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T11:05:04.761144+00:00",
+  "updated_at": "2026-12-08T11:27:27.753459+00:00",
   "status": "S0_PREPARATION_S1_BLOCKED",
   "authorization_attachment": "da56ae1e-7a12-4e4d-bd8e-2adc0924cf86",
   "driver_target": "26.1.0",
@@ -49,15 +49,40 @@
     "local_ipmi_passed": true,
     "local_tcp_22": "TIMEOUT",
     "local_tcp_443": "TIMEOUT",
-    "independent_recovery_confirmed": false,
-    "history_review": "s0-bmc-recovery-check-20261208.md"
+    "independent_recovery_confirmed": true,
+    "history_review": "s0-bmc-recovery-check-20261208.md",
+    "verification_scope": "BMC_AUTHENTICATED_MANAGEMENT_READS_ONLY",
+    "console_recovery_drill_performed": false,
+    "power_action_performed": false,
+    "jump_endpoint": "123.60.231.86:2167",
+    "jump_os_hostname": "CENT76-AI",
+    "jump_os_address": "51.62.10.167",
+    "via_jump_tcp_22": "OPEN",
+    "via_jump_tcp_443": "OPEN",
+    "authenticated_prompt": "iBMC:/->",
+    "power_state": "On",
+    "management_services": {
+      "SSH": 22,
+      "HTTPS": 443,
+      "KVM": 2198
+    }
   },
   "blockers": [
     "exact_25.5.0.b060_rollback_package",
-    "official_install_rollback_kernel_firmware_compatibility_evidence",
-    "independent_BMC_recovery_access"
+    "official_install_rollback_kernel_firmware_compatibility_evidence"
   ],
   "baseline_reproduction": "DUAL_CUSTODY_VERIFIED",
   "runbook": "s0-upgrade-runbook-20261208.md",
-  "baseline_receipt": "s0-baseline-reproduction-receipt.json"
+  "baseline_receipt": "s0-baseline-reproduction-receipt.json",
+  "maintenance_observations": [
+    {
+      "severity": "Critical",
+      "code": "0x0300000D",
+      "event_time_as_reported": "2026-10-02 20:01:34",
+      "description": "PSU 2 AC/DC input lost or out-of-range",
+      "pre_existing": true,
+      "intentional_single_psu_confirmed": false,
+      "alarm_cleared": false
+    }
+  ]
 }
