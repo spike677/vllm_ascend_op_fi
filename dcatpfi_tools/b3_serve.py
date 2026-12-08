@@ -1,8 +1,9 @@
-"""Additive 0.26 B.3 API; ordinary requests share the real vLLM scheduler."""
+"""Additive reviewed-runtime B.3 API; ordinary requests share the real vLLM scheduler."""
 import asyncio
 import contextvars
 import copy
 import hashlib
+import importlib
 import json
 import os
 import uuid
@@ -19,7 +20,34 @@ def install_engine():
 install_engine()  # Also executes in multiprocessing-spawn EngineCore imports.
 
 
-def install(api_server):
+def api_components(version=None, import_module=None):
+    """Select one reviewed host API family; imports never trigger a fallback."""
+    if version is None:
+        from importlib.metadata import version as installed_version
+        version = installed_version('vllm')
+    load = import_module or importlib.import_module
+    upstream = version.split('+', 1)[0]
+    if upstream == '0.26.0':
+        api = load('vllm.entrypoints.openai.api_server')
+        parts = (api, api.cli_env_setup, api.make_arg_parser,
+                 api.FlexibleArgumentParser, api.validate_parsed_serve_args)
+        error_protocol = 'vllm.entrypoints.openai.engine.protocol'
+    elif upstream == '0.30.0':
+        api = load('vllm.entrypoints.launchers.api_server.entry')
+        cli = load('vllm.entrypoints.launchers.cli_args')
+        utils = load('vllm.entrypoints.serve.utils.api_utils')
+        parser = load('vllm.utils.argparse_utils')
+        parts = (api, utils.cli_env_setup, cli.make_arg_parser,
+                 parser.FlexibleArgumentParser, cli.validate_parsed_serve_args)
+        error_protocol = 'vllm.entrypoints.serve.engine.protocol'
+    else:
+        raise ValueError('B3_HOST_RUNTIME_VERSION_UNREVIEWED:'+version)
+    if not all(callable(p) for p in (*parts[1:], api.build_app, api.run_server)):
+        raise ValueError('B3_HOST_API_ENTRY_UNPROVEN')
+    return (*parts, error_protocol)
+
+
+def install(api_server, *, error_protocol='vllm.entrypoints.openai.engine.protocol'):
     from fastapi import APIRouter,Request
     from fastapi.responses import JSONResponse
     import httpx
@@ -83,7 +111,7 @@ def install(api_server):
             return JSONResponse(dict(ready=not c.gate.quarantined,recovery_required=c.gate.quarantined,
                                      inflight=c.gate.inflight,mode=c.mode),status_code=503 if c.gate.quarantined else 200)
         async def invoke(data,raw_request,chat,c,internal=False):
-            from vllm.entrypoints.openai.engine.protocol import ErrorResponse
+            ErrorResponse=importlib.import_module(error_protocol).ErrorResponse
             rid=data.setdefault('request_id',uuid.uuid4().hex)
             key=hashlib.sha256(json.dumps({k:v for k,v in data.items() if k!='request_id'},sort_keys=True).encode()).hexdigest()
             if chat:
@@ -138,12 +166,12 @@ def main():
         import secrets
         os.environ['DCAT_V11_HOST_ATTESTATION_KEY']=secrets.token_hex(32)
     import uvloop
-    from vllm.entrypoints.openai import api_server
-    api_server.cli_env_setup()
-    parser=api_server.make_arg_parser(api_server.FlexibleArgumentParser(description='B3 dedicated candidate'))
+    api_server,cli_setup,make_parser,parser_type,validate_args,error_protocol=api_components()
+    cli_setup()
+    parser=make_parser(parser_type(description='B3 dedicated candidate'))
     args=parser.parse_args()
     if args.host!='127.0.0.1' or args.enable_prefix_caching:raise ValueError('B3_PRIVATE_PREFIX_DISABLED_REQUIRED')
-    api_server.validate_parsed_serve_args(args);install(api_server)
+    validate_args(args);install(api_server,error_protocol=error_protocol)
     uvloop.run(api_server.run_server(args))
 
 
