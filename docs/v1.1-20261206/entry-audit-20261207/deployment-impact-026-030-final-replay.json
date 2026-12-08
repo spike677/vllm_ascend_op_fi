@@ -1,0 +1,2049 @@
+{
+  "schema": "dcat.deployment-impact-report.v1",
+  "purpose": "REVIEW_SCOPE_PREDICTION_ONLY",
+  "admission_decision": null,
+  "compatibility_decision": null,
+  "recovery_decision": null,
+  "dimensions": {
+    "model_structure": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "changed_fields": [],
+      "unknown_fields": [
+        "model_class",
+        "model_config_sha256",
+        "observed_model_config_sha256",
+        "module_structure_sha256"
+      ],
+      "fields": [
+        {
+          "path": "model_class",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "model_config_sha256",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "observed_model_config_sha256",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "module_structure_sha256",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        }
+      ]
+    },
+    "quant_scheme": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "changed_fields": [],
+      "unknown_fields": [
+        "quantization_config_sha256",
+        "actual_quant_methods_sha256"
+      ],
+      "fields": [
+        {
+          "path": "quantization_config_sha256",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "actual_quant_methods_sha256",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        }
+      ]
+    },
+    "runtime_source": {
+      "status": "CHANGED_WITH_GAPS",
+      "changed_fields": [
+        "software.vllm",
+        "software.vllm-ascend"
+      ],
+      "unknown_fields": [
+        "runtime_source_manifest_sha256",
+        "observed_runtime_sources_sha256"
+      ],
+      "fields": [
+        {
+          "path": "software.vllm",
+          "status": "CHANGED",
+          "left_sha256": "cb185074023a1c9c5f744bac8a8703b16a6686bcf90e18b467d35011c3086b4b",
+          "right_sha256": "a0d29448824c2e271d331ff248bd395479dc9a679941922228580bea6d458fee"
+        },
+        {
+          "path": "software.vllm-ascend",
+          "status": "CHANGED",
+          "left_sha256": "a6f29e78200eaae495e9a8b3f5a0953326fd45121fc652756f388ed54c90726e",
+          "right_sha256": "41b2fccc94b88d3919d60bc6c9fcc830a1daed4afddf98333bc14c11d7ef27c7"
+        },
+        {
+          "path": "runtime_source_manifest_sha256",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "observed_runtime_sources_sha256",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        }
+      ]
+    },
+    "torch_npu_schema": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "changed_fields": [],
+      "unknown_fields": [
+        "software.torch",
+        "software.torch-npu",
+        "operator_schema_manifest_sha256"
+      ],
+      "fields": [
+        {
+          "path": "software.torch",
+          "status": "UNKNOWN",
+          "left_sha256": "73e1ed0674dd5d296223a44be0e440e48b8df0c0812584bd30151b849f6d42f4",
+          "right_sha256": null
+        },
+        {
+          "path": "software.torch-npu",
+          "status": "UNKNOWN",
+          "left_sha256": "4f999122c9918bbbbff7527885cc1018b695964dd8b521000686ef476517e72c",
+          "right_sha256": null
+        },
+        {
+          "path": "operator_schema_manifest_sha256",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        }
+      ]
+    },
+    "cann_acl": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "changed_fields": [],
+      "unknown_fields": [
+        "cann_version",
+        "driver_version",
+        "cann_binary_manifest_sha256"
+      ],
+      "fields": [
+        {
+          "path": "cann_version",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "driver_version",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "cann_binary_manifest_sha256",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        }
+      ]
+    },
+    "native_abi": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "changed_fields": [],
+      "unknown_fields": [
+        "native_library_manifest_sha256",
+        "native_abi_observation_sha256"
+      ],
+      "fields": [
+        {
+          "path": "native_library_manifest_sha256",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "native_abi_observation_sha256",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        }
+      ]
+    },
+    "hardware": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "changed_fields": [],
+      "unknown_fields": [
+        "hardware.soc",
+        "hardware.sku",
+        "hardware.firmware"
+      ],
+      "fields": [
+        {
+          "path": "hardware.soc",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "hardware.sku",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "hardware.firmware",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        }
+      ]
+    },
+    "topology": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "changed_fields": [],
+      "unknown_fields": [
+        "topology.tp",
+        "topology.ep",
+        "topology.pp",
+        "topology.pcp",
+        "topology.dcp"
+      ],
+      "fields": [
+        {
+          "path": "topology.tp",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "topology.ep",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "topology.pp",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "topology.pcp",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "topology.dcp",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        }
+      ]
+    },
+    "exec_mode": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "changed_fields": [],
+      "unknown_fields": [
+        "launch.enforce_eager",
+        "launch.compilation_config",
+        "launch.enable_chunked_prefill",
+        "launch.max_num_seqs",
+        "launch.max_num_batched_tokens",
+        "launch.plugins"
+      ],
+      "fields": [
+        {
+          "path": "launch.enforce_eager",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "launch.compilation_config",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "launch.enable_chunked_prefill",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "launch.max_num_seqs",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "launch.max_num_batched_tokens",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        },
+        {
+          "path": "launch.plugins",
+          "status": "UNKNOWN",
+          "left_sha256": null,
+          "right_sha256": null
+        }
+      ]
+    }
+  },
+  "identity_changes": {
+    "image_digest": "UNKNOWN",
+    "source_manifest_sha256": "SAME_RECORDED_FACT",
+    "model_artifact_manifest_sha256": "UNKNOWN"
+  },
+  "contracts": {
+    "C01": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.swiglu_precision",
+        "activation.zero",
+        "mlp.contribution_loss",
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under",
+        "projection.nonfinite",
+        "vision.output_gain"
+      ],
+      "review_required": true
+    },
+    "C02": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "runtime_source",
+        "torch_npu_schema",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.swiglu_precision",
+        "activation.zero",
+        "attention.alias_write_loss",
+        "attention.denominator_proxy",
+        "lm_head.accumulation_precision",
+        "lm_head.vocabulary_collapse",
+        "logits.inf",
+        "logits.nan",
+        "logits.random",
+        "matmul.accumulation_range",
+        "mlp.contribution_loss",
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under",
+        "projection.nonfinite",
+        "quant.requant_path",
+        "vision.compute_precision",
+        "vision.input_quant",
+        "vision.operand_quant",
+        "vision.output_gain",
+        "vision.spatial_padding",
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.requant_bias",
+        "weight.scale_corruption",
+        "weight.sign_corruption",
+        "weight.zero"
+      ],
+      "review_required": true
+    },
+    "C03": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [],
+      "review_required": true
+    },
+    "C04": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "quant_scheme",
+        "runtime_source",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "matmul.accumulation_range",
+        "projection.input_attenuation",
+        "projection.input_buffer_swap",
+        "quant.activation_requant",
+        "quant.batch_scale_crowding",
+        "quant.requant_path",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption"
+      ],
+      "review_required": true
+    },
+    "C05": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "quant_scheme",
+        "runtime_source",
+        "torch_npu_schema",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "matmul.accumulation_range",
+        "projection.input_attenuation",
+        "projection.input_buffer_swap",
+        "quant.activation_requant",
+        "quant.batch_scale_crowding",
+        "quant.requant_path",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption"
+      ],
+      "review_required": true
+    },
+    "C06": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "quant_scheme",
+        "runtime_source",
+        "torch_npu_schema",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [],
+      "review_required": true
+    },
+    "C07": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "quant_scheme",
+        "runtime_source",
+        "torch_npu_schema"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "matmul.accumulation_range",
+        "quant.requant_path"
+      ],
+      "review_required": true
+    },
+    "C08": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "quant_scheme",
+        "runtime_source",
+        "torch_npu_schema",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "lm_head.accumulation_precision"
+      ],
+      "review_required": true
+    },
+    "C09": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "logits.inf",
+        "logits.nan",
+        "logits.random"
+      ],
+      "review_required": true
+    },
+    "C10": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "vision.compute_precision",
+        "vision.input_quant",
+        "vision.operand_quant",
+        "vision.spatial_padding"
+      ],
+      "review_required": true
+    },
+    "C11": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "attention.alias_write_loss"
+      ],
+      "review_required": true
+    },
+    "C12": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "attention.denominator_proxy"
+      ],
+      "review_required": true
+    },
+    "C13": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [],
+      "review_required": true
+    },
+    "C14": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [],
+      "review_required": true
+    },
+    "C15": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_pre"
+      ],
+      "review_required": true
+    },
+    "C16": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "quant_scheme",
+        "runtime_source",
+        "torch_npu_schema",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [
+        "C20"
+      ],
+      "public_names": [
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.zero"
+      ],
+      "review_required": true
+    },
+    "C17": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [
+        "C20"
+      ],
+      "public_names": [
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.tail_corruption",
+        "kv.zero"
+      ],
+      "review_required": true
+    },
+    "C18": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "kv.tail_corruption"
+      ],
+      "review_required": true
+    },
+    "C19": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [],
+      "review_required": true
+    },
+    "C20": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "runtime_source",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.tail_corruption",
+        "kv.zero"
+      ],
+      "review_required": true
+    },
+    "C21": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [
+        "C20"
+      ],
+      "public_names": [
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block"
+      ],
+      "review_required": true
+    },
+    "C22": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "runtime_source",
+        "torch_npu_schema",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "sampling.noise_bias"
+      ],
+      "review_required": true
+    },
+    "C23": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "runtime_source",
+        "topology"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.swiglu_precision",
+        "activation.zero",
+        "attention.alias_write_loss",
+        "attention.denominator_proxy",
+        "attention.destination_misdirect",
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native",
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.tail_corruption",
+        "kv.zero",
+        "lm_head.accumulation_precision",
+        "lm_head.vocabulary_collapse",
+        "logits.inf",
+        "logits.nan",
+        "logits.random",
+        "matmul.accumulation_range",
+        "mlp.contribution_loss",
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under",
+        "projection.input_attenuation",
+        "projection.input_buffer_swap",
+        "projection.nonfinite",
+        "quant.activation_requant",
+        "quant.batch_scale_crowding",
+        "quant.requant_path",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption",
+        "rope.position_clip",
+        "rope.position_row_swap",
+        "sampling.noise_bias",
+        "vision.compute_precision",
+        "vision.input_quant",
+        "vision.operand_quant",
+        "vision.output_gain",
+        "vision.spatial_padding",
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.requant_bias",
+        "weight.scale_corruption",
+        "weight.sign_corruption",
+        "weight.zero"
+      ],
+      "review_required": true
+    },
+    "C24": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "runtime_source",
+        "torch_npu_schema",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "comm.allreduce_quant.entry"
+      ],
+      "review_required": true
+    },
+    "C25": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "runtime_source",
+        "torch_npu_schema",
+        "cann_acl",
+        "native_abi",
+        "hardware",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "comm.allreduce_quant.native"
+      ],
+      "review_required": true
+    },
+    "C26": {
+      "changed_dimensions": [],
+      "unknown_dimensions": [
+        "native_abi",
+        "cann_acl",
+        "hardware"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "attention.destination_misdirect",
+        "kv.tail_corruption",
+        "projection.input_buffer_swap"
+      ],
+      "review_required": true
+    },
+    "C27": {
+      "changed_dimensions": [],
+      "unknown_dimensions": [
+        "native_abi",
+        "cann_acl",
+        "hardware"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "attention.destination_misdirect",
+        "kv.tail_corruption",
+        "projection.input_buffer_swap"
+      ],
+      "review_required": true
+    },
+    "C28": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "quant_scheme",
+        "runtime_source",
+        "torch_npu_schema",
+        "native_abi"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "projection.input_buffer_swap"
+      ],
+      "review_required": true
+    },
+    "C29": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "attention.destination_misdirect"
+      ],
+      "review_required": true
+    },
+    "C30": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "torch_npu_schema",
+        "native_abi",
+        "cann_acl"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "attention.destination_misdirect"
+      ],
+      "review_required": true
+    },
+    "C31": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "quant_scheme",
+        "runtime_source",
+        "torch_npu_schema",
+        "native_abi",
+        "cann_acl",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [
+        "C20"
+      ],
+      "public_names": [
+        "kv.tail_corruption"
+      ],
+      "review_required": true
+    },
+    "C32": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "quant_scheme",
+        "runtime_source",
+        "torch_npu_schema",
+        "cann_acl",
+        "hardware"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.requant_bias",
+        "weight.sign_corruption",
+        "weight.zero"
+      ],
+      "review_required": true
+    },
+    "C33": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "quant_scheme",
+        "runtime_source",
+        "torch_npu_schema",
+        "topology"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "lm_head.vocabulary_collapse",
+        "weight.scale_corruption"
+      ],
+      "review_required": true
+    },
+    "C34": {
+      "changed_dimensions": [],
+      "unknown_dimensions": [
+        "cann_acl",
+        "native_abi",
+        "hardware"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.requant_bias",
+        "weight.sign_corruption",
+        "weight.zero"
+      ],
+      "review_required": true
+    },
+    "C35": {
+      "changed_dimensions": [],
+      "unknown_dimensions": [
+        "torch_npu_schema",
+        "cann_acl"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "lm_head.vocabulary_collapse",
+        "weight.scale_corruption"
+      ],
+      "review_required": true
+    },
+    "C36": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.swiglu_precision",
+        "activation.zero",
+        "attention.alias_write_loss",
+        "attention.denominator_proxy",
+        "attention.destination_misdirect",
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native",
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.tail_corruption",
+        "kv.zero",
+        "lm_head.accumulation_precision",
+        "lm_head.vocabulary_collapse",
+        "logits.inf",
+        "logits.nan",
+        "logits.random",
+        "matmul.accumulation_range",
+        "mlp.contribution_loss",
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under",
+        "projection.input_attenuation",
+        "projection.input_buffer_swap",
+        "projection.nonfinite",
+        "quant.activation_requant",
+        "quant.batch_scale_crowding",
+        "quant.requant_path",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption",
+        "rope.position_clip",
+        "rope.position_row_swap",
+        "sampling.noise_bias",
+        "vision.compute_precision",
+        "vision.input_quant",
+        "vision.operand_quant",
+        "vision.output_gain",
+        "vision.spatial_padding",
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.requant_bias",
+        "weight.scale_corruption",
+        "weight.sign_corruption",
+        "weight.zero"
+      ],
+      "review_required": true
+    },
+    "C37": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "model_structure",
+        "runtime_source",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.swiglu_precision",
+        "activation.zero",
+        "attention.alias_write_loss",
+        "attention.denominator_proxy",
+        "attention.destination_misdirect",
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native",
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.tail_corruption",
+        "kv.zero",
+        "lm_head.accumulation_precision",
+        "lm_head.vocabulary_collapse",
+        "logits.inf",
+        "logits.nan",
+        "logits.random",
+        "matmul.accumulation_range",
+        "mlp.contribution_loss",
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under",
+        "projection.input_attenuation",
+        "projection.input_buffer_swap",
+        "projection.nonfinite",
+        "quant.activation_requant",
+        "quant.batch_scale_crowding",
+        "quant.requant_path",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption",
+        "rope.position_clip",
+        "rope.position_row_swap",
+        "sampling.noise_bias",
+        "vision.compute_precision",
+        "vision.input_quant",
+        "vision.operand_quant",
+        "vision.output_gain",
+        "vision.spatial_padding",
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.requant_bias",
+        "weight.scale_corruption",
+        "weight.sign_corruption",
+        "weight.zero"
+      ],
+      "review_required": true
+    },
+    "C38": {
+      "changed_dimensions": [
+        "runtime_source"
+      ],
+      "unknown_dimensions": [
+        "runtime_source",
+        "torch_npu_schema",
+        "cann_acl",
+        "native_abi",
+        "topology",
+        "exec_mode"
+      ],
+      "dependency_impacts": [],
+      "public_names": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.swiglu_precision",
+        "activation.zero",
+        "attention.alias_write_loss",
+        "attention.denominator_proxy",
+        "attention.destination_misdirect",
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native",
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.tail_corruption",
+        "kv.zero",
+        "lm_head.accumulation_precision",
+        "lm_head.vocabulary_collapse",
+        "logits.inf",
+        "logits.nan",
+        "logits.random",
+        "matmul.accumulation_range",
+        "mlp.contribution_loss",
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under",
+        "projection.input_attenuation",
+        "projection.input_buffer_swap",
+        "projection.nonfinite",
+        "quant.activation_requant",
+        "quant.batch_scale_crowding",
+        "quant.requant_path",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption",
+        "rope.position_clip",
+        "rope.position_row_swap",
+        "sampling.noise_bias",
+        "vision.compute_precision",
+        "vision.input_quant",
+        "vision.operand_quant",
+        "vision.output_gain",
+        "vision.spatial_padding",
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.requant_bias",
+        "weight.scale_corruption",
+        "weight.sign_corruption",
+        "weight.zero"
+      ],
+      "review_required": true
+    }
+  },
+  "affected_public_names": {
+    "activation.bitflip_exponent": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "activation.bitflip_sign": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "activation.inf": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "activation.nan": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "activation.precision": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "activation.random": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "activation.swiglu_precision": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "activation.zero": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "attention.alias_write_loss": [
+      "C02",
+      "C11",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "attention.denominator_proxy": [
+      "C02",
+      "C12",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "attention.destination_misdirect": [
+      "C23",
+      "C26",
+      "C27",
+      "C29",
+      "C30",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "comm.allreduce_quant.entry": [
+      "C23",
+      "C24",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "comm.allreduce_quant.native": [
+      "C23",
+      "C25",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.bitflip_exponent": [
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.bitflip_sign": [
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.key_quant.fp8_coarse.head_post": [
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.key_quant.fp8_coarse.head_pre": [
+      "C15",
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.key_quant.fp8_coarse.token_post": [
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.key_quant.fp8_coarse.token_pre": [
+      "C15",
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.key_quant.int4.head_post": [
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.key_quant.int4.head_pre": [
+      "C15",
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.key_quant.int4.token_post": [
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.key_quant.int4.token_pre": [
+      "C15",
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.misdirect.cross_block": [
+      "C16",
+      "C17",
+      "C20",
+      "C21",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.misdirect.in_block": [
+      "C16",
+      "C17",
+      "C20",
+      "C21",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.nan": [
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.precision": [
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.random": [
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.tail_corruption": [
+      "C17",
+      "C18",
+      "C20",
+      "C23",
+      "C26",
+      "C27",
+      "C31",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "kv.zero": [
+      "C16",
+      "C17",
+      "C20",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "lm_head.accumulation_precision": [
+      "C02",
+      "C08",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "lm_head.vocabulary_collapse": [
+      "C02",
+      "C23",
+      "C33",
+      "C35",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "logits.inf": [
+      "C02",
+      "C09",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "logits.nan": [
+      "C02",
+      "C09",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "logits.random": [
+      "C02",
+      "C09",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "matmul.accumulation_range": [
+      "C02",
+      "C04",
+      "C05",
+      "C07",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "mlp.contribution_loss": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "norm.output_gain": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "norm.variance_over": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "norm.variance_under": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "projection.input_attenuation": [
+      "C04",
+      "C05",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "projection.input_buffer_swap": [
+      "C04",
+      "C05",
+      "C23",
+      "C26",
+      "C27",
+      "C28",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "projection.nonfinite": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "quant.activation_requant": [
+      "C04",
+      "C05",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "quant.batch_scale_crowding": [
+      "C04",
+      "C05",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "quant.requant_path": [
+      "C02",
+      "C04",
+      "C05",
+      "C07",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "quant.rounding_bias": [
+      "C04",
+      "C05",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "quant.saturation": [
+      "C04",
+      "C05",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "quant.scale_overestimate": [
+      "C04",
+      "C05",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "quant.scale_transfer_corruption": [
+      "C04",
+      "C05",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "rope.position_clip": [
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "rope.position_row_swap": [
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "sampling.noise_bias": [
+      "C22",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "vision.compute_precision": [
+      "C02",
+      "C10",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "vision.input_quant": [
+      "C02",
+      "C10",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "vision.operand_quant": [
+      "C02",
+      "C10",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "vision.output_gain": [
+      "C01",
+      "C02",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "vision.spatial_padding": [
+      "C02",
+      "C10",
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "weight.bitflip_sign": [
+      "C02",
+      "C23",
+      "C32",
+      "C34",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "weight.precision": [
+      "C02",
+      "C23",
+      "C32",
+      "C34",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "weight.random": [
+      "C02",
+      "C23",
+      "C32",
+      "C34",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "weight.requant_bias": [
+      "C02",
+      "C23",
+      "C32",
+      "C34",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "weight.scale_corruption": [
+      "C02",
+      "C23",
+      "C33",
+      "C35",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "weight.sign_corruption": [
+      "C02",
+      "C23",
+      "C32",
+      "C34",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "weight.zero": [
+      "C02",
+      "C23",
+      "C32",
+      "C34",
+      "C36",
+      "C37",
+      "C38"
+    ]
+  },
+  "conditional_public_names": {
+    "activation.bitflip_exponent": [
+      "C03"
+    ],
+    "activation.bitflip_sign": [
+      "C03"
+    ],
+    "activation.inf": [
+      "C03"
+    ],
+    "activation.nan": [
+      "C03"
+    ],
+    "activation.precision": [
+      "C03"
+    ],
+    "activation.random": [
+      "C03"
+    ],
+    "activation.swiglu_precision": [
+      "C03"
+    ],
+    "activation.zero": [
+      "C03"
+    ],
+    "kv.bitflip_exponent": [
+      "C18",
+      "C19"
+    ],
+    "kv.bitflip_sign": [
+      "C18",
+      "C19"
+    ],
+    "kv.key_quant.fp8_coarse.head_post": [
+      "C18",
+      "C19"
+    ],
+    "kv.key_quant.fp8_coarse.head_pre": [
+      "C18",
+      "C19"
+    ],
+    "kv.key_quant.fp8_coarse.token_post": [
+      "C18",
+      "C19"
+    ],
+    "kv.key_quant.fp8_coarse.token_pre": [
+      "C18",
+      "C19"
+    ],
+    "kv.key_quant.int4.head_post": [
+      "C18",
+      "C19"
+    ],
+    "kv.key_quant.int4.head_pre": [
+      "C18",
+      "C19"
+    ],
+    "kv.key_quant.int4.token_post": [
+      "C18",
+      "C19"
+    ],
+    "kv.key_quant.int4.token_pre": [
+      "C18",
+      "C19"
+    ],
+    "kv.misdirect.cross_block": [
+      "C18",
+      "C19"
+    ],
+    "kv.misdirect.in_block": [
+      "C18",
+      "C19"
+    ],
+    "kv.nan": [
+      "C18",
+      "C19"
+    ],
+    "kv.precision": [
+      "C18",
+      "C19"
+    ],
+    "kv.random": [
+      "C18",
+      "C19"
+    ],
+    "kv.zero": [
+      "C18",
+      "C19"
+    ],
+    "matmul.accumulation_range": [
+      "C06"
+    ],
+    "mlp.contribution_loss": [
+      "C03"
+    ],
+    "norm.output_gain": [
+      "C03"
+    ],
+    "norm.variance_over": [
+      "C03"
+    ],
+    "norm.variance_under": [
+      "C03"
+    ],
+    "projection.input_attenuation": [
+      "C06"
+    ],
+    "projection.input_buffer_swap": [
+      "C06"
+    ],
+    "projection.nonfinite": [
+      "C03"
+    ],
+    "quant.activation_requant": [
+      "C06"
+    ],
+    "quant.batch_scale_crowding": [
+      "C06"
+    ],
+    "quant.requant_path": [
+      "C06"
+    ],
+    "quant.rounding_bias": [
+      "C06"
+    ],
+    "quant.saturation": [
+      "C06"
+    ],
+    "quant.scale_overestimate": [
+      "C06"
+    ],
+    "quant.scale_transfer_corruption": [
+      "C06"
+    ],
+    "rope.position_clip": [
+      "C13",
+      "C14"
+    ],
+    "rope.position_row_swap": [
+      "C13",
+      "C14"
+    ],
+    "vision.output_gain": [
+      "C03"
+    ]
+  },
+  "additional_review_required": true,
+  "qualification_granted": false,
+  "reuse_classification": "PENDING_ONSITE_REVIEW",
+  "human_work_seconds": null,
+  "fact_extraction": {
+    "left": null,
+    "right": null
+  },
+  "inputs": {
+    "left": {
+      "file": "installed-identity.json",
+      "sha256": "ce6337c72c9abb2d21de26f8d10b1949b2072233bdacfc598c37a8b948685e4f"
+    },
+    "right": {
+      "file": "source-guards.json",
+      "sha256": "7bc8f4b56abd391a6e10882e7fb97e0621c057cb297e42f6099086abf21efffd"
+    },
+    "catalog": {
+      "file": "entry-contract-catalog.json",
+      "sha256": "efe056c1753c17e35a0f4a4096ac30767212452ac9f56d864ce58197cf6c6db8"
+    }
+  },
+  "selectors": {
+    "left": "",
+    "right": ""
+  }
+}

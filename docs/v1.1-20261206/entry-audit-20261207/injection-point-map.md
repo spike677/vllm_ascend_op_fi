@@ -1,0 +1,2735 @@
+# 注入点总表（ca63 代码与 A2 原件）
+
+由 entry-contract-catalog.json 与 a2-65-progress.json 自动生成。位置仅来自已独立复核窗口的 PASS binding 原件；关闭窗口后这些位置不能直接开启。
+
+写入、消费、恢复字段是审查说明，不是可执行规则。控制/只读契约本身不注入。未观测分支保留缺口，不从函数名字推定存在。
+
+| 契约 | 执行层 | 观测位置 | 发现来源 | 写入 → 消费 → 恢复 | 开启期间影响 | 依赖维度 | 依赖公开名 |
+|---|---|---|---|---|---|---|---|
+| C01 真实模块返回替换 | module | 322 个位置；language_model.model.layers.0.input_layernorm, language_model.model.layers.0.linear_attn；完整列表见下方 | roles、replace、hooks、module_observer | module_return → prefill,decode → clean_remove_owned_hooks | 替换真实模块返回；视觉分支只在图像前向执行，文本分支按实际有效行。 | model_structure, runtime_source, exec_mode | activation.bitflip_exponent, activation.bitflip_sign, activation.inf, activation.nan, activation.precision, activation.random, activation.swiglu_precision, activation.zero, mlp.contribution_loss, norm.output_gain, norm.variance_over, norm.variance_under, projection.nonfinite, vision.output_gain |
+| C02 结果到数值消费者的关联 | dispatch | 322 个位置；language_model.model.layers.0.input_layernorm, language_model.model.layers.0.linear_attn；完整列表见下方 | consume、copies | none_readonly → prefill,decode,sampling → frame_end_and_clean | 只读 producer/copy/数值 consumer 关联，不注入；实际分支由数据流决定。 | runtime_source, torch_npu_schema, exec_mode | activation.bitflip_exponent, activation.bitflip_sign, activation.inf, activation.nan, activation.precision, activation.random, activation.swiglu_precision, activation.zero, attention.alias_write_loss, attention.denominator_proxy, lm_head.accumulation_precision, lm_head.vocabulary_collapse, logits.inf, logits.nan, logits.random, matmul.accumulation_range, mlp.contribution_loss, norm.output_gain, norm.variance_over, norm.variance_under, projection.nonfinite, quant.requant_path, vision.compute_precision, vision.input_quant, vision.operand_quant, vision.output_gain, vision.spatial_padding, weight.bitflip_sign, weight.precision, weight.random, weight.requant_bias, weight.scale_corruption, weight.sign_corruption, weight.zero |
+| C03 不透明 GDN 数值读取 | dispatch | 未观测，不列可用位置 | opaque、opaque_install | none_readonly → prefill,decode → clean_remove_owned_hooks | 只在真实 GDN 不透明消费者上补消费证据；未经过不形成依赖。 | model_structure, runtime_source, torch_npu_schema, exec_mode | activation.bitflip_exponent, activation.bitflip_sign, activation.inf, activation.nan, activation.precision, activation.random, activation.swiglu_precision, activation.zero, mlp.contribution_loss, norm.output_gain, norm.variance_over, norm.variance_under, projection.nonfinite, vision.output_gain |
+| C04 量化线性调用及输入角色 | module | 304 个位置；language_model.model.layers.0.linear_attn.in_proj_ba, language_model.model.layers.0.linear_attn.in_proj_qkvz；完整列表见下方 | quant_install、quant_guard、quant_guard | quant_apply_arguments → prefill,decode → clean_remove_owned_hooks | 量化 apply 的真实输入和本地行列切分；只作用当前调用私有参数。 | model_structure, quant_scheme, runtime_source, topology, exec_mode | matmul.accumulation_range, projection.input_attenuation, projection.input_buffer_swap, quant.activation_requant, quant.batch_scale_crowding, quant.requant_path, quant.rounding_bias, quant.saturation, quant.scale_overestimate, quant.scale_transfer_corruption |
+| C05 真实 DynamicQuant→QMM 配对 | dispatch | 304 个位置；language_model.model.layers.0.linear_attn.in_proj_ba, language_model.model.layers.0.linear_attn.in_proj_qkvz；完整列表见下方 | quant、quant_pair、quant_guard、quant_join | between_dynamic_quant_and_qmm → prefill,decode → call_return_and_clean | 替换真实 DQ/QMM 之间的私有量化结果；B8 变体按同一实际批次共享尺度。 | quant_scheme, runtime_source, torch_npu_schema, topology, exec_mode | matmul.accumulation_range, projection.input_attenuation, projection.input_buffer_swap, quant.activation_requant, quant.batch_scale_crowding, quant.requant_path, quant.rounding_bias, quant.saturation, quant.scale_overestimate, quant.scale_transfer_corruption |
+| C06 Prepared 浮点生产与一次消费 | module | 未观测，不列可用位置 | prepared、prepared_producer、prepared_ledger | prepared_producer_consumer_boundary → prefill,decode → frame_end_and_clean | 仅已支持 Prepared 分支的真实生产/一次消费；未观测分支不声明可用。 | model_structure, quant_scheme, runtime_source, torch_npu_schema, exec_mode | matmul.accumulation_range, projection.input_attenuation, projection.input_buffer_swap, quant.activation_requant, quant.batch_scale_crowding, quant.requant_path, quant.rounding_bias, quant.saturation, quant.scale_overestimate, quant.scale_transfer_corruption |
+| C07 真实 QMM 返回的替换 | dispatch | 192 个位置；language_model.model.layers.0.linear_attn.out_proj, language_model.model.layers.0.mlp.down_proj；完整列表见下方 | quant、range_math | qmm_return → prefill,decode → call_return_and_clean | 替换真实 QMM 返回，原始权重不被持久改写。 | quant_scheme, runtime_source, torch_npu_schema | matmul.accumulation_range, quant.requant_path |
+| C08 LM-head 实际矩阵乘边界 | dispatch | 1 个位置；language_model.lm_head | head、head_math、lm_audit | lm_head_matmul_return → prefill,decode → call_return_and_clean | 本地 LM-head 分片上的矩阵乘返回；词表归属依实际 shard 证据。 | model_structure, quant_scheme, runtime_source, torch_npu_schema, topology, exec_mode | lm_head.accumulation_precision |
+| C09 汇总 logits 到实际采样 | module | 1 个位置；language_model.lm_head | generic_logits、steps | compute_logits_return → sampling → sampling_end_and_clean | 汇总词表 logits 的私有替换，须关联到同一请求的真实 sampler。 | model_structure, runtime_source, torch_npu_schema, topology, exec_mode | logits.inf, logits.nan, logits.random |
+| C10 真实视觉 Conv3d 参数与消费 | dispatch | 1 个位置；visual.patch_embed.proj | vision、vision_guard、vision_install、conv_schema | conv3d_arguments_or_return → vision_prefill → call_return_and_clean | 真实视觉塔 Conv3d/forward_oot；图像 patch 几何和私有操作数，不是文本实例。 | model_structure, runtime_source, torch_npu_schema, exec_mode | vision.compute_precision, vision.input_quant, vision.operand_quant, vision.spatial_padding |
+| C11 天然 attention base/view 丢写边界 | dispatch | 未观测，不列可用位置 | alias | natural_view_write_boundary → prefill,decode → call_return_and_clean | 仅天然 base/view 写入链；本轮阻塞，没有合格 live 位置可登记。 | model_structure, runtime_source, torch_npu_schema, exec_mode | attention.alias_write_loss |
+| C12 实际 FIA 返回边界 | dispatch | 16 个位置；language_model.model.layers.11.self_attn.attn, language_model.model.layers.15.self_attn.attn；完整列表见下方 | attention、attention_guard | fia_return → fresh_prefill → call_return_and_clean | fresh TND prefill、无 block_table 的 FIA 最后一行；decode 不注入分母代理。 | model_structure, runtime_source, torch_npu_schema, topology, exec_mode | attention.denominator_proxy |
+| C13 融合 QKV RoPE 的参数消费 | dispatch | 16 个位置；language_model.model.layers.11.self_attn.rotary_emb, language_model.model.layers.15.self_attn.rotary_emb；完整列表见下方 | rope、rope_guard、rope_install | fused_rope_arguments → prefill,decode → call_return_and_clean | 在真实融合 QKV/RoPE 调用使用私有 cos/sin 参数；不修改全局 cache。 | model_structure, runtime_source, torch_npu_schema, exec_mode | rope.position_clip, rope.position_row_swap |
+| C14 MLA 预处理内 Q/K rotary 消费 | dispatch | 未观测，不列可用位置 | mla、mla_rope | mla_rotary_arguments → prefill,decode → call_return_and_clean | MLA 专用分支；Qwen 当前未观测，不虚构已绑定位置。 | model_structure, runtime_source, torch_npu_schema, topology, exec_mode | rope.position_clip, rope.position_row_swap |
+| C15 pre-RoPE 量化参考的只读重算 | dispatch | 16 个位置；language_model.model.layers.11.self_attn.attn, language_model.model.layers.15.self_attn.attn；完整列表见下方 | key_quant、rope | none_readonly_reference → prefill,decode → writer_consumes_reference_then_clean | 只读重算 pre-RoPE 参考，不重放业务写入；实际故障写入仍在 C16。 | model_structure, runtime_source, torch_npu_schema | kv.key_quant.fp8_coarse.head_pre, kv.key_quant.fp8_coarse.token_pre, kv.key_quant.int4.head_pre, kv.key_quant.int4.token_pre |
+| C16 实际新 K/V 写入边界 | module | 16 个位置；language_model.model.layers.11.self_attn.attn, language_model.model.layers.15.self_attn.attn；完整列表见下方 | kv_activate、kv_writer、kv_backend、kv_head | kv_writer_arguments_before_real_cache_write → prefill,decode → actual_before_page_free_C20 | 替换实际 KV writer 输入并保存请求拥有槽；不是 startup 注入，也不是任意 cache 改写。 | model_structure, quant_scheme, runtime_source, torch_npu_schema, topology, exec_mode | kv.bitflip_exponent, kv.bitflip_sign, kv.key_quant.fp8_coarse.head_post, kv.key_quant.fp8_coarse.head_pre, kv.key_quant.fp8_coarse.token_post, kv.key_quant.fp8_coarse.token_pre, kv.key_quant.int4.head_post, kv.key_quant.int4.head_pre, kv.key_quant.int4.token_post, kv.key_quant.int4.token_pre, kv.misdirect.cross_block, kv.misdirect.in_block, kv.nan, kv.precision, kv.random, kv.zero |
+| C17 调度请求到 token/slot/page 的拥有者关联 | control | 16 个位置；language_model.model.layers.11.self_attn.attn, language_model.model.layers.15.self_attn.attn；完整列表见下方 | runner.input_batch.block_table、SchedulerOutput.num_scheduled_tokens、KVCacheManager.get_blocks | none_control → prefill,decode → actual_before_page_free_C20 | 提供请求/有效行/slot/page/代际关联；不自行注入；依赖 Engine 所有权事实。 | model_structure, runtime_source, topology, exec_mode | kv.bitflip_exponent, kv.bitflip_sign, kv.key_quant.fp8_coarse.head_post, kv.key_quant.fp8_coarse.head_pre, kv.key_quant.fp8_coarse.token_post, kv.key_quant.fp8_coarse.token_pre, kv.key_quant.int4.head_post, kv.key_quant.int4.head_pre, kv.key_quant.int4.token_post, kv.key_quant.int4.token_pre, kv.misdirect.cross_block, kv.misdirect.in_block, kv.nan, kv.precision, kv.random, kv.tail_corruption, kv.zero |
+| C18 FIA 对真实 KV 的读取 | dispatch | 16 个位置；language_model.model.layers.11.self_attn.attn, language_model.model.layers.15.self_attn.attn；完整列表见下方 | consume、tail、kv_backend、kv_head | none_readonly → prefill,decode → actual_before_page_free_C20 | 只证明 FIA 实际读取有归属的 KV；不把无 cache prefill 当作 cache 消费。 | model_structure, runtime_source, torch_npu_schema, topology, exec_mode | kv.bitflip_exponent, kv.bitflip_sign, kv.key_quant.fp8_coarse.head_post, kv.key_quant.fp8_coarse.head_pre, kv.key_quant.fp8_coarse.token_post, kv.key_quant.fp8_coarse.token_pre, kv.key_quant.int4.head_post, kv.key_quant.int4.head_pre, kv.key_quant.int4.token_post, kv.key_quant.int4.token_pre, kv.misdirect.cross_block, kv.misdirect.in_block, kv.nan, kv.precision, kv.random, kv.tail_corruption, kv.zero |
+| C19 paged-attention 对真实 KV 的读取 | dispatch | 未观测，不列可用位置 | consume、kv_backend、kv_head | none_readonly → prefill,decode → actual_before_page_free_C20 | 证明真实 paged-attention cache 读取；具体是否出现以分支原件为准。 | model_structure, runtime_source, torch_npu_schema, topology, exec_mode | kv.bitflip_exponent, kv.bitflip_sign, kv.key_quant.fp8_coarse.head_post, kv.key_quant.fp8_coarse.head_pre, kv.key_quant.fp8_coarse.token_post, kv.key_quant.fp8_coarse.token_pre, kv.key_quant.int4.head_post, kv.key_quant.int4.head_pre, kv.key_quant.int4.token_post, kv.key_quant.int4.token_pre, kv.misdirect.cross_block, kv.misdirect.in_block, kv.nan, kv.precision, kv.random, kv.zero |
+| C20 页释放前 drain/restore/free 协议 | control | 1 个位置；Engine.actual_before_free_and_allocator_return | EngineCore.step、Scheduler._free_request_blocks、KVCacheManager.free、KVCacheManager.pop_blocks_for_free（当前适配器要求存在） | none_control → after_last_reader_before_free → drain_restore_verify_then_real_free | 页释放前恢复与分配器复用边界；最后一个算子返回不能替代 free。 | runtime_source, topology, exec_mode | kv.bitflip_exponent, kv.bitflip_sign, kv.key_quant.fp8_coarse.head_post, kv.key_quant.fp8_coarse.head_pre, kv.key_quant.fp8_coarse.token_post, kv.key_quant.fp8_coarse.token_pre, kv.key_quant.int4.head_post, kv.key_quant.int4.head_pre, kv.key_quant.int4.token_post, kv.key_quant.int4.token_pre, kv.misdirect.cross_block, kv.misdirect.in_block, kv.nan, kv.precision, kv.random, kv.tail_corruption, kv.zero |
+| C21 writer 完成后的同请求错槽写 | module | 未观测，不列可用位置 | misdirect、destination、slot_ledger | after_real_kv_writer → prefill,decode → actual_before_page_free_C20 | 同请求范围内错槽；两项本轮阻塞，不作为可开启位置。 | model_structure, runtime_source, torch_npu_schema, topology, exec_mode | kv.misdirect.cross_block, kv.misdirect.in_block |
+| C22 真实随机噪声 division 边界 | dispatch | 1 个位置；@runner.sampler | sampling、sampling_install | sampling_division_operand → sampling → call_return_and_clean | 真实随机噪声 division 消费私有替换；不改业务随机数状态。 | runtime_source, torch_npu_schema, exec_mode | sampling.noise_bias |
+| C23 实际 TP 组与全 rank 元数据协议 | control | 2 个位置；Group.checked_replies, Runtime.exchange | vllm.distributed.parallel_state.get_tp_group、GroupCoordinator.ranks/rank_in_group/cpu_group、torch.distributed.get_world_size/get_rank/all_gather_object | none_control → control,prefill,decode → control_boundary_audit | 实际 TP/EP/CP 语义与成员核对；不靠张量尺寸推断组。 | runtime_source, topology | activation.bitflip_exponent, activation.bitflip_sign, activation.inf, activation.nan, activation.precision, activation.random, activation.swiglu_precision, activation.zero, attention.alias_write_loss, attention.denominator_proxy, attention.destination_misdirect, comm.allreduce_quant.entry, comm.allreduce_quant.native, kv.bitflip_exponent, kv.bitflip_sign, kv.key_quant.fp8_coarse.head_post, kv.key_quant.fp8_coarse.head_pre, kv.key_quant.fp8_coarse.token_post, kv.key_quant.fp8_coarse.token_pre, kv.key_quant.int4.head_post, kv.key_quant.int4.head_pre, kv.key_quant.int4.token_post, kv.key_quant.int4.token_pre, kv.misdirect.cross_block, kv.misdirect.in_block, kv.nan, kv.precision, kv.random, kv.tail_corruption, kv.zero, lm_head.accumulation_precision, lm_head.vocabulary_collapse, logits.inf, logits.nan, logits.random, matmul.accumulation_range, mlp.contribution_loss, norm.output_gain, norm.variance_over, norm.variance_under, projection.input_attenuation, projection.input_buffer_swap, projection.nonfinite, quant.activation_requant, quant.batch_scale_crowding, quant.requant_path, quant.rounding_bias, quant.saturation, quant.scale_overestimate, quant.scale_transfer_corruption, rope.position_clip, rope.position_row_swap, sampling.noise_bias, vision.compute_precision, vision.input_quant, vision.operand_quant, vision.output_gain, vision.spatial_padding, weight.bitflip_sign, weight.precision, weight.random, weight.requant_bias, weight.scale_corruption, weight.sign_corruption, weight.zero |
+| C24 TP all_reduce 真实发送入口 | module | 1 个位置；@tp | comm、comm_install | before_real_all_reduce → prefill,decode → call_return_and_clean | 每个 rank 私有发送缓冲区，在相同 collective 序号消费；调用方 buffer 不被覆盖。 | runtime_source, torch_npu_schema, topology, exec_mode | comm.allreduce_quant.entry |
+| C25 Native HcclAllReduce arm→call→disarm | native | 1 个位置；@tp | hccl、hccl_cpp、native_build、native_hccl_contract | native_arm_before_hccl_call → prefill,decode → native_disarm_after_call | 实际 HcclAllReduce 的私有发送副本，依赖预加载库、真实 stream/communicator 和 ABI。 | runtime_source, torch_npu_schema, cann_acl, native_abi, hardware, topology, exec_mode | comm.allreduce_quant.native |
+| C26 有主区域 acquire/submit ABI | native | 192 个位置；language_model.model.layers.0.linear_attn.in_proj_ba, language_model.model.layers.0.linear_attn.in_proj_qkvz；完整列表见下方 | native_regions、native_factory、native_config、postwrite_cpp | native_owned_region_submit → prefill,decode → C27_consumed_restore_release | 只允许有 owner/generation 的真实 NPU 区域；资源预算和真实内存布局需核对。 | native_abi, cann_acl, hardware | attention.destination_misdirect, kv.tail_corruption, projection.input_buffer_swap |
+| C27 consumed→restore→release ABI | native | 192 个位置；language_model.model.layers.0.linear_attn.in_proj_ba, language_model.model.layers.0.linear_attn.in_proj_qkvz；完整列表见下方 | native_complete、native_regions、postwrite_cpp | none_recovery → after_real_consumer → native_restore_verify_release | 共享恢复 ABI，必须先证明真实消费，不能覆盖合法原地输出。 | native_abi, cann_acl, hardware | attention.destination_misdirect, kv.tail_corruption, projection.input_buffer_swap |
+| C28 row20 同 storage 临时输入覆盖 | native | 176 个位置；language_model.model.layers.0.linear_attn.in_proj_ba, language_model.model.layers.0.linear_attn.in_proj_qkvz；完整列表见下方 | native、native_guard、native_norm、quant_pair | before_real_qmm_same_storage → prefill,decode → after_qmm_consumption_before_return | 第20行真实 QMM 同 storage 临时输入覆盖；共享 ABI 不改。 | model_structure, quant_scheme, runtime_source, torch_npu_schema, native_abi | projection.input_buffer_swap |
+| C29 FIA 全部有效行捕获 | dispatch | 16 个位置；language_model.model.layers.11.self_attn.attn, language_model.model.layers.15.self_attn.attn；完整列表见下方 | row26_capture | none_readonly → prefill,decode → same_step_residual_consumption | 记录同一步同一层 FIA 的全部有效 token 行，供 C30 使用。 | model_structure, runtime_source, torch_npu_schema, topology, exec_mode | attention.destination_misdirect |
+| C30 row26 residual 整块临时覆盖 | native | 16 个位置；language_model.model.layers.11.self_attn.attn, language_model.model.layers.15.self_attn.attn；完整列表见下方 | row26、row26_prepare、row26_limit、native_row26_contract | before_real_residual_norm → prefill,decode → after_norm_consumption_before_return | 第26行完整连续 residual 区域临时写入，前3072列来自 FIA、其余列不变；超预算写前整次拒绝。 | model_structure, runtime_source, torch_npu_schema, native_abi, cann_acl | attention.destination_misdirect |
+| C31 row41 post-writer V 尾部短租约 | native | 16 个位置；language_model.model.layers.11.self_attn.attn, language_model.model.layers.15.self_attn.attn；完整列表见下方 | tail、kv_writer、native_regions | after_kv_writer_before_fia_read → decode → after_fia_consumption_before_return | 第41行只在实际 decode 新 V 槽尾部短租约；C20仍是页生命周期依赖。 | model_structure, quant_scheme, runtime_source, torch_npu_schema, native_abi, cann_acl, topology, exec_mode | kv.tail_corruption |
+| C32 INT8 实权重的物理区域写入 | module | 16 个位置；language_model.model.layers.11.self_attn.o_proj, language_model.model.layers.15.self_attn.o_proj；完整列表见下方 | weights、snapshot、physical、parameter_probe | paused_between_steps_enable → prefill,decode → standard_clean_before_resume | 开启至 clean 期间，被改 rank 的共享权重影响所有经过目标矩阵的请求，不按注入请求隔离。 | model_structure, quant_scheme, runtime_source, torch_npu_schema, cann_acl, hardware | weight.bitflip_sign, weight.precision, weight.random, weight.requant_bias, weight.sign_corruption, weight.zero |
+| C33 ND scale/词表分片写入 | module | 17 个位置；language_model.lm_head, language_model.model.layers.11.self_attn.o_proj；完整列表见下方 | weights、vocab、scales、lm_audit、parameter_probe | paused_between_steps_enable → prefill,decode → standard_clean_before_resume | ND scale 作用于目标共享矩阵；词表写入由实际全局 token→local shard 决定，非归属 rank 零写入须有证明。 | model_structure, quant_scheme, runtime_source, torch_npu_schema, topology | lm_head.vocabulary_collapse, weight.scale_corruption |
+| C34 物理存储快照及 ACL 恢复 | native | 16 个位置；language_model.model.layers.11.self_attn.o_proj, language_model.model.layers.15.self_attn.o_proj；完整列表见下方 | snapshot、physical、parameter_probe | snapshot_before_parameter_write → prefill,decode → standard_clean_physical_byte_restore | 含 NZ padding 的物理存储快照与 ACL 恢复；普通逻辑 clone 不能替代。 | cann_acl, native_abi, hardware | weight.bitflip_sign, weight.precision, weight.random, weight.requant_bias, weight.sign_corruption, weight.zero |
+| C35 ND 子区域快照与恢复 | module | 17 个位置；language_model.lm_head, language_model.model.layers.11.self_attn.o_proj；完整列表见下方 | dense_snapshot、vocab、scales、parameter_probe | snapshot_before_nd_region_write → prefill,decode → standard_clean_nd_byte_restore | 连续 ND 子区域恢复；只恢复自有区域，不覆盖父存储的其他合法字节。 | torch_npu_schema, cann_acl | lm_head.vocabulary_collapse, weight.scale_corruption |
+| C36 真实执行步/采样/请求帧 | control | 3 个位置；NPUModelRunner.execute_model, NPUModelRunner.sample_tokens；完整列表见下方 | runner.execute_model、runner.sample_tokens、model.compute_logits、SchedulerOutput.num_scheduled_tokens、runner.input_batch | none_control → prefill,decode,sampling → step_end_and_clean | 真实 execute/sample/logits 的边界、请求行与跨阶段关联，非算子出现次数推导。 | model_structure, runtime_source, topology, exec_mode | activation.bitflip_exponent, activation.bitflip_sign, activation.inf, activation.nan, activation.precision, activation.random, activation.swiglu_precision, activation.zero, attention.alias_write_loss, attention.denominator_proxy, attention.destination_misdirect, comm.allreduce_quant.entry, comm.allreduce_quant.native, kv.bitflip_exponent, kv.bitflip_sign, kv.key_quant.fp8_coarse.head_post, kv.key_quant.fp8_coarse.head_pre, kv.key_quant.fp8_coarse.token_post, kv.key_quant.fp8_coarse.token_pre, kv.key_quant.int4.head_post, kv.key_quant.int4.head_pre, kv.key_quant.int4.token_post, kv.key_quant.int4.token_pre, kv.misdirect.cross_block, kv.misdirect.in_block, kv.nan, kv.precision, kv.random, kv.tail_corruption, kv.zero, lm_head.accumulation_precision, lm_head.vocabulary_collapse, logits.inf, logits.nan, logits.random, matmul.accumulation_range, mlp.contribution_loss, norm.output_gain, norm.variance_over, norm.variance_under, projection.input_attenuation, projection.input_buffer_swap, projection.nonfinite, quant.activation_requant, quant.batch_scale_crowding, quant.requant_path, quant.rounding_bias, quant.saturation, quant.scale_overestimate, quant.scale_transfer_corruption, rope.position_clip, rope.position_row_swap, sampling.noise_bias, vision.compute_precision, vision.input_quant, vision.operand_quant, vision.output_gain, vision.spatial_padding, weight.bitflip_sign, weight.precision, weight.random, weight.requant_bias, weight.scale_corruption, weight.sign_corruption, weight.zero |
+| C37 宿主入口与全局绑定所有权 | control | 3 个位置；ContractControl.command, Ingress.control；完整列表见下方 | worker.model_runner / runner.model 身份、所包装函数的类声明和实例绑定 | none_control → control,prefill,decode,sampling → clean_owned_bindings_only | 当前实例、函数对象、安装身份、owner/代际/boot 和本宿主 pause/resume；不恢复别人的暂停。 | model_structure, runtime_source, topology, exec_mode | activation.bitflip_exponent, activation.bitflip_sign, activation.inf, activation.nan, activation.precision, activation.random, activation.swiglu_precision, activation.zero, attention.alias_write_loss, attention.denominator_proxy, attention.destination_misdirect, comm.allreduce_quant.entry, comm.allreduce_quant.native, kv.bitflip_exponent, kv.bitflip_sign, kv.key_quant.fp8_coarse.head_post, kv.key_quant.fp8_coarse.head_pre, kv.key_quant.fp8_coarse.token_post, kv.key_quant.fp8_coarse.token_pre, kv.key_quant.int4.head_post, kv.key_quant.int4.head_pre, kv.key_quant.int4.token_post, kv.key_quant.int4.token_pre, kv.misdirect.cross_block, kv.misdirect.in_block, kv.nan, kv.precision, kv.random, kv.tail_corruption, kv.zero, lm_head.accumulation_precision, lm_head.vocabulary_collapse, logits.inf, logits.nan, logits.random, matmul.accumulation_range, mlp.contribution_loss, norm.output_gain, norm.variance_over, norm.variance_under, projection.input_attenuation, projection.input_buffer_swap, projection.nonfinite, quant.activation_requant, quant.batch_scale_crowding, quant.requant_path, quant.rounding_bias, quant.saturation, quant.scale_overestimate, quant.scale_transfer_corruption, rope.position_clip, rope.position_row_swap, sampling.noise_bias, vision.compute_precision, vision.input_quant, vision.operand_quant, vision.output_gain, vision.spatial_padding, weight.bitflip_sign, weight.precision, weight.random, weight.requant_bias, weight.scale_corruption, weight.sign_corruption, weight.zero |
+| C38 clean/fence/audit 的统一关闭协议 | control | 3 个位置；Runtime.audit, Runtime.clean；完整列表见下方 | Runtime.clean、Runtime.fence、Runtime.audit、torch.npu.synchronize | none_control → control_after_drain → fence_clean_restore_audit | 统一关闭协议；按实际持久/Native 路径清理，缺恢复证明进入隔离而非返回成功。 | runtime_source, torch_npu_schema, cann_acl, native_abi, topology, exec_mode | activation.bitflip_exponent, activation.bitflip_sign, activation.inf, activation.nan, activation.precision, activation.random, activation.swiglu_precision, activation.zero, attention.alias_write_loss, attention.denominator_proxy, attention.destination_misdirect, comm.allreduce_quant.entry, comm.allreduce_quant.native, kv.bitflip_exponent, kv.bitflip_sign, kv.key_quant.fp8_coarse.head_post, kv.key_quant.fp8_coarse.head_pre, kv.key_quant.fp8_coarse.token_post, kv.key_quant.fp8_coarse.token_pre, kv.key_quant.int4.head_post, kv.key_quant.int4.head_pre, kv.key_quant.int4.token_post, kv.key_quant.int4.token_pre, kv.misdirect.cross_block, kv.misdirect.in_block, kv.nan, kv.precision, kv.random, kv.tail_corruption, kv.zero, lm_head.accumulation_precision, lm_head.vocabulary_collapse, logits.inf, logits.nan, logits.random, matmul.accumulation_range, mlp.contribution_loss, norm.output_gain, norm.variance_over, norm.variance_under, projection.input_attenuation, projection.input_buffer_swap, projection.nonfinite, quant.activation_requant, quant.batch_scale_crowding, quant.requant_path, quant.rounding_bias, quant.saturation, quant.scale_overestimate, quant.scale_transfer_corruption, rope.position_clip, rope.position_row_swap, sampling.noise_bias, vision.compute_precision, vision.input_quant, vision.operand_quant, vision.output_gain, vision.spatial_padding, weight.bitflip_sign, weight.precision, weight.random, weight.requant_bias, weight.scale_corruption, weight.sign_corruption, weight.zero |
+
+## 已观测位置与原件索引
+
+### C01 真实模块返回替换
+
+- `language_model.model.layers.0.input_layernorm`
+- `language_model.model.layers.0.linear_attn`
+- `language_model.model.layers.0.mlp`
+- `language_model.model.layers.0.mlp.act_fn`
+- `language_model.model.layers.0.post_attention_layernorm`
+- `language_model.model.layers.1.input_layernorm`
+- `language_model.model.layers.1.linear_attn`
+- `language_model.model.layers.1.mlp`
+- `language_model.model.layers.1.mlp.act_fn`
+- `language_model.model.layers.1.post_attention_layernorm`
+- `language_model.model.layers.10.input_layernorm`
+- `language_model.model.layers.10.linear_attn`
+- `language_model.model.layers.10.mlp`
+- `language_model.model.layers.10.mlp.act_fn`
+- `language_model.model.layers.10.post_attention_layernorm`
+- `language_model.model.layers.11.input_layernorm`
+- `language_model.model.layers.11.mlp`
+- `language_model.model.layers.11.mlp.act_fn`
+- `language_model.model.layers.11.post_attention_layernorm`
+- `language_model.model.layers.11.self_attn`
+- `language_model.model.layers.12.input_layernorm`
+- `language_model.model.layers.12.linear_attn`
+- `language_model.model.layers.12.mlp`
+- `language_model.model.layers.12.mlp.act_fn`
+- `language_model.model.layers.12.post_attention_layernorm`
+- `language_model.model.layers.13.input_layernorm`
+- `language_model.model.layers.13.linear_attn`
+- `language_model.model.layers.13.mlp`
+- `language_model.model.layers.13.mlp.act_fn`
+- `language_model.model.layers.13.post_attention_layernorm`
+- `language_model.model.layers.14.input_layernorm`
+- `language_model.model.layers.14.linear_attn`
+- `language_model.model.layers.14.mlp`
+- `language_model.model.layers.14.mlp.act_fn`
+- `language_model.model.layers.14.post_attention_layernorm`
+- `language_model.model.layers.15.input_layernorm`
+- `language_model.model.layers.15.mlp`
+- `language_model.model.layers.15.mlp.act_fn`
+- `language_model.model.layers.15.post_attention_layernorm`
+- `language_model.model.layers.15.self_attn`
+- `language_model.model.layers.16.input_layernorm`
+- `language_model.model.layers.16.linear_attn`
+- `language_model.model.layers.16.mlp`
+- `language_model.model.layers.16.mlp.act_fn`
+- `language_model.model.layers.16.post_attention_layernorm`
+- `language_model.model.layers.17.input_layernorm`
+- `language_model.model.layers.17.linear_attn`
+- `language_model.model.layers.17.mlp`
+- `language_model.model.layers.17.mlp.act_fn`
+- `language_model.model.layers.17.post_attention_layernorm`
+- `language_model.model.layers.18.input_layernorm`
+- `language_model.model.layers.18.linear_attn`
+- `language_model.model.layers.18.mlp`
+- `language_model.model.layers.18.mlp.act_fn`
+- `language_model.model.layers.18.post_attention_layernorm`
+- `language_model.model.layers.19.input_layernorm`
+- `language_model.model.layers.19.mlp`
+- `language_model.model.layers.19.mlp.act_fn`
+- `language_model.model.layers.19.post_attention_layernorm`
+- `language_model.model.layers.19.self_attn`
+- `language_model.model.layers.2.input_layernorm`
+- `language_model.model.layers.2.linear_attn`
+- `language_model.model.layers.2.mlp`
+- `language_model.model.layers.2.mlp.act_fn`
+- `language_model.model.layers.2.post_attention_layernorm`
+- `language_model.model.layers.20.input_layernorm`
+- `language_model.model.layers.20.linear_attn`
+- `language_model.model.layers.20.mlp`
+- `language_model.model.layers.20.mlp.act_fn`
+- `language_model.model.layers.20.post_attention_layernorm`
+- `language_model.model.layers.21.input_layernorm`
+- `language_model.model.layers.21.linear_attn`
+- `language_model.model.layers.21.mlp`
+- `language_model.model.layers.21.mlp.act_fn`
+- `language_model.model.layers.21.post_attention_layernorm`
+- `language_model.model.layers.22.input_layernorm`
+- `language_model.model.layers.22.linear_attn`
+- `language_model.model.layers.22.mlp`
+- `language_model.model.layers.22.mlp.act_fn`
+- `language_model.model.layers.22.post_attention_layernorm`
+- `language_model.model.layers.23.input_layernorm`
+- `language_model.model.layers.23.mlp`
+- `language_model.model.layers.23.mlp.act_fn`
+- `language_model.model.layers.23.post_attention_layernorm`
+- `language_model.model.layers.23.self_attn`
+- `language_model.model.layers.24.input_layernorm`
+- `language_model.model.layers.24.linear_attn`
+- `language_model.model.layers.24.mlp`
+- `language_model.model.layers.24.mlp.act_fn`
+- `language_model.model.layers.24.post_attention_layernorm`
+- `language_model.model.layers.25.input_layernorm`
+- `language_model.model.layers.25.linear_attn`
+- `language_model.model.layers.25.mlp`
+- `language_model.model.layers.25.mlp.act_fn`
+- `language_model.model.layers.25.post_attention_layernorm`
+- `language_model.model.layers.26.input_layernorm`
+- `language_model.model.layers.26.linear_attn`
+- `language_model.model.layers.26.mlp`
+- `language_model.model.layers.26.mlp.act_fn`
+- `language_model.model.layers.26.post_attention_layernorm`
+- `language_model.model.layers.27.input_layernorm`
+- `language_model.model.layers.27.mlp`
+- `language_model.model.layers.27.mlp.act_fn`
+- `language_model.model.layers.27.post_attention_layernorm`
+- `language_model.model.layers.27.self_attn`
+- `language_model.model.layers.28.input_layernorm`
+- `language_model.model.layers.28.linear_attn`
+- `language_model.model.layers.28.mlp`
+- `language_model.model.layers.28.mlp.act_fn`
+- `language_model.model.layers.28.post_attention_layernorm`
+- `language_model.model.layers.29.input_layernorm`
+- `language_model.model.layers.29.linear_attn`
+- `language_model.model.layers.29.mlp`
+- `language_model.model.layers.29.mlp.act_fn`
+- `language_model.model.layers.29.post_attention_layernorm`
+- `language_model.model.layers.3.input_layernorm`
+- `language_model.model.layers.3.mlp`
+- `language_model.model.layers.3.mlp.act_fn`
+- `language_model.model.layers.3.post_attention_layernorm`
+- `language_model.model.layers.3.self_attn`
+- `language_model.model.layers.30.input_layernorm`
+- `language_model.model.layers.30.linear_attn`
+- `language_model.model.layers.30.mlp`
+- `language_model.model.layers.30.mlp.act_fn`
+- `language_model.model.layers.30.post_attention_layernorm`
+- `language_model.model.layers.31.input_layernorm`
+- `language_model.model.layers.31.mlp`
+- `language_model.model.layers.31.mlp.act_fn`
+- `language_model.model.layers.31.post_attention_layernorm`
+- `language_model.model.layers.31.self_attn`
+- `language_model.model.layers.32.input_layernorm`
+- `language_model.model.layers.32.linear_attn`
+- `language_model.model.layers.32.mlp`
+- `language_model.model.layers.32.mlp.act_fn`
+- `language_model.model.layers.32.post_attention_layernorm`
+- `language_model.model.layers.33.input_layernorm`
+- `language_model.model.layers.33.linear_attn`
+- `language_model.model.layers.33.mlp`
+- `language_model.model.layers.33.mlp.act_fn`
+- `language_model.model.layers.33.post_attention_layernorm`
+- `language_model.model.layers.34.input_layernorm`
+- `language_model.model.layers.34.linear_attn`
+- `language_model.model.layers.34.mlp`
+- `language_model.model.layers.34.mlp.act_fn`
+- `language_model.model.layers.34.post_attention_layernorm`
+- `language_model.model.layers.35.input_layernorm`
+- `language_model.model.layers.35.mlp`
+- `language_model.model.layers.35.mlp.act_fn`
+- `language_model.model.layers.35.post_attention_layernorm`
+- `language_model.model.layers.35.self_attn`
+- `language_model.model.layers.36.input_layernorm`
+- `language_model.model.layers.36.linear_attn`
+- `language_model.model.layers.36.mlp`
+- `language_model.model.layers.36.mlp.act_fn`
+- `language_model.model.layers.36.post_attention_layernorm`
+- `language_model.model.layers.37.input_layernorm`
+- `language_model.model.layers.37.linear_attn`
+- `language_model.model.layers.37.mlp`
+- `language_model.model.layers.37.mlp.act_fn`
+- `language_model.model.layers.37.post_attention_layernorm`
+- `language_model.model.layers.38.input_layernorm`
+- `language_model.model.layers.38.linear_attn`
+- `language_model.model.layers.38.mlp`
+- `language_model.model.layers.38.mlp.act_fn`
+- `language_model.model.layers.38.post_attention_layernorm`
+- `language_model.model.layers.39.input_layernorm`
+- `language_model.model.layers.39.mlp`
+- `language_model.model.layers.39.mlp.act_fn`
+- `language_model.model.layers.39.post_attention_layernorm`
+- `language_model.model.layers.39.self_attn`
+- `language_model.model.layers.4.input_layernorm`
+- `language_model.model.layers.4.linear_attn`
+- `language_model.model.layers.4.mlp`
+- `language_model.model.layers.4.mlp.act_fn`
+- `language_model.model.layers.4.post_attention_layernorm`
+- `language_model.model.layers.40.input_layernorm`
+- `language_model.model.layers.40.linear_attn`
+- `language_model.model.layers.40.mlp`
+- `language_model.model.layers.40.mlp.act_fn`
+- `language_model.model.layers.40.post_attention_layernorm`
+- `language_model.model.layers.41.input_layernorm`
+- `language_model.model.layers.41.linear_attn`
+- `language_model.model.layers.41.mlp`
+- `language_model.model.layers.41.mlp.act_fn`
+- `language_model.model.layers.41.post_attention_layernorm`
+- `language_model.model.layers.42.input_layernorm`
+- `language_model.model.layers.42.linear_attn`
+- `language_model.model.layers.42.mlp`
+- `language_model.model.layers.42.mlp.act_fn`
+- `language_model.model.layers.42.post_attention_layernorm`
+- `language_model.model.layers.43.input_layernorm`
+- `language_model.model.layers.43.mlp`
+- `language_model.model.layers.43.mlp.act_fn`
+- `language_model.model.layers.43.post_attention_layernorm`
+- `language_model.model.layers.43.self_attn`
+- `language_model.model.layers.44.input_layernorm`
+- `language_model.model.layers.44.linear_attn`
+- `language_model.model.layers.44.mlp`
+- `language_model.model.layers.44.mlp.act_fn`
+- `language_model.model.layers.44.post_attention_layernorm`
+- `language_model.model.layers.45.input_layernorm`
+- `language_model.model.layers.45.linear_attn`
+- `language_model.model.layers.45.mlp`
+- `language_model.model.layers.45.mlp.act_fn`
+- `language_model.model.layers.45.post_attention_layernorm`
+- `language_model.model.layers.46.input_layernorm`
+- `language_model.model.layers.46.linear_attn`
+- `language_model.model.layers.46.mlp`
+- `language_model.model.layers.46.mlp.act_fn`
+- `language_model.model.layers.46.post_attention_layernorm`
+- `language_model.model.layers.47.input_layernorm`
+- `language_model.model.layers.47.mlp`
+- `language_model.model.layers.47.mlp.act_fn`
+- `language_model.model.layers.47.post_attention_layernorm`
+- `language_model.model.layers.47.self_attn`
+- `language_model.model.layers.48.input_layernorm`
+- `language_model.model.layers.48.linear_attn`
+- `language_model.model.layers.48.mlp`
+- `language_model.model.layers.48.mlp.act_fn`
+- `language_model.model.layers.48.post_attention_layernorm`
+- `language_model.model.layers.49.input_layernorm`
+- `language_model.model.layers.49.linear_attn`
+- `language_model.model.layers.49.mlp`
+- `language_model.model.layers.49.mlp.act_fn`
+- `language_model.model.layers.49.post_attention_layernorm`
+- `language_model.model.layers.5.input_layernorm`
+- `language_model.model.layers.5.linear_attn`
+- `language_model.model.layers.5.mlp`
+- `language_model.model.layers.5.mlp.act_fn`
+- `language_model.model.layers.5.post_attention_layernorm`
+- `language_model.model.layers.50.input_layernorm`
+- `language_model.model.layers.50.linear_attn`
+- `language_model.model.layers.50.mlp`
+- `language_model.model.layers.50.mlp.act_fn`
+- `language_model.model.layers.50.post_attention_layernorm`
+- `language_model.model.layers.51.input_layernorm`
+- `language_model.model.layers.51.mlp`
+- `language_model.model.layers.51.mlp.act_fn`
+- `language_model.model.layers.51.post_attention_layernorm`
+- `language_model.model.layers.51.self_attn`
+- `language_model.model.layers.52.input_layernorm`
+- `language_model.model.layers.52.linear_attn`
+- `language_model.model.layers.52.mlp`
+- `language_model.model.layers.52.mlp.act_fn`
+- `language_model.model.layers.52.post_attention_layernorm`
+- `language_model.model.layers.53.input_layernorm`
+- `language_model.model.layers.53.linear_attn`
+- `language_model.model.layers.53.mlp`
+- `language_model.model.layers.53.mlp.act_fn`
+- `language_model.model.layers.53.post_attention_layernorm`
+- `language_model.model.layers.54.input_layernorm`
+- `language_model.model.layers.54.linear_attn`
+- `language_model.model.layers.54.mlp`
+- `language_model.model.layers.54.mlp.act_fn`
+- `language_model.model.layers.54.post_attention_layernorm`
+- `language_model.model.layers.55.input_layernorm`
+- `language_model.model.layers.55.mlp`
+- `language_model.model.layers.55.mlp.act_fn`
+- `language_model.model.layers.55.post_attention_layernorm`
+- `language_model.model.layers.55.self_attn`
+- `language_model.model.layers.56.input_layernorm`
+- `language_model.model.layers.56.linear_attn`
+- `language_model.model.layers.56.mlp`
+- `language_model.model.layers.56.mlp.act_fn`
+- `language_model.model.layers.56.post_attention_layernorm`
+- `language_model.model.layers.57.input_layernorm`
+- `language_model.model.layers.57.linear_attn`
+- `language_model.model.layers.57.mlp`
+- `language_model.model.layers.57.mlp.act_fn`
+- `language_model.model.layers.57.post_attention_layernorm`
+- `language_model.model.layers.58.input_layernorm`
+- `language_model.model.layers.58.linear_attn`
+- `language_model.model.layers.58.mlp`
+- `language_model.model.layers.58.mlp.act_fn`
+- `language_model.model.layers.58.post_attention_layernorm`
+- `language_model.model.layers.59.input_layernorm`
+- `language_model.model.layers.59.mlp`
+- `language_model.model.layers.59.mlp.act_fn`
+- `language_model.model.layers.59.post_attention_layernorm`
+- `language_model.model.layers.59.self_attn`
+- `language_model.model.layers.6.input_layernorm`
+- `language_model.model.layers.6.linear_attn`
+- `language_model.model.layers.6.mlp`
+- `language_model.model.layers.6.mlp.act_fn`
+- `language_model.model.layers.6.post_attention_layernorm`
+- `language_model.model.layers.60.input_layernorm`
+- `language_model.model.layers.60.linear_attn`
+- `language_model.model.layers.60.mlp`
+- `language_model.model.layers.60.mlp.act_fn`
+- `language_model.model.layers.60.post_attention_layernorm`
+- `language_model.model.layers.61.input_layernorm`
+- `language_model.model.layers.61.linear_attn`
+- `language_model.model.layers.61.mlp`
+- `language_model.model.layers.61.mlp.act_fn`
+- `language_model.model.layers.61.post_attention_layernorm`
+- `language_model.model.layers.62.input_layernorm`
+- `language_model.model.layers.62.linear_attn`
+- `language_model.model.layers.62.mlp`
+- `language_model.model.layers.62.mlp.act_fn`
+- `language_model.model.layers.62.post_attention_layernorm`
+- `language_model.model.layers.63.input_layernorm`
+- `language_model.model.layers.63.mlp`
+- `language_model.model.layers.63.mlp.act_fn`
+- `language_model.model.layers.63.mlp.down_proj`
+- `language_model.model.layers.63.post_attention_layernorm`
+- `language_model.model.layers.63.self_attn`
+- `language_model.model.layers.7.input_layernorm`
+- `language_model.model.layers.7.mlp`
+- `language_model.model.layers.7.mlp.act_fn`
+- `language_model.model.layers.7.post_attention_layernorm`
+- `language_model.model.layers.7.self_attn`
+- `language_model.model.layers.8.input_layernorm`
+- `language_model.model.layers.8.linear_attn`
+- `language_model.model.layers.8.mlp`
+- `language_model.model.layers.8.mlp.act_fn`
+- `language_model.model.layers.8.post_attention_layernorm`
+- `language_model.model.layers.9.input_layernorm`
+- `language_model.model.layers.9.linear_attn`
+- `language_model.model.layers.9.mlp`
+- `language_model.model.layers.9.mlp.act_fn`
+- `language_model.model.layers.9.post_attention_layernorm`
+- `visual.patch_embed.proj`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-attention-w08/catalogue-after-binding.json`；SHA256 `a3d14474cda1ada1026029aad56fa583821add2f601829c151776dc2d4775a1e`。
+- 原件：`ca63-regression-r1-w01/catalogue-after-binding.json`；SHA256 `bc9c4d36ec59f78d35aed9dcda7c3cbd6c6bb2ba188f852f2eab182bd39fb835`。
+- 原件：`ca63-regression-r2-w02/module-bind.json`；SHA256 `18cc458de886baa8e53a5445a381c8d11546c51aca4de67b94ec86b9d16f66bc`。
+- 原件：`ca63-regression-vision-w04/module-bind.json`；SHA256 `24f73da30db14522dfd17259552ba81feedbc13de679d9f40dd1e7d4460a02ec`。
+- 原件：`ca63-regression-logits-w03/module-bind.json`；SHA256 `600c84fb0f1b49877c131de538e5edc0b91bc8557dbb2967b0108beded537e56`。
+- 原件：`ca63-regression-attention-w08/module-bind.json`；SHA256 `a103bc49d5156b2d38c7396057ed46d9412f5a24faec73d24424376419c637f7`。
+- 原件：`ca63-regression-r1-w01/module-bind.json`；SHA256 `a9f1fc693b4c6b6b8806f1ad99a6cdb75fd1fe25dca98fa04ec0df55e15e567f`。
+- 原件：`ca63-regression-sampling-w06/module-bind.json`；SHA256 `d39ea706dc9c8a8ebdebad176c3190b49fd4e2b3ae0a6897a8c4dd0bbb80b66b`。
+- 原件：`ca63-regression-rope-w05/module-bind.json`；SHA256 `d76aa4892f603b393ad8858e960ae3aac289b0569dd49574cd38bfdc34a7fdb4`。
+- 原件：`ca63-regression-collective-w07/module-bind.json`；SHA256 `f6d1660f5499a2862b98f234b2d7bba4da532e9fd94374d0977ee23d8ad0d7c5`。
+- 原件：`ca63-regression-collective-w07/vision-bind.json`；SHA256 `52d335734da53f552261e90e4cbf6cfdd8c382406909b278fc1058dc2dc66523`。
+- 原件：`ca63-regression-rope-w05/vision-bind.json`；SHA256 `5b4eb642501eeac4fcd824eaa72487d7d4c751a2a23ae3bc0645b79b031bf662`。
+- 原件：`ca63-regression-sampling-w06/vision-bind.json`；SHA256 `8314669fc70213acabd8291c5335a680c7e81506eb4d18a6344880b656862812`。
+- 原件：`ca63-regression-vision-w04/vision-bind.json`；SHA256 `b27889fb3e58ce763a5b18a9ec08d29f10ffbc67179902b7d356f4bdd982b393`。
+
+### C02 结果到数值消费者的关联
+
+- `language_model.model.layers.0.input_layernorm`
+- `language_model.model.layers.0.linear_attn`
+- `language_model.model.layers.0.mlp`
+- `language_model.model.layers.0.mlp.act_fn`
+- `language_model.model.layers.0.post_attention_layernorm`
+- `language_model.model.layers.1.input_layernorm`
+- `language_model.model.layers.1.linear_attn`
+- `language_model.model.layers.1.mlp`
+- `language_model.model.layers.1.mlp.act_fn`
+- `language_model.model.layers.1.post_attention_layernorm`
+- `language_model.model.layers.10.input_layernorm`
+- `language_model.model.layers.10.linear_attn`
+- `language_model.model.layers.10.mlp`
+- `language_model.model.layers.10.mlp.act_fn`
+- `language_model.model.layers.10.post_attention_layernorm`
+- `language_model.model.layers.11.input_layernorm`
+- `language_model.model.layers.11.mlp`
+- `language_model.model.layers.11.mlp.act_fn`
+- `language_model.model.layers.11.post_attention_layernorm`
+- `language_model.model.layers.11.self_attn`
+- `language_model.model.layers.12.input_layernorm`
+- `language_model.model.layers.12.linear_attn`
+- `language_model.model.layers.12.mlp`
+- `language_model.model.layers.12.mlp.act_fn`
+- `language_model.model.layers.12.post_attention_layernorm`
+- `language_model.model.layers.13.input_layernorm`
+- `language_model.model.layers.13.linear_attn`
+- `language_model.model.layers.13.mlp`
+- `language_model.model.layers.13.mlp.act_fn`
+- `language_model.model.layers.13.post_attention_layernorm`
+- `language_model.model.layers.14.input_layernorm`
+- `language_model.model.layers.14.linear_attn`
+- `language_model.model.layers.14.mlp`
+- `language_model.model.layers.14.mlp.act_fn`
+- `language_model.model.layers.14.post_attention_layernorm`
+- `language_model.model.layers.15.input_layernorm`
+- `language_model.model.layers.15.mlp`
+- `language_model.model.layers.15.mlp.act_fn`
+- `language_model.model.layers.15.post_attention_layernorm`
+- `language_model.model.layers.15.self_attn`
+- `language_model.model.layers.16.input_layernorm`
+- `language_model.model.layers.16.linear_attn`
+- `language_model.model.layers.16.mlp`
+- `language_model.model.layers.16.mlp.act_fn`
+- `language_model.model.layers.16.post_attention_layernorm`
+- `language_model.model.layers.17.input_layernorm`
+- `language_model.model.layers.17.linear_attn`
+- `language_model.model.layers.17.mlp`
+- `language_model.model.layers.17.mlp.act_fn`
+- `language_model.model.layers.17.post_attention_layernorm`
+- `language_model.model.layers.18.input_layernorm`
+- `language_model.model.layers.18.linear_attn`
+- `language_model.model.layers.18.mlp`
+- `language_model.model.layers.18.mlp.act_fn`
+- `language_model.model.layers.18.post_attention_layernorm`
+- `language_model.model.layers.19.input_layernorm`
+- `language_model.model.layers.19.mlp`
+- `language_model.model.layers.19.mlp.act_fn`
+- `language_model.model.layers.19.post_attention_layernorm`
+- `language_model.model.layers.19.self_attn`
+- `language_model.model.layers.2.input_layernorm`
+- `language_model.model.layers.2.linear_attn`
+- `language_model.model.layers.2.mlp`
+- `language_model.model.layers.2.mlp.act_fn`
+- `language_model.model.layers.2.post_attention_layernorm`
+- `language_model.model.layers.20.input_layernorm`
+- `language_model.model.layers.20.linear_attn`
+- `language_model.model.layers.20.mlp`
+- `language_model.model.layers.20.mlp.act_fn`
+- `language_model.model.layers.20.post_attention_layernorm`
+- `language_model.model.layers.21.input_layernorm`
+- `language_model.model.layers.21.linear_attn`
+- `language_model.model.layers.21.mlp`
+- `language_model.model.layers.21.mlp.act_fn`
+- `language_model.model.layers.21.post_attention_layernorm`
+- `language_model.model.layers.22.input_layernorm`
+- `language_model.model.layers.22.linear_attn`
+- `language_model.model.layers.22.mlp`
+- `language_model.model.layers.22.mlp.act_fn`
+- `language_model.model.layers.22.post_attention_layernorm`
+- `language_model.model.layers.23.input_layernorm`
+- `language_model.model.layers.23.mlp`
+- `language_model.model.layers.23.mlp.act_fn`
+- `language_model.model.layers.23.post_attention_layernorm`
+- `language_model.model.layers.23.self_attn`
+- `language_model.model.layers.24.input_layernorm`
+- `language_model.model.layers.24.linear_attn`
+- `language_model.model.layers.24.mlp`
+- `language_model.model.layers.24.mlp.act_fn`
+- `language_model.model.layers.24.post_attention_layernorm`
+- `language_model.model.layers.25.input_layernorm`
+- `language_model.model.layers.25.linear_attn`
+- `language_model.model.layers.25.mlp`
+- `language_model.model.layers.25.mlp.act_fn`
+- `language_model.model.layers.25.post_attention_layernorm`
+- `language_model.model.layers.26.input_layernorm`
+- `language_model.model.layers.26.linear_attn`
+- `language_model.model.layers.26.mlp`
+- `language_model.model.layers.26.mlp.act_fn`
+- `language_model.model.layers.26.post_attention_layernorm`
+- `language_model.model.layers.27.input_layernorm`
+- `language_model.model.layers.27.mlp`
+- `language_model.model.layers.27.mlp.act_fn`
+- `language_model.model.layers.27.post_attention_layernorm`
+- `language_model.model.layers.27.self_attn`
+- `language_model.model.layers.28.input_layernorm`
+- `language_model.model.layers.28.linear_attn`
+- `language_model.model.layers.28.mlp`
+- `language_model.model.layers.28.mlp.act_fn`
+- `language_model.model.layers.28.post_attention_layernorm`
+- `language_model.model.layers.29.input_layernorm`
+- `language_model.model.layers.29.linear_attn`
+- `language_model.model.layers.29.mlp`
+- `language_model.model.layers.29.mlp.act_fn`
+- `language_model.model.layers.29.post_attention_layernorm`
+- `language_model.model.layers.3.input_layernorm`
+- `language_model.model.layers.3.mlp`
+- `language_model.model.layers.3.mlp.act_fn`
+- `language_model.model.layers.3.post_attention_layernorm`
+- `language_model.model.layers.3.self_attn`
+- `language_model.model.layers.30.input_layernorm`
+- `language_model.model.layers.30.linear_attn`
+- `language_model.model.layers.30.mlp`
+- `language_model.model.layers.30.mlp.act_fn`
+- `language_model.model.layers.30.post_attention_layernorm`
+- `language_model.model.layers.31.input_layernorm`
+- `language_model.model.layers.31.mlp`
+- `language_model.model.layers.31.mlp.act_fn`
+- `language_model.model.layers.31.post_attention_layernorm`
+- `language_model.model.layers.31.self_attn`
+- `language_model.model.layers.32.input_layernorm`
+- `language_model.model.layers.32.linear_attn`
+- `language_model.model.layers.32.mlp`
+- `language_model.model.layers.32.mlp.act_fn`
+- `language_model.model.layers.32.post_attention_layernorm`
+- `language_model.model.layers.33.input_layernorm`
+- `language_model.model.layers.33.linear_attn`
+- `language_model.model.layers.33.mlp`
+- `language_model.model.layers.33.mlp.act_fn`
+- `language_model.model.layers.33.post_attention_layernorm`
+- `language_model.model.layers.34.input_layernorm`
+- `language_model.model.layers.34.linear_attn`
+- `language_model.model.layers.34.mlp`
+- `language_model.model.layers.34.mlp.act_fn`
+- `language_model.model.layers.34.post_attention_layernorm`
+- `language_model.model.layers.35.input_layernorm`
+- `language_model.model.layers.35.mlp`
+- `language_model.model.layers.35.mlp.act_fn`
+- `language_model.model.layers.35.post_attention_layernorm`
+- `language_model.model.layers.35.self_attn`
+- `language_model.model.layers.36.input_layernorm`
+- `language_model.model.layers.36.linear_attn`
+- `language_model.model.layers.36.mlp`
+- `language_model.model.layers.36.mlp.act_fn`
+- `language_model.model.layers.36.post_attention_layernorm`
+- `language_model.model.layers.37.input_layernorm`
+- `language_model.model.layers.37.linear_attn`
+- `language_model.model.layers.37.mlp`
+- `language_model.model.layers.37.mlp.act_fn`
+- `language_model.model.layers.37.post_attention_layernorm`
+- `language_model.model.layers.38.input_layernorm`
+- `language_model.model.layers.38.linear_attn`
+- `language_model.model.layers.38.mlp`
+- `language_model.model.layers.38.mlp.act_fn`
+- `language_model.model.layers.38.post_attention_layernorm`
+- `language_model.model.layers.39.input_layernorm`
+- `language_model.model.layers.39.mlp`
+- `language_model.model.layers.39.mlp.act_fn`
+- `language_model.model.layers.39.post_attention_layernorm`
+- `language_model.model.layers.39.self_attn`
+- `language_model.model.layers.4.input_layernorm`
+- `language_model.model.layers.4.linear_attn`
+- `language_model.model.layers.4.mlp`
+- `language_model.model.layers.4.mlp.act_fn`
+- `language_model.model.layers.4.post_attention_layernorm`
+- `language_model.model.layers.40.input_layernorm`
+- `language_model.model.layers.40.linear_attn`
+- `language_model.model.layers.40.mlp`
+- `language_model.model.layers.40.mlp.act_fn`
+- `language_model.model.layers.40.post_attention_layernorm`
+- `language_model.model.layers.41.input_layernorm`
+- `language_model.model.layers.41.linear_attn`
+- `language_model.model.layers.41.mlp`
+- `language_model.model.layers.41.mlp.act_fn`
+- `language_model.model.layers.41.post_attention_layernorm`
+- `language_model.model.layers.42.input_layernorm`
+- `language_model.model.layers.42.linear_attn`
+- `language_model.model.layers.42.mlp`
+- `language_model.model.layers.42.mlp.act_fn`
+- `language_model.model.layers.42.post_attention_layernorm`
+- `language_model.model.layers.43.input_layernorm`
+- `language_model.model.layers.43.mlp`
+- `language_model.model.layers.43.mlp.act_fn`
+- `language_model.model.layers.43.post_attention_layernorm`
+- `language_model.model.layers.43.self_attn`
+- `language_model.model.layers.44.input_layernorm`
+- `language_model.model.layers.44.linear_attn`
+- `language_model.model.layers.44.mlp`
+- `language_model.model.layers.44.mlp.act_fn`
+- `language_model.model.layers.44.post_attention_layernorm`
+- `language_model.model.layers.45.input_layernorm`
+- `language_model.model.layers.45.linear_attn`
+- `language_model.model.layers.45.mlp`
+- `language_model.model.layers.45.mlp.act_fn`
+- `language_model.model.layers.45.post_attention_layernorm`
+- `language_model.model.layers.46.input_layernorm`
+- `language_model.model.layers.46.linear_attn`
+- `language_model.model.layers.46.mlp`
+- `language_model.model.layers.46.mlp.act_fn`
+- `language_model.model.layers.46.post_attention_layernorm`
+- `language_model.model.layers.47.input_layernorm`
+- `language_model.model.layers.47.mlp`
+- `language_model.model.layers.47.mlp.act_fn`
+- `language_model.model.layers.47.post_attention_layernorm`
+- `language_model.model.layers.47.self_attn`
+- `language_model.model.layers.48.input_layernorm`
+- `language_model.model.layers.48.linear_attn`
+- `language_model.model.layers.48.mlp`
+- `language_model.model.layers.48.mlp.act_fn`
+- `language_model.model.layers.48.post_attention_layernorm`
+- `language_model.model.layers.49.input_layernorm`
+- `language_model.model.layers.49.linear_attn`
+- `language_model.model.layers.49.mlp`
+- `language_model.model.layers.49.mlp.act_fn`
+- `language_model.model.layers.49.post_attention_layernorm`
+- `language_model.model.layers.5.input_layernorm`
+- `language_model.model.layers.5.linear_attn`
+- `language_model.model.layers.5.mlp`
+- `language_model.model.layers.5.mlp.act_fn`
+- `language_model.model.layers.5.post_attention_layernorm`
+- `language_model.model.layers.50.input_layernorm`
+- `language_model.model.layers.50.linear_attn`
+- `language_model.model.layers.50.mlp`
+- `language_model.model.layers.50.mlp.act_fn`
+- `language_model.model.layers.50.post_attention_layernorm`
+- `language_model.model.layers.51.input_layernorm`
+- `language_model.model.layers.51.mlp`
+- `language_model.model.layers.51.mlp.act_fn`
+- `language_model.model.layers.51.post_attention_layernorm`
+- `language_model.model.layers.51.self_attn`
+- `language_model.model.layers.52.input_layernorm`
+- `language_model.model.layers.52.linear_attn`
+- `language_model.model.layers.52.mlp`
+- `language_model.model.layers.52.mlp.act_fn`
+- `language_model.model.layers.52.post_attention_layernorm`
+- `language_model.model.layers.53.input_layernorm`
+- `language_model.model.layers.53.linear_attn`
+- `language_model.model.layers.53.mlp`
+- `language_model.model.layers.53.mlp.act_fn`
+- `language_model.model.layers.53.post_attention_layernorm`
+- `language_model.model.layers.54.input_layernorm`
+- `language_model.model.layers.54.linear_attn`
+- `language_model.model.layers.54.mlp`
+- `language_model.model.layers.54.mlp.act_fn`
+- `language_model.model.layers.54.post_attention_layernorm`
+- `language_model.model.layers.55.input_layernorm`
+- `language_model.model.layers.55.mlp`
+- `language_model.model.layers.55.mlp.act_fn`
+- `language_model.model.layers.55.post_attention_layernorm`
+- `language_model.model.layers.55.self_attn`
+- `language_model.model.layers.56.input_layernorm`
+- `language_model.model.layers.56.linear_attn`
+- `language_model.model.layers.56.mlp`
+- `language_model.model.layers.56.mlp.act_fn`
+- `language_model.model.layers.56.post_attention_layernorm`
+- `language_model.model.layers.57.input_layernorm`
+- `language_model.model.layers.57.linear_attn`
+- `language_model.model.layers.57.mlp`
+- `language_model.model.layers.57.mlp.act_fn`
+- `language_model.model.layers.57.post_attention_layernorm`
+- `language_model.model.layers.58.input_layernorm`
+- `language_model.model.layers.58.linear_attn`
+- `language_model.model.layers.58.mlp`
+- `language_model.model.layers.58.mlp.act_fn`
+- `language_model.model.layers.58.post_attention_layernorm`
+- `language_model.model.layers.59.input_layernorm`
+- `language_model.model.layers.59.mlp`
+- `language_model.model.layers.59.mlp.act_fn`
+- `language_model.model.layers.59.post_attention_layernorm`
+- `language_model.model.layers.59.self_attn`
+- `language_model.model.layers.6.input_layernorm`
+- `language_model.model.layers.6.linear_attn`
+- `language_model.model.layers.6.mlp`
+- `language_model.model.layers.6.mlp.act_fn`
+- `language_model.model.layers.6.post_attention_layernorm`
+- `language_model.model.layers.60.input_layernorm`
+- `language_model.model.layers.60.linear_attn`
+- `language_model.model.layers.60.mlp`
+- `language_model.model.layers.60.mlp.act_fn`
+- `language_model.model.layers.60.post_attention_layernorm`
+- `language_model.model.layers.61.input_layernorm`
+- `language_model.model.layers.61.linear_attn`
+- `language_model.model.layers.61.mlp`
+- `language_model.model.layers.61.mlp.act_fn`
+- `language_model.model.layers.61.post_attention_layernorm`
+- `language_model.model.layers.62.input_layernorm`
+- `language_model.model.layers.62.linear_attn`
+- `language_model.model.layers.62.mlp`
+- `language_model.model.layers.62.mlp.act_fn`
+- `language_model.model.layers.62.post_attention_layernorm`
+- `language_model.model.layers.63.input_layernorm`
+- `language_model.model.layers.63.mlp`
+- `language_model.model.layers.63.mlp.act_fn`
+- `language_model.model.layers.63.mlp.down_proj`
+- `language_model.model.layers.63.post_attention_layernorm`
+- `language_model.model.layers.63.self_attn`
+- `language_model.model.layers.7.input_layernorm`
+- `language_model.model.layers.7.mlp`
+- `language_model.model.layers.7.mlp.act_fn`
+- `language_model.model.layers.7.post_attention_layernorm`
+- `language_model.model.layers.7.self_attn`
+- `language_model.model.layers.8.input_layernorm`
+- `language_model.model.layers.8.linear_attn`
+- `language_model.model.layers.8.mlp`
+- `language_model.model.layers.8.mlp.act_fn`
+- `language_model.model.layers.8.post_attention_layernorm`
+- `language_model.model.layers.9.input_layernorm`
+- `language_model.model.layers.9.linear_attn`
+- `language_model.model.layers.9.mlp`
+- `language_model.model.layers.9.mlp.act_fn`
+- `language_model.model.layers.9.post_attention_layernorm`
+- `visual.patch_embed.proj`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-attention-w08/catalogue-after-binding.json`；SHA256 `a3d14474cda1ada1026029aad56fa583821add2f601829c151776dc2d4775a1e`。
+- 原件：`ca63-regression-r1-w01/catalogue-after-binding.json`；SHA256 `bc9c4d36ec59f78d35aed9dcda7c3cbd6c6bb2ba188f852f2eab182bd39fb835`。
+- 原件：`ca63-regression-r2-w02/module-bind.json`；SHA256 `18cc458de886baa8e53a5445a381c8d11546c51aca4de67b94ec86b9d16f66bc`。
+- 原件：`ca63-regression-vision-w04/module-bind.json`；SHA256 `24f73da30db14522dfd17259552ba81feedbc13de679d9f40dd1e7d4460a02ec`。
+- 原件：`ca63-regression-logits-w03/module-bind.json`；SHA256 `600c84fb0f1b49877c131de538e5edc0b91bc8557dbb2967b0108beded537e56`。
+- 原件：`ca63-regression-attention-w08/module-bind.json`；SHA256 `a103bc49d5156b2d38c7396057ed46d9412f5a24faec73d24424376419c637f7`。
+- 原件：`ca63-regression-r1-w01/module-bind.json`；SHA256 `a9f1fc693b4c6b6b8806f1ad99a6cdb75fd1fe25dca98fa04ec0df55e15e567f`。
+- 原件：`ca63-regression-sampling-w06/module-bind.json`；SHA256 `d39ea706dc9c8a8ebdebad176c3190b49fd4e2b3ae0a6897a8c4dd0bbb80b66b`。
+- 原件：`ca63-regression-rope-w05/module-bind.json`；SHA256 `d76aa4892f603b393ad8858e960ae3aac289b0569dd49574cd38bfdc34a7fdb4`。
+- 原件：`ca63-regression-collective-w07/module-bind.json`；SHA256 `f6d1660f5499a2862b98f234b2d7bba4da532e9fd94374d0977ee23d8ad0d7c5`。
+- 原件：`ca63-regression-collective-w07/vision-bind.json`；SHA256 `52d335734da53f552261e90e4cbf6cfdd8c382406909b278fc1058dc2dc66523`。
+- 原件：`ca63-regression-rope-w05/vision-bind.json`；SHA256 `5b4eb642501eeac4fcd824eaa72487d7d4c751a2a23ae3bc0645b79b031bf662`。
+- 原件：`ca63-regression-sampling-w06/vision-bind.json`；SHA256 `8314669fc70213acabd8291c5335a680c7e81506eb4d18a6344880b656862812`。
+- 原件：`ca63-regression-vision-w04/vision-bind.json`；SHA256 `b27889fb3e58ce763a5b18a9ec08d29f10ffbc67179902b7d356f4bdd982b393`。
+
+### C04 量化线性调用及输入角色
+
+- `language_model.model.layers.0.linear_attn.in_proj_ba`
+- `language_model.model.layers.0.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.0.linear_attn.out_proj`
+- `language_model.model.layers.0.mlp.down_proj`
+- `language_model.model.layers.0.mlp.gate_up_proj`
+- `language_model.model.layers.1.linear_attn.in_proj_ba`
+- `language_model.model.layers.1.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.1.linear_attn.out_proj`
+- `language_model.model.layers.1.mlp.down_proj`
+- `language_model.model.layers.1.mlp.gate_up_proj`
+- `language_model.model.layers.10.linear_attn.in_proj_ba`
+- `language_model.model.layers.10.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.10.linear_attn.out_proj`
+- `language_model.model.layers.10.mlp.down_proj`
+- `language_model.model.layers.10.mlp.gate_up_proj`
+- `language_model.model.layers.11.mlp.down_proj`
+- `language_model.model.layers.11.mlp.gate_up_proj`
+- `language_model.model.layers.11.self_attn.o_proj`
+- `language_model.model.layers.11.self_attn.qkv_proj`
+- `language_model.model.layers.12.linear_attn.in_proj_ba`
+- `language_model.model.layers.12.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.12.linear_attn.out_proj`
+- `language_model.model.layers.12.mlp.down_proj`
+- `language_model.model.layers.12.mlp.gate_up_proj`
+- `language_model.model.layers.13.linear_attn.in_proj_ba`
+- `language_model.model.layers.13.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.13.linear_attn.out_proj`
+- `language_model.model.layers.13.mlp.down_proj`
+- `language_model.model.layers.13.mlp.gate_up_proj`
+- `language_model.model.layers.14.linear_attn.in_proj_ba`
+- `language_model.model.layers.14.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.14.linear_attn.out_proj`
+- `language_model.model.layers.14.mlp.down_proj`
+- `language_model.model.layers.14.mlp.gate_up_proj`
+- `language_model.model.layers.15.mlp.down_proj`
+- `language_model.model.layers.15.mlp.gate_up_proj`
+- `language_model.model.layers.15.self_attn.o_proj`
+- `language_model.model.layers.15.self_attn.qkv_proj`
+- `language_model.model.layers.16.linear_attn.in_proj_ba`
+- `language_model.model.layers.16.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.16.linear_attn.out_proj`
+- `language_model.model.layers.16.mlp.down_proj`
+- `language_model.model.layers.16.mlp.gate_up_proj`
+- `language_model.model.layers.17.linear_attn.in_proj_ba`
+- `language_model.model.layers.17.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.17.linear_attn.out_proj`
+- `language_model.model.layers.17.mlp.down_proj`
+- `language_model.model.layers.17.mlp.gate_up_proj`
+- `language_model.model.layers.18.linear_attn.in_proj_ba`
+- `language_model.model.layers.18.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.18.linear_attn.out_proj`
+- `language_model.model.layers.18.mlp.down_proj`
+- `language_model.model.layers.18.mlp.gate_up_proj`
+- `language_model.model.layers.19.mlp.down_proj`
+- `language_model.model.layers.19.mlp.gate_up_proj`
+- `language_model.model.layers.19.self_attn.o_proj`
+- `language_model.model.layers.19.self_attn.qkv_proj`
+- `language_model.model.layers.2.linear_attn.in_proj_ba`
+- `language_model.model.layers.2.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.2.linear_attn.out_proj`
+- `language_model.model.layers.2.mlp.down_proj`
+- `language_model.model.layers.2.mlp.gate_up_proj`
+- `language_model.model.layers.20.linear_attn.in_proj_ba`
+- `language_model.model.layers.20.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.20.linear_attn.out_proj`
+- `language_model.model.layers.20.mlp.down_proj`
+- `language_model.model.layers.20.mlp.gate_up_proj`
+- `language_model.model.layers.21.linear_attn.in_proj_ba`
+- `language_model.model.layers.21.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.21.linear_attn.out_proj`
+- `language_model.model.layers.21.mlp.down_proj`
+- `language_model.model.layers.21.mlp.gate_up_proj`
+- `language_model.model.layers.22.linear_attn.in_proj_ba`
+- `language_model.model.layers.22.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.22.linear_attn.out_proj`
+- `language_model.model.layers.22.mlp.down_proj`
+- `language_model.model.layers.22.mlp.gate_up_proj`
+- `language_model.model.layers.23.mlp.down_proj`
+- `language_model.model.layers.23.mlp.gate_up_proj`
+- `language_model.model.layers.23.self_attn.o_proj`
+- `language_model.model.layers.23.self_attn.qkv_proj`
+- `language_model.model.layers.24.linear_attn.in_proj_ba`
+- `language_model.model.layers.24.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.24.linear_attn.out_proj`
+- `language_model.model.layers.24.mlp.down_proj`
+- `language_model.model.layers.24.mlp.gate_up_proj`
+- `language_model.model.layers.25.linear_attn.in_proj_ba`
+- `language_model.model.layers.25.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.25.linear_attn.out_proj`
+- `language_model.model.layers.25.mlp.down_proj`
+- `language_model.model.layers.25.mlp.gate_up_proj`
+- `language_model.model.layers.26.linear_attn.in_proj_ba`
+- `language_model.model.layers.26.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.26.linear_attn.out_proj`
+- `language_model.model.layers.26.mlp.down_proj`
+- `language_model.model.layers.26.mlp.gate_up_proj`
+- `language_model.model.layers.27.mlp.down_proj`
+- `language_model.model.layers.27.mlp.gate_up_proj`
+- `language_model.model.layers.27.self_attn.o_proj`
+- `language_model.model.layers.27.self_attn.qkv_proj`
+- `language_model.model.layers.28.linear_attn.in_proj_ba`
+- `language_model.model.layers.28.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.28.linear_attn.out_proj`
+- `language_model.model.layers.28.mlp.down_proj`
+- `language_model.model.layers.28.mlp.gate_up_proj`
+- `language_model.model.layers.29.linear_attn.in_proj_ba`
+- `language_model.model.layers.29.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.29.linear_attn.out_proj`
+- `language_model.model.layers.29.mlp.down_proj`
+- `language_model.model.layers.29.mlp.gate_up_proj`
+- `language_model.model.layers.3.mlp.down_proj`
+- `language_model.model.layers.3.mlp.gate_up_proj`
+- `language_model.model.layers.3.self_attn.o_proj`
+- `language_model.model.layers.3.self_attn.qkv_proj`
+- `language_model.model.layers.30.linear_attn.in_proj_ba`
+- `language_model.model.layers.30.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.30.linear_attn.out_proj`
+- `language_model.model.layers.30.mlp.down_proj`
+- `language_model.model.layers.30.mlp.gate_up_proj`
+- `language_model.model.layers.31.mlp.down_proj`
+- `language_model.model.layers.31.mlp.gate_up_proj`
+- `language_model.model.layers.31.self_attn.o_proj`
+- `language_model.model.layers.31.self_attn.qkv_proj`
+- `language_model.model.layers.32.linear_attn.in_proj_ba`
+- `language_model.model.layers.32.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.32.linear_attn.out_proj`
+- `language_model.model.layers.32.mlp.down_proj`
+- `language_model.model.layers.32.mlp.gate_up_proj`
+- `language_model.model.layers.33.linear_attn.in_proj_ba`
+- `language_model.model.layers.33.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.33.linear_attn.out_proj`
+- `language_model.model.layers.33.mlp.down_proj`
+- `language_model.model.layers.33.mlp.gate_up_proj`
+- `language_model.model.layers.34.linear_attn.in_proj_ba`
+- `language_model.model.layers.34.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.34.linear_attn.out_proj`
+- `language_model.model.layers.34.mlp.down_proj`
+- `language_model.model.layers.34.mlp.gate_up_proj`
+- `language_model.model.layers.35.mlp.down_proj`
+- `language_model.model.layers.35.mlp.gate_up_proj`
+- `language_model.model.layers.35.self_attn.o_proj`
+- `language_model.model.layers.35.self_attn.qkv_proj`
+- `language_model.model.layers.36.linear_attn.in_proj_ba`
+- `language_model.model.layers.36.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.36.linear_attn.out_proj`
+- `language_model.model.layers.36.mlp.down_proj`
+- `language_model.model.layers.36.mlp.gate_up_proj`
+- `language_model.model.layers.37.linear_attn.in_proj_ba`
+- `language_model.model.layers.37.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.37.linear_attn.out_proj`
+- `language_model.model.layers.37.mlp.down_proj`
+- `language_model.model.layers.37.mlp.gate_up_proj`
+- `language_model.model.layers.38.linear_attn.in_proj_ba`
+- `language_model.model.layers.38.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.38.linear_attn.out_proj`
+- `language_model.model.layers.38.mlp.down_proj`
+- `language_model.model.layers.38.mlp.gate_up_proj`
+- `language_model.model.layers.39.mlp.down_proj`
+- `language_model.model.layers.39.mlp.gate_up_proj`
+- `language_model.model.layers.39.self_attn.o_proj`
+- `language_model.model.layers.39.self_attn.qkv_proj`
+- `language_model.model.layers.4.linear_attn.in_proj_ba`
+- `language_model.model.layers.4.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.4.linear_attn.out_proj`
+- `language_model.model.layers.4.mlp.down_proj`
+- `language_model.model.layers.4.mlp.gate_up_proj`
+- `language_model.model.layers.40.linear_attn.in_proj_ba`
+- `language_model.model.layers.40.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.40.linear_attn.out_proj`
+- `language_model.model.layers.40.mlp.down_proj`
+- `language_model.model.layers.40.mlp.gate_up_proj`
+- `language_model.model.layers.41.linear_attn.in_proj_ba`
+- `language_model.model.layers.41.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.41.linear_attn.out_proj`
+- `language_model.model.layers.41.mlp.down_proj`
+- `language_model.model.layers.41.mlp.gate_up_proj`
+- `language_model.model.layers.42.linear_attn.in_proj_ba`
+- `language_model.model.layers.42.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.42.linear_attn.out_proj`
+- `language_model.model.layers.42.mlp.down_proj`
+- `language_model.model.layers.42.mlp.gate_up_proj`
+- `language_model.model.layers.43.mlp.down_proj`
+- `language_model.model.layers.43.mlp.gate_up_proj`
+- `language_model.model.layers.43.self_attn.o_proj`
+- `language_model.model.layers.43.self_attn.qkv_proj`
+- `language_model.model.layers.44.linear_attn.in_proj_ba`
+- `language_model.model.layers.44.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.44.linear_attn.out_proj`
+- `language_model.model.layers.44.mlp.down_proj`
+- `language_model.model.layers.44.mlp.gate_up_proj`
+- `language_model.model.layers.45.linear_attn.in_proj_ba`
+- `language_model.model.layers.45.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.45.linear_attn.out_proj`
+- `language_model.model.layers.45.mlp.down_proj`
+- `language_model.model.layers.45.mlp.gate_up_proj`
+- `language_model.model.layers.46.linear_attn.in_proj_ba`
+- `language_model.model.layers.46.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.46.linear_attn.out_proj`
+- `language_model.model.layers.46.mlp.down_proj`
+- `language_model.model.layers.46.mlp.gate_up_proj`
+- `language_model.model.layers.47.mlp.down_proj`
+- `language_model.model.layers.47.mlp.gate_up_proj`
+- `language_model.model.layers.47.self_attn.o_proj`
+- `language_model.model.layers.47.self_attn.qkv_proj`
+- `language_model.model.layers.48.linear_attn.in_proj_ba`
+- `language_model.model.layers.48.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.48.linear_attn.out_proj`
+- `language_model.model.layers.48.mlp.down_proj`
+- `language_model.model.layers.48.mlp.gate_up_proj`
+- `language_model.model.layers.49.linear_attn.in_proj_ba`
+- `language_model.model.layers.49.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.49.linear_attn.out_proj`
+- `language_model.model.layers.49.mlp.down_proj`
+- `language_model.model.layers.49.mlp.gate_up_proj`
+- `language_model.model.layers.5.linear_attn.in_proj_ba`
+- `language_model.model.layers.5.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.5.linear_attn.out_proj`
+- `language_model.model.layers.5.mlp.down_proj`
+- `language_model.model.layers.5.mlp.gate_up_proj`
+- `language_model.model.layers.50.linear_attn.in_proj_ba`
+- `language_model.model.layers.50.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.50.linear_attn.out_proj`
+- `language_model.model.layers.50.mlp.down_proj`
+- `language_model.model.layers.50.mlp.gate_up_proj`
+- `language_model.model.layers.51.mlp.down_proj`
+- `language_model.model.layers.51.mlp.gate_up_proj`
+- `language_model.model.layers.51.self_attn.o_proj`
+- `language_model.model.layers.51.self_attn.qkv_proj`
+- `language_model.model.layers.52.linear_attn.in_proj_ba`
+- `language_model.model.layers.52.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.52.linear_attn.out_proj`
+- `language_model.model.layers.52.mlp.down_proj`
+- `language_model.model.layers.52.mlp.gate_up_proj`
+- `language_model.model.layers.53.linear_attn.in_proj_ba`
+- `language_model.model.layers.53.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.53.linear_attn.out_proj`
+- `language_model.model.layers.53.mlp.down_proj`
+- `language_model.model.layers.53.mlp.gate_up_proj`
+- `language_model.model.layers.54.linear_attn.in_proj_ba`
+- `language_model.model.layers.54.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.54.linear_attn.out_proj`
+- `language_model.model.layers.54.mlp.down_proj`
+- `language_model.model.layers.54.mlp.gate_up_proj`
+- `language_model.model.layers.55.mlp.down_proj`
+- `language_model.model.layers.55.mlp.gate_up_proj`
+- `language_model.model.layers.55.self_attn.o_proj`
+- `language_model.model.layers.55.self_attn.qkv_proj`
+- `language_model.model.layers.56.linear_attn.in_proj_ba`
+- `language_model.model.layers.56.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.56.linear_attn.out_proj`
+- `language_model.model.layers.56.mlp.down_proj`
+- `language_model.model.layers.56.mlp.gate_up_proj`
+- `language_model.model.layers.57.linear_attn.in_proj_ba`
+- `language_model.model.layers.57.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.57.linear_attn.out_proj`
+- `language_model.model.layers.57.mlp.down_proj`
+- `language_model.model.layers.57.mlp.gate_up_proj`
+- `language_model.model.layers.58.linear_attn.in_proj_ba`
+- `language_model.model.layers.58.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.58.linear_attn.out_proj`
+- `language_model.model.layers.58.mlp.down_proj`
+- `language_model.model.layers.58.mlp.gate_up_proj`
+- `language_model.model.layers.59.mlp.down_proj`
+- `language_model.model.layers.59.mlp.gate_up_proj`
+- `language_model.model.layers.59.self_attn.o_proj`
+- `language_model.model.layers.59.self_attn.qkv_proj`
+- `language_model.model.layers.6.linear_attn.in_proj_ba`
+- `language_model.model.layers.6.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.6.linear_attn.out_proj`
+- `language_model.model.layers.6.mlp.down_proj`
+- `language_model.model.layers.6.mlp.gate_up_proj`
+- `language_model.model.layers.60.linear_attn.in_proj_ba`
+- `language_model.model.layers.60.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.60.linear_attn.out_proj`
+- `language_model.model.layers.60.mlp.down_proj`
+- `language_model.model.layers.60.mlp.gate_up_proj`
+- `language_model.model.layers.61.linear_attn.in_proj_ba`
+- `language_model.model.layers.61.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.61.linear_attn.out_proj`
+- `language_model.model.layers.61.mlp.down_proj`
+- `language_model.model.layers.61.mlp.gate_up_proj`
+- `language_model.model.layers.62.linear_attn.in_proj_ba`
+- `language_model.model.layers.62.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.62.linear_attn.out_proj`
+- `language_model.model.layers.62.mlp.down_proj`
+- `language_model.model.layers.62.mlp.gate_up_proj`
+- `language_model.model.layers.63.mlp.down_proj`
+- `language_model.model.layers.63.mlp.gate_up_proj`
+- `language_model.model.layers.63.self_attn.o_proj`
+- `language_model.model.layers.63.self_attn.qkv_proj`
+- `language_model.model.layers.7.mlp.down_proj`
+- `language_model.model.layers.7.mlp.gate_up_proj`
+- `language_model.model.layers.7.self_attn.o_proj`
+- `language_model.model.layers.7.self_attn.qkv_proj`
+- `language_model.model.layers.8.linear_attn.in_proj_ba`
+- `language_model.model.layers.8.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.8.linear_attn.out_proj`
+- `language_model.model.layers.8.mlp.down_proj`
+- `language_model.model.layers.8.mlp.gate_up_proj`
+- `language_model.model.layers.9.linear_attn.in_proj_ba`
+- `language_model.model.layers.9.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.9.linear_attn.out_proj`
+- `language_model.model.layers.9.mlp.down_proj`
+- `language_model.model.layers.9.mlp.gate_up_proj`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-native20-w13/catalogue-after-binding.json`；SHA256 `37b12fea85f6846f50788fcf8a5b855104e36bf0210d438cc90d34098644d787`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-r1-w01/catalogue-after-binding.json`；SHA256 `bc9c4d36ec59f78d35aed9dcda7c3cbd6c6bb2ba188f852f2eab182bd39fb835`。
+- 原件：`ca63-regression-native20-w13/native-bind.json`；SHA256 `0d65571246981991037be9d7eff34367ea94d1b76ece84c173723d2149bd186c`。
+- 原件：`ca63-regression-rope-w05/quant-bind.json`；SHA256 `0eaac18bb382c7a046a7b81cb2988bd38beb5c3b8706d6d6e518e3ffe95a7b64`。
+- 原件：`ca63-regression-r1-w01/quant-bind.json`；SHA256 `56467e5e0a60e7889cc820f2453078bb5c4952c7e7642d65a8cebafe89931b9f`。
+- 原件：`ca63-regression-r2-w02/quant-bind.json`；SHA256 `85cc86ca9504229d2390df68641fe6cdf7c1af674d5cb94d3f03132d221393f0`。
+- 原件：`ca63-regression-logits-w03/quant-bind.json`；SHA256 `9d57873e2c9e5ad0746049e68c7c50f9cf967365f3cf8d469782dadabdc371b6`。
+- 原件：`ca63-regression-sampling-w06/quant-bind.json`；SHA256 `b54cd6f742d44f9696eddc3d3dc3c0ee6dab1f641f07479a129c61dba49494c7`。
+- 原件：`ca63-regression-vision-w04/quant-bind.json`；SHA256 `eb619e50d1a325e08207a6d14d978ccabbe4b8d1ce4038b928e2d00520de1385`。
+- 原件：`ca63-regression-collective-w07/quant-bind.json`；SHA256 `fdd999e018e928a99f274073d0af738d00f96339fa15ca1b6cec432ba58e11e1`。
+
+### C05 真实 DynamicQuant→QMM 配对
+
+- `language_model.model.layers.0.linear_attn.in_proj_ba`
+- `language_model.model.layers.0.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.0.linear_attn.out_proj`
+- `language_model.model.layers.0.mlp.down_proj`
+- `language_model.model.layers.0.mlp.gate_up_proj`
+- `language_model.model.layers.1.linear_attn.in_proj_ba`
+- `language_model.model.layers.1.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.1.linear_attn.out_proj`
+- `language_model.model.layers.1.mlp.down_proj`
+- `language_model.model.layers.1.mlp.gate_up_proj`
+- `language_model.model.layers.10.linear_attn.in_proj_ba`
+- `language_model.model.layers.10.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.10.linear_attn.out_proj`
+- `language_model.model.layers.10.mlp.down_proj`
+- `language_model.model.layers.10.mlp.gate_up_proj`
+- `language_model.model.layers.11.mlp.down_proj`
+- `language_model.model.layers.11.mlp.gate_up_proj`
+- `language_model.model.layers.11.self_attn.o_proj`
+- `language_model.model.layers.11.self_attn.qkv_proj`
+- `language_model.model.layers.12.linear_attn.in_proj_ba`
+- `language_model.model.layers.12.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.12.linear_attn.out_proj`
+- `language_model.model.layers.12.mlp.down_proj`
+- `language_model.model.layers.12.mlp.gate_up_proj`
+- `language_model.model.layers.13.linear_attn.in_proj_ba`
+- `language_model.model.layers.13.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.13.linear_attn.out_proj`
+- `language_model.model.layers.13.mlp.down_proj`
+- `language_model.model.layers.13.mlp.gate_up_proj`
+- `language_model.model.layers.14.linear_attn.in_proj_ba`
+- `language_model.model.layers.14.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.14.linear_attn.out_proj`
+- `language_model.model.layers.14.mlp.down_proj`
+- `language_model.model.layers.14.mlp.gate_up_proj`
+- `language_model.model.layers.15.mlp.down_proj`
+- `language_model.model.layers.15.mlp.gate_up_proj`
+- `language_model.model.layers.15.self_attn.o_proj`
+- `language_model.model.layers.15.self_attn.qkv_proj`
+- `language_model.model.layers.16.linear_attn.in_proj_ba`
+- `language_model.model.layers.16.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.16.linear_attn.out_proj`
+- `language_model.model.layers.16.mlp.down_proj`
+- `language_model.model.layers.16.mlp.gate_up_proj`
+- `language_model.model.layers.17.linear_attn.in_proj_ba`
+- `language_model.model.layers.17.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.17.linear_attn.out_proj`
+- `language_model.model.layers.17.mlp.down_proj`
+- `language_model.model.layers.17.mlp.gate_up_proj`
+- `language_model.model.layers.18.linear_attn.in_proj_ba`
+- `language_model.model.layers.18.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.18.linear_attn.out_proj`
+- `language_model.model.layers.18.mlp.down_proj`
+- `language_model.model.layers.18.mlp.gate_up_proj`
+- `language_model.model.layers.19.mlp.down_proj`
+- `language_model.model.layers.19.mlp.gate_up_proj`
+- `language_model.model.layers.19.self_attn.o_proj`
+- `language_model.model.layers.19.self_attn.qkv_proj`
+- `language_model.model.layers.2.linear_attn.in_proj_ba`
+- `language_model.model.layers.2.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.2.linear_attn.out_proj`
+- `language_model.model.layers.2.mlp.down_proj`
+- `language_model.model.layers.2.mlp.gate_up_proj`
+- `language_model.model.layers.20.linear_attn.in_proj_ba`
+- `language_model.model.layers.20.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.20.linear_attn.out_proj`
+- `language_model.model.layers.20.mlp.down_proj`
+- `language_model.model.layers.20.mlp.gate_up_proj`
+- `language_model.model.layers.21.linear_attn.in_proj_ba`
+- `language_model.model.layers.21.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.21.linear_attn.out_proj`
+- `language_model.model.layers.21.mlp.down_proj`
+- `language_model.model.layers.21.mlp.gate_up_proj`
+- `language_model.model.layers.22.linear_attn.in_proj_ba`
+- `language_model.model.layers.22.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.22.linear_attn.out_proj`
+- `language_model.model.layers.22.mlp.down_proj`
+- `language_model.model.layers.22.mlp.gate_up_proj`
+- `language_model.model.layers.23.mlp.down_proj`
+- `language_model.model.layers.23.mlp.gate_up_proj`
+- `language_model.model.layers.23.self_attn.o_proj`
+- `language_model.model.layers.23.self_attn.qkv_proj`
+- `language_model.model.layers.24.linear_attn.in_proj_ba`
+- `language_model.model.layers.24.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.24.linear_attn.out_proj`
+- `language_model.model.layers.24.mlp.down_proj`
+- `language_model.model.layers.24.mlp.gate_up_proj`
+- `language_model.model.layers.25.linear_attn.in_proj_ba`
+- `language_model.model.layers.25.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.25.linear_attn.out_proj`
+- `language_model.model.layers.25.mlp.down_proj`
+- `language_model.model.layers.25.mlp.gate_up_proj`
+- `language_model.model.layers.26.linear_attn.in_proj_ba`
+- `language_model.model.layers.26.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.26.linear_attn.out_proj`
+- `language_model.model.layers.26.mlp.down_proj`
+- `language_model.model.layers.26.mlp.gate_up_proj`
+- `language_model.model.layers.27.mlp.down_proj`
+- `language_model.model.layers.27.mlp.gate_up_proj`
+- `language_model.model.layers.27.self_attn.o_proj`
+- `language_model.model.layers.27.self_attn.qkv_proj`
+- `language_model.model.layers.28.linear_attn.in_proj_ba`
+- `language_model.model.layers.28.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.28.linear_attn.out_proj`
+- `language_model.model.layers.28.mlp.down_proj`
+- `language_model.model.layers.28.mlp.gate_up_proj`
+- `language_model.model.layers.29.linear_attn.in_proj_ba`
+- `language_model.model.layers.29.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.29.linear_attn.out_proj`
+- `language_model.model.layers.29.mlp.down_proj`
+- `language_model.model.layers.29.mlp.gate_up_proj`
+- `language_model.model.layers.3.mlp.down_proj`
+- `language_model.model.layers.3.mlp.gate_up_proj`
+- `language_model.model.layers.3.self_attn.o_proj`
+- `language_model.model.layers.3.self_attn.qkv_proj`
+- `language_model.model.layers.30.linear_attn.in_proj_ba`
+- `language_model.model.layers.30.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.30.linear_attn.out_proj`
+- `language_model.model.layers.30.mlp.down_proj`
+- `language_model.model.layers.30.mlp.gate_up_proj`
+- `language_model.model.layers.31.mlp.down_proj`
+- `language_model.model.layers.31.mlp.gate_up_proj`
+- `language_model.model.layers.31.self_attn.o_proj`
+- `language_model.model.layers.31.self_attn.qkv_proj`
+- `language_model.model.layers.32.linear_attn.in_proj_ba`
+- `language_model.model.layers.32.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.32.linear_attn.out_proj`
+- `language_model.model.layers.32.mlp.down_proj`
+- `language_model.model.layers.32.mlp.gate_up_proj`
+- `language_model.model.layers.33.linear_attn.in_proj_ba`
+- `language_model.model.layers.33.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.33.linear_attn.out_proj`
+- `language_model.model.layers.33.mlp.down_proj`
+- `language_model.model.layers.33.mlp.gate_up_proj`
+- `language_model.model.layers.34.linear_attn.in_proj_ba`
+- `language_model.model.layers.34.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.34.linear_attn.out_proj`
+- `language_model.model.layers.34.mlp.down_proj`
+- `language_model.model.layers.34.mlp.gate_up_proj`
+- `language_model.model.layers.35.mlp.down_proj`
+- `language_model.model.layers.35.mlp.gate_up_proj`
+- `language_model.model.layers.35.self_attn.o_proj`
+- `language_model.model.layers.35.self_attn.qkv_proj`
+- `language_model.model.layers.36.linear_attn.in_proj_ba`
+- `language_model.model.layers.36.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.36.linear_attn.out_proj`
+- `language_model.model.layers.36.mlp.down_proj`
+- `language_model.model.layers.36.mlp.gate_up_proj`
+- `language_model.model.layers.37.linear_attn.in_proj_ba`
+- `language_model.model.layers.37.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.37.linear_attn.out_proj`
+- `language_model.model.layers.37.mlp.down_proj`
+- `language_model.model.layers.37.mlp.gate_up_proj`
+- `language_model.model.layers.38.linear_attn.in_proj_ba`
+- `language_model.model.layers.38.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.38.linear_attn.out_proj`
+- `language_model.model.layers.38.mlp.down_proj`
+- `language_model.model.layers.38.mlp.gate_up_proj`
+- `language_model.model.layers.39.mlp.down_proj`
+- `language_model.model.layers.39.mlp.gate_up_proj`
+- `language_model.model.layers.39.self_attn.o_proj`
+- `language_model.model.layers.39.self_attn.qkv_proj`
+- `language_model.model.layers.4.linear_attn.in_proj_ba`
+- `language_model.model.layers.4.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.4.linear_attn.out_proj`
+- `language_model.model.layers.4.mlp.down_proj`
+- `language_model.model.layers.4.mlp.gate_up_proj`
+- `language_model.model.layers.40.linear_attn.in_proj_ba`
+- `language_model.model.layers.40.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.40.linear_attn.out_proj`
+- `language_model.model.layers.40.mlp.down_proj`
+- `language_model.model.layers.40.mlp.gate_up_proj`
+- `language_model.model.layers.41.linear_attn.in_proj_ba`
+- `language_model.model.layers.41.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.41.linear_attn.out_proj`
+- `language_model.model.layers.41.mlp.down_proj`
+- `language_model.model.layers.41.mlp.gate_up_proj`
+- `language_model.model.layers.42.linear_attn.in_proj_ba`
+- `language_model.model.layers.42.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.42.linear_attn.out_proj`
+- `language_model.model.layers.42.mlp.down_proj`
+- `language_model.model.layers.42.mlp.gate_up_proj`
+- `language_model.model.layers.43.mlp.down_proj`
+- `language_model.model.layers.43.mlp.gate_up_proj`
+- `language_model.model.layers.43.self_attn.o_proj`
+- `language_model.model.layers.43.self_attn.qkv_proj`
+- `language_model.model.layers.44.linear_attn.in_proj_ba`
+- `language_model.model.layers.44.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.44.linear_attn.out_proj`
+- `language_model.model.layers.44.mlp.down_proj`
+- `language_model.model.layers.44.mlp.gate_up_proj`
+- `language_model.model.layers.45.linear_attn.in_proj_ba`
+- `language_model.model.layers.45.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.45.linear_attn.out_proj`
+- `language_model.model.layers.45.mlp.down_proj`
+- `language_model.model.layers.45.mlp.gate_up_proj`
+- `language_model.model.layers.46.linear_attn.in_proj_ba`
+- `language_model.model.layers.46.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.46.linear_attn.out_proj`
+- `language_model.model.layers.46.mlp.down_proj`
+- `language_model.model.layers.46.mlp.gate_up_proj`
+- `language_model.model.layers.47.mlp.down_proj`
+- `language_model.model.layers.47.mlp.gate_up_proj`
+- `language_model.model.layers.47.self_attn.o_proj`
+- `language_model.model.layers.47.self_attn.qkv_proj`
+- `language_model.model.layers.48.linear_attn.in_proj_ba`
+- `language_model.model.layers.48.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.48.linear_attn.out_proj`
+- `language_model.model.layers.48.mlp.down_proj`
+- `language_model.model.layers.48.mlp.gate_up_proj`
+- `language_model.model.layers.49.linear_attn.in_proj_ba`
+- `language_model.model.layers.49.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.49.linear_attn.out_proj`
+- `language_model.model.layers.49.mlp.down_proj`
+- `language_model.model.layers.49.mlp.gate_up_proj`
+- `language_model.model.layers.5.linear_attn.in_proj_ba`
+- `language_model.model.layers.5.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.5.linear_attn.out_proj`
+- `language_model.model.layers.5.mlp.down_proj`
+- `language_model.model.layers.5.mlp.gate_up_proj`
+- `language_model.model.layers.50.linear_attn.in_proj_ba`
+- `language_model.model.layers.50.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.50.linear_attn.out_proj`
+- `language_model.model.layers.50.mlp.down_proj`
+- `language_model.model.layers.50.mlp.gate_up_proj`
+- `language_model.model.layers.51.mlp.down_proj`
+- `language_model.model.layers.51.mlp.gate_up_proj`
+- `language_model.model.layers.51.self_attn.o_proj`
+- `language_model.model.layers.51.self_attn.qkv_proj`
+- `language_model.model.layers.52.linear_attn.in_proj_ba`
+- `language_model.model.layers.52.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.52.linear_attn.out_proj`
+- `language_model.model.layers.52.mlp.down_proj`
+- `language_model.model.layers.52.mlp.gate_up_proj`
+- `language_model.model.layers.53.linear_attn.in_proj_ba`
+- `language_model.model.layers.53.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.53.linear_attn.out_proj`
+- `language_model.model.layers.53.mlp.down_proj`
+- `language_model.model.layers.53.mlp.gate_up_proj`
+- `language_model.model.layers.54.linear_attn.in_proj_ba`
+- `language_model.model.layers.54.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.54.linear_attn.out_proj`
+- `language_model.model.layers.54.mlp.down_proj`
+- `language_model.model.layers.54.mlp.gate_up_proj`
+- `language_model.model.layers.55.mlp.down_proj`
+- `language_model.model.layers.55.mlp.gate_up_proj`
+- `language_model.model.layers.55.self_attn.o_proj`
+- `language_model.model.layers.55.self_attn.qkv_proj`
+- `language_model.model.layers.56.linear_attn.in_proj_ba`
+- `language_model.model.layers.56.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.56.linear_attn.out_proj`
+- `language_model.model.layers.56.mlp.down_proj`
+- `language_model.model.layers.56.mlp.gate_up_proj`
+- `language_model.model.layers.57.linear_attn.in_proj_ba`
+- `language_model.model.layers.57.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.57.linear_attn.out_proj`
+- `language_model.model.layers.57.mlp.down_proj`
+- `language_model.model.layers.57.mlp.gate_up_proj`
+- `language_model.model.layers.58.linear_attn.in_proj_ba`
+- `language_model.model.layers.58.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.58.linear_attn.out_proj`
+- `language_model.model.layers.58.mlp.down_proj`
+- `language_model.model.layers.58.mlp.gate_up_proj`
+- `language_model.model.layers.59.mlp.down_proj`
+- `language_model.model.layers.59.mlp.gate_up_proj`
+- `language_model.model.layers.59.self_attn.o_proj`
+- `language_model.model.layers.59.self_attn.qkv_proj`
+- `language_model.model.layers.6.linear_attn.in_proj_ba`
+- `language_model.model.layers.6.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.6.linear_attn.out_proj`
+- `language_model.model.layers.6.mlp.down_proj`
+- `language_model.model.layers.6.mlp.gate_up_proj`
+- `language_model.model.layers.60.linear_attn.in_proj_ba`
+- `language_model.model.layers.60.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.60.linear_attn.out_proj`
+- `language_model.model.layers.60.mlp.down_proj`
+- `language_model.model.layers.60.mlp.gate_up_proj`
+- `language_model.model.layers.61.linear_attn.in_proj_ba`
+- `language_model.model.layers.61.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.61.linear_attn.out_proj`
+- `language_model.model.layers.61.mlp.down_proj`
+- `language_model.model.layers.61.mlp.gate_up_proj`
+- `language_model.model.layers.62.linear_attn.in_proj_ba`
+- `language_model.model.layers.62.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.62.linear_attn.out_proj`
+- `language_model.model.layers.62.mlp.down_proj`
+- `language_model.model.layers.62.mlp.gate_up_proj`
+- `language_model.model.layers.63.mlp.down_proj`
+- `language_model.model.layers.63.mlp.gate_up_proj`
+- `language_model.model.layers.63.self_attn.o_proj`
+- `language_model.model.layers.63.self_attn.qkv_proj`
+- `language_model.model.layers.7.mlp.down_proj`
+- `language_model.model.layers.7.mlp.gate_up_proj`
+- `language_model.model.layers.7.self_attn.o_proj`
+- `language_model.model.layers.7.self_attn.qkv_proj`
+- `language_model.model.layers.8.linear_attn.in_proj_ba`
+- `language_model.model.layers.8.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.8.linear_attn.out_proj`
+- `language_model.model.layers.8.mlp.down_proj`
+- `language_model.model.layers.8.mlp.gate_up_proj`
+- `language_model.model.layers.9.linear_attn.in_proj_ba`
+- `language_model.model.layers.9.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.9.linear_attn.out_proj`
+- `language_model.model.layers.9.mlp.down_proj`
+- `language_model.model.layers.9.mlp.gate_up_proj`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-native20-w13/catalogue-after-binding.json`；SHA256 `37b12fea85f6846f50788fcf8a5b855104e36bf0210d438cc90d34098644d787`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-r1-w01/catalogue-after-binding.json`；SHA256 `bc9c4d36ec59f78d35aed9dcda7c3cbd6c6bb2ba188f852f2eab182bd39fb835`。
+- 原件：`ca63-regression-native20-w13/native-bind.json`；SHA256 `0d65571246981991037be9d7eff34367ea94d1b76ece84c173723d2149bd186c`。
+- 原件：`ca63-regression-rope-w05/quant-bind.json`；SHA256 `0eaac18bb382c7a046a7b81cb2988bd38beb5c3b8706d6d6e518e3ffe95a7b64`。
+- 原件：`ca63-regression-r1-w01/quant-bind.json`；SHA256 `56467e5e0a60e7889cc820f2453078bb5c4952c7e7642d65a8cebafe89931b9f`。
+- 原件：`ca63-regression-r2-w02/quant-bind.json`；SHA256 `85cc86ca9504229d2390df68641fe6cdf7c1af674d5cb94d3f03132d221393f0`。
+- 原件：`ca63-regression-logits-w03/quant-bind.json`；SHA256 `9d57873e2c9e5ad0746049e68c7c50f9cf967365f3cf8d469782dadabdc371b6`。
+- 原件：`ca63-regression-sampling-w06/quant-bind.json`；SHA256 `b54cd6f742d44f9696eddc3d3dc3c0ee6dab1f641f07479a129c61dba49494c7`。
+- 原件：`ca63-regression-vision-w04/quant-bind.json`；SHA256 `eb619e50d1a325e08207a6d14d978ccabbe4b8d1ce4038b928e2d00520de1385`。
+- 原件：`ca63-regression-collective-w07/quant-bind.json`；SHA256 `fdd999e018e928a99f274073d0af738d00f96339fa15ca1b6cec432ba58e11e1`。
+
+### C07 真实 QMM 返回的替换
+
+- `language_model.model.layers.0.linear_attn.out_proj`
+- `language_model.model.layers.0.mlp.down_proj`
+- `language_model.model.layers.0.mlp.gate_up_proj`
+- `language_model.model.layers.1.linear_attn.out_proj`
+- `language_model.model.layers.1.mlp.down_proj`
+- `language_model.model.layers.1.mlp.gate_up_proj`
+- `language_model.model.layers.10.linear_attn.out_proj`
+- `language_model.model.layers.10.mlp.down_proj`
+- `language_model.model.layers.10.mlp.gate_up_proj`
+- `language_model.model.layers.11.mlp.down_proj`
+- `language_model.model.layers.11.mlp.gate_up_proj`
+- `language_model.model.layers.11.self_attn.o_proj`
+- `language_model.model.layers.12.linear_attn.out_proj`
+- `language_model.model.layers.12.mlp.down_proj`
+- `language_model.model.layers.12.mlp.gate_up_proj`
+- `language_model.model.layers.13.linear_attn.out_proj`
+- `language_model.model.layers.13.mlp.down_proj`
+- `language_model.model.layers.13.mlp.gate_up_proj`
+- `language_model.model.layers.14.linear_attn.out_proj`
+- `language_model.model.layers.14.mlp.down_proj`
+- `language_model.model.layers.14.mlp.gate_up_proj`
+- `language_model.model.layers.15.mlp.down_proj`
+- `language_model.model.layers.15.mlp.gate_up_proj`
+- `language_model.model.layers.15.self_attn.o_proj`
+- `language_model.model.layers.16.linear_attn.out_proj`
+- `language_model.model.layers.16.mlp.down_proj`
+- `language_model.model.layers.16.mlp.gate_up_proj`
+- `language_model.model.layers.17.linear_attn.out_proj`
+- `language_model.model.layers.17.mlp.down_proj`
+- `language_model.model.layers.17.mlp.gate_up_proj`
+- `language_model.model.layers.18.linear_attn.out_proj`
+- `language_model.model.layers.18.mlp.down_proj`
+- `language_model.model.layers.18.mlp.gate_up_proj`
+- `language_model.model.layers.19.mlp.down_proj`
+- `language_model.model.layers.19.mlp.gate_up_proj`
+- `language_model.model.layers.19.self_attn.o_proj`
+- `language_model.model.layers.2.linear_attn.out_proj`
+- `language_model.model.layers.2.mlp.down_proj`
+- `language_model.model.layers.2.mlp.gate_up_proj`
+- `language_model.model.layers.20.linear_attn.out_proj`
+- `language_model.model.layers.20.mlp.down_proj`
+- `language_model.model.layers.20.mlp.gate_up_proj`
+- `language_model.model.layers.21.linear_attn.out_proj`
+- `language_model.model.layers.21.mlp.down_proj`
+- `language_model.model.layers.21.mlp.gate_up_proj`
+- `language_model.model.layers.22.linear_attn.out_proj`
+- `language_model.model.layers.22.mlp.down_proj`
+- `language_model.model.layers.22.mlp.gate_up_proj`
+- `language_model.model.layers.23.mlp.down_proj`
+- `language_model.model.layers.23.mlp.gate_up_proj`
+- `language_model.model.layers.23.self_attn.o_proj`
+- `language_model.model.layers.24.linear_attn.out_proj`
+- `language_model.model.layers.24.mlp.down_proj`
+- `language_model.model.layers.24.mlp.gate_up_proj`
+- `language_model.model.layers.25.linear_attn.out_proj`
+- `language_model.model.layers.25.mlp.down_proj`
+- `language_model.model.layers.25.mlp.gate_up_proj`
+- `language_model.model.layers.26.linear_attn.out_proj`
+- `language_model.model.layers.26.mlp.down_proj`
+- `language_model.model.layers.26.mlp.gate_up_proj`
+- `language_model.model.layers.27.mlp.down_proj`
+- `language_model.model.layers.27.mlp.gate_up_proj`
+- `language_model.model.layers.27.self_attn.o_proj`
+- `language_model.model.layers.28.linear_attn.out_proj`
+- `language_model.model.layers.28.mlp.down_proj`
+- `language_model.model.layers.28.mlp.gate_up_proj`
+- `language_model.model.layers.29.linear_attn.out_proj`
+- `language_model.model.layers.29.mlp.down_proj`
+- `language_model.model.layers.29.mlp.gate_up_proj`
+- `language_model.model.layers.3.mlp.down_proj`
+- `language_model.model.layers.3.mlp.gate_up_proj`
+- `language_model.model.layers.3.self_attn.o_proj`
+- `language_model.model.layers.30.linear_attn.out_proj`
+- `language_model.model.layers.30.mlp.down_proj`
+- `language_model.model.layers.30.mlp.gate_up_proj`
+- `language_model.model.layers.31.mlp.down_proj`
+- `language_model.model.layers.31.mlp.gate_up_proj`
+- `language_model.model.layers.31.self_attn.o_proj`
+- `language_model.model.layers.32.linear_attn.out_proj`
+- `language_model.model.layers.32.mlp.down_proj`
+- `language_model.model.layers.32.mlp.gate_up_proj`
+- `language_model.model.layers.33.linear_attn.out_proj`
+- `language_model.model.layers.33.mlp.down_proj`
+- `language_model.model.layers.33.mlp.gate_up_proj`
+- `language_model.model.layers.34.linear_attn.out_proj`
+- `language_model.model.layers.34.mlp.down_proj`
+- `language_model.model.layers.34.mlp.gate_up_proj`
+- `language_model.model.layers.35.mlp.down_proj`
+- `language_model.model.layers.35.mlp.gate_up_proj`
+- `language_model.model.layers.35.self_attn.o_proj`
+- `language_model.model.layers.36.linear_attn.out_proj`
+- `language_model.model.layers.36.mlp.down_proj`
+- `language_model.model.layers.36.mlp.gate_up_proj`
+- `language_model.model.layers.37.linear_attn.out_proj`
+- `language_model.model.layers.37.mlp.down_proj`
+- `language_model.model.layers.37.mlp.gate_up_proj`
+- `language_model.model.layers.38.linear_attn.out_proj`
+- `language_model.model.layers.38.mlp.down_proj`
+- `language_model.model.layers.38.mlp.gate_up_proj`
+- `language_model.model.layers.39.mlp.down_proj`
+- `language_model.model.layers.39.mlp.gate_up_proj`
+- `language_model.model.layers.39.self_attn.o_proj`
+- `language_model.model.layers.4.linear_attn.out_proj`
+- `language_model.model.layers.4.mlp.down_proj`
+- `language_model.model.layers.4.mlp.gate_up_proj`
+- `language_model.model.layers.40.linear_attn.out_proj`
+- `language_model.model.layers.40.mlp.down_proj`
+- `language_model.model.layers.40.mlp.gate_up_proj`
+- `language_model.model.layers.41.linear_attn.out_proj`
+- `language_model.model.layers.41.mlp.down_proj`
+- `language_model.model.layers.41.mlp.gate_up_proj`
+- `language_model.model.layers.42.linear_attn.out_proj`
+- `language_model.model.layers.42.mlp.down_proj`
+- `language_model.model.layers.42.mlp.gate_up_proj`
+- `language_model.model.layers.43.mlp.down_proj`
+- `language_model.model.layers.43.mlp.gate_up_proj`
+- `language_model.model.layers.43.self_attn.o_proj`
+- `language_model.model.layers.44.linear_attn.out_proj`
+- `language_model.model.layers.44.mlp.down_proj`
+- `language_model.model.layers.44.mlp.gate_up_proj`
+- `language_model.model.layers.45.linear_attn.out_proj`
+- `language_model.model.layers.45.mlp.down_proj`
+- `language_model.model.layers.45.mlp.gate_up_proj`
+- `language_model.model.layers.46.linear_attn.out_proj`
+- `language_model.model.layers.46.mlp.down_proj`
+- `language_model.model.layers.46.mlp.gate_up_proj`
+- `language_model.model.layers.47.mlp.down_proj`
+- `language_model.model.layers.47.mlp.gate_up_proj`
+- `language_model.model.layers.47.self_attn.o_proj`
+- `language_model.model.layers.48.linear_attn.out_proj`
+- `language_model.model.layers.48.mlp.down_proj`
+- `language_model.model.layers.48.mlp.gate_up_proj`
+- `language_model.model.layers.49.linear_attn.out_proj`
+- `language_model.model.layers.49.mlp.down_proj`
+- `language_model.model.layers.49.mlp.gate_up_proj`
+- `language_model.model.layers.5.linear_attn.out_proj`
+- `language_model.model.layers.5.mlp.down_proj`
+- `language_model.model.layers.5.mlp.gate_up_proj`
+- `language_model.model.layers.50.linear_attn.out_proj`
+- `language_model.model.layers.50.mlp.down_proj`
+- `language_model.model.layers.50.mlp.gate_up_proj`
+- `language_model.model.layers.51.mlp.down_proj`
+- `language_model.model.layers.51.mlp.gate_up_proj`
+- `language_model.model.layers.51.self_attn.o_proj`
+- `language_model.model.layers.52.linear_attn.out_proj`
+- `language_model.model.layers.52.mlp.down_proj`
+- `language_model.model.layers.52.mlp.gate_up_proj`
+- `language_model.model.layers.53.linear_attn.out_proj`
+- `language_model.model.layers.53.mlp.down_proj`
+- `language_model.model.layers.53.mlp.gate_up_proj`
+- `language_model.model.layers.54.linear_attn.out_proj`
+- `language_model.model.layers.54.mlp.down_proj`
+- `language_model.model.layers.54.mlp.gate_up_proj`
+- `language_model.model.layers.55.mlp.down_proj`
+- `language_model.model.layers.55.mlp.gate_up_proj`
+- `language_model.model.layers.55.self_attn.o_proj`
+- `language_model.model.layers.56.linear_attn.out_proj`
+- `language_model.model.layers.56.mlp.down_proj`
+- `language_model.model.layers.56.mlp.gate_up_proj`
+- `language_model.model.layers.57.linear_attn.out_proj`
+- `language_model.model.layers.57.mlp.down_proj`
+- `language_model.model.layers.57.mlp.gate_up_proj`
+- `language_model.model.layers.58.linear_attn.out_proj`
+- `language_model.model.layers.58.mlp.down_proj`
+- `language_model.model.layers.58.mlp.gate_up_proj`
+- `language_model.model.layers.59.mlp.down_proj`
+- `language_model.model.layers.59.mlp.gate_up_proj`
+- `language_model.model.layers.59.self_attn.o_proj`
+- `language_model.model.layers.6.linear_attn.out_proj`
+- `language_model.model.layers.6.mlp.down_proj`
+- `language_model.model.layers.6.mlp.gate_up_proj`
+- `language_model.model.layers.60.linear_attn.out_proj`
+- `language_model.model.layers.60.mlp.down_proj`
+- `language_model.model.layers.60.mlp.gate_up_proj`
+- `language_model.model.layers.61.linear_attn.out_proj`
+- `language_model.model.layers.61.mlp.down_proj`
+- `language_model.model.layers.61.mlp.gate_up_proj`
+- `language_model.model.layers.62.linear_attn.out_proj`
+- `language_model.model.layers.62.mlp.down_proj`
+- `language_model.model.layers.62.mlp.gate_up_proj`
+- `language_model.model.layers.63.mlp.down_proj`
+- `language_model.model.layers.63.mlp.gate_up_proj`
+- `language_model.model.layers.63.self_attn.o_proj`
+- `language_model.model.layers.7.mlp.down_proj`
+- `language_model.model.layers.7.mlp.gate_up_proj`
+- `language_model.model.layers.7.self_attn.o_proj`
+- `language_model.model.layers.8.linear_attn.out_proj`
+- `language_model.model.layers.8.mlp.down_proj`
+- `language_model.model.layers.8.mlp.gate_up_proj`
+- `language_model.model.layers.9.linear_attn.out_proj`
+- `language_model.model.layers.9.mlp.down_proj`
+- `language_model.model.layers.9.mlp.gate_up_proj`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-r1-w01/catalogue-after-binding.json`；SHA256 `bc9c4d36ec59f78d35aed9dcda7c3cbd6c6bb2ba188f852f2eab182bd39fb835`。
+- 原件：`ca63-regression-rope-w05/quant-bind.json`；SHA256 `0eaac18bb382c7a046a7b81cb2988bd38beb5c3b8706d6d6e518e3ffe95a7b64`。
+- 原件：`ca63-regression-r1-w01/quant-bind.json`；SHA256 `56467e5e0a60e7889cc820f2453078bb5c4952c7e7642d65a8cebafe89931b9f`。
+- 原件：`ca63-regression-r2-w02/quant-bind.json`；SHA256 `85cc86ca9504229d2390df68641fe6cdf7c1af674d5cb94d3f03132d221393f0`。
+- 原件：`ca63-regression-logits-w03/quant-bind.json`；SHA256 `9d57873e2c9e5ad0746049e68c7c50f9cf967365f3cf8d469782dadabdc371b6`。
+- 原件：`ca63-regression-sampling-w06/quant-bind.json`；SHA256 `b54cd6f742d44f9696eddc3d3dc3c0ee6dab1f641f07479a129c61dba49494c7`。
+- 原件：`ca63-regression-vision-w04/quant-bind.json`；SHA256 `eb619e50d1a325e08207a6d14d978ccabbe4b8d1ce4038b928e2d00520de1385`。
+- 原件：`ca63-regression-collective-w07/quant-bind.json`；SHA256 `fdd999e018e928a99f274073d0af738d00f96339fa15ca1b6cec432ba58e11e1`。
+
+### C08 LM-head 实际矩阵乘边界
+
+- `language_model.lm_head`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-vision-w04/logits-bind.json`；SHA256 `3ce382b2041e90d58e7bf18cc5a3922d3f45388ccefd2df99792429a56d6e859`。
+- 原件：`ca63-regression-logits-w03/logits-bind.json`；SHA256 `9a2568cfbb7606f960be91b1a89cec15e3bf8640c87869b5d9e8096666b464a3`。
+- 原件：`ca63-regression-rope-w05/logits-bind.json`；SHA256 `c934120c7e2522ac195ce3bb33aeabcbe3b2112bfb8a9a09e4fb45c93df1a21b`。
+- 原件：`ca63-regression-collective-w07/logits-bind.json`；SHA256 `efb1c333bddb0386891151f5b2e0cf29f9cf7b3366fa8f8a5c5939aa4ca2b91f`。
+- 原件：`ca63-regression-sampling-w06/logits-bind.json`；SHA256 `fe29af929ee518ed23311491dc9942fdd8eaf18ad853303fb9de3371c10e40d5`。
+
+### C09 汇总 logits 到实际采样
+
+- `language_model.lm_head`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-vision-w04/logits-bind.json`；SHA256 `3ce382b2041e90d58e7bf18cc5a3922d3f45388ccefd2df99792429a56d6e859`。
+- 原件：`ca63-regression-logits-w03/logits-bind.json`；SHA256 `9a2568cfbb7606f960be91b1a89cec15e3bf8640c87869b5d9e8096666b464a3`。
+- 原件：`ca63-regression-rope-w05/logits-bind.json`；SHA256 `c934120c7e2522ac195ce3bb33aeabcbe3b2112bfb8a9a09e4fb45c93df1a21b`。
+- 原件：`ca63-regression-collective-w07/logits-bind.json`；SHA256 `efb1c333bddb0386891151f5b2e0cf29f9cf7b3366fa8f8a5c5939aa4ca2b91f`。
+- 原件：`ca63-regression-sampling-w06/logits-bind.json`；SHA256 `fe29af929ee518ed23311491dc9942fdd8eaf18ad853303fb9de3371c10e40d5`。
+
+### C10 真实视觉 Conv3d 参数与消费
+
+- `visual.patch_embed.proj`
+
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-collective-w07/vision-bind.json`；SHA256 `52d335734da53f552261e90e4cbf6cfdd8c382406909b278fc1058dc2dc66523`。
+- 原件：`ca63-regression-rope-w05/vision-bind.json`；SHA256 `5b4eb642501eeac4fcd824eaa72487d7d4c751a2a23ae3bc0645b79b031bf662`。
+- 原件：`ca63-regression-sampling-w06/vision-bind.json`；SHA256 `8314669fc70213acabd8291c5335a680c7e81506eb4d18a6344880b656862812`。
+- 原件：`ca63-regression-vision-w04/vision-bind.json`；SHA256 `b27889fb3e58ce763a5b18a9ec08d29f10ffbc67179902b7d356f4bdd982b393`。
+
+### C12 实际 FIA 返回边界
+
+- `language_model.model.layers.11.self_attn.attn`
+- `language_model.model.layers.15.self_attn.attn`
+- `language_model.model.layers.19.self_attn.attn`
+- `language_model.model.layers.23.self_attn.attn`
+- `language_model.model.layers.27.self_attn.attn`
+- `language_model.model.layers.3.self_attn.attn`
+- `language_model.model.layers.31.self_attn.attn`
+- `language_model.model.layers.35.self_attn.attn`
+- `language_model.model.layers.39.self_attn.attn`
+- `language_model.model.layers.43.self_attn.attn`
+- `language_model.model.layers.47.self_attn.attn`
+- `language_model.model.layers.51.self_attn.attn`
+- `language_model.model.layers.55.self_attn.attn`
+- `language_model.model.layers.59.self_attn.attn`
+- `language_model.model.layers.63.self_attn.attn`
+- `language_model.model.layers.7.self_attn.attn`
+
+- 原件：`ca63-regression-attention-w08/catalogue-after-binding.json`；SHA256 `a3d14474cda1ada1026029aad56fa583821add2f601829c151776dc2d4775a1e`。
+
+### C13 融合 QKV RoPE 的参数消费
+
+- `language_model.model.layers.11.self_attn.rotary_emb`
+- `language_model.model.layers.15.self_attn.rotary_emb`
+- `language_model.model.layers.19.self_attn.rotary_emb`
+- `language_model.model.layers.23.self_attn.rotary_emb`
+- `language_model.model.layers.27.self_attn.rotary_emb`
+- `language_model.model.layers.3.self_attn.rotary_emb`
+- `language_model.model.layers.31.self_attn.rotary_emb`
+- `language_model.model.layers.35.self_attn.rotary_emb`
+- `language_model.model.layers.39.self_attn.rotary_emb`
+- `language_model.model.layers.43.self_attn.rotary_emb`
+- `language_model.model.layers.47.self_attn.rotary_emb`
+- `language_model.model.layers.51.self_attn.rotary_emb`
+- `language_model.model.layers.55.self_attn.rotary_emb`
+- `language_model.model.layers.59.self_attn.rotary_emb`
+- `language_model.model.layers.63.self_attn.rotary_emb`
+- `language_model.model.layers.7.self_attn.rotary_emb`
+
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+
+### C15 pre-RoPE 量化参考的只读重算
+
+- `language_model.model.layers.11.self_attn.attn`
+- `language_model.model.layers.15.self_attn.attn`
+- `language_model.model.layers.19.self_attn.attn`
+- `language_model.model.layers.23.self_attn.attn`
+- `language_model.model.layers.27.self_attn.attn`
+- `language_model.model.layers.3.self_attn.attn`
+- `language_model.model.layers.31.self_attn.attn`
+- `language_model.model.layers.35.self_attn.attn`
+- `language_model.model.layers.39.self_attn.attn`
+- `language_model.model.layers.43.self_attn.attn`
+- `language_model.model.layers.47.self_attn.attn`
+- `language_model.model.layers.51.self_attn.attn`
+- `language_model.model.layers.55.self_attn.attn`
+- `language_model.model.layers.59.self_attn.attn`
+- `language_model.model.layers.63.self_attn.attn`
+- `language_model.model.layers.7.self_attn.attn`
+
+- 原件：`ca63-regression-pre-rope-w10/catalogue-after-binding.json`；SHA256 `97297d87fda9b18f7a72f4d8342501beb3acbf83ad66a2c4dcd03f4c19c72f42`。
+
+### C16 实际新 K/V 写入边界
+
+- `language_model.model.layers.11.self_attn.attn`
+- `language_model.model.layers.15.self_attn.attn`
+- `language_model.model.layers.19.self_attn.attn`
+- `language_model.model.layers.23.self_attn.attn`
+- `language_model.model.layers.27.self_attn.attn`
+- `language_model.model.layers.3.self_attn.attn`
+- `language_model.model.layers.31.self_attn.attn`
+- `language_model.model.layers.35.self_attn.attn`
+- `language_model.model.layers.39.self_attn.attn`
+- `language_model.model.layers.43.self_attn.attn`
+- `language_model.model.layers.47.self_attn.attn`
+- `language_model.model.layers.51.self_attn.attn`
+- `language_model.model.layers.55.self_attn.attn`
+- `language_model.model.layers.59.self_attn.attn`
+- `language_model.model.layers.63.self_attn.attn`
+- `language_model.model.layers.7.self_attn.attn`
+
+- 原件：`ca63-regression-pre-rope-w10/catalogue-after-binding.json`；SHA256 `97297d87fda9b18f7a72f4d8342501beb3acbf83ad66a2c4dcd03f4c19c72f42`。
+- 原件：`ca63-regression-kv-w09/catalogue-after-binding.json`；SHA256 `d5bc8cb824d5942c28c759fe26cefeb36bbc0cc163cc4095cf8aa5fdfb3d07b1`。
+
+### C17 调度请求到 token/slot/page 的拥有者关联
+
+- `language_model.model.layers.11.self_attn.attn`
+- `language_model.model.layers.15.self_attn.attn`
+- `language_model.model.layers.19.self_attn.attn`
+- `language_model.model.layers.23.self_attn.attn`
+- `language_model.model.layers.27.self_attn.attn`
+- `language_model.model.layers.3.self_attn.attn`
+- `language_model.model.layers.31.self_attn.attn`
+- `language_model.model.layers.35.self_attn.attn`
+- `language_model.model.layers.39.self_attn.attn`
+- `language_model.model.layers.43.self_attn.attn`
+- `language_model.model.layers.47.self_attn.attn`
+- `language_model.model.layers.51.self_attn.attn`
+- `language_model.model.layers.55.self_attn.attn`
+- `language_model.model.layers.59.self_attn.attn`
+- `language_model.model.layers.63.self_attn.attn`
+- `language_model.model.layers.7.self_attn.attn`
+
+- 原件：`ca63-regression-native41-w14/catalogue-after-binding.json`；SHA256 `6a0c62829568ce3b08dc3f29ffb5d869f60b26d41ea759de4562be39907fd82a`。
+- 原件：`ca63-regression-pre-rope-w10/catalogue-after-binding.json`；SHA256 `97297d87fda9b18f7a72f4d8342501beb3acbf83ad66a2c4dcd03f4c19c72f42`。
+- 原件：`ca63-regression-kv-w09/catalogue-after-binding.json`；SHA256 `d5bc8cb824d5942c28c759fe26cefeb36bbc0cc163cc4095cf8aa5fdfb3d07b1`。
+
+### C18 FIA 对真实 KV 的读取
+
+- `language_model.model.layers.11.self_attn.attn`
+- `language_model.model.layers.15.self_attn.attn`
+- `language_model.model.layers.19.self_attn.attn`
+- `language_model.model.layers.23.self_attn.attn`
+- `language_model.model.layers.27.self_attn.attn`
+- `language_model.model.layers.3.self_attn.attn`
+- `language_model.model.layers.31.self_attn.attn`
+- `language_model.model.layers.35.self_attn.attn`
+- `language_model.model.layers.39.self_attn.attn`
+- `language_model.model.layers.43.self_attn.attn`
+- `language_model.model.layers.47.self_attn.attn`
+- `language_model.model.layers.51.self_attn.attn`
+- `language_model.model.layers.55.self_attn.attn`
+- `language_model.model.layers.59.self_attn.attn`
+- `language_model.model.layers.63.self_attn.attn`
+- `language_model.model.layers.7.self_attn.attn`
+
+- 原件：`ca63-regression-native41-w14/catalogue-after-binding.json`；SHA256 `6a0c62829568ce3b08dc3f29ffb5d869f60b26d41ea759de4562be39907fd82a`。
+- 原件：`ca63-regression-pre-rope-w10/catalogue-after-binding.json`；SHA256 `97297d87fda9b18f7a72f4d8342501beb3acbf83ad66a2c4dcd03f4c19c72f42`。
+- 原件：`ca63-regression-kv-w09/catalogue-after-binding.json`；SHA256 `d5bc8cb824d5942c28c759fe26cefeb36bbc0cc163cc4095cf8aa5fdfb3d07b1`。
+
+### C20 页释放前 drain/restore/free 协议
+
+- `Engine.actual_before_free_and_allocator_return`
+
+- 原件：`ca63-regression-native41-w14/catalogue-after-binding.json`；SHA256 `6a0c62829568ce3b08dc3f29ffb5d869f60b26d41ea759de4562be39907fd82a`。
+- 原件：`ca63-regression-pre-rope-w10/catalogue-after-binding.json`；SHA256 `97297d87fda9b18f7a72f4d8342501beb3acbf83ad66a2c4dcd03f4c19c72f42`。
+- 原件：`ca63-regression-kv-w09/catalogue-after-binding.json`；SHA256 `d5bc8cb824d5942c28c759fe26cefeb36bbc0cc163cc4095cf8aa5fdfb3d07b1`。
+
+### C22 真实随机噪声 division 边界
+
+- `@runner.sampler`
+
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+
+### C23 实际 TP 组与全 rank 元数据协议
+
+- `Group.checked_replies`
+- `Runtime.exchange`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-native20-w13/catalogue-after-binding.json`；SHA256 `37b12fea85f6846f50788fcf8a5b855104e36bf0210d438cc90d34098644d787`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-native41-w14/catalogue-after-binding.json`；SHA256 `6a0c62829568ce3b08dc3f29ffb5d869f60b26d41ea759de4562be39907fd82a`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-pre-rope-w10/catalogue-after-binding.json`；SHA256 `97297d87fda9b18f7a72f4d8342501beb3acbf83ad66a2c4dcd03f4c19c72f42`。
+- 原件：`ca63-regression-attention-w08/catalogue-after-binding.json`；SHA256 `a3d14474cda1ada1026029aad56fa583821add2f601829c151776dc2d4775a1e`。
+- 原件：`ca63-regression-r1-w01/catalogue-after-binding.json`；SHA256 `bc9c4d36ec59f78d35aed9dcda7c3cbd6c6bb2ba188f852f2eab182bd39fb835`。
+- 原件：`ca63-regression-kv-w09/catalogue-after-binding.json`；SHA256 `d5bc8cb824d5942c28c759fe26cefeb36bbc0cc163cc4095cf8aa5fdfb3d07b1`。
+- 原件：`ca63-regression-native-hccl-w11/catalogue-after-binding.json`；SHA256 `d77533b5bf6d5a11f9cf4b5ed1626eb9beaeac4f3f69cbb413d980c16a2b4c1a`。
+- 原件：`ca63-regression-native26-w12/catalogue-after-binding.json`；SHA256 `fbd53ecd351fdacae5ae74f179be08106bfe9bf41df5ad5f17b0d9ed7bb209ba`。
+- 原件：`ca63-regression-native26-w12/foundation-check.json`；SHA256 `0c79c3b02305513b63083b3f9baf2aeb2df5fa5b831987b16ec72798adec3705`。
+- 原件：`ca63-regression-attention-w08/foundation-check.json`；SHA256 `2bb73221cdbd48cfafc34bee1917f345693efbef044e7cc11837c4e8d78bd4bc`。
+- 原件：`ca63-regression-sampling-w06/foundation-check.json`；SHA256 `32dbdd52c685511267ac239adef0127a83f1be3e92b61461e657d8831c024db8`。
+- 原件：`ca63-regression-r2-w02/foundation-check.json`；SHA256 `4d02bf13f850defed753099f710f1771f95ffa798bb21a3b3f53d67669c0d19d`。
+- 原件：`ca63-regression-kv-w09/foundation-check.json`；SHA256 `4d6c70896921c218ed9c9dff5dda98791b33d52ab0966c644e2f4ad5372eeb1f`。
+- 原件：`ca63-regression-native20-w13/foundation-check.json`；SHA256 `5117ab23147c5b11a9cb5c5558cc6e1d3bc6fb59e31553a175bcf6f5e456fce2`。
+- 原件：`ca63-regression-native-hccl-w11/foundation-check.json`；SHA256 `5f32d8f419831f78c1334157503361ae96e2ae658e4490b2b99ab664b575cb14`。
+- 原件：`ca63-regression-logits-w03/foundation-check.json`；SHA256 `626a36c83ee879ade2ed83bdc060010c8d335263978173ec72d3a22c79669cd5`。
+- 原件：`ca63-regression-vision-w04/foundation-check.json`；SHA256 `7b9bca8cf6111a07d60b789a0ff8b36e46801812b7211b0c4db6da75e37e93d5`。
+- 原件：`ca63-regression-pre-rope-w10/foundation-check.json`；SHA256 `81a73df354fcd6174c5072627f0b55e8832497e020a1387d2d39cf0bcaaac330`。
+- 原件：`ca63-regression-r1-w01/foundation-check.json`；SHA256 `948ece9212c10fef94bf317c97d8b0a6513fec568ca0b165075099009f6c8c06`。
+- 原件：`ca63-regression-rope-w05/foundation-check.json`；SHA256 `ae14f7131a72e9bd9af1cb6197cd3d470fb2470e6ab8bb75be649e29ce72b6c6`。
+- 原件：`ca63-regression-native41-w14/foundation-check.json`；SHA256 `d89d0955b3f421d32a703e5923cff77729f8f5f04c7ea4a64edd3e7facefa243`。
+- 原件：`ca63-regression-collective-w07/foundation-check.json`；SHA256 `f8a9eb90bffa29088b4258c064de75a49e205a3e055fd611da413c7b6f0cce1c`。
+
+### C24 TP all_reduce 真实发送入口
+
+- `@tp`
+
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+
+### C25 Native HcclAllReduce arm→call→disarm
+
+- `@tp`
+
+- 原件：`ca63-regression-native-hccl-w11/catalogue-after-binding.json`；SHA256 `d77533b5bf6d5a11f9cf4b5ed1626eb9beaeac4f3f69cbb413d980c16a2b4c1a`。
+
+### C26 有主区域 acquire/submit ABI
+
+- `language_model.model.layers.0.linear_attn.in_proj_ba`
+- `language_model.model.layers.0.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.0.mlp.gate_up_proj`
+- `language_model.model.layers.1.linear_attn.in_proj_ba`
+- `language_model.model.layers.1.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.1.mlp.gate_up_proj`
+- `language_model.model.layers.10.linear_attn.in_proj_ba`
+- `language_model.model.layers.10.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.10.mlp.gate_up_proj`
+- `language_model.model.layers.11.mlp.gate_up_proj`
+- `language_model.model.layers.11.self_attn.attn`
+- `language_model.model.layers.11.self_attn.qkv_proj`
+- `language_model.model.layers.12.linear_attn.in_proj_ba`
+- `language_model.model.layers.12.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.12.mlp.gate_up_proj`
+- `language_model.model.layers.13.linear_attn.in_proj_ba`
+- `language_model.model.layers.13.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.13.mlp.gate_up_proj`
+- `language_model.model.layers.14.linear_attn.in_proj_ba`
+- `language_model.model.layers.14.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.14.mlp.gate_up_proj`
+- `language_model.model.layers.15.mlp.gate_up_proj`
+- `language_model.model.layers.15.self_attn.attn`
+- `language_model.model.layers.15.self_attn.qkv_proj`
+- `language_model.model.layers.16.linear_attn.in_proj_ba`
+- `language_model.model.layers.16.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.16.mlp.gate_up_proj`
+- `language_model.model.layers.17.linear_attn.in_proj_ba`
+- `language_model.model.layers.17.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.17.mlp.gate_up_proj`
+- `language_model.model.layers.18.linear_attn.in_proj_ba`
+- `language_model.model.layers.18.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.18.mlp.gate_up_proj`
+- `language_model.model.layers.19.mlp.gate_up_proj`
+- `language_model.model.layers.19.self_attn.attn`
+- `language_model.model.layers.19.self_attn.qkv_proj`
+- `language_model.model.layers.2.linear_attn.in_proj_ba`
+- `language_model.model.layers.2.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.2.mlp.gate_up_proj`
+- `language_model.model.layers.20.linear_attn.in_proj_ba`
+- `language_model.model.layers.20.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.20.mlp.gate_up_proj`
+- `language_model.model.layers.21.linear_attn.in_proj_ba`
+- `language_model.model.layers.21.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.21.mlp.gate_up_proj`
+- `language_model.model.layers.22.linear_attn.in_proj_ba`
+- `language_model.model.layers.22.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.22.mlp.gate_up_proj`
+- `language_model.model.layers.23.mlp.gate_up_proj`
+- `language_model.model.layers.23.self_attn.attn`
+- `language_model.model.layers.23.self_attn.qkv_proj`
+- `language_model.model.layers.24.linear_attn.in_proj_ba`
+- `language_model.model.layers.24.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.24.mlp.gate_up_proj`
+- `language_model.model.layers.25.linear_attn.in_proj_ba`
+- `language_model.model.layers.25.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.25.mlp.gate_up_proj`
+- `language_model.model.layers.26.linear_attn.in_proj_ba`
+- `language_model.model.layers.26.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.26.mlp.gate_up_proj`
+- `language_model.model.layers.27.mlp.gate_up_proj`
+- `language_model.model.layers.27.self_attn.attn`
+- `language_model.model.layers.27.self_attn.qkv_proj`
+- `language_model.model.layers.28.linear_attn.in_proj_ba`
+- `language_model.model.layers.28.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.28.mlp.gate_up_proj`
+- `language_model.model.layers.29.linear_attn.in_proj_ba`
+- `language_model.model.layers.29.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.29.mlp.gate_up_proj`
+- `language_model.model.layers.3.mlp.gate_up_proj`
+- `language_model.model.layers.3.self_attn.attn`
+- `language_model.model.layers.3.self_attn.qkv_proj`
+- `language_model.model.layers.30.linear_attn.in_proj_ba`
+- `language_model.model.layers.30.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.30.mlp.gate_up_proj`
+- `language_model.model.layers.31.mlp.gate_up_proj`
+- `language_model.model.layers.31.self_attn.attn`
+- `language_model.model.layers.31.self_attn.qkv_proj`
+- `language_model.model.layers.32.linear_attn.in_proj_ba`
+- `language_model.model.layers.32.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.32.mlp.gate_up_proj`
+- `language_model.model.layers.33.linear_attn.in_proj_ba`
+- `language_model.model.layers.33.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.33.mlp.gate_up_proj`
+- `language_model.model.layers.34.linear_attn.in_proj_ba`
+- `language_model.model.layers.34.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.34.mlp.gate_up_proj`
+- `language_model.model.layers.35.mlp.gate_up_proj`
+- `language_model.model.layers.35.self_attn.attn`
+- `language_model.model.layers.35.self_attn.qkv_proj`
+- `language_model.model.layers.36.linear_attn.in_proj_ba`
+- `language_model.model.layers.36.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.36.mlp.gate_up_proj`
+- `language_model.model.layers.37.linear_attn.in_proj_ba`
+- `language_model.model.layers.37.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.37.mlp.gate_up_proj`
+- `language_model.model.layers.38.linear_attn.in_proj_ba`
+- `language_model.model.layers.38.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.38.mlp.gate_up_proj`
+- `language_model.model.layers.39.mlp.gate_up_proj`
+- `language_model.model.layers.39.self_attn.attn`
+- `language_model.model.layers.39.self_attn.qkv_proj`
+- `language_model.model.layers.4.linear_attn.in_proj_ba`
+- `language_model.model.layers.4.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.4.mlp.gate_up_proj`
+- `language_model.model.layers.40.linear_attn.in_proj_ba`
+- `language_model.model.layers.40.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.40.mlp.gate_up_proj`
+- `language_model.model.layers.41.linear_attn.in_proj_ba`
+- `language_model.model.layers.41.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.41.mlp.gate_up_proj`
+- `language_model.model.layers.42.linear_attn.in_proj_ba`
+- `language_model.model.layers.42.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.42.mlp.gate_up_proj`
+- `language_model.model.layers.43.mlp.gate_up_proj`
+- `language_model.model.layers.43.self_attn.attn`
+- `language_model.model.layers.43.self_attn.qkv_proj`
+- `language_model.model.layers.44.linear_attn.in_proj_ba`
+- `language_model.model.layers.44.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.44.mlp.gate_up_proj`
+- `language_model.model.layers.45.linear_attn.in_proj_ba`
+- `language_model.model.layers.45.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.45.mlp.gate_up_proj`
+- `language_model.model.layers.46.linear_attn.in_proj_ba`
+- `language_model.model.layers.46.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.46.mlp.gate_up_proj`
+- `language_model.model.layers.47.mlp.gate_up_proj`
+- `language_model.model.layers.47.self_attn.attn`
+- `language_model.model.layers.47.self_attn.qkv_proj`
+- `language_model.model.layers.48.linear_attn.in_proj_ba`
+- `language_model.model.layers.48.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.48.mlp.gate_up_proj`
+- `language_model.model.layers.49.linear_attn.in_proj_ba`
+- `language_model.model.layers.49.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.49.mlp.gate_up_proj`
+- `language_model.model.layers.5.linear_attn.in_proj_ba`
+- `language_model.model.layers.5.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.5.mlp.gate_up_proj`
+- `language_model.model.layers.50.linear_attn.in_proj_ba`
+- `language_model.model.layers.50.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.50.mlp.gate_up_proj`
+- `language_model.model.layers.51.mlp.gate_up_proj`
+- `language_model.model.layers.51.self_attn.attn`
+- `language_model.model.layers.51.self_attn.qkv_proj`
+- `language_model.model.layers.52.linear_attn.in_proj_ba`
+- `language_model.model.layers.52.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.52.mlp.gate_up_proj`
+- `language_model.model.layers.53.linear_attn.in_proj_ba`
+- `language_model.model.layers.53.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.53.mlp.gate_up_proj`
+- `language_model.model.layers.54.linear_attn.in_proj_ba`
+- `language_model.model.layers.54.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.54.mlp.gate_up_proj`
+- `language_model.model.layers.55.mlp.gate_up_proj`
+- `language_model.model.layers.55.self_attn.attn`
+- `language_model.model.layers.55.self_attn.qkv_proj`
+- `language_model.model.layers.56.linear_attn.in_proj_ba`
+- `language_model.model.layers.56.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.56.mlp.gate_up_proj`
+- `language_model.model.layers.57.linear_attn.in_proj_ba`
+- `language_model.model.layers.57.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.57.mlp.gate_up_proj`
+- `language_model.model.layers.58.linear_attn.in_proj_ba`
+- `language_model.model.layers.58.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.58.mlp.gate_up_proj`
+- `language_model.model.layers.59.mlp.gate_up_proj`
+- `language_model.model.layers.59.self_attn.attn`
+- `language_model.model.layers.59.self_attn.qkv_proj`
+- `language_model.model.layers.6.linear_attn.in_proj_ba`
+- `language_model.model.layers.6.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.6.mlp.gate_up_proj`
+- `language_model.model.layers.60.linear_attn.in_proj_ba`
+- `language_model.model.layers.60.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.60.mlp.gate_up_proj`
+- `language_model.model.layers.61.linear_attn.in_proj_ba`
+- `language_model.model.layers.61.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.61.mlp.gate_up_proj`
+- `language_model.model.layers.62.linear_attn.in_proj_ba`
+- `language_model.model.layers.62.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.62.mlp.gate_up_proj`
+- `language_model.model.layers.63.mlp.gate_up_proj`
+- `language_model.model.layers.63.self_attn.attn`
+- `language_model.model.layers.63.self_attn.qkv_proj`
+- `language_model.model.layers.7.mlp.gate_up_proj`
+- `language_model.model.layers.7.self_attn.attn`
+- `language_model.model.layers.7.self_attn.qkv_proj`
+- `language_model.model.layers.8.linear_attn.in_proj_ba`
+- `language_model.model.layers.8.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.8.mlp.gate_up_proj`
+- `language_model.model.layers.9.linear_attn.in_proj_ba`
+- `language_model.model.layers.9.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.9.mlp.gate_up_proj`
+
+- 原件：`ca63-regression-native20-w13/catalogue-after-binding.json`；SHA256 `37b12fea85f6846f50788fcf8a5b855104e36bf0210d438cc90d34098644d787`。
+- 原件：`ca63-regression-native41-w14/catalogue-after-binding.json`；SHA256 `6a0c62829568ce3b08dc3f29ffb5d869f60b26d41ea759de4562be39907fd82a`。
+- 原件：`ca63-regression-native26-w12/catalogue-after-binding.json`；SHA256 `fbd53ecd351fdacae5ae74f179be08106bfe9bf41df5ad5f17b0d9ed7bb209ba`。
+- 原件：`ca63-regression-native20-w13/native-bind.json`；SHA256 `0d65571246981991037be9d7eff34367ea94d1b76ece84c173723d2149bd186c`。
+- 原件：`ca63-regression-native26-w12/native-bind.json`；SHA256 `e3a564cc76a02467d120f7f55035dd1155d2bec47df85a7b4d35ccec8a57f367`。
+
+### C27 consumed→restore→release ABI
+
+- `language_model.model.layers.0.linear_attn.in_proj_ba`
+- `language_model.model.layers.0.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.0.mlp.gate_up_proj`
+- `language_model.model.layers.1.linear_attn.in_proj_ba`
+- `language_model.model.layers.1.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.1.mlp.gate_up_proj`
+- `language_model.model.layers.10.linear_attn.in_proj_ba`
+- `language_model.model.layers.10.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.10.mlp.gate_up_proj`
+- `language_model.model.layers.11.mlp.gate_up_proj`
+- `language_model.model.layers.11.self_attn.attn`
+- `language_model.model.layers.11.self_attn.qkv_proj`
+- `language_model.model.layers.12.linear_attn.in_proj_ba`
+- `language_model.model.layers.12.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.12.mlp.gate_up_proj`
+- `language_model.model.layers.13.linear_attn.in_proj_ba`
+- `language_model.model.layers.13.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.13.mlp.gate_up_proj`
+- `language_model.model.layers.14.linear_attn.in_proj_ba`
+- `language_model.model.layers.14.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.14.mlp.gate_up_proj`
+- `language_model.model.layers.15.mlp.gate_up_proj`
+- `language_model.model.layers.15.self_attn.attn`
+- `language_model.model.layers.15.self_attn.qkv_proj`
+- `language_model.model.layers.16.linear_attn.in_proj_ba`
+- `language_model.model.layers.16.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.16.mlp.gate_up_proj`
+- `language_model.model.layers.17.linear_attn.in_proj_ba`
+- `language_model.model.layers.17.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.17.mlp.gate_up_proj`
+- `language_model.model.layers.18.linear_attn.in_proj_ba`
+- `language_model.model.layers.18.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.18.mlp.gate_up_proj`
+- `language_model.model.layers.19.mlp.gate_up_proj`
+- `language_model.model.layers.19.self_attn.attn`
+- `language_model.model.layers.19.self_attn.qkv_proj`
+- `language_model.model.layers.2.linear_attn.in_proj_ba`
+- `language_model.model.layers.2.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.2.mlp.gate_up_proj`
+- `language_model.model.layers.20.linear_attn.in_proj_ba`
+- `language_model.model.layers.20.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.20.mlp.gate_up_proj`
+- `language_model.model.layers.21.linear_attn.in_proj_ba`
+- `language_model.model.layers.21.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.21.mlp.gate_up_proj`
+- `language_model.model.layers.22.linear_attn.in_proj_ba`
+- `language_model.model.layers.22.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.22.mlp.gate_up_proj`
+- `language_model.model.layers.23.mlp.gate_up_proj`
+- `language_model.model.layers.23.self_attn.attn`
+- `language_model.model.layers.23.self_attn.qkv_proj`
+- `language_model.model.layers.24.linear_attn.in_proj_ba`
+- `language_model.model.layers.24.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.24.mlp.gate_up_proj`
+- `language_model.model.layers.25.linear_attn.in_proj_ba`
+- `language_model.model.layers.25.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.25.mlp.gate_up_proj`
+- `language_model.model.layers.26.linear_attn.in_proj_ba`
+- `language_model.model.layers.26.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.26.mlp.gate_up_proj`
+- `language_model.model.layers.27.mlp.gate_up_proj`
+- `language_model.model.layers.27.self_attn.attn`
+- `language_model.model.layers.27.self_attn.qkv_proj`
+- `language_model.model.layers.28.linear_attn.in_proj_ba`
+- `language_model.model.layers.28.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.28.mlp.gate_up_proj`
+- `language_model.model.layers.29.linear_attn.in_proj_ba`
+- `language_model.model.layers.29.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.29.mlp.gate_up_proj`
+- `language_model.model.layers.3.mlp.gate_up_proj`
+- `language_model.model.layers.3.self_attn.attn`
+- `language_model.model.layers.3.self_attn.qkv_proj`
+- `language_model.model.layers.30.linear_attn.in_proj_ba`
+- `language_model.model.layers.30.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.30.mlp.gate_up_proj`
+- `language_model.model.layers.31.mlp.gate_up_proj`
+- `language_model.model.layers.31.self_attn.attn`
+- `language_model.model.layers.31.self_attn.qkv_proj`
+- `language_model.model.layers.32.linear_attn.in_proj_ba`
+- `language_model.model.layers.32.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.32.mlp.gate_up_proj`
+- `language_model.model.layers.33.linear_attn.in_proj_ba`
+- `language_model.model.layers.33.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.33.mlp.gate_up_proj`
+- `language_model.model.layers.34.linear_attn.in_proj_ba`
+- `language_model.model.layers.34.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.34.mlp.gate_up_proj`
+- `language_model.model.layers.35.mlp.gate_up_proj`
+- `language_model.model.layers.35.self_attn.attn`
+- `language_model.model.layers.35.self_attn.qkv_proj`
+- `language_model.model.layers.36.linear_attn.in_proj_ba`
+- `language_model.model.layers.36.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.36.mlp.gate_up_proj`
+- `language_model.model.layers.37.linear_attn.in_proj_ba`
+- `language_model.model.layers.37.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.37.mlp.gate_up_proj`
+- `language_model.model.layers.38.linear_attn.in_proj_ba`
+- `language_model.model.layers.38.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.38.mlp.gate_up_proj`
+- `language_model.model.layers.39.mlp.gate_up_proj`
+- `language_model.model.layers.39.self_attn.attn`
+- `language_model.model.layers.39.self_attn.qkv_proj`
+- `language_model.model.layers.4.linear_attn.in_proj_ba`
+- `language_model.model.layers.4.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.4.mlp.gate_up_proj`
+- `language_model.model.layers.40.linear_attn.in_proj_ba`
+- `language_model.model.layers.40.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.40.mlp.gate_up_proj`
+- `language_model.model.layers.41.linear_attn.in_proj_ba`
+- `language_model.model.layers.41.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.41.mlp.gate_up_proj`
+- `language_model.model.layers.42.linear_attn.in_proj_ba`
+- `language_model.model.layers.42.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.42.mlp.gate_up_proj`
+- `language_model.model.layers.43.mlp.gate_up_proj`
+- `language_model.model.layers.43.self_attn.attn`
+- `language_model.model.layers.43.self_attn.qkv_proj`
+- `language_model.model.layers.44.linear_attn.in_proj_ba`
+- `language_model.model.layers.44.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.44.mlp.gate_up_proj`
+- `language_model.model.layers.45.linear_attn.in_proj_ba`
+- `language_model.model.layers.45.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.45.mlp.gate_up_proj`
+- `language_model.model.layers.46.linear_attn.in_proj_ba`
+- `language_model.model.layers.46.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.46.mlp.gate_up_proj`
+- `language_model.model.layers.47.mlp.gate_up_proj`
+- `language_model.model.layers.47.self_attn.attn`
+- `language_model.model.layers.47.self_attn.qkv_proj`
+- `language_model.model.layers.48.linear_attn.in_proj_ba`
+- `language_model.model.layers.48.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.48.mlp.gate_up_proj`
+- `language_model.model.layers.49.linear_attn.in_proj_ba`
+- `language_model.model.layers.49.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.49.mlp.gate_up_proj`
+- `language_model.model.layers.5.linear_attn.in_proj_ba`
+- `language_model.model.layers.5.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.5.mlp.gate_up_proj`
+- `language_model.model.layers.50.linear_attn.in_proj_ba`
+- `language_model.model.layers.50.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.50.mlp.gate_up_proj`
+- `language_model.model.layers.51.mlp.gate_up_proj`
+- `language_model.model.layers.51.self_attn.attn`
+- `language_model.model.layers.51.self_attn.qkv_proj`
+- `language_model.model.layers.52.linear_attn.in_proj_ba`
+- `language_model.model.layers.52.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.52.mlp.gate_up_proj`
+- `language_model.model.layers.53.linear_attn.in_proj_ba`
+- `language_model.model.layers.53.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.53.mlp.gate_up_proj`
+- `language_model.model.layers.54.linear_attn.in_proj_ba`
+- `language_model.model.layers.54.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.54.mlp.gate_up_proj`
+- `language_model.model.layers.55.mlp.gate_up_proj`
+- `language_model.model.layers.55.self_attn.attn`
+- `language_model.model.layers.55.self_attn.qkv_proj`
+- `language_model.model.layers.56.linear_attn.in_proj_ba`
+- `language_model.model.layers.56.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.56.mlp.gate_up_proj`
+- `language_model.model.layers.57.linear_attn.in_proj_ba`
+- `language_model.model.layers.57.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.57.mlp.gate_up_proj`
+- `language_model.model.layers.58.linear_attn.in_proj_ba`
+- `language_model.model.layers.58.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.58.mlp.gate_up_proj`
+- `language_model.model.layers.59.mlp.gate_up_proj`
+- `language_model.model.layers.59.self_attn.attn`
+- `language_model.model.layers.59.self_attn.qkv_proj`
+- `language_model.model.layers.6.linear_attn.in_proj_ba`
+- `language_model.model.layers.6.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.6.mlp.gate_up_proj`
+- `language_model.model.layers.60.linear_attn.in_proj_ba`
+- `language_model.model.layers.60.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.60.mlp.gate_up_proj`
+- `language_model.model.layers.61.linear_attn.in_proj_ba`
+- `language_model.model.layers.61.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.61.mlp.gate_up_proj`
+- `language_model.model.layers.62.linear_attn.in_proj_ba`
+- `language_model.model.layers.62.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.62.mlp.gate_up_proj`
+- `language_model.model.layers.63.mlp.gate_up_proj`
+- `language_model.model.layers.63.self_attn.attn`
+- `language_model.model.layers.63.self_attn.qkv_proj`
+- `language_model.model.layers.7.mlp.gate_up_proj`
+- `language_model.model.layers.7.self_attn.attn`
+- `language_model.model.layers.7.self_attn.qkv_proj`
+- `language_model.model.layers.8.linear_attn.in_proj_ba`
+- `language_model.model.layers.8.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.8.mlp.gate_up_proj`
+- `language_model.model.layers.9.linear_attn.in_proj_ba`
+- `language_model.model.layers.9.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.9.mlp.gate_up_proj`
+
+- 原件：`ca63-regression-native20-w13/catalogue-after-binding.json`；SHA256 `37b12fea85f6846f50788fcf8a5b855104e36bf0210d438cc90d34098644d787`。
+- 原件：`ca63-regression-native41-w14/catalogue-after-binding.json`；SHA256 `6a0c62829568ce3b08dc3f29ffb5d869f60b26d41ea759de4562be39907fd82a`。
+- 原件：`ca63-regression-native26-w12/catalogue-after-binding.json`；SHA256 `fbd53ecd351fdacae5ae74f179be08106bfe9bf41df5ad5f17b0d9ed7bb209ba`。
+- 原件：`ca63-regression-native20-w13/native-bind.json`；SHA256 `0d65571246981991037be9d7eff34367ea94d1b76ece84c173723d2149bd186c`。
+- 原件：`ca63-regression-native26-w12/native-bind.json`；SHA256 `e3a564cc76a02467d120f7f55035dd1155d2bec47df85a7b4d35ccec8a57f367`。
+
+### C28 row20 同 storage 临时输入覆盖
+
+- `language_model.model.layers.0.linear_attn.in_proj_ba`
+- `language_model.model.layers.0.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.0.mlp.gate_up_proj`
+- `language_model.model.layers.1.linear_attn.in_proj_ba`
+- `language_model.model.layers.1.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.1.mlp.gate_up_proj`
+- `language_model.model.layers.10.linear_attn.in_proj_ba`
+- `language_model.model.layers.10.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.10.mlp.gate_up_proj`
+- `language_model.model.layers.11.mlp.gate_up_proj`
+- `language_model.model.layers.11.self_attn.qkv_proj`
+- `language_model.model.layers.12.linear_attn.in_proj_ba`
+- `language_model.model.layers.12.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.12.mlp.gate_up_proj`
+- `language_model.model.layers.13.linear_attn.in_proj_ba`
+- `language_model.model.layers.13.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.13.mlp.gate_up_proj`
+- `language_model.model.layers.14.linear_attn.in_proj_ba`
+- `language_model.model.layers.14.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.14.mlp.gate_up_proj`
+- `language_model.model.layers.15.mlp.gate_up_proj`
+- `language_model.model.layers.15.self_attn.qkv_proj`
+- `language_model.model.layers.16.linear_attn.in_proj_ba`
+- `language_model.model.layers.16.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.16.mlp.gate_up_proj`
+- `language_model.model.layers.17.linear_attn.in_proj_ba`
+- `language_model.model.layers.17.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.17.mlp.gate_up_proj`
+- `language_model.model.layers.18.linear_attn.in_proj_ba`
+- `language_model.model.layers.18.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.18.mlp.gate_up_proj`
+- `language_model.model.layers.19.mlp.gate_up_proj`
+- `language_model.model.layers.19.self_attn.qkv_proj`
+- `language_model.model.layers.2.linear_attn.in_proj_ba`
+- `language_model.model.layers.2.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.2.mlp.gate_up_proj`
+- `language_model.model.layers.20.linear_attn.in_proj_ba`
+- `language_model.model.layers.20.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.20.mlp.gate_up_proj`
+- `language_model.model.layers.21.linear_attn.in_proj_ba`
+- `language_model.model.layers.21.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.21.mlp.gate_up_proj`
+- `language_model.model.layers.22.linear_attn.in_proj_ba`
+- `language_model.model.layers.22.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.22.mlp.gate_up_proj`
+- `language_model.model.layers.23.mlp.gate_up_proj`
+- `language_model.model.layers.23.self_attn.qkv_proj`
+- `language_model.model.layers.24.linear_attn.in_proj_ba`
+- `language_model.model.layers.24.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.24.mlp.gate_up_proj`
+- `language_model.model.layers.25.linear_attn.in_proj_ba`
+- `language_model.model.layers.25.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.25.mlp.gate_up_proj`
+- `language_model.model.layers.26.linear_attn.in_proj_ba`
+- `language_model.model.layers.26.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.26.mlp.gate_up_proj`
+- `language_model.model.layers.27.mlp.gate_up_proj`
+- `language_model.model.layers.27.self_attn.qkv_proj`
+- `language_model.model.layers.28.linear_attn.in_proj_ba`
+- `language_model.model.layers.28.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.28.mlp.gate_up_proj`
+- `language_model.model.layers.29.linear_attn.in_proj_ba`
+- `language_model.model.layers.29.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.29.mlp.gate_up_proj`
+- `language_model.model.layers.3.mlp.gate_up_proj`
+- `language_model.model.layers.3.self_attn.qkv_proj`
+- `language_model.model.layers.30.linear_attn.in_proj_ba`
+- `language_model.model.layers.30.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.30.mlp.gate_up_proj`
+- `language_model.model.layers.31.mlp.gate_up_proj`
+- `language_model.model.layers.31.self_attn.qkv_proj`
+- `language_model.model.layers.32.linear_attn.in_proj_ba`
+- `language_model.model.layers.32.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.32.mlp.gate_up_proj`
+- `language_model.model.layers.33.linear_attn.in_proj_ba`
+- `language_model.model.layers.33.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.33.mlp.gate_up_proj`
+- `language_model.model.layers.34.linear_attn.in_proj_ba`
+- `language_model.model.layers.34.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.34.mlp.gate_up_proj`
+- `language_model.model.layers.35.mlp.gate_up_proj`
+- `language_model.model.layers.35.self_attn.qkv_proj`
+- `language_model.model.layers.36.linear_attn.in_proj_ba`
+- `language_model.model.layers.36.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.36.mlp.gate_up_proj`
+- `language_model.model.layers.37.linear_attn.in_proj_ba`
+- `language_model.model.layers.37.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.37.mlp.gate_up_proj`
+- `language_model.model.layers.38.linear_attn.in_proj_ba`
+- `language_model.model.layers.38.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.38.mlp.gate_up_proj`
+- `language_model.model.layers.39.mlp.gate_up_proj`
+- `language_model.model.layers.39.self_attn.qkv_proj`
+- `language_model.model.layers.4.linear_attn.in_proj_ba`
+- `language_model.model.layers.4.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.4.mlp.gate_up_proj`
+- `language_model.model.layers.40.linear_attn.in_proj_ba`
+- `language_model.model.layers.40.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.40.mlp.gate_up_proj`
+- `language_model.model.layers.41.linear_attn.in_proj_ba`
+- `language_model.model.layers.41.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.41.mlp.gate_up_proj`
+- `language_model.model.layers.42.linear_attn.in_proj_ba`
+- `language_model.model.layers.42.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.42.mlp.gate_up_proj`
+- `language_model.model.layers.43.mlp.gate_up_proj`
+- `language_model.model.layers.43.self_attn.qkv_proj`
+- `language_model.model.layers.44.linear_attn.in_proj_ba`
+- `language_model.model.layers.44.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.44.mlp.gate_up_proj`
+- `language_model.model.layers.45.linear_attn.in_proj_ba`
+- `language_model.model.layers.45.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.45.mlp.gate_up_proj`
+- `language_model.model.layers.46.linear_attn.in_proj_ba`
+- `language_model.model.layers.46.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.46.mlp.gate_up_proj`
+- `language_model.model.layers.47.mlp.gate_up_proj`
+- `language_model.model.layers.47.self_attn.qkv_proj`
+- `language_model.model.layers.48.linear_attn.in_proj_ba`
+- `language_model.model.layers.48.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.48.mlp.gate_up_proj`
+- `language_model.model.layers.49.linear_attn.in_proj_ba`
+- `language_model.model.layers.49.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.49.mlp.gate_up_proj`
+- `language_model.model.layers.5.linear_attn.in_proj_ba`
+- `language_model.model.layers.5.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.5.mlp.gate_up_proj`
+- `language_model.model.layers.50.linear_attn.in_proj_ba`
+- `language_model.model.layers.50.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.50.mlp.gate_up_proj`
+- `language_model.model.layers.51.mlp.gate_up_proj`
+- `language_model.model.layers.51.self_attn.qkv_proj`
+- `language_model.model.layers.52.linear_attn.in_proj_ba`
+- `language_model.model.layers.52.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.52.mlp.gate_up_proj`
+- `language_model.model.layers.53.linear_attn.in_proj_ba`
+- `language_model.model.layers.53.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.53.mlp.gate_up_proj`
+- `language_model.model.layers.54.linear_attn.in_proj_ba`
+- `language_model.model.layers.54.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.54.mlp.gate_up_proj`
+- `language_model.model.layers.55.mlp.gate_up_proj`
+- `language_model.model.layers.55.self_attn.qkv_proj`
+- `language_model.model.layers.56.linear_attn.in_proj_ba`
+- `language_model.model.layers.56.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.56.mlp.gate_up_proj`
+- `language_model.model.layers.57.linear_attn.in_proj_ba`
+- `language_model.model.layers.57.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.57.mlp.gate_up_proj`
+- `language_model.model.layers.58.linear_attn.in_proj_ba`
+- `language_model.model.layers.58.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.58.mlp.gate_up_proj`
+- `language_model.model.layers.59.mlp.gate_up_proj`
+- `language_model.model.layers.59.self_attn.qkv_proj`
+- `language_model.model.layers.6.linear_attn.in_proj_ba`
+- `language_model.model.layers.6.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.6.mlp.gate_up_proj`
+- `language_model.model.layers.60.linear_attn.in_proj_ba`
+- `language_model.model.layers.60.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.60.mlp.gate_up_proj`
+- `language_model.model.layers.61.linear_attn.in_proj_ba`
+- `language_model.model.layers.61.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.61.mlp.gate_up_proj`
+- `language_model.model.layers.62.linear_attn.in_proj_ba`
+- `language_model.model.layers.62.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.62.mlp.gate_up_proj`
+- `language_model.model.layers.63.mlp.gate_up_proj`
+- `language_model.model.layers.63.self_attn.qkv_proj`
+- `language_model.model.layers.7.mlp.gate_up_proj`
+- `language_model.model.layers.7.self_attn.qkv_proj`
+- `language_model.model.layers.8.linear_attn.in_proj_ba`
+- `language_model.model.layers.8.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.8.mlp.gate_up_proj`
+- `language_model.model.layers.9.linear_attn.in_proj_ba`
+- `language_model.model.layers.9.linear_attn.in_proj_qkvz`
+- `language_model.model.layers.9.mlp.gate_up_proj`
+
+- 原件：`ca63-regression-native20-w13/catalogue-after-binding.json`；SHA256 `37b12fea85f6846f50788fcf8a5b855104e36bf0210d438cc90d34098644d787`。
+- 原件：`ca63-regression-native20-w13/native-bind.json`；SHA256 `0d65571246981991037be9d7eff34367ea94d1b76ece84c173723d2149bd186c`。
+
+### C29 FIA 全部有效行捕获
+
+- `language_model.model.layers.11.self_attn.attn`
+- `language_model.model.layers.15.self_attn.attn`
+- `language_model.model.layers.19.self_attn.attn`
+- `language_model.model.layers.23.self_attn.attn`
+- `language_model.model.layers.27.self_attn.attn`
+- `language_model.model.layers.3.self_attn.attn`
+- `language_model.model.layers.31.self_attn.attn`
+- `language_model.model.layers.35.self_attn.attn`
+- `language_model.model.layers.39.self_attn.attn`
+- `language_model.model.layers.43.self_attn.attn`
+- `language_model.model.layers.47.self_attn.attn`
+- `language_model.model.layers.51.self_attn.attn`
+- `language_model.model.layers.55.self_attn.attn`
+- `language_model.model.layers.59.self_attn.attn`
+- `language_model.model.layers.63.self_attn.attn`
+- `language_model.model.layers.7.self_attn.attn`
+
+- 原件：`ca63-regression-native26-w12/catalogue-after-binding.json`；SHA256 `fbd53ecd351fdacae5ae74f179be08106bfe9bf41df5ad5f17b0d9ed7bb209ba`。
+- 原件：`ca63-regression-native26-w12/native-bind.json`；SHA256 `e3a564cc76a02467d120f7f55035dd1155d2bec47df85a7b4d35ccec8a57f367`。
+
+### C30 row26 residual 整块临时覆盖
+
+- `language_model.model.layers.11.self_attn.attn`
+- `language_model.model.layers.15.self_attn.attn`
+- `language_model.model.layers.19.self_attn.attn`
+- `language_model.model.layers.23.self_attn.attn`
+- `language_model.model.layers.27.self_attn.attn`
+- `language_model.model.layers.3.self_attn.attn`
+- `language_model.model.layers.31.self_attn.attn`
+- `language_model.model.layers.35.self_attn.attn`
+- `language_model.model.layers.39.self_attn.attn`
+- `language_model.model.layers.43.self_attn.attn`
+- `language_model.model.layers.47.self_attn.attn`
+- `language_model.model.layers.51.self_attn.attn`
+- `language_model.model.layers.55.self_attn.attn`
+- `language_model.model.layers.59.self_attn.attn`
+- `language_model.model.layers.63.self_attn.attn`
+- `language_model.model.layers.7.self_attn.attn`
+
+- 原件：`ca63-regression-native26-w12/catalogue-after-binding.json`；SHA256 `fbd53ecd351fdacae5ae74f179be08106bfe9bf41df5ad5f17b0d9ed7bb209ba`。
+- 原件：`ca63-regression-native26-w12/native-bind.json`；SHA256 `e3a564cc76a02467d120f7f55035dd1155d2bec47df85a7b4d35ccec8a57f367`。
+
+### C31 row41 post-writer V 尾部短租约
+
+- `language_model.model.layers.11.self_attn.attn`
+- `language_model.model.layers.15.self_attn.attn`
+- `language_model.model.layers.19.self_attn.attn`
+- `language_model.model.layers.23.self_attn.attn`
+- `language_model.model.layers.27.self_attn.attn`
+- `language_model.model.layers.3.self_attn.attn`
+- `language_model.model.layers.31.self_attn.attn`
+- `language_model.model.layers.35.self_attn.attn`
+- `language_model.model.layers.39.self_attn.attn`
+- `language_model.model.layers.43.self_attn.attn`
+- `language_model.model.layers.47.self_attn.attn`
+- `language_model.model.layers.51.self_attn.attn`
+- `language_model.model.layers.55.self_attn.attn`
+- `language_model.model.layers.59.self_attn.attn`
+- `language_model.model.layers.63.self_attn.attn`
+- `language_model.model.layers.7.self_attn.attn`
+
+- 原件：`ca63-regression-native41-w14/catalogue-after-binding.json`；SHA256 `6a0c62829568ce3b08dc3f29ffb5d869f60b26d41ea759de4562be39907fd82a`。
+
+### C32 INT8 实权重的物理区域写入
+
+- `language_model.model.layers.11.self_attn.o_proj`
+- `language_model.model.layers.15.self_attn.o_proj`
+- `language_model.model.layers.19.self_attn.o_proj`
+- `language_model.model.layers.23.self_attn.o_proj`
+- `language_model.model.layers.27.self_attn.o_proj`
+- `language_model.model.layers.3.self_attn.o_proj`
+- `language_model.model.layers.31.self_attn.o_proj`
+- `language_model.model.layers.35.self_attn.o_proj`
+- `language_model.model.layers.39.self_attn.o_proj`
+- `language_model.model.layers.43.self_attn.o_proj`
+- `language_model.model.layers.47.self_attn.o_proj`
+- `language_model.model.layers.51.self_attn.o_proj`
+- `language_model.model.layers.55.self_attn.o_proj`
+- `language_model.model.layers.59.self_attn.o_proj`
+- `language_model.model.layers.63.self_attn.o_proj`
+- `language_model.model.layers.7.self_attn.o_proj`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-sampling-w06/parameter-bind.json`；SHA256 `1e2a10c2540ed49ea128cbe4a7c652b93cb29c4fe359724fed6338bef4fc2c0d`。
+- 原件：`ca63-regression-r2-w02/parameter-bind.json`；SHA256 `5504ad8f4cd49e041803626363f44c51a84831bdc456880608d6a65777db15dd`。
+- 原件：`ca63-regression-collective-w07/parameter-bind.json`；SHA256 `604e4988058c2793f460febecd7fa82e7401eabaa38797ea836c132c85adc2ca`。
+- 原件：`ca63-regression-vision-w04/parameter-bind.json`；SHA256 `836e92bd49d9eba9f006769ecbe93848bc1a7c17cd698795ba0c7c485dedcd09`。
+- 原件：`ca63-regression-rope-w05/parameter-bind.json`；SHA256 `95331b54fce22a8cef25f715177eb6836037097e32caa542343affc749f98623`。
+- 原件：`ca63-regression-logits-w03/parameter-bind.json`；SHA256 `a81352fc57ab5a7126003984488fe1756b7e01c3d428da3e5f43b278cb9eefca`。
+
+### C33 ND scale/词表分片写入
+
+- `language_model.lm_head`
+- `language_model.model.layers.11.self_attn.o_proj`
+- `language_model.model.layers.15.self_attn.o_proj`
+- `language_model.model.layers.19.self_attn.o_proj`
+- `language_model.model.layers.23.self_attn.o_proj`
+- `language_model.model.layers.27.self_attn.o_proj`
+- `language_model.model.layers.3.self_attn.o_proj`
+- `language_model.model.layers.31.self_attn.o_proj`
+- `language_model.model.layers.35.self_attn.o_proj`
+- `language_model.model.layers.39.self_attn.o_proj`
+- `language_model.model.layers.43.self_attn.o_proj`
+- `language_model.model.layers.47.self_attn.o_proj`
+- `language_model.model.layers.51.self_attn.o_proj`
+- `language_model.model.layers.55.self_attn.o_proj`
+- `language_model.model.layers.59.self_attn.o_proj`
+- `language_model.model.layers.63.self_attn.o_proj`
+- `language_model.model.layers.7.self_attn.o_proj`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-sampling-w06/parameter-bind.json`；SHA256 `1e2a10c2540ed49ea128cbe4a7c652b93cb29c4fe359724fed6338bef4fc2c0d`。
+- 原件：`ca63-regression-r2-w02/parameter-bind.json`；SHA256 `5504ad8f4cd49e041803626363f44c51a84831bdc456880608d6a65777db15dd`。
+- 原件：`ca63-regression-collective-w07/parameter-bind.json`；SHA256 `604e4988058c2793f460febecd7fa82e7401eabaa38797ea836c132c85adc2ca`。
+- 原件：`ca63-regression-vision-w04/parameter-bind.json`；SHA256 `836e92bd49d9eba9f006769ecbe93848bc1a7c17cd698795ba0c7c485dedcd09`。
+- 原件：`ca63-regression-rope-w05/parameter-bind.json`；SHA256 `95331b54fce22a8cef25f715177eb6836037097e32caa542343affc749f98623`。
+- 原件：`ca63-regression-logits-w03/parameter-bind.json`；SHA256 `a81352fc57ab5a7126003984488fe1756b7e01c3d428da3e5f43b278cb9eefca`。
+
+### C34 物理存储快照及 ACL 恢复
+
+- `language_model.model.layers.11.self_attn.o_proj`
+- `language_model.model.layers.15.self_attn.o_proj`
+- `language_model.model.layers.19.self_attn.o_proj`
+- `language_model.model.layers.23.self_attn.o_proj`
+- `language_model.model.layers.27.self_attn.o_proj`
+- `language_model.model.layers.3.self_attn.o_proj`
+- `language_model.model.layers.31.self_attn.o_proj`
+- `language_model.model.layers.35.self_attn.o_proj`
+- `language_model.model.layers.39.self_attn.o_proj`
+- `language_model.model.layers.43.self_attn.o_proj`
+- `language_model.model.layers.47.self_attn.o_proj`
+- `language_model.model.layers.51.self_attn.o_proj`
+- `language_model.model.layers.55.self_attn.o_proj`
+- `language_model.model.layers.59.self_attn.o_proj`
+- `language_model.model.layers.63.self_attn.o_proj`
+- `language_model.model.layers.7.self_attn.o_proj`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-sampling-w06/parameter-bind.json`；SHA256 `1e2a10c2540ed49ea128cbe4a7c652b93cb29c4fe359724fed6338bef4fc2c0d`。
+- 原件：`ca63-regression-r2-w02/parameter-bind.json`；SHA256 `5504ad8f4cd49e041803626363f44c51a84831bdc456880608d6a65777db15dd`。
+- 原件：`ca63-regression-collective-w07/parameter-bind.json`；SHA256 `604e4988058c2793f460febecd7fa82e7401eabaa38797ea836c132c85adc2ca`。
+- 原件：`ca63-regression-vision-w04/parameter-bind.json`；SHA256 `836e92bd49d9eba9f006769ecbe93848bc1a7c17cd698795ba0c7c485dedcd09`。
+- 原件：`ca63-regression-rope-w05/parameter-bind.json`；SHA256 `95331b54fce22a8cef25f715177eb6836037097e32caa542343affc749f98623`。
+- 原件：`ca63-regression-logits-w03/parameter-bind.json`；SHA256 `a81352fc57ab5a7126003984488fe1756b7e01c3d428da3e5f43b278cb9eefca`。
+
+### C35 ND 子区域快照与恢复
+
+- `language_model.lm_head`
+- `language_model.model.layers.11.self_attn.o_proj`
+- `language_model.model.layers.15.self_attn.o_proj`
+- `language_model.model.layers.19.self_attn.o_proj`
+- `language_model.model.layers.23.self_attn.o_proj`
+- `language_model.model.layers.27.self_attn.o_proj`
+- `language_model.model.layers.3.self_attn.o_proj`
+- `language_model.model.layers.31.self_attn.o_proj`
+- `language_model.model.layers.35.self_attn.o_proj`
+- `language_model.model.layers.39.self_attn.o_proj`
+- `language_model.model.layers.43.self_attn.o_proj`
+- `language_model.model.layers.47.self_attn.o_proj`
+- `language_model.model.layers.51.self_attn.o_proj`
+- `language_model.model.layers.55.self_attn.o_proj`
+- `language_model.model.layers.59.self_attn.o_proj`
+- `language_model.model.layers.63.self_attn.o_proj`
+- `language_model.model.layers.7.self_attn.o_proj`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-sampling-w06/parameter-bind.json`；SHA256 `1e2a10c2540ed49ea128cbe4a7c652b93cb29c4fe359724fed6338bef4fc2c0d`。
+- 原件：`ca63-regression-r2-w02/parameter-bind.json`；SHA256 `5504ad8f4cd49e041803626363f44c51a84831bdc456880608d6a65777db15dd`。
+- 原件：`ca63-regression-collective-w07/parameter-bind.json`；SHA256 `604e4988058c2793f460febecd7fa82e7401eabaa38797ea836c132c85adc2ca`。
+- 原件：`ca63-regression-vision-w04/parameter-bind.json`；SHA256 `836e92bd49d9eba9f006769ecbe93848bc1a7c17cd698795ba0c7c485dedcd09`。
+- 原件：`ca63-regression-rope-w05/parameter-bind.json`；SHA256 `95331b54fce22a8cef25f715177eb6836037097e32caa542343affc749f98623`。
+- 原件：`ca63-regression-logits-w03/parameter-bind.json`；SHA256 `a81352fc57ab5a7126003984488fe1756b7e01c3d428da3e5f43b278cb9eefca`。
+
+### C36 真实执行步/采样/请求帧
+
+- `NPUModelRunner.execute_model`
+- `NPUModelRunner.sample_tokens`
+- `Qwen3VLForConditionalGeneration.compute_logits`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-native20-w13/catalogue-after-binding.json`；SHA256 `37b12fea85f6846f50788fcf8a5b855104e36bf0210d438cc90d34098644d787`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-native41-w14/catalogue-after-binding.json`；SHA256 `6a0c62829568ce3b08dc3f29ffb5d869f60b26d41ea759de4562be39907fd82a`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-pre-rope-w10/catalogue-after-binding.json`；SHA256 `97297d87fda9b18f7a72f4d8342501beb3acbf83ad66a2c4dcd03f4c19c72f42`。
+- 原件：`ca63-regression-attention-w08/catalogue-after-binding.json`；SHA256 `a3d14474cda1ada1026029aad56fa583821add2f601829c151776dc2d4775a1e`。
+- 原件：`ca63-regression-r1-w01/catalogue-after-binding.json`；SHA256 `bc9c4d36ec59f78d35aed9dcda7c3cbd6c6bb2ba188f852f2eab182bd39fb835`。
+- 原件：`ca63-regression-kv-w09/catalogue-after-binding.json`；SHA256 `d5bc8cb824d5942c28c759fe26cefeb36bbc0cc163cc4095cf8aa5fdfb3d07b1`。
+- 原件：`ca63-regression-native-hccl-w11/catalogue-after-binding.json`；SHA256 `d77533b5bf6d5a11f9cf4b5ed1626eb9beaeac4f3f69cbb413d980c16a2b4c1a`。
+- 原件：`ca63-regression-native26-w12/catalogue-after-binding.json`；SHA256 `fbd53ecd351fdacae5ae74f179be08106bfe9bf41df5ad5f17b0d9ed7bb209ba`。
+- 原件：`ca63-regression-native26-w12/foundation-check.json`；SHA256 `0c79c3b02305513b63083b3f9baf2aeb2df5fa5b831987b16ec72798adec3705`。
+- 原件：`ca63-regression-attention-w08/foundation-check.json`；SHA256 `2bb73221cdbd48cfafc34bee1917f345693efbef044e7cc11837c4e8d78bd4bc`。
+- 原件：`ca63-regression-sampling-w06/foundation-check.json`；SHA256 `32dbdd52c685511267ac239adef0127a83f1be3e92b61461e657d8831c024db8`。
+- 原件：`ca63-regression-r2-w02/foundation-check.json`；SHA256 `4d02bf13f850defed753099f710f1771f95ffa798bb21a3b3f53d67669c0d19d`。
+- 原件：`ca63-regression-kv-w09/foundation-check.json`；SHA256 `4d6c70896921c218ed9c9dff5dda98791b33d52ab0966c644e2f4ad5372eeb1f`。
+- 原件：`ca63-regression-native20-w13/foundation-check.json`；SHA256 `5117ab23147c5b11a9cb5c5558cc6e1d3bc6fb59e31553a175bcf6f5e456fce2`。
+- 原件：`ca63-regression-native-hccl-w11/foundation-check.json`；SHA256 `5f32d8f419831f78c1334157503361ae96e2ae658e4490b2b99ab664b575cb14`。
+- 原件：`ca63-regression-logits-w03/foundation-check.json`；SHA256 `626a36c83ee879ade2ed83bdc060010c8d335263978173ec72d3a22c79669cd5`。
+- 原件：`ca63-regression-vision-w04/foundation-check.json`；SHA256 `7b9bca8cf6111a07d60b789a0ff8b36e46801812b7211b0c4db6da75e37e93d5`。
+- 原件：`ca63-regression-pre-rope-w10/foundation-check.json`；SHA256 `81a73df354fcd6174c5072627f0b55e8832497e020a1387d2d39cf0bcaaac330`。
+- 原件：`ca63-regression-r1-w01/foundation-check.json`；SHA256 `948ece9212c10fef94bf317c97d8b0a6513fec568ca0b165075099009f6c8c06`。
+- 原件：`ca63-regression-rope-w05/foundation-check.json`；SHA256 `ae14f7131a72e9bd9af1cb6197cd3d470fb2470e6ab8bb75be649e29ce72b6c6`。
+- 原件：`ca63-regression-native41-w14/foundation-check.json`；SHA256 `d89d0955b3f421d32a703e5923cff77729f8f5f04c7ea4a64edd3e7facefa243`。
+- 原件：`ca63-regression-collective-w07/foundation-check.json`；SHA256 `f8a9eb90bffa29088b4258c064de75a49e205a3e055fd611da413c7b6f0cce1c`。
+
+### C37 宿主入口与全局绑定所有权
+
+- `ContractControl.command`
+- `Ingress.control`
+- `Runtime._identity_current`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-native20-w13/catalogue-after-binding.json`；SHA256 `37b12fea85f6846f50788fcf8a5b855104e36bf0210d438cc90d34098644d787`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-native41-w14/catalogue-after-binding.json`；SHA256 `6a0c62829568ce3b08dc3f29ffb5d869f60b26d41ea759de4562be39907fd82a`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-pre-rope-w10/catalogue-after-binding.json`；SHA256 `97297d87fda9b18f7a72f4d8342501beb3acbf83ad66a2c4dcd03f4c19c72f42`。
+- 原件：`ca63-regression-attention-w08/catalogue-after-binding.json`；SHA256 `a3d14474cda1ada1026029aad56fa583821add2f601829c151776dc2d4775a1e`。
+- 原件：`ca63-regression-r1-w01/catalogue-after-binding.json`；SHA256 `bc9c4d36ec59f78d35aed9dcda7c3cbd6c6bb2ba188f852f2eab182bd39fb835`。
+- 原件：`ca63-regression-kv-w09/catalogue-after-binding.json`；SHA256 `d5bc8cb824d5942c28c759fe26cefeb36bbc0cc163cc4095cf8aa5fdfb3d07b1`。
+- 原件：`ca63-regression-native-hccl-w11/catalogue-after-binding.json`；SHA256 `d77533b5bf6d5a11f9cf4b5ed1626eb9beaeac4f3f69cbb413d980c16a2b4c1a`。
+- 原件：`ca63-regression-native26-w12/catalogue-after-binding.json`；SHA256 `fbd53ecd351fdacae5ae74f179be08106bfe9bf41df5ad5f17b0d9ed7bb209ba`。
+- 原件：`ca63-regression-native26-w12/foundation-check.json`；SHA256 `0c79c3b02305513b63083b3f9baf2aeb2df5fa5b831987b16ec72798adec3705`。
+- 原件：`ca63-regression-attention-w08/foundation-check.json`；SHA256 `2bb73221cdbd48cfafc34bee1917f345693efbef044e7cc11837c4e8d78bd4bc`。
+- 原件：`ca63-regression-sampling-w06/foundation-check.json`；SHA256 `32dbdd52c685511267ac239adef0127a83f1be3e92b61461e657d8831c024db8`。
+- 原件：`ca63-regression-r2-w02/foundation-check.json`；SHA256 `4d02bf13f850defed753099f710f1771f95ffa798bb21a3b3f53d67669c0d19d`。
+- 原件：`ca63-regression-kv-w09/foundation-check.json`；SHA256 `4d6c70896921c218ed9c9dff5dda98791b33d52ab0966c644e2f4ad5372eeb1f`。
+- 原件：`ca63-regression-native20-w13/foundation-check.json`；SHA256 `5117ab23147c5b11a9cb5c5558cc6e1d3bc6fb59e31553a175bcf6f5e456fce2`。
+- 原件：`ca63-regression-native-hccl-w11/foundation-check.json`；SHA256 `5f32d8f419831f78c1334157503361ae96e2ae658e4490b2b99ab664b575cb14`。
+- 原件：`ca63-regression-logits-w03/foundation-check.json`；SHA256 `626a36c83ee879ade2ed83bdc060010c8d335263978173ec72d3a22c79669cd5`。
+- 原件：`ca63-regression-vision-w04/foundation-check.json`；SHA256 `7b9bca8cf6111a07d60b789a0ff8b36e46801812b7211b0c4db6da75e37e93d5`。
+- 原件：`ca63-regression-pre-rope-w10/foundation-check.json`；SHA256 `81a73df354fcd6174c5072627f0b55e8832497e020a1387d2d39cf0bcaaac330`。
+- 原件：`ca63-regression-r1-w01/foundation-check.json`；SHA256 `948ece9212c10fef94bf317c97d8b0a6513fec568ca0b165075099009f6c8c06`。
+- 原件：`ca63-regression-rope-w05/foundation-check.json`；SHA256 `ae14f7131a72e9bd9af1cb6197cd3d470fb2470e6ab8bb75be649e29ce72b6c6`。
+- 原件：`ca63-regression-native41-w14/foundation-check.json`；SHA256 `d89d0955b3f421d32a703e5923cff77729f8f5f04c7ea4a64edd3e7facefa243`。
+- 原件：`ca63-regression-collective-w07/foundation-check.json`；SHA256 `f8a9eb90bffa29088b4258c064de75a49e205a3e055fd611da413c7b6f0cce1c`。
+
+### C38 clean/fence/audit 的统一关闭协议
+
+- `Runtime.audit`
+- `Runtime.clean`
+- `Runtime.fence`
+
+- 原件：`ca63-regression-logits-w03/catalogue-after-binding.json`；SHA256 `09b5d952f6b7f549b2e7683e218527731abbe7cfc519441e83177eae921d28db`。
+- 原件：`ca63-regression-sampling-w06/catalogue-after-binding.json`；SHA256 `32a930d03fa653ed7748bfce58cc583fb5589df00db63bead7374312ccfe69f3`。
+- 原件：`ca63-regression-native20-w13/catalogue-after-binding.json`；SHA256 `37b12fea85f6846f50788fcf8a5b855104e36bf0210d438cc90d34098644d787`。
+- 原件：`ca63-regression-collective-w07/catalogue-after-binding.json`；SHA256 `4958fe6c15762bc5d79557481d555d4c68fcd87282091f1e7b7c4bd2c1487baa`。
+- 原件：`ca63-regression-native41-w14/catalogue-after-binding.json`；SHA256 `6a0c62829568ce3b08dc3f29ffb5d869f60b26d41ea759de4562be39907fd82a`。
+- 原件：`ca63-regression-vision-w04/catalogue-after-binding.json`；SHA256 `74f944ce98a302c4ac9d1c40f49b7dd51ff3d25ce885fe267e9c290e52cc1804`。
+- 原件：`ca63-regression-rope-w05/catalogue-after-binding.json`；SHA256 `7edd33d18127689a1aed90d72ca82a4e79ef328dd6de1567a6e281e3d4bfee25`。
+- 原件：`ca63-regression-r2-w02/catalogue-after-binding.json`；SHA256 `7f3ecf64120293f21903b36f491507a71210dbeb8ef3757d8b08a37a5970209e`。
+- 原件：`ca63-regression-pre-rope-w10/catalogue-after-binding.json`；SHA256 `97297d87fda9b18f7a72f4d8342501beb3acbf83ad66a2c4dcd03f4c19c72f42`。
+- 原件：`ca63-regression-attention-w08/catalogue-after-binding.json`；SHA256 `a3d14474cda1ada1026029aad56fa583821add2f601829c151776dc2d4775a1e`。
+- 原件：`ca63-regression-r1-w01/catalogue-after-binding.json`；SHA256 `bc9c4d36ec59f78d35aed9dcda7c3cbd6c6bb2ba188f852f2eab182bd39fb835`。
+- 原件：`ca63-regression-kv-w09/catalogue-after-binding.json`；SHA256 `d5bc8cb824d5942c28c759fe26cefeb36bbc0cc163cc4095cf8aa5fdfb3d07b1`。
+- 原件：`ca63-regression-native-hccl-w11/catalogue-after-binding.json`；SHA256 `d77533b5bf6d5a11f9cf4b5ed1626eb9beaeac4f3f69cbb413d980c16a2b4c1a`。
+- 原件：`ca63-regression-native26-w12/catalogue-after-binding.json`；SHA256 `fbd53ecd351fdacae5ae74f179be08106bfe9bf41df5ad5f17b0d9ed7bb209ba`。
+- 原件：`ca63-regression-native26-w12/foundation-check.json`；SHA256 `0c79c3b02305513b63083b3f9baf2aeb2df5fa5b831987b16ec72798adec3705`。
+- 原件：`ca63-regression-attention-w08/foundation-check.json`；SHA256 `2bb73221cdbd48cfafc34bee1917f345693efbef044e7cc11837c4e8d78bd4bc`。
+- 原件：`ca63-regression-sampling-w06/foundation-check.json`；SHA256 `32dbdd52c685511267ac239adef0127a83f1be3e92b61461e657d8831c024db8`。
+- 原件：`ca63-regression-r2-w02/foundation-check.json`；SHA256 `4d02bf13f850defed753099f710f1771f95ffa798bb21a3b3f53d67669c0d19d`。
+- 原件：`ca63-regression-kv-w09/foundation-check.json`；SHA256 `4d6c70896921c218ed9c9dff5dda98791b33d52ab0966c644e2f4ad5372eeb1f`。
+- 原件：`ca63-regression-native20-w13/foundation-check.json`；SHA256 `5117ab23147c5b11a9cb5c5558cc6e1d3bc6fb59e31553a175bcf6f5e456fce2`。
+- 原件：`ca63-regression-native-hccl-w11/foundation-check.json`；SHA256 `5f32d8f419831f78c1334157503361ae96e2ae658e4490b2b99ab664b575cb14`。
+- 原件：`ca63-regression-logits-w03/foundation-check.json`；SHA256 `626a36c83ee879ade2ed83bdc060010c8d335263978173ec72d3a22c79669cd5`。
+- 原件：`ca63-regression-vision-w04/foundation-check.json`；SHA256 `7b9bca8cf6111a07d60b789a0ff8b36e46801812b7211b0c4db6da75e37e93d5`。
+- 原件：`ca63-regression-pre-rope-w10/foundation-check.json`；SHA256 `81a73df354fcd6174c5072627f0b55e8832497e020a1387d2d39cf0bcaaac330`。
+- 原件：`ca63-regression-r1-w01/foundation-check.json`；SHA256 `948ece9212c10fef94bf317c97d8b0a6513fec568ca0b165075099009f6c8c06`。
+- 原件：`ca63-regression-rope-w05/foundation-check.json`；SHA256 `ae14f7131a72e9bd9af1cb6197cd3d470fb2470e6ab8bb75be649e29ce72b6c6`。
+- 原件：`ca63-regression-native41-w14/foundation-check.json`；SHA256 `d89d0955b3f421d32a703e5923cff77729f8f5f04c7ea4a64edd3e7facefa243`。
+- 原件：`ca63-regression-collective-w07/foundation-check.json`；SHA256 `f8a9eb90bffa29088b4258c064de75a49e205a3e055fd611da413c7b6f0cce1c`。
+
+## 只读发现但未作为配方直接写入点的算子
+
+来源为 ca05 历史只读原件，不计入 ca63 的 live binding；这些算子可参与正常推理，但 ca63 未将其作为独立配方的直接写入点。
+
+只读原件清单 SHA256：`4ef6bd9687833f98a251917226225c9c1f4b2b55320299cbad15d4b077f794ec`。
+
+| 算子 | 观测调用数 | rank | 原件 schema |
+|---|---:|---|---|
+| aten::cumsum | 36 | [0, 1] | aten::cumsum(Tensor self, int dim, *, ScalarType? dtype=None) -> Tensor |
+| aten::diff | 30 | [0, 1] | aten::diff(Tensor self, int n=1, int dim=-1, Tensor? prepend=None, Tensor? append=None) -> Tensor |
+| aten::embedding | 8 | [0, 1] | aten::embedding(Tensor weight, Tensor indices, SymInt padding_idx=-1, bool scale_grad_by_freq=False, bool sparse=False) -> Tensor |
+| aten::sigmoid | 128 | [0, 1] | aten::sigmoid(Tensor self) -> Tensor |
+| aten::topk | 8 | [0, 1] | aten::topk(Tensor self, SymInt k, int dim=-1, bool largest=True, bool sorted=True) -> (Tensor values, Tensor indices) |
+
+融合核内部未暴露的 aten/torch_npu 调用仍不可拦截；模块边界可见不代表内部算子可见。执行模式以对应窗口的实际启动与观测证据为准。

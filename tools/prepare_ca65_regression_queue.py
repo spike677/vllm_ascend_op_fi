@@ -31,6 +31,9 @@ def main():
         for source, dest in [('no-device.json', 'ca65-no-device-'+version+'.json'), ('host-entry.json', 'ca65-host-entry-'+version+'.json'), ('SHA256SUMS.json', 'ca65-no-device-'+version+'-raw-sha256.json')]:
             shutil.copyfile(folder/source, DOCS/dest)
     shutil.copyfile(DOCS/'ca65-no-device-026.json', DOCS/'ca65-no-device.json')
+    # Frozen group setup reads this receipt from the candidate root; it is
+    # evidence, not a source-manifest member or an installed product file.
+    subprocess.run(['scp', str(DOCS/'ca65-no-device.json'), 'npu-dual:'+REMOTE+'/ca65/no-device.json'], check=True)
     target = REMOTE+'/ca65-regression-preflight'
     subprocess.run(['ssh', 'npu-dual', 'mkdir '+shlex.quote(target)], check=True)
     for source, name in [(ROOT/'tools/run_ca65_regression_window.py', 'run_ca65_regression_window.py'),

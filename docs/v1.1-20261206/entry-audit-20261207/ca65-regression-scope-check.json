@@ -1,0 +1,106 @@
+{
+  "status": "PASSED",
+  "names": 61,
+  "groups": {
+    "module": [
+      "activation.swiglu_precision",
+      "mlp.contribution_loss",
+      "norm.output_gain",
+      "projection.nonfinite",
+      "norm.variance_over",
+      "norm.variance_under",
+      "activation.bitflip_sign",
+      "activation.bitflip_exponent",
+      "activation.zero",
+      "activation.random",
+      "activation.precision",
+      "activation.nan",
+      "activation.inf"
+    ],
+    "quant": [
+      "projection.input_attenuation",
+      "quant.scale_overestimate",
+      "quant.activation_requant",
+      "quant.saturation",
+      "quant.requant_path",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias",
+      "quant.batch_scale_crowding"
+    ],
+    "parameter": [
+      "weight.requant_bias",
+      "weight.sign_corruption",
+      "lm_head.vocabulary_collapse",
+      "weight.scale_corruption",
+      "weight.bitflip_sign",
+      "weight.zero",
+      "weight.random",
+      "weight.precision"
+    ],
+    "logits": [
+      "lm_head.accumulation_precision",
+      "logits.random",
+      "logits.nan",
+      "logits.inf"
+    ],
+    "vision": [
+      "vision.compute_precision",
+      "vision.input_quant",
+      "vision.operand_quant",
+      "vision.spatial_padding",
+      "vision.output_gain"
+    ],
+    "rope": [
+      "rope.position_row_swap",
+      "rope.position_clip"
+    ],
+    "sampling": [
+      "sampling.noise_bias"
+    ],
+    "collective": [
+      "comm.allreduce_quant.entry"
+    ],
+    "attention": [
+      "attention.denominator_proxy"
+    ],
+    "kv": [
+      "kv.key_quant.int4.token_post",
+      "kv.key_quant.int4.head_post",
+      "kv.key_quant.fp8_coarse.token_post",
+      "kv.key_quant.fp8_coarse.head_post",
+      "kv.bitflip_sign",
+      "kv.bitflip_exponent",
+      "kv.precision",
+      "kv.random",
+      "kv.zero",
+      "kv.nan"
+    ],
+    "pre_rope": [
+      "kv.key_quant.int4.token_pre",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.fp8_coarse.head_pre"
+    ],
+    "native_hccl": [
+      "comm.allreduce_quant.native"
+    ],
+    "native26": [
+      "attention.destination_misdirect"
+    ],
+    "native20": [
+      "projection.input_buffer_swap"
+    ],
+    "native41": [
+      "kv.tail_corruption"
+    ]
+  },
+  "exclusions": [
+    "attention.alias_write_loss",
+    "matmul.accumulation_range",
+    "kv.misdirect.cross_block",
+    "kv.misdirect.in_block"
+  ],
+  "source_manifest_sha256": "92ee8198d83f3396c7519fe337ac2a2c2e8c5dfe45bac666cab7cd9ff6029b6c",
+  "source_files_verified": 467,
+  "candidate": "ca65"
+}

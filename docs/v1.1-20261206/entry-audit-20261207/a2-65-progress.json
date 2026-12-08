@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-08T06:51:08.183237+00:00",
+  "updated_at": "2026-12-08T07:07:42.201591+00:00",
   "cumulative_fault_recovery": 61,
   "total_public_names": 65,
-  "current_window": "ca63-regression-native20-w13",
-  "current_open_names": 1,
+  "current_window": null,
+  "current_open_names": 0,
   "last_completed_deployment_open_names": 1,
   "rows": [
     {
@@ -1780,8 +1780,34 @@
       "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
       "qualification_granted": false,
       "reason": "Required live contracts and actual fault/recovery remain unproven",
-      "evidence": "ca61-native-input-independent-review.json",
+      "evidence": "ca63-regression-native20-independent-review.json",
       "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 176,
+            "applied": 16896,
+            "consumed": 16896,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 176,
+            "applied": 16896,
+            "consumed": 16896,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 5.797719743102789,
+        "clean_seconds": 0.34311740612611175
+      },
+      "historical_evidence": "ca61-native-input-independent-review.json",
+      "single_candidate_status": "INDEPENDENTLY_PASSED",
+      "historical_result": {
         "status": "PASSED",
         "cases": 16,
         "counts": [
@@ -1805,8 +1831,10 @@
         "inject_seconds": 5.8007043693214655,
         "clean_seconds": 0.33508775010704994
       },
-      "historical_evidence": "ca61-native-input-independent-review.json",
-      "single_candidate_status": "PENDING"
+      "single_candidate": "ca63",
+      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+      "raw_window": "ca63-regression-native20-w13",
+      "raw_manifest_sha256": "25bc00333b22c2e9cd6f4826d77c1a7de6577017c6441f2be080247a03d917c4"
     },
     {
       "public_name": "vision.operand_quant",
@@ -3047,8 +3075,34 @@
       "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
       "qualification_granted": false,
       "reason": "Required live contracts and actual fault/recovery remain unproven",
-      "evidence": "ca63-native-tail-independent-review.json",
+      "evidence": "ca63-regression-native41-independent-review.json",
       "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 1232,
+            "consumed": 1232,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 1232,
+            "consumed": 1232,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.739641351159662,
+        "clean_seconds": 0.3172217649407685
+      },
+      "historical_evidence": "ca63-native-tail-independent-review.json",
+      "single_candidate_status": "INDEPENDENTLY_PASSED",
+      "historical_result": {
         "status": "PASSED",
         "cases": 16,
         "counts": [
@@ -3072,8 +3126,10 @@
         "inject_seconds": 3.760424507781863,
         "clean_seconds": 0.31689859507605433
       },
-      "historical_evidence": "ca63-native-tail-independent-review.json",
-      "single_candidate_status": "PENDING"
+      "single_candidate": "ca63",
+      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+      "raw_window": "ca63-regression-native41-w14",
+      "raw_manifest_sha256": "282744e7f8663c69a9f1ad8eb4e3049caeee94d484a1aa144a1c21f9f265a623"
     },
     {
       "public_name": "rope.position_clip",
@@ -5076,7 +5132,7 @@
   "single_candidate": {
     "candidate": "ca63",
     "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-    "passed": 59,
+    "passed": 61,
     "total": 61
   }
 }

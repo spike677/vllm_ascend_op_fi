@@ -1,14 +1,14 @@
-# .87 独立只读普查执行单（kit-a4，候选工具）
+# .87 独立只读普查执行单（kit-a5，待负责人转交）
 
 本包只采元数据、真实算子事件和请求行关联，不提供故障开启接口。不安装 wheel，不替换 rc1，不修改框架、CANN 或模型。黄区在专用实例执行；物理卡、模型、TP8+EP、插件、eager、4096 长度及 max-num-seqs=1 沿用原启动原件。成员 `[0,1,2,3,4,5,6,7]` 来自此前实际 TP 组回传，本轮仍须与现场组核对。
 
 ## 取件与核验
 
-蓝区文件：`deliveries/v11-contract-survey-20261207/readonly-kit-a4.tar.gz`。
+蓝区文件：`deliveries/v11-contract-survey-20261207/readonly-kit-a5.tar.gz`。本轮仅更新执行单，kit-a5 原包字节不变；不安排注入或新契约开发。
 
-- 压缩包 SHA256：`60f950eb139be0fdfa4192ad9b12b482c770f1a076d3da11c50fc0d6956a81e3`
-- 包内 manifest SHA256：`a92abc6b2ea141e9db8b9a5a6350938c1001b7857f2ec78a868d328f9c815ddd`
-- 20 个文件，独立命名空间 `dcatpfi_contract_survey`；没有 Runtime、handler、Native 库和 `demoncat_b3` 注入接口。
+- 压缩包 SHA256：`bffb8ccfeff7b18e76ea6533ec5f67239f01aacad71d782e5dd2ab85c8f7603d`
+- 包内 manifest SHA256：`f1bf033282e1608e16506e29985696b95632071e64f293af8b62b07d7fc26947`
+- 24 个归档成员，独立命名空间 `dcatpfi_contract_survey`；没有 Runtime、handler、Native 库和 `demoncat_b3` 注入接口。
 
 下面命令在黄区现有 0.30 镜像的专用容器中执行，工作目录选本轮新证据目录。`original-argv.json` 必须取自原启动记录，内容为实际 Python `-m ...` 或 `vllm serve ...` 的参数数组；不传 `bash -c` 文本。这样模型路径和推理参数不会由工具猜测。
 
@@ -16,10 +16,11 @@
 set -euo pipefail
 export PYTHONPATH=${PYTHONPATH:-}
 python -P -c 'import acl; import torch_npu; print("EXISTING_CANN_ENVIRONMENT_READY")'
-sha256sum readonly-kit-a4.tar.gz
-tar -xzf readonly-kit-a4.tar.gz
+printf '%s  %s\n' bffb8ccfeff7b18e76ea6533ec5f67239f01aacad71d782e5dd2ab85c8f7603d readonly-kit-a5.tar.gz | sha256sum -c -
+mkdir readonly-kit
+tar -xzf readonly-kit-a5.tar.gz -C readonly-kit
 export KIT="$PWD/readonly-kit"
-sha256sum "$KIT/manifest.json"
+printf '%s  %s\n' f1bf033282e1608e16506e29985696b95632071e64f293af8b62b07d7fc26947 "$KIT/manifest.json" | sha256sum -c -
 export PYTHONPATH="$KIT${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONDONTWRITEBYTECODE=1
 python -P "$KIT/check.py" | tee kit-check.json
@@ -32,13 +33,18 @@ python -P "$KIT/serve.py" --help > launcher-help.txt
 
 原启动参数数组放在 `original-argv.json`；端口 19374 先确认空闲。准备工具只替换入口、监听地址/端口、Worker 扩展，其他参数逐项保留，并把差异写入 `readonly-launch.json`。不组合旧故障注入扩展。
 
+启动前，宿主保存本次实际镜像的 `docker image inspect` 为 `image-inspect.json` 并只读映射进专用容器。在容器内设置 `MODEL` 为原启动记录中的实际模型目录，生成完整模型文件清单；输出在本轮证据目录，不写入模型目录。不要照搬 kit README 中 TP2 示例的 `[0,1]`，本轮使用核对后的实际 TP8 成员。
+
 ```bash
 export DCAT_CONTRACT_SURVEY_AUTHORITY=dedicated-readonly-only
 export DCAT_CONTRACT_SURVEY_MEMBERS='[0,1,2,3,4,5,6,7]'
 unset DCAT_B3_PILOT_AUTHORITY DCAT_B3_AUTHORITY DCAT_V11_CONTRACT_AUTHORITY DCAT_B3_KV_ENGINE
+test -n "${MODEL:?设置为原启动记录中的实际模型目录}"
+python -P "$KIT/readonly_launch_identity.py" --model-dir "$MODEL" --output model-manifest.json
 python -P "$KIT/prepare-launch.py" \
   --original-argv original-argv.json --kit "$KIT" \
   --members "$DCAT_CONTRACT_SURVEY_MEMBERS" --port 19374 \
+  --image-inspect image-inspect.json --model-manifest model-manifest.json \
   --output readonly-launch.json > readonly-command.txt
 python -P -c 'import json,subprocess,sys; sys.exit(subprocess.call(json.load(open("readonly-launch.json"))["command"]))' \
   > readonly-server.log 2>&1
@@ -63,7 +69,7 @@ python -P "$KIT/collect.py" --url http://127.0.0.1:19374 \
   --output survey-request
 tar -czf survey-return.tar.gz survey-metadata survey-request \
   kit-check.json launcher-help.txt original-argv.json readonly-launch.json \
-  readonly-command.txt readonly-server.log
+  readonly-command.txt readonly-server.log image-inspect.json model-manifest.json
 sha256sum survey-return.tar.gz
 ```
 
@@ -75,4 +81,10 @@ sha256sum survey-return.tar.gz
 
 ca05/A2：两个 rank 各 15,940 条事件，无截断或采集错误；4 次 compute_logits 均有实际请求→行映射，另有一次空 housekeeping execute，不算有效模型步。观测前后回答、top-5 logprob 和方法身份一致。本轮没有采完整 logits/hidden，因此不声称它们逐位相同。完整契约绑定仍为 0/38，65 名均 unknown。
 
-kit-a4 与 ca05 实测的 kit-a2 相比，只读观测器、能力清单、契约表、收集客户端逐字节相同；kit-a3增加启动命令生成器并修正0.30 API模块选择，kit-a4仅修正状态优先级：已证不可用的单项保留原因，不被底座unknown覆盖。两者仍拒绝开启。详见同目录的字节比较和安装回执。rc1、标签和 LATEST 不变。
+kit-a3 增加启动命令生成器并修正 0.30 API 模块选择，kit-a4 修正状态优先级；kit-a5 增加完整镜像/模型身份传递与 Worker 导入路径检查，并区分只读观测覆盖和绑定状态。不能把 ca05 的结果写成 kit-a5 在 .87 已实测。实际身份、观测和撤下后的恢复以本轮原件为准；rc1、标签和 LATEST 不变。
+
+## 回传后的蓝区分析
+
+原件保留在黄区；转交副本按负责人约定去除个人身份、令牌和不必要的机器地址，同时保留文件 SHA、实际组成员、运行时版本与芯片/驱动事实。原始清单与脱敏副本分开记 SHA，不修改原件后沿用旧哈希。
+
+蓝区按 fixed_layer 输出直接复用 / 只改数据 / 改代码 / 新开发 / 不可用 / 证据不足及人工耗时，附算子可拦截性和 eager 事实。未观测到不能写成不可用，InputBatch 关联不能替代 MoE/MLA 内部语义；不把 JSON 比对自动升级为兼容或恢复结论。

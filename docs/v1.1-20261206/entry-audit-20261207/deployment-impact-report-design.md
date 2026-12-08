@@ -50,6 +50,8 @@
 
 ## 当前交付状态
 
-38 项源码标注由 `tools/review_ca63_catalog_annotations.py` 固定核对 ca63 的 465 个文件及所引用的基础 wheel 原件；Native HCCL 和 postwrite 区域 ABI 分别引用各自实现，不混用。当前生成草稿，等 ca63 阶段 4 完成再更新正式目录。`tools/generate_injection_point_map.py` 用独立复核通过的窗口和逐文件 SHA 提取实际 binding 位置；归档 ca05 的只读算子另列，不能当作 ca63 可开启位置。
+38 项源码标注由 `tools/review_ca63_catalog_annotations.py` 固定核对 ca63 的 465 个文件及所引用的基础 wheel 原件；Native HCCL 和 postwrite 区域 ABI 分别引用各自实现，不混用。ca63 已完成 61/61 独立复核，正式目录与自动总表已更新，32 个契约有实际绑定观测，其余保留未观测/阻塞状态。`tools/generate_injection_point_map.py` 用独立复核通过的窗口和逐文件 SHA 提取实际 binding 位置；归档 ca05 的只读算子另列，不能当作 ca63 可开启位置。
 
 影响工具 16 项检查、总表生成器 3 项检查均通过。ca05 实物普查记录已回放，未采集字段仍列为缺口；当前没有 .86 原件，因此不报跨环境复用率。
+
+正式目录 SHA 为 `efe056c1753c17e35a0f4a4096ac30767212452ac9f56d864ce58197cf6c6db8`。已用该正式目录重放 ca05 rank0 原件，以及 ca63/0.26 安装身份对 0.30 无设备部分事实的比较；输入选择路径与全部 SHA 在两份 `deployment-impact-*-final-replay.json` 中保留。后者仍是工具验证，不是 ca65 的正式事前预测，更不是 0.30 实机通过证明。
