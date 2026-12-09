@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-08T22:39:25.962332+08:00",
-  "status": "S0_BACKUP_FILE_RESTORE_VERIFIED_UPGRADE_BLOCKED",
+  "updated_at": "2026-12-09T09:23:05.231897+08:00",
+  "status": "TARGET_PACKAGE_PAIR_VERIFIED_MACHINE_PAIR_AND_ROLLBACK_PENDING",
   "authorization_attachment": "da56ae1e-7a12-4e4d-bd8e-2adc0924cf86",
   "driver_target": "26.1.0",
   "driver_installed": false,
@@ -84,9 +84,10 @@
     "normal_reboot_performed": true
   },
   "blockers": [
-    "official_2610_pairing_for_910B4_current_kernel_and_7.8.0.5.201",
-    "exact_b060_package_or_validated_restored_copy_boot_and_NPU_acceptance",
-    "firmware_flash_rollback_if_firmware_upgrade_required"
+    "official_firmware_support_for_19e5_d802_19e5_6000_and_current_kernel",
+    "exact_b060_firmware_or_vendor_confirmed_alternate_rollback_pair",
+    "official_9.0.0.8.200_to_rollback_target_flash_and_compatibility_procedure",
+    "exact_b060_driver_package_or_restored_copy_boot_and_NPU_acceptance"
   ],
   "baseline_reproduction": "DUAL_CUSTODY_VERIFIED",
   "runbook": "s0-upgrade-runbook-20261208.md",
@@ -105,7 +106,7 @@
   "materials_research": "s0-materials-research-receipt.json",
   "driver_signature": "VALIDSIG_OFFICIAL_FINGERPRINT_MATCHED",
   "maintenance_started": false,
-  "current_directive": "BACKUP_AND_RESCUE_VALIDATION_NO_UPGRADE",
+  "current_directive": "COMPLETE_FIRMWARE_MATERIALS_NO_UPGRADE",
   "backup_rollback_review": "s0-backup-rollback-feasibility-20261208.md",
   "backup_replaces_exact_package": false,
   "execution_directive": "BACKUP_AND_RESCUE_VALIDATION_NO_UPGRADE",
@@ -215,5 +216,9 @@
     },
     "remaining_restore_gap": "Booting restored copy and validating NPU/inference not performed; production partitions not overwritten; home and NPU Flash excluded"
   },
-  "maintenance_purpose": "RESCUE_BACKUP_ONLY_NO_UPGRADE"
+  "maintenance_purpose": "RESCUE_BACKUP_ONLY_NO_UPGRADE",
+  "firmware_target": "9.0.0.8.200",
+  "firmware_materials_receipt": "s0-firmware-materials-receipt-20261209.json",
+  "target_package_pair_verified": true,
+  "firmware_rollback_ready": false
 }
