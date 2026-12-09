@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-09T15:43:32.773813+08:00",
-  "status": "V2_COMPLETE_V3_V4_SCOPE_APPROVAL_PENDING",
+  "updated_at": "2026-12-09T16:21:46.048186+08:00",
+  "status": "N1_RUNNING_V3_REVISION_PENDING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1889,15 +1889,15 @@
     "plan": "post-upgrade-v0-v5-plan-20261209.md",
     "attachment": "c0913524-a997-43b1-845e-5d6015b9e953",
     "v0": {
-      "status": "SCHEDULED_EVENING",
-      "start_local": "2026-12-09T20:00:00+08:00",
+      "status": "MANUAL_START_ONLY",
       "automation_id": "1c6fc47c-6100-471d-b732-66ba360ed242",
       "completed": 0,
-      "total": 61
+      "total": 61,
+      "automation_cancelled": true
     },
     "v1": "PASSED",
     "v2": "COMPLETE_QWEN38_DETERMINISTIC_QWEN4_NONDETERMINISTIC",
-    "v3_v4": "WAIT_REVISED_M1_SCOPE_APPROVAL",
+    "v3_v4": "V3_REVISION_REQUESTED_N1_RUNNING_V4_WAIT",
     "v5": "ASSESSMENT_ONLY",
     "upload_authority": {
       "scope": "ca66 source/tests/wheel/no-device scripts and kit-a6 plus same-scope revisions",
@@ -1909,7 +1909,7 @@
       ]
     },
     "v1_report": "v1-ca66-kit-a6-report-20261209.md",
-    "current_npu_window": null,
+    "current_npu_window": "n1-readonly-20261209/w02",
     "v2_plan": "v2-execution-20261209.md",
     "v2_controller_root": "/home/dcat-q38-full-20261201/v2-readonly-20261209",
     "updated_at": "2026-12-09T15:43:32.773813+08:00",
@@ -2015,6 +2015,38 @@
       "weights_downloaded": false,
       "source_files_verified": 11,
       "glm_config_schema": "same 0.32 image Transformers source acquired read-only"
+    },
+    "card_policy": "ATK on cards 2/5 may be stopped under existing scoped authorization; latest user overrides idle-only attachment",
+    "n1": {
+      "status": "W01_COLLECTED_W02_RUNNING",
+      "window": "n1-readonly-20261209/w02",
+      "controller_pid": 1879101,
+      "started_at": "2026-12-09T16:32:27+08:00",
+      "max_seconds": 7200,
+      "fault_injection": false,
+      "probe_source_archive_sha256": "a30c17e79aa8bd024bf7ea50a102e91fbc578702983b15641538973bfd96ce44",
+      "local_cpu": "4/4",
+      "image_no_device": "4/4",
+      "first_preflight_failures": [
+        "read-only container lacked tempdir",
+        "driver library mount missing"
+      ],
+      "first_failures_preserved": true,
+      "w01": {
+        "seconds": 582.8376053210013,
+        "window_closed": true,
+        "isolation_removed": true,
+        "archive_sha256": "a8d37282eaa3bcc04b2ef76ea8e0910e793dda4500c239ba3457c5c4daf8c288",
+        "independent_review": "IN_PROGRESS",
+        "first_module": "language_model.model.layers.0.mlp",
+        "first_operator_boundary": "vllm.moe_forward_shared.default"
+      }
+    },
+    "v3_approval": {
+      "status": "REVISION_REQUESTED",
+      "proposal": "v3-qwen38-r1-approval-20261209.md",
+      "requested_changes": "AWAITING_OWNER_DETAILS",
+      "product_implementation_started": false
     }
   },
   "ca66_candidate": {
