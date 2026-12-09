@@ -171,6 +171,14 @@ def run(window='w01'):
                 assert all(r['removed'] and not r['errors'] for r in receipt),'PARALLEL_LOGITS_CAPTURE_FAILED'
                 assert all(r['removed'] and not r['errors'] and not r['truncated'] and r['events']>0 for r in qr),'PARALLEL_QSA_CAPTURE_FAILED'
         else:
+            # Owner-approved w03 addition: compare the same first MoE return
+            # boundary, independently of the final logits distribution.
+            focus_record=json.loads((BASE/'w01/operator-focus.json').read_bytes())
+            focus=focus_record['focus']
+            assert '.layers.0.mlp' in focus,'FIRST_MOE_FOCUS_UNPROVEN'
+            write(root/'operator-focus.json',dict(focus=focus,source_sha256=sha(BASE/'w01/operator-focus.json')))
+            for label in ('operators-a','operators-b'):generate(label,body,'boundaries',focus)
+            write(root/'operator-diff.json',boundary_diff(root,'operators-a','operators-b'))
             for i in range(8):generate('baseline-%02d'%i,body)
             # The readonly ASGI gate serializes HTTP requests. Submit both
             # prompts inside ONE completion request; still verify actual rows.

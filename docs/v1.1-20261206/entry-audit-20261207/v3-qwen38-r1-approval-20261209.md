@@ -1,6 +1,6 @@
 # V3 单独审批：Qwen4 镜像 + Qwen3.8 + V2 底座
 
-状态：A2_DESIGN_PENDING_APPROVAL / B_IMPLEMENTATION_HELD。负责人新增附件936a7dbe要求先交组件模型设计，批准前不改产品。此前RunnerAdapter未提交草稿已另存并从产品工作树撤回。设计见 `a2-component-model-20261209/design.md`。A–F目标保留；A与B之间插入A2，之后B仍须CPU清单/结果及单独上卡审批。N1/N2独立继续。
+状态：历史草案。A2 已批准，B CPU 本批已完成；当前候选、结果、限制和上卡范围以 [B CPU 交付](b-cpu-review-20261209.md)及 [新 V3 审批任务书](b-v3-hardware-approval-20261209.md)为准。下文保留原 21 项名字和验收口径，不沿用旧的待批/暂停状态。
 
 ## 固定范围
 

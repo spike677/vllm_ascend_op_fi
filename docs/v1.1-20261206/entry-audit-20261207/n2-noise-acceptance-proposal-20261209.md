@@ -42,3 +42,13 @@ w02进一步说明不能按原始logits幅度设统一阈值：2016-token组最�
 审批后才设计具体产品接线：确定性事实、只读统计工具、机器可读状态及显示；不改故障数学。CPU覆盖固定前缀、位置/rank错配、校准/验证分离、零尺度、非有限值、身份变化、多指标整体阈值和不完整样本。实机先做自然噪声留出检验，再由单独批准的V4范围验证可归因效果与clean；当前N1不注入。
 
 待负责人决定：校准轮数与整体1%目标、3轮恢复/效果复现规则、绑定时仅探测事实而将完整校准放在效果工具的分工。批准前不授予任何新资格。
+
+## 按 dtype 的公开参考（12 月 9 日核查）
+
+[Ascend msprobe 的 API 精度预检说明](https://github.com/Ascend/msprobe/blob/master/docs/zh/user_guide/accuracy_checker/pytorch_accuracy_checker_instruct.md)分别规定 FP16/BF16 的双百/双千分级，以及 FP32/FP64 的双千/双万分级；还区分小值域、ULP 和非有限值错误。它是算子输出精度的参考方法，不能直接作为整网随机波动的接受界限。
+
+[Huawei Triton Ascend 精度指南](https://triton-ascend.readthedocs.io/zh-cn/latest/debug_guide/precision.html)的示例建议 FP32 的 rtol/atol 为 1e-5、FP16 为 1e-3、BF16 为 5e-3，整数精确比较。拟在原语单算子报告中列为参考列，独立保留逐位差异、ULP、NaN payload、正负零和 Inf 符号。不会把示例的 equal_nan 当作物理字节恢复成功，也不把 torch.equal 当作浮点位模式比较。
+
+[CANN 8.0 RC1 算子 UT 文档](https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/80RC1alpha002/devguide/opdevg/ascendcopdevg/atlas_ascendc_10_0037.html)使用另一套 PrecisionStandard/错误比例口径，且列有当时 A2 的 UT 限制。因此不混用这些工具的默认数字，不声称存在适用于当前所有算子的统一官方阈值；我们的比较实现不依赖其 UT 工具或 ATK。
+
+N1 w03 已因上游不支持 `QWEN4_EXP_QSA_INDEXER` 的 batch-invariant 模式而在启动阶段退出，没有新的噪声样本。当前校准仍只有 w01/w02 的已述范围，统计门禁继续待批准。

@@ -1,0 +1,41 @@
+{
+  "schema": "dcat.n1-w03-independent-review.v1",
+  "state": {
+    "status": "FAILED",
+    "started_at": "2026-12-09T09:35:49.683384+00:00",
+    "window": "w03",
+    "container": "dcat-n1-readonly-w03",
+    "read_only": true,
+    "max_window_seconds": 7200,
+    "completed": [],
+    "isolation_removed": true,
+    "heartbeat": "2026-12-09T09:42:59.241017+00:00",
+    "first_error": "AssertionError('SERVER_EXITED')",
+    "ended_at": "2026-12-09T09:42:59.500278+00:00",
+    "seconds": 429.8168756060004,
+    "window_closed": true
+  },
+  "manifest_sha256": "37a5a4d8bfda7ce686101767d5fab2a5c19fda3869a9e410f737d8e04e5618d7",
+  "archive_sha256": "310b824a030f1c496c659009b7f348f8c51f779236e54564ed6ac83566d601da",
+  "files_verified": 16,
+  "status": "FAILED_UPSTREAM_UNSUPPORTED",
+  "first_executor_error": "AssertionError('SERVER_EXITED')",
+  "root_cause": "VLLM batch_invariant mode is not supported for QWEN4_EXP_QSA_INDEXER.",
+  "requests_executed": 0,
+  "moe_repeat_comparison": "NOT_EXECUTED",
+  "batch_comparison": "NOT_EXECUTED",
+  "switch_effectiveness": "NOT_CONFIRMED_BY_LIVE_RPC",
+  "restoration": [
+    {
+      "id": "8b38171cfcbf07374033bfd921bb65ceed858fec52100cbb317342ce36f2827a",
+      "name": "/ptq_02ce82e595c6c57e_op22-r1-010851-aclnnInplaceMaskedScatter-c03_dev5_slot0_03e08a3a",
+      "at": "2026-12-09T09:42:59.499829+00:00",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Error response from daemon: No such container: 8b38171cfcbf07374033bfd921bb65ceed858fec52100cbb317342ce36f2827a\nError: failed to start containers: 8b38171cfcbf07374033bfd921bb65ceed858fec52100cbb317342ce36f2827a\n",
+      "inspect_stdout": "\n",
+      "inspect_stderr": "Error: No such object: 8b38171cfcbf07374033bfd921bb65ceed858fec52100cbb317342ce36f2827a\n"
+    }
+  ],
+  "qualification_granted": false
+}

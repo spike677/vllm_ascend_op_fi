@@ -1,0 +1,769 @@
+{
+  "schema": "dcat.component-change-impact.v1",
+  "changes": [
+    {
+      "kind": "file",
+      "value": "fault_injection/b3/contract_observer.py",
+      "contracts": [
+        "C36"
+      ]
+    },
+    {
+      "kind": "file",
+      "value": "fault_injection/b3/foundation_binding.py",
+      "contracts": [
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ]
+    },
+    {
+      "kind": "file",
+      "value": "fault_injection/b3/foundation_protocol.py",
+      "contracts": [
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ]
+    },
+    {
+      "kind": "file",
+      "value": "fault_injection/b3/runtime.py",
+      "contracts": [
+        "C01",
+        "C02",
+        "C09",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C31",
+        "C36",
+        "C37",
+        "C38"
+      ]
+    },
+    {
+      "kind": "file",
+      "value": "fault_injection/b3/component_interfaces.py",
+      "contracts": []
+    },
+    {
+      "kind": "file",
+      "value": "fault_injection/b3/component_profile.py",
+      "contracts": []
+    },
+    {
+      "kind": "file",
+      "value": "fault_injection/b3/reviewed_runner_contracts.py",
+      "contracts": [
+        "C37"
+      ]
+    },
+    {
+      "kind": "file",
+      "value": "fault_injection/b3/runner_adapters.py",
+      "contracts": [
+        "C09",
+        "C22",
+        "C36",
+        "C37",
+        "C38"
+      ]
+    },
+    {
+      "kind": "file",
+      "value": "fault_injection/b3/runner_control.py",
+      "contracts": [
+        "C09",
+        "C22",
+        "C36",
+        "C37",
+        "C38"
+      ]
+    },
+    {
+      "kind": "file",
+      "value": "fault_injection/b3/runner_source_contracts.py",
+      "contracts": [
+        "C37"
+      ]
+    }
+  ],
+  "contracts": [
+    "C01",
+    "C02",
+    "C09",
+    "C16",
+    "C17",
+    "C18",
+    "C19",
+    "C22",
+    "C23",
+    "C31",
+    "C36",
+    "C37",
+    "C38"
+  ],
+  "affected_names": [
+    "activation.bitflip_exponent",
+    "activation.bitflip_sign",
+    "activation.inf",
+    "activation.nan",
+    "activation.precision",
+    "activation.random",
+    "activation.swiglu_precision",
+    "activation.zero",
+    "attention.alias_write_loss",
+    "attention.denominator_proxy",
+    "attention.destination_misdirect",
+    "comm.allreduce_quant.entry",
+    "comm.allreduce_quant.native",
+    "kv.bitflip_exponent",
+    "kv.bitflip_sign",
+    "kv.key_quant.fp8_coarse.head_post",
+    "kv.key_quant.fp8_coarse.head_pre",
+    "kv.key_quant.fp8_coarse.token_post",
+    "kv.key_quant.fp8_coarse.token_pre",
+    "kv.key_quant.int4.head_post",
+    "kv.key_quant.int4.head_pre",
+    "kv.key_quant.int4.token_post",
+    "kv.key_quant.int4.token_pre",
+    "kv.misdirect.cross_block",
+    "kv.misdirect.in_block",
+    "kv.nan",
+    "kv.precision",
+    "kv.random",
+    "kv.tail_corruption",
+    "kv.zero",
+    "lm_head.accumulation_precision",
+    "lm_head.vocabulary_collapse",
+    "logits.inf",
+    "logits.nan",
+    "logits.random",
+    "matmul.accumulation_range",
+    "mlp.contribution_loss",
+    "norm.output_gain",
+    "norm.variance_over",
+    "norm.variance_under",
+    "projection.input_attenuation",
+    "projection.input_buffer_swap",
+    "projection.nonfinite",
+    "quant.activation_requant",
+    "quant.batch_scale_crowding",
+    "quant.requant_path",
+    "quant.rounding_bias",
+    "quant.saturation",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "rope.position_clip",
+    "rope.position_row_swap",
+    "sampling.noise_bias",
+    "vision.compute_precision",
+    "vision.input_quant",
+    "vision.operand_quant",
+    "vision.output_gain",
+    "vision.spatial_padding",
+    "weight.bitflip_sign",
+    "weight.precision",
+    "weight.random",
+    "weight.requant_bias",
+    "weight.scale_corruption",
+    "weight.sign_corruption",
+    "weight.zero"
+  ],
+  "unmapped": [],
+  "decision": "MAPPED",
+  "evidence": [
+    {
+      "public_name": "quant.batch_scale_crowding",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "quant.scale_overestimate",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "quant.activation_requant",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "lm_head.vocabulary_collapse",
+      "previous_evidence": "ca63-regression-r2-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "previous_evidence": "ca63-regression-kv-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "previous_evidence": "ca63-regression-pre_rope-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "previous_evidence": "ca63-regression-kv-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "previous_evidence": "ca63-regression-pre_rope-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_post",
+      "previous_evidence": "ca63-regression-kv-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_pre",
+      "previous_evidence": "ca63-regression-pre_rope-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_post",
+      "previous_evidence": "ca63-regression-kv-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_pre",
+      "previous_evidence": "ca63-regression-pre_rope-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "attention.alias_write_loss",
+      "previous_evidence": "ca44-alias-recovery-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "previous_evidence": "ca63-regression-vision-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "vision.spatial_padding",
+      "previous_evidence": "ca63-regression-vision-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "vision.output_gain",
+      "previous_evidence": "ca63-regression-vision-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "norm.output_gain",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "lm_head.accumulation_precision",
+      "previous_evidence": "ca63-regression-logits-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "weight.sign_corruption",
+      "previous_evidence": "ca63-regression-r2-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "weight.requant_bias",
+      "previous_evidence": "ca63-regression-r2-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "projection.input_buffer_swap",
+      "previous_evidence": "ca63-regression-native20-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "vision.operand_quant",
+      "previous_evidence": "ca63-regression-vision-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "weight.scale_corruption",
+      "previous_evidence": "ca63-regression-r2-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "rope.position_row_swap",
+      "previous_evidence": "ca63-regression-rope-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "projection.nonfinite",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "sampling.noise_bias",
+      "previous_evidence": "ca63-regression-sampling-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "attention.destination_misdirect",
+      "previous_evidence": "ca63-regression-native26-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "attention.denominator_proxy",
+      "previous_evidence": "ca63-regression-attention-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "activation.swiglu_precision",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "norm.variance_over",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "norm.variance_under",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "quant.requant_path",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "quant.scale_transfer_corruption",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "vision.input_quant",
+      "previous_evidence": "ca63-regression-vision-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "quant.rounding_bias",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "comm.allreduce_quant.entry",
+      "previous_evidence": "ca63-regression-collective-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "comm.allreduce_quant.native",
+      "previous_evidence": "ca63-regression-native_hccl-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "matmul.accumulation_range",
+      "previous_evidence": null,
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.misdirect.cross_block",
+      "previous_evidence": "ca53-misdirect-failure-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.misdirect.in_block",
+      "previous_evidence": "ca53-misdirect-failure-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.tail_corruption",
+      "previous_evidence": "ca63-regression-native41-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "rope.position_clip",
+      "previous_evidence": "ca63-regression-rope-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "mlp.contribution_loss",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "projection.input_attenuation",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "quant.saturation",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "activation.bitflip_exponent",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "activation.bitflip_sign",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "activation.inf",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "activation.nan",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "activation.precision",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "activation.random",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "activation.zero",
+      "previous_evidence": "ca63-regression-r1-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.bitflip_exponent",
+      "previous_evidence": "ca63-regression-kv-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.bitflip_sign",
+      "previous_evidence": "ca63-regression-kv-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.nan",
+      "previous_evidence": "ca63-regression-kv-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.precision",
+      "previous_evidence": "ca63-regression-kv-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.random",
+      "previous_evidence": "ca63-regression-kv-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "kv.zero",
+      "previous_evidence": "ca63-regression-kv-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "logits.inf",
+      "previous_evidence": "ca63-regression-logits-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "logits.nan",
+      "previous_evidence": "ca63-regression-logits-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "logits.random",
+      "previous_evidence": "ca63-regression-logits-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "weight.bitflip_sign",
+      "previous_evidence": "ca63-regression-r2-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "weight.precision",
+      "previous_evidence": "ca63-regression-r2-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "weight.random",
+      "previous_evidence": "ca63-regression-r2-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    },
+    {
+      "public_name": "weight.zero",
+      "previous_evidence": "ca63-regression-r2-independent-review.json",
+      "previous_evidence_status": "HISTORICAL_ONLY",
+      "must_retest": true,
+      "qualification_transferred": false
+    }
+  ],
+  "retest_names": [
+    "activation.bitflip_exponent",
+    "activation.bitflip_sign",
+    "activation.inf",
+    "activation.nan",
+    "activation.precision",
+    "activation.random",
+    "activation.swiglu_precision",
+    "activation.zero",
+    "attention.alias_write_loss",
+    "attention.denominator_proxy",
+    "attention.destination_misdirect",
+    "comm.allreduce_quant.entry",
+    "comm.allreduce_quant.native",
+    "kv.bitflip_exponent",
+    "kv.bitflip_sign",
+    "kv.key_quant.fp8_coarse.head_post",
+    "kv.key_quant.fp8_coarse.head_pre",
+    "kv.key_quant.fp8_coarse.token_post",
+    "kv.key_quant.fp8_coarse.token_pre",
+    "kv.key_quant.int4.head_post",
+    "kv.key_quant.int4.head_pre",
+    "kv.key_quant.int4.token_post",
+    "kv.key_quant.int4.token_pre",
+    "kv.misdirect.cross_block",
+    "kv.misdirect.in_block",
+    "kv.nan",
+    "kv.precision",
+    "kv.random",
+    "kv.tail_corruption",
+    "kv.zero",
+    "lm_head.accumulation_precision",
+    "lm_head.vocabulary_collapse",
+    "logits.inf",
+    "logits.nan",
+    "logits.random",
+    "matmul.accumulation_range",
+    "mlp.contribution_loss",
+    "norm.output_gain",
+    "norm.variance_over",
+    "norm.variance_under",
+    "projection.input_attenuation",
+    "projection.input_buffer_swap",
+    "projection.nonfinite",
+    "quant.activation_requant",
+    "quant.batch_scale_crowding",
+    "quant.requant_path",
+    "quant.rounding_bias",
+    "quant.saturation",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "rope.position_clip",
+    "rope.position_row_swap",
+    "sampling.noise_bias",
+    "vision.compute_precision",
+    "vision.input_quant",
+    "vision.operand_quant",
+    "vision.output_gain",
+    "vision.spatial_padding",
+    "weight.bitflip_sign",
+    "weight.precision",
+    "weight.random",
+    "weight.requant_bias",
+    "weight.scale_corruption",
+    "weight.sign_corruption",
+    "weight.zero"
+  ],
+  "historically_runnable_names": [
+    "activation.bitflip_exponent",
+    "activation.bitflip_sign",
+    "activation.inf",
+    "activation.nan",
+    "activation.precision",
+    "activation.random",
+    "activation.swiglu_precision",
+    "activation.zero",
+    "attention.denominator_proxy",
+    "attention.destination_misdirect",
+    "comm.allreduce_quant.entry",
+    "comm.allreduce_quant.native",
+    "kv.bitflip_exponent",
+    "kv.bitflip_sign",
+    "kv.key_quant.fp8_coarse.head_post",
+    "kv.key_quant.fp8_coarse.head_pre",
+    "kv.key_quant.fp8_coarse.token_post",
+    "kv.key_quant.fp8_coarse.token_pre",
+    "kv.key_quant.int4.head_post",
+    "kv.key_quant.int4.head_pre",
+    "kv.key_quant.int4.token_post",
+    "kv.key_quant.int4.token_pre",
+    "kv.nan",
+    "kv.precision",
+    "kv.random",
+    "kv.tail_corruption",
+    "kv.zero",
+    "lm_head.accumulation_precision",
+    "lm_head.vocabulary_collapse",
+    "logits.inf",
+    "logits.nan",
+    "logits.random",
+    "mlp.contribution_loss",
+    "norm.output_gain",
+    "norm.variance_over",
+    "norm.variance_under",
+    "projection.input_attenuation",
+    "projection.input_buffer_swap",
+    "projection.nonfinite",
+    "quant.activation_requant",
+    "quant.batch_scale_crowding",
+    "quant.requant_path",
+    "quant.rounding_bias",
+    "quant.saturation",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "rope.position_clip",
+    "rope.position_row_swap",
+    "sampling.noise_bias",
+    "vision.compute_precision",
+    "vision.input_quant",
+    "vision.operand_quant",
+    "vision.output_gain",
+    "vision.spatial_padding",
+    "weight.bitflip_sign",
+    "weight.precision",
+    "weight.random",
+    "weight.requant_bias",
+    "weight.scale_corruption",
+    "weight.sign_corruption",
+    "weight.zero"
+  ],
+  "qualification_transferred": false,
+  "hardware_run_authorized": false,
+  "rule": "Shared control changes invalidate current applicability evidence for every dependent name; historical originals remain valid history."
+}

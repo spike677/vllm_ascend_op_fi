@@ -41,10 +41,20 @@ def source_snapshot(runtime):
     files = {str(p): hashlib.sha256(p.read_bytes()).hexdigest()
              for root, pattern in zip(roots, ('*.py', 'b3_*.py')) for p in root.glob(pattern)}
     functions = []
-    for obj, name in ((runtime.runner, 'execute_model'), (runtime.runner, 'sample_tokens'),
-                      (runtime.model, 'compute_logits')):
-        declared = inspect.getattr_static(type(obj), name, None)
-        functions.append((type(obj), name, declared))
+    entries = [(runtime.runner, 'execute_model'), (runtime.runner, 'sample_tokens'),
+               (runtime.model, 'compute_logits')]
+    for name in ('prepare_inputs', 'sample'):
+        if inspect.isfunction(inspect.getattr_static(type(runtime.runner), name, None)):
+            entries.append((runtime.runner, name))
+    # V2 calls super().sample_tokens; preserve that source too, not just the
+    # leaf wrapper that delegates to it.
+    for cls in type(runtime.runner).__mro__[1:]:
+        if inspect.isfunction(vars(cls).get('sample_tokens')):
+            entries.append((cls, 'sample_tokens'))
+    for obj, name in entries:
+        cls = obj if inspect.isclass(obj) else type(obj)
+        declared = inspect.getattr_static(cls, name, None)
+        functions.append((cls, name, declared))
         if not inspect.isfunction(declared):
             continue
         fn = declared
@@ -84,6 +94,8 @@ def current(runtime):
 
 def frame_proof(report):
     frames = {}; samples = {}; cleans = []
+    protocol = report.get('runner_protocol', 'stored_batch')
+    require(protocol in ('stored_batch', 'prepared_batch'), 'FOUNDATION_RUNNER_PROTOCOL_UNKNOWN')
     for event in report['events']:
         require(event['owner'] is None and event['generation'] == 0 and event['recipe_sha256'] is None,
                 'FOUNDATION_CHECK_REQUIRES_UNMODIFIED_STARTUP')
@@ -102,9 +114,14 @@ def frame_proof(report):
         if kind == 'logits_result':
             require(seq in frames and event['request_row_join'] and
                     set(event['batch_rows']['request_ids']) == set(frames[seq]['scheduled']), 'FOUNDATION_LOGITS_FRAME')
+            if protocol == 'prepared_batch':
+                require(samples.get(seq) == ['sample_begin'] and not frames[seq]['logits'],
+                        'FOUNDATION_PREPARED_LOGITS_ORDER')
             frames[seq]['logits'] = True
         if kind in ('sample_begin','sample_end'):
-            require(seq in frames and frames[seq]['ended'] and frames[seq]['logits'], 'FOUNDATION_SAMPLER_FRAME')
+            require(seq in frames and frames[seq]['ended'], 'FOUNDATION_SAMPLER_FRAME')
+            require((protocol == 'prepared_batch' and kind == 'sample_begin') or frames[seq]['logits'],
+                    'FOUNDATION_SAMPLER_LOGITS_MISSING')
             samples.setdefault(seq, []).append(kind)
         if kind == 'idle_clean':
             require(event['standard_clean_restored'] and event['mutation_recovery_tested'] is False,

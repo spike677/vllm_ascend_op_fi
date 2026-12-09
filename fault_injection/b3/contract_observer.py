@@ -28,6 +28,10 @@ def request_rows(runner):
 sequence and inverse mapping must agree; neither a name nor a row count alone
 establishes ownership. This fragment does not establish MoE/padding ownership.
 """
+    from .runner_adapters import for_runner
+    adapter = for_runner(runner)
+    if adapter is not None and adapter.kind == 'prepared_batch':
+        return adapter.rows()
     batch = stored(runner, 'input_batch')
     ids = stored(batch, '_req_ids')
     if ids is None:

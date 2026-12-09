@@ -63,6 +63,8 @@ class FoundationProtocol:
             source_sha256=self.source, events=copy.deepcopy(self.events),
             installed_source_sha256=dict(self.installed_sources),
             complete=self.dropped == 0, dropped=self.dropped,
+            runner_protocol=getattr(getattr(r, 'runner_adapter', None), 'kind', 'stored_batch'),
+            runner_source_proof=getattr(getattr(r, 'runner_adapter', None), 'source_proof', None),
             method_identity_current=True, audit=r.audit(),
             contract_binding_granted=False, qualification_granted=False)
         result['sha256'] = fingerprint(result)
