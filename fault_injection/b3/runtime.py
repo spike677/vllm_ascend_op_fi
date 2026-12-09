@@ -22,6 +22,7 @@ from .recipes import recipe, SemanticTargets, RECIPES
 from .storage import Snapshot, SlotLedger
 from .stack import StackAdapter
 from .acceptance_trace import supported as acceptance_supported
+from demoncat.runtime.vllm_ascend.worker_extension.serving_context import ContextRefused
 
 
 def require(ok, code):
@@ -297,7 +298,7 @@ class Runtime:
                 self.catalogue[name] = dict(self._describe(name, pairs), applicability=applicability)
                 if definition['scope'] in resolver.exclusions:
                     self.catalogue[name]['excluded_targets']=resolver.exclusions[definition['scope']]
-            except ValueError as exc:
+            except (ValueError, ContextRefused) as exc:
                 from .unreviewed_path import UnreviewedPath
                 self.catalogue[name] = dict(name=name, supported=False, reason=str(exc),unreviewed_path=isinstance(exc,UnreviewedPath))
             environment = environment_runtime.evaluate(self, name, pairs, self.catalogue[name])

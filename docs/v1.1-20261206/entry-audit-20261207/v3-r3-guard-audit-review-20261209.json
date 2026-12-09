@@ -1,0 +1,110 @@
+{
+  "status": "BLOCKED_BEFORE_NEXT_DEVICE_WINDOW",
+  "updated_at": "2026-12-09T19:14:38.171493+08:00",
+  "candidate": {
+    "candidate": "b-cpu-r3-20261209",
+    "published": false,
+    "frozen": false,
+    "files": 485,
+    "source_manifest_sha256": "74f641221dcaedd41f4fb2e2e3ce4aef7d48c2d3cbd069e752da5c4d314599df",
+    "wheel_sha256": "bddd9e7fe2ec3e43684d6a56dcfa311d8acaf8209d50ee349ae89c6c71d3b5db",
+    "archive_sha256": "46e2151aeae13c871f3f94d821af3f5e7bab7b1befb359629d119143a5658ca3"
+  },
+  "changed_files": [
+    {
+      "path": "experiments/v11_20261206/test_catalogue_device_guards.py",
+      "before": null,
+      "after": "66d3358b8c08bc8dd0a3ea05785877ee5840e6707a8e58b9dcd36eca19006c6c"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "before": "d4fcdb8487967b538c075a32f933e183f35e85eb98ed3d529bdd8a812ef1fc97",
+      "after": "56eb94e7158be4c7f79857456ce0d7451ca2afff863aeac0f37a12ee091a4f55"
+    }
+  ],
+  "unchanged_manifest_files": 483,
+  "product_changed_files": [
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "before": "d4fcdb8487967b538c075a32f933e183f35e85eb98ed3d529bdd8a812ef1fc97",
+      "after": "56eb94e7158be4c7f79857456ce0d7451ca2afff863aeac0f37a12ee091a4f55"
+    }
+  ],
+  "consumption_byte_identical": true,
+  "lm_head_provider_byte_identical": true,
+  "cpu": {
+    "status": "PASSED",
+    "tests": 733,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "skip_reasons": [
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image"
+    ],
+    "seconds": 14.827999999979511,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  "cpu_receipt_sha256": "dc611f155119326b329ab703ea2acf4649744b2d0c94faf51b4a05c947f5d8d6",
+  "cpu_file_count": 410,
+  "installed_checks": {
+    "026": {
+      "tests": {
+        "total": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "installed_files": 163
+    },
+    "qwen4": {
+      "tests": {
+        "total": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "installed_files": 163
+    }
+  },
+  "unique_cpu_tests": 733,
+  "local_passed": 729,
+  "local_skips_completed_in_images": 4,
+  "actual_new_runtime_catalogue_generated": false,
+  "predicted_name_count_per_image": 65,
+  "additional_display_gap": {
+    "path": "fault_injection/b3/contract_runtime.py:205",
+    "description": "When shared admission is unproven, public entries overwrite provider reason/state with FOUNDATION_UNPROVEN; LM-head refusal remains in the underlying provider catalogue/checks.",
+    "product_modified": false
+  },
+  "blocker": {
+    "path": "fault_injection/b3/sampling.py:11",
+    "exception": "ModuleNotFoundError / ImportError",
+    "missing_module": "vllm_ascend.sample.sampler",
+    "call_chain": [
+      "Runtime.__init__",
+      "SemanticTargets.resolve(sampler.exponential_noise)",
+      "sampling.validate",
+      "import vllm_ascend.sample.sampler"
+    ],
+    "condition": "Loaded completion runner has a sampler; V2 sample() asserts non-null sampler and invokes it for non-MTP requests.",
+    "cpu_reproduced": true,
+    "actual_image_import": {
+      "status": "IMPORT_FAILED",
+      "type": "ModuleNotFoundError",
+      "name": "vllm_ascend.sample",
+      "error": "No module named 'vllm_ascend.sample'"
+    },
+    "actual_image_import_sha256": "9eef4bf918f106bfd545eadf25489896d5bf53afa2ed234faba0cdd9b8b30cd7",
+    "product_changed_to_handle_this": false
+  },
+  "first_source_check_attempt_preserved": true,
+  "tool_path_correction": "0.26 quant.dynamic and native.decoder paths replaced by actual ca63 initialization source paths; no product/source contract was changed.",
+  "hardware_window_started": false,
+  "qualification_granted": false,
+  "tags_changed": false,
+  "latest_changed": false
+}

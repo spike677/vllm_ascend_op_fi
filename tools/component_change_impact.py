@@ -19,9 +19,12 @@ ADDED_FILES = {
 }
 
 
-def impact(files=(), components=(), *, splits=None, evidence=None):
+def impact(files=(), components=(), *, splits=None, evidence=None, guards=None):
     splits = splits if splits is not None else json.loads((DOCS/'a2-component-model-20261209/contract-split-38.json').read_bytes())
     evidence = evidence if evidence is not None else json.loads((DOCS/'current-evidence-index.json').read_bytes())
+    guard_path=DOCS/'runtime-guard-inventory-20261209.json'
+    guards=guards if guards is not None else (json.loads(guard_path.read_bytes())['guards'] if guard_path.exists() else [])
+    guard_changes=[]; guard_names=set()
     by_file = {}
     by_component = {}
     for row in splits:
@@ -36,13 +39,17 @@ def impact(files=(), components=(), *, splits=None, evidence=None):
     for kind, values, table in [('file', files, by_file), ('component', components, by_component)]:
         for value in values:
             value = value.replace('\\', '/')
+            matches=[g for g in guards if kind=='file' and g['path']==value]
+            guard_changes.extend(matches)
+            guard_names.update(n for g in matches for n in g['dependent_public_names'])
             if value not in table:
-                unmapped.append(dict(kind=kind, value=value))
+                if not matches:unmapped.append(dict(kind=kind, value=value))
+                else:changes.append(dict(kind=kind,value=value,contracts=[],guard_ids=[g['id'] for g in matches]))
             else:
                 affected.update(table[value])
                 changes.append(dict(kind=kind, value=value, contracts=sorted(table[value])))
     # Unmapped product code is not interpreted as harmless.
-    names = sorted({n for row in splits if row['id'] in affected for n in row['dependent_public_names']})
+    names = sorted({n for row in splits if row['id'] in affected for n in row['dependent_public_names']} | guard_names)
     records = []
     for row in evidence['names']:
         hit = row['public_name'] in names or bool(unmapped)
@@ -52,7 +59,7 @@ def impact(files=(), components=(), *, splits=None, evidence=None):
     historically_runnable = sorted({r['public_name'] for r in evidence['names']
                                    if (r.get('evidence') or '').startswith('ca63-regression-') or r.get('evidence') == 'ca63-native-tail-independent-review.json'})
     return dict(schema='dcat.component-change-impact.v1', changes=changes,
-        contracts=sorted(affected), affected_names=names, unmapped=unmapped,
+        contracts=sorted(affected), affected_names=names, unmapped=unmapped, legacy_and_device_guards=guard_changes,
         decision='REVIEW_REQUIRED' if unmapped else 'MAPPED', evidence=records,
         retest_names=sorted(r['public_name'] for r in records if r['must_retest']),
         historically_runnable_names=[n for n in historically_runnable if n in names or unmapped],
