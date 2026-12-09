@@ -102,7 +102,10 @@ def generate(index, sources):
         cumulative_contract=dict(names=sorted(cumulative), criterion='per-name independent review PASS, c22 equality and exact recovery'),
         single_candidate=dict(candidate='ca63', source_manifest_sha256=next(iter(candidate_ids)),
             names=sorted(single), criterion='one candidate, independently reviewed complete cycles'),
-        V0=dict(status='MANUAL_START_ONLY', names=sorted(single), completed=[], automation_enabled=False),
+        V0=dict(status=index['directives'].get('V0','MANUAL_START_ONLY'), names=sorted(single), completed=[], automation_enabled=False,
+            standalone_run=False if index['directives'].get('V0')=='MERGED_INTO_V3_STEP3' else None,
+            scope_note='V3 step 3 validates the combined driver and candidate configuration; ca63 reruns only failed items for attribution.'
+                if index['directives'].get('V0')=='MERGED_INTO_V3_STEP3' else 'Owner manual start required.'),
         current_window=dict(**window, open_names=0 if closed else None),
         qwen4=dict(runtime_reasons=runtime_reasons, component_groups=groups,
             group_semantics='overlapping dependencies; C36/C37 unresolved, C23/C38 reuse unproven; secondary groups are review scope, not observed additional rejection'),
@@ -120,7 +123,8 @@ def markdown(state, progress):
              f"| 历史功能 | {len(state['functional']['names'])}/65 | c23-r2日常功能复核，统计时点 {state['functional']['as_of']} |",
              f"| 历史契约累计 | {len(state['cumulative_contract']['names'])}/65 | 各候选逐项独立复核 |",
              f"| ca63单包历史回归 | {len(state['single_candidate']['names'])}/61 | 同一包的完整循环及c22逐位对照 |",
-             '| 升级后V0 | 0/61，未启动 | 仅负责人手动开启；不是61项失败 |',
+             ('| 升级后验证 | 0/61，待 V3 第 3 步 | 已取消单独 V0；新候选验证组合，失败项才用 ca63 对照 |'
+              if state['V0']['status']=='MERGED_INTO_V3_STEP3' else '| 升级后V0 | 0/61，未启动 | 仅负责人手动开启；不是61项失败 |'),
              f"| 当前部署可开启 | {state['reporting_counts']['current_deployment_open_names']}/65 | 最新窗口已关闭时为0；按上列时点 |", '',
              '功能通过但契约累计未通过：' + ', '.join(sorted(set(state['functional']['names']) - set(state['cumulative_contract']['names']))), '',
              '历史功能依据为已存档复核汇总；其中引用的两个原始review文件本次尚未重新取得，不能宣称本次重新复核了原始数值。', '',
