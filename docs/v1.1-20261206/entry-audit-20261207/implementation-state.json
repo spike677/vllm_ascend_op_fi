@@ -17,7 +17,8 @@
     "tags": false,
     "LATEST": false,
     "L3": false,
-    "A2": "DESIGN_READY_PENDING_APPROVAL"
+    "A2": "DESIGN_READY_PENDING_APPROVAL",
+    "N1": "TWO_WINDOWS_CLOSED_SUPPLEMENT_W03_PENDING_APPROVAL"
   },
   "reporting_counts": {
     "functional_historical": 64,
@@ -683,6 +684,31 @@
         "product_changed": false,
         "live_confirmation_executed": false,
         "qualification_granted": false
+      }
+    },
+    "N1_dependency_check": {
+      "evidence": "n1-determinism-dependency-check.json",
+      "report": {
+        "receipt": {
+          "exit_code": 0,
+          "checked_at": "2026-12-09T09:12:50.245453+00:00",
+          "command_sha256": "b5ebc77f436190c356d7fe4cd27cb6cfeb6ab98337b7f610736ed97c8e841c51",
+          "log_sha256": "a23e772f9d1deab3e8480cd33da64ff3fa488627adb07c773cdec540a31806d8",
+          "no_device": true
+        },
+        "facts": {
+          "has_triton": true,
+          "has_ascendc": true,
+          "workspace_query": true,
+          "source_sha256": "5478d6c7fc75ce25c33cad1e7e276f0eb450fdb5ca48a354f207f311601bec36",
+          "torch": "2.10.0+cpu",
+          "torch_npu": "2.10.0.post7",
+          "set_level_callable": true,
+          "get_level_callable": false,
+          "no_device_check": true,
+          "switch_enabled": false
+        },
+        "scope": "dependencies importable without NPU; actual activation not yet tested"
       }
     }
   },

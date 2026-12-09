@@ -9,6 +9,8 @@ assert raw['source_manifest_sha256'] == 'c09c40d50962cf0a627edba21f6a967eea2615a
 docs = pathlib.Path(__file__).resolve().parents[1] / 'docs/v1.1-20261206/entry-audit-20261207'
 path = docs / 'implementation-state.json'
 state = json.loads(path.read_bytes())
+if state.get('schema') == 'dcat.generated-current-state.v1':
+    raise SystemExit('GENERATED_STATE_READ_ONLY: retain raw checkpoint; update evidence index and run generate_current_evidence_state.py')
 window = raw['container'].removeprefix('dcat-contract-')
 closed = raw.get('window_closed', False)
 active = dict(window=window, status=raw['status'], closed=closed, phase=raw.get('phase'),

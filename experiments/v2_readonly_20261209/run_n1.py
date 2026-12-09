@@ -50,7 +50,7 @@ def boundary_diff(root,a,b):
 
 
 def run(window='w01'):
-    assert window in ('w01','w02')
+    assert window in ('w01','w02','w03')
     root=BASE/window;root.mkdir(exist_ok=False);name='dcat-n1-readonly-'+window
     state=dict(status='PRECHECK',started_at=stamp(),window=window,container=name,read_only=True,max_window_seconds=7200,completed=[],isolation_removed=False)
     mutex=threading.RLock();stop=threading.Event();initial={};isolated={};errors=[];start=time.monotonic();watcher=None;created=False
@@ -90,7 +90,7 @@ def run(window='w01'):
         body=dict(body,request_id='n1-'+window+'-'+label);write(root/(label+'-request.json'),body)
         action='n1' if mode=='boundaries' else 'logits'
         begin=time.monotonic();rpc(action+'_start',dict(label=label,focus=focus))
-        qsa=window=='w02'
+        qsa=window in ('w02','w03')
         if qsa:write(root/(label+'-qsa-start.json'),rpc('n1_qsa_start',dict(label=label)))
         try:
             response=http('/v1/completions',body);write(root/(label+'-response.json'),response)
@@ -118,9 +118,13 @@ def run(window='w01'):
             elif v=='19594':command[i]=str(PORT)
             elif v=='worker_probe.V2ReadonlyExtension':command[i]='n1_probe.N1Extension'
             elif '/probe/serve_v2.py' in v:command[i]=v.replace('/probe/serve_v2.py','/probe/serve_n1.py')
-        if window=='w02':
+        if window in ('w02','w03'):
             command[command.index('--max-model-len')+1]='8192'
             command[command.index('--max-num-seqs')+1]='8'
+        if window=='w03':
+            # This changes one upstream switch; its internal NZ/collective
+            # consequences are recorded, not independently adjusted here.
+            command[2:2]=['-e','VLLM_BATCH_INVARIANT=1','-e','DCAT_N1_DETERMINISM_TRACE=1']
         write(root/'launch.json',command)
         log=(root/'server.log').open('w');process=subprocess.Popen(command,stdout=log,stderr=subprocess.STDOUT);created=True
         watcher=threading.Thread(target=watch,daemon=True);watcher.start();save(status='STARTING')
@@ -130,6 +134,9 @@ def run(window='w01'):
             except (OSError,ValueError):time.sleep(5)
         else:raise RuntimeError('START_TIMEOUT')
         write(root/'identity.json',rpc('identity'));write(root/'indexer-facts.json',rpc('n1_identity'));diagnostics('ready')
+        if window=='w03':
+            switch=rpc('n1_determinism');write(root/'determinism-effective.json',switch)
+            assert all(r['effective'] for r in switch),'DETERMINISM_SWITCH_NOT_PROVEN_EFFECTIVE'
         source=json.loads((V2/'requests16.json').read_bytes())['requests'][0]
         tokens=http('/tokenize',dict(model='acceptance',prompt=source['prompt']))['tokens'];write(root/'fixed-token-history.json',tokens)
         body=dict(source,prompt=tokens,max_tokens=1)
@@ -143,7 +150,7 @@ def run(window='w01'):
                 for label in ('operators-a','operators-b'):generate(label,body,'boundaries',focus)
                 write(root/'operator-diff.json',boundary_diff(root,'operators-a','operators-b'))
             for i in range(8):generate('baseline-%02d'%i,body)
-        else:
+        elif window=='w02':
             facts=json.loads((root/'indexer-facts.json').read_bytes());budgets={v['token_topk'] for r in facts for v in r['indexers'] if v['token_topk']}
             assert len(budgets)==1,'QSA_BUDGET_AMBIGUOUS';budget=budgets.pop();assert budget+64<8192,'QSA_BUDGET_OUTSIDE_WINDOW'
             for label,length in [('below',max(1,budget-32)),('above',budget+32)]:
@@ -163,6 +170,14 @@ def run(window='w01'):
                 qr=rpc('n1_qsa_stop');write(root/'parallel-qsa-stop.json',qr)
                 assert all(r['removed'] and not r['errors'] for r in receipt),'PARALLEL_LOGITS_CAPTURE_FAILED'
                 assert all(r['removed'] and not r['errors'] and not r['truncated'] and r['events']>0 for r in qr),'PARALLEL_QSA_CAPTURE_FAILED'
+        else:
+            for i in range(8):generate('baseline-%02d'%i,body)
+            # The readonly ASGI gate serializes HTTP requests. Submit both
+            # prompts inside ONE completion request; still verify actual rows.
+            for i in range(2):
+                response=generate('batched-%02d'%i,dict(body,prompt=[tokens,tokens]))
+                assert sorted(c['index'] for c in response['choices'])==[0,1],'BATCH_CHOICE_INDEX_MISMATCH'
+            write(root/'determinism-after.json',rpc('n1_determinism'))
         diagnostics('finished');save(status='COLLECTED',qualification_granted=False)
     except BaseException as error:
         save(status='FAILED',first_error=repr(error));(root/'first-error.txt').write_text(traceback.format_exc())

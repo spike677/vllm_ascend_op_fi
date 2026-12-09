@@ -114,12 +114,18 @@ class BoundaryCapture:
         return dict(rank=self.rank,events=len(self.events),errors=self.errors,truncated=self.truncated,bytes=self.used,removed=not self.errors)
 
 
+import n1_determinism
+n1_determinism.install()
+
+
 class N1Extension(V2ReadonlyExtension):
     def v2_readonly(self,action,payload=None):
         if not action.startswith('n1_'):return super().v2_readonly(action,payload)
         import os
         if os.environ.get('DCAT_V2_READONLY_AUTHORITY')!='determinism-and-survey-only':raise ValueError('AUTHORITY_REQUIRED')
         payload=payload or {}
+        if action=='n1_determinism':
+            return dict(rank=self.rank,**n1_determinism.facts())
         if action=='n1_identity':
             facts=[]
             for path,module in self.model_runner.model.named_modules():
