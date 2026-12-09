@@ -116,6 +116,10 @@ class Control:
             if not isinstance(owner,str) or not owner:return self.refused('B3_OWNER_REQUIRED',started)
             self.generation+=1
             request=dict(name=payload['name'],owner=owner,generation=self.generation)
+            if payload.get('target_filter') is not None:
+                from fault_injection.b3.target_filter import normalize
+                try:request['target_filter']=normalize(payload['target_filter'])
+                except ValueError as error:return self.refused(str(error),started)
         else:
             if self.active is None:return self.refused('B3_NOT_ENABLED',started)
             definition,digest=self.active;owner=self.owner

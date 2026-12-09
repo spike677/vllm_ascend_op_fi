@@ -1,0 +1,2065 @@
+{
+  "status": "READONLY_CONDITIONAL_FEASIBILITY",
+  "hardware_transfer_tested": false,
+  "model_started": false,
+  "images": {
+    "026": {
+      "raw_sha256": "f52baf7afed160adedd1f878169106822f5c97ad6a00fe06cc14ca8871829500",
+      "packages": {
+        "vllm": {
+          "found": true,
+          "root": "/vllm-workspace/vllm/vllm",
+          "source_file_count": 89
+        },
+        "vllm_ascend": {
+          "found": true,
+          "root": "/vllm-workspace/vllm-ascend/vllm_ascend",
+          "source_file_count": 43
+        },
+        "mooncake": {
+          "found": true,
+          "root": "/usr/local/python3.12.13/lib/python3.12/site-packages/mooncake",
+          "source_file_count": 1
+        },
+        "llm_datadist": {
+          "found": true,
+          "root": "/usr/local/Ascend/ascend-toolkit/latest/python/site-packages/llm_datadist",
+          "source_file_count": 0
+        }
+      },
+      "files": [
+        {
+          "path": "/vllm-workspace/vllm/vllm/config/kv_transfer.py",
+          "sha256": "64bde41204a5eea02cf2bb886e3479de90d5aab238e0d8a50de488d27edae4be"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/model_executor/layers/attention/kv_transfer_utils.py",
+          "sha256": "b41712c6f762d336a740c04402e8a5eb1302b0ec7bcd50ea2f23d007c03e7572"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/multimodal/media/connector.py",
+          "sha256": "5b786ae9081bbabbdd6837aef72664e23a9d5b332279a5ee75b6a547f6cbdcda"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/v1/worker/kv_connector_model_runner_mixin.py",
+          "sha256": "d140e79e93b8670a2100b8b365606d3af402430a59c990ef65820da987ef4974"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/v1/worker/ec_connector_model_runner_mixin.py",
+          "sha256": "4cab531525c37d9549cff0df4bf15f4432ccacde4e130235c492a4c83c5fa0c6"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/v1/worker/gpu/kv_connector.py",
+          "sha256": "b698dcbe1815e9dcffef10dd64dad07d30533eb4c04c641bb2fb2f7b6f98902b"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/__init__.py",
+          "sha256": "c1be4e58ec6923bae607a355ad22891c740f056a69ff7358b1e10ea3fd2680ea"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_transfer_state.py",
+          "sha256": "c6f4e2d57d344e58146bd6500bc489b061a5571e861ec0192b936d185d152232"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/base.py",
+          "sha256": "51c40aa158bd8c0377619d6452cb7df86083f5945809e6b8ea80b1435152218c"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/example_connector.py",
+          "sha256": "0b2e76600298cc329b3d93ab42182667747800881f1d0a752d4dfdef21f6b7a4"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/factory.py",
+          "sha256": "63669248c1b2eee5a6d0fbded43143eb744eb2bcb30d8b0a60ade7d7a4051378"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/ec_shared_region.py",
+          "sha256": "b4e3888819685de261ded889f068ecf757d292e4487821816bff89783a488103"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/common.py",
+          "sha256": "c49a4ee8c3635380fe0af92d5f2dd8cd97da1a54afbfd5a097c7872ac9558d91"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/connector.py",
+          "sha256": "a4a9428cd86da1d37e4273d0ec67dcaece2f31cc48b157b6a770d461237f1cba"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/worker/__init__.py",
+          "sha256": "67caec6f22e21921d7cf7f1c05d79b139f93c1c71f2e1393efd704a2d1f50866"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/worker/descriptor_buffers.py",
+          "sha256": "c892178b4a81d911d59c92842e0e343babd06d611a036f21d03430c6abedca31"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/scheduler/__init__.py",
+          "sha256": "60a6727b26ceec98bb20e9211ab63eb1221012a007c3e92d4281a8d8fdfa417e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/scheduler/step_tracker.py",
+          "sha256": "848b9a0ef4254eb7051468a60912d9b24340336096832405e5d20e12ba46309a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/scheduler/embedding_cache.py",
+          "sha256": "80b180e5169b73f5ff42692612301d1e3aaffabc19716d267278fc64225f8b0c"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/base.py",
+          "sha256": "2ae2a2c48f5731f3533166a75440fe91e764332305b5d713df840edba970789d"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/factory.py",
+          "sha256": "00dfbc3e6c9472bbeab63ba3a9d93d5b1d49e66a306a189d3d0996a935b6532a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/utils.py",
+          "sha256": "a005d542161b71d824338a0fbbf329291ee580c5113787d8e080bb8cf6909a9b"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/lmcache_connector.py",
+          "sha256": "ae9fa2de201a5df9329e2cf8900ebf3e4bee1f4ba8d6658b69c785bae86b339d"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading_connector.py",
+          "sha256": "59e544b8d4185f80b3c5b32fb80080ccd7fa7b1c2a4b7b47efaad2be667bd539"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/__init__.py",
+          "sha256": "5beb6ccad12fdcfe1581982da6f18321caca50e73a6b3259ebf3c8dc8b3ffcca"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/example_hidden_states_connector.py",
+          "sha256": "f7addcd445c0e55581d475beba99351f67d1539608ff73d1d5b158db84f160a7"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/simple_cpu_offload_connector.py",
+          "sha256": "866fa9cfd4451aa0b6f0a586b8d549af1bceea405e8ef08c8e0e14cfd45dc19f"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/base.py",
+          "sha256": "d6acdb1da6f2322ea51819cf8d1d8b66221823a7cac0406e85f1f029746d9e3d"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/flexkv_connector.py",
+          "sha256": "de4f68c3bd565ed898e47e0b2980049b966ff31888f1957050d30995d4953762"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/example_connector.py",
+          "sha256": "47f80501058931360aa8ed9508336efba5d8fef352f24f6b017c61e5f63f0ef8"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/multi_connector.py",
+          "sha256": "3fe404ce2caf0ab674fa33c73db4c012c6cf913286d184677616dafe7bd5c899"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/lmcache_mp_connector.py",
+          "sha256": "d67e83ae883092daab29a3b0ddf10c5a17caa7a8c11854b3fd8043fcf24c32a9"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/decode_bench_connector.py",
+          "sha256": "1cfed84220e6792d9ee0238e90e224a961dace9faf67d47b1f49c3bf74649f17"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/ssm_conv_transfer_utils.py",
+          "sha256": "59a949709482e65a007fbe5352fe9b4bb54c2dcc10ad2c1c41f754b6e13299f4"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/metrics.py",
+          "sha256": "9d48b95dd802ec54cac1f31f7ae8da93fcb5dbc1687343c295398fefc4817860"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/moriio/moriio_common.py",
+          "sha256": "ff6d0ed3a70ebc530c1e5e17dd369c79f406eaf73cf228269cc53e64bf5d3a50"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/moriio/moriio_engine.py",
+          "sha256": "fc436fde37e06375515983abab17294c44907945f3c06cc5e394a9146e96143c"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/moriio/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/moriio/moriio_layout.py",
+          "sha256": "39f82c67f245d184d1bb0aad3b9af749b98f2eafcc7eb52e630256e358c4a469"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/moriio/moriio_connector.py",
+          "sha256": "bfebe2e19c844d04b0670ba1f1aa0105de65b626699dfd71c1cad4f1d3e464bf"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/worker.py",
+          "sha256": "d8f1a45cd01ea97307552c12bb8420dabbb63388fce10bd8b4b77d27bc5f1d35"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/config.py",
+          "sha256": "df2bdb118e862cfcf49062e34203ba2c6589162723961942a64e0031e85ea76a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/events.py",
+          "sha256": "35b268215c97e3a70d068d8926cb1d0e546e40d446844f346d1d1135d95f0739"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/common.py",
+          "sha256": "9b3f042c6fa1581d10e8f688d2d9bc927bb41b780a9ea01f514d57228e20c978"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/scheduler.py",
+          "sha256": "89ac26a80fbc29b9bcaa5a0daba88fb6309247f9bb053e48d2d61efa7d9d66f1"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/metrics.py",
+          "sha256": "13d76df014e86691f58dc89a879f9808b124690c9267dd5fa3b2d4004d4c5fdf"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/hf3fs_metadata_server.py",
+          "sha256": "6800e5cf37809f8a8e28c469c14a434db288bc3bf83a8b62ee06910a20c2da19"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/hf3fs_connector.py",
+          "sha256": "d9ea7158c672a352420a4a62e0e0f7be75bc5b319826c8302f0328f7ffb6a9c2"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/hf3fs_client.py",
+          "sha256": "bea6ecff2be281c7e96c1551c7bf463cbb01f2964696067c0ebdb683844f9aab"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/worker.py",
+          "sha256": "5134a36ac100ce7a64f5311029a37ac12c38d91093f63100f51f7fe53ea7c3ee"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/pull_worker.py",
+          "sha256": "ba16c48417f3648ef3441cb60fea5f01efcb3ee5eaac8b4afa57a19871cc5ed5"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/metadata.py",
+          "sha256": "5149ad003d9439082546d2549a628f959cbeeb8c9ce307a518b727870eb82b0a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/__init__.py",
+          "sha256": "cc3145fe3b6d219a267bf40a0f7c0cc9430e4289f94acab2df761b99b671e7ba"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/tp_mapping.py",
+          "sha256": "91c35b3fe8054fbc365b7ac4a3e65f7a618583994b44d407755bc6e90adb029a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/push_worker.py",
+          "sha256": "ec8195e98c6e804fbf4931f0b0d09a95ee21bf7a1f10f4a221943d431b5c3879"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/base_scheduler.py",
+          "sha256": "c8ca1560986826c719c520647080d5a07423aa16228c043960bf50c4de26d530"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/push_scheduler.py",
+          "sha256": "be47cc72ed8164a615eec9532720f8ec95618e39c7721f5945bb5effc5305019"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/connector.py",
+          "sha256": "95b0a138309ff6de80440a5cf604acda6187ab3125ccaa2d04ccf745afb809e4"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/base_worker.py",
+          "sha256": "156cf9f8a44b139c6a328491299e2fc00d80b6560b586ac4d10a858f3df9dd9b"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/pull_scheduler.py",
+          "sha256": "428d1a5bffdca7f4b5c87055efd753b22d3d56e8470def844d0f13d477b0059f"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/scheduler.py",
+          "sha256": "09f1bfe7075b926b26a94529480e33b62c3ac273ff826f6c502084f08b1b2a08"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/stats.py",
+          "sha256": "3e710654e0b68d1a8592f0c4735c81b22f4bf698fb1a2dfea126d35bf2dd1ef2"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/utils.py",
+          "sha256": "93de863fc8307a61d40b62f1b176b57ae93c363d34b9e9ddc8e666265b6d45dc"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/mooncake_utils.py",
+          "sha256": "59ed2b94cd520cccc83cf0da1f91a7b79887ad5216a3e9851c86fabd5cee3365"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/rdma_utils.py",
+          "sha256": "716e5042edecaba36c7ca763474988f32fa09c2668b8260260149df610af8f83"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/mooncake_connector.py",
+          "sha256": "1289d5a0e2ceea6381ae0eaf5abdc95501b45e0efb196a357bccb00b01d17a73"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/stats.py",
+          "sha256": "f39b2f0b1db2e4f922e27e684a3f7bbf5bb279b82a0a8c3bb0c7ae69b6d14d24"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/lmcache_integration/__init__.py",
+          "sha256": "c53be9796e76cde637514bfc40a525d8c09bb2784b406cb516790d8285dfe433"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/lmcache_integration/vllm_v1_adapter.py",
+          "sha256": "1e454a06ffdbac59c257216efbb90f3cdbdd32325adcd8fa18201feb778bb088"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/lmcache_integration/utils.py",
+          "sha256": "865e34d519935413d27eeb5ff8c4e0b06bfd0d105b1215a68b4f3f291bfb2d71"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/lmcache_integration/multi_process_adapter.py",
+          "sha256": "6480d67b31ed603027a83edf327880a38aee45eaeee2da9a4efa93e95527c166"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/utils/hf3fs_mock_client.py",
+          "sha256": "bec61a9b0c4b9124b2292d7646d76411da44396389349b53cdcbc46353c8780e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/utils/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/utils/common.py",
+          "sha256": "8f2c02c08227a9093e6aeb183961aba36b7812cfc29b8c047a2b2c9d82f79c15"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/utils/gather_scatter_helper.py",
+          "sha256": "e411d601d2f9b9299b134d99c0070f7149d656270cd050a7dd3199b7254501a5"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/worker.py",
+          "sha256": "f84a2b305356bc2e34223263f6e695db7650106c1f6821571a6c330011c92e69"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/__init__.py",
+          "sha256": "e3c55cbb0d7a8bd47df6f3378835644645f5d3bc89b45793b5d5a02d013e5c58"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/coordinator.py",
+          "sha256": "7e80707b0bb9f7a20346d00153de989233a1b696a843d1a72922578d39f75d47"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/data.py",
+          "sha256": "467ffc51c7d143b097d3d7b64c5d95e42a45f41e802f1f4d9cf506a468d43b7f"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/connector.py",
+          "sha256": "ff02667ccf3acf6ca5f9576d333f73d48c170840b392022851ff0ce39a513371"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/scheduler.py",
+          "sha256": "0ba5146921dab4011b63e9ef8e1f66f0eba619e7315296fbcc423c440ef84a22"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/protocol.py",
+          "sha256": "35f4e4db2677493ebf8a90485701de327c3d3850b631abb72e51845f3910c700"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/metrics.py",
+          "sha256": "f2b9ef8927632d142aad11a374d0725c6e619ea0bb7fea9eda3f3895eb7d277a"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/patch/platform/patch_media_connector.py",
+          "sha256": "dc88bc8390f638207710d702633911a88912de3ef25a6b4109c02fbe1655e7ab"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/__init__.py",
+          "sha256": "d0552143a24053256ffb3079154d73dde8036ee31f51779171ed0ac6ffaf75b4"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/ascend_multi_connector.py",
+          "sha256": "dd35bc256802675fe173671a9b2c330175aed32f7023e678736b7ea9551a8c07"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/lmcache_ascend_connector.py",
+          "sha256": "addfd751d440ce3a5b1b78ba79eef0b13889d36fada21b672f65ee6c5cb56646"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ucm_connector.py",
+          "sha256": "47df19560cfece25ec93c283226d31b95b29b5e6643057ba1893692a33de995f"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/sparse_kv_offload/sparse_kv_offload_manager.py",
+          "sha256": "08ebdf12774ac8bfaa82415fc479811ad87c8a3b946c883ad4cb3656bd0154cf"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/sparse_kv_offload/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_hybrid_connector.py",
+          "sha256": "f70d14ffff22a5269a040e066e9072fa934f5fe63b234cdf636e45aa91913e1f"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_layerwise_connector.py",
+          "sha256": "9fdd55a9be00fbeaa65eeb236337b3c1b23054e1862187d5455858aaa5838a2e"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_connector.py",
+          "sha256": "5b17ecc1fc409d41470130339b5944037c589a02e716961a9a2ddf61220fbba4"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/utils/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/utils/mooncake_transfer_engine.py",
+          "sha256": "34948cb9796b7018295edf249e67600c49de5945febed1de52fe3b1ce55725cf"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/utils/memfabric_transfer_engine.py",
+          "sha256": "9b259ba5aa3b808d01b177952c035ce5de783fa925ff7b729b34ceb4971ca454"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/utils/utils.py",
+          "sha256": "24bdb6432c236281a924ad435c21a412511d9a92b4c26eaa5e9140007696fd4b"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/recompute_cpu_offload/worker.py",
+          "sha256": "7e417adcf44f94d60e881715fb1a9cdc83454dd2391f90af8c895e1779638fb3"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/recompute_cpu_offload/manager.py",
+          "sha256": "c2f8ec3509017185420c3835dd3a85e2be1618570d1aff6a19fc5aef0b6325b1"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/recompute_cpu_offload/metadata.py",
+          "sha256": "92546d12890e191ef0cd06e0909cb53d1555121903bf0ada72765a967ef6b006"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/recompute_cpu_offload/__init__.py",
+          "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/recompute_cpu_offload/recompute_cpu_offload_connector.py",
+          "sha256": "0202f4859994a1d02a262932992c755ac2ad28e9f1c6c468461edc49aa8d3591"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/simple_cpu_offload/__init__.py",
+          "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/simple_cpu_offload/simple_cpu_offload_connector.py",
+          "sha256": "6abccc1dab9d3759a658889de84208620b01559e3b2f069a309278a25fc972d6"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise_cache_layout.py",
+          "sha256": "864b0098d20ad293146ec409e49187ccdb9ef25212dd907e05011428af3fa003"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_worker.py",
+          "sha256": "106609dce5bb17e606ab654771048cc7e18dbbb2a198ddf569c0b94c7f1be948"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/config_data.py",
+          "sha256": "804a19c4630ed39345593a65cc4c558c70ca8237eb14691f5a339c9fcc3dd086"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/ascend_store_connector.py",
+          "sha256": "f956714c9df7295de75256042ba815e6f215dbf81adfcc020cbd4c5ef4402bb0"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/coordinator.py",
+          "sha256": "ae38268a4dff439f2764e7c5f8b80e9402fb6b1bc04156462f46f10a6256ffd6"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_scheduler.py",
+          "sha256": "0f5d20c9698efbbc2f7ddd3924ba07f0d3efe829a02b4ab1430ab012640ce815"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/kv_transfer.py",
+          "sha256": "bd73e5e26483ce067e927782c31a5871ffdd75fcd27e165b7f2f659524123404"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/mooncake_backend.py",
+          "sha256": "6fc7834ac96831733c03ac823f63e3e8fa00c4242468c835b02e4d904d85069c"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/__init__.py",
+          "sha256": "a6c33c03a21e0fae58e39fa470fb3d5ae05759788de73b9c2d4de5490d3687b3"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/backend.py",
+          "sha256": "376c937738f96add009f6a9d9bc9e3ce9799fb6d7dd914701291eb2d11b8d7d0"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/yuanrong_backend.py",
+          "sha256": "87a075059458770ac0cf55340b9992af487f93ac04ebfc861ac3e1edf2ce18fd"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/memcache_backend.py",
+          "sha256": "538c45f0955449167e2d5c645745dc3cc6423d1c5cf0641d4708e9e4b2f7c3e4"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/send_thread.py",
+          "sha256": "bd71cd931b8abdc134e42dfe342bfa0a26eadebdbdd3167172548e646450d435"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/worker.py",
+          "sha256": "f6f6424793c2c5ae684c9331aa64b5ed44a97a612bcec794e281bec830e74446"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/__init__.py",
+          "sha256": "6468f98ade887e32e7b060e4d91eec66db8e5172b2ef4aeae86ffcb518820be2"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/read_thread.py",
+          "sha256": "3becf62aab6c92767e4956493e5eaeed3cee137b60caf904fb565df611551a30"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/connector.py",
+          "sha256": "921c29df19fcb95c28d899d92caab217dfefa0a19a37c865bc8c1de11f561b34"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/scheduler.py",
+          "sha256": "e403e61d85b34c94288b004c5d076fe8c4a55166ead5991a0fe9fbce4e7654ec"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/protocol.py",
+          "sha256": "753d32bca1f6bbdaab83e96d188c07e93f7979f6d97529515fb099c3d5cdd0f5"
+        },
+        {
+          "path": "/usr/local/python3.12.13/lib/python3.12/site-packages/mooncake/mooncake_connector_v1.py",
+          "sha256": "86ea138a177223b3b2a85c10fa2501155216bafaead4c9a83c93b3a00a1304ce"
+        }
+      ],
+      "examples": [
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/ec_both_encoder/ec_both_encoder.sh",
+          "sha256": "f1e2f82222ff54dbbab17be540980a856cc3d4bca3b4f20084251c4799e3262a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/flexkv_connector/prefix_caching_flexkv.py",
+          "sha256": "ba899c1cf189a95d50bccabb528e73004fd959c407badc5b001251cf4abafc06"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/example_connector/decode_example.py",
+          "sha256": "7bcfc424b16b097facd07ae04f97bfa9a25ed443a2afea34a7e61e64275f26dc"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/example_connector/run.sh",
+          "sha256": "c8eca5c75f2b02078da999b786710b3bfcb826ac703bdbbfeb93751b9572aba6"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/example_connector/prefill_example.py",
+          "sha256": "0b113df960f4f89c289688fe67ab410d9419e4770b7752312f0fbb96ea3df970"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/example_connector/README.md",
+          "sha256": "77f9534422076d9384d84d8c5565734608dbac1d6df7f5e8b0911cd05f256c97"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py",
+          "sha256": "23cfb08258e98bad424151e1f094c1e25dc4db4ba3225f1e27f2a27d831a97bf"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_serving/README.md",
+          "sha256": "59aca94bfc4079dfd03b86320cbfae781f6640bb5a4cf6944aaf068f8c6eb352"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py",
+          "sha256": "deb8d33983684f07fc3475e609e55867d1494096e0ac4c1a1f3ec226b01a1490"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py",
+          "sha256": "4421e42bfa46ce8c5c242180c57b2f53a7ef378cb50c9b913608bac81f808884"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_serving/kv_events.sh",
+          "sha256": "f7a150edd6793efd255137eba94f9eedc3a7f5ecf06dc1e1adc4bde5481276f2"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_pushconnector_demo.py",
+          "sha256": "a0b629294408b84679e2dcce13150e4caee9f0243a4f3ea61bef9ffd8f2d7081"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/mooncake_connector/mooncake_connector_proxy.py",
+          "sha256": "f8dd08a4548c2b32464e5dab67aa2a5d8925f5e9caed6403c83e888f509fdd51"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/mooncake_connector/run_mooncake_connector.sh",
+          "sha256": "fc83fe720becd8aaf1251615c2b63c69c34dcc174fdea7efe80ea5164f65d325"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/kv_cache_sharing_lmcache_v1.py",
+          "sha256": "9078cffcac176ed05f5be756b6ff4a4a47acfef4043838c4b336b6c9a0625caf"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/cpu_offload_lmcache_mp.sh",
+          "sha256": "499fc5ded49c665819cf763e1ea9a31de3d750e01e0ace30909516aaa1b27e80"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/cpu_offload_lmcache.py",
+          "sha256": "9f6f9a69141d581d8224e4d891fcc53a9be4183ab31727acc29e9cad6231f2d4"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/README.md",
+          "sha256": "f0432298e7bf4e0d5c29da99b996108cd1c53ef85e914f491e2644da90b8cf85"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/kv_load_failure_recovery_offline/decode_example.py",
+          "sha256": "1a58342d59e101392ae67d42ff5de0642a2295f7339b963370d801264235a924"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/kv_load_failure_recovery_offline/load_recovery_example_connector.py",
+          "sha256": "f6385abaa0c994dcdf6db3a93889b7358815fddfe75a2915865c6fc41cf67672"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/kv_load_failure_recovery_offline/run.sh",
+          "sha256": "383fc7eb7467a40e9e5548d1805f9e071e0afb47608a1a4edf6f2ba784f78499"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/kv_load_failure_recovery_offline/prefill_example.py",
+          "sha256": "671f1515e9139da6df6d7b8d998b4349695f2549f02d7c1e8332dbe66d6caf26"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/kv_load_failure_recovery_offline/README.md",
+          "sha256": "e8a1d4fc92542bc5a7b67fbb9f0fe1af644393ea5f92e8391ca54222146a7713"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_encoder/disagg_1e1pd_example.sh",
+          "sha256": "23c47de2db779b5d3539a2f4b90f9d148fe2fdb51bfec59f839c0f64938e3eaa"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_encoder/disagg_1e1p1d_example.sh",
+          "sha256": "bffb6ac23b0dcc4fa57f67570b6f4dfc1aff6181702e1ad481512597ffe64ea6"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_encoder/README.md",
+          "sha256": "8c414f45cae1284c81c0b7866e265f1d616f1bd77a9ad5a65e748db5f1953360"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_encoder/disagg_epd_proxy.py",
+          "sha256": "bea302554270793ea25844b9b9a9887c1ddc117e93d0edaa80cc899fa189e6b8"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/disagg_vllm_launcher.sh",
+          "sha256": "ba494a357c3a052aa5642bdd1220bf559c4dedfdfa53a6f7ba4b794475e4460e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/disagg_example_nixl.sh",
+          "sha256": "0a90813ed6de16698afda9a3f0abdd32979dc913b88b4f7e68bdf300b768f8ab"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/disagg_proxy_server.py",
+          "sha256": "bf013422b44e05a5f6cd89abcc50f05462b6c7ce81baab8608ee101a2a616788"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/configs/lmcache-prefiller-config.yaml",
+          "sha256": "4b13bc48cab7728f581b3e039903a2a6a07865bbe0cdd239c9b1fe56c9f1b242"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/configs/lmcache-decoder-config.yaml",
+          "sha256": "0457a56929058bedd968271d876ecf032f0823febacf201932dad87c9dbc8a99"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/offline_disaggregated_prefill_npu.py",
+          "sha256": "1b5da284a1c4752f95ce1ac8939ea867cfa8c53560cb2a0f250d9f909e0dd4d8"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/disaggregated_prefill_v1/load_balance_proxy_server_example.py",
+          "sha256": "8497be0f889ea4f2ec7f450d424054eefcca5199cf3d24be1eb9a587e02a45fb"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/disaggregated_prefill_v1/mooncake_connector_deployment_guide.md",
+          "sha256": "467b61101711753aae381c9de7afae364caa2f7e9fed439337c35ec2b735bb30"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/disaggregated_prefill_v1/load_balance_proxy_layerwise_server_example.py",
+          "sha256": "57b89a4aee88698f5974a058425640e2eb6c5799fc8ea40704d75c8b5cc686b1"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/epd_disaggregated/epd_disaggregated_guide.md",
+          "sha256": "baac30aed4e60c132d3f1110a875ee85919ea7d91aa95527e161f015f4e8a65d"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/epd_disaggregated/epd_load_balance_proxy_layerwise_server_example.py",
+          "sha256": "69361cbca909bdd56399fcb104fb5cd60021594cf0198a2c30fb571ad5f54b5b"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/dynamic_bucket_load_balancer/hybrid_proxy_server.py",
+          "sha256": "d73da1f1c3d6fa4b0692c72577ee164a38e382a157c17e77d28a2e2cd53bc70d"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/disaggregated_encoder/disagg_1e1pd_example.sh",
+          "sha256": "855a4a6f4149dffcb49341222532f086899a7f79d1c6c9f7f584a78efb03e0bd"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/disaggregated_encoder/disagg_epd_proxy.py",
+          "sha256": "0307858dd113f9955bd2980858518596e3927aa2e72ad9c144af90da59c74ac7"
+        }
+      ]
+    },
+    "qwen4": {
+      "raw_sha256": "55e99bc8ce3c31e0db27da3d001e6fad0076ad2fb2a8806593c285fc51cc2ec5",
+      "packages": {
+        "vllm": {
+          "found": true,
+          "root": "/vllm-workspace/vllm/vllm",
+          "source_file_count": 162
+        },
+        "vllm_ascend": {
+          "found": true,
+          "root": "/vllm-workspace/vllm-ascend/vllm_ascend",
+          "source_file_count": 116
+        },
+        "mooncake": {
+          "found": true,
+          "root": "/usr/local/python3.12.13/lib/python3.12/site-packages/mooncake",
+          "source_file_count": 1
+        },
+        "llm_datadist": {
+          "found": true,
+          "root": "/usr/local/Ascend/ascend-toolkit/latest/python/site-packages/llm_datadist",
+          "source_file_count": 0
+        }
+      },
+      "files": [
+        {
+          "path": "/vllm-workspace/vllm/vllm/config/kv_transfer.py",
+          "sha256": "d1abc10ab0a6b6cd03e7946c8acbd47571fedf5aafff145c0c6c719d4843b5e6"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/model_executor/layers/attention/kv_transfer_utils.py",
+          "sha256": "b41712c6f762d336a740c04402e8a5eb1302b0ec7bcd50ea2f23d007c03e7572"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/multimodal/media/connector.py",
+          "sha256": "2d61176e0ba8120d95499917a9352a58602a8795e40760778ea614d9d62e1318"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/v1/worker/cpu/ec_connector.py",
+          "sha256": "acd517b601b0e9582b221dbbfdb65063711e66a88edb7ee4d325281200cc4194"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/v1/worker/cpu/kv_connector.py",
+          "sha256": "ab588fa479f9fa234e9a2c011281eed627147d39e752980cfd32044c71df11e2"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/v1/worker/gpu/ec_connector.py",
+          "sha256": "bf94e30aa3715b398401c96d2a1a2526ea3707c8de55adf1b14e08377bf96002"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/v1/worker/gpu/kv_connector.py",
+          "sha256": "58815b48830b38e29517f5313312c72ad6057e19ee7cadef24f92bedc4a0aa83"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/aux_output_connector/worker.py",
+          "sha256": "79e5f0025f741971f4c3ce224a0bfd997752ea7553df3cfa496768d87e9b57e1"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/aux_output_connector/store.py",
+          "sha256": "fc8c1dc2a67c3a4ace0aa81fa3aa6674162ba3669ec22c0255b465db08630a03"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/aux_output_connector/__init__.py",
+          "sha256": "e3c55cbb0d7a8bd47df6f3378835644645f5d3bc89b45793b5d5a02d013e5c58"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/aux_output_connector/connector.py",
+          "sha256": "99d68c6b89a6a31d50219a99c43d7e70deb821b41c3d4a000399fc57aef55189"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/aux_output_connector/routed_experts.py",
+          "sha256": "b0fd327562b94d1d45ee5e6cace33691620fee467e01b8cbb5e72d506646c06c"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/__init__.py",
+          "sha256": "c1be4e58ec6923bae607a355ad22891c740f056a69ff7358b1e10ea3fd2680ea"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_transfer_state.py",
+          "sha256": "4a2daa7f3e47498caaf96010164f1f1642f7003ce3fc7ca831f3739ab3933b44"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/encoder_output_width.py",
+          "sha256": "866e484ac8021abf9f8df64e2d1bda7921a99f574a94fd5845d0d6397f912f26"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/base.py",
+          "sha256": "67d401a9c2a1e06897b54921689144ee50521c3522449b0c1b6783ff4e4528af"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake_ec_connector.py",
+          "sha256": "0be4be94887776b532286855f0882749e76eabe5bb572ac02bb2d82cc9ab825b"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/example_connector.py",
+          "sha256": "54f19bf485f3500fb6df579414b1e941c0255be13b93e5f5695b95bce02be12f"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/factory.py",
+          "sha256": "f6b72eb98c5f169e1154173b24c90fd3a09c6a1a722f1c55e303c6930e591139"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/metrics.py",
+          "sha256": "199963be816060914b64202176fd07208b51af70923a984dd7f782e088f21989"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/utils.py",
+          "sha256": "03836a00802c6260183544073333676163ec5d0f4540e9733c42259313e41945"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/tiering/manager.py",
+          "sha256": "6e925f9ef5bba09e7ec3e1b8de72075e76ff6194e44c67b54478abc6ccad64ae"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/tiering/config.py",
+          "sha256": "f45bb9665306be6c50fb99383862beead5e818dbccf066238c178837993d35a0"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/tiering/primary.py",
+          "sha256": "c0502091735cfbaf6811d3ee3d7ef0e551f2d4a26982c1ce95b92d4ed3bcc3d6"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/tiering/__init__.py",
+          "sha256": "8dbfd8a63456323e01eaef1cfd5845a943740c103de38c00999eeacd407269c2"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/tiering/lookup.py",
+          "sha256": "46a98c66787c901902b8ea5118175a9b4208c561392ecb5f1fbe4130a4e55a70"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/tiering/filesystem.py",
+          "sha256": "dfc45df19ff01a5cc7957d10b69a1f745c2771962ee554e1c94cbec9ad0cc226"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/tiering/executor.py",
+          "sha256": "a5748efeeb3ae736a16a592a04305dfe4b1d76f2ce6cab2b4cba3a445d951456"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/tiering/layout.py",
+          "sha256": "840b07199130daabc929cf248781bcc10567146626dc2bc5f852ed0e26cfa0e5"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/tiering/connector.py",
+          "sha256": "3890a7a7b1d93a1c97177ef739ccd0f9e0f79f71511333746c4bcaa05010b5cd"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/tiering/scheduler.py",
+          "sha256": "553d58a391094e709ed46b6b37fdd9f85e3ddc1d9e9bf2b83a30228942705bb3"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/tiering/io.py",
+          "sha256": "54843f01102f32007b258457bdf44f8b623319aab75625df92d357b1c540316a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake/worker.py",
+          "sha256": "6d9cd3485b0e02a168d0523179d2ae353c06ebde12687e0b62c94825a07b9122"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake/config.py",
+          "sha256": "f219c08a1ee5d144babd3bbeaed425c82fc05ba12bc0c80802c0e53d270d1a9e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake/metadata.py",
+          "sha256": "1136342749c9b601d8f14ff36efd0f3f1e616ef4c0241c6deee7758071defb84"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake/__init__.py",
+          "sha256": "a976778c19c931861017dce33d19adf6ad8b40bee6b07de5a67030207211cb51"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake/reservation.py",
+          "sha256": "ff67ef7b2e75d53b62931b33c08daa9b1f2600fcb80b11d725e30e7272cd4605"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake/producer.py",
+          "sha256": "2202884edb51d72815248bff1693df16f918f249bb139992419238514b187c27"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake/memory.py",
+          "sha256": "db7a66d45e429a32bb0f364da4bbc9d27b8f6d979e61a4a34b8a42333455fa57"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake/control.py",
+          "sha256": "5290450eb405921fde767ef9792b9800a73e012f74dc32f1bc2f4014b48146c3"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake/scheduler.py",
+          "sha256": "9f08cccbf97bf70b8873409be45881e9f91d5c09c7feadb9ff237af1356681e9"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake/state.py",
+          "sha256": "42e01bfe52bfd2504bb12068ea5fc3fd03a0e47167a1a7a281fcf6217a9ad8a0"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake/transfer.py",
+          "sha256": "bc5f569b0c189dfda628703d4889a1ff087dcdc3ca3c76beeae05e19edca97f6"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/ec_shared_region.py",
+          "sha256": "a74ac0301b874b9271eb06ba8363a5189e6e4eceb161ffb0b1001011d9756fed"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/common.py",
+          "sha256": "f40ad3b798e2732af5a5bdf7f4e914e0804233cf04f39c43a9ec48edd1622bbe"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/connector.py",
+          "sha256": "e4b5208da4a11af3c9f7f4b2f27db7a0e9f37b33a3faceb934ffef38379d6590"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/protocol.py",
+          "sha256": "4806ef746481ed658df8cbd902bed8097642a6497a4ba961539d0d9263f64bb7"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/utils.py",
+          "sha256": "160ac665f20f2c75b343c1e784084f2b0b4d1cf8fdb28ee15deee4dc8ed0ce45"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/session.py",
+          "sha256": "e8b8620765c549b5fc109e6a91c709a650d0b8f7cc3501c5c666aa42d2c0f3c1"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake_store_embedding/__init__.py",
+          "sha256": "3841e6994e4912d9fe018e95953c33e59eef25d17bb36e4f321f1a4c57ba1bea"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake_store_embedding/backend.py",
+          "sha256": "95bfd0d7a515ce1907c273a91a6fb8fbb07cd96d572a1d058bb6bb1df2bff910"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake_store_embedding/data.py",
+          "sha256": "087b846255f83134b7ea356f8fec32a10b2ead02a1748e3a790e2fd5f1e18c88"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/mooncake_store_embedding/store_client.py",
+          "sha256": "b4a67ebf789e00083cad74853c3c90558879dc7c9daa6bd3ced1a82fcc39f467"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/worker/__init__.py",
+          "sha256": "29836c04df652e86bd9171d57f309f955e1833f84801d3b2f40705d7cc1c1767"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/worker/descriptor_buffers.py",
+          "sha256": "be7c81be214e995da8499105ba485854d9c19d6f8e905f8f1b87b83694ca0864"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/scheduler/__init__.py",
+          "sha256": "e2a574786ce2a235a40ceca4453f077b6cda6a225ad44d01f4b79eba794484f0"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/scheduler/embedding_cache.py",
+          "sha256": "7bb06b6bf6b7b599d4eee5fd417a71c5ce85b2b812237a60ce9e853cca1a6c20"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/data/nixl.py",
+          "sha256": "03af8f6549a6027b7262a482907af591e45f28b9b1c5a3408bbc6600e38797e5"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/data/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/data/base.py",
+          "sha256": "3be698aeb67d32ee3741e76b2fb71806941c587578583acf8fbc42fbf22b46a5"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/control/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/control/base.py",
+          "sha256": "19e8df88b0fa831997896355ecdd49e0d86cb074cd7ae28aed0b328b0bb3ab2e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/ec_transfer/ec_connector/cpu/control/zmq.py",
+          "sha256": "ccefca3d4836ac0f3175a019cfaef76826fd506e9c409473bf2efb6a675f3556"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/base.py",
+          "sha256": "2ae2a2c48f5731f3533166a75440fe91e764332305b5d713df840edba970789d"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/factory.py",
+          "sha256": "d9c6fcc6b375dbeea916abed317c4f6aba2237e84434f22019e4d1c356f81636"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/utils.py",
+          "sha256": "864f5671e92466b803b9b9537e6df05ac112217fd43791e63185ad27ba003737"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/lmcache_connector.py",
+          "sha256": "533bfb9e08083308741c7e448b8eefa632be006f580a45c5495035fdd5ebf138"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading_connector.py",
+          "sha256": "60c6febf82b6d5a1f1924b0325274838ddd324515f95895d61f38c46f81a21b1"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/__init__.py",
+          "sha256": "5beb6ccad12fdcfe1581982da6f18321caca50e73a6b3259ebf3c8dc8b3ffcca"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/example_hidden_states_connector.py",
+          "sha256": "593d93120cf3fe3365029a1664adab7f06f767bc6cd31d47dbbe8d405ab08c51"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/simple_cpu_offload_connector.py",
+          "sha256": "91eddc4d4364c1b77e4c273de2d21060fd13437e09301b7fdaed714ac59f089b"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/base.py",
+          "sha256": "5a89e8505dae9aad48064e1ad16bf5279a976170efbad5f6f4cce3482aa0d359"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/flexkv_connector.py",
+          "sha256": "bf1c9678b987123a3b541616ee4448db1e68618d28ed7c0d8d8036dc3415dac1"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/example_connector.py",
+          "sha256": "51a555df5a4838cfeef78d291b3722ad8f6e37e4f492de5ba919589f7b541d11"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/multi_connector.py",
+          "sha256": "b0f2d2150fcc695a7e3fca792f7e5baf6cc0c053ef9cdbe2c1a5e0a50e5f43c6"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/lmcache_mp_connector.py",
+          "sha256": "eb8305bbf4af9a413176f9b62972640b77c9578e11febf2cfb916fa88f07838d"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/decode_bench_connector.py",
+          "sha256": "a81357fb58b835bce7ddc20a3b869624078e23b10afd255ed5ea1b8017bb9bb6"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/ssm_conv_transfer_utils.py",
+          "sha256": "69955345d1cda4e1cb0c8bab501e7ae8beb4a3087f50a3cb44f84a49502d9fa0"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/metrics.py",
+          "sha256": "c491945d3443a3875275bebdaa613dcbb84c65fb7c20481bd370973bae7d0e5a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/moriio/moriio_common.py",
+          "sha256": "7a9a81f5eb4f495ca1d5aefbf4995afd19a8376e6a93ed916b58a68ae14cbd92"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/moriio/moriio_engine.py",
+          "sha256": "2870e8e3bc1b1db0dd3187b1f299a2460c93d21ba641ee2ca4f0baa1be8281b7"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/moriio/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/moriio/moriio_tp_mapping.py",
+          "sha256": "882e70123903ecdaf6e9157578499e56577d7c4d68d03a3cbd1d45e506b14411"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/moriio/moriio_layout.py",
+          "sha256": "699fbc89548e5b8c9f1073367ab0d6b9be00a7eaa7c313110b42c31d69ff371e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/moriio/moriio_heartbeat.py",
+          "sha256": "500a1b017af44e5e562452a0bc97394f793d11c87c34acafbc72dd6b5eeb3027"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/umbp/worker.py",
+          "sha256": "0e375fc3928c789be9536eae758a1210f0e620d2db7d3bce14728ad2fbec62f5"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/umbp/__init__.py",
+          "sha256": "063eb04d8022fcfe2e7fe7aeee0d8f95fccca281096a8eb41fc3c2b65ee2dc11"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/umbp/data.py",
+          "sha256": "0047cae19c3bf473879194314aac7874e761d26ed73595a608cf189618ce54e2"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/umbp/connector.py",
+          "sha256": "73ade9e5dee54218ada73c71a7967cedb24fc75e7fc60e1d91af18616278ee4d"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/umbp/scheduler.py",
+          "sha256": "14da54c8dc91731a278da0a51aee949eae185b9fcd21d4828a39ac399ffd7e50"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/umbp/stats.py",
+          "sha256": "db4038928697d0bbddf9211e294b9d899e586d2d9e25281697ed767c3620b220"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/worker.py",
+          "sha256": "fbeaf7134e8b1df6132af26f3c1bd8841b565bfa25894b045829f09940782f1c"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/config.py",
+          "sha256": "088dfc071ea2acc99b40ea8b67afac1dee96c47af4fb74f638286171f8a2ae7e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/events.py",
+          "sha256": "b1cdb9a8eab3e72e6b7fa52043d39937ee0396fc5a0ad48b0ea98a6537e3b119"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/canonical_mapping.py",
+          "sha256": "79cdaf6c87b46acd6b3240067413039633fe212a4ae0019b2f7decc0a17d9b6a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/common.py",
+          "sha256": "ca4e5a30f63963e9019e6cf83d9c084bc35ad61b17f1cccea167afa3f4035f33"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/scheduler.py",
+          "sha256": "695804984112565fa2401e6c82a9b82562a6fadcd1ffb3dbaccfa96e3ffbb96a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/state.py",
+          "sha256": "6060e1b1a387bd3e4752363d45b89505997f890916b961edb919d08420b1108a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/metrics.py",
+          "sha256": "30c4d5d8ab7b9fbe66cab6bf031d2df55f876ff7cfb3e4745490101acef163ff"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/hf3fs_metadata_server.py",
+          "sha256": "b68a62a4afe277b70fed4a3ce132cf6d5a1a8dd93cb6f43acdbc35277bd8060d"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/hf3fs_connector.py",
+          "sha256": "6d2ea246802ec13e5dbf4d92dd56989514781bf72ae43719e402cb8688e7f978"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/hf3fs_client.py",
+          "sha256": "ae0483a6640a66e29e9e6023090628a6f6fa472b8516ba2d7c7496f58d244a8b"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/worker.py",
+          "sha256": "5134a36ac100ce7a64f5311029a37ac12c38d91093f63100f51f7fe53ea7c3ee"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/pull_worker.py",
+          "sha256": "2398e58ad54508465464d61a16a21056a485b7cabfadaa514186911f9be08b7a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/metadata.py",
+          "sha256": "10884981297b1913ebe2144febc556def6c5cf942b753b5cb67e4b06f29962e4"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/__init__.py",
+          "sha256": "cc3145fe3b6d219a267bf40a0f7c0cc9430e4289f94acab2df761b99b671e7ba"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/tp_mapping.py",
+          "sha256": "92c04bd9818eb6e88becdc5ab4e5e4b9f0a947922a249124f31846b65f0261f6"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/push_worker.py",
+          "sha256": "acaa690e9202b46f6df22dfc52979ad2199ca2d6cbdb61c5e05d27c49644776b"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/base_scheduler.py",
+          "sha256": "9afd61f981e130e9259db403c638e8aa87fa807cc387d0127ab2699cfa3446cb"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/push_scheduler.py",
+          "sha256": "7b46a119ff0a0870df8a21b7b83294cbacc2d7388402813c247e551a7bc9a3c3"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/connector.py",
+          "sha256": "a6294d0efb6a8007cee783d54cc8e19e6e7e4b1325365291405d62a0cdbcc6b3"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/pull_scheduler.py",
+          "sha256": "71c24c5d03b97baca11ca21fc94d0ca7ac3ea352c0cb67c9bda71478475606b0"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/scheduler.py",
+          "sha256": "09f1bfe7075b926b26a94529480e33b62c3ac273ff826f6c502084f08b1b2a08"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/stats.py",
+          "sha256": "0750aee1dd19a3b840195ed3b3bcd0c10107e1717c5d37832dd534af4b408259"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/nixl/utils.py",
+          "sha256": "626cd8f969696ac33623cfdf37d6ab0a32d4fc1b6cb982cccfc5e7226ef264a8"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/mooncake_utils.py",
+          "sha256": "7685719620910675e1fbacc565c01ff50a5030bb9b217022e86bdc5d23c5c983"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/transfer_engine_registry.py",
+          "sha256": "2512ede000ed8fc27bd4e754f2627a512ad04a4b64ff03d2f0afb6df1a28611d"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/mooncake_connector.py",
+          "sha256": "aebc5523e9c56b974399c755f6dbbe2bacf66292007427ef896dbe0bf11b688b"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/stats.py",
+          "sha256": "29469c688af6c4bc3a1129bb4d0da28519f4e812f5e64467abb07d3dae822f7d"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/lmcache_integration/__init__.py",
+          "sha256": "c53be9796e76cde637514bfc40a525d8c09bb2784b406cb516790d8285dfe433"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/lmcache_integration/vllm_v1_adapter.py",
+          "sha256": "f8cb6b2df2ee93ea8d12bf573705e90febf2d3bf48c944c0f76622feb79cd22f"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/lmcache_integration/utils.py",
+          "sha256": "2ffc25e76727aae587c5b78035856961b06bca75211450ab95bacb4b333f6021"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/lmcache_integration/multi_process_adapter.py",
+          "sha256": "537cc4f0aef8a12165b3e431dea13eb9cd78b9295917a4ae614c9ac7ebeedc93"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake_store/worker.py",
+          "sha256": "7555188097db3900dc5d798663d226a053a12028312c2328aad71a8cd6d88d97"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake_store/__init__.py",
+          "sha256": "e3c55cbb0d7a8bd47df6f3378835644645f5d3bc89b45793b5d5a02d013e5c58"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake_store/selective_lease.py",
+          "sha256": "e52028423231703a627ee03b6224ea69c732af58ed0171f86afb7dff932c1c8d"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake_store/layout.py",
+          "sha256": "0790a0deb15eb3ec20df8e1f5ac58064913acf316243cc0475e2c505ae6b5e19"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake_store/rdma_utils.py",
+          "sha256": "716e5042edecaba36c7ca763474988f32fa09c2668b8260260149df610af8f83"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake_store/coordinator.py",
+          "sha256": "2af7f0423d847ffcfd32bd6534a1a5e10c45f63fe15dbc0c85e370ee2e17d650"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake_store/data.py",
+          "sha256": "aefe238d3c7dca242059ab010da3978ceaafc7d0b7ff4d8ee0ad69be4f0dd71a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake_store/connector.py",
+          "sha256": "5b93852d8f380d6a74507bbcb87ebee9883789528c65d0965ceb1c96a3b62890"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake_store/store_service.py",
+          "sha256": "4907fda8b8d476719863fd01fad86838303b7918a53c5346037875c4d056e92e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake_store/scheduler.py",
+          "sha256": "9cccbd7a72208b3e73748c84f6701c3a05c60f17279a172246beb74d1f90761a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake_store/protocol.py",
+          "sha256": "0b78ecc063cd094efa999c7111c9c623974d077463d6a8f2c9c07c2ecb5cd579"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake_store/metrics.py",
+          "sha256": "99582d860fb6f721f7c05562e67243eca1f4e33734f4e8e1337ab37738aaf117"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hisparse/worker.py",
+          "sha256": "592764f89a1f5dac596a225818950d0930d366f2929b320e218242c4da95e6f2"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hisparse/__init__.py",
+          "sha256": "e3c55cbb0d7a8bd47df6f3378835644645f5d3bc89b45793b5d5a02d013e5c58"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hisparse/connector.py",
+          "sha256": "432029ce58a6a5993baea8da9f5ac216c6c3de3d6c53d85a4195bb3b1107289e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hisparse/stats.py",
+          "sha256": "dc42427d46583686e3ad40f3f0ee8bd81e03853a49cada4ac7dc53ce398e36a2"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/umbp/runtime/standalone.py",
+          "sha256": "2da2df444f344f6bad1646637c1272a574fb6d2ab0bdf41a04e0b25be5ad5c0e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/umbp/runtime/__init__.py",
+          "sha256": "1557fd4bc1b0729e9b79ebc53c715dd9ed64d996b6e415b08622d6cba6953579"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/umbp/runtime/base.py",
+          "sha256": "a7a46b64ee61ba47d5c2af64cd77ee72639979e53fb1f3561e6ddbcfd946fe29"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/umbp/runtime/embedded.py",
+          "sha256": "45d922d96cb378b9f2d51f1ac97c6e53b9c3ac7adeb23f73925439d7987b1365"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/umbp/runtime/factory.py",
+          "sha256": "387b6c65ccb0d1d6341fb782eb596c22e6c4f846ce6334eea5aa3a8356ea9269"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/store_triggers/__init__.py",
+          "sha256": "7a4eb512528974c634e5d431bb68248fff35be8d851079db2223d5c5a2b22b9e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/store_triggers/on_handoff.py",
+          "sha256": "36e66b35442107a36c504443efe566b75bd284fc737629c2dcb51719f63646f0"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/store_triggers/base.py",
+          "sha256": "bfcc5c13fb6074a6cac0bd17bf9955391958abae4e81b3e7a4eb9c02f4c93e47"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/store_triggers/candidates.py",
+          "sha256": "3c482678130a76511de14eb42d8bf04fc18420b00a9414cbbfa69c12954c9dc8"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/offloading/store_triggers/on_compute.py",
+          "sha256": "3150c0079801610b396808a00941e4b4ae4c0db63d1b91d7d87726c9aa5f5483"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/utils/hf3fs_mock_client.py",
+          "sha256": "bec61a9b0c4b9124b2292d7646d76411da44396389349b53cdcbc46353c8780e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/utils/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/utils/common.py",
+          "sha256": "fd4cc51a38f040318a646c0f4ce0b85b3721c7017caf0f16ddf183f014c98e80"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/hf3fs/utils/gather_scatter_helper.py",
+          "sha256": "067506f7900b718b375fb9b4f1c4f0839b24abeb1870ec012db4ead03b56872a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/transfer/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/transfer/backend.py",
+          "sha256": "e9c701d8150517d9b217c990e18688ab57578c87a940e41fc8692709f986269b"
+        },
+        {
+          "path": "/vllm-workspace/vllm/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/transfer/te.py",
+          "sha256": "772e1ebb0f510cb658cf4f87c96e05da3197568f2bb36a5b4556dfc483191cdb"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/hisparse/connector.py",
+          "sha256": "1a149d4eaaa26d91dabc671cc9e41d83d621fea8403d7bce8f1f8fbe76aacaa0"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/patch/platform/patch_example_connector.py",
+          "sha256": "a5c11e899ed43480f30320b195d7ca4c9e8c12370a3ddfb0a01d4f30ad63ecb1"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/v2/kv_connector.py",
+          "sha256": "1f8112d0ea12fc0ac9e68d726c9ace942fc794a12a672612d2a600e21819f19e"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/observability/ms_metrics/handlers/kv_transfer.py",
+          "sha256": "b73f11e557baa0f80201ef72d544409d425c50d8bbd43e92659cd4dbc261f4cd"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_memcache_connector.py",
+          "sha256": "2891353bdc34f72cf5464db6e68653b56a0f0fafa9321876b1488ae59edb7d55"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/__init__.py",
+          "sha256": "e333a255cb103765432b88aa1c74add557519e3ec72e351dec0f2a6156db77e7"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/ascend_multi_connector.py",
+          "sha256": "27c3a974e7a44a0ceda2fad0b87f503738e87054bcf2f09411dac82a872e8f3b"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/__init__.py",
+          "sha256": "de5a8fa1be92a70393fe0f064d6195871dcb3e8848732d39433f75146f808d10"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/mooncake/store_backend.py",
+          "sha256": "89d396d466d6a7ebe727753b4e03f9dc75d35622c88b3395d6804556a8d208c7"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/mooncake/worker.py",
+          "sha256": "206425965066440ba44b24af0216dabde78b4ed3602e59ea36ff749e52716834"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/mooncake/async_store_get.py",
+          "sha256": "02e684321d3d5c8355f34aa99208aaa9b98a08555d3ee28d604045d4ad19c7a8"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/mooncake/__init__.py",
+          "sha256": "9663d88c2b2c80ca4d92ef6bde73cdeca0ff45096c8a6167557f377962b9bc9f"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/mooncake/memory.py",
+          "sha256": "e45c867a03fe79a8dccc18bcf650fcf17d364ee1219c542c58cb9d9e74872b7e"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/mooncake/connector.py",
+          "sha256": "0b9b7759998291264e959a9229b5fa70734c534b788e7f87e0dc421034e194cf"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/mooncake/scheduler.py",
+          "sha256": "7d68e6074838de73aa984362ede0a12f786f42da97e920853ee5674f64785a67"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/mooncake/store_client.py",
+          "sha256": "41b3491c11167d1e13ab2f00b8c8e31d726c35cb7a4f0fde372824310faefccd"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/mooncake/transfer.py",
+          "sha256": "3fda5ae6665f0f37971032b148ebd9aeaeb8765c449e526d49b81d2cd2babeaf"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/cpu/worker.py",
+          "sha256": "4cc70073905514fe348da77c8bc192fbe804eb3280ccd4c96303ae07ca0c723c"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/cpu/__init__.py",
+          "sha256": "9928d02db976a14b96ca2c1a8b584ccaf3a7d9c7c9640bd0f411f897ceec845e"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/ec_transfer/ec_connector/cpu/connector.py",
+          "sha256": "09f0014693dbb9b3e0d1efddea7098dd68c88fb99a2f972d2a7e5bb06b8c31f6"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/sparse_kv_offload/sparse_kv_offload_manager.py",
+          "sha256": "3d1c2d3ca6391ee3b6f77cc47e8e44fbf79e9ceac94e0bbc90bd7d212824e20d"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/sparse_kv_offload/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/sparse_kv_offload/request_identity.py",
+          "sha256": "cc7abc98255cafbec48ccadbbc918c4ea9ad7d3f52082e8296df692fb71d6f0a"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/sparse_kv_offload/copy_sfa_topk_slots.py",
+          "sha256": "7d2b4817f343ab02fcefc25ce344fc1dfe59c99b1e29e5c3c2a5340fbf4598ca"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_d2rh_connector.py",
+          "sha256": "f9cadd34a17131c8ddf4a445b5cbd26898cf25e9da2668337ad9a2e8d535bddf"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_hybrid_connector.py",
+          "sha256": "8e990422b41dcb9b068ad41917527fb712bff828e065d5eb148b98d7b0e60195"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/hisparse_pd.py",
+          "sha256": "203323ad9c7182a585eaf7ccd6df7a7ef7461d94ecc4d77af192be1dfebe17d7"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_layerwise_connector.py",
+          "sha256": "ba6128953dad5b5f1dfc21d81f65cd0eee4cd126e73867c622159a4ca36c2716"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/utils/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/utils/mooncake_transfer_engine.py",
+          "sha256": "59db26627077a643bd37356936a700b645872f732335e020ce0039026c86a795"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/utils/memfabric_transfer_engine.py",
+          "sha256": "ff88e9978bb6c4364aff871ed68fb162e4e36d64df91f0d4c5130d0451d09569"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/utils/utils.py",
+          "sha256": "64be29de146a8271910d7cca40564148d0da1a76177f82fd9647920e1dc39ec3"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ucm_connector/__init__.py",
+          "sha256": "b1cfa4849f7b993c3db4517c0c96d23011542a7a0b106e7d95af87770bd93b7b"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ucm_connector/connector.py",
+          "sha256": "28c69017a2dc65e0e9394caf46837d364cbe7adddeb562093812add59b9b83ca"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/kv_offload/__init__.py",
+          "sha256": "a1566aacda5033de3341bfbdb14fce18a1aff03d9f0426e9ee23990e6aeba9da"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/dspark_prefix_layout.py",
+          "sha256": "a5f9adf30aa8f6deb7686ec3bc3ad7305bdfad45a541e01c66a8ea1ac78fa583"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_worker.py",
+          "sha256": "8ed66809a6521d3e701fcbfb41e069865da3e9c53e2254864e4d500af9cf41dc"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/attention_fence.py",
+          "sha256": "28fdae5b53ff250e141461ac0fcf157ab1ca458da119a034bf0490ca34caf12a"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/buffer.py",
+          "sha256": "2f1430fdc06a3a6a7be26213efa49870d043b149274f27bad29cd349f860bf0e"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/metadata.py",
+          "sha256": "8d7e4aa6881444b380aef91a8c72646ed5913cd10bd01fd0cc7595395c8017a2"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/ascend_store_connector.py",
+          "sha256": "08e949b8c0044ef1f15f9b72a5d65c04e3310f504572202a94d2e20dc3adc0ab"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/in_flight_save_blocks.py",
+          "sha256": "5b7090bd280b3f132839686a5c56a348ef17958eae52c7dfbff51a13b3e937ec"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/dspark_prefix_cache.py",
+          "sha256": "48997e6f4432b3d1b0f516c937aca792b1b10bac927b968dbf93dfc320cef105"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/coordinator.py",
+          "sha256": "f2700b3dfcb5a8e22412c0142f35c94b9b50766ab0e459105006bddc055cc133"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/lookup_key.py",
+          "sha256": "3e2b4dc8f3b603e0a33392b5c4bd4c5d2bd0f2fdc4cf89ebe6d5badb6104662f"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_scheduler.py",
+          "sha256": "132cb38cc133f86c53cfbb3c5f0cb3a4ee9dc1d1f2f27f5e002f523981032ac9"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/metrics.py",
+          "sha256": "521626e80978c040d67c0579d0ef2d1b6d643dd48d67bf5742b261de4446a97d"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/kv_transfer.py",
+          "sha256": "236c6f8c190bb450ddb6965e8b7de4686f46161f6ba3f59d4705563f0f1e6004"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/kv_offload/preempt_offload/worker.py",
+          "sha256": "c6c8e5fe448b130ecf022388d0bd34e8448275ac12fb3d69df2c1b275b0eed2a"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/kv_offload/preempt_offload/manager.py",
+          "sha256": "c2c63152e5c72fce6606b57cdee6b9e83af5c64b0a9c0b2e3a1c0b5dcd1c5600"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/kv_offload/preempt_offload/metadata.py",
+          "sha256": "ef3c26e92cbba0129b2f85a0646f48a0d558eaa6ba9aeb91230e9191ee369145"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/kv_offload/preempt_offload/__init__.py",
+          "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/kv_offload/preempt_offload/preempt_offload_connector.py",
+          "sha256": "c2f7ef0ecb663a8d97b4b0ea5d6cbd645314f789d80c56976445da107bd799a3"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/kv_offload/native/offloading_connector.py",
+          "sha256": "53c5f32380d0e613ea180139ee74f4af5e5daab4760d3097718ace5d4d944b36"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/kv_offload/native/__init__.py",
+          "sha256": "c50fa57c1c9c938a36c5dde4db7bbaa4163a78aa26083165e0efa188019785b4"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/kv_offload/native/npu.py",
+          "sha256": "b0d1750c037064397cb847806fbfdb63379091f5455128257f4d053b31af2c42"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/kv_offload/native/cpu_npu.py",
+          "sha256": "312cd4f9b4535bbcb3b89d7cf13d6e8b9affd904dd9feee7b9cde4693997e59f"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/layerwise_cache_layout.py",
+          "sha256": "d480d41111275ba6d38d33cab87a79d90111a36c79b2433a5526dcbf0e1f3b92"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/pool_worker.py",
+          "sha256": "9f766a4ed76e97cd9b3fa11b9978aad231a05b30925938206d70bd3564981740"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/cache_planner.py",
+          "sha256": "631aa80e94526768388334400f104e66d789caf8a9ecc768ccd5220e33c5fc13"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/metadata.py",
+          "sha256": "f028ec73d06d787cebdc4d756b0c89c66b0d5f02dec8166cefaef2ecf30c403e"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/__init__.py",
+          "sha256": "9d79a2bc8de9a5e0351d0c5a8d36db7c93bcb4c4b5185176a2c404a26dda1ca4"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/pool_scheduler.py",
+          "sha256": "f2b3a9c4e09ef630d9039f58359f11456f8955fb77e6798e0d170071024e8dc8"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/kv_transfer.py",
+          "sha256": "807e8a1051d80a972ec5857aefd756ec01156f0ae07fdd4336537e6d900d464c"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/hisparse/__init__.py",
+          "sha256": "8d5fc33dc257689605aaff85ab772dca6f11f6c9a1c3b5fafaffca8470a89582"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/hisparse/draft_host_mirror.py",
+          "sha256": "ec9020d3479611832cfab53a0afa01af689a12e4f39a5497d1ce87a8d8a13f12"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/hisparse/layout.py",
+          "sha256": "c6dd2ea1994d563f5153539b2dc9335ae30aca9f00593a2c53706af4d2c69764"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/hisparse/admission.py",
+          "sha256": "b05e5b06244d2051aeed1dfb2f1de3a7f1b786d67c0652b421868702dc250114"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/session_tracker.py",
+          "sha256": "b6149089ecca9fcf251fe60c2846bce28f566c2f2990160e74fb20e0a9db9ccb"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/mooncake_backend.py",
+          "sha256": "1fc735a054dbf34495bb13516a372f4d240007530696534fb78957e7c870b43b"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/__init__.py",
+          "sha256": "d5ce20e1420a9ac929a655d2e6ee3b7ebfa8df409937af53de4e05a296950511"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/base.py",
+          "sha256": "51fc84bcf963ca9247389c25b10cca7e63b5e63a021882f8b5b58511e911f12b"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/mooncake_layerwise.py",
+          "sha256": "bff0e4b46a57754c2d8325078f87ed2d8af38fd9955a04221133c2dfc80cbbfd"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/yuanrong_backend.py",
+          "sha256": "86c8f8fcd8db123c3a6f2cae399059e2ba2ebfa83663b149254256c3fd7b14bc"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/layerwise_keys.py",
+          "sha256": "de2d3d3c917f6c67532a0ccf446e4b9242182c713cbb456b50185a6e0fe62c7c"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/memcache_backend.py",
+          "sha256": "7989fc23d380fa0a020df6e880a872f0c586294556be753286603ac70bf5e8c0"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/planes/block_key.py",
+          "sha256": "86ce45e0cd5d023e7abe76bd57fcc74e7cbd963d710f085f736b15e62349d8cb"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/planes/__init__.py",
+          "sha256": "2c4fafa98c6c82d5a943e57a65f9c0db446ef7df7ad067ee47329e98d59fe9ac"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/planes/base.py",
+          "sha256": "c913f77f0d7d4a6bfcf5f4904c2025137e4f42ef79bcd2fb07a46a179e8c7f84"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/planes/gva.py",
+          "sha256": "adbf5456dff1fd3aa2356f95b219d6349536dc9b6900a5f7089aa7ae9588f7b5"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/layerwise/planes/block_key_offload.py",
+          "sha256": "6d1b184b8f6ea9f5e23f02322dc7e79ced927465cfc786b0f2f0a84aac3a48b5"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_sfa/worker.py",
+          "sha256": "acfd26dda9abe8e8eea0311e2d4df65d9cbb36edb5ea38074eec938bf40cf612"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_sfa/transfer_targets.py",
+          "sha256": "c37cf11ef21f72182c6d3aa2edd51646a98c90fb025df1d8fae269afa4e98ac1"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_sfa/host_partition.py",
+          "sha256": "58ffc70d47b71bc2f135278743dcdf947e6f7bbc50bd312caeb7c59ceb28388e"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_sfa/config.py",
+          "sha256": "7a0c15a77eda99ce0057d2641bfab077f4f3cc06af62fc5f68a293aba304e2a2"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_sfa/metadata.py",
+          "sha256": "22c6c7d9045d638acae0cd7a9b51c6ba82cdf4436659d737b0b4a76391923a89"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_sfa/__init__.py",
+          "sha256": "a4dde025205497ed198a8cce5e34d2583d67ae508f3cb5e833290413a2496a97"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_sfa/adapter.py",
+          "sha256": "39071975bea2a77ada73343c600b5bb1b78eee60c810bd1b3d8757cf32923d84"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_sfa/staging.py",
+          "sha256": "b1f46a70267a04f4995e403dbf156b3a8695385759c6f74e114b75d622392e5e"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_sfa/connector.py",
+          "sha256": "46f43f6f895ea37f7d5a5cbf3529679d92aea381f9918cac06e328967490203e"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_sfa/scheduler.py",
+          "sha256": "07646032bf4c5b68a9f316dfc8c63c8276e2e68ed1b7ee99c618e9c4d0f5f097"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/send_thread.py",
+          "sha256": "e9b6f18029e378e59f9752a0fb580d09ef7a9bb5f855f8eee20feb66eabeea08"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/worker.py",
+          "sha256": "8ec231b3af0fbb3e7972ece2e070c690cf434f9db82c940bc37c23c4204959c9"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/__init__.py",
+          "sha256": "72e09adbf969a42c8cb52fe8ed6b48095b8d80fb7fc961ae746af29a5b21f994"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/read_thread.py",
+          "sha256": "173389ec0239e848046c8ac506099bb7be0eb29fd4009a1b1931499452820888"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/dspark_kv.py",
+          "sha256": "c71d44944eae93bee564221cc6643a5f869ba070ba0d4f6df5ff8b900c988224"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/dspark_context.py",
+          "sha256": "78ef05269dee2daf2107428e5f7dcb839d8ea0db67306a277d98ba6a6a7a452f"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/connector.py",
+          "sha256": "a6f312b79e07aca577c84c52cf2900975b6e0dfdad5d04e7a4195ddc63c39f9a"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/scheduler.py",
+          "sha256": "6df60b5481c204081a594d672b359d46b54987328fdccf9e98121521d27bf148"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/protocol.py",
+          "sha256": "fcf82875049133ea96de99d074d6ac529242d80f3e834e33d0840e73288b5a08"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/transport.py",
+          "sha256": "80f92a89b1e46b0f785cfeadef9def2cd21ab34f1edef0c3b83852134d4c27f1"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/pull_worker.py",
+          "sha256": "6b6859cf1fcbeb22f68dd79fab8fea584014fd4c39e93f9f898814ee5eb34de0"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/metadata.py",
+          "sha256": "8e4ddc97e8415846ee5d9293d37e40a2b480b3a0b4a3a441c0d37be4113f3d7e"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/__init__.py",
+          "sha256": "09758b44a52abffda9db83da37d2268177b28b68fa275b1de51b4b9c5c038635"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/heartbeat.py",
+          "sha256": "f167dd958c6a3e96918e513b51f3eeeccd97df9f0c299f228e95cd9cd86875e0"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/push_worker.py",
+          "sha256": "2a0c924dd33025dae62bc33dad619c513fcc73d7536cc38ffee633c75680b071"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/base_scheduler.py",
+          "sha256": "72d76704537bc40c63b80eec542e0cb5fee5cd4fc0f1fcc9352aa9c5785edca8"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/push_scheduler.py",
+          "sha256": "20a8d3e15e5ef0d7893ed238b58d3bf107e8b583a9a391518af1e62635bdd411"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/connector.py",
+          "sha256": "5ceb8c082b39bf2a2f64406909833597309c8bf7aeb582ed97503b2ca34c712b"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/base_worker.py",
+          "sha256": "3742a003020edf89cc41783d19913e4275838406be47108ed01066255a8a4864"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/pull_scheduler.py",
+          "sha256": "4701dcad92f0ab59fc9bb28245474105862fdf112bd96a5dab27763290222f85"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/stats.py",
+          "sha256": "090c2a6d66264d9c30541c964a3ea8c3f678a531b336185c2ae14c053949b26c"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/utils.py",
+          "sha256": "2a7f9f101635f6763c7afdc52c06612b3ccbafbdebce3098bb99980adcd434ff"
+        },
+        {
+          "path": "/usr/local/python3.12.13/lib/python3.12/site-packages/mooncake/mooncake_connector_v1.py",
+          "sha256": "6166489e4f9a08195f774d973ef6fc3c2c0b297981c531f1c3191abdad65698b"
+        }
+      ],
+      "examples": [
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/ec_both_encoder/ec_both_encoder.sh",
+          "sha256": "f1e2f82222ff54dbbab17be540980a856cc3d4bca3b4f20084251c4799e3262a"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/flexkv_connector/prefix_caching_flexkv.py",
+          "sha256": "3e0b50014419e2c0247e9d5a4a52d752856aac46a8426b468bd29d9b10abd4b1"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/example_connector/decode_example.py",
+          "sha256": "82cfbee7a58cbd3b4d0b2017f538ab32142b02de9f363df789ccdc791e35719f"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/example_connector/run.sh",
+          "sha256": "c8eca5c75f2b02078da999b786710b3bfcb826ac703bdbbfeb93751b9572aba6"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/example_connector/prefill_example.py",
+          "sha256": "e4418dbbdd73aeb46735745f842b2ebdceac15561b4662d0bee12c346d51d0b2"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/example_connector/README.md",
+          "sha256": "77f9534422076d9384d84d8c5565734608dbac1d6df7f5e8b0911cd05f256c97"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py",
+          "sha256": "815d1b9fd38130551665c3cb3b81a3e764bc6eb64c94891d8812cb7c0cb023a8"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_serving/README.md",
+          "sha256": "59aca94bfc4079dfd03b86320cbfae781f6640bb5a4cf6944aaf068f8c6eb352"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py",
+          "sha256": "46b1ef52217bf4d728a521d7bd6cb1f5dd69374fe30267b758ade7e43491e223"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py",
+          "sha256": "e7ee4c3fae42e60d49b46352c70b51e8daa80191f0eb2e3c644373f75e0d0adc"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_serving/kv_events.sh",
+          "sha256": "452ba8f19b7d58be390a54d1cc271827df32d2e99d94688825abead374d6ba8e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_pushconnector_demo.py",
+          "sha256": "883554fd59282078cb1e4744090c149efdae3188fa33e27d0100cddfbebb00cc"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/mooncake_connector/mooncake_connector_proxy.py",
+          "sha256": "ed6d75b20026fd8714748e6bd3803b1ddaf3857f76ab6f397dbce52582d2e16f"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/mooncake_connector/run_mooncake_connector.sh",
+          "sha256": "fc83fe720becd8aaf1251615c2b63c69c34dcc174fdea7efe80ea5164f65d325"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/kv_cache_sharing_lmcache_v1.py",
+          "sha256": "76881eea6a3567ce7e0cf16fe739aa6e7e7c3d3f56107e2b6546a937c7e18cf5"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/cpu_offload_lmcache_mp.sh",
+          "sha256": "499fc5ded49c665819cf763e1ea9a31de3d750e01e0ace30909516aaa1b27e80"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/cpu_offload_lmcache.py",
+          "sha256": "93f2fd88d13cdbe625aafebf9def58d540f22da44409184c4c00d0d43e2d934f"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/README.md",
+          "sha256": "71c97088b0b35c6d9b89355713e5532b4ceedec1e3493a7d327e0952be3f70b7"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/mooncake_store/egm_provider.py",
+          "sha256": "05f77f427a3a42c21c5891d9558d70f29230e8d8352b6d8cdb97680ed2dbb697"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/kv_load_failure_recovery_offline/decode_example.py",
+          "sha256": "90e7de84e93e93a6dfac40fc66729b4b46f7160516178b2d7209f8486c506a70"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/kv_load_failure_recovery_offline/load_recovery_example_connector.py",
+          "sha256": "142ff5a9d05df8e7f85641eee940b89c8393033c601f7258402bfd7b9c89ce9d"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/kv_load_failure_recovery_offline/run.sh",
+          "sha256": "383fc7eb7467a40e9e5548d1805f9e071e0afb47608a1a4edf6f2ba784f78499"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/kv_load_failure_recovery_offline/prefill_example.py",
+          "sha256": "3d35fac4be5ac4ec239d8931350a76057dc5c90d34ab5da65041b40bafbf8f81"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/kv_load_failure_recovery_offline/README.md",
+          "sha256": "e8a1d4fc92542bc5a7b67fbb9f0fe1af644393ea5f92e8391ca54222146a7713"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_encoder/disagg_1e1pd_example.sh",
+          "sha256": "352c34134e33b32e8b2c3b86bac44d6ceaee6fe6985047f6c102779374775cbf"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_encoder/disagg_1e1p1d_example.sh",
+          "sha256": "cf4bc616572cc5a4ff7a9c90ebe7ac3cbe4b4b7d9fd29e61357ad00d6ada214b"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_encoder/README.md",
+          "sha256": "1b723a01070ad80f44531633525fac6da946ea0ba9eb01482a349e34c99efac5"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/disaggregated_encoder/disagg_epd_proxy.py",
+          "sha256": "cc5d53cb5ec651802df6220f5025ee2ae9d27796bc63eaaf6c2bb39e89155526"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/disagg_vllm_launcher.sh",
+          "sha256": "ba494a357c3a052aa5642bdd1220bf559c4dedfdfa53a6f7ba4b794475e4460e"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/disagg_example_nixl.sh",
+          "sha256": "0a90813ed6de16698afda9a3f0abdd32979dc913b88b4f7e68bdf300b768f8ab"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/disagg_proxy_server.py",
+          "sha256": "39aff5d567693fd1d4ae5ac60e212eed403e4f808a5dc5b1251ee94461ffa1fa"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/configs/lmcache-prefiller-config.yaml",
+          "sha256": "4b13bc48cab7728f581b3e039903a2a6a07865bbe0cdd239c9b1fe56c9f1b242"
+        },
+        {
+          "path": "/vllm-workspace/vllm/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/configs/lmcache-decoder-config.yaml",
+          "sha256": "0457a56929058bedd968271d876ecf032f0823febacf201932dad87c9dbc8a99"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/offline_disaggregated_prefill_npu.py",
+          "sha256": "1b5da284a1c4752f95ce1ac8939ea867cfa8c53560cb2a0f250d9f909e0dd4d8"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/disaggregated_prefill_v1/launch_single_node_pd.py",
+          "sha256": "33ea3b60bb1b7c0020de307474961763a550c84c43ef6ba7dffa9b2c6bea51ce"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/disaggregated_prefill_v1/load_balance_proxy_server_example.py",
+          "sha256": "1ed5d01c7058c32b9ee220f62c501efb07f064269fc883b61ea8262da53cd5c1"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/disaggregated_prefill_v1/README.md",
+          "sha256": "ddf0d8479e809b63b99de64b4948d5aab412dc87ca7124c4caf4390783369449"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/disaggregated_prefill_v1/mooncake_connector_deployment_guide.md",
+          "sha256": "3b2da307ae1e2014b6355d0b80eb08403c32dcc6a5aeb2c09b7f7b432f4a31bd"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/disaggregated_prefill_v1/load_balance_proxy_layerwise_server_example.py",
+          "sha256": "980bce8b2b3e7f201324425569a62d5d06c9592275e1d4f8f2c48b2a19dda07f"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/epd_disaggregated/epd_disaggregated_guide.md",
+          "sha256": "baac30aed4e60c132d3f1110a875ee85919ea7d91aa95527e161f015f4e8a65d"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/epd_disaggregated/epd_load_balance_proxy_layerwise_server_example.py",
+          "sha256": "69361cbca909bdd56399fcb104fb5cd60021594cf0198a2c30fb571ad5f54b5b"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/dynamic_bucket_load_balancer/hybrid_proxy_server.py",
+          "sha256": "d73da1f1c3d6fa4b0692c72577ee164a38e382a157c17e77d28a2e2cd53bc70d"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/disaggregated_encoder/disagg_1e1pd_example.sh",
+          "sha256": "855a4a6f4149dffcb49341222532f086899a7f79d1c6c9f7f584a78efb03e0bd"
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/examples/disaggregated_encoder/disagg_epd_proxy.py",
+          "sha256": "0307858dd113f9955bd2980858518596e3927aa2e72ad9c144af90da59c74ac7"
+        }
+      ]
+    }
+  },
+  "topology": {
+    "exit_code": 0,
+    "stdout": "\t   NPU2       NPU5       CPU Affinity\nNPU2       X          SYS        0-31\nNPU5       SYS        X          64-95\n\nLegend:\n\n  X    = Self\n  SYS  = Path traversing PCIe and NUMA nodes. Nodes are connected through SMP, such as QPI, UPI.\n  PHB  = Path traversing PCIe and the PCIe host bridge of a CPU.\n  PIX  = Path traversing a single PCIe switch\n  PXB  = Path traversing multipul PCIe switches\n  HCCS = Connection traversing HCCS.\n  NA   = Unknown relationship.\n",
+    "stderr": ""
+  },
+  "small_model_search": [],
+  "small_model_search_scope": [
+    "/home/models",
+    "/home/haoran/models",
+    "/home/dcat-q38-full-20261201"
+  ],
+  "small_model_search_max_depth": 3
+}

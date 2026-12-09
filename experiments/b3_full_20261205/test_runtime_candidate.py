@@ -138,7 +138,7 @@ class RuntimeCandidateTests(unittest.TestCase):
         self.assertIsNone(r.owner);self.assertEqual(r.snapshots,[])
 
     def test_single_rank_generation_mismatch_stops_before_model_step(self):
-        r=self.make(members=(0,1));called=[]
+        r=self.make(members=(0,1),mode="acceptance");called=[]
         r.model.register_forward_pre_hook(lambda *args:called.append(True))
         r.enable('b3.row18.norm_output','one',1)
         r.exchange=lambda row:[row,dict(row,rank=1,generation=row['generation']+1)]

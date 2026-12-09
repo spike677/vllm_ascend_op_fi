@@ -1,0 +1,500 @@
+{
+  "schema": "dcat.p3.offline-rule-summary.v1",
+  "detailed_report": "p3-offline-rule-candidates-20261209.json",
+  "detailed_report_sha256": "9f6fa6d3b7c15434a4fe8279cc6e4a545ce5fc24b214d12a54a4452eb99207c0",
+  "equivalence_status": "PASS",
+  "public_names": 65,
+  "internal_recipes": 67,
+  "rank_recipe_rows": 134,
+  "missing_native_declarations": 8,
+  "models": {
+    "qwen38-w05": [
+      {
+        "rank": 0,
+        "no_candidates": [
+          "vision.patch_conv3d"
+        ],
+        "roles": [
+          {
+            "role": "decoder.mlp_output",
+            "candidates": 64,
+            "proxies": 64,
+            "missing": 0
+          },
+          {
+            "role": "decoder.generic_activation",
+            "candidates": 256,
+            "proxies": 64,
+            "missing": 0
+          },
+          {
+            "role": "decoder.input_and_post_attention_norm",
+            "candidates": 128,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.input_and_post_attention_norm.last_four_comparison",
+            "candidates": 8,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.swiglu_output",
+            "candidates": 64,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.lm_head",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.logits",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.dynamic_quant_projection",
+            "candidates": 304,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.local_column_projection",
+            "candidates": 176,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.native_residual_projection",
+            "candidates": 176,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.final_mlp_output_projection.last_valid_token",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "attention.output_projection",
+            "candidates": 16,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "attention.full_attention_backend",
+            "candidates": 16,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "attention.new_key_all_layers",
+            "candidates": 16,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "attention.rope",
+            "candidates": 16,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "vision.patch_conv3d",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 1
+          },
+          {
+            "role": "sampler.exponential_noise",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "tp.collective_buffers",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          }
+        ],
+        "int8_modules_without_pair": 0
+      },
+      {
+        "rank": 1,
+        "no_candidates": [
+          "vision.patch_conv3d"
+        ],
+        "roles": [
+          {
+            "role": "decoder.mlp_output",
+            "candidates": 64,
+            "proxies": 64,
+            "missing": 0
+          },
+          {
+            "role": "decoder.generic_activation",
+            "candidates": 256,
+            "proxies": 64,
+            "missing": 0
+          },
+          {
+            "role": "decoder.input_and_post_attention_norm",
+            "candidates": 128,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.input_and_post_attention_norm.last_four_comparison",
+            "candidates": 8,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.swiglu_output",
+            "candidates": 64,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.lm_head",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.logits",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.dynamic_quant_projection",
+            "candidates": 304,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.local_column_projection",
+            "candidates": 176,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.native_residual_projection",
+            "candidates": 176,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.final_mlp_output_projection.last_valid_token",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "attention.output_projection",
+            "candidates": 16,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "attention.full_attention_backend",
+            "candidates": 16,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "attention.new_key_all_layers",
+            "candidates": 16,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "attention.rope",
+            "candidates": 16,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "vision.patch_conv3d",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 1
+          },
+          {
+            "role": "sampler.exponential_noise",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "tp.collective_buffers",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          }
+        ],
+        "int8_modules_without_pair": 0
+      }
+    ],
+    "qwen4-w01": [
+      {
+        "rank": 0,
+        "no_candidates": [
+          "decoder.input_and_post_attention_norm.last_four_comparison",
+          "decoder.dynamic_quant_projection",
+          "decoder.local_column_projection",
+          "decoder.native_residual_projection",
+          "decoder.final_mlp_output_projection.last_valid_token",
+          "attention.full_attention_backend",
+          "attention.new_key_all_layers",
+          "vision.patch_conv3d"
+        ],
+        "roles": [
+          {
+            "role": "decoder.mlp_output",
+            "candidates": 40,
+            "proxies": 40,
+            "missing": 0
+          },
+          {
+            "role": "decoder.generic_activation",
+            "candidates": 80,
+            "proxies": 40,
+            "missing": 80
+          },
+          {
+            "role": "decoder.input_and_post_attention_norm",
+            "candidates": 80,
+            "proxies": 80,
+            "missing": 80
+          },
+          {
+            "role": "decoder.input_and_post_attention_norm.last_four_comparison",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 8
+          },
+          {
+            "role": "decoder.swiglu_output",
+            "candidates": 40,
+            "proxies": 40,
+            "missing": 40
+          },
+          {
+            "role": "decoder.lm_head",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.logits",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.dynamic_quant_projection",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.local_column_projection",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.native_residual_projection",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.final_mlp_output_projection.last_valid_token",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 1
+          },
+          {
+            "role": "attention.output_projection",
+            "candidates": 10,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "attention.full_attention_backend",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 10
+          },
+          {
+            "role": "attention.new_key_all_layers",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 10
+          },
+          {
+            "role": "attention.rope",
+            "candidates": 10,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "vision.patch_conv3d",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 1
+          },
+          {
+            "role": "sampler.exponential_noise",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "tp.collective_buffers",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          }
+        ],
+        "int8_modules_without_pair": 21
+      },
+      {
+        "rank": 1,
+        "no_candidates": [
+          "decoder.input_and_post_attention_norm.last_four_comparison",
+          "decoder.dynamic_quant_projection",
+          "decoder.local_column_projection",
+          "decoder.native_residual_projection",
+          "decoder.final_mlp_output_projection.last_valid_token",
+          "attention.full_attention_backend",
+          "attention.new_key_all_layers",
+          "vision.patch_conv3d"
+        ],
+        "roles": [
+          {
+            "role": "decoder.mlp_output",
+            "candidates": 40,
+            "proxies": 40,
+            "missing": 0
+          },
+          {
+            "role": "decoder.generic_activation",
+            "candidates": 80,
+            "proxies": 40,
+            "missing": 80
+          },
+          {
+            "role": "decoder.input_and_post_attention_norm",
+            "candidates": 80,
+            "proxies": 80,
+            "missing": 80
+          },
+          {
+            "role": "decoder.input_and_post_attention_norm.last_four_comparison",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 8
+          },
+          {
+            "role": "decoder.swiglu_output",
+            "candidates": 40,
+            "proxies": 40,
+            "missing": 40
+          },
+          {
+            "role": "decoder.lm_head",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.logits",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.dynamic_quant_projection",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.local_column_projection",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.native_residual_projection",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "decoder.final_mlp_output_projection.last_valid_token",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 1
+          },
+          {
+            "role": "attention.output_projection",
+            "candidates": 10,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "attention.full_attention_backend",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 10
+          },
+          {
+            "role": "attention.new_key_all_layers",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 10
+          },
+          {
+            "role": "attention.rope",
+            "candidates": 10,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "vision.patch_conv3d",
+            "candidates": 0,
+            "proxies": 0,
+            "missing": 1
+          },
+          {
+            "role": "sampler.exponential_noise",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          },
+          {
+            "role": "tp.collective_buffers",
+            "candidates": 1,
+            "proxies": 0,
+            "missing": 0
+          }
+        ],
+        "int8_modules_without_pair": 21
+      }
+    ]
+  },
+  "product_integrated": false,
+  "device_confirmation": false
+}

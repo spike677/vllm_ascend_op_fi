@@ -1,0 +1,1801 @@
+{
+  "status": "DESIGN_INVENTORY_ONLY",
+  "sources": [
+    {
+      "source": "qwen38-w05",
+      "rank_operator_events": {
+        "0": 6978,
+        "1": 6978
+      },
+      "rank_total_events": {
+        "0": 12686,
+        "1": 12686
+      },
+      "manifest_sha256": "8d59bf4590174f1df6b4a59722967c59c2fe893c4605bca794ec3e4c87cead1c"
+    },
+    {
+      "source": "qwen4-w01",
+      "rank_operator_events": {
+        "0": 7843,
+        "1": 7843
+      },
+      "rank_total_events": {
+        "0": 11943,
+        "1": 11943
+      },
+      "manifest_sha256": "196f4a4bd5ee8079c0515427b50dd1a37f33faa0b1006a47345e7f487f007298"
+    }
+  ],
+  "w02_verified_original_files": 136,
+  "schema_count": 102,
+  "not_in_dataflow_rule_sets": 91,
+  "rows": [
+    {
+      "schema": "_C_ascend::npu_gemma_rms_norm(Tensor x, Tensor gamma, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd)",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "w02:rank0": 4,
+        "w02:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "_C_ascend::npu_generic_block_sparse_attention_metadata(Tensor sparse_block_idx, Tensor sparse_block_count, int num_heads_q, int num_heads_kv, int head_dim, int[] block_shape, *, Tensor? cu_seqlens_q=None, Tensor? cu_seqlens_kv=None, Tensor? seqused_q=None, Tensor? seqused_kv=None, int max_seqlen_q=-1, int max_seqlen_kv=-1, str layout_q=\"TND\", str layout_kv=\"PA_BBND\", int layout_sparse_pattern=4, int mask_mode=1, int quant_mode=0, int softmax_precision=1, int win_left=-1, int win_right=-1, int residual_block_mode=0, bool is_consistent_topk=False) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 3,
+        "qwen4-w01:rank1": 3
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::__and__.Tensor(Tensor self, Tensor other) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 12,
+        "qwen38-w05:rank1": 12,
+        "qwen4-w01:rank0": 64,
+        "qwen4-w01:rank1": 64,
+        "w02:rank0": 12,
+        "w02:rank1": 12
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::__iand__.Tensor(Tensor(a!) self, Tensor other) -> Tensor(a!)",
+      "observations": {
+        "qwen4-w01:rank0": 12,
+        "qwen4-w01:rank1": 12
+      },
+      "existing_rules": [],
+      "writes": [
+        "self"
+      ],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::__ior__.Tensor(Tensor(a!) self, Tensor other) -> Tensor(a!)",
+      "observations": {
+        "qwen38-w05:rank0": 3,
+        "qwen38-w05:rank1": 3,
+        "qwen4-w01:rank0": 12,
+        "qwen4-w01:rank1": 12,
+        "w02:rank0": 3,
+        "w02:rank1": 3
+      },
+      "existing_rules": [],
+      "writes": [
+        "self"
+      ],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::_local_scalar_dense(Tensor self) -> Scalar",
+      "observations": {
+        "w02:rank0": 16,
+        "w02:rank1": 16
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::add.Tensor(Tensor self, Tensor other, *, Scalar alpha=1) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 645,
+        "qwen38-w05:rank1": 645,
+        "qwen4-w01:rank0": 210,
+        "qwen4-w01:rank1": 210,
+        "w02:rank0": 645,
+        "w02:rank1": 645
+      },
+      "existing_rules": [
+        {
+          "scope": "module",
+          "kind": "numeric",
+          "inputs": [
+            "self",
+            "other"
+          ]
+        },
+        {
+          "scope": "quant",
+          "kind": "numeric",
+          "inputs": [
+            "self",
+            "other"
+          ]
+        },
+        {
+          "scope": "parameter",
+          "kind": "numeric",
+          "inputs": [
+            "self",
+            "other"
+          ]
+        },
+        {
+          "scope": "logits",
+          "kind": "numeric",
+          "inputs": [
+            "self",
+            "other"
+          ]
+        },
+        {
+          "scope": "vision",
+          "kind": "numeric",
+          "inputs": [
+            "self",
+            "other"
+          ]
+        }
+      ],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "SCOPED_EXISTING_RULE_NOT_GLOBAL_ADMISSION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::add.out(Tensor self, Tensor other, *, Scalar alpha=1, Tensor(a!) out) -> Tensor(a!)",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 8,
+        "qwen4-w01:rank1": 8,
+        "w02:rank0": 4,
+        "w02:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [
+        "out"
+      ],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::alias(Tensor(a) self) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 8,
+        "qwen4-w01:rank1": 8
+      },
+      "existing_rules": [
+        {
+          "scope": "logits",
+          "kind": "alias",
+          "inputs": [
+            "self"
+          ]
+        }
+      ],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "SCOPED_EXISTING_RULE_NOT_GLOBAL_ADMISSION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::all(Tensor self) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 1,
+        "qwen38-w05:rank1": 1,
+        "qwen4-w01:rank0": 9,
+        "qwen4-w01:rank1": 9,
+        "w02:rank0": 1,
+        "w02:rank1": 1
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::any(Tensor self) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 11,
+        "qwen38-w05:rank1": 11,
+        "qwen4-w01:rank0": 28,
+        "qwen4-w01:rank1": 28,
+        "w02:rank0": 11,
+        "w02:rank1": 11
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::arange(Scalar end, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 5,
+        "qwen38-w05:rank1": 5,
+        "qwen4-w01:rank0": 26,
+        "qwen4-w01:rank1": 26,
+        "w02:rank0": 5,
+        "w02:rank1": 5
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::bitwise_not(Tensor self) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4,
+        "w02:rank0": 4,
+        "w02:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::cat(Tensor[] tensors, int dim=0) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 1,
+        "qwen38-w05:rank1": 1,
+        "qwen4-w01:rank0": 3,
+        "qwen4-w01:rank1": 3,
+        "w02:rank0": 1,
+        "w02:rank1": 1
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::clamp(Tensor self, Scalar? min=None, Scalar? max=None) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 20,
+        "qwen4-w01:rank1": 20
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::clamp_max(Tensor self, Scalar max) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 7,
+        "qwen4-w01:rank1": 7
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::clamp_min(Tensor self, Scalar min) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 15,
+        "qwen4-w01:rank1": 15
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::clamp_min_(Tensor(a!) self, Scalar min) -> Tensor(a!)",
+      "observations": {
+        "qwen4-w01:rank0": 12,
+        "qwen4-w01:rank1": 12
+      },
+      "existing_rules": [],
+      "writes": [
+        "self"
+      ],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::copy_(Tensor(a!) self, Tensor src, bool non_blocking=False) -> Tensor(a!)",
+      "observations": {
+        "qwen38-w05:rank0": 63,
+        "qwen38-w05:rank1": 63,
+        "qwen4-w01:rank0": 139,
+        "qwen4-w01:rank1": 139,
+        "w02:rank0": 63,
+        "w02:rank1": 63
+      },
+      "existing_rules": [],
+      "writes": [
+        "self"
+      ],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::cumsum(Tensor self, int dim, *, ScalarType? dtype=None) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 1,
+        "qwen38-w05:rank1": 1,
+        "qwen4-w01:rank0": 3,
+        "qwen4-w01:rank1": 3,
+        "w02:rank0": 1,
+        "w02:rank1": 1
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::cumsum.out(Tensor self, int dim, *, ScalarType? dtype=None, Tensor(a!) out) -> Tensor(a!)",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [
+        "out"
+      ],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::detach(Tensor(a) self) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 15,
+        "qwen38-w05:rank1": 15,
+        "qwen4-w01:rank0": 660,
+        "qwen4-w01:rank1": 660,
+        "w02:rank0": 1043,
+        "w02:rank1": 1043
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::detach_(Tensor(a!) self) -> Tensor(a!)",
+      "observations": {
+        "qwen38-w05:rank0": 3,
+        "qwen38-w05:rank1": 3,
+        "qwen4-w01:rank0": 7,
+        "qwen4-w01:rank1": 7,
+        "w02:rank0": 3,
+        "w02:rank1": 3
+      },
+      "existing_rules": [],
+      "writes": [
+        "self"
+      ],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::diff(Tensor self, int n=1, int dim=-1, Tensor? prepend=None, Tensor? append=None) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 31,
+        "qwen4-w01:rank1": 31,
+        "w02:rank0": 4,
+        "w02:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::div.Tensor_mode(Tensor self, Tensor other, *, str? rounding_mode) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 8,
+        "qwen4-w01:rank1": 8
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::embedding(Tensor weight, Tensor indices, SymInt padding_idx=-1, bool scale_grad_by_freq=False, bool sparse=False) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4,
+        "w02:rank0": 4,
+        "w02:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::empty.memory_format(SymInt[] size, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None, MemoryFormat? memory_format=None) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 288,
+        "qwen38-w05:rank1": 288,
+        "qwen4-w01:rank0": 156,
+        "qwen4-w01:rank1": 156,
+        "w02:rank0": 1308,
+        "w02:rank1": 1308
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::empty_like(Tensor self, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None, MemoryFormat? memory_format=None) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 7,
+        "qwen38-w05:rank1": 7,
+        "qwen4-w01:rank0": 53,
+        "qwen4-w01:rank1": 53,
+        "w02:rank0": 3,
+        "w02:rank1": 3
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::eq.Scalar(Tensor self, Scalar other) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 5,
+        "qwen38-w05:rank1": 5,
+        "qwen4-w01:rank0": 29,
+        "qwen4-w01:rank1": 29,
+        "w02:rank0": 5,
+        "w02:rank1": 5
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::expand(Tensor(a) self, SymInt[] size, *, bool implicit=False) -> Tensor(a)",
+      "observations": {
+        "qwen4-w01:rank0": 11,
+        "qwen4-w01:rank1": 11
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::fill_.Scalar(Tensor(a!) self, Scalar value) -> Tensor(a!)",
+      "observations": {
+        "qwen38-w05:rank0": 9,
+        "qwen38-w05:rank1": 9,
+        "qwen4-w01:rank0": 25,
+        "qwen4-w01:rank1": 25,
+        "w02:rank0": 9,
+        "w02:rank1": 9
+      },
+      "existing_rules": [],
+      "writes": [
+        "self"
+      ],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::floor_divide(Tensor self, Tensor other) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 1,
+        "qwen38-w05:rank1": 1,
+        "qwen4-w01:rank0": 30,
+        "qwen4-w01:rank1": 30,
+        "w02:rank0": 1,
+        "w02:rank1": 1
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::ge.Scalar(Tensor self, Scalar other) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 36,
+        "qwen4-w01:rank1": 36,
+        "w02:rank0": 4,
+        "w02:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::ge.Tensor(Tensor self, Tensor other) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::gt.Scalar(Tensor self, Scalar other) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 9,
+        "qwen38-w05:rank1": 9,
+        "qwen4-w01:rank0": 48,
+        "qwen4-w01:rank1": 48,
+        "w02:rank0": 9,
+        "w02:rank1": 9
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::gt.Tensor(Tensor self, Tensor other) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4,
+        "w02:rank0": 520,
+        "w02:rank1": 520
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::index.Tensor(Tensor self, Tensor?[] indices) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 76,
+        "qwen38-w05:rank1": 76,
+        "qwen4-w01:rank0": 45,
+        "qwen4-w01:rank1": 45,
+        "w02:rank0": 64,
+        "w02:rank1": 64
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::index_select(Tensor self, int dim, Tensor index) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 36,
+        "qwen4-w01:rank1": 36
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::is_nonzero(Tensor self) -> bool",
+      "observations": {
+        "qwen38-w05:rank0": 8,
+        "qwen38-w05:rank1": 8,
+        "qwen4-w01:rank0": 21,
+        "qwen4-w01:rank1": 21,
+        "w02:rank0": 524,
+        "w02:rank1": 524
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::is_pinned(Tensor self, Device? device=None) -> bool",
+      "observations": {
+        "qwen38-w05:rank0": 8,
+        "qwen38-w05:rank1": 8,
+        "qwen4-w01:rank0": 8,
+        "qwen4-w01:rank1": 8,
+        "w02:rank0": 8,
+        "w02:rank1": 8
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::item(Tensor self) -> Scalar",
+      "observations": {
+        "qwen38-w05:rank0": 9,
+        "qwen38-w05:rank1": 9,
+        "qwen4-w01:rank0": 61,
+        "qwen4-w01:rank1": 61,
+        "w02:rank0": 1557,
+        "w02:rank1": 1557
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::lift_fresh(Tensor(a) self) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 28,
+        "qwen38-w05:rank1": 28,
+        "qwen4-w01:rank0": 31,
+        "qwen4-w01:rank1": 31,
+        "w02:rank0": 548,
+        "w02:rank1": 548
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::linear(Tensor input, Tensor weight, Tensor? bias=None) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [
+        {
+          "scope": "parameter",
+          "kind": "numeric",
+          "inputs": [
+            "input",
+            "weight",
+            "bias"
+          ]
+        }
+      ],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "SCOPED_EXISTING_RULE_NOT_GLOBAL_ADMISSION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::lt.Scalar(Tensor self, Scalar other) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 24,
+        "qwen4-w01:rank1": 24,
+        "w02:rank0": 4,
+        "w02:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::lt.Tensor(Tensor self, Tensor other) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::masked_fill_.Scalar(Tensor(a!) self, Tensor mask, Scalar value) -> Tensor(a!)",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 8,
+        "qwen4-w01:rank1": 8,
+        "w02:rank0": 4,
+        "w02:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [
+        "self"
+      ],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::max(Tensor self) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 1,
+        "qwen4-w01:rank1": 1
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::minimum(Tensor self, Tensor other) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 11,
+        "qwen4-w01:rank1": 11
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::mul.Tensor(Tensor self, Tensor other) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 72,
+        "qwen38-w05:rank1": 72,
+        "qwen4-w01:rank0": 56,
+        "qwen4-w01:rank1": 56,
+        "w02:rank0": 72,
+        "w02:rank1": 72
+      },
+      "existing_rules": [
+        {
+          "scope": "module",
+          "kind": "numeric",
+          "inputs": [
+            "self",
+            "other"
+          ]
+        },
+        {
+          "scope": "quant",
+          "kind": "numeric",
+          "inputs": [
+            "self",
+            "other"
+          ]
+        },
+        {
+          "scope": "parameter",
+          "kind": "numeric",
+          "inputs": [
+            "self",
+            "other"
+          ]
+        },
+        {
+          "scope": "logits",
+          "kind": "numeric",
+          "inputs": [
+            "self",
+            "other"
+          ]
+        },
+        {
+          "scope": "vision",
+          "kind": "numeric",
+          "inputs": [
+            "self",
+            "other"
+          ]
+        }
+      ],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "SCOPED_EXISTING_RULE_NOT_GLOBAL_ADMISSION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::new_empty(Tensor self, SymInt[] size, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 48,
+        "qwen4-w01:rank1": 48
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::new_full(Tensor self, SymInt[] size, Scalar fill_value, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::new_ones(Tensor self, SymInt[] size, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::record_stream(Tensor(a!) self, Stream s) -> ()",
+      "observations": {
+        "qwen38-w05:rank0": 384,
+        "qwen38-w05:rank1": 384,
+        "qwen4-w01:rank0": 240,
+        "qwen4-w01:rank1": 240,
+        "w02:rank0": 384,
+        "w02:rank1": 384
+      },
+      "existing_rules": [],
+      "writes": [
+        "self"
+      ],
+      "alias_returns": [],
+      "proposed_daily_action": "LIFETIME_ONLY_NO_CONSUMPTION_REVIEW_PROPOSED",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::remainder.Scalar(Tensor self, Scalar other) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 12,
+        "qwen4-w01:rank1": 12
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::repeat(Tensor self, SymInt[] repeats) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::reshape(Tensor(a) self, SymInt[] shape) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 386,
+        "qwen38-w05:rank1": 386,
+        "qwen4-w01:rank0": 254,
+        "qwen4-w01:rank1": 254,
+        "w02:rank0": 386,
+        "w02:rank1": 386
+      },
+      "existing_rules": [
+        {
+          "scope": "vision",
+          "kind": "alias",
+          "inputs": [
+            "self"
+          ]
+        }
+      ],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "SCOPED_EXISTING_RULE_NOT_GLOBAL_ADMISSION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::resize_(Tensor(a!) self, SymInt[] size, *, MemoryFormat? memory_format=None) -> Tensor(a!)",
+      "observations": {
+        "w02:rank0": 520,
+        "w02:rank1": 520
+      },
+      "existing_rules": [],
+      "writes": [
+        "self"
+      ],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::resolve_conj(Tensor(a) self) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 26,
+        "qwen38-w05:rank1": 26,
+        "qwen4-w01:rank0": 30,
+        "qwen4-w01:rank1": 30,
+        "w02:rank0": 1046,
+        "w02:rank1": 1046
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::resolve_neg(Tensor(a) self) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 26,
+        "qwen38-w05:rank1": 26,
+        "qwen4-w01:rank0": 30,
+        "qwen4-w01:rank1": 30,
+        "w02:rank0": 1046,
+        "w02:rank1": 1046
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::scalar_tensor(Scalar s, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 12,
+        "qwen4-w01:rank1": 12
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::searchsorted.Tensor(Tensor sorted_sequence, Tensor self, *, bool out_int32=False, bool right=False, str? side=None, Tensor? sorter=None) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::select.int(Tensor(a) self, int dim, SymInt index) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 49,
+        "qwen38-w05:rank1": 49,
+        "qwen4-w01:rank0": 137,
+        "qwen4-w01:rank1": 137,
+        "w02:rank0": 1089,
+        "w02:rank1": 1089
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::set_.source_Storage(Tensor(a!) self, Storage source) -> Tensor(a!)",
+      "observations": {
+        "w02:rank0": 520,
+        "w02:rank1": 520
+      },
+      "existing_rules": [],
+      "writes": [
+        "self"
+      ],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::sigmoid(Tensor self) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 64,
+        "qwen38-w05:rank1": 64,
+        "qwen4-w01:rank0": 40,
+        "qwen4-w01:rank1": 40,
+        "w02:rank0": 64,
+        "w02:rank1": 64
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::slice.Tensor(Tensor(a) self, int dim=0, SymInt? start=None, SymInt? end=None, SymInt step=1) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 276,
+        "qwen38-w05:rank1": 276,
+        "qwen4-w01:rank0": 1435,
+        "qwen4-w01:rank1": 1435,
+        "w02:rank0": 1316,
+        "w02:rank1": 1316
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::split_with_sizes(Tensor(a -> *) self, SymInt[] split_sizes, int dim=0) -> Tensor(a)[]",
+      "observations": {
+        "qwen4-w01:rank0": 8,
+        "qwen4-w01:rank1": 8
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::squeeze.dim(Tensor(a) self, int dim) -> Tensor(a)",
+      "observations": {
+        "qwen4-w01:rank0": 644,
+        "qwen4-w01:rank1": 644
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::stack(Tensor[] tensors, int dim=0) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 1,
+        "qwen38-w05:rank1": 1,
+        "qwen4-w01:rank0": 3,
+        "qwen4-w01:rank1": 3,
+        "w02:rank0": 1,
+        "w02:rank1": 1
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::sub.Tensor(Tensor self, Tensor other, *, Scalar alpha=1) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 15,
+        "qwen38-w05:rank1": 15,
+        "qwen4-w01:rank0": 81,
+        "qwen4-w01:rank1": 81,
+        "w02:rank0": 15,
+        "w02:rank1": 15
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::sub.out(Tensor self, Tensor other, *, Scalar alpha=1, Tensor(a!) out) -> Tensor(a!)",
+      "observations": {
+        "qwen38-w05:rank0": 3,
+        "qwen38-w05:rank1": 3,
+        "qwen4-w01:rank0": 9,
+        "qwen4-w01:rank1": 9,
+        "w02:rank0": 3,
+        "w02:rank1": 3
+      },
+      "existing_rules": [],
+      "writes": [
+        "out"
+      ],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::to.device(Tensor(a) self, Device device, ScalarType dtype, bool non_blocking=False, bool copy=False, MemoryFormat? memory_format=None) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 3,
+        "qwen38-w05:rank1": 3,
+        "qwen4-w01:rank0": 21,
+        "qwen4-w01:rank1": 21,
+        "w02:rank0": 3,
+        "w02:rank1": 3
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::to.dtype(Tensor(a) self, ScalarType dtype, bool non_blocking=False, bool copy=False, MemoryFormat? memory_format=None) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 6,
+        "qwen38-w05:rank1": 6,
+        "qwen4-w01:rank0": 100,
+        "qwen4-w01:rank1": 100,
+        "w02:rank0": 1038,
+        "w02:rank1": 1038
+      },
+      "existing_rules": [
+        {
+          "scope": "logits",
+          "kind": "copy",
+          "inputs": [
+            "self"
+          ]
+        }
+      ],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "SCOPED_EXISTING_RULE_NOT_GLOBAL_ADMISSION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::to.dtype_layout(Tensor(a) self, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None, bool non_blocking=False, bool copy=False, MemoryFormat? memory_format=None) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 27,
+        "qwen38-w05:rank1": 27,
+        "qwen4-w01:rank0": 30,
+        "qwen4-w01:rank1": 30,
+        "w02:rank0": 3103,
+        "w02:rank1": 3103
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::unbind.int(Tensor(a -> *) self, int dim=0) -> Tensor(a)[]",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4,
+        "w02:rank0": 4,
+        "w02:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::unflatten.int(Tensor(a) self, int dim, SymInt[] sizes) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 8,
+        "qwen4-w01:rank1": 8,
+        "w02:rank0": 4,
+        "w02:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::unsqueeze(Tensor(a) self, int dim) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 8,
+        "qwen38-w05:rank1": 8,
+        "qwen4-w01:rank0": 347,
+        "qwen4-w01:rank1": 347,
+        "w02:rank0": 1048,
+        "w02:rank1": 1048
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::view(Tensor(a) self, SymInt[] size) -> Tensor(a)",
+      "observations": {
+        "qwen38-w05:rank0": 324,
+        "qwen38-w05:rank1": 324,
+        "qwen4-w01:rank0": 412,
+        "qwen4-w01:rank1": 412,
+        "w02:rank0": 320,
+        "w02:rank1": 320
+      },
+      "existing_rules": [
+        {
+          "scope": "module",
+          "kind": "alias",
+          "inputs": [
+            "self"
+          ]
+        },
+        {
+          "scope": "quant",
+          "kind": "alias",
+          "inputs": [
+            "self"
+          ]
+        },
+        {
+          "scope": "parameter",
+          "kind": "alias",
+          "inputs": [
+            "self"
+          ]
+        },
+        {
+          "scope": "logits",
+          "kind": "alias",
+          "inputs": [
+            "self"
+          ]
+        },
+        {
+          "scope": "vision",
+          "kind": "alias",
+          "inputs": [
+            "self"
+          ]
+        }
+      ],
+      "writes": [],
+      "alias_returns": [
+        0
+      ],
+      "proposed_daily_action": "SCOPED_EXISTING_RULE_NOT_GLOBAL_ADMISSION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::where.ScalarOther(Tensor condition, Tensor self, Scalar other) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 28,
+        "qwen4-w01:rank1": 28
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::where.self(Tensor condition, Tensor self, Tensor other) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "aten::zeros(SymInt[] size, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 8,
+        "qwen38-w05:rank1": 8,
+        "qwen4-w01:rank0": 11,
+        "qwen4-w01:rank1": 11,
+        "w02:rank0": 528,
+        "w02:rank1": 528
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "c10d::allgather_(Tensor[][] output_tensors, Tensor[] input_tensors, __torch__.torch.classes.c10d.ProcessGroup process_group, bool async_op=True, int timeout=-1) -> (Tensor[][], __torch__.torch.classes.c10d.Work)",
+      "observations": {
+        "w02:rank0": 1040,
+        "w02:rank1": 1040
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "cann_ops_transformer::lightning_indexer_metadata(int num_heads_q, int num_heads_k, int head_dim, int topk, *, Tensor? cu_seqlens_q=None, Tensor? cu_seqlens_k=None, Tensor? seqused_q=None, Tensor? seqused_k=None, Tensor? cmp_residual_k=None, int? batch_size=None, int? max_seqlen_q=None, int? max_seqlen_k=None, str? layout_q=None, str? layout_k=None, int? mask_mode=None, int? cmp_ratio=None) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "cann_ops_transformer::text_gated_residual(Tensor x, Tensor w_down, Tensor w_up, *, Tensor? w_gate=None, int channels=4, Tensor? gamma=None, float eps=9.9999999999999995e-07, bool need_backward=False) -> (Tensor, Tensor, Tensor, Tensor, Tensor)",
+      "observations": {
+        "qwen4-w01:rank0": 324,
+        "qwen4-w01:rank1": 324
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "npu::npu_add_rms_norm(Tensor x1, Tensor x2, Tensor gamma, float epsilon=9.9999999999999995e-07) -> (Tensor, Tensor, Tensor)",
+      "observations": {
+        "qwen38-w05:rank0": 512,
+        "qwen38-w05:rank1": 512,
+        "w02:rank0": 512,
+        "w02:rank1": 512
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)",
+      "observations": {
+        "qwen38-w05:rank0": 1216,
+        "qwen38-w05:rank1": 1216,
+        "w02:rank0": 1216,
+        "w02:rank1": 1216
+      },
+      "existing_rules": [
+        {
+          "scope": "module",
+          "kind": "numeric",
+          "inputs": [
+            "input"
+          ]
+        },
+        {
+          "scope": "quant",
+          "kind": "numeric",
+          "inputs": [
+            "input"
+          ]
+        },
+        {
+          "scope": "parameter",
+          "kind": "numeric",
+          "inputs": [
+            "input"
+          ]
+        },
+        {
+          "scope": "logits",
+          "kind": "numeric",
+          "inputs": [
+            "input"
+          ]
+        },
+        {
+          "scope": "vision",
+          "kind": "numeric",
+          "inputs": [
+            "input"
+          ]
+        }
+      ],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "SCOPED_EXISTING_RULE_NOT_GLOBAL_ADMISSION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "npu::npu_quant_matmul(Tensor x1, Tensor x2, Tensor scale, *, Tensor? offset=None, Tensor? pertoken_scale=None, Tensor? bias=None, int? output_dtype=None, int? x1_dtype=None, int? x2_dtype=None, int? pertoken_scale_dtype=None, int? scale_dtype=None, int[]? group_sizes=None, Tensor? y_scale=None) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 1216,
+        "qwen38-w05:rank1": 1216,
+        "w02:rank0": 1216,
+        "w02:rank1": 1216
+      },
+      "existing_rules": [
+        {
+          "scope": "parameter",
+          "kind": "numeric",
+          "inputs": [
+            "x1",
+            "x2",
+            "scale",
+            "pertoken_scale",
+            "bias"
+          ]
+        }
+      ],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "SCOPED_EXISTING_RULE_NOT_GLOBAL_ADMISSION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "npu::npu_swiglu(Tensor input, int dim=-1) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 256,
+        "qwen38-w05:rank1": 256,
+        "w02:rank0": 256,
+        "w02:rank1": 256
+      },
+      "existing_rules": [
+        {
+          "scope": "quant",
+          "kind": "numeric",
+          "inputs": [
+            "input"
+          ]
+        }
+      ],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "SCOPED_EXISTING_RULE_NOT_GLOBAL_ADMISSION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::all_gather(Tensor tensor, SymInt dim, SymInt world_size, str group_name) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 4,
+        "qwen38-w05:rank1": 4,
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::all_reduce(Tensor tensor, str group_name) -> Tensor",
+      "observations": {
+        "qwen38-w05:rank0": 516,
+        "qwen38-w05:rank1": 516,
+        "qwen4-w01:rank0": 164,
+        "qwen4-w01:rank1": 164,
+        "w02:rank0": 516,
+        "w02:rank1": 516
+      },
+      "existing_rules": [
+        {
+          "scope": "quant",
+          "kind": "numeric",
+          "inputs": [
+            "tensor"
+          ]
+        }
+      ],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "SCOPED_EXISTING_RULE_NOT_GLOBAL_ADMISSION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::ascend_qsa_shared_dynamic_quant(Tensor hidden_states, Tensor positions, Tensor(a2!) output, Tensor(a3!) gate, str layer_name) -> ()",
+      "observations": {
+        "qwen4-w01:rank0": 40,
+        "qwen4-w01:rank1": 40
+      },
+      "existing_rules": [],
+      "writes": [
+        "output",
+        "gate"
+      ],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::maybe_all_reduce_shared_expert(Tensor shared_output, str layer_name) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 160,
+        "qwen4-w01:rank1": 160
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::maybe_all_reduce_tensor_model_parallel(Tensor states, str layer_name) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 160,
+        "qwen4-w01:rank1": 160
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::moe_forward_shared(Tensor hidden_states, Tensor router_logits, Tensor? shared_experts_input, Tensor? input_ids, str layer_name, SymInt hidden_dim_unpadded) -> (Tensor, Tensor)",
+      "observations": {
+        "qwen4-w01:rank0": 160,
+        "qwen4-w01:rank1": 160
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::qwen4_exp_amd_ple_ngram_embedding(Tensor ngram_ids, Tensor(a1!) output, str layer_name) -> ()",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [
+        "output"
+      ],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::qwen4_exp_amd_ple_ngram_ids(Tensor input_ids, Tensor query_start_loc, Tensor ngram_context, Tensor(a3!) output, str layer_name) -> ()",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [
+        "output"
+      ],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::qwen4_exp_ascend_hc_combine_final(Tensor residual, Tensor block_output, Tensor? injection, SymInt hc_count) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 320,
+        "qwen4-w01:rank1": 320
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::qwen4_exp_ple_gate(Tensor key, Tensor value, Tensor hidden, Tensor norm_key_w, Tensor norm_query_w, Tensor norm_conv_w, float eps) -> (Tensor, Tensor)",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::qwen4_exp_ple_short_conv(Tensor inputs, Tensor(a1!) residual, Tensor? outer_residual, str layer_name) -> ()",
+      "observations": {
+        "qwen4-w01:rank0": 4,
+        "qwen4-w01:rank1": 4
+      },
+      "existing_rules": [],
+      "writes": [
+        "residual"
+      ],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::qwen_gdn_packed_attention_core_norm_with_output(Tensor mixed_qkvz, Tensor mixed_ba, Tensor(a2!) core_attn_out, str layer_name, bool is_prefill) -> ()",
+      "observations": {
+        "qwen38-w05:rank0": 192,
+        "qwen38-w05:rank1": 192,
+        "qwen4-w01:rank0": 120,
+        "qwen4-w01:rank1": 120,
+        "w02:rank0": 192,
+        "w02:rank1": 192
+      },
+      "existing_rules": [],
+      "writes": [
+        "core_attn_out"
+      ],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::triton_split_qkv_rmsnorm_mrope(Tensor qkv, Tensor q_weight, Tensor k_weight, Tensor cos_sin, SymInt num_q_heads, SymInt num_kv_heads, SymInt head_size, float eps, SymInt[] mrope_section, bool is_interleaved, SymInt? rope_dim=None, Tensor? q_bias=None, Tensor? k_bias=None, bool has_gate=False, Tensor? positions=None, float weight_offset=0.) -> (Tensor, Tensor, Tensor, Tensor)",
+      "observations": {
+        "qwen38-w05:rank0": 64,
+        "qwen38-w05:rank1": 64,
+        "w02:rank0": 64,
+        "w02:rank1": 64
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::unified_attention_with_output(Tensor query, Tensor key, Tensor value, Tensor(a3!) output, str layer_name, Tensor? output_scale=None, Tensor(a6!)? output_block_scale=None, Tensor? kv_cache_dummy_dep=None) -> ()",
+      "observations": {
+        "qwen38-w05:rank0": 64,
+        "qwen38-w05:rank1": 64,
+        "w02:rank0": 64,
+        "w02:rank1": 64
+      },
+      "existing_rules": [],
+      "writes": [
+        "output",
+        "output_block_scale"
+      ],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_WRITE_OR_ALIAS_REQUIRE_PRIVATE_OWNERSHIP",
+      "registered_by_this_tool": false
+    },
+    {
+      "schema": "vllm::unquantized_gemm(Tensor x, Tensor weight, Tensor? bias=None) -> Tensor",
+      "observations": {
+        "qwen4-w01:rank0": 404,
+        "qwen4-w01:rank1": 404
+      },
+      "existing_rules": [],
+      "writes": [],
+      "alias_returns": [],
+      "proposed_daily_action": "UNKNOWN_RECORD_ONLY_NEVER_COUNT_CONSUMPTION",
+      "registered_by_this_tool": false
+    }
+  ],
+  "known_limitation": "Specialized handler/operator proofs outside DataflowIndex are not global schema admission. New policy is not implemented.",
+  "w03_gate": "PAUSED_PENDING_DAILY_ADMISSION_DESIGN_APPROVAL",
+  "qualification_granted": false
+}

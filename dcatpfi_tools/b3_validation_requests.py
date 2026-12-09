@@ -26,8 +26,10 @@ class ValidationRequests:
         for name, profile in profiles.items():
             if name not in ('text', 'b8', '8k', 'vision', 'communication'):
                 raise ValueError('M2_VALIDATION_PROFILE_UNKNOWN')
-            if set(profile) != {'request', 'timeout_seconds', 'endpoint'}:
+            if set(profile) not in ({'request', 'timeout_seconds', 'endpoint'}, {'request', 'timeout_seconds', 'endpoint', 'recovery_check'}):
                 raise ValueError('M2_VALIDATION_PROFILE_FIELDS')
+            if profile.get('recovery_check','bitwise') not in ('bitwise','finite_health'):
+                raise ValueError('M2_RECOVERY_CHECK_INVALID')
             timeout = profile['timeout_seconds']
             body = profile['request']
             if type(timeout) not in (int, float) or not 0 < timeout <= 120:

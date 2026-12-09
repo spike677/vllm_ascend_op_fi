@@ -1,0 +1,92 @@
+{
+  "updated_at": "2026-12-09T13:07:48.289288+00:00",
+  "generated_by": "tools/generate_daily_progress.py",
+  "authority_sha256": "8562708889b8230a4085440b0ace93754ef848557c644816a52e326f4061735c",
+  "P3_addendum_sha256": "eaacfa32a25aa2ff48c62970f231ed707ae1bfb82aca0200baecf42c40a8cc73",
+  "phase": "P1",
+  "status": "INSTALLATION_RETEST_PENDING",
+  "candidate": {
+    "name": "daily-r1-20261209",
+    "source_files": 499,
+    "source_manifest_sha256": "939dec1d9c596ab7d85bcf66f581cb94b0501609a324e53f46219bbef7e4922b",
+    "wheel_sha256": "48c9dd6c71dcac5b520350414134a3d854dd90470d6c93526a754f353c480e33",
+    "input_archive_sha256": "59fa88578fc369e80e0f5acf3c0831ceaaca81226c4d1f82ad0bf752d1f0ea92",
+    "local_product_drift": []
+  },
+  "window": null,
+  "tests": {
+    "cpu": {
+      "status": "PASSED",
+      "tests": 759,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4,
+      "seconds": 16.70299999997951
+    },
+    "cpu_receipt_sha256": "f65e96313e114d1b5148b09b59b43f60716c4655b21e767ebe674e248ff002c5",
+    "installed": [
+      {
+        "attempt": "daily-install-026",
+        "report": ".codex-tmp/contracts-candidates/daily-r1-20261209/daily-install-026",
+        "receipt_sha256": "dc2680d36f4aad3d18c6a901c827ba0181f38c93c3e68962b3653da2ac5a3ee5",
+        "originals_manifest_sha256": "0051037e80937d66c03f62c677a624fdf4cc80f4cfacd254a989655d4c223467",
+        "status": "FAILED",
+        "tests": 739,
+        "errors": 3,
+        "failures": 1,
+        "skipped": 0,
+        "source_imports": {}
+      },
+      {
+        "attempt": "daily-install-qwen4",
+        "report": ".codex-tmp/contracts-candidates/daily-r1-20261209/daily-install-qwen4",
+        "receipt_sha256": "6bea490e9d991f099849c4f4847c03c788176647a965dc9c51034ba73ced7ca7",
+        "originals_manifest_sha256": "d4df267de2da900c0b8f70eca1c866f634de5cb6884a3cddf1bd9f23a08c8189",
+        "status": "FAILED",
+        "tests": 739,
+        "errors": 3,
+        "failures": 1,
+        "skipped": 0,
+        "source_imports": {}
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "P1",
+      "status": "CPU_PASSED_INSTALLATION_FIXTURES_MISSING"
+    },
+    {
+      "id": "P2",
+      "status": "WAITING_P1",
+      "windows_started": 0
+    },
+    {
+      "id": "P3",
+      "status": "OFFLINE_PROTOTYPE_TESTED",
+      "historical_equivalence": "PASS",
+      "public_names": 65,
+      "rank_recipe_rows": 134,
+      "native_missing_declarations": 8,
+      "source": "p3-offline-rule-candidates-20261209.json",
+      "source_sha256": "9f6fa6d3b7c15434a4fe8279cc6e4a545ce5fc24b214d12a54a4452eb99207c0",
+      "product_integrated": false,
+      "device_confirmation": false
+    },
+    {
+      "id": "P4",
+      "status": "PENDING"
+    }
+  ],
+  "next_action": "Await explicit fixture transfer approval, rerun both installed-image suites",
+  "upload_approval": {
+    "status": "PENDING_USER_REPLY",
+    "files": 69,
+    "archive_sha256": "5eea5ad5a828272e358a692d5984fad91ac61faa5add3189ff97e32d88a55480",
+    "destination": "/home/dcat-q38-full-20261201/daily-r1-20261209-daily-install-r2/",
+    "reason": "Automatic approval review rejected new fixture upload; no transfer attempted after rejection"
+  },
+  "tags": false,
+  "LATEST_changed": false,
+  "L3_granted": false
+}

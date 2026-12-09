@@ -106,7 +106,7 @@ class CatalogueDeviceGuardTests(unittest.TestCase):
                 'demoncat.runtime.vllm_ascend.worker_extension.qwen38.lm_head_provider.audit_sources',
                 side_effect=error))
             r = Runtime(types.SimpleNamespace(rank=0,model_runner=runner),
-                        group=Group((0,1),0),exchange=lambda v:[dict(v,rank=i) for i in (0,1)])
+                        group=Group((0,1),0),exchange=lambda v:[dict(v,rank=i) for i in (0,1)],mode='acceptance')
             return r,guard.call_count,next(k for k,v in selected.items() if v['handler']=='vocabulary_zero')
 
     def test_device_context_refusal_is_local_and_cannot_enable(self):

@@ -6,7 +6,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[2]
 def main(output):
     output=pathlib.Path(output).resolve();output.mkdir(parents=True,exist_ok=False)
     subprocess.run([sys.executable,str(ROOT/'experiments/v11_20261206/run_cpu.py'),str(output/'cpu.json')],check=True)
-    files=set()
+    files={ROOT/'fault_injection/effect_summary.py'}
     for folder in ('fault_injection/b3','experiments/b3_full_20261205','experiments/v11_20261206'):
         files.update(p for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix in ('.py','.cpp','.h','.txt','.sha256'))
     files.update((ROOT/'dcatpfi_tools').glob('b3_*.py'))

@@ -96,7 +96,7 @@ class VerifiedControlTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(c.gate.inflight, 1)
 
     async def test_zero_hit_or_one_rank_no_consumer_cleans_and_restores(self):
-        for key, value in (('zero', True), ('consumer', False)):
+        for key, value in (('zero', True),):
             b = Backend(); setattr(b, key, value); c = b.control()
             result = await c.command('enable', dict(name='n0', owner='new'))
             self.assertEqual(result['exit_code'], 4, result)

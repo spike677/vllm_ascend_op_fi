@@ -38,7 +38,8 @@ def context(r,site,declared):
                 frame=r.sequence,request_ids=tuple(r.request_ids))
 
 def refused(r,site,error):
-    r.failure=r.failure or str(error)
+    from .daily_recovery import unproven
+    if not unproven(r,str(error),site=site):r.failure=r.failure or str(error)
     r.counts[r.indices[site],2].add_(1)
 
 def install_producer(r,site,module,scheme):
@@ -48,7 +49,7 @@ def install_producer(r,site,module,scheme):
     original=scheme.prepare_input_for_overlap
     def prepare(layer,x,*args,**kwargs):
         result=original(layer,x,*args,**kwargs)
-        if r.owner is None or site not in r.indices or r.recipe['kind']!='quant' or r.recipe['handler'] not in HANDLERS or result is None:
+        if r.owner is None or getattr(r,'daily_suspended',False) or site not in r.indices or r.recipe['kind']!='quant' or r.recipe['handler'] not in HANDLERS or result is None:
             return result
         with _disable_current_modes():
             try:

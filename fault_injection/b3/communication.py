@@ -125,8 +125,8 @@ def install(runtime):
     initialize(runtime)
     group=runtime.comm_group;original=group.all_reduce
     def all_reduce(value):
-        check_call(runtime)
-        if runtime.owner is None or runtime.recipe['kind']!='communication' or not runtime.in_step:
+        if check_call(runtime) is False:return original(value)
+        if runtime.owner is None or getattr(runtime,'daily_suspended',False) or runtime.recipe['kind']!='communication' or not runtime.in_step:
             return original(value)
         return reduce(runtime,value,original)
     runtime._pin(group,'all_reduce',all_reduce,permanent=True)

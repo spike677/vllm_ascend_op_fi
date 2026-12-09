@@ -57,7 +57,7 @@ def reads_numeric_values(name):
         'aten::empty_like','aten::zeros_like','aten::ones_like','aten::full_like',
         'aten::rand_like','aten::randn_like','aten::new_empty','aten::new_zeros',
         'aten::new_ones','aten::new_full','aten::new_empty_strided',
-        'aten::resize_','aten::resize_as_','aten::is_pinned',
+        'aten::resize_','aten::resize_as_','aten::is_pinned','aten::record_stream',
     }
 
 
@@ -75,6 +75,12 @@ class Consumption(TorchDispatchMode):
         copies = pending if func._schema.name in ('aten::clone', 'aten::_to_copy', 'aten::copy_', 'aten::contiguous', 'aten::to') else []
         if copies or any(ret.alias_info is not None for ret in func._schema.returns) or not reads_numeric_values(func._schema.name):
             pending = []
+        from .daily_policy import enabled, warn
+        if pending and enabled(r):
+            from .daily_consumers import known
+            if not known(func._schema.name):
+                warn(r,'UNKNOWN_OPERATOR_OBSERVED',operator=str(func._schema))
+                pending=[]
         result = func(*args, **kwargs)
         with _disable_current_modes():
             if touched and getattr(r,'measurement',False):
@@ -126,6 +132,11 @@ class Runtime:
         require(mode in ('daily', 'acceptance'), 'B3_MODE_INVALID')
         self.mode = mode
         self.contract_store = contract_store
+        self.daily_warnings = []
+        self.daily_suspended = False
+        self.auto_clean_pending = None
+        self.effect_changes = None
+        self.target_filter = None
         self.module_contracts = None
         self.quant_contracts = None
         self.parameter_contracts = None
@@ -277,7 +288,11 @@ class Runtime:
                     from .weights import vocabulary_rows
                     if self.model_device.type != 'cpu':
                         from demoncat.runtime.vllm_ascend.worker_extension.qwen38.lm_head_provider import audit_sources
-                        audit_sources()
+                        try:audit_sources()
+                        except Exception as error:
+                            from .daily_policy import enabled, warn
+                            if not enabled(self) or 'LM_HEAD_SOURCE_CHANGED' not in str(error):raise
+                            warn(self,'LM_HEAD_SOURCE_UNVALIDATED',reason=str(error))
                     for _, module in pairs:
                         vocabulary_rows(module, self.modules, definition['token_ids'])
                 if definition['handler']=='accumulation_precision':
@@ -378,7 +393,7 @@ class Runtime:
                     unique[site] = module
         for site, module in unique.items():
             def post(mod, args, result, site=site):
-                if self.owner is None or self.recipe['kind'] != 'transient' or site not in self.indices:
+                if self.owner is None or self.daily_suspended or self.recipe['kind'] != 'transient' or site not in self.indices:
                     return result
                 value = result[0] if isinstance(result, tuple) else result
                 changed = self.replace(site, value)
@@ -402,6 +417,7 @@ class Runtime:
         if self.contract_store is not None:
             from .contract_runtime import catalogue
             entries, shared = catalogue(self)
+        for entry in entries.values():entry["warnings"] = list(self.daily_warnings)
         return dict(rank=self.rank, mode=self.mode, boot_id=self.boot_id, configure_seconds=self.configure_seconds,
                     recipes=entries, configured_once=True, **({'shared_contracts': shared} if shared is not None else {}),
                     model_step_observer=any(obj is self.runner and name=='execute_model'
@@ -463,6 +479,7 @@ class Runtime:
             from .contract_runtime import catalogue
             entries, _ = catalogue(self)
             return entries[name]
+        self.catalogue[name]["warnings"] = list(self.daily_warnings)
         return self.catalogue[name]
 
     def _source_sha(self, path):
@@ -513,6 +530,14 @@ class Runtime:
                     fused_parent_count=0, mutation=False, supported=True)
 
     def replace(self, name, value):
+        try:return self._replace_impl(name, value)
+        except Exception as error:
+            from .daily_recovery import defer
+            if not defer(self,error):raise
+            self.counts[self.indices[name],2].add_(1)
+            return value  # The original module output already exists; no replay.
+
+    def _replace_impl(self, name, value):
         index = self.indices[name]
         handler = self.recipe['handler']
         with _disable_current_modes():
@@ -543,6 +568,7 @@ class Runtime:
         return result
 
     def _trace_replacement(self,site,original,replacement,reference):
+        if getattr(self, "effect_changes", None) is not None:self.effect_changes.observe(site, original, replacement, frame=self.sequence, request_ids=self.request_ids)
         if self.acceptance_trace is None:return replacement
         event=None
         try:
@@ -581,7 +607,7 @@ class Runtime:
             self.consumer_failure_diagnostics=dict(sequence=self.sequence,requests=list(self.request_ids),
                 sites=[self.targets[i] for i in indices],operations=list(self.consumer_operations))
 
-    def enable(self, name, owner, generation, *, control_contract=None):
+    def enable(self, name, owner, generation, *, control_contract=None, target_filter=None):
         if self.contract_store is not None:
             from .contract_runtime import before_enable
             before_enable(self, name, owner, generation, control_contract)
@@ -594,12 +620,24 @@ class Runtime:
         if definition['kind'] in ('kv','native_kv'):
             require(self.barrier_seen and not self.kv_notices, 'B3_KV_PAGE_BARRIER_REQUIRED')
         pairs, fused = self._select(definition['row'], name)
+        from .target_filter import normalize, select
+        target_filter = normalize(target_filter)
+        if target_filter is not None:
+            require(self.mode == 'daily' and self.contract_store is None, 'B3_FILTER_DAILY_ONLY')
+            require(definition['kind'] in ('transient','quant','input','weight','logits'), 'B3_FILTER_KIND_UNSUPPORTED')
+            require(not fused, 'B3_FILTER_FUSED_TARGET_UNSUPPORTED')
+            pairs = select(pairs, target_filter)
+        self.target_filter = target_filter
+        self.daily_suspended = False
+        self.auto_clean_pending = None
         names = [n for n, _ in pairs] + [n + '.fused.' + s for n, _ in fused for s in ('q_norm', 'k_norm')]
         require(names and len(set(names)) == len(names), 'B3_TARGET_CENSUS')
         self.owner, self.generation = owner, generation
         self.recipe, self.recipe_sha256, self.row = definition, digest, definition['row']
         self.targets, self.indices = names, {n: i for i, n in enumerate(names)}
         self.call_ordinals = [0] * len(names)
+        from .effect_changes import EffectChanges
+        self.effect_changes = EffectChanges() if self.mode == 'daily' else None
         self.counts = torch.zeros((len(names), 3), dtype=torch.int64, device=self.model_device)
         from .frame_evidence import FrameEvidence
         self.frame_evidence=FrameEvidence(capacity=8192 if self.mode=='acceptance' else 256)
@@ -850,6 +888,8 @@ class Runtime:
         self.kv_pointers.clear()
         self.parents.clear()
         self.owner = None
+        self.daily_suspended = False
+        self.auto_clean_pending = None
         self.row = None
         self.native=None
         self.native_residuals.clear();self.native_fia_sources.clear();self.native_kv_writes.clear()
@@ -874,7 +914,10 @@ class Runtime:
         from .execution_policy import summary as path_summary
         return dict(rank=self.rank, owner=self.owner, generation=self.generation,
                     recipe=self.recipe, recipe_sha256=self.recipe_sha256,
-                    targets=[dict(name=n, applied=c[0], consumed=c[1], failed=c[2]) for n, c in zip(self.targets, counts)],
+                    targets=[dict(name=n, applied=c[0], consumed=c[1], failed=c[2],
+                                  effect=(self.effect_changes.report(n) if self.effect_changes else None)) for n, c in zip(self.targets, counts)],
+                    target_filter=self.target_filter, warnings=list(self.daily_warnings),
+                    auto_clean_pending=self.auto_clean_pending, daily_suspended=self.daily_suspended,
                     requests=list(self.requests), failure=self.failure, audit=self.audit(),
                     execution_paths=path_summary(self),
                     consumer_failure_diagnostics=self.consumer_failure_diagnostics,
@@ -918,7 +961,9 @@ class Runtime:
                     # logits stay on the Worker and are saved by a separate RPC.
                 rows.append(row)
             result[rid] = rows
-        return dict(rank=self.rank, requests=result, recipe_sha256=self.recipe_sha256)
+        return dict(rank=self.rank, requests=result, recipe_sha256=self.recipe_sha256,
+                    effect_summary=self.effect_changes.report_all() if self.effect_changes else {},
+                    warnings=list(self.daily_warnings))
 
 
 class B3PilotExtension:

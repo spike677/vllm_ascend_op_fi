@@ -13,6 +13,7 @@ class VerifiedControl(Control):
     def __init__(self, *args, validation, **kwargs):
         super().__init__(*args, **kwargs)
         self.validation = validation
+        self.recovery_context = None
 
     async def bounded_rpc(self, action, payload):
         return await asyncio.wait_for(self.rpc(action, payload), 20)
@@ -66,6 +67,8 @@ class VerifiedControl(Control):
         raise ProofRejected('M2_FRAME_BUDGET_EXCEEDED')
 
     async def command(self, action, payload=None):
+        if action == 'clean' and self.mode == 'daily' and self.recovery_context is not None:
+            return await self.verified_clean(payload or {})
         if action != 'enable' or self.mode != 'daily':
             return await super().command(action, payload)
         payload = payload or {}
@@ -103,7 +106,9 @@ class VerifiedControl(Control):
                 statuses = await self.bounded_rpc('status', {})
                 evidence = proof(statuses=statuses, frames=await self.pages(), members=self.members,
                     owner=self.owner, generation=self.generation, recipe=definition, digest=digest,
-                    request_ids=fault['request_ids'], initial=initial['ranks'])
+                    request_ids=fault['request_ids'], initial=initial['ranks'],
+                    allow_unproven=type(self) is VerifiedControl)
+                self.recovery_context = dict(plan=plan, baseline=baseline, measurement=previous_measurement)
                 await self.set_measurement(previous_measurement)
                 return dict(exit_code=0, ranks=statuses, service_healthy=True, mode=self.mode,
                     verification=dict(**evidence, baseline=baseline, fault=fault,
@@ -124,8 +129,7 @@ class VerifiedControl(Control):
                     restored = None
                     if enabled:
                         restored = await asyncio.wait_for(self.validation.run('restored', plan, self), plan['timeout_seconds'])
-                        if baseline is None or restored['output_sha256'] != baseline['output_sha256']:
-                            raise RuntimeError('M2_FULL_OUTPUT_NOT_RESTORED')
+                        self.check_restored(plan, baseline, restored)
                         audit = clean_audit(await self.bounded_rpc('audit', {}), self.members)
                     await self.set_measurement(previous_measurement)
                     return dict(exit_code=4, code=original_failure, automatic_clean=enabled,
@@ -136,3 +140,39 @@ class VerifiedControl(Control):
                     result = await self.isolate(original_failure, started)
                     result['cleanup_error'] = str(cleanup_error) or type(cleanup_error).__name__
                     return result
+
+    @staticmethod
+    def check_restored(plan, baseline, restored):
+        if restored.get('nonfinite') is not False:
+            raise RuntimeError('M2_RESTORED_OUTPUT_NONFINITE_OR_UNKNOWN')
+        method = plan.get('recovery_check', 'bitwise')
+        if method == 'bitwise' and (baseline is None or restored['output_sha256'] != baseline['output_sha256']):
+            raise RuntimeError('M2_FULL_OUTPUT_NOT_RESTORED')
+        if method not in ('bitwise','finite_health'):
+            raise RuntimeError('M2_RECOVERY_CHECK_INVALID')
+        return dict(method=method, passed=True, bitwise_proven=method=='bitwise',
+                    request_success=True, output_finite=True)
+
+    async def verified_clean(self, payload):
+        started = time.monotonic()
+        async with self.gate.control():
+            context = self.recovery_context
+            try:
+                await self.quiesce()
+                result = await self._controlled_command('clean', payload, started)
+                if result['exit_code'] != 0:
+                    return result
+                audit = clean_audit(await self.bounded_rpc('audit', {}), self.members)
+                await self.set_measurement(True)
+                plan = context['plan']
+                restored = await asyncio.wait_for(self.validation.run('restored', plan, self), plan['timeout_seconds'])
+                health = self.check_restored(plan, context['baseline'], restored)
+                audit = clean_audit(await self.bounded_rpc('audit', {}), self.members)
+                await self.set_measurement(context['measurement'])
+                self.recovery_context = None
+                result.update(recovery_proven=health['bitwise_proven'], health_check=health,
+                    verification=dict(baseline=context['baseline'], restored=restored, audit=audit),
+                    elapsed_seconds=time.monotonic()-started)
+                return result
+            except (Exception, asyncio.CancelledError) as error:
+                return await self.isolate(str(error) or type(error).__name__, started)

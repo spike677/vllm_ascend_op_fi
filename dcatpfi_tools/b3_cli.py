@@ -40,9 +40,12 @@ def parse(argv):
     parser.add_argument('verb',choices=('list','show','inject','query','clean'))
     parser.add_argument('name',nargs='?')
     parser.add_argument('--row',type=int)
+    parser.add_argument('--layers')
+    parser.add_argument('--module-glob')
     values=parser.parse_args(words)
     if values.verb in ('show','inject','clean') and not values.name:parser.error('此命令需要机制名')
     if values.row is not None and values.verb!='list':parser.error("--row 只用于 list")
+    if (values.layers or values.module_glob) and values.verb != 'inject':parser.error('目标筛选只用于 inject')
     return values
 
 
@@ -63,13 +66,24 @@ def execute(values,request):
         recipes={r['value'].get('recipe',{}).get('name') for r in status['ranks'] if r['value'].get('owner') is not None}
         if recipes!={values.name}:return dict(exit_code=4,code='B3_NAMED_ACTIVE_RECIPE_MISMATCH',state_unchanged=True)
     payload=dict(name=values.name) if values.verb in ('show','inject') else {}
-    if values.verb=='inject':payload['owner']='dcat-'+uuid.uuid4().hex
+    if values.verb=='inject':
+        payload['owner']='dcat-'+uuid.uuid4().hex
+        selected={k:v for k,v in (('layers',getattr(values,'layers',None)),('module_glob',getattr(values,'module_glob',None))) if v is not None}
+        if selected:payload['target_filter']=selected
     return request(action,payload)
 
 
 def render(values,result):
     lines=_render(values,result)
     rows=result.get('ranks',[])
+    if values.verb in ('show','inject'):
+        warnings=[]
+        for row in rows:
+            value=row.get('value',{})
+            for warning in value.get('warnings',value.get('environment',{}).get('warnings',[])):
+                text=warning.get('code','SOURCE_IDENTITY_UNVALIDATED')+(':'+warning['key'] if warning.get('key') else '')
+                if text not in warnings:warnings.append(text)
+        if warnings:lines.append('警告：源码身份未验证；'+', '.join(warnings))
     if result['exit_code']==0 and values.verb in ('inject','query','clean') and rows and len(rows)!=2:
         lines.append('警告：当前 TP 组合未验证')
     return lines
@@ -93,7 +107,8 @@ def _render(values,result):
                 selected=[dict(rank=r.get('rank'),value=r['value']['recipes'].get(key,{})) for r in rows]
                 environment,label=environment_state(selected)
                 if not environment['allowed']:label+='；'+refusal_reasons(selected,environment.get('reason'))
-                lines.append(name+'  '+label)
+                warnings=any(r['value'].get('warnings') or r['value'].get('environment',{}).get('warnings') for r in selected)
+                lines.append(name+'  '+label+('；源码身份警告（见 show）' if warnings else ''))
         return lines
     if values.verb=='show':
         rows=[r['value'] for r in result['ranks']];first=rows[0]

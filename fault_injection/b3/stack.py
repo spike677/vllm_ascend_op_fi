@@ -96,7 +96,11 @@ def source_matches(runtime, key, path):
     adapter = getattr(runtime, 'stack_adapter', None)
     if adapter is None:
         adapter = StackAdapter(runtime._source_sha)
-    return adapter.check_source(key, path)['admissible']
+    observation = adapter.check_source(key, path)
+    if not observation['admissible']:
+        from .daily_policy import source_warning
+        if source_warning(runtime, key, observation):return True
+    return observation['admissible']
 
 
 def class_name(obj):

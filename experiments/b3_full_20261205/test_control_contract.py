@@ -12,7 +12,7 @@ class Worker(B3Extension):
         self.writes=0
         self.r=types.SimpleNamespace(mode='daily',rank=8,group=Group((8,10),0),boot_id='current',quarantined=False,
             recipe_sha256=None,audit=lambda:dict(owner=None,recovery_required=False))
-        def enable(name,owner,generation):self.writes+=1;return dict(owner=owner,generation=generation)
+        def enable(name,owner,generation,*,target_filter=None):self.writes+=1;return dict(owner=owner,generation=generation)
         self.r.enable=enable
     def _b3_runtime(self):return self.r
 

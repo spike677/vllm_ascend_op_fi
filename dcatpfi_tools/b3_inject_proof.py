@@ -21,7 +21,7 @@ def by_rank(rows, members):
     return {row['rank']: row['value'] for row in rows}
 
 
-def proof(*, statuses, frames, members, owner, generation, recipe, digest, request_ids, initial):
+def proof(*, statuses, frames, members, owner, generation, recipe, digest, request_ids, initial, allow_unproven=False):
     """All frames must belong to this attempt, with complete target coverage.
 
     Persistent writes occur during enable, so their initial write count is
@@ -35,6 +35,7 @@ def proof(*, statuses, frames, members, owner, generation, recipe, digest, reque
     frame_map = by_rank(frames, members)
     initial_map = by_rank(initial, members)
     result = []
+    warnings = []
     schedules = []
     for rank in members:
         status, page, before = status_map[rank], frame_map[rank], initial_map[rank]
@@ -87,8 +88,13 @@ def proof(*, statuses, frames, members, owner, generation, recipe, digest, reque
             require(all(type(now.get(k)) is int and type(old.get(k)) is int
                 and now[k] >= 0 and old[k] >= 0 for k in ('applied', 'consumed', 'failed')), 'M2_COUNTS_INVALID')
             require([now[k] - old[k] for k in ('applied', 'consumed', 'failed')] == delta, 'M2_COUNT_FRAME_JOIN_UNPROVEN')
-            require(now['failed'] == 0 and old['consumed'] == 0, 'M2_FAILED_OR_STALE_COUNTS')
-            require(delta[1] > 0, 'M2_CONSUMER_NOT_OBSERVED:' + now['name'])
+            require(old['consumed'] == 0, 'M2_FAILED_OR_STALE_COUNTS')
+            if allow_unproven:
+                if now['failed'] or delta[1] == 0:
+                    warnings.append(dict(rank=rank,target=now['name'],code='CONSUMPTION_UNPROVEN',failed=now['failed']))
+            else:
+                require(now['failed'] == 0, 'M2_FAILED_OR_STALE_COUNTS')
+                require(delta[1] > 0, 'M2_CONSUMER_NOT_OBSERVED:' + now['name'])
             if now['name'] in allowed_zero:
                 require(now['applied'] == 0, 'M2_VOCABULARY_ZERO_GUARD_CONTRADICTION')
             else:
@@ -100,7 +106,7 @@ def proof(*, statuses, frames, members, owner, generation, recipe, digest, reque
                            frames=len(rows), requests=sorted(observed)))
     require(all(s == schedules[0] for s in schedules), 'M2_RANK_SCHEDULE_MISMATCH')
     require(any(t['applied'] > 0 for r in result for t in r['targets']), 'M2_GROUP_ZERO_HIT')
-    return dict(status='HIT_AND_CONSUMER_PROVEN', owner=owner, generation=generation,
+    return dict(status='HIT_OBSERVED_CONSUMPTION_PARTIAL' if warnings else 'HIT_AND_CONSUMER_PROVEN', warnings=warnings, owner=owner, generation=generation,
                 recipe_sha256=digest, ranks=result, qualification_granted=False)
 
 

@@ -76,7 +76,7 @@ class PreparedRunner(Runner):
         return result
 
 
-def make(runner=None, rank=0, size=1, exchange=None, foundation=False):
+def make(runner=None, rank=0, size=1, exchange=None, foundation=False, mode="acceptance"):
     worker = types.SimpleNamespace(rank=rank, model_runner=runner or PreparedRunner())
     store = None
     if foundation:
@@ -84,7 +84,7 @@ def make(runner=None, rank=0, size=1, exchange=None, foundation=False):
         inventory = build_inventory(worker.model_runner.model, topology=groups(rank, size), environment=env)
         store = DeploymentBindings(env, inventory, 'boot-'+str(rank))
     return Runtime(worker, group=Group(tuple(range(size)), rank),
-                   exchange=exchange or (lambda row: [row]), contract_store=store)
+                   exchange=exchange or (lambda row: [row]), contract_store=store,mode=mode)
 
 
 def outcome(fn):
@@ -99,7 +99,7 @@ class RunnerAdapterTests(unittest.TestCase):
     def test_v1_control_ast_identical_after_identity_adapter_substitution(self):
         root = Path(__file__).resolve().parents[2]
         old = ast.parse((Path(__file__).parent/'v1_control_reference.py').read_bytes()).body[-1]
-        new = ast.parse((root/'fault_injection/b3/runner_control.py').read_bytes()).body[-1]
+        new = ast.parse((root/'fault_injection/b3/runner_control_strict.py').read_bytes()).body[-1]
         class Identity(ast.NodeTransformer):
             def visit_Call(self, node):
                 node = self.generic_visit(node)

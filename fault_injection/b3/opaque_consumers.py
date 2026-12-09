@@ -46,7 +46,9 @@ def reject_consumption(r,arguments,flags):
     selected={roots.get(p,p) for p in touched}
     event(r,'GDN_CONSUMER_UNPROVEN',flags=flags,affected_sites=[r.targets[r.pending[p][0]] for p in touched])
     if not touched:return
-    r.failure=r.failure or 'B3_GDN_NONDEFAULT_CONSUMER_UNPROVEN'
+    from .daily_recovery import unproven
+    if not unproven(r,'B3_GDN_NONDEFAULT_CONSUMER_UNPROVEN',flags=flags):
+        r.failure=r.failure or 'B3_GDN_NONDEFAULT_CONSUMER_UNPROVEN'
     for root in selected:
         aliases=[p for p in r.pending if roots.get(p,p)==root]
         index=r.pending[aliases[0]][0];r.counts[index,2].add_(1)
@@ -82,7 +84,7 @@ def install(runtime):
         if any(value is not False for value in flags.values()):
             reject_consumption(runtime,(bound['a'],bound['b']),{k:repr(v) for k,v in flags.items()})
             return original(*args,**kwargs)
-        if runtime.owner is None or not runtime.pending:return original(*args,**kwargs)
+        if runtime.owner is None or getattr(runtime,'daily_suspended',False) or not runtime.pending:return original(*args,**kwargs)
         return observe(runtime,original,(bound['a'],bound['b']),lambda:original(*args,**kwargs))
     setattr(DeviceOperator,'fused_gdn_gating',staticmethod(wrapper))
     runtime.global_bindings.append((DeviceOperator,'fused_gdn_gating',wrapper))

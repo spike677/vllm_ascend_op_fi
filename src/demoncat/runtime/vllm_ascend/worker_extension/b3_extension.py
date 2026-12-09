@@ -40,8 +40,8 @@ class B3Extension:
                 identity=validate(runtime,payload.get('contract'),digest=digest)
             if action=='bootstrap':value=runtime.bootstrap()
             elif action=='enable':
-                if set(payload)!={'name','owner','generation','contract'}:raise ValueError('B3_FIXED_RECIPE_ONLY')
-                value=runtime.enable(payload['name'],payload['owner'],payload['generation'])
+                if set(payload) not in ({'name','owner','generation','contract'},{'name','owner','generation','contract','target_filter'}):raise ValueError('B3_FIXED_RECIPE_ONLY')
+                value=runtime.enable(payload['name'],payload['owner'],payload['generation'],target_filter=payload.get('target_filter'))
             elif action=='clean':value=runtime.clean(payload['owner'],payload['generation'])
             elif action=='rollback_if_owner':
                 if runtime.owner!=payload['owner']:

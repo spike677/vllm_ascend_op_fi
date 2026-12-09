@@ -76,6 +76,15 @@ class PreparedBatchAdapter(RunnerAdapter):
                 'B3_RUNNER_NOT_DRAINED')
 
     def agree(self, reason, rows=None):
+        was_quarantined=self.runtime.quarantined
+        try:return self._agree_strict(reason,rows)
+        except ValueError as error:
+            from .daily_recovery import defer
+            if was_quarantined or not defer(self.runtime,error):raise
+            self.runtime.quarantined=False
+            return False
+
+    def _agree_strict(self, reason, rows=None):
         r = self.runtime
         binding = dict(mode=r.mode, generation=r.generation if r.owner is not None else 0,
                        recipe_sha256=r.recipe_sha256 if r.owner is not None else None)
@@ -121,6 +130,7 @@ class PreparedBatchAdapter(RunnerAdapter):
                 self.agree(reason, rows)
             except ValueError as error:
                 raise error from first
+            if result is None and first is not None:raise first
             self.prepared = result
             self.cached_rows = rows
             for value in vars(r).values():
@@ -214,6 +224,7 @@ class PreparedBatchAdapter(RunnerAdapter):
 
     def logits(self, wrapped, original):
         def call(*args, **kwargs):
+            if getattr(self.runtime,'daily_suspended',False):return original(*args,**kwargs)
             if not self.sampler_call:
                 # The reviewed prompt-logprob worker calls compute_logits again
                 # after sample(). It is not a sampler read or a request-row hit.
@@ -241,5 +252,15 @@ def select_adapter(runtime):
         proof = dict(protocol=protocol, status='CPU_SIMULATION_ONLY', qualification_granted=False)
     else:
         from .runner_source_contracts import verify_runner
-        proof = verify_runner(runner, protocol)
+        try:
+            proof = verify_runner(runner, protocol)
+        except ValueError as error:
+            from .daily_policy import enabled, warn
+            # Only source proof is downgraded. Invalid bindings, closures,
+            # state slots, ranks and per-call row joins still reject.
+            if not enabled(runtime) or str(error) not in (
+                    'B3_RUNNER_SOURCE_CONTRACT_UNPROVEN', 'B3_RUNNER_WRAPPER_SOURCE_UNPROVEN'):
+                raise
+            warning = warn(runtime, 'RUNNER_C37_SOURCE_UNVALIDATED', reason=str(error), protocol=protocol)
+            proof = dict(protocol=protocol, status='UNVALIDATED', warning=warning, qualification_granted=False)
     return (PreparedBatchAdapter if prepared else RunnerAdapter)(runtime, proof)

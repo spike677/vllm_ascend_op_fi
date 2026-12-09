@@ -4,7 +4,7 @@ import torch
 from torch.utils._python_dispatch import _disable_current_modes
 from . import generic
 
-def bind_control(self, adapter):
+def bind_daily_control(self, adapter):
     from .runtime import Consumption, require, pointer
     original = adapter.execute(self.runner.execute_model)
 
@@ -18,13 +18,21 @@ def bind_control(self, adapter):
         ids = list(scheduler.num_scheduled_tokens)
         binding=dict(mode=self.mode,generation=self.generation if self.owner is not None else 0,
                      recipe_sha256=self.recipe_sha256 if self.owner is not None else None)
-        rows = self.exchange(dict(rank=self.rank, sequence=self.sequence, ids=ids,
-                                  members=self.group.members, quarantined=self.quarantined, owner=self.owner,**binding))
-        rows = self._checked_step_replies(rows,binding)
-        if (any(r['quarantined'] for r in rows) or
-                any(r['sequence'] != self.sequence or r['ids'] != ids or r['owner'] != self.owner for r in rows)):
-            self.quarantined = True
-            raise RuntimeError('B3_RECOVERY_REQUIRED_WORKER_BLOCKED')
+        was_quarantined=self.quarantined
+        try:
+            rows = self.exchange(dict(rank=self.rank, sequence=self.sequence, ids=ids,
+                                      members=self.group.members, quarantined=self.quarantined, owner=self.owner,**binding))
+            rows = self._checked_step_replies(rows,binding)
+            if (any(r['quarantined'] for r in rows) or
+                    any(r['sequence'] != self.sequence or r['ids'] != ids or r['owner'] != self.owner for r in rows)):
+                self.quarantined = True
+                raise RuntimeError('B3_RECOVERY_REQUIRED_WORKER_BLOCKED')
+        except (ValueError, RuntimeError) as error:
+            from .daily_recovery import defer
+            if was_quarantined or not defer(self,error):raise
+            self.quarantined=False
+            self.request_ids=ids
+            rows=[]
         self.request_ids = ids
         if self.foundation_protocol is not None:
             self.foundation_protocol.append('execute_begin', scheduled=dict(scheduler.num_scheduled_tokens),
@@ -54,8 +62,9 @@ def bind_control(self, adapter):
                 value = original(scheduler, *args, **kwargs)
             from .prepared_runtime import end_frame
             end_frame(self)
-            if self.pending and not (self.owner is not None and self.recipe['kind'] == 'logits'):
-                self.failure = self.failure or 'B3_CONSUMER_UNPROVEN'
+            if self.pending and not (self.owner is not None and not getattr(self,'daily_suspended',False) and self.recipe['kind'] == 'logits'):
+                from .daily_recovery import unproven
+                if not unproven(self,'B3_CONSUMER_UNPROVEN'):self.failure = self.failure or 'B3_CONSUMER_UNPROVEN'
                 self._record_unconsumed()
                 self._trace_unconsumed()
                 self.pending.clear()
@@ -71,15 +80,23 @@ def bind_control(self, adapter):
                 self.frame_evidence.finish(frame_record,self.counts,getattr(self,'skipped_batch_frames',0),failure=self.failure)
                 if self.recipe['kind'] in ('logits','sampling') and not self.quarantined:
                     self.frame_evidence.expect_sample(frame_record)
-        rows = self.exchange(dict(rank=self.rank, members=self.group.members,sequence=self.sequence,owner=self.owner,
-                                  failure=self.failure, quarantined=self.quarantined,**binding))
-        rows = self._checked_step_replies(rows,binding)
-        if any(r['quarantined'] for r in rows):
-            self.quarantined = True
-        if any(r['failure'] for r in rows):
-            self.failure = self.failure or 'B3_PEER_FAILURE'
-        if self.foundation_protocol is not None:
-            self.foundation_protocol.append('execute_end', metadata_replies=rows, failure=self.failure)
+        try:
+            rows = self.exchange(dict(rank=self.rank, members=self.group.members,sequence=self.sequence,owner=self.owner,
+                                      failure=self.failure, quarantined=self.quarantined,**binding))
+            rows = self._checked_step_replies(rows,binding)
+            if any(r['quarantined'] for r in rows):
+                self.quarantined = True
+            if any(r['failure'] for r in rows):
+                self.failure = self.failure or 'B3_PEER_FAILURE'
+            if self.foundation_protocol is not None:
+                self.foundation_protocol.append('execute_end', metadata_replies=rows, failure=self.failure)
+        except (ValueError, RuntimeError) as error:
+            from .daily_recovery import defer
+            if not defer(self,error):raise
+            self.quarantined=False
+        if self.failure:
+            from .daily_recovery import defer
+            defer(self,self.failure)
         return value
 
     self._pin(self.runner, 'execute_model', execute, permanent=True)
@@ -94,7 +111,8 @@ def bind_control(self, adapter):
             with Consumption(self):
                 result = sample_original(*args, **kwargs)
             if self.pending:
-                self.failure = self.failure or 'B3_SAMPLER_CONSUMER_UNPROVEN'
+                from .daily_recovery import unproven
+                if not unproven(self,'B3_SAMPLER_CONSUMER_UNPROVEN'):self.failure = self.failure or 'B3_SAMPLER_CONSUMER_UNPROVEN'
                 self._record_unconsumed()
                 self._trace_unconsumed()
                 self.pending.clear()
@@ -130,7 +148,7 @@ def bind_control(self, adapter):
             out = logits_original(*args, **kwargs)
         if self.foundation_protocol is not None:self.foundation_protocol.logits(adapter.observed_logits(out))
         if out is not None and self.request_ids:
-            if self.owner is not None and self.recipe['kind'] == 'logits':
+            if self.owner is not None and not getattr(self,'daily_suspended',False) and self.recipe['kind'] == 'logits':
                 # compute_logits returns the gathered vocabulary. An
                 # adapter must prove the real vocabulary boundary first.
                 vocabulary = getattr(getattr(self.model, 'config', None), 'vocab_size', None)
@@ -176,3 +194,10 @@ def bind_control(self, adapter):
         return out
     self._pin(self.model, 'compute_logits', adapter.logits(logits, logits_original), permanent=True)
 
+
+
+def bind_control(runtime, adapter):
+    from .daily_policy import enabled
+    if enabled(runtime):return bind_daily_control(runtime, adapter)
+    from .runner_control_strict import bind_control as strict
+    return strict(runtime, adapter)

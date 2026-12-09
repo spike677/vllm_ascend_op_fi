@@ -48,6 +48,9 @@ class QuantMode(TorchDispatchMode):
                         self.trace_events=prepare(self.r,self.site,[('quantized',old_q,q,rq),('scale',old_scale,scale,rs)])
                     except ValueError as error:
                         self.failed(str(error));self.trace_refused=True;q,scale=old_q,old_scale
+        from .effect_changes import observe
+        observe(self.r,self.site,old_q,q,'quantized')
+        observe(self.r,self.site,old_scale,scale,'scale')
         return q,scale
 
     def __torch_dispatch__(self,func,types,args=(),kwargs=None):
@@ -113,6 +116,9 @@ class QuantMode(TorchDispatchMode):
                         self.trace_events=prepare(self.r,self.site,[('scale',ps,changes['pertoken_scale'],oracle)])
                     except ValueError as error:
                         self.failed(str(error));self.trace_refused=True;changes={}
+                from .effect_changes import observe
+                if handler in ('scale_over','scale_transfer') and changes:
+                    observe(self.r,self.site,ps,changes['pertoken_scale'],'scale')
                 actual_args,actual_kwargs=substitute(func,args,kwargs,changes)
             result=func(*actual_args,**actual_kwargs)
             with _disable_current_modes():
@@ -144,6 +150,7 @@ class QuantMode(TorchDispatchMode):
                         if replacement is original:
                             self.r.counts[index,0].sub_(1)
                             return original
+                    observe(self.r,self.site,result,replacement,'output')
                     result=replacement
                     self.r.pending[result.untyped_storage().data_ptr()]=(index,result)
                 elif handler=='requant_output':
@@ -160,10 +167,37 @@ class QuantMode(TorchDispatchMode):
                         if result is original:
                             self.r.counts[index,0].sub_(1)
                             return result
+                    observe(self.r,self.site,original,result,'output')
                     self.r.pending[result.untyped_storage().data_ptr()]=(index,result)
                 else:self.r.counts[index,1].add_(1)  # This actual QMM consumed substituted arguments.
             return result
         return func(*args,**kwargs)
+
+
+class DailyQuantMode(QuantMode):
+    def __torch_dispatch__(self,func,types,args=(),kwargs=None):
+        from .daily_policy import enabled
+        if not enabled(self.r) or self.r.recipe['kind'].startswith('native_'):
+            return super().__torch_dispatch__(func,types,args,kwargs)
+        outcome={}
+        class Once:
+            _schema=func._schema
+            def __call__(_, *actual_args, **actual_kwargs):
+                outcome['started']=True
+                result=func(*actual_args,**actual_kwargs)
+                outcome['result']=result
+                return result
+        try:return super().__torch_dispatch__(Once(),types,args,kwargs)
+        except Exception as error:
+            from .daily_recovery import defer
+            defer(self.r,error)
+            self.r.counts[self.r.indices[self.site],2].add_(1)
+            if 'result' in outcome:return outcome['result']
+            if not outcome.get('started'):return func(*args,**(kwargs or {}))
+            # A real framework operator failed without a result. Never replay
+            # it or invent a tensor; the host retains the first engine error.
+            raise
+
 
 
 def validated_sites(runtime):
@@ -198,9 +232,12 @@ def install(runtime):
         prepared_type=install_producer(runtime,site,module,scheme)
         def apply(layer,x,*args,_site=site,_module=module,_original=original,_prepared_type=prepared_type,**kwargs):
             r=runtime
-            if r.owner is None or _site not in r.indices or r.recipe['kind'] not in ('quant','input','native_input'):
+            if r.owner is None or getattr(r,'daily_suspended',False) or _site not in r.indices or r.recipe['kind'] not in ('quant','input','native_input'):
                 return _original(layer,x,*args,**kwargs)
-            if layer is not _module:raise ValueError('B3_QUANT_MODULE_IDENTITY_CHANGED')
+            if layer is not _module:
+                from .daily_recovery import defer
+                if not defer(r,'B3_QUANT_MODULE_IDENTITY_CHANGED'):raise ValueError('B3_QUANT_MODULE_IDENTITY_CHANGED')
+                return _original(layer,x,*args,**kwargs)
             from .execution_policy import quant_begin,quant_end
             ticket=quant_begin(r,_site,'Tensor' if isinstance(x,torch.Tensor) else 'Prepared')
             try:
@@ -209,6 +246,8 @@ def install(runtime):
                 if r.recipe['kind']=='input':
                     original=x
                     x=x/256
+                    from .effect_changes import observe
+                    observe(r,_site,original,x,'input')
                     with _disable_current_modes():
                         if r.acceptance_trace is not None:
                             x=r._trace_replacement(_site,original,x,lambda:original.detach().cpu()/256)
@@ -216,7 +255,8 @@ def install(runtime):
                         index=r.indices[_site];r.counts[index,0].add_(1)
                         r.pending[x.untyped_storage().data_ptr()]=(index,x)
                     return _original(layer,x,*args,**kwargs)
-                mode=QuantMode(r,_site,x)
+                from .daily_policy import enabled
+                mode=(DailyQuantMode if enabled(r) and not r.recipe['kind'].startswith('native_') else QuantMode)(r,_site,x)
                 with mode:result=_original(layer,x,*args,**kwargs)
                 if mode.calls!=1:mode.failed('B3_SINGLE_REAL_QMM_REQUIRED')
                 return result

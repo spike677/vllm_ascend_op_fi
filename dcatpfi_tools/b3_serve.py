@@ -110,6 +110,13 @@ def install(api_server, *, error_protocol='vllm.entrypoints.openai.engine.protoc
                 return body,[]
             evidence=await c.rpc('evidence',dict(request_id='chatcmpl-'+rid if chat else 'cmpl-'+rid))
             status=await c.rpc('status',{})
+            if c.mode=='daily':
+                reasons=[row['value'].get('auto_clean_pending') for row in status if row.get('ok')]
+                if any(reasons):
+                    c.auto_clean_reason=next(reason for reason in reasons if reason)
+                    if not internal:
+                        json.dumps(body,allow_nan=False)
+                        return body,evidence
             attribution=copy.deepcopy(evidence)
             if chat:
                 for response in attribution:
@@ -126,8 +133,17 @@ def install(api_server, *, error_protocol='vllm.entrypoints.openai.engine.protoc
                 if data.get('stream') or data.get('max_tokens') not in (1,4,8):
                     return JSONResponse(dict(error='B3_CANDIDATE_NONSTREAM_1_4_8_REQUIRED'),status_code=400)
                 body,_=await invoke(data,raw_request,chat,c)
-                if isinstance(body,JSONResponse):return body
-                return JSONResponse(body)
+            if getattr(c,'auto_clean_reason',None) and c.active is not None:
+                reason=c.auto_clean_reason
+                token=validation_request.set(raw_request)
+                try:recovery=await c.command('clean',{})
+                finally:validation_request.reset(token)
+                c.auto_clean_reason=None
+                if recovery['exit_code']!=0:
+                    return JSONResponse(dict(error='B3_AUTOMATIC_RECOVERY_FAILED',reason=reason,recovery=recovery),status_code=503)
+                if isinstance(body,dict):body['dcatpfi_recovery']=dict(reason=reason,automatic_clean=True,health=recovery.get('health_check'))
+            if isinstance(body,JSONResponse):return body
+            return JSONResponse(body)
         @router.post('/v1/completions')
         async def completion(request:Request):return await generate(request,False)
         @router.post('/v1/chat/completions')
@@ -148,6 +164,11 @@ def main():
     cli_setup()
     parser=make_parser(parser_type(description='B3 dedicated candidate'))
     args=parser.parse_args()
+    strict = os.environ.get('DCAT_V11_CONTRACT_AUTHORITY')=='dedicated-contract-candidate'
+    extension='demoncat.runtime.vllm_ascend.worker_extension.'+('v11_contract_extension.V11ContractExtension' if strict else 'b3_extension.B3Extension')
+    if getattr(args,'worker_extension_cls',None) not in (None,'',extension):
+        raise ValueError('B3_STARTUP_EXTENSION_MODE_MISMATCH')
+    args.worker_extension_cls=extension
     if args.host!='127.0.0.1' or args.enable_prefix_caching:raise ValueError('B3_PRIVATE_PREFIX_DISABLED_REQUIRED')
     validate_args(args);install(api_server,error_protocol=error_protocol)
     uvloop.run(api_server.run_server(args))

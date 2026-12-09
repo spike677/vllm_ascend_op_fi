@@ -90,8 +90,11 @@ def evaluate(runtime, name, pairs, entry):
     if runtime.model_device.type=='npu':checks.append(runtime.startup_identity_probe)
     sources = runtime.stack_adapter.recipe_observations.get(name, [])
     for value in sources:
-        checks.append(dict(status='PASS' if value.get('admissible') else 'UNKNOWN',
-            reason=None if value.get('admissible') else 'SOURCE_CONTRACT_NOT_PROVEN', evidence=value))
+        from .daily_policy import source_warning
+        warning_only = not value.get('admissible') and source_warning(runtime, value['key'], value)
+        if not warning_only:
+            checks.append(dict(status='PASS' if value.get('admissible') else 'UNKNOWN',
+                reason=None if value.get('admissible') else 'SOURCE_CONTRACT_NOT_PROVEN', evidence=value))
     if entry.get('supported'):
         checks.append(dict(status='PASS', evidence=dict(provider_admission=True, applicability=entry['applicability'])))
         objects = [(runtime.runner, 'execute_model'), (runtime.runner, 'sample_tokens'), (runtime.model, 'compute_logits')]
@@ -128,6 +131,7 @@ def evaluate(runtime, name, pairs, entry):
                     targets_sha256=fingerprint(entry.get('targets', [])),
                     sources=[dict(key=v['key'], sha256=v['actual']) for v in sources])
     value = assess(checks=checks, environment=identity)
+    value['warnings'] = list(getattr(runtime, 'daily_warnings', []))
     value['cache_key'] = fingerprint(dict(environment=identity, boot_id=runtime.boot_id,
         bindings=[c['evidence'] for c in checks if 'checked_bindings' in c['evidence']]))
     return value
