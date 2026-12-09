@@ -8,7 +8,7 @@ import tarfile
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 MODULES=('capability_inventory','model_profile','stack','environment','group',
          'deployment_bindings','entry_contract_catalog','contract_survey','contract_observer',
-         'source_contracts','reviewed_source_contracts','reviewed_source_contracts_030')
+         'readonly_v2_rows','source_contracts','reviewed_source_contracts','reviewed_source_contracts_030')
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 
@@ -33,8 +33,13 @@ def export(output, definitions):
     (package/'worker.py').write_text(raw,encoding='utf-8')
     provenance['dcatpfi_contract_survey/worker.py']=dict(source=str(source.relative_to(ROOT)).replace('\\','/'),
         source_sha256=sha(source.read_bytes()),transform='readonly namespace imports; omit legacy Runtime-backed method')
+    source=ROOT/'dcatpfi_tools/b3_host_entry.py'
+    (package/'host_entry.py').write_bytes(source.read_bytes())
+    provenance['dcatpfi_contract_survey/host_entry.py']=dict(source=str(source.relative_to(ROOT)).replace('\\','/'),
+        source_sha256=sha(source.read_bytes()),transform='byte_identical')
     source=ROOT/'experiments/v11_20261206/contract_survey_server.py'
     raw=source.read_text(encoding='utf-8').replace('from fault_injection.b3.','from dcatpfi_contract_survey.')
+    raw=raw.replace('from dcatpfi_tools.b3_host_entry import', 'from dcatpfi_contract_survey.host_entry import')
     raw=raw.replace('demoncat.runtime.vllm_ascend.worker_extension.v11_survey_extension.V11SurveyExtension',
                     'dcatpfi_contract_survey.worker.V11SurveyExtension')
     (output/'serve.py').write_text(raw,encoding='utf-8')
@@ -46,7 +51,7 @@ def export(output, definitions):
     (output/'prepare-launch.py').write_bytes(source.read_bytes())
     source=ROOT/'experiments/v11_20261206/readonly_launch_identity.py'
     (output/source.name).write_bytes(source.read_bytes())
-    source=ROOT/'docs/v1.1-20261206/entry-audit-20261207/kit-a5-launch-notes.md'
+    source=ROOT/'docs/v1.1-20261206/entry-audit-20261207/kit-a6-launch-notes.md'
     (output/'README.md').write_bytes(source.read_bytes())
     (output/'check.py').write_text('''import hashlib, importlib, json, pathlib, sys
 root=pathlib.Path(__file__).resolve().parent

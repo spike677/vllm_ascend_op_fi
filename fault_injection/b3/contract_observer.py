@@ -117,6 +117,12 @@ class ReadonlyObserver:
         self.last_execute_frame = None
         self.last_scheduled = None
 
+    def rows(self):
+        from .readonly_v2_rows import is_v2, unknown
+        if is_v2(self.runner):
+            return getattr(self.local, 'v2_rows', unknown())
+        return request_rows(self.runner)
+
     def next_id(self):
         with self.lock:
             self.sequence += 1
@@ -179,13 +185,13 @@ class ReadonlyObserver:
         if depth:
             call_id = self.next_id()
             self.append(dict(kind='boundary_begin', frame=self.local.frame, boundary=boundary,
-                boundary_call_id=call_id, rank=self.rank, rows=request_rows(self.runner),
+                boundary_call_id=call_id, rank=self.rank, rows=self.rows(),
                 scheduled=getattr(self.local, 'scheduled', None)))
             try:
                 yield
             finally:
                 self.append(dict(kind='boundary_end', frame=self.local.frame, boundary=boundary,
-                    boundary_call_id=call_id, rank=self.rank, rows=request_rows(self.runner)))
+                    boundary_call_id=call_id, rank=self.rank, rows=self.rows()))
                 self.local.depth = depth
             return
         with self.lock:
@@ -195,7 +201,13 @@ class ReadonlyObserver:
             self.frame_sequence += 1
             self.local.frame = self.frame_sequence
         self.local.modules = []
-        rows = request_rows(self.runner)
+        from .readonly_v2_rows import is_v2, field, request_rows as v2_rows, unknown
+        if is_v2(self.runner):
+            self.local.v2_rows = unknown()
+            if boundary == 'sample_tokens':
+                state = field(self.runner, 'execute_model_state')
+                self.local.v2_rows = v2_rows(self.runner, field(state, 'input_batch'))
+        rows = self.rows()
         request_ids = rows['request_ids']
         notices = []
         for item in list(args) + list(kwargs.values()):
@@ -215,7 +227,7 @@ class ReadonlyObserver:
                 yield
         finally:
             self.append(dict(kind='frame_end', frame=self.local.frame, boundary=boundary,
-                             rows=request_rows(self.runner)))
+                             rows=self.rows()))
             with self.lock:
                 self.active_threads -= 1
             self.local.depth = 0
@@ -231,10 +243,19 @@ class ReadonlyObserver:
         def observed(*args, **kwargs):
             with self.scope(name, args, kwargs):
                 result = original(*args, **kwargs)
+                if name == 'prepare_inputs':
+                    from .readonly_v2_rows import request_rows as v2_rows
+                    try:
+                        self.local.v2_rows = v2_rows(self.runner, result)
+                        self.append(dict(kind='prepared_request_rows', frame=self.local.frame,
+                                         rank=self.rank, rows=self.rows()))
+                    except Exception as error:
+                        self.capture_error('V2_BATCH_METADATA_UNPROVEN:' + type(error).__name__)
+                        self.truncated = True
                 if name == 'compute_logits':
                     try:
                         self.append(dict(kind='logits_boundary_result', frame=self.local.frame,
-                            rank=self.rank, rows=request_rows(self.runner), outputs=self.values(result),
+                            rank=self.rank, rows=self.rows(), outputs=self.values(result),
                             scheduled=getattr(self.local, 'scheduled', None)))
                     except Exception as error:
                         self.capture_error('LOGITS_METADATA_UNPROVEN:' + type(error).__name__)
@@ -271,6 +292,9 @@ class ReadonlyObserver:
                 self.handles.append(module.register_forward_hook(post, with_kwargs=True, always_call=True))
             for obj, name in ((self.runner, 'execute_model'), (self.runner, 'sample_tokens'), (self.model, 'compute_logits')):
                 self._pin(obj, name)
+            from .readonly_v2_rows import is_v2
+            if is_v2(self.runner):
+                self._pin(self.runner, 'prepare_inputs')
             self.installed = True
         except BaseException:
             self.remove()

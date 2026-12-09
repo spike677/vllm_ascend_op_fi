@@ -52,11 +52,11 @@ class LauncherTests(unittest.TestCase):
 
     def test_026_keeps_original_callables(self):
         fields = ('cli_env_setup','make_arg_parser','FlexibleArgumentParser','validate_parsed_serve_args')
-        old = types.SimpleNamespace(**{name: (lambda: None) for name in fields})
+        old = types.SimpleNamespace(**{name: (lambda: None) for name in (*fields,'build_app','run_server')})
         calls=[]
         def load(name):
             calls.append(name);return old
-        result=api_components(load)
+        result=api_components(load, version="0.26.0")
         self.assertIs(result[0],old)
         self.assertEqual(result[1:],tuple(getattr(old,name) for name in fields))
         self.assertEqual(calls,['vllm.entrypoints.openai.api_server'])
@@ -70,9 +70,9 @@ class LauncherTests(unittest.TestCase):
             'vllm.entrypoints.launchers.cli_args':types.SimpleNamespace(make_arg_parser=noop,validate_parsed_serve_args=noop),
             'vllm.entrypoints.serve.utils.api_utils':types.SimpleNamespace(cli_env_setup=noop),
             'vllm.utils.argparse_utils':types.SimpleNamespace(FlexibleArgumentParser=noop)}
-        self.assertIs(api_components(modules.__getitem__)[0],entry)
+        self.assertIs(api_components(modules.__getitem__, version="0.30.0")[0],entry)
         del modules['vllm.entrypoints.launchers.cli_args']
-        with self.assertRaises(KeyError):api_components(modules.__getitem__)
+        with self.assertRaises(KeyError):api_components(modules.__getitem__, version="0.30.0")
 
 
 if __name__=='__main__':unittest.main()

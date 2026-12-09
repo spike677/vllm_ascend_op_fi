@@ -18,7 +18,13 @@ from unittest.mock import patch
 
 @unittest.skipUnless(importlib.util.find_spec('fastapi'), 'Requires serving dependencies; run in no-device image')
 class ServingRouteTests(unittest.IsolatedAsyncioTestCase):
+    async def test_030_error_protocol_preserves_control_and_generation_routes(self):
+        await self.run_routes('vllm.entrypoints.serve.engine.protocol')
+
     async def test_internal_verification_does_not_reenter_public_ingress_and_zero_hit_cleans(self):
+        await self.run_routes('vllm.entrypoints.openai.engine.protocol')
+
+    async def run_routes(self, error_protocol):
         import httpx
         from fastapi import FastAPI
         from test_verified_control import Backend
@@ -80,10 +86,10 @@ class ServingRouteTests(unittest.IsolatedAsyncioTestCase):
                 engine.paused=False;engine.resumes+=1;return dict(status='resumed')
             return app
         api=types.SimpleNamespace(build_app=build_app)
-        b3_serve.install(api);app=api.build_app()
+        b3_serve.install(api,error_protocol=error_protocol);app=api.build_app()
         modules={}
         for name,fields in {
-            'vllm.entrypoints.openai.engine.protocol':dict(ErrorResponse=ErrorResponse),
+            error_protocol:dict(ErrorResponse=ErrorResponse),
             'vllm.entrypoints.openai.completion.protocol':dict(CompletionRequest=RequestModel)}.items():
             module=types.ModuleType(name);module.__dict__.update(fields);modules[name]=module
         original_client=httpx.AsyncClient

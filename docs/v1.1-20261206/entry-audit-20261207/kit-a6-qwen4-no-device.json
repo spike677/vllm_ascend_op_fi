@@ -1,0 +1,41 @@
+{
+  "status": "PASSED",
+  "devices": false,
+  "model_loaded": false,
+  "injection": false,
+  "actual_capture_tested": false,
+  "product_imports": {},
+  "selected_entry": "vllm.entrypoints.launchers.api_server.entry",
+  "parser_module": "vllm.entrypoints.common.cli_args",
+  "setup_module": "vllm.entrypoints.common.startup",
+  "actual_batch_class": "vllm.v1.worker.gpu.input_batch.InputBatch",
+  "cpu_constructed_rows": {
+    "status": "OBSERVED",
+    "request_ids": [
+      "b",
+      "a"
+    ],
+    "request_to_row": {
+      "b": 0,
+      "a": 1
+    },
+    "request_to_state_slot": {
+      "b": 5,
+      "a": 2
+    },
+    "token_row_status": "OBSERVED",
+    "token_row_ranges": {
+      "b": [
+        0,
+        2
+      ],
+      "a": [
+        2,
+        3
+      ]
+    },
+    "reason": null,
+    "scope": "prepared V2 batch/state slots and non-draft token ranges; excludes padding and MoE reshuffling"
+  },
+  "no_injection_interface": true
+}

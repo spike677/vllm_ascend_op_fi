@@ -13,7 +13,7 @@ def main(output):
     # Offline assessor/export tests must run from the unpacked candidate too.
     # These support files enter the source archive, not the product wheel.
     files.add(ROOT/'tools/assess_contract_survey.py')
-    files.add(ROOT/'docs/v1.1-20261206/entry-audit-20261207/kit-a5-launch-notes.md')
+    files.add(ROOT/'docs/v1.1-20261206/entry-audit-20261207/kit-a6-launch-notes.md')
     ext=ROOT/'src/demoncat/runtime/vllm_ascend/worker_extension'
     files.update(ext.glob('b3_*.py'));files.add(ext/'v11_survey_extension.py');files.add(ext/'v11_contract_extension.py')
     files.add(ext/'v11_kv_release.py')

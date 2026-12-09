@@ -197,7 +197,10 @@ def build_inventory(model, *, topology=None, environment=None, runtime_config=No
             if len(g.get('kernel_size', [])) == 3 and row['forward']['signature']:
                 vision_paths.append(path)
         q = row['quantization']
-        if q and q['scheme'] == 'vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod':
+        if q and q['scheme'] in (
+            'vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod',
+            'vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod',
+        ):
             w = row['parameters'].get('weight')
             if w and w['dtype'] == 'torch.int8' and q['apply']['admissible']:
                 qpaths.append(path)

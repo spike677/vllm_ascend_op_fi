@@ -1,0 +1,14 @@
+{
+  "scope": "read-only field extraction, no fault implementation changes",
+  "ca66_wheel_unchanged": true,
+  "source": "fault_injection/b3/readonly_v2_rows.py",
+  "source_sha256": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+  "runtime_evidence": "qwen38-w03: ExecuteModelState NamedTuple input_batch native tuple getter not previously handled",
+  "cpu": {
+    "probe_tests": 5,
+    "v1_rows_and_observer_tests": 15,
+    "actual_image_runner_and_state_classes": "PASSED"
+  },
+  "kit_tar_sha256": "4762a98270a612da83ea44b81067ea9803ca49ccb27462fdbe91806bffc71b7b",
+  "packaging_note": "kit r2 provenance.json retains parent source hash for readonly_v2_rows.py; this receipt supplies the actual revised source hash. Repack corrected provenance after live windows, preserving runtime Python bytes."
+}

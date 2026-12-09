@@ -1,0 +1,41 @@
+{
+  "status": "PASSED",
+  "model_loaded": false,
+  "inference_executed": false,
+  "devices": false,
+  "arguments_sha256": "7cc741968c81ec4d0bb7e6bdd7b7c1658ede81bae03a6623ab062abb84898943",
+  "host_source_sha256": "a861514217f594b56f834b67e6ea23bf2a6672ad0711de9b7312ac0a16f301a2",
+  "vllm_version": "0.1.dev1+g65ada0c40.empty",
+  "unknown_option_exit": 2,
+  "selected_entry": "vllm.entrypoints.launchers.api_server.entry",
+  "error_protocol": "vllm.entrypoints.serve.engine.protocol",
+  "sources": {
+    "/vllm-workspace/vllm/vllm/entrypoints/launchers/api_server/entry.py": "2eda9db2260ade2f6098655c8d5d1e6a0cccf621329035d6d55e68d1afbbd807",
+    "/vllm-workspace/vllm/vllm/entrypoints/common/startup.py": "b3033613ff3fd0a8f414c45c22652575279ccaef446ee5d8cd62d8629b2a8f0c",
+    "/vllm-workspace/vllm/vllm/entrypoints/common/cli_args.py": "96fc3227106f1e9fcce807a690fc54a123eb0942bd56c2f9e36bb29c9810b2f3",
+    "/vllm-workspace/vllm/vllm/utils/argparse_utils.py": "6f17fa24bb9f96375114ed464d066bf2064be63545f3d7aa3300d8495876b5c5",
+    "/vllm-workspace/vllm/vllm/entrypoints/serve/engine/protocol.py": "1939afd36c9544535ad1e592e32ae376c4e9b980b0d78f7d75ce70bc22d5d7b2"
+  },
+  "actual_factory_callers": [
+    "build_and_serve"
+  ],
+  "routes_first": [
+    "/b3/control",
+    "/b3/readiness",
+    "/v1/completions",
+    "/v1/chat/completions"
+  ],
+  "asgi": {
+    "/v1/completions": {
+      "success": 200,
+      "error": 400,
+      "real_error_type": "vllm.entrypoints.serve.engine.protocol.ErrorResponse"
+    },
+    "/v1/chat/completions": {
+      "success": 200,
+      "error": 400,
+      "real_error_type": "vllm.entrypoints.serve.engine.protocol.ErrorResponse"
+    },
+    "readiness": 200
+  }
+}

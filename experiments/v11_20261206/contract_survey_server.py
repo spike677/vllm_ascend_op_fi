@@ -88,21 +88,9 @@ def install(api, members):
     api.build_app = build_app
 
 
-def api_components(import_module=None):
-    """Bind the module that actually calls build_app, including the 0.30 move."""
-    if import_module is None:
-        from importlib import import_module
-    old = import_module('vllm.entrypoints.openai.api_server')
-    fields = ('cli_env_setup', 'make_arg_parser', 'FlexibleArgumentParser', 'validate_parsed_serve_args')
-    if all(callable(getattr(old, name, None)) for name in fields):
-        return (old,) + tuple(getattr(old, name) for name in fields)
-    # 0.30's openai.api_server is a compatibility re-export. Patching its
-    # build_app would not patch run_server's actual module-global reference.
-    entry = import_module('vllm.entrypoints.launchers.api_server.entry')
-    cli = import_module('vllm.entrypoints.launchers.cli_args')
-    utils = import_module('vllm.entrypoints.serve.utils.api_utils')
-    parser = import_module('vllm.utils.argparse_utils')
-    return entry, utils.cli_env_setup, cli.make_arg_parser, parser.FlexibleArgumentParser, cli.validate_parsed_serve_args
+def api_components(import_module=None, version=None):
+    from dcatpfi_tools.b3_host_entry import api_components as select
+    return select(version, import_module, allow_readonly_032=True)[:5]
 
 
 def main():

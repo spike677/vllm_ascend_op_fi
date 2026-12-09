@@ -1,0 +1,2221 @@
+{
+  "status": "READONLY_MANUAL_GAP_ASSESSMENT_NOT_QUALIFICATION",
+  "rows": [
+    {
+      "public_name": "quant.batch_scale_crowding",
+      "internal_names": [
+        "b3.row10.batch_scale_crowding"
+      ],
+      "family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "runtime_state": "unavailable",
+      "runtime_reason": "BATCH_SHARED_REQUIRES_MULTIPLE_SEQUENCES",
+      "assessment": "改代码",
+      "reason": "20 个 W8A8 模块可见，但 QSA shared_dynamic_quant 内部 DQ→QMM 消费尚无完整观测；PreparedLinearInput 和角色需单独审查。 本轮 max-num-seqs=1，多请求同批行归属未走到。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "quant.scale_overestimate",
+      "internal_names": [
+        "b3.row10.scale_overestimate"
+      ],
+      "family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "20 个 W8A8 模块可见，但 QSA shared_dynamic_quant 内部 DQ→QMM 消费尚无完整观测；PreparedLinearInput 和角色需单独审查。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "quant.activation_requant",
+      "internal_names": [
+        "b3.row11.activation_requant"
+      ],
+      "family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "20 个 W8A8 模块可见，但 QSA shared_dynamic_quant 内部 DQ→QMM 消费尚无完整观测；PreparedLinearInput 和角色需单独审查。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "lm_head.vocabulary_collapse",
+      "internal_names": [
+        "b3.row12.vocabulary_collapse"
+      ],
+      "family": "generic_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R10"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用输出端原语；补 V2 logits→sampling 行关联与实际词表分片。temperature=0 未验证随机采样分支。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "internal_names": [
+        "b3.row14.key_floating_quant.head_post"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "internal_names": [
+        "b3.row14.key_floating_quant.head_pre"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "internal_names": [
+        "b3.row14.key_floating_quant.token_post"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "internal_names": [
+        "b3.row14.key_floating_quant.token_pre"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_post",
+      "internal_names": [
+        "b3.row14.key_integer_quant.head_post"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_pre",
+      "internal_names": [
+        "b3.row14.key_integer_quant.head_pre"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_post",
+      "internal_names": [
+        "b3.row14.key_integer_quant.token_post"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_pre",
+      "internal_names": [
+        "b3.row14.key_integer_quant.token_pre"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "attention.alias_write_loss",
+      "internal_names": [
+        "b3.row15.alias_write_loss"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C11",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R06"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "保留历史阻塞；本次只读证据不解除阻塞。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "internal_names": [
+        "b3.row16.visual_compute_precision",
+        "b3.row32.visual_compute_precision",
+        "b3.row20.visual_operand_cast"
+      ],
+      "family": "vision",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R05"
+      ],
+      "runtime_state": "unavailable",
+      "runtime_reason": "MODEL_PREREQUISITE_ABSENT:vision_conv3d",
+      "assessment": "未走到",
+      "reason": "本窗口 language-model-only，没有视觉 Conv3d；不能据此断言整个模型不支持视觉。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "vision.spatial_padding",
+      "internal_names": [
+        "b3.row17.spatial_padding"
+      ],
+      "family": "vision",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R05"
+      ],
+      "runtime_state": "unavailable",
+      "runtime_reason": "MODEL_PREREQUISITE_ABSENT:vision_conv3d",
+      "assessment": "未走到",
+      "reason": "本窗口 language-model-only，没有视觉 Conv3d；不能据此断言整个模型不支持视觉。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "vision.output_gain",
+      "internal_names": [
+        "b3.row17.visual_output_gain"
+      ],
+      "family": "vision",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R05"
+      ],
+      "runtime_state": "unavailable",
+      "runtime_reason": "MODEL_PREREQUISITE_ABSENT:vision_conv3d",
+      "assessment": "未走到",
+      "reason": "本窗口 language-model-only，没有视觉 Conv3d；不能据此断言整个模型不支持视觉。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "norm.output_gain",
+      "internal_names": [
+        "b3.row18.norm_output"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R07"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "lm_head.accumulation_precision",
+      "internal_names": [
+        "b3.row19.accumulation_precision"
+      ],
+      "family": "generic_output",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C08",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R10"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用输出端原语；补 V2 logits→sampling 行关联与实际词表分片。temperature=0 未验证随机采样分支。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "weight.sign_corruption",
+      "internal_names": [
+        "b3.row2.weight_bit_corruption"
+      ],
+      "family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "当前角色要求的 attention o_proj 为非量化路径；40 个 W4A8 专家不能当作 INT8 o_proj。换角色或 packed 权重支持须另批。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "weight.requant_bias",
+      "internal_names": [
+        "b3.row2.weight_requant"
+      ],
+      "family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "当前角色要求的 attention o_proj 为非量化路径；40 个 W4A8 专家不能当作 INT8 o_proj。换角色或 packed 权重支持须另批。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "projection.input_buffer_swap",
+      "internal_names": [
+        "b3.row20.input_buffer_swap"
+      ],
+      "family": "native",
+      "fixed_layer": [
+        "dispatch",
+        "module",
+        "native"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C26",
+        "C27",
+        "C28",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R14"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "本轮不适配 Native。Qwen4 hidden_size=2048，与原 residual 5120 布局不同；实际 GBSA/GDN 也不能替代已审 FIA/Native 路径。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "vision.operand_quant",
+      "internal_names": [
+        "b3.row20.visual_operand_quant"
+      ],
+      "family": "vision",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R05"
+      ],
+      "runtime_state": "unavailable",
+      "runtime_reason": "MODEL_PREREQUISITE_ABSENT:vision_conv3d",
+      "assessment": "未走到",
+      "reason": "本窗口 language-model-only，没有视觉 Conv3d；不能据此断言整个模型不支持视觉。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "weight.scale_corruption",
+      "internal_names": [
+        "b3.row21.weight_scale_corruption"
+      ],
+      "family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "当前角色要求的 attention o_proj 为非量化路径；40 个 W4A8 专家不能当作 INT8 o_proj。换角色或 packed 权重支持须另批。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "rope.position_row_swap",
+      "internal_names": [
+        "b3.row22.position_row_swap"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C13",
+        "C14",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R09"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "projection.nonfinite",
+      "internal_names": [
+        "b3.row23.nonfinite_projection"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R11"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "sampling.noise_bias",
+      "internal_names": [
+        "b3.row24.sampling_noise_bias"
+      ],
+      "family": "generic_output",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C22",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R16"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用输出端原语；补 V2 logits→sampling 行关联与实际词表分片。temperature=0 未验证随机采样分支。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "attention.destination_misdirect",
+      "internal_names": [
+        "b3.row26.attention_destination"
+      ],
+      "family": "native",
+      "fixed_layer": [
+        "native"
+      ],
+      "contracts": [
+        "C23",
+        "C26",
+        "C27",
+        "C29",
+        "C30",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R06"
+      ],
+      "runtime_state": "unavailable",
+      "runtime_reason": "ROW26_FIXED_RESIDUAL_WIDTH_UNPROVEN_OR_DIFFERENT",
+      "assessment": "不可用",
+      "reason": "本轮不适配 Native。Qwen4 hidden_size=2048，与原 residual 5120 布局不同；实际 GBSA/GDN 也不能替代已审 FIA/Native 路径。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "attention.denominator_proxy",
+      "internal_names": [
+        "b3.row28.attention_denominator_proxy"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C12",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R06"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "第 39 行保持不改；本轮不适配、不赋予资格。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "activation.swiglu_precision",
+      "internal_names": [
+        "b3.row3.activation_precision"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R15"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "norm.variance_over",
+      "internal_names": [
+        "b3.row30.norm_variance_over"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R07"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "norm.variance_under",
+      "internal_names": [
+        "b3.row30.norm_variance_under"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R07"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "quant.requant_path",
+      "internal_names": [
+        "b3.row31.requant_path"
+      ],
+      "family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "20 个 W8A8 模块可见，但 QSA shared_dynamic_quant 内部 DQ→QMM 消费尚无完整观测；PreparedLinearInput 和角色需单独审查。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "quant.scale_transfer_corruption",
+      "internal_names": [
+        "b3.row31.scale_transfer_corruption"
+      ],
+      "family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "20 个 W8A8 模块可见，但 QSA shared_dynamic_quant 内部 DQ→QMM 消费尚无完整观测；PreparedLinearInput 和角色需单独审查。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "vision.input_quant",
+      "internal_names": [
+        "b3.row32.visual_input_quant"
+      ],
+      "family": "vision",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R05"
+      ],
+      "runtime_state": "unavailable",
+      "runtime_reason": "MODEL_PREREQUISITE_ABSENT:vision_conv3d",
+      "assessment": "未走到",
+      "reason": "本窗口 language-model-only，没有视觉 Conv3d；不能据此断言整个模型不支持视觉。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "quant.rounding_bias",
+      "internal_names": [
+        "b3.row37.rounding_bias"
+      ],
+      "family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "20 个 W8A8 模块可见，但 QSA shared_dynamic_quant 内部 DQ→QMM 消费尚无完整观测；PreparedLinearInput 和角色需单独审查。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "comm.allreduce_quant.entry",
+      "internal_names": [
+        "b3.row38.communication_quant.entry"
+      ],
+      "family": "tp_collective_entry",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C23",
+        "C24",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "已见 vllm::all_reduce，TP 实际成员 [0,1]；并行组源码漂移仍待语义审查，不能仅凭组存在放行。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "comm.allreduce_quant.native",
+      "internal_names": [
+        "b3.row38.communication_quant.native"
+      ],
+      "family": "native",
+      "fixed_layer": [
+        "native"
+      ],
+      "contracts": [
+        "C23",
+        "C25",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "本轮不适配 Native。Qwen4 hidden_size=2048，与原 residual 5120 布局不同；实际 GBSA/GDN 也不能替代已审 FIA/Native 路径。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "matmul.accumulation_range",
+      "internal_names": [
+        "b3.row39.accumulation_range"
+      ],
+      "family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R12"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "20 个 W8A8 模块可见，但 QSA shared_dynamic_quant 内部 DQ→QMM 消费尚无完整观测；PreparedLinearInput 和角色需单独审查。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.misdirect.cross_block",
+      "internal_names": [
+        "b3.row40.kv_misdirect.cross_block"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "保留历史阻塞；本次只读证据不解除阻塞。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.misdirect.in_block",
+      "internal_names": [
+        "b3.row40.kv_misdirect.in_block"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "保留历史阻塞；本次只读证据不解除阻塞。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.tail_corruption",
+      "internal_names": [
+        "b3.row41.kv_tail_corruption"
+      ],
+      "family": "native",
+      "fixed_layer": [
+        "native"
+      ],
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C23",
+        "C26",
+        "C27",
+        "C31",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "本轮不适配 Native。Qwen4 hidden_size=2048，与原 residual 5120 布局不同；实际 GBSA/GDN 也不能替代已审 FIA/Native 路径。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "rope.position_clip",
+      "internal_names": [
+        "b3.row6.position_clip"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C13",
+        "C14",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R09"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "mlp.contribution_loss",
+      "internal_names": [
+        "b3.row7.mlp_contribution_loss"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R13"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "projection.input_attenuation",
+      "internal_names": [
+        "b3.row7.projection_input_loss"
+      ],
+      "family": "w8a8_quantization",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "20 个 W8A8 模块可见，但 QSA shared_dynamic_quant 内部 DQ→QMM 消费尚无完整观测；PreparedLinearInput 和角色需单独审查。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "quant.saturation",
+      "internal_names": [
+        "b3.row9.quant_saturation"
+      ],
+      "family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "20 个 W8A8 模块可见，但 QSA shared_dynamic_quant 内部 DQ→QMM 消费尚无完整观测；PreparedLinearInput 和角色需单独审查。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "activation.bitflip_exponent",
+      "internal_names": [
+        "generic.activation.bitflip_exponent"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "activation.bitflip_sign",
+      "internal_names": [
+        "generic.activation.bitflip_sign"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "activation.inf",
+      "internal_names": [
+        "generic.activation.inf"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "activation.nan",
+      "internal_names": [
+        "generic.activation.nan"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "activation.precision",
+      "internal_names": [
+        "generic.activation.precision"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "activation.random",
+      "internal_names": [
+        "generic.activation.random"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "activation.zero",
+      "internal_names": [
+        "generic.activation.zero"
+      ],
+      "family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用数值原语；新增角色与 V2 绑定。gated residual 的 mix/combine 不是原 RMSNorm forward；MoE 内部 SwiGLU 浮点结果尚未观测。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.bitflip_exponent",
+      "internal_names": [
+        "generic.kv.bitflip_exponent"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.bitflip_sign",
+      "internal_names": [
+        "generic.kv.bitflip_sign"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.nan",
+      "internal_names": [
+        "generic.kv.nan"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.precision",
+      "internal_names": [
+        "generic.kv.precision"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.random",
+      "internal_names": [
+        "generic.kv.random"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "kv.zero",
+      "internal_names": [
+        "generic.kv.zero"
+      ],
+      "family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "新开发",
+      "reason": "QSA raw/compressed/index cache 与 GDN 状态不同；补 owner、布局、写入消费及释放围栏。现有模块边界不能证明内部缓存恢复。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "logits.inf",
+      "internal_names": [
+        "generic.logits.inf"
+      ],
+      "family": "generic_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R08"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用输出端原语；补 V2 logits→sampling 行关联与实际词表分片。temperature=0 未验证随机采样分支。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "logits.nan",
+      "internal_names": [
+        "generic.logits.nan"
+      ],
+      "family": "generic_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R08"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用输出端原语；补 V2 logits→sampling 行关联与实际词表分片。temperature=0 未验证随机采样分支。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "logits.random",
+      "internal_names": [
+        "generic.logits.random"
+      ],
+      "family": "generic_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R08"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "改代码",
+      "reason": "复用输出端原语；补 V2 logits→sampling 行关联与实际词表分片。temperature=0 未验证随机采样分支。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "weight.bitflip_sign",
+      "internal_names": [
+        "generic.weight.bitflip_sign"
+      ],
+      "family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "当前角色要求的 attention o_proj 为非量化路径；40 个 W4A8 专家不能当作 INT8 o_proj。换角色或 packed 权重支持须另批。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "weight.precision",
+      "internal_names": [
+        "generic.weight.precision"
+      ],
+      "family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "当前角色要求的 attention o_proj 为非量化路径；40 个 W4A8 专家不能当作 INT8 o_proj。换角色或 packed 权重支持须另批。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "weight.random",
+      "internal_names": [
+        "generic.weight.random"
+      ],
+      "family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "当前角色要求的 attention o_proj 为非量化路径；40 个 W4A8 专家不能当作 INT8 o_proj。换角色或 packed 权重支持须另批。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    },
+    {
+      "public_name": "weight.zero",
+      "internal_names": [
+        "generic.weight.zero"
+      ],
+      "family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "runtime_state": "unknown",
+      "runtime_reason": "FOUNDATION_UNPROVEN",
+      "assessment": "不可用",
+      "reason": "当前角色要求的 attention o_proj 为非量化路径；40 个 W4A8 专家不能当作 INT8 o_proj。换角色或 packed 权重支持须另批。",
+      "enabled": false,
+      "shared_prerequisite": "C23/C36/C37/C38 未证明；V2 只读不构成资格",
+      "evidence": [
+        "qwen4-w01/survey-before.json",
+        "qwen4-w01/capture-page-*.json",
+        "v2-qwen4-quantization-event-index.json"
+      ]
+    }
+  ],
+  "assessment_counts": {
+    "改代码": 29,
+    "新开发": 16,
+    "不可用": 15,
+    "未走到": 5
+  },
+  "runtime_counts": {
+    "unavailable": 7,
+    "unknown": 58,
+    "available_unvalidated": 0,
+    "validated": 0
+  },
+  "by_fixed_layer": {
+    "dispatch": {
+      "改代码": 10,
+      "不可用": 3,
+      "未走到": 4,
+      "新开发": 2
+    },
+    "module": {
+      "改代码": 27,
+      "新开发": 14,
+      "未走到": 1,
+      "不可用": 10
+    },
+    "native": {
+      "不可用": 4
+    }
+  },
+  "group_note": "A name may use several fixed layers; fixed-layer totals are not distinct-name totals.",
+  "current_enabled": 0,
+  "qualification_granted": false
+}

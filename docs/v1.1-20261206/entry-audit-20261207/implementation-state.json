@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-09T09:56:36.916605+08:00",
-  "status": "TARGET_PACKAGE_PAIR_VERIFIED_MACHINE_PAIR_AND_ROLLBACK_PENDING",
+  "updated_at": "2026-12-09T15:43:32.773813+08:00",
+  "status": "V2_COMPLETE_V3_V4_SCOPE_APPROVAL_PENDING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1847,11 +1847,11 @@
     "maintenance_started": false,
     "updated_at": "2026-12-09T09:23:05.231897+08:00",
     "materials_research": "s0-firmware-materials-receipt-20261209.json",
-    "status": "TARGET_PACKAGE_PAIR_VERIFIED_MACHINE_PAIR_AND_ROLLBACK_PENDING",
-    "current_directive": "COMPLETE_FIRMWARE_MATERIALS_NO_UPGRADE",
+    "status": "UPGRADE_VALIDATION_PASSED_SERVICES_RESTORED",
+    "current_directive": "COMPLETE",
     "backup_review": "s0-backup-rollback-feasibility-20261208.md",
     "backup_result": "cold partitions and independent file-image restore PASS; restored-copy boot/NPU not proven",
-    "report": "s0-firmware-pairing-and-rollback-20261209.md"
+    "report": "s0-upgrade-execution-20261209.md"
   },
   "firmware_materials_review": {
     "receipt": "s0-firmware-materials-receipt-20261209.json",
@@ -1884,5 +1884,150 @@
     "board_gate": "SP_XML_6000_OMISSION_NOT_A_RUN_BLOCKER",
     "kernel_modules_built": 41,
     "upgrade_performed": false
-  }
+  },
+  "post_upgrade_v0_v5": {
+    "plan": "post-upgrade-v0-v5-plan-20261209.md",
+    "attachment": "c0913524-a997-43b1-845e-5d6015b9e953",
+    "v0": {
+      "status": "SCHEDULED_EVENING",
+      "start_local": "2026-12-09T20:00:00+08:00",
+      "automation_id": "1c6fc47c-6100-471d-b732-66ba360ed242",
+      "completed": 0,
+      "total": 61
+    },
+    "v1": "PASSED",
+    "v2": "COMPLETE_QWEN38_DETERMINISTIC_QWEN4_NONDETERMINISTIC",
+    "v3_v4": "WAIT_REVISED_M1_SCOPE_APPROVAL",
+    "v5": "ASSESSMENT_ONLY",
+    "upload_authority": {
+      "scope": "ca66 source/tests/wheel/no-device scripts and kit-a6 plus same-scope revisions",
+      "destination": "124/npu-dual project validation directories",
+      "excludes": [
+        "models",
+        "credentials",
+        "V3/V4 injection tests"
+      ]
+    },
+    "v1_report": "v1-ca66-kit-a6-report-20261209.md",
+    "current_npu_window": null,
+    "v2_plan": "v2-execution-20261209.md",
+    "v2_controller_root": "/home/dcat-q38-full-20261201/v2-readonly-20261209",
+    "updated_at": "2026-12-09T15:43:32.773813+08:00",
+    "v2_preflight": "r3: actual V2 identity and ExecuteModelState NamedTuple tested; focused final CPU 13/13",
+    "v2_first_failure": {
+      "window": "qwen38-w01",
+      "stage": "BEFORE_MODEL_LOADING",
+      "reason": "CARDS_NOT_IDLE: renamed ATK process was missed by truncated docker top args output",
+      "resolution": "use pid,comm,args; fresh w02; first originals retained",
+      "isolation_removed": true
+    },
+    "v2_second_failure": {
+      "window": "qwen38-w02",
+      "stage": "IDENTITY_RPC_BEFORE_FIRST_REQUEST",
+      "reason": "probe read removed NPUWorker.use_v2_model_runner; actual Runner class is authoritative",
+      "resolution": "probe now compares exact runner class; add missing-legacy-attribute CPU test and image actual-class test",
+      "window_closed": true,
+      "isolation_removed": true
+    },
+    "v2_third_failure": {
+      "window": "qwen38-w03",
+      "stage": "FIRST_REQUEST_COMPLETED_FULL_LOGITS_CAPTURED",
+      "reason": "ExecuteModelState is NamedTuple; native tuple getter was not read, sampling replaced prepared metadata with UNKNOWN",
+      "resolution": "support native tuple getters only; CPU property-negative + actual image ExecuteModelState test; unknown rows remain explicit survey gaps",
+      "first_request_full_logits_calls_per_rank": 4,
+      "window_closed": true,
+      "isolation_removed": true
+    },
+    "v2_fourth_failure": {
+      "window": "qwen38-w04",
+      "stage": "EIGHTH_REQUEST_COMPLETED_EOS",
+      "reason": "tool assumed computed logits count equals emitted tokens: actual eight compute calls, seven generated tokens including EOS",
+      "resolution": "keep all computed logits; separate emitted and extra computed positions; compare all calls without tolerance",
+      "window_closed": true,
+      "isolation_removed": true
+    },
+    "v2_qwen38": {
+      "report": "v2-qwen38-independent-review.json",
+      "requests_per_pass": 16,
+      "passes": 2,
+      "compared_rank_positions": 188,
+      "bitwise_differences": 0,
+      "nonfinite": 0,
+      "capture_events_per_rank": 12686,
+      "capture_complete": true,
+      "post_capture_logits_equal": true,
+      "window_seconds": 369.6778,
+      "originals_archive_sha256": "38ef286dfc6e6d2bfdc4f8338972c1eddd93a8da07d6c0f99f0cabf6e35e47fb",
+      "isolated_ATK_restart": "two original containers no longer exist; monitor removed, subsequent dispatch allowed"
+    },
+    "v2_report": "v2-results-20261209.md",
+    "latest_attachment": "229c5b99-fed4-4e9b-8893-a618c73c21d8",
+    "latest_attachment_sha256": "b30a037bb0c3f4380553718b77eecfeba2268e9dc15895a035e9acef1a4d08fc",
+    "v2_qwen4": {
+      "report": "v2-qwen4-independent-review.json",
+      "requests_per_pass": 16,
+      "passes": 3,
+      "compared_rank_positions_per_pair": 188,
+      "different_positions_per_pair": 188,
+      "answer_changed_requests_1_to_2": [
+        2,
+        8
+      ],
+      "answer_changed_requests_2_to_3": [
+        1,
+        5,
+        8
+      ],
+      "nonfinite": 0,
+      "capture_events_per_rank": 11943,
+      "capture_complete": true,
+      "post_capture_logits_equal": false,
+      "window_seconds": 703.8310346609978,
+      "originals_archive_sha256": "fdaab4281b9972ea7ee9319345f8fd78a60e793481d6e3ed489f21db61f0e885",
+      "status": "NONDETERMINISTIC_REASON_UNRESOLVED",
+      "window_closed": true,
+      "isolation_removed": true,
+      "isolated_ATK_restart": "two original containers no longer exist; followup inspect confirms; no task containers running"
+    },
+    "m1": {
+      "status": "PROPOSED_NOT_IMPLEMENTED",
+      "proposal": "v3-v4-scope-proposal-20261209.md",
+      "models": [
+        "Qwen3.8",
+        "Qwen4"
+      ],
+      "configuration_matrix": [
+        "TP2 eager prefix-off seq1",
+        "TP2 eager prefix-off seq8",
+        "TP2 eager prefix-on seq8"
+      ],
+      "negative_dimensions": [
+        "MTP",
+        "graph"
+      ],
+      "code_and_capability_rules_fixed": true,
+      "hardware_injection_authorized": false
+    },
+    "offline_prediction": {
+      "report": "mechanism-pack-model-prediction-20261209.md",
+      "status": "INSTALLED_SOURCE_AND_CONFIG_SCHEMA_PREDICTION",
+      "checkpoint_config_values": "NOT_COLLECTED",
+      "weights_downloaded": false,
+      "source_files_verified": 11,
+      "glm_config_schema": "same 0.32 image Transformers source acquired read-only"
+    }
+  },
+  "ca66_candidate": {
+    "candidate": "ca66",
+    "published": false,
+    "frozen": false,
+    "files": 470,
+    "source_manifest_sha256": "fc17993256609a24c2029f501917a7ef2343968c49abdbe9c9c36861a6c3f908",
+    "wheel_sha256": "c67471b52c2be495ec1a5b8c2dbf13739a4e31b7ccc3befe4f61f0df2e330cf6",
+    "archive_sha256": "5c5cf3c47174ea5f583466cce82b6a2d23d8dc80afb0fdaaf4bc17b29cb40b8a",
+    "scope": "V1 host entry and readonly kit only; no V3/V4 injection",
+    "status": "V1_NO_DEVICE_PASSED",
+    "independent_review": "ca66-v1-independent-review.json"
+  },
+  "current_enabled": 0
 }
