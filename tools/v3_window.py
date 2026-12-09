@@ -13,8 +13,8 @@ import time
 import urllib.request
 
 BASE=Path('/home/dcat-q38-full-20261201')
-CANDIDATE=BASE/'b-cpu-r2-20261209/candidate'
-SHA='9150091d4d64299fe387709d03c5eca45e9d3ca64a9411223c5d820115459121'
+CANDIDATE=BASE/'b-cpu-r4b-20261209/candidate'
+SHA='25f3c024fdaa0b743aa345bc01ee2859c67b5fbbc1e7aa1c8ce7605afe8b513a'
 IMAGE='sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7'
 PORT=19596
 
@@ -63,7 +63,7 @@ def run(number):
     root=BASE/'v3-20261209'/number;root.mkdir(parents=True,exist_ok=False)
     name='dcat-v3-'+number;start=time.monotonic();stopped={};done=threading.Event();process=None;watcher=None
     lock=threading.RLock();state=dict(status='PRECHECK',started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        container=name,source_manifest_sha256=SHA,candidate='b-cpu-r2-20261209',window_closed=False,isolation_removed=False,
+        container=name,source_manifest_sha256=SHA,candidate='b-cpu-r4b-20261209',window_closed=False,isolation_removed=False,
         max_window_seconds=7200,fault_active=False,completed=[],failed_items=[],cards=[2,5])
     def save(status=None,**kw):
         with lock:
@@ -232,6 +232,10 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
             else:raise RuntimeError('SERVER_START_TIMEOUT')
             save('STEP1_FOUNDATION');bootstrap=control('list');w.save('bootstrap.json',bootstrap)
             assert sorted(r['rank'] for r in bootstrap['ranks'])==[0,1]
+            startup=control('status');w.save('no-dbo-startup.json',startup)
+            for row in startup['ranks']:
+                policy=row['value']['execution_paths']['tp_startup']
+                assert policy and policy['enable_dbo'] is False and policy['context_count']==0,'TP_DBO_STARTUP_UNPROVEN'
             q.generate(root/'startup','warmup',first)
             a=q.generate(root/'startup','baseline',first)
             b=q.generate(root/'startup','repeat',first)

@@ -201,20 +201,24 @@ def install(runtime):
             if r.owner is None or _site not in r.indices or r.recipe['kind'] not in ('quant','input','native_input'):
                 return _original(layer,x,*args,**kwargs)
             if layer is not _module:raise ValueError('B3_QUANT_MODULE_IDENTITY_CHANGED')
-            if not isinstance(x,torch.Tensor):
-                return apply_prepared(r,_site,_prepared_type,_original,layer,x,args,kwargs)
-            if r.recipe['kind']=='input':
-                original=x
-                x=x/256
-                with _disable_current_modes():
-                    if r.acceptance_trace is not None:
-                        x=r._trace_replacement(_site,original,x,lambda:original.detach().cpu()/256)
-                        if x is original:return _original(layer,x,*args,**kwargs)
-                    index=r.indices[_site];r.counts[index,0].add_(1)
-                    r.pending[x.untyped_storage().data_ptr()]=(index,x)
-                return _original(layer,x,*args,**kwargs)
-            mode=QuantMode(r,_site,x)
-            with mode:result=_original(layer,x,*args,**kwargs)
-            if mode.calls!=1:mode.failed('B3_SINGLE_REAL_QMM_REQUIRED')
-            return result
+            from .execution_policy import quant_begin,quant_end
+            ticket=quant_begin(r,_site,'Tensor' if isinstance(x,torch.Tensor) else 'Prepared')
+            try:
+                if not isinstance(x,torch.Tensor):
+                    return apply_prepared(r,_site,_prepared_type,_original,layer,x,args,kwargs)
+                if r.recipe['kind']=='input':
+                    original=x
+                    x=x/256
+                    with _disable_current_modes():
+                        if r.acceptance_trace is not None:
+                            x=r._trace_replacement(_site,original,x,lambda:original.detach().cpu()/256)
+                            if x is original:return _original(layer,x,*args,**kwargs)
+                        index=r.indices[_site];r.counts[index,0].add_(1)
+                        r.pending[x.untyped_storage().data_ptr()]=(index,x)
+                    return _original(layer,x,*args,**kwargs)
+                mode=QuantMode(r,_site,x)
+                with mode:result=_original(layer,x,*args,**kwargs)
+                if mode.calls!=1:mode.failed('B3_SINGLE_REAL_QMM_REQUIRED')
+                return result
+            finally:quant_end(r,_site,ticket)
         runtime._pin(scheme,'apply',apply,permanent=True)

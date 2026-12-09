@@ -62,7 +62,7 @@ class QuantTraceTests(unittest.TestCase):
         layer=types.SimpleNamespace(weight=torch.ones((4,2),dtype=torch.int8),scale=torch.ones(2),
             quant_method=types.SimpleNamespace(quant_method=AscendW8A8DynamicLinearMethod()))
         x=torch.tensor([[1.,4.,2.,3.],[9.,-4.,3.,1.]],dtype=torch.bfloat16);before=x.clone()
-        r=self.runtime('input_gain');r.recipe['kind']='input';r.owner='o'
+        r=self.runtime('input_gain');r.recipe['kind']='input';r.owner='o';r.generation=1
         r.trace_pending={};r.targets=['site'];r.weight_pointers={};r.weight_trace_readers={};r.kv_pointers={};r.kv_ledger=None
         r.model_device=torch.device('cpu');r.target_cache={'input':[('site',layer)]}
         r.catalogue={'input':{'recipe':r.recipe}};r._pin=lambda obj,name,fn,**kw:setattr(obj,name,fn)

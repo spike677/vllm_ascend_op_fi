@@ -121,8 +121,11 @@ def reduce(runtime,value,original):
 
 def install(runtime):
     if not any(runtime.catalogue[n]['recipe']['kind']=='communication' for n in runtime.target_cache):return
+    from .tp_execution_policy import initialize,check_call
+    initialize(runtime)
     group=runtime.comm_group;original=group.all_reduce
     def all_reduce(value):
+        check_call(runtime)
         if runtime.owner is None or runtime.recipe['kind']!='communication' or not runtime.in_step:
             return original(value)
         return reduce(runtime,value,original)

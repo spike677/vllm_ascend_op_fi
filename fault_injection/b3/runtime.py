@@ -871,10 +871,12 @@ class Runtime:
 
     def status(self):
         counts = self.counts.cpu().tolist() if hasattr(self, 'counts') else []
+        from .execution_policy import summary as path_summary
         return dict(rank=self.rank, owner=self.owner, generation=self.generation,
                     recipe=self.recipe, recipe_sha256=self.recipe_sha256,
                     targets=[dict(name=n, applied=c[0], consumed=c[1], failed=c[2]) for n, c in zip(self.targets, counts)],
                     requests=list(self.requests), failure=self.failure, audit=self.audit(),
+                    execution_paths=path_summary(self),
                     consumer_failure_diagnostics=self.consumer_failure_diagnostics,
                     request_count=self.request_count,frame_count=self.frame_count,
                     count_basis='scheduled_frame',mode=self.mode,measurement=self.measurement,

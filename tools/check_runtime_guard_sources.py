@@ -91,8 +91,22 @@ def main(candidate,output,profile):
              declares('vllm_ascend/device/device_op.py',['DeviceOperator','fused_gdn_gating_patch']),
              declares('vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py',['triton_split_qkv_rmsnorm_mrope']),
              declares('vllm/distributed/parallel_state.py',['get_tp_group'])]
+    device_tree=ast.parse(resolve(locations['gdn.device']).read_bytes())
+    cls=next(n for n in device_tree.body if isinstance(n,ast.ClassDef) and n.name=='BaseDeviceAdaptor')
+    fn=next(n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name=='fused_gdn_gating')
+    args=fn.args;names=[p.arg for p in args.args]
+    signature_ok=(not args.posonlyargs and not args.kwonlyargs and args.vararg is None and args.kwarg is None and
+        ((names==['A_log','a','b','dt_bias'] and not args.defaults) or
+         (names==['A_log','a','b','dt_bias','output_head_major','output_raw_beta'] and len(args.defaults)==2 and
+          all(isinstance(v,ast.Constant) and v.value is False for v in args.defaults) and
+          all(isinstance(v.annotation,ast.Name) and v.annotation.id=='bool' for v in args.args[-2:]))))
+    gdn_signature=dict(parameters=names,admissible=signature_ok,actual_call_flags_observed=False)
+    ubatch=resolve('vllm/v1/worker/ubatching.py')
+    from fault_injection.b3.tp_execution_policy import UBATCH_SHA
+    tp_dependency=dict(path=str(ubatch),sha256=sha(ubatch),admissible=profile=='026' or sha(ubatch)==UBATCH_SHA,
+        runtime_context_observed=False)
     sys.path[:0]=[str(root/'source/experiments/v11_20261206'),str(root/'source/experiments/b3_full_20261205')]
-    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_catalogue_device_guards',
+    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_catalogue_device_guards','test_discovery_isolation','test_r1_path_restrictions',
         'test_contract_survey_server.ServerTests.test_routes_with_real_fastapi_annotation_resolution',
         'test_contract_survey_server.ServerTests.test_prebuilt_vllm_middleware_stack_and_streaming_rejection',
         'test_serving_routes.ServingRouteTests'])
@@ -100,6 +114,7 @@ def main(candidate,output,profile):
     report=dict(status='SOURCE_CHECKS_COMPLETE' if result.wasSuccessful() and not result.skipped else 'TEST_FAILED',
         source_manifest_sha256=sha(root/'source-manifest.json'),profile=profile,installed=installed,
         source_checks=checks,legacy_lm_head=legacy,runner_source_checks=runner,import_declarations=imports,
+        gdn_signature=gdn_signature,tp_dependency=tp_dependency,
         tests=dict(total=result.testsRun,failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped)),
         model_loaded=False,devices=[],runtime_initialized=False,qualification_granted=False,
         limitation='Source identity/AST only. Live object binding, tensor geometry/layout, group, storage and recovery are not proved.')

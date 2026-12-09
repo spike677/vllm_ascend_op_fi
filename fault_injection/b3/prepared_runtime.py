@@ -63,6 +63,9 @@ def install_producer(r,site,module,scheme):
 def apply_prepared(r,site,declared,original,layer,value,args,kwargs):
     with _disable_current_modes():
         try:
+            store=getattr(r,'contract_store',None)
+            if store is not None and store.bindings.get('C06',{}).get('status')!='PASS':
+                raise ValueError('B3_PREPARED_C06_UNPROVEN')
             if r.recipe['kind']!='quant' or r.recipe['handler'] not in HANDLERS:
                 raise ValueError('M4_PREPARED_HANDLER_NOT_ADAPTED')
             if declared is None or not r.in_step:raise ValueError('M4_PREPARED_PRODUCER_NOT_OBSERVED')
