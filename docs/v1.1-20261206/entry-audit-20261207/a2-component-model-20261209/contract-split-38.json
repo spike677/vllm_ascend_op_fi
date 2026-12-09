@@ -1,0 +1,2875 @@
+[
+  {
+    "id": "C01",
+    "component": "Topology",
+    "interface_requirement": "Replace a real module return with matching structure and valid rows",
+    "semantic_constraints_retained": {
+      "input": "已识别语义角色、实际 forward 返回 Tensor 或 tuple[0]、有效行",
+      "output": "同结构/shape/dtype 的私有结果，其余 tuple 成员原样保留",
+      "consumer": "C02 数值消费者；实际经过不透明 GDN 时另需 C03",
+      "recovery": "不写调用方输入；释放本工具 hook/副本，C38 审计"
+    },
+    "current_implementation": {
+      "title": "真实模块返回替换",
+      "fixed_layer": "module",
+      "source_refs": {
+        "roles": {
+          "repo": "product",
+          "path": "fault_injection/b3/model_roles.py",
+          "symbol": "SemanticTargets.resolve",
+          "line": 41,
+          "end_line": 121,
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "replace": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Runtime.replace",
+          "line": 668,
+          "end_line": 696,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "hooks": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Runtime._install_dispatchers",
+          "line": 368,
+          "end_line": 381,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_decoder": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "symbol": "AscendQwen3_5DecoderLayer.forward",
+          "line": 135,
+          "end_line": 198,
+          "sha256": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/patch/worker/patch_qwen3_5.py#L135"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "activation.bitflip_exponent",
+      "activation.bitflip_sign",
+      "activation.inf",
+      "activation.nan",
+      "activation.precision",
+      "activation.random",
+      "activation.swiglu_precision",
+      "activation.zero",
+      "mlp.contribution_loss",
+      "norm.output_gain",
+      "norm.variance_over",
+      "norm.variance_under",
+      "projection.nonfinite",
+      "vision.output_gain"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C02",
+    "component": "Operator",
+    "interface_requirement": "Prove a numerical consumer reads the replacement, tracking aliases and copies",
+    "semantic_constraints_retained": {
+      "input": "原/替换 Tensor 的 storage、offset、shape、stride、dtype、请求帧",
+      "output": "带复制边的 producer→consumer 图；数值读取消费回执",
+      "consumer": "完整 schema 标明的真实数值算子；复制和 cast 只延续关联",
+      "recovery": "只读观测；清理本帧图，原始输出/恢复请求由配方核对"
+    },
+    "current_implementation": {
+      "title": "结果到数值消费者的关联",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "consume": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Consumption.__torch_dispatch__",
+          "line": 69,
+          "end_line": 115,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "copies": {
+          "repo": "product",
+          "path": "fault_injection/b3/consumer_aliases.py",
+          "symbol": "copy_edges",
+          "line": 9,
+          "end_line": 29,
+          "sha256": "5ee5b43493f0ff64b1bef8cbd3dab57214cf5664c4f8990f9b0c2ef862b7dc0d",
+          "candidate": "ca63",
+          "candidate_verified": true
+        }
+      }
+    },
+    "dependent_public_names": [
+      "activation.bitflip_exponent",
+      "activation.bitflip_sign",
+      "activation.inf",
+      "activation.nan",
+      "activation.precision",
+      "activation.random",
+      "activation.swiglu_precision",
+      "activation.zero",
+      "attention.alias_write_loss",
+      "attention.denominator_proxy",
+      "lm_head.accumulation_precision",
+      "lm_head.vocabulary_collapse",
+      "logits.inf",
+      "logits.nan",
+      "logits.random",
+      "matmul.accumulation_range",
+      "mlp.contribution_loss",
+      "norm.output_gain",
+      "norm.variance_over",
+      "norm.variance_under",
+      "projection.nonfinite",
+      "quant.requant_path",
+      "vision.compute_precision",
+      "vision.input_quant",
+      "vision.operand_quant",
+      "vision.output_gain",
+      "vision.spatial_padding",
+      "weight.bitflip_sign",
+      "weight.precision",
+      "weight.random",
+      "weight.requant_bias",
+      "weight.scale_corruption",
+      "weight.sign_corruption",
+      "weight.zero"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C03",
+    "component": "Operator",
+    "interface_requirement": "Prove an opaque recurrent operator reads its designated numerical input",
+    "semantic_constraints_retained": {
+      "input": "实际被选择的 device adaptor、gating 输入及生产者关联",
+      "output": "进入真实 Triton reader 的调用回执",
+      "consumer": "真实 GDN kernel；不能以设备类型或 kind 推定",
+      "recovery": "只读观测卸载，不重新计算原算子"
+    },
+    "current_implementation": {
+      "title": "不透明 GDN 数值读取",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "opaque": {
+          "repo": "product",
+          "path": "fault_injection/b3/opaque_consumers.py",
+          "symbol": "validated_reader",
+          "line": 28,
+          "end_line": 38,
+          "sha256": "fc67b753a5cdf8241336fe69b7d937777bec0dd39f8d23010af279cc4d39d58a",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "opaque_install": {
+          "repo": "product",
+          "path": "fault_injection/b3/opaque_consumers.py",
+          "symbol": "install",
+          "line": 41,
+          "end_line": 52,
+          "sha256": "fc67b753a5cdf8241336fe69b7d937777bec0dd39f8d23010af279cc4d39d58a",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_gdn": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/device/device_op.py",
+          "symbol": "BaseDeviceAdaptor.fused_gdn_gating",
+          "line": 941,
+          "end_line": 942,
+          "sha256": "f4392f346816c85f138d7e033a924c6b628ae684cd4fcd7a6d8818518351b5c9",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/device/device_op.py#L941"
+        },
+        "p_gdn_kernel": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/ops/triton/fused_gdn_gating.py",
+          "symbol": "fused_gdn_gating_patch",
+          "line": 59,
+          "end_line": 99,
+          "sha256": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/triton/fused_gdn_gating.py#L59"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "activation.bitflip_exponent",
+      "activation.bitflip_sign",
+      "activation.inf",
+      "activation.nan",
+      "activation.precision",
+      "activation.random",
+      "activation.swiglu_precision",
+      "activation.zero",
+      "mlp.contribution_loss",
+      "norm.output_gain",
+      "norm.variance_over",
+      "norm.variance_under",
+      "projection.nonfinite",
+      "vision.output_gain"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C04",
+    "component": "Quantization",
+    "interface_requirement": "Identify actual linear operands, scale roles and quantization method",
+    "semantic_constraints_retained": {
+      "input": "语义投影模块的真实输入（浮点或C06已关联的Prepared）、bias、scheme、rank",
+      "output": "原 apply 的结果；浮点输入变体只可替换真实浮点参数，禁止由 INT8 反推",
+      "consumer": "C05 的 DQ/QMM；Prepared 分支须先满足 C06 及该 handler 支持范围",
+      "recovery": "不改调用方输入；释放本次私有参数"
+    },
+    "current_implementation": {
+      "title": "量化线性调用及输入角色",
+      "fixed_layer": "module",
+      "source_refs": {
+        "quant_install": {
+          "repo": "product",
+          "path": "fault_injection/b3/quant.py",
+          "symbol": "install",
+          "line": 193,
+          "end_line": 220,
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "quant_guard": {
+          "repo": "product",
+          "path": "fault_injection/b3/quant.py",
+          "symbol": "validate_pairs",
+          "line": 179,
+          "end_line": 190,
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_quant": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "symbol": "AscendW8A8DynamicLinearMethod.apply",
+          "line": 104,
+          "end_line": 134,
+          "sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py#L104"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "matmul.accumulation_range",
+      "projection.input_attenuation",
+      "projection.input_buffer_swap",
+      "quant.activation_requant",
+      "quant.batch_scale_crowding",
+      "quant.requant_path",
+      "quant.rounding_bias",
+      "quant.saturation",
+      "quant.scale_overestimate",
+      "quant.scale_transfer_corruption"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C05",
+    "component": "Quantization",
+    "interface_requirement": "Join a dynamic quant producer and the actual matrix-multiply consumer",
+    "semantic_constraints_retained": {
+      "input": "真实浮点 producer、量化值、逐 token scale、权重及 scale",
+      "output": "同一次调用的量化对和 QMM 输出；完整 namespace/overload/alias",
+      "consumer": "同 site/frame/request 的 QMM 同时读到对应量化值和 scale",
+      "recovery": "私有量化对丢弃；原算子只执行一次；C38 收尾"
+    },
+    "current_implementation": {
+      "title": "真实 DynamicQuant→QMM 配对",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "quant": {
+          "repo": "product",
+          "path": "fault_injection/b3/quant.py",
+          "symbol": "QuantMode.__torch_dispatch__",
+          "line": 53,
+          "end_line": 166,
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "quant_pair": {
+          "repo": "product",
+          "path": "fault_injection/b3/quant.py",
+          "symbol": "QuantMode.replace_pair",
+          "line": 37,
+          "end_line": 51,
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "quant_guard": {
+          "repo": "product",
+          "path": "fault_injection/b3/quant.py",
+          "symbol": "validate_pairs",
+          "line": 179,
+          "end_line": 190,
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_quant": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "symbol": "AscendW8A8DynamicLinearMethod.apply",
+          "line": 104,
+          "end_line": 134,
+          "sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py#L104"
+        },
+        "p_prepared": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/quantization/prepared_linear_input.py",
+          "symbol": "PreparedLinearInput",
+          "line": 25,
+          "end_line": 30,
+          "sha256": "1f70a1aacdfd6c5627b22628355333646c5cefb8f62dcda28c88d8759996610e",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/quantization/prepared_linear_input.py#L25"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "matmul.accumulation_range",
+      "projection.input_attenuation",
+      "projection.input_buffer_swap",
+      "quant.activation_requant",
+      "quant.batch_scale_crowding",
+      "quant.requant_path",
+      "quant.rounding_bias",
+      "quant.saturation",
+      "quant.scale_overestimate",
+      "quant.scale_transfer_corruption"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C06",
+    "component": "Quantization",
+    "interface_requirement": "Join prepared floating producer to exactly one consumer in the same frame",
+    "semantic_constraints_retained": {
+      "input": "prepare 阶段真实浮点输入、量化对、owner/gen/site/frame/request",
+      "output": "一次性 Prepared 关联记录；apply 只能消费对应记录",
+      "consumer": "C05 的真实 QMM；按已审定 handler 选择此分支",
+      "recovery": "消费后释放记录；未知/重复/过期记录写入前拒绝"
+    },
+    "current_implementation": {
+      "title": "Prepared 浮点生产与一次消费",
+      "fixed_layer": "module",
+      "source_refs": {
+        "prepared": {
+          "repo": "product",
+          "path": "fault_injection/b3/prepared_runtime.py",
+          "symbol": "apply_prepared",
+          "line": 63,
+          "end_line": 77,
+          "sha256": "99e4fbdad21e5e194c69e5e50be8f805430f25578e81542e7a3d6009b26c6677",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "prepared_producer": {
+          "repo": "product",
+          "path": "fault_injection/b3/prepared_runtime.py",
+          "symbol": "install_producer",
+          "line": 44,
+          "end_line": 61,
+          "sha256": "99e4fbdad21e5e194c69e5e50be8f805430f25578e81542e7a3d6009b26c6677",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "prepared_ledger": {
+          "repo": "product",
+          "path": "fault_injection/b3/prepared_linear.py",
+          "symbol": "PreparedInputLedger",
+          "line": 46,
+          "end_line": 104,
+          "sha256": "a38c5ca670018609d0d25f1c784d9f44a7cfcaac310990000000661c151ef978",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_quant_prepare": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "symbol": "AscendW8A8DynamicLinearMethod.prepare_input_for_overlap",
+          "line": 94,
+          "end_line": 102,
+          "sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py#L94"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "matmul.accumulation_range",
+      "projection.input_attenuation",
+      "projection.input_buffer_swap",
+      "quant.activation_requant",
+      "quant.batch_scale_crowding",
+      "quant.requant_path",
+      "quant.rounding_bias",
+      "quant.saturation",
+      "quant.scale_overestimate",
+      "quant.scale_transfer_corruption"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C07",
+    "component": "Quantization",
+    "interface_requirement": "Replace a real matrix-multiply result after its calculation",
+    "semantic_constraints_retained": {
+      "input": "C05 的真实操作数、原 QMM 输出、输出行/列语义",
+      "output": "替换输出及保持不变的返回成员",
+      "consumer": "C02 的后继数值消费者",
+      "recovery": "私有结果释放；原权重、输入不改"
+    },
+    "current_implementation": {
+      "title": "真实 QMM 返回的替换",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "quant": {
+          "repo": "product",
+          "path": "fault_injection/b3/quant.py",
+          "symbol": "QuantMode.__torch_dispatch__",
+          "line": 53,
+          "end_line": 166,
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "range_math": {
+          "repo": "product",
+          "path": "fault_injection/b3/matmul.py",
+          "symbol": "limited_qmm_row",
+          "line": 22,
+          "end_line": 37,
+          "sha256": "c051e6af46825d981ceb44ae26163e016ed3d8afd6dc80c3ba0efa9bdd621e59",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_quant": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "symbol": "AscendW8A8DynamicLinearMethod.apply",
+          "line": 104,
+          "end_line": 134,
+          "sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py#L104"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "matmul.accumulation_range",
+      "quant.requant_path"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C08",
+    "component": "Quantization",
+    "interface_requirement": "Identify the actual LM-head matrix multiply and owning vocabulary partition",
+    "semantic_constraints_retained": {
+      "input": "真实 hidden、词表权重、bias、alpha/beta、global/local vocab 切分",
+      "output": "真实 linear/mm/addmm 返回形状的结果",
+      "consumer": "C02 后继读取并进入 gathered logits",
+      "recovery": "只释放本工具的私有重算结果；不改权重存储"
+    },
+    "current_implementation": {
+      "title": "LM-head 实际矩阵乘边界",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "head": {
+          "repo": "product",
+          "path": "fault_injection/b3/matmul.py",
+          "symbol": "HeadMode.__torch_dispatch__",
+          "line": 44,
+          "end_line": 74,
+          "sha256": "c051e6af46825d981ceb44ae26163e016ed3d8afd6dc80c3ba0efa9bdd621e59",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "head_math": {
+          "repo": "product",
+          "path": "fault_injection/b3/matmul.py",
+          "symbol": "reverse_head_row",
+          "line": 7,
+          "end_line": 19,
+          "sha256": "c051e6af46825d981ceb44ae26163e016ed3d8afd6dc80c3ba0efa9bdd621e59",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "lm_audit": {
+          "repo": "product",
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+          "symbol": "audit_sources",
+          "line": 21,
+          "end_line": 28,
+          "sha256": "02318e73c2bcfb397b80af2a89f26ebc077f64097fbf03780159443b42219c60",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl",
+          "wheel_sha256": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+          "wheel_member": "demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+          "candidate_package_member": false
+        },
+        "p_head": {
+          "repo": "vllm",
+          "path": "vllm/model_executor/layers/vocab_parallel_embedding.py",
+          "symbol": "UnquantizedEmbeddingMethod.apply",
+          "line": 72,
+          "end_line": 82,
+          "sha256": "d42574ac79bd7d7847548784d2272c7c40cbd93fe6cdadb15e8c2db79d2074d7",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/model_executor/layers/vocab_parallel_embedding.py#L72"
+        },
+        "p_lm.ascend_vocab": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+          "symbol": null,
+          "line": 1,
+          "end_line": 1,
+          "sha256": "800bf3a92f54ec3c15f967f94e40bc0f811507c1c23b724bf66beb53b8631d2a",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/vocab_parallel_embedding.py#L1"
+        },
+        "p_lm.utils": {
+          "repo": "vllm",
+          "path": "vllm/model_executor/layers/utils.py",
+          "symbol": null,
+          "line": 1,
+          "end_line": 1,
+          "sha256": "88dee156d427709feb8a560f61eba8e0ebfd1dc10885978ccdce3a952c6afb10",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/model_executor/layers/utils.py#L1"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "lm_head.accumulation_precision"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C09",
+    "component": "Runner",
+    "interface_requirement": "Associate gathered vocabulary rows with the real sampler and request frame",
+    "semantic_constraints_retained": {
+      "input": "compute_logits 实际返回、gathered vocab、请求行、有效与 padding 行",
+      "output": "各有效行的私有 logits；完整行→请求映射",
+      "consumer": "实际 sample_tokens 内 C02 证明；有限/非有限均需归因",
+      "recovery": "不改其他请求；卸载并核对恢复请求完整 logits"
+    },
+    "current_implementation": {
+      "title": "汇总 logits 到实际采样",
+      "fixed_layer": "module",
+      "source_refs": {
+        "generic_logits": {
+          "repo": "product",
+          "path": "fault_injection/b3/generic.py",
+          "symbol": "logits_transform",
+          "line": 153,
+          "end_line": 161,
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "steps": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Runtime._pin_control_boundaries",
+          "line": 421,
+          "end_line": 589,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_logits": {
+          "repo": "vllm",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "symbol": "Qwen3_5ForCausalLMBase.compute_logits",
+          "line": 426,
+          "end_line": 430,
+          "sha256": "3abeac36180df7bd1bd96b1a7c698a8f212d92c063026420cbdd16d1980e90e6",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/model_executor/models/qwen3_5.py#L426"
+        },
+        "p_sample": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/worker/model_runner_v1.py",
+          "symbol": "NPUModelRunner.sample_tokens",
+          "line": 2763,
+          "end_line": 2969,
+          "sha256": "7fdd01b9e77c69a93282a7ca8e63bd80f30b3781e85a62369264efd5c312f75e",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/worker/model_runner_v1.py#L2763"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "logits.inf",
+      "logits.nan",
+      "logits.random"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C10",
+    "component": "Topology",
+    "interface_requirement": "Identify a real visual convolution, its parameters and numerical consumer",
+    "semantic_constraints_retained": {
+      "input": "已识别视觉塔、真实卷积输入/weight/bias/stride/padding/dilation/groups",
+      "output": "原真实卷积返回；修改仅作用于约定私有参数",
+      "consumer": "原卷积读取参数；C02 追踪输出下游",
+      "recovery": "私有参数释放；不改原权重，C38 收尾"
+    },
+    "current_implementation": {
+      "title": "真实视觉 Conv3d 参数与消费",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "vision": {
+          "repo": "product",
+          "path": "fault_injection/b3/vision.py",
+          "symbol": "VisionMode.__torch_dispatch__",
+          "line": 38,
+          "end_line": 83,
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "vision_guard": {
+          "repo": "product",
+          "path": "fault_injection/b3/vision.py",
+          "symbol": "validate",
+          "line": 15,
+          "end_line": 25,
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "vision_install": {
+          "repo": "product",
+          "path": "fault_injection/b3/vision.py",
+          "symbol": "install",
+          "line": 86,
+          "end_line": 102,
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "conv_schema": {
+          "repo": "product",
+          "path": "fault_injection/conv3d_natural.py",
+          "symbol": "conv_arguments",
+          "line": 15,
+          "end_line": 23,
+          "sha256": "8608f9eebe7bef6c3a429dc0a51ab1b6ce299f0ada610200ed9c70cda84715e1",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncatpfi-0.4.0rc8-py3-none-any.whl",
+          "wheel_sha256": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8",
+          "wheel_member": "fault_injection/conv3d_natural.py",
+          "candidate_package_member": false
+        },
+        "p_conv": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/ops/conv.py",
+          "symbol": "AscendConv3dLayer.forward_oot",
+          "line": 24,
+          "end_line": 26,
+          "sha256": "a68d3a61e13880cb94988c29cf2702b19dc08c09f3fa89aeb1c82da7f0af9365",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/conv.py#L24"
+        },
+        "p_conv_base": {
+          "repo": "vllm",
+          "path": "vllm/model_executor/layers/conv.py",
+          "symbol": "Conv3dLayer._forward_conv",
+          "line": 182,
+          "end_line": 193,
+          "sha256": "689095c48ea44e74cdd2d77eb976ff4ab47cf18427edd6a67c7e07f71f18dac8",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/model_executor/layers/conv.py#L182"
+        },
+        "p_conv_linear": {
+          "repo": "vllm",
+          "path": "vllm/model_executor/layers/conv.py",
+          "symbol": "Conv3dLayer._forward_mulmat",
+          "line": 167,
+          "end_line": 180,
+          "sha256": "689095c48ea44e74cdd2d77eb976ff4ab47cf18427edd6a67c7e07f71f18dac8",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/model_executor/layers/conv.py#L167"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "vision.compute_precision",
+      "vision.input_quant",
+      "vision.operand_quant",
+      "vision.spatial_padding"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C11",
+    "component": "AttentionCache",
+    "interface_requirement": "Prove natural base/view alias semantics at the attention destination",
+    "semantic_constraints_retained": {
+      "input": "真实分配的 base、私有 view、impl output 参数",
+      "output": "impl 写 view，外层返回未写的原 base",
+      "consumer": "同一调用真实 writer 与后继 C02 消费",
+      "recovery": "只释放私有 view；不能用置零结果代替天然未写 base"
+    },
+    "current_implementation": {
+      "title": "天然 attention base/view 丢写边界",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "alias": {
+          "repo": "product",
+          "path": "fault_injection/b3/alias.py",
+          "symbol": "install",
+          "line": 20,
+          "end_line": 81,
+          "sha256": "625063c6fd172896a257a4b833c9753d1cf9ac5a5547b3dc6a28719250ae3014",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_backend": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "symbol": "AscendAttentionBackendImpl.forward",
+          "line": 1271,
+          "end_line": 1339,
+          "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/attention_v1.py#L1271"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "attention.alias_write_loss"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C12",
+    "component": "AttentionCache",
+    "interface_requirement": "Identify a real attention result and its downstream numerical read",
+    "semantic_constraints_retained": {
+      "input": "真实 FIA schema、query/key/value、有效行、实际返回结构",
+      "output": "返回 result[0] 中已审定范围的效果代理",
+      "consumer": "C02 下游实际读取",
+      "recovery": "私有返回值释放，其他返回成员不变"
+    },
+    "current_implementation": {
+      "title": "实际 FIA 返回边界",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "attention": {
+          "repo": "product",
+          "path": "fault_injection/b3/attention.py",
+          "symbol": "AttentionMode.__torch_dispatch__",
+          "line": 24,
+          "end_line": 50,
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "attention_guard": {
+          "repo": "product",
+          "path": "fault_injection/b3/attention.py",
+          "symbol": "validate",
+          "line": 8,
+          "end_line": 17,
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_fia": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "symbol": "AscendAttentionBackendImpl.forward_fused_infer_attention",
+          "line": 875,
+          "end_line": 1019,
+          "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/attention_v1.py#L875"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "attention.denominator_proxy"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C13",
+    "component": "AttentionCache",
+    "interface_requirement": "Identify fused rotary operands, positions and actual consumption",
+    "semantic_constraints_retained": {
+      "input": "真实 positions、cos_sin、head/rotary 维度、Q/K 布局",
+      "output": "原融合 RoPE 的 Q/K；实际调用使用私有 cache 参数",
+      "consumer": "原 fused rotary 读取；查表不算消费",
+      "recovery": "私有 cache 释放，不改原模型 cache"
+    },
+    "current_implementation": {
+      "title": "融合 QKV RoPE 的参数消费",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "rope": {
+          "repo": "product",
+          "path": "fault_injection/b3/rope.py",
+          "symbol": "RopeMode.__torch_dispatch__",
+          "line": 49,
+          "end_line": 126,
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "rope_guard": {
+          "repo": "product",
+          "path": "fault_injection/b3/rope.py",
+          "symbol": "validate",
+          "line": 21,
+          "end_line": 40,
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "rope_install": {
+          "repo": "product",
+          "path": "fault_injection/b3/rope.py",
+          "symbol": "install",
+          "line": 129,
+          "end_line": 161,
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_rope": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "symbol": "AscendQwen3NextAttention.forward",
+          "line": 52,
+          "end_line": 103,
+          "sha256": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/patch/worker/patch_qwen3_5.py#L52"
+        },
+        "p_rope_kernel": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+          "symbol": "triton_split_qkv_rmsnorm_mrope",
+          "line": 282,
+          "end_line": 366,
+          "sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py#L282"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "rope.position_clip",
+      "rope.position_row_swap"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C14",
+    "component": "AttentionCache",
+    "interface_requirement": "Identify rotary operands inside compressed attention preprocessing",
+    "semantic_constraints_retained": {
+      "input": "实际 MLA preprocess、Q/K 输入、written_kv 分支、位置/cache",
+      "output": "原 MLA 结果及真实 K 写入顺序回执",
+      "consumer": "真实 Q rotary 与 K writer；提前写分支须单独证明",
+      "recovery": "只恢复本工具绑定和私有参数；不得重放已写 K 算子"
+    },
+    "current_implementation": {
+      "title": "MLA 预处理内 Q/K rotary 消费",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "mla": {
+          "repo": "product",
+          "path": "fault_injection/b3/mla_admission.py",
+          "symbol": "validate_recipe",
+          "line": 14,
+          "end_line": 26,
+          "sha256": "ccb1fd246b14d9d7dad088f4452e5a2e9dce0e5ad6fd3e0380191d94a8d1d473",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "mla_rope": {
+          "repo": "product",
+          "path": "fault_injection/b3/mla_rope.py",
+          "symbol": "MLARopeMode.__torch_dispatch__",
+          "line": 67,
+          "end_line": 94,
+          "sha256": "94a057ac17c3d1a2adcfa416ced9c00ba3e9ebc48252e51fda9a8910cff345fb",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_mla_prefill": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "symbol": "AscendMLAImpl.mla_preprocess_prefill",
+          "line": 3254,
+          "end_line": 3292,
+          "sha256": "ccb3aa58d81a32e1468439dc4a9c28dd5d46e385488e7c701db2eb79c9513e5b",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/mla_v1.py#L3254"
+        },
+        "p_mla_decode": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "symbol": "AscendMLAImpl.mla_preprocess_decode",
+          "line": 3294,
+          "end_line": 3339,
+          "sha256": "ccb3aa58d81a32e1468439dc4a9c28dd5d46e385488e7c701db2eb79c9513e5b",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/mla_v1.py#L3294"
+        },
+        "p_mla_rotary": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/ops/rotary_embedding.py",
+          "symbol": null,
+          "line": 1,
+          "end_line": 1,
+          "sha256": "403e1d0c0cac58a82898fa2596b923b60f19392d23560f4609967e4dfc8a411a",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/rotary_embedding.py#L1"
+        },
+        "p_mla_model": {
+          "repo": "vllm",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "symbol": "DeepseekV2ForCausalLM",
+          "line": 1868,
+          "end_line": 1994,
+          "sha256": "c658788dc880c5e57400f3bc59537386f24605e157d3cad5b6d5bc8f31bf2328",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/model_executor/models/deepseek_v2.py#L1868"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "rope.position_clip",
+      "rope.position_row_swap"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C15",
+    "component": "AttentionCache",
+    "interface_requirement": "Identify immutable pre-rotary source for the approved reference calculation",
+    "semantic_constraints_retained": {
+      "input": "原 fused RoPE 输入、恒等旋转参考、真实位置/缓存",
+      "output": "pre-RoPE 量化尺度参考；不替换原前向",
+      "consumer": "C16 使用该参考形成真实新 K；原 rotary 消费另证",
+      "recovery": "仅私有参考生命周期，无原 cache 写入"
+    },
+    "current_implementation": {
+      "title": "pre-RoPE 量化参考的只读重算",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "key_quant": {
+          "repo": "product",
+          "path": "fault_injection/b3/primitives.py",
+          "symbol": "key_quant",
+          "line": 85,
+          "end_line": 110,
+          "sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "rope": {
+          "repo": "product",
+          "path": "fault_injection/b3/rope.py",
+          "symbol": "RopeMode.__torch_dispatch__",
+          "line": 49,
+          "end_line": 126,
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_rope_kernel": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+          "symbol": "triton_split_qkv_rmsnorm_mrope",
+          "line": 282,
+          "end_line": 366,
+          "sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py#L282"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "kv.key_quant.fp8_coarse.head_pre",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.int4.token_pre"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C16",
+    "component": "AttentionCache",
+    "interface_requirement": "Identify new key/value writer, valid rows and post-write bytes",
+    "semantic_constraints_retained": {
+      "input": "真实 writer K/V、slot_mapping、cache、metadata、有效 token",
+      "output": "新 cache 写入、被写槽清单及 post-write 字节",
+      "consumer": "C18 或 C19 的实际 cache reader",
+      "recovery": "C20 在合法释放前恢复；writer 新写覆盖旧租约按现有账本处理"
+    },
+    "current_implementation": {
+      "title": "实际新 K/V 写入边界",
+      "fixed_layer": "module",
+      "source_refs": {
+        "kv_activate": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Runtime._activate_kv",
+          "line": 793,
+          "end_line": 813,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "kv_writer": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Runtime._install_kv_dispatchers",
+          "line": 815,
+          "end_line": 941,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_writer": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "symbol": "AscendAttentionBackendImpl.reshape_and_cache",
+          "line": 1170,
+          "end_line": 1204,
+          "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/attention_v1.py#L1170"
+        },
+        "p_writer2": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "symbol": "AscendAttentionBackendImpl.do_kv_cache_update",
+          "line": 1147,
+          "end_line": 1168,
+          "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/attention_v1.py#L1147"
+        },
+        "p_pcp": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "symbol": "AscendAttentionBackendImpl._reshape_and_cache_pcp",
+          "line": 1209,
+          "end_line": 1246,
+          "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/attention_v1.py#L1209"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "kv.bitflip_exponent",
+      "kv.bitflip_sign",
+      "kv.key_quant.fp8_coarse.head_post",
+      "kv.key_quant.fp8_coarse.head_pre",
+      "kv.key_quant.fp8_coarse.token_post",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.int4.head_post",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.int4.token_post",
+      "kv.key_quant.int4.token_pre",
+      "kv.misdirect.cross_block",
+      "kv.misdirect.in_block",
+      "kv.nan",
+      "kv.precision",
+      "kv.random",
+      "kv.zero"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C17",
+    "component": "AttentionCache",
+    "interface_requirement": "Join request generation, token row, state owner, slot and page generation",
+    "semantic_constraints_retained": {
+      "input": "本步 scheduler notice、实际 writer 参数、request 与页代际",
+      "output": "所有 rank 的有效 token/slot/page 所有权证明",
+      "consumer": "C16/C21/C31 的写入必须使用本步记录",
+      "recovery": "只读账本，结束清本代；不能复用旧页快照"
+    },
+    "current_implementation": {
+      "title": "调度请求到 token/slot/page 的拥有者关联",
+      "fixed_layer": "control",
+      "source_refs": {
+        "steps": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Runtime._pin_control_boundaries",
+          "line": 421,
+          "end_line": 589,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "frame": {
+          "repo": "product",
+          "path": "fault_injection/b3/group.py",
+          "symbol": "frame_policy",
+          "line": 55,
+          "end_line": 64,
+          "sha256": "d23040154cf0e018e478dcd2a4481d1f8bc1777382a0856f5c1f43665a8601ea",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "page_notice": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Runtime.page_notice",
+          "line": 943,
+          "end_line": 965,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "barrier_lifecycle": {
+          "repo": "product",
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_release.py",
+          "symbol": "KVReleaseBarrier",
+          "line": 33,
+          "end_line": 133,
+          "sha256": "bfa44926a43d6508e26c36ef5aa93ee7ac7cae510e44461e33f0d8c4671abb8e",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl",
+          "wheel_sha256": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+          "wheel_member": "demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_release.py",
+          "candidate_package_member": false
+        },
+        "p_engine": {
+          "repo": "vllm",
+          "path": "vllm/v1/engine/core.py",
+          "symbol": "EngineCore.step",
+          "line": 589,
+          "end_line": 619,
+          "sha256": "268bf40534a853812867ae8e80040f190983cb364b41182b55969aace20c93f5",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/v1/engine/core.py#L589"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "kv.bitflip_exponent",
+      "kv.bitflip_sign",
+      "kv.key_quant.fp8_coarse.head_post",
+      "kv.key_quant.fp8_coarse.head_pre",
+      "kv.key_quant.fp8_coarse.token_post",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.int4.head_post",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.int4.token_post",
+      "kv.key_quant.int4.token_pre",
+      "kv.misdirect.cross_block",
+      "kv.misdirect.in_block",
+      "kv.nan",
+      "kv.precision",
+      "kv.random",
+      "kv.tail_corruption",
+      "kv.zero"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C18",
+    "component": "AttentionCache",
+    "interface_requirement": "Prove the full attention reader consumes the owned cache bytes",
+    "semantic_constraints_retained": {
+      "input": "FIA 完整 schema、cache 指针/shape、block table、有效长度",
+      "output": "真实 KV 数值读取及流/event 回执",
+      "consumer": "原 FIA 算子完成，不用 wrapper 进入当消费",
+      "recovery": "读取完成后交 C20 或 C27 的对应恢复协议"
+    },
+    "current_implementation": {
+      "title": "FIA 对真实 KV 的读取",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "consume": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Consumption.__torch_dispatch__",
+          "line": 69,
+          "end_line": 115,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "tail": {
+          "repo": "product",
+          "path": "fault_injection/b3/native.py",
+          "symbol": "KVTail.__torch_dispatch__",
+          "line": 83,
+          "end_line": 122,
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_fia": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "symbol": "AscendAttentionBackendImpl.forward_fused_infer_attention",
+          "line": 875,
+          "end_line": 1019,
+          "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/attention_v1.py#L875"
+        },
+        "p_backend_impl": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "symbol": "AscendAttentionBackendImpl.forward_impl",
+          "line": 1248,
+          "end_line": 1269,
+          "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/attention_v1.py#L1248"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "kv.bitflip_exponent",
+      "kv.bitflip_sign",
+      "kv.key_quant.fp8_coarse.head_post",
+      "kv.key_quant.fp8_coarse.head_pre",
+      "kv.key_quant.fp8_coarse.token_post",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.int4.head_post",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.int4.token_post",
+      "kv.key_quant.int4.token_pre",
+      "kv.misdirect.cross_block",
+      "kv.misdirect.in_block",
+      "kv.nan",
+      "kv.precision",
+      "kv.random",
+      "kv.tail_corruption",
+      "kv.zero"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C19",
+    "component": "AttentionCache",
+    "interface_requirement": "Prove the paged reader consumes the owned cache bytes",
+    "semantic_constraints_retained": {
+      "input": "PA 完整 schema、cache 与 block table、真实长度",
+      "output": "PA 数值读取和完成回执",
+      "consumer": "原 PA/splitfuse；不可给只支持 FIA 的 row41 代签",
+      "recovery": "读取完成后 C20 恢复；新 reader 要独立审定"
+    },
+    "current_implementation": {
+      "title": "paged-attention 对真实 KV 的读取",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "consume": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Consumption.__torch_dispatch__",
+          "line": 69,
+          "end_line": 115,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_backend_impl": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "symbol": "AscendAttentionBackendImpl.forward_impl",
+          "line": 1248,
+          "end_line": 1269,
+          "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/attention_v1.py#L1248"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "kv.bitflip_exponent",
+      "kv.bitflip_sign",
+      "kv.key_quant.fp8_coarse.head_post",
+      "kv.key_quant.fp8_coarse.head_pre",
+      "kv.key_quant.fp8_coarse.token_post",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.int4.head_post",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.int4.token_post",
+      "kv.key_quant.int4.token_pre",
+      "kv.misdirect.cross_block",
+      "kv.misdirect.in_block",
+      "kv.nan",
+      "kv.precision",
+      "kv.random",
+      "kv.zero"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C20",
+    "component": "AttentionCache",
+    "interface_requirement": "Drain readers, restore and verify bytes before legal page release",
+    "semantic_constraints_retained": {
+      "input": "Engine/Scheduler/KV manager 真实 free 边界、C17 租约及已消费字节",
+      "output": "先读完成/恢复/校验/释放租约，后原 free；不重放 free",
+      "consumer": "实际 allocator/page manager；all-rank 归零",
+      "recovery": "恢复原有效槽；合法新写不得被旧快照覆盖，失败隔离"
+    },
+    "current_implementation": {
+      "title": "页释放前 drain/restore/free 协议",
+      "fixed_layer": "control",
+      "source_refs": {
+        "barrier": {
+          "repo": "product",
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/b3_engine.py",
+          "symbol": "install",
+          "line": 6,
+          "end_line": 77,
+          "sha256": "e1e7c5eb406cf0aab4395ca4ff9472a9f62ff296a1467ce6874766c44cdb6249",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "barrier_guard": {
+          "repo": "product",
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_release.py",
+          "symbol": "verify_sources",
+          "line": 21,
+          "end_line": 30,
+          "sha256": "bfa44926a43d6508e26c36ef5aa93ee7ac7cae510e44461e33f0d8c4671abb8e",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl",
+          "wheel_sha256": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+          "wheel_member": "demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_release.py",
+          "candidate_package_member": false
+        },
+        "barrier_lifecycle": {
+          "repo": "product",
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_release.py",
+          "symbol": "KVReleaseBarrier",
+          "line": 33,
+          "end_line": 133,
+          "sha256": "bfa44926a43d6508e26c36ef5aa93ee7ac7cae510e44461e33f0d8c4671abb8e",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl",
+          "wheel_sha256": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+          "wheel_member": "demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_release.py",
+          "candidate_package_member": false
+        },
+        "slot_ledger": {
+          "repo": "product",
+          "path": "fault_injection/b3/storage.py",
+          "symbol": "SlotLedger",
+          "line": 10,
+          "end_line": 132,
+          "sha256": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "slot_release": {
+          "repo": "product",
+          "path": "fault_injection/b3/storage.py",
+          "symbol": "SlotLedger.release",
+          "line": 93,
+          "end_line": 132,
+          "sha256": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_engine": {
+          "repo": "vllm",
+          "path": "vllm/v1/engine/core.py",
+          "symbol": "EngineCore.step",
+          "line": 589,
+          "end_line": 619,
+          "sha256": "268bf40534a853812867ae8e80040f190983cb364b41182b55969aace20c93f5",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/v1/engine/core.py#L589"
+        },
+        "p_free_request": {
+          "repo": "vllm",
+          "path": "vllm/v1/core/sched/scheduler.py",
+          "symbol": "Scheduler._free_request_blocks",
+          "line": 2610,
+          "end_line": 2619,
+          "sha256": "c1db45f3bbad3a875dd8638331b8870c4380ac1ab4734265ba5c863833a82884",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/v1/core/sched/scheduler.py#L2610"
+        },
+        "p_free": {
+          "repo": "vllm",
+          "path": "vllm/v1/core/kv_cache_manager.py",
+          "symbol": "KVCacheManager.free",
+          "line": 603,
+          "end_line": 611,
+          "sha256": "58800535eda854580d84e1025bf32fe01b2a43ce0bba501b4f3d125e4f2c8afa",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/v1/core/kv_cache_manager.py#L603"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "kv.bitflip_exponent",
+      "kv.bitflip_sign",
+      "kv.key_quant.fp8_coarse.head_post",
+      "kv.key_quant.fp8_coarse.head_pre",
+      "kv.key_quant.fp8_coarse.token_post",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.int4.head_post",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.int4.token_post",
+      "kv.key_quant.int4.token_pre",
+      "kv.misdirect.cross_block",
+      "kv.misdirect.in_block",
+      "kv.nan",
+      "kv.precision",
+      "kv.random",
+      "kv.tail_corruption",
+      "kv.zero"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C21",
+    "component": "AttentionCache",
+    "interface_requirement": "Identify a permitted same-request destination slot after the writer",
+    "semantic_constraints_retained": {
+      "input": "C16 真实 post-write K/V、同主源/目的槽、原字节",
+      "output": "源槽保留旧字节，目的槽收新 K/V",
+      "consumer": "C18/C19 必须读到错槽结果",
+      "recovery": "恢复 post-write 正确值；合法后写优先；C20 清页"
+    },
+    "current_implementation": {
+      "title": "writer 完成后的同请求错槽写",
+      "fixed_layer": "module",
+      "source_refs": {
+        "misdirect": {
+          "repo": "product",
+          "path": "fault_injection/b3/kv_misdirect.py",
+          "symbol": "call",
+          "line": 16,
+          "end_line": 61,
+          "sha256": "f6e5ed48c91a47cdafb62e8de0cdfe216371c37fdbf3cb9a32e652b43dc4bca7",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "destination": {
+          "repo": "product",
+          "path": "fault_injection/b3/kv_misdirect.py",
+          "symbol": "select_destination",
+          "line": 5,
+          "end_line": 13,
+          "sha256": "f6e5ed48c91a47cdafb62e8de0cdfe216371c37fdbf3cb9a32e652b43dc4bca7",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "slot_ledger": {
+          "repo": "product",
+          "path": "fault_injection/b3/storage.py",
+          "symbol": "SlotLedger",
+          "line": 10,
+          "end_line": 132,
+          "sha256": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+          "candidate": "ca63",
+          "candidate_verified": true
+        }
+      }
+    },
+    "dependent_public_names": [
+      "kv.misdirect.cross_block",
+      "kv.misdirect.in_block"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C22",
+    "component": "Runner",
+    "interface_requirement": "Identify actual random noise and the probability division consuming it",
+    "semantic_constraints_retained": {
+      "input": "实际 probs 与独立生成的 q、流依赖、有效行",
+      "output": "原 division 读取私有 q，业务 RNG 与原 q 不变",
+      "consumer": "同一次随机采样 division",
+      "recovery": "只释放私有 q，保留原 RNG 状态"
+    },
+    "current_implementation": {
+      "title": "真实随机噪声 division 边界",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "sampling": {
+          "repo": "product",
+          "path": "fault_injection/b3/sampling.py",
+          "symbol": "NoiseMode.__torch_dispatch__",
+          "line": 23,
+          "end_line": 49,
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "sampling_install": {
+          "repo": "product",
+          "path": "fault_injection/b3/sampling.py",
+          "symbol": "install",
+          "line": 52,
+          "end_line": 67,
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_sampling": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/sample/sampler.py",
+          "symbol": "random_sample",
+          "line": 18,
+          "end_line": 42,
+          "sha256": "867f1770614bb594baf5ecfb858aa4a20dc413cbfbe4f94e06b3786900b581ee",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/sample/sampler.py#L18"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "sampling.noise_bias"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C23",
+    "component": "SharedControl",
+    "interface_requirement": "Prove actual TP membership and all-rank admission/rejection protocol",
+    "semantic_constraints_retained": {
+      "input": "真实 TP/EP/CP/PP 成员、rank、dtype/layout/shape 元数据",
+      "output": "一致的组身份和全员同意/拒绝",
+      "consumer": "C24/C25 collective，不能以 rank 数推定组",
+      "recovery": "拒绝时所有参与者一致退出；无局部独走 collective"
+    },
+    "current_implementation": {
+      "title": "实际 TP 组与全 rank 元数据协议",
+      "fixed_layer": "control",
+      "source_refs": {
+        "group": {
+          "repo": "product",
+          "path": "fault_injection/b3/group.py",
+          "symbol": "Group.applicability",
+          "line": 25,
+          "end_line": 39,
+          "sha256": "d23040154cf0e018e478dcd2a4481d1f8bc1777382a0856f5c1f43665a8601ea",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "frame": {
+          "repo": "product",
+          "path": "fault_injection/b3/group.py",
+          "symbol": "frame_policy",
+          "line": 55,
+          "end_line": 64,
+          "sha256": "d23040154cf0e018e478dcd2a4481d1f8bc1777382a0856f5c1f43665a8601ea",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "comm_guard": {
+          "repo": "product",
+          "path": "fault_injection/b3/communication.py",
+          "symbol": "actual",
+          "line": 12,
+          "end_line": 21,
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_tp": {
+          "repo": "vllm",
+          "path": "vllm/distributed/parallel_state.py",
+          "symbol": "GroupCoordinator.all_reduce",
+          "line": 721,
+          "end_line": 743,
+          "sha256": "d9b10ad56833ebc08a753e1a050ef0989c30d4134021b7b7b00150b7bd01adc6",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/distributed/parallel_state.py#L721"
+        },
+        "p_tp_base": {
+          "repo": "vllm",
+          "path": "vllm/distributed/device_communicators/base_device_communicator.py",
+          "symbol": "DeviceCommunicatorBase.all_reduce",
+          "line": 231,
+          "end_line": 233,
+          "sha256": "4a7670f12ed7c7621b25d476e2687c24ca01f3be183fff4a6a25337596fe506b",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/distributed/device_communicators/base_device_communicator.py#L231"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "activation.bitflip_exponent",
+      "activation.bitflip_sign",
+      "activation.inf",
+      "activation.nan",
+      "activation.precision",
+      "activation.random",
+      "activation.swiglu_precision",
+      "activation.zero",
+      "attention.alias_write_loss",
+      "attention.denominator_proxy",
+      "attention.destination_misdirect",
+      "comm.allreduce_quant.entry",
+      "comm.allreduce_quant.native",
+      "kv.bitflip_exponent",
+      "kv.bitflip_sign",
+      "kv.key_quant.fp8_coarse.head_post",
+      "kv.key_quant.fp8_coarse.head_pre",
+      "kv.key_quant.fp8_coarse.token_post",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.int4.head_post",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.int4.token_post",
+      "kv.key_quant.int4.token_pre",
+      "kv.misdirect.cross_block",
+      "kv.misdirect.in_block",
+      "kv.nan",
+      "kv.precision",
+      "kv.random",
+      "kv.tail_corruption",
+      "kv.zero",
+      "lm_head.accumulation_precision",
+      "lm_head.vocabulary_collapse",
+      "logits.inf",
+      "logits.nan",
+      "logits.random",
+      "matmul.accumulation_range",
+      "mlp.contribution_loss",
+      "norm.output_gain",
+      "norm.variance_over",
+      "norm.variance_under",
+      "projection.input_attenuation",
+      "projection.input_buffer_swap",
+      "projection.nonfinite",
+      "quant.activation_requant",
+      "quant.batch_scale_crowding",
+      "quant.requant_path",
+      "quant.rounding_bias",
+      "quant.saturation",
+      "quant.scale_overestimate",
+      "quant.scale_transfer_corruption",
+      "rope.position_clip",
+      "rope.position_row_swap",
+      "sampling.noise_bias",
+      "vision.compute_precision",
+      "vision.input_quant",
+      "vision.operand_quant",
+      "vision.output_gain",
+      "vision.spatial_padding",
+      "weight.bitflip_sign",
+      "weight.precision",
+      "weight.random",
+      "weight.requant_bias",
+      "weight.scale_corruption",
+      "weight.sign_corruption",
+      "weight.zero"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C24",
+    "component": "Operator",
+    "interface_requirement": "Identify the actual collective send buffer and group",
+    "semantic_constraints_retained": {
+      "input": "C23 组、真实调用方 buffer、实际 reducer 路由",
+      "output": "私有量化发送 buffer，经原 all_reduce 产生结果",
+      "consumer": "真实原 collective；融合路由必须证明进入此边界",
+      "recovery": "调用方 buffer 原样；释放私有 operand"
+    },
+    "current_implementation": {
+      "title": "TP all_reduce 真实发送入口",
+      "fixed_layer": "module",
+      "source_refs": {
+        "comm": {
+          "repo": "product",
+          "path": "fault_injection/b3/communication.py",
+          "symbol": "reduce",
+          "line": 63,
+          "end_line": 119,
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "comm_install": {
+          "repo": "product",
+          "path": "fault_injection/b3/communication.py",
+          "symbol": "install",
+          "line": 122,
+          "end_line": 129,
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_tp": {
+          "repo": "vllm",
+          "path": "vllm/distributed/parallel_state.py",
+          "symbol": "GroupCoordinator.all_reduce",
+          "line": 721,
+          "end_line": 743,
+          "sha256": "d9b10ad56833ebc08a753e1a050ef0989c30d4134021b7b7b00150b7bd01adc6",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/distributed/parallel_state.py#L721"
+        },
+        "p_tp_base": {
+          "repo": "vllm",
+          "path": "vllm/distributed/device_communicators/base_device_communicator.py",
+          "symbol": "DeviceCommunicatorBase.all_reduce",
+          "line": 231,
+          "end_line": 233,
+          "sha256": "4a7670f12ed7c7621b25d476e2687c24ca01f3be183fff4a6a25337596fe506b",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/distributed/device_communicators/base_device_communicator.py#L231"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "comm.allreduce_quant.entry"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C25",
+    "component": "Native",
+    "interface_requirement": "Arm, observe real collective ABI call and disarm the owned region",
+    "semantic_constraints_retained": {
+      "input": "C23 组、send/recv/count/dtype/op/comm/stream、受信 preload",
+      "output": "真实 HCCL 消费与返回结果、arm/completed/disarm 回执",
+      "consumer": "真实 HcclAllReduce 符号命中",
+      "recovery": "finally disarm，buffer 0，未完成不得称恢复"
+    },
+    "current_implementation": {
+      "title": "Native HcclAllReduce arm→call→disarm",
+      "fixed_layer": "native",
+      "source_refs": {
+        "hccl": {
+          "repo": "product",
+          "path": "fault_injection/b3/communication.py",
+          "symbol": "NativeHCCL",
+          "line": 24,
+          "end_line": 60,
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "hccl_cpp": {
+          "repo": "product",
+          "path": "fault_injection/b3/hccl_quant.cpp",
+          "symbol": null,
+          "line": 1,
+          "end_line": 113,
+          "sha256": "c3ffe10ccd34bbd7cf4a61d605aed975a0f2fb6bb298d0c0434dedbf265e3a5f",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "native_build": {
+          "repo": "product",
+          "path": "experiments/v11_20261206/native030_build.py",
+          "symbol": null,
+          "line": 1,
+          "end_line": 45,
+          "sha256": "ff1601b46184f6dccb6e229afb93423bea2773679bb181d353d1fe449c3291e5",
+          "candidate": "ca63",
+          "candidate_verified": true
+        }
+      }
+    },
+    "dependent_public_names": [
+      "comm.allreduce_quant.native"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C26",
+    "component": "Native",
+    "interface_requirement": "Acquire and submit an owned region under the declared ABI limits",
+    "semantic_constraints_retained": {
+      "input": "连续 Tensor/Storage、owner/gen/thread/stream/version、预算",
+      "output": "本工具 Native lease、整块 copy/apply 提交回执",
+      "consumer": "C28/C30/C31 对应真实 reader",
+      "recovery": "必须交 C27 完成恢复；每块≤1MiB，≤256 leases，总≤64MiB"
+    },
+    "current_implementation": {
+      "title": "有主区域 acquire/submit ABI",
+      "fixed_layer": "native",
+      "source_refs": {
+        "native_regions": {
+          "repo": "product",
+          "path": "fault_injection/engines/native_regions.py",
+          "symbol": "NativeRegions",
+          "line": 14,
+          "end_line": 106,
+          "sha256": "e39dc9286a9efb45b4c5883ff3945663e80228c9702554c77bfe546432391e73",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncatpfi-0.4.0rc8-py3-none-any.whl",
+          "wheel_sha256": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8",
+          "wheel_member": "fault_injection/engines/native_regions.py",
+          "candidate_package_member": false
+        },
+        "native_factory": {
+          "repo": "product",
+          "path": "fault_injection/b3/native.py",
+          "symbol": "factory",
+          "line": 35,
+          "end_line": 37,
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "native_config": {
+          "repo": "product",
+          "path": "fault_injection/b3/native.py",
+          "symbol": "configuration",
+          "line": 25,
+          "end_line": 32,
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "postwrite_cpp": {
+          "repo": "product",
+          "path": "fault_injection/native_adapters/postwrite/postwrite.cpp",
+          "symbol": null,
+          "line": 1,
+          "end_line": 257,
+          "sha256": "06f908d2d46c9a0ac0af290d559ff75ec1eb1b5c9d5ffb1c784c20c077698ec2",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncatpfi-0.4.0rc8-py3-none-any.whl",
+          "wheel_sha256": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8",
+          "wheel_member": "fault_injection/native_adapters/postwrite/postwrite.cpp",
+          "candidate_package_member": false
+        }
+      }
+    },
+    "dependent_public_names": [
+      "attention.destination_misdirect",
+      "kv.tail_corruption",
+      "projection.input_buffer_swap"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C27",
+    "component": "Native",
+    "interface_requirement": "Prove consumption, restore and release under the declared ABI",
+    "semantic_constraints_retained": {
+      "input": "C26 lease、实际 reader 完成 event、版本/代际",
+      "output": "逐位恢复证明、释放回执与 Native 计数归零",
+      "consumer": "原 storage 的后继合法业务读取",
+      "recovery": "失败不覆盖合法新写，不重放算子，不释放未证实安全的状态"
+    },
+    "current_implementation": {
+      "title": "consumed→restore→release ABI",
+      "fixed_layer": "native",
+      "source_refs": {
+        "native_complete": {
+          "repo": "product",
+          "path": "fault_injection/b3/native.py",
+          "symbol": "complete_copy",
+          "line": 59,
+          "end_line": 61,
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "native_regions": {
+          "repo": "product",
+          "path": "fault_injection/engines/native_regions.py",
+          "symbol": "NativeRegions",
+          "line": 14,
+          "end_line": 106,
+          "sha256": "e39dc9286a9efb45b4c5883ff3945663e80228c9702554c77bfe546432391e73",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncatpfi-0.4.0rc8-py3-none-any.whl",
+          "wheel_sha256": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8",
+          "wheel_member": "fault_injection/engines/native_regions.py",
+          "candidate_package_member": false
+        },
+        "postwrite_cpp": {
+          "repo": "product",
+          "path": "fault_injection/native_adapters/postwrite/postwrite.cpp",
+          "symbol": null,
+          "line": 1,
+          "end_line": 257,
+          "sha256": "06f908d2d46c9a0ac0af290d559ff75ec1eb1b5c9d5ffb1c784c20c077698ec2",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncatpfi-0.4.0rc8-py3-none-any.whl",
+          "wheel_sha256": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8",
+          "wheel_member": "fault_injection/native_adapters/postwrite/postwrite.cpp",
+          "candidate_package_member": false
+        }
+      }
+    },
+    "dependent_public_names": [
+      "attention.destination_misdirect",
+      "kv.tail_corruption",
+      "projection.input_buffer_swap"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C28",
+    "component": "Native",
+    "interface_requirement": "Overwrite the approved input region in the same storage for one real consumer",
+    "semantic_constraints_retained": {
+      "input": "同层 norm/residual 源、实际 DQ 浮点输入、BF16 连续且独立",
+      "output": "原输入 storage 暂存源值，真实 DQ 读取",
+      "consumer": "真实 DQ 完成后恢复，后续 QMM 消费 q/scale",
+      "recovery": "C26+C27；恢复输入原字节，不改 shared owned_copy"
+    },
+    "current_implementation": {
+      "title": "row20 同 storage 临时输入覆盖",
+      "fixed_layer": "native",
+      "source_refs": {
+        "native": {
+          "repo": "product",
+          "path": "fault_injection/b3/native.py",
+          "symbol": "owned_copy",
+          "line": 40,
+          "end_line": 56,
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "native_guard": {
+          "repo": "product",
+          "path": "fault_injection/b3/native.py",
+          "symbol": "validate_residual_sources",
+          "line": 11,
+          "end_line": 22,
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "native_norm": {
+          "repo": "product",
+          "path": "fault_injection/b3/native.py",
+          "symbol": "install_residuals",
+          "line": 125,
+          "end_line": 153,
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "quant_pair": {
+          "repo": "product",
+          "path": "fault_injection/b3/quant.py",
+          "symbol": "QuantMode.replace_pair",
+          "line": 37,
+          "end_line": 51,
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba",
+          "candidate": "ca63",
+          "candidate_verified": true
+        }
+      }
+    },
+    "dependent_public_names": [
+      "projection.input_buffer_swap"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C29",
+    "component": "AttentionCache",
+    "interface_requirement": "Capture all valid token rows of the real attention output",
+    "semantic_constraints_retained": {
+      "input": "真实 attention metadata actual_tokens、同层/site/frame/request FIA",
+      "output": "全部有效行 [T,3072]，与 residual 写入关联",
+      "consumer": "C30 只消费同层/同一步捕获；不取末行代替全部行",
+      "recovery": "只读捕获，结束释放私有引用"
+    },
+    "current_implementation": {
+      "title": "FIA 全部有效行捕获",
+      "fixed_layer": "dispatch",
+      "source_refs": {
+        "row26_capture": {
+          "repo": "product",
+          "path": "fault_injection/b3/row26.py",
+          "symbol": "FIACapture",
+          "line": 41,
+          "end_line": 65,
+          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_fia": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "symbol": "AscendAttentionBackendImpl.forward_fused_infer_attention",
+          "line": 875,
+          "end_line": 1019,
+          "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/attention_v1.py#L875"
+        },
+        "p_backend_impl": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "symbol": "AscendAttentionBackendImpl.forward_impl",
+          "line": 1248,
+          "end_line": 1269,
+          "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/attention_v1.py#L1248"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "attention.destination_misdirect"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C30",
+    "component": "Native",
+    "interface_requirement": "Temporarily overwrite the approved residual subregion and restore after consumption",
+    "semantic_constraints_retained": {
+      "input": "同层 FIA [T,3072]、连续 BF16 residual [T,5120]、T≤3276",
+      "output": "residual[:T] 前3072列替换，后2048列不变",
+      "consumer": "真实 add-rms-norm residual 参数读取，返回不得 alias 该旧区域",
+      "recovery": "C26+C27；原 residual 逐位恢复，各 rank logits 一致"
+    },
+    "current_implementation": {
+      "title": "row26 residual 整块临时覆盖",
+      "fixed_layer": "native",
+      "source_refs": {
+        "row26": {
+          "repo": "product",
+          "path": "fault_injection/b3/row26.py",
+          "symbol": "ResidualMode.__torch_dispatch__",
+          "line": 72,
+          "end_line": 105,
+          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "row26_prepare": {
+          "repo": "product",
+          "path": "fault_injection/b3/row26.py",
+          "symbol": "prepare",
+          "line": 17,
+          "end_line": 38,
+          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "row26_limit": {
+          "repo": "product",
+          "path": "fault_injection/b3/row26.py",
+          "symbol": "maximum_rows",
+          "line": 13,
+          "end_line": 14,
+          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_norm": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "symbol": "AscendRMSNorm.forward_oot",
+          "line": 81,
+          "end_line": 101,
+          "sha256": "1770057c3cd170a7433910fc02db2a36bf0443eb218215a243db31761b95e4a6",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/layernorm.py#L81"
+        },
+        "p_norm_cpp_schema": {
+          "repo": "vllm-ascend-cpp",
+          "path": "csrc/torch_binding.cpp",
+          "symbol": "npu_add_rms_norm_bias",
+          "line": 3071,
+          "end_line": 3071,
+          "sha256": "a6d15a3ea389c8b99a9920f3bd69c320fb7b4ff87ebfe16122c9f7bdd8009b66",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/csrc/torch_binding.cpp#L3071",
+          "local_path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\m4-public030-cpp\\torch_binding.cpp"
+        },
+        "p_norm_cpp_return": {
+          "repo": "vllm-ascend-cpp",
+          "path": "csrc/moe/add_rms_norm_bias/add_rms_norm_bias_torch_adpt.h",
+          "symbol": "npu_add_rms_norm_bias",
+          "line": 46,
+          "end_line": 46,
+          "sha256": "2c7d886260aa8dc037dcdfc139c41901f53e99b3ffaac54d4da5e39e12d39c9a",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/csrc/moe/add_rms_norm_bias/add_rms_norm_bias_torch_adpt.h#L46",
+          "local_path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\m4-public030-cpp\\add_rms_norm_bias_torch_adpt.h"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "attention.destination_misdirect"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C31",
+    "component": "Native",
+    "interface_requirement": "Lease the approved value-cache tail after its real writer until its consumer",
+    "semantic_constraints_retained": {
+      "input": "真实新 decode V、owned slot、尾32列/head、FIA 路由",
+      "output": "新 V 尾部暂时改写；不是 pre-free 旧 KV 恢复",
+      "consumer": "C18 真实 paged FIA(value_cache) 完成",
+      "recovery": "C27 恢复 writer 后的新 V，非 C20 的旧槽快照"
+    },
+    "current_implementation": {
+      "title": "row41 post-writer V 尾部短租约",
+      "fixed_layer": "native",
+      "source_refs": {
+        "tail": {
+          "repo": "product",
+          "path": "fault_injection/b3/native.py",
+          "symbol": "KVTail.__torch_dispatch__",
+          "line": 83,
+          "end_line": 122,
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "kv_writer": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Runtime._install_kv_dispatchers",
+          "line": 815,
+          "end_line": 941,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "native_regions": {
+          "repo": "product",
+          "path": "fault_injection/engines/native_regions.py",
+          "symbol": "NativeRegions",
+          "line": 14,
+          "end_line": 106,
+          "sha256": "e39dc9286a9efb45b4c5883ff3945663e80228c9702554c77bfe546432391e73",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncatpfi-0.4.0rc8-py3-none-any.whl",
+          "wheel_sha256": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8",
+          "wheel_member": "fault_injection/engines/native_regions.py",
+          "candidate_package_member": false
+        }
+      }
+    },
+    "dependent_public_names": [
+      "kv.tail_corruption"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C32",
+    "component": "Storage",
+    "interface_requirement": "Write an owned physical weight region without confusing packed/logical elements",
+    "semantic_constraints_retained": {
+      "input": "真实 INT8 参数、所有权、物理分配/NZ布局、实际投影角色",
+      "output": "相同权重 storage 的改写，范围按配方",
+      "consumer": "C02 实际量化 matmul 读取",
+      "recovery": "C34 原物理字节恢复，包含 padding；不是仅逻辑 Tensor"
+    },
+    "current_implementation": {
+      "title": "INT8 实权重的物理区域写入",
+      "fixed_layer": "module",
+      "source_refs": {
+        "weights": {
+          "repo": "product",
+          "path": "fault_injection/b3/weights.py",
+          "symbol": "activate",
+          "line": 60,
+          "end_line": 111,
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "snapshot": {
+          "repo": "product",
+          "path": "fault_injection/b3/storage.py",
+          "symbol": "Snapshot",
+          "line": 169,
+          "end_line": 219,
+          "sha256": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "physical": {
+          "repo": "product",
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/physical_storage_witness.py",
+          "symbol": "PhysicalStorageWitness",
+          "line": 10,
+          "end_line": 43,
+          "sha256": "45cc527866fd2cb32c9ccb04dd19b0192e8f0f65e7de58e1e58ffd169a280122",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl",
+          "wheel_sha256": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+          "wheel_member": "demoncat/runtime/vllm_ascend/worker_extension/qwen38/physical_storage_witness.py",
+          "candidate_package_member": false
+        },
+        "p_weight_load": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "symbol": "AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+          "line": 136,
+          "end_line": 143,
+          "sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py#L136"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "weight.bitflip_sign",
+      "weight.precision",
+      "weight.random",
+      "weight.requant_bias",
+      "weight.sign_corruption",
+      "weight.zero"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C33",
+    "component": "Storage",
+    "interface_requirement": "Write the approved scale/vocabulary subregion with real shard ownership",
+    "semantic_constraints_retained": {
+      "input": "真实 ND scale 或 LM-head 参数、词表归属、合法区域",
+      "output": "指定 ND 区域的持久改写；非 owner rank 合法零写需证明",
+      "consumer": "C02 真实 QMM/linear，明确各 rank 的词表角色",
+      "recovery": "C35 DenseRegionSnapshot 恢复"
+    },
+    "current_implementation": {
+      "title": "ND scale/词表分片写入",
+      "fixed_layer": "module",
+      "source_refs": {
+        "weights": {
+          "repo": "product",
+          "path": "fault_injection/b3/weights.py",
+          "symbol": "activate",
+          "line": 60,
+          "end_line": 111,
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "vocab": {
+          "repo": "product",
+          "path": "fault_injection/b3/weights.py",
+          "symbol": "vocabulary_rows",
+          "line": 15,
+          "end_line": 33,
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "scales": {
+          "repo": "product",
+          "path": "fault_injection/b3/weights.py",
+          "symbol": "prepare_metadata",
+          "line": 36,
+          "end_line": 57,
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "lm_audit": {
+          "repo": "product",
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+          "symbol": "audit_sources",
+          "line": 21,
+          "end_line": 28,
+          "sha256": "02318e73c2bcfb397b80af2a89f26ebc077f64097fbf03780159443b42219c60",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl",
+          "wheel_sha256": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+          "wheel_member": "demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+          "candidate_package_member": false
+        },
+        "p_head": {
+          "repo": "vllm",
+          "path": "vllm/model_executor/layers/vocab_parallel_embedding.py",
+          "symbol": "UnquantizedEmbeddingMethod.apply",
+          "line": 72,
+          "end_line": 82,
+          "sha256": "d42574ac79bd7d7847548784d2272c7c40cbd93fe6cdadb15e8c2db79d2074d7",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/model_executor/layers/vocab_parallel_embedding.py#L72"
+        },
+        "p_lm.ascend_vocab": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+          "symbol": null,
+          "line": 1,
+          "end_line": 1,
+          "sha256": "800bf3a92f54ec3c15f967f94e40bc0f811507c1c23b724bf66beb53b8631d2a",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/vocab_parallel_embedding.py#L1"
+        },
+        "p_lm.utils": {
+          "repo": "vllm",
+          "path": "vllm/model_executor/layers/utils.py",
+          "symbol": null,
+          "line": 1,
+          "end_line": 1,
+          "sha256": "88dee156d427709feb8a560f61eba8e0ebfd1dc10885978ccdce3a952c6afb10",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/model_executor/layers/utils.py#L1"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "lm_head.vocabulary_collapse",
+      "weight.scale_corruption"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C34",
+    "component": "Storage",
+    "interface_requirement": "Snapshot physical storage, restore exact bytes and verify completion",
+    "semantic_constraints_retained": {
+      "input": "Tensor 物理 allocation、原始字节、ACL ABI、完成同步",
+      "output": "完整原物理存储还原，含非逻辑 padding",
+      "consumer": "恢复后的原投影算子和恢复请求",
+      "recovery": "aclrtMemcpy 原字节回写后比对，源身份/后写不明拒绝"
+    },
+    "current_implementation": {
+      "title": "物理存储快照及 ACL 恢复",
+      "fixed_layer": "native",
+      "source_refs": {
+        "snapshot": {
+          "repo": "product",
+          "path": "fault_injection/b3/storage.py",
+          "symbol": "Snapshot",
+          "line": 169,
+          "end_line": 219,
+          "sha256": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "physical": {
+          "repo": "product",
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/physical_storage_witness.py",
+          "symbol": "PhysicalStorageWitness",
+          "line": 10,
+          "end_line": 43,
+          "sha256": "45cc527866fd2cb32c9ccb04dd19b0192e8f0f65e7de58e1e58ffd169a280122",
+          "candidate_verified": true,
+          "candidate": "ca63",
+          "evidence_origin": "PINNED_BASE_WHEEL",
+          "wheel": "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl",
+          "wheel_sha256": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+          "wheel_member": "demoncat/runtime/vllm_ascend/worker_extension/qwen38/physical_storage_witness.py",
+          "candidate_package_member": false
+        }
+      }
+    },
+    "dependent_public_names": [
+      "weight.bitflip_sign",
+      "weight.precision",
+      "weight.random",
+      "weight.requant_bias",
+      "weight.sign_corruption",
+      "weight.zero"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C35",
+    "component": "Storage",
+    "interface_requirement": "Snapshot and restore a dense logical subregion with exact bounds",
+    "semantic_constraints_retained": {
+      "input": "C33 同身份 ND 区域、真实原字节、读取完成",
+      "output": "Tensor.copy_ 后原区域逐位一致",
+      "consumer": "恢复请求真实消费者",
+      "recovery": "DenseRegionSnapshot 标准恢复及 C38 审计"
+    },
+    "current_implementation": {
+      "title": "ND 子区域快照与恢复",
+      "fixed_layer": "module",
+      "source_refs": {
+        "dense_snapshot": {
+          "repo": "product",
+          "path": "fault_injection/b3/storage.py",
+          "symbol": "DenseRegionSnapshot",
+          "line": 135,
+          "end_line": 166,
+          "sha256": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "vocab": {
+          "repo": "product",
+          "path": "fault_injection/b3/weights.py",
+          "symbol": "vocabulary_rows",
+          "line": 15,
+          "end_line": 33,
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "scales": {
+          "repo": "product",
+          "path": "fault_injection/b3/weights.py",
+          "symbol": "prepare_metadata",
+          "line": 36,
+          "end_line": 57,
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae",
+          "candidate": "ca63",
+          "candidate_verified": true
+        }
+      }
+    },
+    "dependent_public_names": [
+      "lm_head.vocabulary_collapse",
+      "weight.scale_corruption"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C36",
+    "component": "Runner",
+    "interface_requirement": "Join real model steps, prepared rows, sampling and request frame lifecycle",
+    "semantic_constraints_retained": {
+      "input": "runner/model 实体、execute_model 调度输入、sample_tokens 与请求行",
+      "output": "实际步号/有效行/请求/owner/gen/group 关联",
+      "consumer": "所有 contract 的本次调用；空 housekeeping 不当命中",
+      "recovery": "帧结束只清自己的上下文；失败边界汇总所有 rank"
+    },
+    "current_implementation": {
+      "title": "真实执行步/采样/请求帧",
+      "fixed_layer": "control",
+      "source_refs": {
+        "steps": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Runtime._pin_control_boundaries",
+          "line": 421,
+          "end_line": 589,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "frame": {
+          "repo": "product",
+          "path": "fault_injection/b3/group.py",
+          "symbol": "frame_policy",
+          "line": 55,
+          "end_line": 64,
+          "sha256": "d23040154cf0e018e478dcd2a4481d1f8bc1777382a0856f5c1f43665a8601ea",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "p_execute": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/worker/model_runner_v1.py",
+          "symbol": "NPUModelRunner.execute_model",
+          "line": 2227,
+          "end_line": 2677,
+          "sha256": "7fdd01b9e77c69a93282a7ca8e63bd80f30b3781e85a62369264efd5c312f75e",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/worker/model_runner_v1.py#L2227"
+        },
+        "p_sample": {
+          "repo": "vllm-ascend",
+          "path": "vllm_ascend/worker/model_runner_v1.py",
+          "symbol": "NPUModelRunner.sample_tokens",
+          "line": 2763,
+          "end_line": 2969,
+          "sha256": "7fdd01b9e77c69a93282a7ca8e63bd80f30b3781e85a62369264efd5c312f75e",
+          "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+          "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/worker/model_runner_v1.py#L2763"
+        },
+        "p_logits": {
+          "repo": "vllm",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "symbol": "Qwen3_5ForCausalLMBase.compute_logits",
+          "line": 426,
+          "end_line": 430,
+          "sha256": "3abeac36180df7bd1bd96b1a7c698a8f212d92c063026420cbdd16d1980e90e6",
+          "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+          "url": "https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/model_executor/models/qwen3_5.py#L426"
+        }
+      }
+    },
+    "dependent_public_names": [
+      "activation.bitflip_exponent",
+      "activation.bitflip_sign",
+      "activation.inf",
+      "activation.nan",
+      "activation.precision",
+      "activation.random",
+      "activation.swiglu_precision",
+      "activation.zero",
+      "attention.alias_write_loss",
+      "attention.denominator_proxy",
+      "attention.destination_misdirect",
+      "comm.allreduce_quant.entry",
+      "comm.allreduce_quant.native",
+      "kv.bitflip_exponent",
+      "kv.bitflip_sign",
+      "kv.key_quant.fp8_coarse.head_post",
+      "kv.key_quant.fp8_coarse.head_pre",
+      "kv.key_quant.fp8_coarse.token_post",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.int4.head_post",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.int4.token_post",
+      "kv.key_quant.int4.token_pre",
+      "kv.misdirect.cross_block",
+      "kv.misdirect.in_block",
+      "kv.nan",
+      "kv.precision",
+      "kv.random",
+      "kv.tail_corruption",
+      "kv.zero",
+      "lm_head.accumulation_precision",
+      "lm_head.vocabulary_collapse",
+      "logits.inf",
+      "logits.nan",
+      "logits.random",
+      "matmul.accumulation_range",
+      "mlp.contribution_loss",
+      "norm.output_gain",
+      "norm.variance_over",
+      "norm.variance_under",
+      "projection.input_attenuation",
+      "projection.input_buffer_swap",
+      "projection.nonfinite",
+      "quant.activation_requant",
+      "quant.batch_scale_crowding",
+      "quant.requant_path",
+      "quant.rounding_bias",
+      "quant.saturation",
+      "quant.scale_overestimate",
+      "quant.scale_transfer_corruption",
+      "rope.position_clip",
+      "rope.position_row_swap",
+      "sampling.noise_bias",
+      "vision.compute_precision",
+      "vision.input_quant",
+      "vision.operand_quant",
+      "vision.output_gain",
+      "vision.spatial_padding",
+      "weight.bitflip_sign",
+      "weight.precision",
+      "weight.random",
+      "weight.requant_bias",
+      "weight.scale_corruption",
+      "weight.sign_corruption",
+      "weight.zero"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C37",
+    "component": "SharedControl",
+    "interface_requirement": "Prove host entry, function identity and exclusive binding ownership",
+    "semantic_constraints_retained": {
+      "input": "可信启动对象、普通 bound self/function、部署身份、schema",
+      "output": "只安装本工具可证明的 binding；不接管外部包装",
+      "consumer": "C36 与各固定层 contract；startup/configure 的能力缓存",
+      "recovery": "只卸载本 owner/gen 的绑定；别人的暂停不恢复"
+    },
+    "current_implementation": {
+      "title": "宿主入口与全局绑定所有权",
+      "fixed_layer": "control",
+      "source_refs": {
+        "pin": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Runtime._pin",
+          "line": 408,
+          "end_line": 419,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "binding": {
+          "repo": "product",
+          "path": "fault_injection/b3/stack.py",
+          "symbol": "binding_observation",
+          "line": 106,
+          "end_line": 139,
+          "sha256": "f60c1a332d9d9b4a6b460402268977f95d439cfee4af6878e7536ebdc74f85d4",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "stack": {
+          "repo": "product",
+          "path": "fault_injection/b3/stack.py",
+          "symbol": "StackAdapter.check_source",
+          "line": 54,
+          "end_line": 78,
+          "sha256": "f60c1a332d9d9b4a6b460402268977f95d439cfee4af6878e7536ebdc74f85d4",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "source_contract": {
+          "repo": "product",
+          "path": "fault_injection/b3/source_contracts.py",
+          "symbol": "check_source_contract",
+          "line": 101,
+          "end_line": 127,
+          "sha256": "0620c84c47c4884f1ccf670a68790d9f79a22bb554fbe8f6ecb83837b20d56c0",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "env": {
+          "repo": "product",
+          "path": "fault_injection/b3/environment_runtime.py",
+          "symbol": "evaluate",
+          "line": 88,
+          "end_line": 133,
+          "sha256": "37584b37e070ef32da77890686980267c9b3de5b6fcfeef125fb6df4b250b843",
+          "candidate": "ca63",
+          "candidate_verified": true
+        }
+      }
+    },
+    "dependent_public_names": [
+      "activation.bitflip_exponent",
+      "activation.bitflip_sign",
+      "activation.inf",
+      "activation.nan",
+      "activation.precision",
+      "activation.random",
+      "activation.swiglu_precision",
+      "activation.zero",
+      "attention.alias_write_loss",
+      "attention.denominator_proxy",
+      "attention.destination_misdirect",
+      "comm.allreduce_quant.entry",
+      "comm.allreduce_quant.native",
+      "kv.bitflip_exponent",
+      "kv.bitflip_sign",
+      "kv.key_quant.fp8_coarse.head_post",
+      "kv.key_quant.fp8_coarse.head_pre",
+      "kv.key_quant.fp8_coarse.token_post",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.int4.head_post",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.int4.token_post",
+      "kv.key_quant.int4.token_pre",
+      "kv.misdirect.cross_block",
+      "kv.misdirect.in_block",
+      "kv.nan",
+      "kv.precision",
+      "kv.random",
+      "kv.tail_corruption",
+      "kv.zero",
+      "lm_head.accumulation_precision",
+      "lm_head.vocabulary_collapse",
+      "logits.inf",
+      "logits.nan",
+      "logits.random",
+      "matmul.accumulation_range",
+      "mlp.contribution_loss",
+      "norm.output_gain",
+      "norm.variance_over",
+      "norm.variance_under",
+      "projection.input_attenuation",
+      "projection.input_buffer_swap",
+      "projection.nonfinite",
+      "quant.activation_requant",
+      "quant.batch_scale_crowding",
+      "quant.requant_path",
+      "quant.rounding_bias",
+      "quant.saturation",
+      "quant.scale_overestimate",
+      "quant.scale_transfer_corruption",
+      "rope.position_clip",
+      "rope.position_row_swap",
+      "sampling.noise_bias",
+      "vision.compute_precision",
+      "vision.input_quant",
+      "vision.operand_quant",
+      "vision.output_gain",
+      "vision.spatial_padding",
+      "weight.bitflip_sign",
+      "weight.precision",
+      "weight.random",
+      "weight.requant_bias",
+      "weight.scale_corruption",
+      "weight.sign_corruption",
+      "weight.zero"
+    ],
+    "qualification_granted": false
+  },
+  {
+    "id": "C38",
+    "component": "SharedControl",
+    "interface_requirement": "Drain, fence, clean and audit all ranks without claiming uncertain recovery",
+    "semantic_constraints_retained": {
+      "input": "owner/gen、inflight、所有租约/快照/Native/HCCL状态、暂停归属",
+      "output": "排空→恢复→校验→租约归零→恢复验证状态",
+      "consumer": "所有 rank、宿主 readiness、恢复请求",
+      "recovery": "标准恢复；无法证明则 recovery_required，不隐式继续流量"
+    },
+    "current_implementation": {
+      "title": "clean/fence/audit 的统一关闭协议",
+      "fixed_layer": "control",
+      "source_refs": {
+        "clean": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Runtime.clean",
+          "line": 967,
+          "end_line": 1008,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "audit": {
+          "repo": "product",
+          "path": "fault_injection/b3/runtime.py",
+          "symbol": "Runtime.audit",
+          "line": 1010,
+          "end_line": 1021,
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "env": {
+          "repo": "product",
+          "path": "fault_injection/b3/environment_runtime.py",
+          "symbol": "evaluate",
+          "line": 88,
+          "end_line": 133,
+          "sha256": "37584b37e070ef32da77890686980267c9b3de5b6fcfeef125fb6df4b250b843",
+          "candidate": "ca63",
+          "candidate_verified": true
+        },
+        "states": {
+          "repo": "product",
+          "path": "fault_injection/b3/environment.py",
+          "symbol": "assess",
+          "line": 15,
+          "end_line": 42,
+          "sha256": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+          "candidate": "ca63",
+          "candidate_verified": true
+        }
+      }
+    },
+    "dependent_public_names": [
+      "activation.bitflip_exponent",
+      "activation.bitflip_sign",
+      "activation.inf",
+      "activation.nan",
+      "activation.precision",
+      "activation.random",
+      "activation.swiglu_precision",
+      "activation.zero",
+      "attention.alias_write_loss",
+      "attention.denominator_proxy",
+      "attention.destination_misdirect",
+      "comm.allreduce_quant.entry",
+      "comm.allreduce_quant.native",
+      "kv.bitflip_exponent",
+      "kv.bitflip_sign",
+      "kv.key_quant.fp8_coarse.head_post",
+      "kv.key_quant.fp8_coarse.head_pre",
+      "kv.key_quant.fp8_coarse.token_post",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.int4.head_post",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.int4.token_post",
+      "kv.key_quant.int4.token_pre",
+      "kv.misdirect.cross_block",
+      "kv.misdirect.in_block",
+      "kv.nan",
+      "kv.precision",
+      "kv.random",
+      "kv.tail_corruption",
+      "kv.zero",
+      "lm_head.accumulation_precision",
+      "lm_head.vocabulary_collapse",
+      "logits.inf",
+      "logits.nan",
+      "logits.random",
+      "matmul.accumulation_range",
+      "mlp.contribution_loss",
+      "norm.output_gain",
+      "norm.variance_over",
+      "norm.variance_under",
+      "projection.input_attenuation",
+      "projection.input_buffer_swap",
+      "projection.nonfinite",
+      "quant.activation_requant",
+      "quant.batch_scale_crowding",
+      "quant.requant_path",
+      "quant.rounding_bias",
+      "quant.saturation",
+      "quant.scale_overestimate",
+      "quant.scale_transfer_corruption",
+      "rope.position_clip",
+      "rope.position_row_swap",
+      "sampling.noise_bias",
+      "vision.compute_precision",
+      "vision.input_quant",
+      "vision.operand_quant",
+      "vision.output_gain",
+      "vision.spatial_padding",
+      "weight.bitflip_sign",
+      "weight.precision",
+      "weight.random",
+      "weight.requant_bias",
+      "weight.scale_corruption",
+      "weight.sign_corruption",
+      "weight.zero"
+    ],
+    "qualification_granted": false
+  }
+]

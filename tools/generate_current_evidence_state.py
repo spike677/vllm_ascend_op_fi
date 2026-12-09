@@ -106,6 +106,8 @@ def generate(index, sources):
         current_window=dict(**window, open_names=0 if closed else None),
         qwen4=dict(runtime_reasons=runtime_reasons, component_groups=groups,
             group_semantics='overlapping dependencies; C36/C37 unresolved, C23/C38 reuse unproven; secondary groups are review scope, not observed additional rejection'),
+        phase_reports={phase:dict(evidence=path,report=sources[path])
+                       for phase,path in index.get('phase_reports',{}).items()},
         qualification_granted=False)
     return state, dict(schema='dcat.generated-progress.v1', generated_by=state['generated_by'],
         as_of=state['as_of'], total_public_names=len(names), current_open_names=0 if closed else None, rows=rows)

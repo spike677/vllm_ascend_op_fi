@@ -1,0 +1,335 @@
+[
+  {
+    "id": "primitives.norm_output",
+    "dtype": "bf16",
+    "granularity": "element",
+    "lifetime": "private output",
+    "layout_capabilities": "logical read/private write",
+    "guards": [],
+    "source_sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+    "lines": [
+      16,
+      18
+    ]
+  },
+  {
+    "id": "primitives.activation_precision",
+    "dtype": "bf16",
+    "granularity": "element",
+    "lifetime": "private output",
+    "layout_capabilities": "contiguous bit view",
+    "guards": [],
+    "source_sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+    "lines": [
+      21,
+      28
+    ]
+  },
+  {
+    "id": "primitives.weight_requant",
+    "dtype": "int8",
+    "granularity": "element",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "exact physical snapshot/restore",
+    "guards": [],
+    "source_sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+    "lines": [
+      31,
+      33
+    ]
+  },
+  {
+    "id": "primitives.bit_flip_sign",
+    "dtype": "int8",
+    "granularity": "element",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "bit view + exact physical restore",
+    "guards": [],
+    "source_sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+    "lines": [
+      36,
+      38
+    ]
+  },
+  {
+    "id": "primitives.nonfinite_row",
+    "dtype": "bf16",
+    "granularity": "last valid row",
+    "lifetime": "private output",
+    "layout_capabilities": "rank2 + valid token ownership",
+    "guards": [
+      "value.ndim != 2"
+    ],
+    "source_sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+    "lines": [
+      41,
+      47
+    ]
+  },
+  {
+    "id": "primitives.key_integer_token_post",
+    "dtype": "bf16",
+    "granularity": "token over heads/channels",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "rank3 logical K + validity flag + cache ownership",
+    "guards": [],
+    "source_sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+    "lines": [
+      50,
+      67
+    ]
+  },
+  {
+    "id": "primitives.mantissa",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "element",
+    "lifetime": "private output",
+    "layout_capabilities": "contiguous bit view; finite payload policy",
+    "guards": [
+      "value.dtype not in layouts",
+      "not 0 <= bits <= total"
+    ],
+    "source_sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+    "lines": [
+      70,
+      82
+    ]
+  },
+  {
+    "id": "primitives.key_quant",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "token/head",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "rank3; same shape/dtype/device reference; cache ownership",
+    "guards": [
+      "value.ndim != 3 or value.dtype not in (torch.bfloat16, torch.float16, torch.float32)",
+      "source.shape != value.shape or source.dtype != value.dtype or source.device != value.device",
+      "granularity not in ('token', 'head') or format not in ('integer', 'floating')",
+      "format == 'integer'"
+    ],
+    "source_sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+    "lines": [
+      85,
+      110
+    ]
+  },
+  {
+    "id": "primitives.activation_quant",
+    "dtype": "numeric input; output int8; scale retains dtype",
+    "granularity": "token/batch",
+    "lifetime": "private operands",
+    "layout_capabilities": "rank2 + scale count equals rows; actual DQ/QMM pair",
+    "guards": [
+      "value.ndim != 2 or scale.numel() != value.shape[0]",
+      "mode == 'saturation'",
+      "mode == 'requant'",
+      "mode == 'floor'",
+      "mode == 'batch'"
+    ],
+    "source_sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+    "lines": [
+      113,
+      131
+    ]
+  },
+  {
+    "id": "generic.weight.bitflip_sign",
+    "dtype": "int8",
+    "granularity": "matrix:4 elements",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "logical view + exact backing-byte restore",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": "BF16 weight remains rejected by existing transform"
+  },
+  {
+    "id": "generic.weight.zero",
+    "dtype": "int8",
+    "granularity": "full logical range",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "logical view + exact backing-byte restore",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": "BF16 weight remains rejected by existing transform"
+  },
+  {
+    "id": "generic.weight.random",
+    "dtype": "int8",
+    "granularity": "full logical range",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "logical view + exact backing-byte restore",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": "BF16 weight remains rejected by existing transform"
+  },
+  {
+    "id": "generic.weight.precision",
+    "dtype": "int8",
+    "granularity": "full logical range",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "logical view + exact backing-byte restore",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": "BF16 weight remains rejected by existing transform"
+  },
+  {
+    "id": "generic.activation.bitflip_sign",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "call:1 element",
+    "lifetime": "private output",
+    "layout_capabilities": "logical view + private output",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.activation.bitflip_exponent",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "call:1 element",
+    "lifetime": "private output",
+    "layout_capabilities": "logical view + private output",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.activation.zero",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "full logical range",
+    "lifetime": "private output",
+    "layout_capabilities": "logical view + private output",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.activation.nan",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "call:1 element",
+    "lifetime": "private output",
+    "layout_capabilities": "logical view + private output",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.activation.inf",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "call:1 element",
+    "lifetime": "private output",
+    "layout_capabilities": "logical view + private output",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.activation.random",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "full logical range",
+    "lifetime": "private output",
+    "layout_capabilities": "logical view + private output",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.activation.precision",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "full logical range",
+    "lifetime": "private output",
+    "layout_capabilities": "logical view + private output",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.kv.bitflip_sign",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "call:1 element",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "logical view + exact backing-byte restore",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.kv.bitflip_exponent",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "call:1 element",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "logical view + exact backing-byte restore",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.kv.zero",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "full logical range",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "logical view + exact backing-byte restore",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.kv.nan",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "call:1 element",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "logical view + exact backing-byte restore",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.kv.random",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "full logical range",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "logical view + exact backing-byte restore",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.kv.precision",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "full logical range",
+    "lifetime": "persistent via caller",
+    "layout_capabilities": "logical view + exact backing-byte restore",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.logits.nan",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "row:1 element",
+    "lifetime": "private output",
+    "layout_capabilities": "logical view + private output",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.logits.inf",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "row:1 element",
+    "lifetime": "private output",
+    "layout_capabilities": "logical view + private output",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  },
+  {
+    "id": "generic.logits.random",
+    "dtype": "fp16/bf16/fp32",
+    "granularity": "full logical range",
+    "lifetime": "private output",
+    "layout_capabilities": "logical view + private output",
+    "seed": 42,
+    "source_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+    "extension": null
+  }
+]

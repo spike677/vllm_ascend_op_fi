@@ -1,0 +1,938 @@
+[
+  {
+    "group": "026-qwen38-ca63-r1-bootstrap",
+    "evidence": [
+      {
+        "path": ".codex-tmp/contracts-evidence/ca63-regression-r1-w01-originals/ca63-regression-r1-w01/bootstrap.json",
+        "sha256": "a7a290c6d9f59ae0aa66bf8ca035803c39587366ad7016b5e61c033a76c51fed"
+      }
+    ],
+    "ranks": [
+      {
+        "rank": 0,
+        "foundation": {
+          "status": "UNKNOWN",
+          "blocking_contracts": [
+            "C23",
+            "C36",
+            "C37",
+            "C38"
+          ],
+          "reasons": [
+            "CONTRACT_NOT_OBSERVED",
+            "CONTRACT_NOT_OBSERVED",
+            "CONTRACT_NOT_OBSERVED",
+            "CONTRACT_NOT_OBSERVED"
+          ],
+          "injection_allowed": false
+        },
+        "recipe_count": 67,
+        "scope": "bootstrap before foundation binding; historical completed reviews are separate"
+      },
+      {
+        "rank": 1,
+        "foundation": {
+          "status": "UNKNOWN",
+          "blocking_contracts": [
+            "C23",
+            "C36",
+            "C37",
+            "C38"
+          ],
+          "reasons": [
+            "CONTRACT_NOT_OBSERVED",
+            "CONTRACT_NOT_OBSERVED",
+            "CONTRACT_NOT_OBSERVED",
+            "CONTRACT_NOT_OBSERVED"
+          ],
+          "injection_allowed": false
+        },
+        "recipe_count": 67,
+        "scope": "bootstrap before foundation binding; historical completed reviews are separate"
+      }
+    ],
+    "runner": "V1 historical deployment",
+    "gaps": [
+      "bootstrap is before binding; no new-driver or new-adapter verification"
+    ],
+    "injection_allowed": false
+  },
+  {
+    "group": "qwen38-w05",
+    "evidence": [
+      {
+        "path": ".codex-tmp/v2-20261209/qwen38-w05/survey-before.json",
+        "sha256": "ac7c6e28c39be1d074344020ae7b70d38272414890039e48be1e1bc025a07c80"
+      },
+      {
+        "path": ".codex-tmp/v2-20261209/qwen38-w05/runner-identity-before.json",
+        "sha256": "396907cf44b393150bb4c53d788110856f566a6d0c25ce6e7a6038408f283a1a"
+      }
+    ],
+    "ranks": [
+      {
+        "rank": 0,
+        "config": {
+          "hidden_size": 5120,
+          "intermediate_size": 17408,
+          "num_hidden_layers": 64,
+          "num_attention_heads": 24,
+          "num_key_value_heads": 4,
+          "head_dim": 256,
+          "vocab_size": 248320,
+          "layer_types": [
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention"
+          ],
+          "rope_parameters": {
+            "mrope_interleaved": true,
+            "mrope_section": [
+              11,
+              11,
+              10
+            ],
+            "partial_rotary_factor": 0.25,
+            "rope_theta": 10000000,
+            "rope_type": "default"
+          },
+          "linear_num_key_heads": 16,
+          "linear_num_value_heads": 48,
+          "linear_key_head_dim": 128,
+          "linear_value_head_dim": 128
+        },
+        "runner": "vllm_ascend.worker.v2.model_runner.NPUModelRunner",
+        "runner_sha256": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066",
+        "runner_implementation": "v2_candidate_not_bound",
+        "layer_types": {
+          "linear_attention": 48,
+          "full_attention": 16
+        },
+        "quantization_methods": {
+          "vllm.model_executor.layers.vocab_parallel_embedding.UnquantizedEmbeddingMethod": 2,
+          "vllm_ascend.ops.linear.AscendUnquantizedLinearMethod": 48,
+          "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod": 304
+        },
+        "parameter_dtypes": {
+          "torch.bfloat16": 963,
+          "torch.float32": 48,
+          "torch.int8": 304
+        },
+        "physical_layouts": {
+          "None": 1315
+        },
+        "topology": {
+          "moe_experts": null,
+          "vision_conv3d": false,
+          "gated_residual_sites": [
+            "language_model.model.layers.0.linear_attn.norm",
+            "language_model.model.layers.1.linear_attn.norm",
+            "language_model.model.layers.2.linear_attn.norm",
+            "language_model.model.layers.4.linear_attn.norm",
+            "language_model.model.layers.5.linear_attn.norm",
+            "language_model.model.layers.6.linear_attn.norm",
+            "language_model.model.layers.8.linear_attn.norm",
+            "language_model.model.layers.9.linear_attn.norm",
+            "language_model.model.layers.10.linear_attn.norm",
+            "language_model.model.layers.12.linear_attn.norm",
+            "language_model.model.layers.13.linear_attn.norm",
+            "language_model.model.layers.14.linear_attn.norm",
+            "language_model.model.layers.16.linear_attn.norm",
+            "language_model.model.layers.17.linear_attn.norm",
+            "language_model.model.layers.18.linear_attn.norm",
+            "language_model.model.layers.20.linear_attn.norm",
+            "language_model.model.layers.21.linear_attn.norm",
+            "language_model.model.layers.22.linear_attn.norm",
+            "language_model.model.layers.24.linear_attn.norm",
+            "language_model.model.layers.25.linear_attn.norm",
+            "language_model.model.layers.26.linear_attn.norm",
+            "language_model.model.layers.28.linear_attn.norm",
+            "language_model.model.layers.29.linear_attn.norm",
+            "language_model.model.layers.30.linear_attn.norm",
+            "language_model.model.layers.32.linear_attn.norm",
+            "language_model.model.layers.33.linear_attn.norm",
+            "language_model.model.layers.34.linear_attn.norm",
+            "language_model.model.layers.36.linear_attn.norm",
+            "language_model.model.layers.37.linear_attn.norm",
+            "language_model.model.layers.38.linear_attn.norm",
+            "language_model.model.layers.40.linear_attn.norm",
+            "language_model.model.layers.41.linear_attn.norm",
+            "language_model.model.layers.42.linear_attn.norm",
+            "language_model.model.layers.44.linear_attn.norm",
+            "language_model.model.layers.45.linear_attn.norm",
+            "language_model.model.layers.46.linear_attn.norm",
+            "language_model.model.layers.48.linear_attn.norm",
+            "language_model.model.layers.49.linear_attn.norm",
+            "language_model.model.layers.50.linear_attn.norm",
+            "language_model.model.layers.52.linear_attn.norm",
+            "language_model.model.layers.53.linear_attn.norm",
+            "language_model.model.layers.54.linear_attn.norm",
+            "language_model.model.layers.56.linear_attn.norm",
+            "language_model.model.layers.57.linear_attn.norm",
+            "language_model.model.layers.58.linear_attn.norm",
+            "language_model.model.layers.60.linear_attn.norm",
+            "language_model.model.layers.61.linear_attn.norm",
+            "language_model.model.layers.62.linear_attn.norm"
+          ]
+        },
+        "speculative": {
+          "enabled": false,
+          "implementation": "disabled"
+        },
+        "foundation": {
+          "status": "UNKNOWN",
+          "blocking_contracts": [
+            "C23",
+            "C36",
+            "C37",
+            "C38"
+          ],
+          "reasons": [
+            "ALL_RANK_METADATA_PROTOCOL_NOT_YET_OBSERVED",
+            "CONTROL_PROTOCOL_EVIDENCE_REQUIRED",
+            "CONTROL_LIFECYCLE_NOT_YET_OBSERVED",
+            "CONTROL_PROTOCOL_EVIDENCE_REQUIRED"
+          ],
+          "injection_allowed": false
+        },
+        "name_states": {
+          "unavailable": 6,
+          "unknown": 59,
+          "available_unvalidated": 0,
+          "validated": 0
+        }
+      },
+      {
+        "rank": 1,
+        "config": {
+          "hidden_size": 5120,
+          "intermediate_size": 17408,
+          "num_hidden_layers": 64,
+          "num_attention_heads": 24,
+          "num_key_value_heads": 4,
+          "head_dim": 256,
+          "vocab_size": 248320,
+          "layer_types": [
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "full_attention"
+          ],
+          "rope_parameters": {
+            "mrope_interleaved": true,
+            "mrope_section": [
+              11,
+              11,
+              10
+            ],
+            "partial_rotary_factor": 0.25,
+            "rope_theta": 10000000,
+            "rope_type": "default"
+          },
+          "linear_num_key_heads": 16,
+          "linear_num_value_heads": 48,
+          "linear_key_head_dim": 128,
+          "linear_value_head_dim": 128
+        },
+        "runner": "vllm_ascend.worker.v2.model_runner.NPUModelRunner",
+        "runner_sha256": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066",
+        "runner_implementation": "v2_candidate_not_bound",
+        "layer_types": {
+          "linear_attention": 48,
+          "full_attention": 16
+        },
+        "quantization_methods": {
+          "vllm.model_executor.layers.vocab_parallel_embedding.UnquantizedEmbeddingMethod": 2,
+          "vllm_ascend.ops.linear.AscendUnquantizedLinearMethod": 48,
+          "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod": 304
+        },
+        "parameter_dtypes": {
+          "torch.bfloat16": 963,
+          "torch.float32": 48,
+          "torch.int8": 304
+        },
+        "physical_layouts": {
+          "None": 1315
+        },
+        "topology": {
+          "moe_experts": null,
+          "vision_conv3d": false,
+          "gated_residual_sites": [
+            "language_model.model.layers.0.linear_attn.norm",
+            "language_model.model.layers.1.linear_attn.norm",
+            "language_model.model.layers.2.linear_attn.norm",
+            "language_model.model.layers.4.linear_attn.norm",
+            "language_model.model.layers.5.linear_attn.norm",
+            "language_model.model.layers.6.linear_attn.norm",
+            "language_model.model.layers.8.linear_attn.norm",
+            "language_model.model.layers.9.linear_attn.norm",
+            "language_model.model.layers.10.linear_attn.norm",
+            "language_model.model.layers.12.linear_attn.norm",
+            "language_model.model.layers.13.linear_attn.norm",
+            "language_model.model.layers.14.linear_attn.norm",
+            "language_model.model.layers.16.linear_attn.norm",
+            "language_model.model.layers.17.linear_attn.norm",
+            "language_model.model.layers.18.linear_attn.norm",
+            "language_model.model.layers.20.linear_attn.norm",
+            "language_model.model.layers.21.linear_attn.norm",
+            "language_model.model.layers.22.linear_attn.norm",
+            "language_model.model.layers.24.linear_attn.norm",
+            "language_model.model.layers.25.linear_attn.norm",
+            "language_model.model.layers.26.linear_attn.norm",
+            "language_model.model.layers.28.linear_attn.norm",
+            "language_model.model.layers.29.linear_attn.norm",
+            "language_model.model.layers.30.linear_attn.norm",
+            "language_model.model.layers.32.linear_attn.norm",
+            "language_model.model.layers.33.linear_attn.norm",
+            "language_model.model.layers.34.linear_attn.norm",
+            "language_model.model.layers.36.linear_attn.norm",
+            "language_model.model.layers.37.linear_attn.norm",
+            "language_model.model.layers.38.linear_attn.norm",
+            "language_model.model.layers.40.linear_attn.norm",
+            "language_model.model.layers.41.linear_attn.norm",
+            "language_model.model.layers.42.linear_attn.norm",
+            "language_model.model.layers.44.linear_attn.norm",
+            "language_model.model.layers.45.linear_attn.norm",
+            "language_model.model.layers.46.linear_attn.norm",
+            "language_model.model.layers.48.linear_attn.norm",
+            "language_model.model.layers.49.linear_attn.norm",
+            "language_model.model.layers.50.linear_attn.norm",
+            "language_model.model.layers.52.linear_attn.norm",
+            "language_model.model.layers.53.linear_attn.norm",
+            "language_model.model.layers.54.linear_attn.norm",
+            "language_model.model.layers.56.linear_attn.norm",
+            "language_model.model.layers.57.linear_attn.norm",
+            "language_model.model.layers.58.linear_attn.norm",
+            "language_model.model.layers.60.linear_attn.norm",
+            "language_model.model.layers.61.linear_attn.norm",
+            "language_model.model.layers.62.linear_attn.norm"
+          ]
+        },
+        "speculative": {
+          "enabled": false,
+          "implementation": "disabled"
+        },
+        "foundation": {
+          "status": "UNKNOWN",
+          "blocking_contracts": [
+            "C23",
+            "C36",
+            "C37",
+            "C38"
+          ],
+          "reasons": [
+            "ALL_RANK_METADATA_PROTOCOL_NOT_YET_OBSERVED",
+            "CONTROL_PROTOCOL_EVIDENCE_REQUIRED",
+            "CONTROL_LIFECYCLE_NOT_YET_OBSERVED",
+            "CONTROL_PROTOCOL_EVIDENCE_REQUIRED"
+          ],
+          "injection_allowed": false
+        },
+        "name_states": {
+          "unavailable": 6,
+          "unknown": 59,
+          "available_unvalidated": 0,
+          "validated": 0
+        }
+      }
+    ],
+    "gaps": [
+      "C36_V2_IMPLEMENTATION_PENDING",
+      "C37_LIVE_BINDING_UNPROVEN",
+      "LAYOUT_PHYSICAL_NOT_OBSERVED",
+      "C23_C38_REUSE_REQUIRES_RUNTIME_PROOF"
+    ],
+    "injection_allowed": false
+  },
+  {
+    "group": "qwen4-w01",
+    "evidence": [
+      {
+        "path": ".codex-tmp/v2-20261209/qwen4-w01/survey-before.json",
+        "sha256": "f15b43679771d1051c533957eb2334d65636aafa741e4751a285ad4e66866494"
+      },
+      {
+        "path": ".codex-tmp/v2-20261209/qwen4-w01/runner-identity-before.json",
+        "sha256": "396907cf44b393150bb4c53d788110856f566a6d0c25ce6e7a6038408f283a1a"
+      }
+    ],
+    "ranks": [
+      {
+        "rank": 0,
+        "config": {
+          "hidden_size": 2048,
+          "num_hidden_layers": 40,
+          "num_attention_heads": 16,
+          "num_key_value_heads": 2,
+          "head_dim": 256,
+          "vocab_size": 248320,
+          "num_experts": 256,
+          "num_experts_per_tok": 8,
+          "layer_types": [
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention"
+          ],
+          "rope_parameters": {
+            "partial_rotary_factor": 0.25,
+            "rope_theta": 10000000,
+            "rope_type": "default"
+          },
+          "linear_num_key_heads": 16,
+          "linear_num_value_heads": 32,
+          "linear_key_head_dim": 128,
+          "linear_value_head_dim": 128
+        },
+        "runner": "vllm_ascend.worker.v2.model_runner.NPUModelRunner",
+        "runner_sha256": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066",
+        "runner_implementation": "v2_candidate_not_bound",
+        "layer_types": {
+          "linear_attention": 30,
+          "indexed_attention": 10
+        },
+        "quantization_methods": {
+          "vllm.model_executor.layers.vocab_parallel_embedding.UnquantizedEmbeddingMethod": 2,
+          "vllm_ascend.ops.linear.AscendUnquantizedLinearMethod": 573,
+          "vllm_ascend.quantization.methods.w4a8.w4a8.AscendW4A8DynamicFusedMoEMethod": 40,
+          "vllm_ascend.models.qwen4_exp.ple_quant.AscendPLEQuantizedEmbeddingMethod": 1,
+          "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod": 20
+        },
+        "parameter_dtypes": {
+          "torch.bfloat16": 830,
+          "torch.float32": 191,
+          "torch.int32": 80,
+          "torch.int64": 80,
+          "torch.int8": 21
+        },
+        "physical_layouts": {
+          "None": 1202
+        },
+        "topology": {
+          "moe_experts": 256,
+          "vision_conv3d": false,
+          "gated_residual_sites": [
+            "language_model.model.layers.0.linear_attn.norm",
+            "language_model.model.layers.1.linear_attn.norm",
+            "language_model.model.layers.2.linear_attn.norm",
+            "language_model.model.layers.4.linear_attn.norm",
+            "language_model.model.layers.5.linear_attn.norm",
+            "language_model.model.layers.6.linear_attn.norm",
+            "language_model.model.layers.8.linear_attn.norm",
+            "language_model.model.layers.9.linear_attn.norm",
+            "language_model.model.layers.10.linear_attn.norm",
+            "language_model.model.layers.12.linear_attn.norm",
+            "language_model.model.layers.13.linear_attn.norm",
+            "language_model.model.layers.14.linear_attn.norm",
+            "language_model.model.layers.16.linear_attn.norm",
+            "language_model.model.layers.17.linear_attn.norm",
+            "language_model.model.layers.18.linear_attn.norm",
+            "language_model.model.layers.20.linear_attn.norm",
+            "language_model.model.layers.21.linear_attn.norm",
+            "language_model.model.layers.22.linear_attn.norm",
+            "language_model.model.layers.24.linear_attn.norm",
+            "language_model.model.layers.25.linear_attn.norm",
+            "language_model.model.layers.26.linear_attn.norm",
+            "language_model.model.layers.28.linear_attn.norm",
+            "language_model.model.layers.29.linear_attn.norm",
+            "language_model.model.layers.30.linear_attn.norm",
+            "language_model.model.layers.32.linear_attn.norm",
+            "language_model.model.layers.33.linear_attn.norm",
+            "language_model.model.layers.34.linear_attn.norm",
+            "language_model.model.layers.36.linear_attn.norm",
+            "language_model.model.layers.37.linear_attn.norm",
+            "language_model.model.layers.38.linear_attn.norm"
+          ]
+        },
+        "speculative": {
+          "enabled": false,
+          "implementation": "disabled"
+        },
+        "foundation": {
+          "status": "UNKNOWN",
+          "blocking_contracts": [
+            "C23",
+            "C36",
+            "C37",
+            "C38"
+          ],
+          "reasons": [
+            "ALL_RANK_METADATA_PROTOCOL_NOT_YET_OBSERVED",
+            "CONTROL_PROTOCOL_EVIDENCE_REQUIRED",
+            "CONTROL_LIFECYCLE_NOT_YET_OBSERVED",
+            "CONTROL_PROTOCOL_EVIDENCE_REQUIRED"
+          ],
+          "injection_allowed": false
+        },
+        "name_states": {
+          "unavailable": 7,
+          "unknown": 58,
+          "available_unvalidated": 0,
+          "validated": 0
+        }
+      },
+      {
+        "rank": 1,
+        "config": {
+          "hidden_size": 2048,
+          "num_hidden_layers": 40,
+          "num_attention_heads": 16,
+          "num_key_value_heads": 2,
+          "head_dim": 256,
+          "vocab_size": 248320,
+          "num_experts": 256,
+          "num_experts_per_tok": 8,
+          "layer_types": [
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention",
+            "linear_attention",
+            "linear_attention",
+            "linear_attention",
+            "indexed_attention"
+          ],
+          "rope_parameters": {
+            "partial_rotary_factor": 0.25,
+            "rope_theta": 10000000,
+            "rope_type": "default"
+          },
+          "linear_num_key_heads": 16,
+          "linear_num_value_heads": 32,
+          "linear_key_head_dim": 128,
+          "linear_value_head_dim": 128
+        },
+        "runner": "vllm_ascend.worker.v2.model_runner.NPUModelRunner",
+        "runner_sha256": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066",
+        "runner_implementation": "v2_candidate_not_bound",
+        "layer_types": {
+          "linear_attention": 30,
+          "indexed_attention": 10
+        },
+        "quantization_methods": {
+          "vllm.model_executor.layers.vocab_parallel_embedding.UnquantizedEmbeddingMethod": 2,
+          "vllm_ascend.ops.linear.AscendUnquantizedLinearMethod": 573,
+          "vllm_ascend.quantization.methods.w4a8.w4a8.AscendW4A8DynamicFusedMoEMethod": 40,
+          "vllm_ascend.models.qwen4_exp.ple_quant.AscendPLEQuantizedEmbeddingMethod": 1,
+          "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod": 20
+        },
+        "parameter_dtypes": {
+          "torch.bfloat16": 830,
+          "torch.float32": 191,
+          "torch.int32": 80,
+          "torch.int64": 80,
+          "torch.int8": 21
+        },
+        "physical_layouts": {
+          "None": 1202
+        },
+        "topology": {
+          "moe_experts": 256,
+          "vision_conv3d": false,
+          "gated_residual_sites": [
+            "language_model.model.layers.0.linear_attn.norm",
+            "language_model.model.layers.1.linear_attn.norm",
+            "language_model.model.layers.2.linear_attn.norm",
+            "language_model.model.layers.4.linear_attn.norm",
+            "language_model.model.layers.5.linear_attn.norm",
+            "language_model.model.layers.6.linear_attn.norm",
+            "language_model.model.layers.8.linear_attn.norm",
+            "language_model.model.layers.9.linear_attn.norm",
+            "language_model.model.layers.10.linear_attn.norm",
+            "language_model.model.layers.12.linear_attn.norm",
+            "language_model.model.layers.13.linear_attn.norm",
+            "language_model.model.layers.14.linear_attn.norm",
+            "language_model.model.layers.16.linear_attn.norm",
+            "language_model.model.layers.17.linear_attn.norm",
+            "language_model.model.layers.18.linear_attn.norm",
+            "language_model.model.layers.20.linear_attn.norm",
+            "language_model.model.layers.21.linear_attn.norm",
+            "language_model.model.layers.22.linear_attn.norm",
+            "language_model.model.layers.24.linear_attn.norm",
+            "language_model.model.layers.25.linear_attn.norm",
+            "language_model.model.layers.26.linear_attn.norm",
+            "language_model.model.layers.28.linear_attn.norm",
+            "language_model.model.layers.29.linear_attn.norm",
+            "language_model.model.layers.30.linear_attn.norm",
+            "language_model.model.layers.32.linear_attn.norm",
+            "language_model.model.layers.33.linear_attn.norm",
+            "language_model.model.layers.34.linear_attn.norm",
+            "language_model.model.layers.36.linear_attn.norm",
+            "language_model.model.layers.37.linear_attn.norm",
+            "language_model.model.layers.38.linear_attn.norm"
+          ]
+        },
+        "speculative": {
+          "enabled": false,
+          "implementation": "disabled"
+        },
+        "foundation": {
+          "status": "UNKNOWN",
+          "blocking_contracts": [
+            "C23",
+            "C36",
+            "C37",
+            "C38"
+          ],
+          "reasons": [
+            "ALL_RANK_METADATA_PROTOCOL_NOT_YET_OBSERVED",
+            "CONTROL_PROTOCOL_EVIDENCE_REQUIRED",
+            "CONTROL_LIFECYCLE_NOT_YET_OBSERVED",
+            "CONTROL_PROTOCOL_EVIDENCE_REQUIRED"
+          ],
+          "injection_allowed": false
+        },
+        "name_states": {
+          "unavailable": 7,
+          "unknown": 58,
+          "available_unvalidated": 0,
+          "validated": 0
+        }
+      }
+    ],
+    "gaps": [
+      "C36_V2_IMPLEMENTATION_PENDING",
+      "C37_LIVE_BINDING_UNPROVEN",
+      "LAYOUT_PHYSICAL_NOT_OBSERVED",
+      "C23_C38_REUSE_REQUIRES_RUNTIME_PROOF"
+    ],
+    "injection_allowed": false
+  },
+  {
+    "group": "032rc1-source-bundle",
+    "models": [
+      "DeepSeek-V4.1",
+      "GLM5Next"
+    ],
+    "evidence": [
+      {
+        "path": ".codex-tmp/v2-offline-032/vllm/transformers_utils/configs/deepseek_v41.py",
+        "sha256": "0eca0d67503f92e668078626ea60856aaa2a5f2afff87d565f6c02e08eb88630",
+        "definitions": [
+          "DeepseekV41Config"
+        ],
+        "evidence_level": "SOURCE_ONLY_NOT_RUNTIME"
+      },
+      {
+        "path": ".codex-tmp/v2-offline-032/vllm_ascend/models/deepseek_v41/model.py",
+        "sha256": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+        "definitions": [
+          "_engram_enabled_for_runtime",
+          "DeepseekV41MLP",
+          "DeepseekV41MoE",
+          "get_spec_layer_idx_from_weight_name",
+          "DeepseekV41MixtureOfExperts",
+          "init_attention_projections",
+          "DeepseekV41LayerRole",
+          "DeepseekV41Topology",
+          "DeepseekV41SharedAttentionState",
+          "_latest_source",
+          "build_layer_plan",
+          "AscendDeepseekV41SWACache",
+          "DeepseekV41SWAAttention",
+          "DeepseekV41Attention",
+          "DeepseekV41DecoderLayer",
+          "DeepseekV41Model",
+          "AscendDeepseekV41LLMForCausalLM"
+        ],
+        "evidence_level": "SOURCE_ONLY_NOT_RUNTIME"
+      },
+      {
+        "path": ".codex-tmp/v2-offline-032/vllm_ascend/models/deepseek_v41/cache_config.py",
+        "sha256": "f2f1599430821c86751d17badf9b3af30177c62d46d00ba0e46808948984cba7",
+        "definitions": [
+          "uses_a5_packed_cache",
+          "make_swa_cache_spec",
+          "make_mla_cache_spec",
+          "make_index_cache_spec",
+          "make_folded_index_cache_spec",
+          "is_deepseek_v41_cache",
+          "_layer_number",
+          "_draft_layer_number",
+          "get_layer_tuples",
+          "group_cache_specs",
+          "make_cache_groups",
+          "_specs_from_groups",
+          "get_deepseek_v41_pool_bytes_per_block",
+          "get_deepseek_v41_kv_cache_config"
+        ],
+        "evidence_level": "SOURCE_ONLY_NOT_RUNTIME"
+      },
+      {
+        "path": ".codex-tmp/v2-offline-032/vllm_ascend/models/glm5next/model.py",
+        "sha256": "58d2f32412e9b02b81f2ba2f8f01b7e128aa1d33194d911ebd6338f412a8405c",
+        "definitions": [
+          "_is_moe",
+          "_is_kda_layer",
+          "_is_linear_attn",
+          "_validate_supported_config",
+          "Glm5NextMLP",
+          "Glm5NextMoE",
+          "Glm5NextDecoderLayer",
+          "Glm5NextModel",
+          "Glm5NextForCausalLM",
+          "Glm5NextForConditionalGeneration",
+          "get_spec_layer_idx_from_weight_name",
+          "_try_load_fp8_indexer_wk"
+        ],
+        "evidence_level": "SOURCE_ONLY_NOT_RUNTIME"
+      },
+      {
+        "path": ".codex-tmp/v2-offline-032/vllm_ascend/models/glm5next/cache_config.py",
+        "sha256": "180a1f11e88ba2ad1fde79b0c80c04b8f14acabeea0335459c7d727020d5ded5",
+        "definitions": [
+          "_Glm5NextCacheLayout",
+          "_is_glm5_next_spec",
+          "_unpadded_page_size",
+          "_sorted_layer_names",
+          "_layer_indices",
+          "_is_glm5_next_main_spec",
+          "_is_glm5_next_indexer_spec",
+          "_is_glm5_next_tail_spec",
+          "_align_glm5_next_cache_specs",
+          "_create_glm5_next_attention_groups",
+          "_get_glm5_next_cache_layout",
+          "_group_glm5_next_mamba_layer_names",
+          "_create_mamba_groups",
+          "get_glm5_next_kv_cache_groups",
+          "get_glm5_next_pool_bytes_per_block",
+          "get_glm5_next_kv_cache_config",
+          "get_glm5_next_max_memory_usage"
+        ],
+        "evidence_level": "SOURCE_ONLY_NOT_RUNTIME"
+      },
+      {
+        "path": "models/glm5_next/configuration_glm5_next.py",
+        "sha256": "d1e8e803a97b1cb996cc53261265fac25ec5f17e1f2449e77e6e74402b2298a9",
+        "evidence_level": "SOURCE_ONLY_NOT_RUNTIME",
+        "definitions": [
+          "Glm5NextTextConfig",
+          "Glm5NextVisionConfig",
+          "Glm5NextConfig"
+        ]
+      }
+    ],
+    "profiles": [
+      {
+        "model": "DeepSeek-V4.1",
+        "runner": "UNKNOWN_NO_LIVE_RUNNER",
+        "layout": "UNKNOWN_NO_TENSORS",
+        "quantization": "UNKNOWN_NO_MODEL_ARTIFACT",
+        "attention_candidate": "compressed MLA + index cache",
+        "topology_candidate": "MoE/vision/config flattening",
+        "implementation_state": "SOURCE_CANDIDATE_ONLY",
+        "gaps": [
+          "LIVE_INVENTORY_REQUIRED",
+          "CACHE_OWNER_GROUPS_UNPROVEN",
+          "QUANT_LAYOUT_UNPROVEN",
+          "CONSUMER_AND_RECOVERY_UNPROVEN"
+        ]
+      },
+      {
+        "model": "GLM5Next",
+        "runner": "UNKNOWN_NO_LIVE_RUNNER",
+        "layout": "UNKNOWN_NO_TENSORS",
+        "quantization": "UNKNOWN_NO_MODEL_ARTIFACT",
+        "attention_candidate": "MLA + compressed index + circular tail + KDA",
+        "topology_candidate": "MHC + dense/sparse layer config",
+        "implementation_state": "SOURCE_CANDIDATE_ONLY",
+        "gaps": [
+          "LIVE_INVENTORY_REQUIRED",
+          "CACHE_OWNER_GROUPS_UNPROVEN",
+          "QUANT_LAYOUT_UNPROVEN",
+          "CONSUMER_AND_RECOVERY_UNPROVEN"
+        ]
+      }
+    ],
+    "injection_allowed": false
+  }
+]

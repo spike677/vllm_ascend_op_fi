@@ -2,7 +2,7 @@
 
 当前统计统一由 `tools/generate_current_evidence_state.py` 读取 `current-evidence-index.json` 中固定SHA的复核文件生成。输出为 `implementation-state.json`、`a2-65-progress.json`、`current-evidence-summary-20261209.md`。旧状态逐字节保存在 `implementation-state-before-af-20261209.json`，里面的历史指令不再是当前授权。历史报告本身不改写。
 
-`--check` 检查输出是否与证据一致；证据SHA改变、同候选混入其他包、公开名集合不全时失败。执行器的COMPLETED不能计为独立复核通过。后续只追加原件/复核及索引，再重新生成当前表；不得手填通过数。当前65项表不再复制历史中文乱码的解释字段，原文保留在旧报告中。
+`--check` 检查输出是否与证据一致；证据SHA改变、同候选混入其他包、公开名集合不全时失败。执行器的COMPLETED不能计为独立复核通过。后续只追加原件/复核及索引，再重新生成当前表；不得手填通过数。当前65项表只复制统计所需字段，完整解释保留在原报告中。
 
 64项是c23-r2的历史日常功能集合；61项是排除alias_write_loss、两个misdirect和第39行的契约集合；ca63已单包通过同一61项。升级后V0尚未启动，61仅为计划集合。两份日常原始review目前没有在当前工作树找到，本轮使用已归档带身份的历史汇总，尚未重新复核它们的原始数值；这项限制写进生成表。
 

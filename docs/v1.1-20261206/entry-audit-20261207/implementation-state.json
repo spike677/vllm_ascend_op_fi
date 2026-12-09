@@ -6,9 +6,9 @@
   "as_of": "2026-12-09T08:41:58.023150+00:00",
   "directives": {
     "plan": "v3-qwen38-r1-approval-20261209.md",
-    "A": "IN_PROGRESS",
-    "B": "CPU_APPROVED_HARDWARE_PENDING",
-    "C": "CPU_APPROVED",
+    "A": "EVIDENCE_RECONCILED",
+    "B": "HELD_PENDING_A2_APPROVAL",
+    "C": "DESIGN_ONLY_PENDING_A2_APPROVAL",
     "D": "SEPARATE_HARDWARE_APPROVAL",
     "E": "DESIGN_PENDING",
     "F": "CPU_APPROVED",
@@ -16,7 +16,8 @@
     "N2": "PROPOSAL_PENDING_APPROVAL",
     "tags": false,
     "LATEST": false,
-    "L3": false
+    "L3": false,
+    "A2": "DESIGN_READY_PENDING_APPROVAL"
   },
   "reporting_counts": {
     "functional_historical": 64,
@@ -636,6 +637,54 @@
       ]
     },
     "group_semantics": "overlapping dependencies; C36/C37 unresolved, C23/C38 reuse unproven; secondary groups are review scope, not observed additional rejection"
+  },
+  "phase_reports": {
+    "A2": {
+      "evidence": "a2-component-model-20261209/design-audit.json",
+      "report": {
+        "status": "DESIGN_ONLY_PENDING_APPROVAL",
+        "fixture_groups": 4,
+        "source_models": 2,
+        "contracts": 38,
+        "primitive_entries": 29,
+        "target_public_names": 65,
+        "state_comparisons": {
+          "qwen38-w05": {
+            "names": 65,
+            "differences": [],
+            "states": {
+              "unknown": 59,
+              "unavailable": 6
+            }
+          },
+          "qwen4-w01": {
+            "names": 65,
+            "differences": [
+              "weight.bitflip_sign",
+              "weight.precision",
+              "weight.random",
+              "weight.requant_bias",
+              "weight.sign_corruption",
+              "weight.zero"
+            ],
+            "states": {
+              "unknown": 52,
+              "unavailable": 13
+            }
+          },
+          "026-qwen38-ca63-r1-bootstrap": {
+            "names": 65,
+            "differences": [],
+            "states": {
+              "unknown": 65
+            }
+          }
+        },
+        "product_changed": false,
+        "live_confirmation_executed": false,
+        "qualification_granted": false
+      }
+    }
   },
   "qualification_granted": false
 }
