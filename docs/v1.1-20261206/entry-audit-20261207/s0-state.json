@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-09T09:42:52.370358+08:00",
-  "status": "UPGRADE_PAUSED_CURRENT_DRIVER_RUNTIME_INIT_FAILED",
+  "updated_at": "2026-12-09T09:56:36.916605+08:00",
+  "status": "UPGRADE_PRECHECK_REASSESSED_AWAIT_OWNER_ROLLBACK_RISK_DECISION",
   "authorization_attachment": "da56ae1e-7a12-4e4d-bd8e-2adc0924cf86",
   "driver_target": "26.1.0",
   "driver_installed": false,
@@ -84,7 +84,6 @@
     "normal_reboot_performed": true
   },
   "blockers": [
-    "official_firmware_support_for_19e5_d802_19e5_6000_and_current_kernel",
     "exact_b060_firmware_or_vendor_confirmed_alternate_rollback_pair",
     "official_9.0.0.8.200_to_rollback_target_flash_and_compatibility_procedure",
     "exact_b060_driver_package_or_restored_copy_boot_and_NPU_acceptance"
@@ -248,6 +247,22 @@
       2,
       5
     ],
-    "commercial_model_mapping": "UNCONFIRMED"
+    "commercial_model_mapping": "UNCONFIRMED",
+    "run_host_discovery": "MATCHED_NO_6000_EXCLUSION"
+  },
+  "preupgrade_reassessment": "s0-preupgrade-reassessment-20261209.json",
+  "removed_independent_blocker": "SP XML missing 6000; host RUN matching and current-kernel compilation now verified",
+  "kernel_compile": {
+    "status": "PASS_BUILD_ONLY",
+    "modules": 41,
+    "expected_modules": 41,
+    "all_vermagic_match": true,
+    "kernel": "4.19.90-2112.8.0.0131.oe1.aarch64",
+    "seconds": 82.2470150779991,
+    "errors": 0,
+    "undefined_symbol_diagnostics": 0,
+    "compiler_warning_occurrences": 1488,
+    "install": false,
+    "load": false
   }
 }
