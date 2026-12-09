@@ -1,0 +1,3865 @@
+{
+  "state": {
+    "status": "COLLECTED",
+    "started_at": "2026-12-09T08:32:27.164106+00:00",
+    "window": "w02",
+    "container": "dcat-n1-readonly-w02",
+    "read_only": true,
+    "max_window_seconds": 7200,
+    "completed": [
+      "below-00",
+      "below-01",
+      "above-00",
+      "above-01",
+      "serial-00",
+      "serial-01"
+    ],
+    "isolation_removed": true,
+    "heartbeat": "2026-12-09T08:41:40.820452+00:00",
+    "startup_seconds": 445.7370575359964,
+    "current": "serial-01",
+    "last_seconds": 0.33571846799895866,
+    "qualification_granted": false,
+    "ended_at": "2026-12-09T08:41:58.023150+00:00",
+    "seconds": 570.859020615997,
+    "window_closed": true
+  },
+  "manifest_sha256": "81ec104a03df6373b56178db318be031818f24db7cf606a41f20c6cf485a1af8",
+  "qualification_granted": false,
+  "baseline_noise": [
+    {
+      "rank": 0,
+      "rounds": 0,
+      "pairs": [],
+      "scope": "first prefill position, one fixed token history; pairwise samples are correlated"
+    },
+    {
+      "rank": 1,
+      "rounds": 0,
+      "pairs": [],
+      "scope": "first prefill position, one fixed token history; pairwise samples are correlated"
+    }
+  ],
+  "generated_first_tokens": {
+    "above-00-response.json": [
+      {
+        "index": 0,
+        "text": " sky",
+        "token_ids": [
+          12515
+        ],
+        "finish_reason": "length"
+      }
+    ],
+    "above-01-response.json": [
+      {
+        "index": 0,
+        "text": " sky",
+        "token_ids": [
+          12515
+        ],
+        "finish_reason": "length"
+      }
+    ],
+    "below-00-response.json": [
+      {
+        "index": 0,
+        "text": "\n",
+        "token_ids": [
+          198
+        ],
+        "finish_reason": "length"
+      }
+    ],
+    "below-01-response.json": [
+      {
+        "index": 0,
+        "text": "\n",
+        "token_ids": [
+          198
+        ],
+        "finish_reason": "length"
+      }
+    ],
+    "serial-00-response.json": [
+      {
+        "index": 0,
+        "text": "The",
+        "token_ids": [
+          760
+        ],
+        "finish_reason": "length"
+      }
+    ],
+    "serial-01-response.json": [
+      {
+        "index": 0,
+        "text": "The",
+        "token_ids": [
+          760
+        ],
+        "finish_reason": "length"
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "group": "below",
+      "rank": 0,
+      "max_abs": 7.34375,
+      "rms": 1.0881406203338955,
+      "nonfinite_left": 0,
+      "nonfinite_right": 0,
+      "top1": [
+        198,
+        198
+      ],
+      "top1_equal": true,
+      "top2_margin": [
+        9.375,
+        9.9375
+      ],
+      "top5_overlap": 0.8,
+      "kl_left_right": 0.00012126582770056808,
+      "kl_right_left": 0.00022612398191335567,
+      "probability_l1": 0.0002582485480088648,
+      "centered_max_abs": 7.595004126240562
+    },
+    {
+      "group": "below",
+      "rank": 1,
+      "max_abs": 7.34375,
+      "rms": 1.0881406203338955,
+      "nonfinite_left": 0,
+      "nonfinite_right": 0,
+      "top1": [
+        198,
+        198
+      ],
+      "top1_equal": true,
+      "top2_margin": [
+        9.375,
+        9.9375
+      ],
+      "top5_overlap": 0.8,
+      "kl_left_right": 0.00012126582770056808,
+      "kl_right_left": 0.00022612398191335567,
+      "probability_l1": 0.0002582485480088648,
+      "centered_max_abs": 7.595004126240562
+    },
+    {
+      "group": "above",
+      "rank": 0,
+      "max_abs": 5.1898956298828125,
+      "rms": 0.5856376715797718,
+      "nonfinite_left": 0,
+      "nonfinite_right": 0,
+      "top1": [
+        12515,
+        12515
+      ],
+      "top1_equal": true,
+      "top2_margin": [
+        13.25,
+        14.625
+      ],
+      "top5_overlap": 0.8,
+      "kl_left_right": 4.128313394475378e-06,
+      "kl_right_left": 2.1953922609581256e-06,
+      "probability_l1": 7.327809394726632e-06,
+      "centered_max_abs": 5.253403274732709
+    },
+    {
+      "group": "above",
+      "rank": 1,
+      "max_abs": 5.1898956298828125,
+      "rms": 0.5856376715797718,
+      "nonfinite_left": 0,
+      "nonfinite_right": 0,
+      "top1": [
+        12515,
+        12515
+      ],
+      "top1_equal": true,
+      "top2_margin": [
+        13.25,
+        14.625
+      ],
+      "top5_overlap": 0.8,
+      "kl_left_right": 4.128313394475378e-06,
+      "kl_right_left": 2.1953922609581256e-06,
+      "probability_l1": 7.327809394726632e-06,
+      "centered_max_abs": 5.253403274732709
+    },
+    {
+      "group": "serial",
+      "rank": 0,
+      "max_abs": 3.5703125,
+      "rms": 0.687892708670405,
+      "nonfinite_left": 0,
+      "nonfinite_right": 0,
+      "top1": [
+        760,
+        760
+      ],
+      "top1_equal": true,
+      "top2_margin": [
+        2.25,
+        3.375
+      ],
+      "top5_overlap": 1.0,
+      "kl_left_right": 0.07251526840278177,
+      "kl_right_left": 0.05131153016832315,
+      "probability_l1": 0.20834191417263545,
+      "centered_max_abs": 3.6383558207296542
+    },
+    {
+      "group": "serial",
+      "rank": 1,
+      "max_abs": 3.5703125,
+      "rms": 0.687892708670405,
+      "nonfinite_left": 0,
+      "nonfinite_right": 0,
+      "top1": [
+        760,
+        760
+      ],
+      "top1_equal": true,
+      "top2_margin": [
+        2.25,
+        3.375
+      ],
+      "top5_overlap": 1.0,
+      "kl_left_right": 0.07251526840278177,
+      "kl_right_left": 0.05131153016832315,
+      "probability_l1": 0.20834191417263545,
+      "centered_max_abs": 3.6383558207296542
+    }
+  ],
+  "cross_rank_logits": [
+    {
+      "label": "above-00",
+      "calls": 1,
+      "all_bitwise_equal": true
+    },
+    {
+      "label": "above-01",
+      "calls": 1,
+      "all_bitwise_equal": true
+    },
+    {
+      "label": "below-00",
+      "calls": 1,
+      "all_bitwise_equal": true
+    },
+    {
+      "label": "below-01",
+      "calls": 1,
+      "all_bitwise_equal": true
+    },
+    {
+      "label": "parallel",
+      "calls": 2,
+      "all_bitwise_equal": true
+    },
+    {
+      "label": "serial-00",
+      "calls": 1,
+      "all_bitwise_equal": true
+    },
+    {
+      "label": "serial-01",
+      "calls": 1,
+      "all_bitwise_equal": true
+    }
+  ],
+  "parallel_comparison": [
+    {
+      "rank": 0,
+      "calls": [
+        {
+          "frame": 1,
+          "request_ids": [
+            "cmpl-n1-parallel-1-0-9559c847"
+          ],
+          "shape": [
+            1,
+            248320
+          ]
+        },
+        {
+          "frame": 4,
+          "request_ids": [
+            "cmpl-n1-parallel-0-0-8e51ed84"
+          ],
+          "shape": [
+            1,
+            248320
+          ]
+        }
+      ],
+      "same_model_call": false,
+      "between_parallel_requests": {
+        "max_abs": 3.33203125,
+        "rms": 0.6520016925503765,
+        "nonfinite_left": 0,
+        "nonfinite_right": 0,
+        "top1": [
+          760,
+          760
+        ],
+        "top1_equal": true,
+        "top2_margin": [
+          3.5,
+          3.0
+        ],
+        "top5_overlap": 1.0,
+        "kl_left_right": 0.028291202337142593,
+        "kl_right_left": 0.034470032864601916,
+        "probability_l1": 0.12185410888392748,
+        "centered_max_abs": 3.1243105336849712
+      },
+      "against_serial": [
+        {
+          "request_id": "cmpl-n1-parallel-1-0-9559c847",
+          "max_abs": 2.9296875,
+          "rms": 0.5573636092393455,
+          "nonfinite_left": 0,
+          "nonfinite_right": 0,
+          "top1": [
+            760,
+            760
+          ],
+          "top1_equal": true,
+          "top2_margin": [
+            2.25,
+            3.5
+          ],
+          "top5_overlap": 0.8,
+          "kl_left_right": 0.08248568833126024,
+          "kl_right_left": 0.05901307679263803,
+          "probability_l1": 0.21711376883625974,
+          "centered_max_abs": 2.8614716479276936
+        },
+        {
+          "request_id": "cmpl-n1-parallel-0-0-8e51ed84",
+          "max_abs": 4.015625,
+          "rms": 0.690484314602039,
+          "nonfinite_left": 0,
+          "nonfinite_right": 0,
+          "top1": [
+            760,
+            760
+          ],
+          "top1_equal": true,
+          "top2_margin": [
+            2.25,
+            3.0
+          ],
+          "top5_overlap": 0.8,
+          "kl_left_right": 0.03794143354606061,
+          "kl_right_left": 0.03665684337037181,
+          "probability_l1": 0.15452596119499956,
+          "centered_max_abs": 3.6951870566685856
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "calls": [
+        {
+          "frame": 1,
+          "request_ids": [
+            "cmpl-n1-parallel-1-0-9559c847"
+          ],
+          "shape": [
+            1,
+            248320
+          ]
+        },
+        {
+          "frame": 4,
+          "request_ids": [
+            "cmpl-n1-parallel-0-0-8e51ed84"
+          ],
+          "shape": [
+            1,
+            248320
+          ]
+        }
+      ],
+      "same_model_call": false,
+      "between_parallel_requests": {
+        "max_abs": 3.33203125,
+        "rms": 0.6520016925503765,
+        "nonfinite_left": 0,
+        "nonfinite_right": 0,
+        "top1": [
+          760,
+          760
+        ],
+        "top1_equal": true,
+        "top2_margin": [
+          3.5,
+          3.0
+        ],
+        "top5_overlap": 1.0,
+        "kl_left_right": 0.028291202337142593,
+        "kl_right_left": 0.034470032864601916,
+        "probability_l1": 0.12185410888392748,
+        "centered_max_abs": 3.1243105336849712
+      },
+      "against_serial": [
+        {
+          "request_id": "cmpl-n1-parallel-1-0-9559c847",
+          "max_abs": 2.9296875,
+          "rms": 0.5573636092393455,
+          "nonfinite_left": 0,
+          "nonfinite_right": 0,
+          "top1": [
+            760,
+            760
+          ],
+          "top1_equal": true,
+          "top2_margin": [
+            2.25,
+            3.5
+          ],
+          "top5_overlap": 0.8,
+          "kl_left_right": 0.08248568833126024,
+          "kl_right_left": 0.05901307679263803,
+          "probability_l1": 0.21711376883625974,
+          "centered_max_abs": 2.8614716479276936
+        },
+        {
+          "request_id": "cmpl-n1-parallel-0-0-8e51ed84",
+          "max_abs": 4.015625,
+          "rms": 0.690484314602039,
+          "nonfinite_left": 0,
+          "nonfinite_right": 0,
+          "top1": [
+            760,
+            760
+          ],
+          "top1_equal": true,
+          "top2_margin": [
+            2.25,
+            3.0
+          ],
+          "top5_overlap": 0.8,
+          "kl_left_right": 0.03794143354606061,
+          "kl_right_left": 0.03665684337037181,
+          "probability_l1": 0.15452596119499956,
+          "centered_max_abs": 3.6951870566685856
+        }
+      ]
+    }
+  ],
+  "qsa_comparisons_summary": {
+    "below": [
+      {
+        "rank": 0,
+        "aligned": true,
+        "first_difference": {
+          "sequence": 0,
+          "kind": "qsa_input",
+          "name": "language_model.model.layers.3.self_attn.indexer",
+          "changed": [
+            {
+              "path": "value.query",
+              "left_shape": [
+                2016,
+                4,
+                128
+              ],
+              "right_shape": [
+                2016,
+                4,
+                128
+              ],
+              "metrics": {
+                "max_abs": 0.359375,
+                "rms": 0.014483920031014882,
+                "nonfinite_left": 0,
+                "nonfinite_right": 0
+              }
+            }
+          ]
+        },
+        "first_output_difference": {
+          "sequence": 1,
+          "kind": "qsa_output",
+          "name": "language_model.model.layers.3.self_attn.indexer",
+          "changed": [
+            {
+              "path": "value",
+              "left_shape": [
+                2016,
+                2051
+              ],
+              "right_shape": [
+                2016,
+                2051
+              ],
+              "metrics": {
+                "max_abs": 499.0,
+                "rms": 39.83694580062177,
+                "nonfinite_left": 0,
+                "nonfinite_right": 0
+              },
+              "rows_different_order": 1951,
+              "rows_different_raw_integer_multiset": 0
+            }
+          ]
+        },
+        "differences": [
+          {
+            "sequence": 0,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.3.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 0.359375,
+                  "rms": 0.014483920031014882,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 1,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.3.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 499.0,
+                  "rms": 39.83694580062177,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1951,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 2,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.7.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 0.7421875,
+                  "rms": 0.03111950121588881,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 3,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.7.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 495.0,
+                  "rms": 44.87369012681167,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1954,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 4,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.11.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.705078125,
+                  "rms": 0.07850298612671276,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 5,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.11.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 496.0,
+                  "rms": 47.344995097756374,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1967,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 6,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.15.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 4.5703125,
+                  "rms": 0.19290042944242916,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 7,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.15.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 498.0,
+                  "rms": 46.517095796637804,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1985,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 8,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.19.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 6.83984375,
+                  "rms": 0.3154309149397736,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 9,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.19.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 502.0,
+                  "rms": 47.05196883302607,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1986,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 10,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.23.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 8.9375,
+                  "rms": 0.3591926597241911,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 11,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.23.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 499.0,
+                  "rms": 48.115836132428356,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1989,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 12,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.27.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 8.375,
+                  "rms": 0.38220740400117714,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 13,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.27.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 494.0,
+                  "rms": 48.82004225713141,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1989,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 14,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.31.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 6.53125,
+                  "rms": 0.3607684234748855,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 15,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.31.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 502.0,
+                  "rms": 48.67730603614529,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1990,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 16,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.35.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 6.09375,
+                  "rms": 0.3529187918882631,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 17,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.35.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 501.0,
+                  "rms": 47.863385066799275,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1996,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 18,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.39.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 4.60546875,
+                  "rms": 0.21691075553275044,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 19,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.39.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 499.0,
+                  "rms": 49.26025220437143,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1988,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          }
+        ],
+        "identical_events": []
+      },
+      {
+        "rank": 1,
+        "aligned": true,
+        "first_difference": {
+          "sequence": 0,
+          "kind": "qsa_input",
+          "name": "language_model.model.layers.3.self_attn.indexer",
+          "changed": [
+            {
+              "path": "value.query",
+              "left_shape": [
+                2016,
+                4,
+                128
+              ],
+              "right_shape": [
+                2016,
+                4,
+                128
+              ],
+              "metrics": {
+                "max_abs": 0.359375,
+                "rms": 0.014483920031014882,
+                "nonfinite_left": 0,
+                "nonfinite_right": 0
+              }
+            }
+          ]
+        },
+        "first_output_difference": {
+          "sequence": 1,
+          "kind": "qsa_output",
+          "name": "language_model.model.layers.3.self_attn.indexer",
+          "changed": [
+            {
+              "path": "value",
+              "left_shape": [
+                2016,
+                2051
+              ],
+              "right_shape": [
+                2016,
+                2051
+              ],
+              "metrics": {
+                "max_abs": 499.0,
+                "rms": 39.83694580062177,
+                "nonfinite_left": 0,
+                "nonfinite_right": 0
+              },
+              "rows_different_order": 1951,
+              "rows_different_raw_integer_multiset": 0
+            }
+          ]
+        },
+        "differences": [
+          {
+            "sequence": 0,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.3.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 0.359375,
+                  "rms": 0.014483920031014882,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 1,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.3.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 499.0,
+                  "rms": 39.83694580062177,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1951,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 2,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.7.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 0.7421875,
+                  "rms": 0.03111950121588881,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 3,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.7.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 495.0,
+                  "rms": 44.87369012681167,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1954,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 4,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.11.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.705078125,
+                  "rms": 0.07850298612671276,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 5,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.11.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 496.0,
+                  "rms": 47.344995097756374,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1967,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 6,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.15.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 4.5703125,
+                  "rms": 0.19290042944242916,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 7,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.15.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 498.0,
+                  "rms": 46.517095796637804,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1985,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 8,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.19.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 6.83984375,
+                  "rms": 0.3154309149397736,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 9,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.19.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 502.0,
+                  "rms": 47.05196883302607,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1986,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 10,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.23.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 8.9375,
+                  "rms": 0.3591926597241911,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 11,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.23.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 499.0,
+                  "rms": 48.115836132428356,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1989,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 12,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.27.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 8.375,
+                  "rms": 0.38220740400117714,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 13,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.27.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 494.0,
+                  "rms": 48.82004225713141,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1989,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 14,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.31.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 6.53125,
+                  "rms": 0.3607684234748855,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 15,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.31.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 502.0,
+                  "rms": 48.67730603614529,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1990,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 16,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.35.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 6.09375,
+                  "rms": 0.3529187918882631,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 17,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.35.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 501.0,
+                  "rms": 47.863385066799275,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1996,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 18,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.39.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2016,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 4.60546875,
+                  "rms": 0.21691075553275044,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 19,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.39.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2016,
+                  2051
+                ],
+                "right_shape": [
+                  2016,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 499.0,
+                  "rms": 49.26025220437143,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1988,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          }
+        ],
+        "identical_events": []
+      }
+    ],
+    "above": [
+      {
+        "rank": 0,
+        "aligned": true,
+        "first_difference": {
+          "sequence": 0,
+          "kind": "qsa_input",
+          "name": "language_model.model.layers.3.self_attn.indexer",
+          "changed": [
+            {
+              "path": "value.query",
+              "left_shape": [
+                2080,
+                4,
+                128
+              ],
+              "right_shape": [
+                2080,
+                4,
+                128
+              ],
+              "metrics": {
+                "max_abs": 0.265625,
+                "rms": 0.013076878357092252,
+                "nonfinite_left": 0,
+                "nonfinite_right": 0
+              }
+            }
+          ]
+        },
+        "first_output_difference": {
+          "sequence": 1,
+          "kind": "qsa_output",
+          "name": "language_model.model.layers.3.self_attn.indexer",
+          "changed": [
+            {
+              "path": "value",
+              "left_shape": [
+                2080,
+                2051
+              ],
+              "right_shape": [
+                2080,
+                2051
+              ],
+              "metrics": {
+                "max_abs": 511.0,
+                "rms": 40.73557800071941,
+                "nonfinite_left": 0,
+                "nonfinite_right": 0
+              },
+              "rows_different_order": 1989,
+              "rows_different_raw_integer_multiset": 4
+            }
+          ]
+        },
+        "differences": [
+          {
+            "sequence": 0,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.3.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 0.265625,
+                  "rms": 0.013076878357092252,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 1,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.3.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 511.0,
+                  "rms": 40.73557800071941,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1989,
+                "rows_different_raw_integer_multiset": 4
+              }
+            ]
+          },
+          {
+            "sequence": 2,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.7.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 0.671875,
+                  "rms": 0.02753747868433043,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 3,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.7.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 513.0,
+                  "rms": 46.36819854126122,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2014,
+                "rows_different_raw_integer_multiset": 17
+              }
+            ]
+          },
+          {
+            "sequence": 4,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.11.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.8515625,
+                  "rms": 0.07185006386479592,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 5,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.11.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 515.0,
+                  "rms": 49.64173425510137,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2027,
+                "rows_different_raw_integer_multiset": 16
+              }
+            ]
+          },
+          {
+            "sequence": 6,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.15.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 4.75,
+                  "rms": 0.18015812831101827,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 7,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.15.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 515.0,
+                  "rms": 48.84500744235823,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2041,
+                "rows_different_raw_integer_multiset": 27
+              }
+            ]
+          },
+          {
+            "sequence": 8,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.19.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 6.359375,
+                  "rms": 0.29629403295122736,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 9,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.19.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 517.0,
+                  "rms": 49.26465334332129,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2051,
+                "rows_different_raw_integer_multiset": 27
+              }
+            ]
+          },
+          {
+            "sequence": 10,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.23.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 9.087890625,
+                  "rms": 0.3406785784524001,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 11,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.23.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 515.0,
+                  "rms": 50.1615016449954,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2046,
+                "rows_different_raw_integer_multiset": 28
+              }
+            ]
+          },
+          {
+            "sequence": 12,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.27.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 7.796875,
+                  "rms": 0.3693106366193357,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 13,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.27.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 519.0,
+                  "rms": 51.05884426082564,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2050,
+                "rows_different_raw_integer_multiset": 27
+              }
+            ]
+          },
+          {
+            "sequence": 14,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.31.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 7.90625,
+                  "rms": 0.3457441334079581,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 15,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.31.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 513.0,
+                  "rms": 50.78539981738486,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2056,
+                "rows_different_raw_integer_multiset": 29
+              }
+            ]
+          },
+          {
+            "sequence": 16,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.35.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 6.03125,
+                  "rms": 0.3416276202590239,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 17,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.35.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 511.0,
+                  "rms": 50.18063651578446,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2057,
+                "rows_different_raw_integer_multiset": 27
+              }
+            ]
+          },
+          {
+            "sequence": 18,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.39.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 3.564453125,
+                  "rms": 0.20562470411346467,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 19,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.39.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 514.0,
+                  "rms": 51.47474080961404,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2052,
+                "rows_different_raw_integer_multiset": 29
+              }
+            ]
+          }
+        ],
+        "identical_events": []
+      },
+      {
+        "rank": 1,
+        "aligned": true,
+        "first_difference": {
+          "sequence": 0,
+          "kind": "qsa_input",
+          "name": "language_model.model.layers.3.self_attn.indexer",
+          "changed": [
+            {
+              "path": "value.query",
+              "left_shape": [
+                2080,
+                4,
+                128
+              ],
+              "right_shape": [
+                2080,
+                4,
+                128
+              ],
+              "metrics": {
+                "max_abs": 0.265625,
+                "rms": 0.013076878357092252,
+                "nonfinite_left": 0,
+                "nonfinite_right": 0
+              }
+            }
+          ]
+        },
+        "first_output_difference": {
+          "sequence": 1,
+          "kind": "qsa_output",
+          "name": "language_model.model.layers.3.self_attn.indexer",
+          "changed": [
+            {
+              "path": "value",
+              "left_shape": [
+                2080,
+                2051
+              ],
+              "right_shape": [
+                2080,
+                2051
+              ],
+              "metrics": {
+                "max_abs": 511.0,
+                "rms": 40.73557800071941,
+                "nonfinite_left": 0,
+                "nonfinite_right": 0
+              },
+              "rows_different_order": 1989,
+              "rows_different_raw_integer_multiset": 4
+            }
+          ]
+        },
+        "differences": [
+          {
+            "sequence": 0,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.3.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 0.265625,
+                  "rms": 0.013076878357092252,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 1,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.3.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 511.0,
+                  "rms": 40.73557800071941,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 1989,
+                "rows_different_raw_integer_multiset": 4
+              }
+            ]
+          },
+          {
+            "sequence": 2,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.7.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 0.671875,
+                  "rms": 0.02753747868433043,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 3,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.7.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 513.0,
+                  "rms": 46.36819854126122,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2014,
+                "rows_different_raw_integer_multiset": 17
+              }
+            ]
+          },
+          {
+            "sequence": 4,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.11.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.8515625,
+                  "rms": 0.07185006386479592,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 5,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.11.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 515.0,
+                  "rms": 49.64173425510137,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2027,
+                "rows_different_raw_integer_multiset": 16
+              }
+            ]
+          },
+          {
+            "sequence": 6,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.15.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 4.75,
+                  "rms": 0.18015812831101827,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 7,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.15.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 515.0,
+                  "rms": 48.84500744235823,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2041,
+                "rows_different_raw_integer_multiset": 27
+              }
+            ]
+          },
+          {
+            "sequence": 8,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.19.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 6.359375,
+                  "rms": 0.29629403295122736,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 9,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.19.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 517.0,
+                  "rms": 49.26465334332129,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2051,
+                "rows_different_raw_integer_multiset": 27
+              }
+            ]
+          },
+          {
+            "sequence": 10,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.23.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 9.087890625,
+                  "rms": 0.3406785784524001,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 11,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.23.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 515.0,
+                  "rms": 50.1615016449954,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2046,
+                "rows_different_raw_integer_multiset": 28
+              }
+            ]
+          },
+          {
+            "sequence": 12,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.27.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 7.796875,
+                  "rms": 0.3693106366193357,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 13,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.27.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 519.0,
+                  "rms": 51.05884426082564,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2050,
+                "rows_different_raw_integer_multiset": 27
+              }
+            ]
+          },
+          {
+            "sequence": 14,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.31.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 7.90625,
+                  "rms": 0.3457441334079581,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 15,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.31.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 513.0,
+                  "rms": 50.78539981738486,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2056,
+                "rows_different_raw_integer_multiset": 29
+              }
+            ]
+          },
+          {
+            "sequence": 16,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.35.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 6.03125,
+                  "rms": 0.3416276202590239,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 17,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.35.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 511.0,
+                  "rms": 50.18063651578446,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2057,
+                "rows_different_raw_integer_multiset": 27
+              }
+            ]
+          },
+          {
+            "sequence": 18,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.39.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  2080,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 3.564453125,
+                  "rms": 0.20562470411346467,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 19,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.39.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  2080,
+                  2051
+                ],
+                "right_shape": [
+                  2080,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 514.0,
+                  "rms": 51.47474080961404,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2052,
+                "rows_different_raw_integer_multiset": 29
+              }
+            ]
+          }
+        ],
+        "identical_events": []
+      }
+    ],
+    "serial": [
+      {
+        "rank": 0,
+        "aligned": true,
+        "first_difference": {
+          "sequence": 0,
+          "kind": "qsa_input",
+          "name": "language_model.model.layers.3.self_attn.indexer",
+          "changed": [
+            {
+              "path": "value.query",
+              "left_shape": [
+                23,
+                4,
+                128
+              ],
+              "right_shape": [
+                23,
+                4,
+                128
+              ],
+              "metrics": {
+                "max_abs": 0.5234375,
+                "rms": 0.04248725826138037,
+                "nonfinite_left": 0,
+                "nonfinite_right": 0
+              }
+            }
+          ]
+        },
+        "first_output_difference": {
+          "sequence": 5,
+          "kind": "qsa_output",
+          "name": "language_model.model.layers.11.self_attn.indexer",
+          "changed": [
+            {
+              "path": "value",
+              "left_shape": [
+                23,
+                2051
+              ],
+              "right_shape": [
+                23,
+                2051
+              ],
+              "metrics": {
+                "max_abs": 3.0,
+                "rms": 0.027625140925747423,
+                "nonfinite_left": 0,
+                "nonfinite_right": 0
+              },
+              "rows_different_order": 2,
+              "rows_different_raw_integer_multiset": 0
+            }
+          ]
+        },
+        "differences": [
+          {
+            "sequence": 0,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.3.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 0.5234375,
+                  "rms": 0.04248725826138037,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 2,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.7.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 0.4453125,
+                  "rms": 0.04334213971579127,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 4,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.11.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.1171875,
+                  "rms": 0.06817733782649388,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 5,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.11.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 3.0,
+                  "rms": 0.027625140925747423,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 6,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.15.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.013671875,
+                  "rms": 0.07852115384505526,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 7,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.15.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 3.0,
+                  "rms": 0.028382134259444792,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 4,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 8,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.19.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.6640625,
+                  "rms": 0.1011094558033295,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 9,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.19.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 3.0,
+                  "rms": 0.0205905643326609,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 10,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.23.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.828125,
+                  "rms": 0.12870712610032892,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 11,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.23.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 4.0,
+                  "rms": 0.03054074241046514,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 3,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 12,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.27.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.38671875,
+                  "rms": 0.1467203858909443,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 13,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.27.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 2.0,
+                  "rms": 0.021595566060911484,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 4,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 14,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.31.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 2.0078125,
+                  "rms": 0.15612236483295025,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 15,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.31.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 2.0,
+                  "rms": 0.01841676061716495,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 16,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.35.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 2.046875,
+                  "rms": 0.20283750955616173,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 17,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.35.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 3.0,
+                  "rms": 0.03122713693145961,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 4,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 18,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.39.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 2.8515625,
+                  "rms": 0.20483492839851164,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 19,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.39.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 3.0,
+                  "rms": 0.028382134259444792,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 5,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          }
+        ],
+        "identical_events": [
+          {
+            "sequence": 1,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.3.self_attn.indexer"
+          },
+          {
+            "sequence": 3,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.7.self_attn.indexer"
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "aligned": true,
+        "first_difference": {
+          "sequence": 0,
+          "kind": "qsa_input",
+          "name": "language_model.model.layers.3.self_attn.indexer",
+          "changed": [
+            {
+              "path": "value.query",
+              "left_shape": [
+                23,
+                4,
+                128
+              ],
+              "right_shape": [
+                23,
+                4,
+                128
+              ],
+              "metrics": {
+                "max_abs": 0.5234375,
+                "rms": 0.04248725826138037,
+                "nonfinite_left": 0,
+                "nonfinite_right": 0
+              }
+            }
+          ]
+        },
+        "first_output_difference": {
+          "sequence": 5,
+          "kind": "qsa_output",
+          "name": "language_model.model.layers.11.self_attn.indexer",
+          "changed": [
+            {
+              "path": "value",
+              "left_shape": [
+                23,
+                2051
+              ],
+              "right_shape": [
+                23,
+                2051
+              ],
+              "metrics": {
+                "max_abs": 3.0,
+                "rms": 0.027625140925747423,
+                "nonfinite_left": 0,
+                "nonfinite_right": 0
+              },
+              "rows_different_order": 2,
+              "rows_different_raw_integer_multiset": 0
+            }
+          ]
+        },
+        "differences": [
+          {
+            "sequence": 0,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.3.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 0.5234375,
+                  "rms": 0.04248725826138037,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 2,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.7.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 0.4453125,
+                  "rms": 0.04334213971579127,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 4,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.11.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.1171875,
+                  "rms": 0.06817733782649388,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 5,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.11.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 3.0,
+                  "rms": 0.027625140925747423,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 6,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.15.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.013671875,
+                  "rms": 0.07852115384505526,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 7,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.15.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 3.0,
+                  "rms": 0.028382134259444792,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 4,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 8,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.19.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.6640625,
+                  "rms": 0.1011094558033295,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 9,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.19.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 3.0,
+                  "rms": 0.0205905643326609,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 10,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.23.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.828125,
+                  "rms": 0.12870712610032892,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 11,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.23.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 4.0,
+                  "rms": 0.03054074241046514,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 3,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 12,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.27.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 1.38671875,
+                  "rms": 0.1467203858909443,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 13,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.27.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 2.0,
+                  "rms": 0.021595566060911484,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 4,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 14,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.31.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 2.0078125,
+                  "rms": 0.15612236483295025,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 15,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.31.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 2.0,
+                  "rms": 0.01841676061716495,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 2,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 16,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.35.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 2.046875,
+                  "rms": 0.20283750955616173,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 17,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.35.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 3.0,
+                  "rms": 0.03122713693145961,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 4,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          },
+          {
+            "sequence": 18,
+            "kind": "qsa_input",
+            "name": "language_model.model.layers.39.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value.query",
+                "left_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "right_shape": [
+                  23,
+                  4,
+                  128
+                ],
+                "metrics": {
+                  "max_abs": 2.8515625,
+                  "rms": 0.20483492839851164,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                }
+              }
+            ]
+          },
+          {
+            "sequence": 19,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.39.self_attn.indexer",
+            "changed": [
+              {
+                "path": "value",
+                "left_shape": [
+                  23,
+                  2051
+                ],
+                "right_shape": [
+                  23,
+                  2051
+                ],
+                "metrics": {
+                  "max_abs": 3.0,
+                  "rms": 0.028382134259444792,
+                  "nonfinite_left": 0,
+                  "nonfinite_right": 0
+                },
+                "rows_different_order": 5,
+                "rows_different_raw_integer_multiset": 0
+              }
+            ]
+          }
+        ],
+        "identical_events": [
+          {
+            "sequence": 1,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.3.self_attn.indexer"
+          },
+          {
+            "sequence": 3,
+            "kind": "qsa_output",
+            "name": "language_model.model.layers.7.self_attn.indexer"
+          }
+        ]
+      }
+    ]
+  },
+  "full_review_sha256": "d98280bb5f3a49305e8fdc6e582b2025872c3967195615a417c5d63715568f7d",
+  "archive_sha256": "e82af361fdab4d6a2901cc0066a77cf207e93c19ff8c085b7d17563c19767201",
+  "limitations": [
+    "Concurrent HTTP submissions executed in separate model calls; same-batch comparison not demonstrated.",
+    "QSA query tensors already differ before index selection; index differences cannot be attributed to QSA alone.",
+    "No deterministic switch enabled in these windows."
+  ]
+}

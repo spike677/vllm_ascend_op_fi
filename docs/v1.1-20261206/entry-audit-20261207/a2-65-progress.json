@@ -1,10 +1,9 @@
 {
-  "updated_at": "2026-12-08T07:07:42.201591+00:00",
-  "cumulative_fault_recovery": 61,
+  "schema": "dcat.generated-progress.v1",
+  "generated_by": "tools/generate_current_evidence_state.py",
+  "as_of": "2026-12-09T08:41:58.023150+00:00",
   "total_public_names": 65,
-  "current_window": null,
   "current_open_names": 0,
-  "last_completed_deployment_open_names": 1,
   "rows": [
     {
       "public_name": "quant.batch_scale_crowding",
@@ -20,9 +19,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca19-quant-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -47,52 +47,7 @@
         "inject_seconds": 5.619039061944932,
         "clean_seconds": 0.3379250839352608
       },
-      "historical_evidence": "ca19-quant-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 192,
-            "applied": 2304,
-            "consumed": 2304,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 192,
-            "applied": 2304,
-            "consumed": 2304,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 5.606332508847117,
-        "clean_seconds": 0.3844686448574066
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "w8a8_quantization",
-      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。 另需同一批次的真实多请求行映射。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/quant_contracts.py",
-          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
-        },
-        {
-          "path": "fault_injection/b3/quant.py",
-          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "quant.scale_overestimate",
@@ -108,9 +63,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca19-quant-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -135,52 +91,7 @@
         "inject_seconds": 3.985858207102865,
         "clean_seconds": 0.3369321650825441
       },
-      "historical_evidence": "ca19-quant-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 192,
-            "applied": 18432,
-            "consumed": 18432,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 192,
-            "applied": 18432,
-            "consumed": 18432,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.9617256931960583,
-        "clean_seconds": 0.34181923465803266
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "w8a8_quantization",
-      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/quant_contracts.py",
-          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
-        },
-        {
-          "path": "fault_injection/b3/quant.py",
-          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "quant.activation_requant",
@@ -196,9 +107,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca19-quant-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -223,52 +135,7 @@
         "inject_seconds": 4.216937493998557,
         "clean_seconds": 0.3446926739998162
       },
-      "historical_evidence": "ca19-quant-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 192,
-            "applied": 18432,
-            "consumed": 18432,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 192,
-            "applied": 18432,
-            "consumed": 18432,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 4.249721477273852,
-        "clean_seconds": 0.33694698195904493
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "w8a8_quantization",
-      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/quant_contracts.py",
-          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
-        },
-        {
-          "path": "fault_injection/b3/quant.py",
-          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "lm_head.vocabulary_collapse",
@@ -284,9 +151,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca21-parameter-independent-review.json",
       "evidence": "ca63-regression-r2-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -312,57 +180,7 @@
         "inject_seconds": 3.855614679865539,
         "clean_seconds": 0.6528149237856269
       },
-      "historical_evidence": "ca21-parameter-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 1,
-            "consumed": 84,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 0,
-            "consumed": 84,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "physical_parameter_bytes_restored": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 4.1489951480180025,
-        "clean_seconds": 0.6480812598019838
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
-      "capability_family": "generic_output",
-      "model_prerequisites": "非共享浮点 LM-head、实际词表分片及本 rank 目标行，零写入须有非归属证明。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/logits_contracts.py",
-          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
-        },
-        {
-          "path": "fault_injection/b3/sampling.py",
-          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.head_post",
@@ -380,9 +198,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca50-kv-independent-review.json",
       "evidence": "ca63-regression-kv-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -428,85 +247,7 @@
         "inject_seconds": 4.149369793944061,
         "clean_seconds": 0.7347981822676957
       },
-      "historical_evidence": "ca50-kv-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.135486091021448,
-        "clean_seconds": 0.7188325352035463
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.head_pre",
@@ -525,10 +266,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
-      "reason": "Required live contracts and actual fault/recovery remain unproven",
+      "historical_evidence": "ca54-pre-rope-independent-review.json",
       "evidence": "ca63-regression-pre_rope-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -574,85 +315,7 @@
         "inject_seconds": 4.257370834238827,
         "clean_seconds": 0.7263569021597505
       },
-      "historical_evidence": "ca54-pre-rope-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.204647512175143,
-        "clean_seconds": 0.7191233746707439
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-pre-rope-w10",
-      "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.token_post",
@@ -670,9 +333,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca50-kv-independent-review.json",
       "evidence": "ca63-regression-kv-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -718,85 +382,7 @@
         "inject_seconds": 4.144451378844678,
         "clean_seconds": 0.7362517081201077
       },
-      "historical_evidence": "ca50-kv-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.160247088875622,
-        "clean_seconds": 0.7305172770284116
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.token_pre",
@@ -815,10 +401,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
-      "reason": "Required live contracts and actual fault/recovery remain unproven",
+      "historical_evidence": "ca54-pre-rope-independent-review.json",
       "evidence": "ca63-regression-pre_rope-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -864,85 +450,7 @@
         "inject_seconds": 4.263153525069356,
         "clean_seconds": 0.7130426377989352
       },
-      "historical_evidence": "ca54-pre-rope-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.205606301315129,
-        "clean_seconds": 0.7170659601688385
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-pre-rope-w10",
-      "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.key_quant.int4.head_post",
@@ -960,9 +468,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca50-kv-independent-review.json",
       "evidence": "ca63-regression-kv-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -1008,85 +517,7 @@
         "inject_seconds": 4.071187944151461,
         "clean_seconds": 0.7376756952144206
       },
-      "historical_evidence": "ca50-kv-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.065207751002163,
-        "clean_seconds": 0.7172093638218939
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.key_quant.int4.head_pre",
@@ -1105,10 +536,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
-      "reason": "Required live contracts and actual fault/recovery remain unproven",
+      "historical_evidence": "ca54-pre-rope-independent-review.json",
       "evidence": "ca63-regression-pre_rope-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -1154,85 +585,7 @@
         "inject_seconds": 4.157498073764145,
         "clean_seconds": 0.7171066161245108
       },
-      "historical_evidence": "ca54-pre-rope-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.135826241225004,
-        "clean_seconds": 0.7094295332208276
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-pre-rope-w10",
-      "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.key_quant.int4.token_post",
@@ -1250,9 +603,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca50-kv-independent-review.json",
       "evidence": "ca63-regression-kv-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -1298,85 +652,7 @@
         "inject_seconds": 4.198028838261962,
         "clean_seconds": 0.724916550796479
       },
-      "historical_evidence": "ca50-kv-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.128356095869094,
-        "clean_seconds": 0.7169621158391237
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.key_quant.int4.token_pre",
@@ -1395,10 +671,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
-      "reason": "Required live contracts and actual fault/recovery remain unproven",
+      "historical_evidence": "ca54-pre-rope-independent-review.json",
       "evidence": "ca63-regression-pre_rope-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -1444,85 +720,7 @@
         "inject_seconds": 4.233811816666275,
         "clean_seconds": 0.7175168842077255
       },
-      "historical_evidence": "ca54-pre-rope-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 1488,
-            "dropped_regions": 1232,
-            "retained_requests": 3,
-            "bytes_retained": 1343488,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.152211198117584,
-        "clean_seconds": 0.7097357790917158
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-pre-rope-w10",
-      "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "attention.alias_write_loss",
@@ -1537,41 +735,12 @@
         "C37",
         "C38"
       ],
-      "status": "BLOCKED_C22_FAULT_OUTPUT_COMPARISON",
-      "qualification_granted": false,
-      "reason": "ca40 binding RPC timed out before injection; same proof, validated index reused",
-      "evidence": "ca44-alias-recovery-review.json",
-      "recovery": "16/16 baseline/c22 exact; both ranks audit zero",
       "historical_evidence": "ca44-alias-recovery-review.json",
-      "single_candidate_status": "EXCLUDED_BY_OWNER",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "evidence": "ca44-alias-recovery-review.json",
+      "historical_contract_passed": false,
+      "single_candidate_passed": false,
+      "result": null,
+      "qualification_granted": false
     },
     {
       "public_name": "vision.compute_precision",
@@ -1588,9 +757,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca25-vision-independent-review.json",
       "evidence": "ca63-regression-vision-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -1615,48 +785,7 @@
         "inject_seconds": 4.017311019822955,
         "clean_seconds": 0.313619589433074
       },
-      "historical_evidence": "ca25-vision-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 16,
-            "consumed": 16,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 16,
-            "consumed": 16,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.860391914844513,
-        "clean_seconds": 0.31011326191946864
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-vision-w04",
-      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f",
-      "capability_family": "vision",
-      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/vision.py",
-          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "vision.spatial_padding",
@@ -1671,9 +800,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca25-vision-independent-review.json",
       "evidence": "ca63-regression-vision-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -1698,48 +828,7 @@
         "inject_seconds": 3.0920700249262154,
         "clean_seconds": 0.32070022402331233
       },
-      "historical_evidence": "ca25-vision-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 16,
-            "consumed": 16,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 16,
-            "consumed": 16,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.0882419077679515,
-        "clean_seconds": 0.3123500761575997
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-vision-w04",
-      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f",
-      "capability_family": "vision",
-      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/vision.py",
-          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "vision.output_gain",
@@ -1755,9 +844,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca25-vision-independent-review.json",
       "evidence": "ca63-regression-vision-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -1782,48 +872,7 @@
         "inject_seconds": 3.90250942716375,
         "clean_seconds": 0.3153562913648784
       },
-      "historical_evidence": "ca25-vision-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 16,
-            "consumed": 16,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 16,
-            "consumed": 16,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.8237189818173647,
-        "clean_seconds": 0.3138442668132484
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-vision-w04",
-      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f",
-      "capability_family": "vision",
-      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/vision.py",
-          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "norm.output_gain",
@@ -1839,9 +888,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -1866,52 +916,7 @@
         "inject_seconds": 3.7561168372631073,
         "clean_seconds": 0.32446107687428594
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 128,
-            "applied": 12288,
-            "consumed": 12288,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 128,
-            "applied": 12288,
-            "consumed": 12288,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 3.719151792116463,
-        "clean_seconds": 0.32929660100489855
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "lm_head.accumulation_precision",
@@ -1926,9 +931,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca23-logits-independent-review.json",
       "evidence": "ca63-regression-logits-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -1953,56 +959,7 @@
         "inject_seconds": 3.7768116123043,
         "clean_seconds": 0.3229509429074824
       },
-      "historical_evidence": "ca23-logits-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 94,
-            "consumed": 94,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 94,
-            "consumed": 94,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.8394120149314404,
-        "clean_seconds": 0.3138470062986016
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-logits-w03",
-      "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2",
-      "capability_family": "generic_output",
-      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/logits_contracts.py",
-          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
-        },
-        {
-          "path": "fault_injection/b3/sampling.py",
-          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "weight.sign_corruption",
@@ -2018,9 +975,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca21-parameter-independent-review.json",
       "evidence": "ca63-regression-r2-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -2046,53 +1004,7 @@
         "inject_seconds": 4.709048416931182,
         "clean_seconds": 0.9908824772574008
       },
-      "historical_evidence": "ca21-parameter-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 16,
-            "consumed": 1536,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 16,
-            "consumed": 1536,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "physical_parameter_bytes_restored": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 5.0316994693130255,
-        "clean_seconds": 1.0017219670116901
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
-      "capability_family": "int8_weight_and_w8a8_scale",
-      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/parameter_contracts.py",
-          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "weight.requant_bias",
@@ -2108,9 +1020,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca21-parameter-independent-review.json",
       "evidence": "ca63-regression-r2-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -2136,53 +1049,7 @@
         "inject_seconds": 5.362243986688554,
         "clean_seconds": 0.9958444028161466
       },
-      "historical_evidence": "ca21-parameter-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 16,
-            "consumed": 1536,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 16,
-            "consumed": 1536,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "physical_parameter_bytes_restored": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 5.56570784561336,
-        "clean_seconds": 0.985186280682683
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
-      "capability_family": "int8_weight_and_w8a8_scale",
-      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/parameter_contracts.py",
-          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "projection.input_buffer_swap",
@@ -2201,10 +1068,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
-      "reason": "Required live contracts and actual fault/recovery remain unproven",
+      "historical_evidence": "ca61-native-input-independent-review.json",
       "evidence": "ca63-regression-native20-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -2229,60 +1096,7 @@
         "inject_seconds": 5.797719743102789,
         "clean_seconds": 0.34311740612611175
       },
-      "historical_evidence": "ca61-native-input-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 176,
-            "applied": 16896,
-            "consumed": 16896,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 176,
-            "applied": 16896,
-            "consumed": 16896,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 5.8007043693214655,
-        "clean_seconds": 0.33508775010704994
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-native20-w13",
-      "raw_manifest_sha256": "25bc00333b22c2e9cd6f4826d77c1a7de6577017c6441f2be080247a03d917c4",
-      "capability_family": "native",
-      "model_prerequisites": "W8A8 DQ 的真实输入、同层 residual 与本地输入整行宽度相等、Native 读写租约及真实消费者。宽度属于模型/数学前提，不是硬件限制；本项不能直接套用第26行的两列宽常量。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/native.py",
-          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81"
-        },
-        {
-          "path": "fault_injection/b3/row26.py",
-          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b"
-        },
-        {
-          "path": "fault_injection/b3/native_collective_contracts.py",
-          "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
-        },
-        {
-          "path": "fault_injection/b3/communication.py",
-          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "vision.operand_quant",
@@ -2297,9 +1111,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca25-vision-independent-review.json",
       "evidence": "ca63-regression-vision-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -2324,48 +1139,7 @@
         "inject_seconds": 3.8763683238066733,
         "clean_seconds": 0.31382083194330335
       },
-      "historical_evidence": "ca25-vision-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 16,
-            "consumed": 16,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 16,
-            "consumed": 16,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.833216625265777,
-        "clean_seconds": 0.3094286788254976
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-vision-w04",
-      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f",
-      "capability_family": "vision",
-      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/vision.py",
-          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "weight.scale_corruption",
@@ -2381,9 +1155,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca21-parameter-independent-review.json",
       "evidence": "ca63-regression-r2-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -2409,53 +1184,7 @@
         "inject_seconds": 3.892150226049125,
         "clean_seconds": 0.6719554136507213
       },
-      "historical_evidence": "ca21-parameter-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 32,
-            "consumed": 1536,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 32,
-            "consumed": 1536,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "physical_parameter_bytes_restored": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 4.178372111171484,
-        "clean_seconds": 0.6670375228859484
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
-      "capability_family": "int8_weight_and_w8a8_scale",
-      "model_prerequisites": "W8A8 o_proj 的 BF16 weight_scale 和 FP32 派生 scale 同步改写及恢复；不是 BF16 通用权重故障。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/parameter_contracts.py",
-          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "rope.position_row_swap",
@@ -2470,9 +1199,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca28-rope-independent-review.json",
       "evidence": "ca63-regression-rope-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -2497,64 +1227,7 @@
         "inject_seconds": 3.745056766550988,
         "clean_seconds": 0.3150668949820101
       },
-      "historical_evidence": "ca28-rope-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1488,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1488,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.6428397493436933,
-        "clean_seconds": 0.30928798113018274
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-rope-w05",
-      "raw_manifest_sha256": "212227d84af6b4fc20a889c5ce5ed3d58ef66cb6487e175c8f194edd412c54db",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "projection.nonfinite",
@@ -2570,9 +1243,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -2597,52 +1271,7 @@
         "inject_seconds": 3.5739808240905404,
         "clean_seconds": 0.30885742930695415
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 96,
-            "consumed": 96,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 96,
-            "consumed": 96,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 3.5251641487702727,
-        "clean_seconds": 0.31656076665967703
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 当前角色是最后一层 MLP down_proj，不是任意专家投影。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "sampling.noise_bias",
@@ -2656,9 +1285,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca31-sampling-independent-review.json",
       "evidence": "ca63-regression-sampling-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -2683,56 +1313,7 @@
         "inject_seconds": 3.549210723955184,
         "clean_seconds": 0.3163575497455895
       },
-      "historical_evidence": "ca31-sampling-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 93,
-            "consumed": 93,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 93,
-            "consumed": 93,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.650721719954163,
-        "clean_seconds": 0.3200811338610947
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-sampling-w06",
-      "raw_manifest_sha256": "dd18cd51577af84d531fb5d09f883353ac0da62ae5c1cb08d755cefe0b181d3a",
-      "capability_family": "generic_output",
-      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/logits_contracts.py",
-          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
-        },
-        {
-          "path": "fault_injection/b3/sampling.py",
-          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "attention.destination_misdirect",
@@ -2749,10 +1330,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
-      "reason": "Required live contracts and actual fault/recovery remain unproven",
+      "historical_evidence": "ca57-native-row26-independent-review.json",
       "evidence": "ca63-regression-native26-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -2777,60 +1358,7 @@
         "inject_seconds": 3.8480352722108364,
         "clean_seconds": 0.31559692276641726
       },
-      "historical_evidence": "ca57-native-row26-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1536,
-            "consumed": 1536,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1536,
-            "consumed": 1536,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.7912481278181076,
-        "clean_seconds": 0.32277351524680853
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-native26-w12",
-      "raw_manifest_sha256": "02880f29919a8fdaab3c7c004d95e3e76c5194924bd78d92e184e3ea9118ffb6",
-      "capability_family": "native",
-      "model_prerequisites": "同层同一步真实 FIA 输出 3072 列、BF16 residual 5120 列、实际有效 token 行；真实 norm 消费与 Native 恢复。3072/5120 是模型维度与故障数学前提，不是硬件限制。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/native.py",
-          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81"
-        },
-        {
-          "path": "fault_injection/b3/row26.py",
-          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b"
-        },
-        {
-          "path": "fault_injection/b3/native_collective_contracts.py",
-          "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
-        },
-        {
-          "path": "fault_injection/b3/communication.py",
-          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "attention.denominator_proxy",
@@ -2845,9 +1373,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca39-attention-independent-review.json",
       "evidence": "ca63-regression-attention-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -2872,64 +1401,7 @@
         "inject_seconds": 3.572713222820312,
         "clean_seconds": 0.32623426616191864
       },
-      "historical_evidence": "ca39-attention-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 256,
-            "consumed": 256,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 256,
-            "consumed": 256,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.534897551871836,
-        "clean_seconds": 0.3231965722516179
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-attention-w08",
-      "raw_manifest_sha256": "f75e36709404f8d9d6555cd41b680d372f7fad49bef4f5dda36a72357c56f6c5",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "activation.swiglu_precision",
@@ -2945,9 +1417,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -2972,52 +1445,7 @@
         "inject_seconds": 4.00927611393854,
         "clean_seconds": 0.3266825769096613
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 64,
-            "applied": 5952,
-            "consumed": 5952,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 64,
-            "applied": 5952,
-            "consumed": 5952,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 3.8354375660419464,
-        "clean_seconds": 0.32277070730924606
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 MoE 专家的实际激活边界须可识别；融合专家不能按普通 act_fn 假设。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "norm.variance_over",
@@ -3033,9 +1461,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -3060,52 +1489,7 @@
         "inject_seconds": 3.745412342250347,
         "clean_seconds": 0.350518133956939
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 128,
-            "applied": 12288,
-            "consumed": 12288,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 128,
-            "applied": 12288,
-            "consumed": 12288,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 3.7482917979359627,
-        "clean_seconds": 0.32784367399290204
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "norm.variance_under",
@@ -3121,9 +1505,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -3148,52 +1533,7 @@
         "inject_seconds": 3.7483483380638063,
         "clean_seconds": 0.3329562689177692
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 128,
-            "applied": 12288,
-            "consumed": 12288,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 128,
-            "applied": 12288,
-            "consumed": 12288,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 3.7189485616981983,
-        "clean_seconds": 0.32985443715006113
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "quant.requant_path",
@@ -3211,9 +1551,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca19-quant-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -3238,52 +1579,7 @@
         "inject_seconds": 4.207732578739524,
         "clean_seconds": 0.3337406041100621
       },
-      "historical_evidence": "ca19-quant-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 192,
-            "applied": 18432,
-            "consumed": 18432,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 192,
-            "applied": 18432,
-            "consumed": 18432,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 4.214552524033934,
-        "clean_seconds": 0.3401435730047524
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "w8a8_quantization",
-      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/quant_contracts.py",
-          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
-        },
-        {
-          "path": "fault_injection/b3/quant.py",
-          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "quant.scale_transfer_corruption",
@@ -3299,9 +1595,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca19-quant-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -3326,52 +1623,7 @@
         "inject_seconds": 4.020251052919775,
         "clean_seconds": 0.3468474242836237
       },
-      "historical_evidence": "ca19-quant-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 192,
-            "applied": 18432,
-            "consumed": 18432,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 192,
-            "applied": 18432,
-            "consumed": 18432,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.97915544686839,
-        "clean_seconds": 0.34027572628110647
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "w8a8_quantization",
-      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/quant_contracts.py",
-          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
-        },
-        {
-          "path": "fault_injection/b3/quant.py",
-          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "vision.input_quant",
@@ -3386,9 +1638,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca25-vision-independent-review.json",
       "evidence": "ca63-regression-vision-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -3413,48 +1666,7 @@
         "inject_seconds": 3.9507354819215834,
         "clean_seconds": 0.3162998897023499
       },
-      "historical_evidence": "ca25-vision-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 16,
-            "consumed": 16,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 16,
-            "consumed": 16,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.9262916781008244,
-        "clean_seconds": 0.3166881091892719
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-vision-w04",
-      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f",
-      "capability_family": "vision",
-      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/vision.py",
-          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "quant.rounding_bias",
@@ -3470,9 +1682,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca19-quant-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -3497,52 +1710,7 @@
         "inject_seconds": 4.2111199628561735,
         "clean_seconds": 0.3352677836082876
       },
-      "historical_evidence": "ca19-quant-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 192,
-            "applied": 18432,
-            "consumed": 18432,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 192,
-            "applied": 18432,
-            "consumed": 18432,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 4.244773162063211,
-        "clean_seconds": 0.34104616940021515
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "w8a8_quantization",
-      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/quant_contracts.py",
-          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
-        },
-        {
-          "path": "fault_injection/b3/quant.py",
-          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "comm.allreduce_quant.entry",
@@ -3556,9 +1724,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca37-collective-independent-review.json",
       "evidence": "ca63-regression-collective-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -3583,52 +1752,7 @@
         "inject_seconds": 5.591440930962563,
         "clean_seconds": 0.30887564877048135
       },
-      "historical_evidence": "ca37-collective-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 12384,
-            "consumed": 12384,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 12384,
-            "consumed": 12384,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 5.226554880384356,
-        "clean_seconds": 0.3219410330057144
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-collective-w07",
-      "raw_manifest_sha256": "a70cc5b9804e3645569c2de4380535f592aa2608cf914617044a68d10dd93337",
-      "capability_family": "tp_collective_entry",
-      "model_prerequisites": "真实 TP 通信入口和 N-rank 成员、实际规约张量与消费；EP 路由需另审，不能按名字推断等价。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/communication.py",
-          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
-        },
-        {
-          "path": "fault_injection/b3/collective_contracts.py",
-          "sha256": "7ab86d9c656a0181ebb1a9fbd1891fb07c204c1484c361a27215c0d09fdc173a"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "comm.allreduce_quant.native",
@@ -3642,10 +1766,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
-      "reason": "Required live contracts and actual fault/recovery remain unproven",
+      "historical_evidence": "ca55-native-hccl-independent-review.json",
       "evidence": "ca63-regression-native_hccl-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -3670,60 +1794,7 @@
         "inject_seconds": 5.364803642965853,
         "clean_seconds": 0.31676635006442666
       },
-      "historical_evidence": "ca55-native-hccl-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 12384,
-            "consumed": 12384,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 12384,
-            "consumed": 12384,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 5.53922569192946,
-        "clean_seconds": 0.31192662892863154
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-native-hccl-w11",
-      "raw_manifest_sha256": "dddbe4d4a2aba946de9c92d23eb57b73573118d2645622c27c35da45acdcbe8e",
-      "capability_family": "native",
-      "model_prerequisites": "已审 HCCL/ACL ABI、真实 TP 组、数据类型/布局和 Native collective 调用；EP 组不能代替 TP 组。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/native.py",
-          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81"
-        },
-        {
-          "path": "fault_injection/b3/row26.py",
-          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b"
-        },
-        {
-          "path": "fault_injection/b3/native_collective_contracts.py",
-          "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
-        },
-        {
-          "path": "fault_injection/b3/communication.py",
-          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "matmul.accumulation_range",
@@ -3741,27 +1812,12 @@
         "C37",
         "C38"
       ],
-      "status": "UNCHANGED_PER_OWNER_DECISION",
-      "qualification_granted": false,
-      "reason": "Row39 fault math not modified; not counted as new fault/recovery pass",
       "historical_evidence": null,
-      "single_candidate_status": "EXCLUDED_BY_OWNER",
-      "capability_family": "w8a8_quantization",
-      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。 角色为 R12 本地 ColumnParallelLinear，不与 R02 投影后缀范围混同；第39行本轮仅标注，不开发或回归。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/quant_contracts.py",
-          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
-        },
-        {
-          "path": "fault_injection/b3/quant.py",
-          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
-        }
-      ]
+      "evidence": null,
+      "historical_contract_passed": false,
+      "single_candidate_passed": false,
+      "result": null,
+      "qualification_granted": false
     },
     {
       "public_name": "kv.misdirect.cross_block",
@@ -3780,40 +1836,12 @@
         "C37",
         "C38"
       ],
-      "status": "BLOCKED_C21_POSTWRITE_BYTE_PROOF",
-      "qualification_granted": false,
-      "reason": "Two repair attempts used; in_block real fault byte proof rejected, clean/audit passed; cross_block shares unproven C21 evidence path; no new pass claimed",
-      "evidence": "ca53-misdirect-failure-review.json",
       "historical_evidence": "ca53-misdirect-failure-review.json",
-      "single_candidate_status": "EXCLUDED_BY_OWNER",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "evidence": "ca53-misdirect-failure-review.json",
+      "historical_contract_passed": false,
+      "single_candidate_passed": false,
+      "result": null,
+      "qualification_granted": false
     },
     {
       "public_name": "kv.misdirect.in_block",
@@ -3832,40 +1860,12 @@
         "C37",
         "C38"
       ],
-      "status": "BLOCKED_C21_POSTWRITE_BYTE_PROOF",
-      "qualification_granted": false,
-      "reason": "Two repair attempts used; in_block real fault byte proof rejected, clean/audit passed; cross_block shares unproven C21 evidence path; no new pass claimed",
-      "evidence": "ca53-misdirect-failure-review.json",
       "historical_evidence": "ca53-misdirect-failure-review.json",
-      "single_candidate_status": "EXCLUDED_BY_OWNER",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "evidence": "ca53-misdirect-failure-review.json",
+      "historical_contract_passed": false,
+      "single_candidate_passed": false,
+      "result": null,
+      "qualification_granted": false
     },
     {
       "public_name": "kv.tail_corruption",
@@ -3884,10 +1884,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
-      "reason": "Required live contracts and actual fault/recovery remain unproven",
+      "historical_evidence": "ca63-native-tail-independent-review.json",
       "evidence": "ca63-regression-native41-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -3912,60 +1912,7 @@
         "inject_seconds": 3.739641351159662,
         "clean_seconds": 0.3172217649407685
       },
-      "historical_evidence": "ca63-native-tail-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1232,
-            "consumed": 1232,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1232,
-            "consumed": 1232,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.760424507781863,
-        "clean_seconds": 0.31689859507605433
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-native41-w14",
-      "raw_manifest_sha256": "282744e7f8663c69a9f1ad8eb4e3049caeee94d484a1aa144a1c21f9f265a623",
-      "capability_family": "native",
-      "model_prerequisites": "已审注意力 KV 页面布局、真实写入与 attention 读取、Native 区域生命周期和恢复。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/native.py",
-          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81"
-        },
-        {
-          "path": "fault_injection/b3/row26.py",
-          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b"
-        },
-        {
-          "path": "fault_injection/b3/native_collective_contracts.py",
-          "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
-        },
-        {
-          "path": "fault_injection/b3/communication.py",
-          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "rope.position_clip",
@@ -3980,9 +1927,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca28-rope-independent-review.json",
       "evidence": "ca63-regression-rope-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -4007,64 +1955,7 @@
         "inject_seconds": 4.837978676892817,
         "clean_seconds": 0.3154740030877292
       },
-      "historical_evidence": "ca28-rope-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1344,
-            "consumed": 1344,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1344,
-            "consumed": 1344,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 4.587185538839549,
-        "clean_seconds": 0.32450420409440994
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-rope-w05",
-      "raw_manifest_sha256": "212227d84af6b4fc20a889c5ce5ed3d58ef66cb6487e175c8f194edd412c54db",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "mlp.contribution_loss",
@@ -4080,9 +1971,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -4107,52 +1999,7 @@
         "inject_seconds": 3.7764192819595337,
         "clean_seconds": 0.3193303397856653
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 64,
-            "applied": 6144,
-            "consumed": 6144,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 64,
-            "applied": 6144,
-            "consumed": 6144,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 3.6126667032949626,
-        "clean_seconds": 0.3208492202684283
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 MoE 的模块返回及后续消费须现场审查；不默认将所有专家逐一注入。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "projection.input_attenuation",
@@ -4168,9 +2015,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca19-quant-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -4195,52 +2043,7 @@
         "inject_seconds": 3.947491587139666,
         "clean_seconds": 0.3326558340340853
       },
-      "historical_evidence": "ca19-quant-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 192,
-            "applied": 18432,
-            "consumed": 18432,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 192,
-            "applied": 18432,
-            "consumed": 18432,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.9471443840302527,
-        "clean_seconds": 0.3456660988740623
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "w8a8_quantization",
-      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/quant_contracts.py",
-          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
-        },
-        {
-          "path": "fault_injection/b3/quant.py",
-          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "quant.saturation",
@@ -4256,9 +2059,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca19-quant-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -4283,52 +2087,7 @@
         "inject_seconds": 4.180050870869309,
         "clean_seconds": 0.3339015473611653
       },
-      "historical_evidence": "ca19-quant-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 192,
-            "applied": 18048,
-            "consumed": 18048,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 192,
-            "applied": 18048,
-            "consumed": 18048,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 4.207218853756785,
-        "clean_seconds": 0.3389628008008003
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "w8a8_quantization",
-      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/quant_contracts.py",
-          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
-        },
-        {
-          "path": "fault_injection/b3/quant.py",
-          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "activation.bitflip_exponent",
@@ -4344,9 +2103,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -4371,52 +2131,7 @@
         "inject_seconds": 4.3472212590277195,
         "clean_seconds": 0.3449642979539931
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 256,
-            "applied": 24576,
-            "consumed": 24576,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 256,
-            "applied": 24576,
-            "consumed": 24576,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 4.253159841988236,
-        "clean_seconds": 0.34629281237721443
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "activation.bitflip_sign",
@@ -4432,9 +2147,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -4459,52 +2175,7 @@
         "inject_seconds": 4.3956112009473145,
         "clean_seconds": 0.3524469812400639
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 256,
-            "applied": 23808,
-            "consumed": 23808,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 256,
-            "applied": 23808,
-            "consumed": 23808,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 4.334034071303904,
-        "clean_seconds": 0.34775293013080955
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "activation.inf",
@@ -4520,9 +2191,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -4547,52 +2219,7 @@
         "inject_seconds": 4.358991403132677,
         "clean_seconds": 0.35275894682854414
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 256,
-            "applied": 24576,
-            "consumed": 24576,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 256,
-            "applied": 24576,
-            "consumed": 24576,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 4.447368312161416,
-        "clean_seconds": 0.349554224871099
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "activation.nan",
@@ -4608,9 +2235,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -4635,52 +2263,7 @@
         "inject_seconds": 4.3149675242602825,
         "clean_seconds": 0.3426205739378929
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 256,
-            "applied": 24576,
-            "consumed": 24576,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 256,
-            "applied": 24576,
-            "consumed": 24576,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 4.2857456067577,
-        "clean_seconds": 0.3523142486810684
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "activation.precision",
@@ -4696,9 +2279,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -4723,52 +2307,7 @@
         "inject_seconds": 4.545041621197015,
         "clean_seconds": 0.35288614919409156
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 256,
-            "applied": 24576,
-            "consumed": 24576,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 256,
-            "applied": 24576,
-            "consumed": 24576,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 4.544793767854571,
-        "clean_seconds": 0.3452751520089805
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "activation.random",
@@ -4784,9 +2323,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -4811,52 +2351,7 @@
         "inject_seconds": 4.485672338865697,
         "clean_seconds": 0.3564742780290544
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 256,
-            "applied": 24576,
-            "consumed": 24576,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 256,
-            "applied": 24576,
-            "consumed": 24576,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 4.483595435973257,
-        "clean_seconds": 0.34774078987538815
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "activation.zero",
@@ -4872,9 +2367,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca18-module-independent-review.json",
       "evidence": "ca63-regression-r1-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -4899,52 +2395,7 @@
         "inject_seconds": 4.076178131159395,
         "clean_seconds": 0.35719168093055487
       },
-      "historical_evidence": "ca18-module-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 256,
-            "applied": 24576,
-            "consumed": 24576,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 256,
-            "applied": 24576,
-            "consumed": 24576,
-            "failed": 0
-          }
-        ],
-        "inject_seconds": 4.285832559224218,
-        "clean_seconds": 0.3507491173222661
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
-      "capability_family": "generic_module_output",
-      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        },
-        {
-          "path": "fault_injection/b3/module_contracts.py",
-          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
-        },
-        {
-          "path": "fault_injection/b3/runtime.py",
-          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.bitflip_exponent",
@@ -4962,9 +2413,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca50-kv-independent-review.json",
       "evidence": "ca63-regression-kv-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -5010,85 +2462,7 @@
         "inject_seconds": 4.191041056998074,
         "clean_seconds": 0.7408969379030168
       },
-      "historical_evidence": "ca50-kv-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1536,
-            "consumed": 1280,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1536,
-            "consumed": 1280,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 3072,
-            "dropped_regions": 2816,
-            "retained_requests": 1,
-            "bytes_retained": 1114112,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 3072,
-            "dropped_regions": 2816,
-            "retained_requests": 1,
-            "bytes_retained": 1114112,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.187516864854842,
-        "clean_seconds": 0.7401946801692247
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.bitflip_sign",
@@ -5106,9 +2480,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca50-kv-independent-review.json",
       "evidence": "ca63-regression-kv-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -5154,85 +2529,7 @@
         "inject_seconds": 4.247197273187339,
         "clean_seconds": 0.7468673018738627
       },
-      "historical_evidence": "ca50-kv-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1472,
-            "consumed": 1216,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1472,
-            "consumed": 1216,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 2944,
-            "dropped_regions": 2688,
-            "retained_requests": 1,
-            "bytes_retained": 1114112,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 2944,
-            "dropped_regions": 2688,
-            "retained_requests": 1,
-            "bytes_retained": 1114112,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.202529780101031,
-        "clean_seconds": 0.727007289417088
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.nan",
@@ -5250,9 +2547,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca50-kv-independent-review.json",
       "evidence": "ca63-regression-kv-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -5298,85 +2596,7 @@
         "inject_seconds": 4.15735336067155,
         "clean_seconds": 0.7271338342688978
       },
-      "historical_evidence": "ca50-kv-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1536,
-            "consumed": 1280,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1536,
-            "consumed": 1280,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 3072,
-            "dropped_regions": 2816,
-            "retained_requests": 1,
-            "bytes_retained": 1114112,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 3072,
-            "dropped_regions": 2816,
-            "retained_requests": 1,
-            "bytes_retained": 1114112,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.212888665031642,
-        "clean_seconds": 0.7187119526788592
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.precision",
@@ -5394,9 +2614,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca50-kv-independent-review.json",
       "evidence": "ca63-regression-kv-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -5442,85 +2663,7 @@
         "inject_seconds": 4.251810349989682,
         "clean_seconds": 0.7269324297085404
       },
-      "historical_evidence": "ca50-kv-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1472,
-            "consumed": 1216,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1472,
-            "consumed": 1216,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 2944,
-            "dropped_regions": 2688,
-            "retained_requests": 1,
-            "bytes_retained": 1114112,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 2944,
-            "dropped_regions": 2688,
-            "retained_requests": 1,
-            "bytes_retained": 1114112,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.228971419855952,
-        "clean_seconds": 0.7234407817013562
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.random",
@@ -5538,9 +2681,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca50-kv-independent-review.json",
       "evidence": "ca63-regression-kv-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -5586,85 +2730,7 @@
         "inject_seconds": 4.251199080143124,
         "clean_seconds": 0.7184940790757537
       },
-      "historical_evidence": "ca50-kv-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1536,
-            "consumed": 1280,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1536,
-            "consumed": 1280,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 3072,
-            "dropped_regions": 2816,
-            "retained_requests": 1,
-            "bytes_retained": 1114112,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 3072,
-            "dropped_regions": 2816,
-            "retained_requests": 1,
-            "bytes_retained": 1114112,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.221899155993015,
-        "clean_seconds": 0.7276993929408491
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "kv.zero",
@@ -5682,9 +2748,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca50-kv-independent-review.json",
       "evidence": "ca63-regression-kv-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -5730,85 +2797,7 @@
         "inject_seconds": 4.135872119106352,
         "clean_seconds": 0.7340676570311189
       },
-      "historical_evidence": "ca50-kv-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 1488,
-            "consumed": 1232,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "effect_observed": true,
-        "restored_regions": [
-          {
-            "rank": 0,
-            "retained_regions": 256,
-            "total_regions": 2976,
-            "dropped_regions": 2720,
-            "retained_requests": 1,
-            "bytes_retained": 1114112,
-            "complete_per_region_archive": false
-          },
-          {
-            "rank": 1,
-            "retained_regions": 256,
-            "total_regions": 2976,
-            "dropped_regions": 2720,
-            "retained_requests": 1,
-            "bytes_retained": 1114112,
-            "complete_per_region_archive": false
-          }
-        ],
-        "inject_seconds": 4.1838879766874015,
-        "clean_seconds": 0.7176777832210064
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
-      "capability_family": "kv_attention_rope",
-      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/kv_slot_contract.py",
-          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
-        },
-        {
-          "path": "fault_injection/b3/kv_backend_contracts.py",
-          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
-        },
-        {
-          "path": "fault_injection/b3/kv_release_contracts.py",
-          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
-        },
-        {
-          "path": "fault_injection/b3/rope.py",
-          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
-        },
-        {
-          "path": "fault_injection/b3/attention.py",
-          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "logits.inf",
@@ -5823,9 +2812,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca23-logits-independent-review.json",
       "evidence": "ca63-regression-logits-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -5850,56 +2840,7 @@
         "inject_seconds": 3.672687525395304,
         "clean_seconds": 0.30746556585654616
       },
-      "historical_evidence": "ca23-logits-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 96,
-            "consumed": 96,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 96,
-            "consumed": 96,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.5870404290035367,
-        "clean_seconds": 0.3177624410018325
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-logits-w03",
-      "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2",
-      "capability_family": "generic_output",
-      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/logits_contracts.py",
-          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
-        },
-        {
-          "path": "fault_injection/b3/sampling.py",
-          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "logits.nan",
@@ -5914,9 +2855,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca23-logits-independent-review.json",
       "evidence": "ca63-regression-logits-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -5941,56 +2883,7 @@
         "inject_seconds": 3.5272906459867954,
         "clean_seconds": 0.3183477441780269
       },
-      "historical_evidence": "ca23-logits-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 96,
-            "consumed": 96,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 96,
-            "consumed": 96,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.5988714271225035,
-        "clean_seconds": 0.3163239541463554
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-logits-w03",
-      "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2",
-      "capability_family": "generic_output",
-      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/logits_contracts.py",
-          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
-        },
-        {
-          "path": "fault_injection/b3/sampling.py",
-          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "logits.random",
@@ -6005,9 +2898,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca23-logits-independent-review.json",
       "evidence": "ca63-regression-logits-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -6032,56 +2926,7 @@
         "inject_seconds": 3.545607808046043,
         "clean_seconds": 0.308944433927536
       },
-      "historical_evidence": "ca23-logits-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 1,
-            "applied": 96,
-            "consumed": 96,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 1,
-            "applied": 96,
-            "consumed": 96,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 3.662022809032351,
-        "clean_seconds": 0.31446639681234956
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-logits-w03",
-      "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2",
-      "capability_family": "generic_output",
-      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/logits_contracts.py",
-          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
-        },
-        {
-          "path": "fault_injection/b3/sampling.py",
-          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "weight.bitflip_sign",
@@ -6097,9 +2942,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca21-parameter-independent-review.json",
       "evidence": "ca63-regression-r2-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -6125,53 +2971,7 @@
         "inject_seconds": 4.552277352195233,
         "clean_seconds": 0.9879591101780534
       },
-      "historical_evidence": "ca21-parameter-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 16,
-            "consumed": 1488,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 16,
-            "consumed": 1488,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "physical_parameter_bytes_restored": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 4.840245984960347,
-        "clean_seconds": 0.9988187220878899
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
-      "capability_family": "int8_weight_and_w8a8_scale",
-      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/parameter_contracts.py",
-          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "weight.precision",
@@ -6187,9 +2987,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca21-parameter-independent-review.json",
       "evidence": "ca63-regression-r2-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -6215,53 +3016,7 @@
         "inject_seconds": 4.74941337807104,
         "clean_seconds": 0.9935659389011562
       },
-      "historical_evidence": "ca21-parameter-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 16,
-            "consumed": 1488,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 16,
-            "consumed": 1488,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "physical_parameter_bytes_restored": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 4.965293080080301,
-        "clean_seconds": 1.0075445668771863
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
-      "capability_family": "int8_weight_and_w8a8_scale",
-      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/parameter_contracts.py",
-          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "weight.random",
@@ -6277,9 +3032,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca21-parameter-independent-review.json",
       "evidence": "ca63-regression-r2-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -6305,53 +3061,7 @@
         "inject_seconds": 4.736993327271193,
         "clean_seconds": 0.9857235266827047
       },
-      "historical_evidence": "ca21-parameter-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 16,
-            "consumed": 1536,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 16,
-            "consumed": 1536,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "physical_parameter_bytes_restored": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 5.044785018078983,
-        "clean_seconds": 0.9966620081104338
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
-      "capability_family": "int8_weight_and_w8a8_scale",
-      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/parameter_contracts.py",
-          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     },
     {
       "public_name": "weight.zero",
@@ -6367,9 +3077,10 @@
         "C37",
         "C38"
       ],
-      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
-      "qualification_granted": false,
+      "historical_evidence": "ca21-parameter-independent-review.json",
       "evidence": "ca63-regression-r2-independent-review.json",
+      "historical_contract_passed": true,
+      "single_candidate_passed": true,
       "result": {
         "status": "PASSED",
         "cases": 16,
@@ -6395,74 +3106,7 @@
         "inject_seconds": 4.4350805436261,
         "clean_seconds": 0.9913103547878563
       },
-      "historical_evidence": "ca21-parameter-independent-review.json",
-      "single_candidate_status": "INDEPENDENTLY_PASSED",
-      "historical_result": {
-        "status": "PASSED",
-        "cases": 16,
-        "counts": [
-          {
-            "rank": 0,
-            "targets": 16,
-            "applied": 16,
-            "consumed": 1536,
-            "failed": 0
-          },
-          {
-            "rank": 1,
-            "targets": 16,
-            "applied": 16,
-            "consumed": 1536,
-            "failed": 0
-          }
-        ],
-        "full_logits_equal_to_c22": true,
-        "physical_parameter_bytes_restored": true,
-        "baseline_restored_equal": true,
-        "inject_seconds": 4.63595488620922,
-        "clean_seconds": 0.9886813638731837
-      },
-      "single_candidate": "ca63",
-      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-      "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
-      "capability_family": "int8_weight_and_w8a8_scale",
-      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
-      "capability_annotation_source": [
-        {
-          "path": "fault_injection/b3/weights.py",
-          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
-        },
-        {
-          "path": "fault_injection/b3/parameter_contracts.py",
-          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
-        },
-        {
-          "path": "fault_injection/b3/model_roles.py",
-          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
-        }
-      ]
+      "qualification_granted": false
     }
-  ],
-  "historical_cumulative_fault_recovery": 61,
-  "single_candidate": {
-    "candidate": "ca63",
-    "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-    "passed": 61,
-    "total": 61
-  },
-  "capability_family_metadata": {
-    "counts": {
-      "w8a8_quantization": 9,
-      "generic_output": 6,
-      "kv_attention_rope": 20,
-      "vision": 5,
-      "generic_module_output": 13,
-      "int8_weight_and_w8a8_scale": 7,
-      "native": 4,
-      "tp_collective_entry": 1
-    },
-    "scope": "DOCUMENTATION_ONLY_NOT_ADMISSION",
-    "source_candidate": "ca63"
-  }
+  ]
 }

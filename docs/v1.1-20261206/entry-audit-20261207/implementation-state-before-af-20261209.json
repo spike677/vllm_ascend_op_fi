@@ -1,0 +1,2065 @@
+{
+  "schema": "dcat.entry-contract-implementation.v1",
+  "updated_at": "2026-12-09T16:21:46.048186+08:00",
+  "status": "N1_RUNNING_V3_REVISION_PENDING",
+  "branch": "codex/blue-v11-contracts-20261207",
+  "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
+  "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
+  "phases": {
+    "A": {
+      "status": "A2_COMPLETE_YELLOW86_READONLY_REPORTED_RAW_PENDING",
+      "contracts": [
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "model_capability_inventory": "CPU_AND_CA05_A2_READONLY_REVIEW_PASSED",
+      "shared_registry": "MANDATORY_ENTRY_CPU_AND_CA06_NPU_REFUSALS_PASSED",
+      "readonly_observer": "CA05_A2_REQUEST_ROWS_REVIEW_PASSED",
+      "remaining": [
+        "黄区.86原件包到达后离线评估；0.30现场绑定方案待负责人审阅"
+      ],
+      "execution_frames": "CA10_TEXT_B8_8K_VISION_FULL_LOGITS_IDLE_CLEAN_PASSED",
+      "host_control": "CA11_A2_FOUR_PROFILES_OWNED_PAUSE_CLEAN_RESUME_REVIEW_PASSED",
+      "foundation_bindings": "C23_C36_C37_C38_CA14_A2_REVIEW_PASSED"
+    },
+    "B": {
+      "status": "C12_A2_COMPLETE_C11_AND_KV_PENDING",
+      "first_group_names": 13,
+      "cpu_tests": 410,
+      "cpu_passed": 407,
+      "cpu_skipped_to_image": 3,
+      "candidate": {
+        "candidate": "ca18",
+        "published": false,
+        "frozen": false,
+        "files": 264,
+        "source_manifest_sha256": "fd23c3ed780181a9dafabaf2e320678a3e4d047ed2d438e119560456043443bc",
+        "wheel_sha256": "fadfe5e666a291798d263f489f2515385c382dfe6e8a0935f490578e014084d8",
+        "archive_sha256": "8b742795e3a6dcf55e1894f54bf95a2ff275f4b1fa3b4d97e3cf67552fada954"
+      },
+      "a2_verified": true,
+      "preflight_correction": "ca15 no-device passed; controller receipt-path join fixed and dry-run test added before any NPU launch; unequal per-rank capture page counts allowed without missing evidence",
+      "no_device": {
+        "status": "PASSED",
+        "tests": 410,
+        "skipped": 0
+      },
+      "passed_in_prior_candidate": [
+        "activation.swiglu_precision"
+      ],
+      "next_group": {
+        "contracts": [
+          "C04",
+          "C05",
+          "C06",
+          "C07"
+        ],
+        "cpu_tests": 425,
+        "cpu_passed": 422,
+        "skipped_to_image": 3,
+        "A2": "INDEPENDENT_REVIEW_PASSED",
+        "C06": "Prepared not exercised by current float branch; remains unknown",
+        "note": "development sources newer than ca18; separate candidate required",
+        "candidate": "ca19",
+        "no_device_tests": 425,
+        "source_manifest_sha256": "1f3d40a8d9c92cc0d4852c4f6b8b2620645a5752b9a5e3f0b40210260b63bcfd",
+        "review": "ca19-quant-independent-review.json"
+      },
+      "first_group_review": "ca18-module-independent-review.json",
+      "parameter_group": {
+        "contracts": [
+          "C32",
+          "C33",
+          "C34",
+          "C35"
+        ],
+        "candidate": "ca21",
+        "status": "INDEPENDENT_REVIEW_PASSED",
+        "cpu": {
+          "tests": 446,
+          "passed": 443,
+          "skipped_to_image": 3
+        },
+        "no_device": {
+          "tests": 446,
+          "passed": 446,
+          "skipped": 0
+        },
+        "plan": "parameter-binding-plan.md",
+        "source_manifest_sha256": "aff6c52f5071d515b06d33ccee3547eb752acc92c2255ffcacfe1ef2ef44a9e2",
+        "review": "ca21-parameter-independent-review.json",
+        "seconds": 1742.6074331449345,
+        "raw_archive_sha256": "2a50232732b56886e8a77af7a041eaebe3eb393ca6d5426ee8b8628725eb5746"
+      },
+      "logits_group": {
+        "contracts": [
+          "C08",
+          "C09"
+        ],
+        "status": "INDEPENDENT_REVIEW_PASSED",
+        "names": 4,
+        "fault_math_changed": false,
+        "candidate": "ca23",
+        "cpu": {
+          "tests": 459,
+          "passed": 456,
+          "skipped_to_image": 3
+        },
+        "no_device": {
+          "tests": 459,
+          "passed": 459,
+          "skipped": 0
+        },
+        "source_manifest_sha256": "46da7975f1431a8b3f425e5e5cadfbb14f780d6e9e7a1da579a734a32de04b20",
+        "window": "ca23-logits-w18",
+        "controller_pid": 745493,
+        "previous_failure_review": "ca22-logits-failure-review.json",
+        "review": "ca23-logits-independent-review.json",
+        "seconds": 1125.7170961350203,
+        "raw_archive_sha256": "59c900bad5d66212a1ab3ed792d24c3abe411b62926d248f8b053dbbe7026164"
+      },
+      "vision_preparation": {
+        "status": "INDEPENDENT_REVIEW_PASSED",
+        "candidate": "ca25",
+        "source_manifest_sha256": "4d6416ca6f9bf029c77ee8f1de4600e822b62c67c232a878d4cfb19d236c4c17",
+        "cpu_tests": 467,
+        "no_device_passed": 467,
+        "plan": "vision-contract-preparation.md",
+        "window": "ca25-vision-w20",
+        "controller_pid": 873021,
+        "no_device_tests": 467,
+        "prior_failure": "ca24-vision-failure-review.json",
+        "repair_scope": "CONTROLLER_ONLY_WHEEL_MEMBER_BYTES_UNCHANGED",
+        "review": "ca25-vision-independent-review.json",
+        "seconds": 1103.2081105872057
+      },
+      "rope_preparation": {
+        "candidate": "ca28",
+        "status": "A2_RETEST_RUNNING",
+        "source_manifest_sha256": "dc6986bed3f8c2e5a254173fd8cb6e31af578c41d90dc0eccc0511d2a38e45f2",
+        "cpu_tests": 476,
+        "cpu_passed": 473,
+        "skipped_to_image": 3,
+        "no_device_tests": 476,
+        "contracts": [
+          "C13"
+        ],
+        "C14": "MLA_NOT_OBSERVED",
+        "C15": "REQUIRES_KV_WRITER_READER_RECOVERY_PROOF",
+        "long_prompt_tokens": 4659,
+        "review": "ca28-byte-comparison.json",
+        "A2": false,
+        "prior_candidate": "ca26",
+        "window": "ca28-rope-w22",
+        "extra": "ONE_READONLY_SAMPLING_REQUEST_AFTER_ROPE_NO_INJECTION",
+        "controller_pid": 1002244,
+        "prior_failure": "ca27-rope-failure-review.json"
+      },
+      "sampling_preparation": {
+        "candidate": "ca31",
+        "status": "A2_RUNNING",
+        "cpu": {
+          "passed": 484,
+          "skipped_to_image": 3
+        },
+        "no_device": {
+          "passed": 487,
+          "skipped": 0
+        },
+        "controller_preflight": "PASSED",
+        "source_manifest_sha256": "b9f58d8c7525e4795f809ad663808342181f15ae973f9b575d3bda20ed3090ae"
+      },
+      "rope_group": {
+        "candidate": "ca28",
+        "contracts": [
+          "C13"
+        ],
+        "status": "INDEPENDENT_REVIEW_PASSED",
+        "review": "ca28-rope-independent-review.json",
+        "seconds": 957.1599485860206,
+        "raw_archive_sha256": "6d1f38093a1e54678cc0b33cdf9f102a6dca280ce6cfdc8d6ebe47c999136b2c",
+        "C14": "UNKNOWN_MLA_NOT_OBSERVED",
+        "C15": "UNKNOWN_REQUIRES_C16_C20"
+      },
+      "collective_preparation": {
+        "candidate": "ca35",
+        "status": "BASELINE_BOUND_REAL_FAULT_PENDING",
+        "cpu_passed": 492,
+        "no_device_passed": 495,
+        "plan": "collective-contract-preparation.md",
+        "failure_review": "ca33-collective-failure-review.json"
+      },
+      "sampling_group": {
+        "candidate": "ca31",
+        "contracts": [
+          "C22"
+        ],
+        "status": "INDEPENDENT_REVIEW_PASSED",
+        "review": "ca31-sampling-independent-review.json",
+        "seconds": 811.8774169581011,
+        "raw_archive_sha256": "f922fb3e3f6523203deb3886455d8a3b86ca732470415f5d0581ac161d0b5e02"
+      },
+      "collective_latest_failure": "ca35-collective-failure-review.json",
+      "collective_next_candidate": {
+        "candidate": "ca37",
+        "published": false,
+        "frozen": false,
+        "files": 354,
+        "source_manifest_sha256": "6a1dc073b71842dd978e820a84cc70472623d3ec5cf62924ac104568850d7a3b",
+        "wheel_sha256": "fe1b5e36e425ac4e14e197b8e1d0b1d0ab2d0fb65585fab0f3ab4e75f9b50612",
+        "archive_sha256": "642a229a0790c8bf1ebbdf5e79c93022e58a3e1b67ac177323179835b0d383c3"
+      },
+      "collective_review": "ca37-collective-independent-review.json"
+    },
+    "C": {
+      "status": "KV_TEN_PASSED_C21_RUNNING",
+      "kv_review": "ca50-kv-independent-review.json",
+      "pending": [
+        "C21 actual wrong-slot write/consumer/recovery",
+        "C15 pre-RoPE reference join",
+        "C25-C31 Native contracts"
+      ],
+      "alias": "BLOCKED_C22_FAULT_OUTPUT_MISMATCH_RECOVERY_PROVEN"
+    }
+  },
+  "deployments": {
+    "A2_026_Qwen38_TP2": {
+      "bindings_passed": 16,
+      "total": 38,
+      "status": "CA25_CLOSED_PASSED_CA28_STARTING",
+      "name_states": {
+        "unavailable": 0,
+        "unknown": 27,
+        "available_unvalidated": 38,
+        "validated": 0
+      },
+      "evidence": "ca25-vision-independent-review.json",
+      "live_open_names": null,
+      "last_verified_open_names": 38,
+      "live_bindings": null,
+      "last_verified_bindings": 16
+    },
+    "yellow87_030_V4_TP8_EP": {
+      "bindings_passed": 0,
+      "total": 38,
+      "status": "LIVE_SURVEY_PENDING",
+      "injection_allowed": false
+    }
+  },
+  "runtime_changed": true,
+  "NPU_window": {
+    "window": "ca28-rope-w22",
+    "status": "ROPE_FAULT_RECOVERY_RUNNING",
+    "controller_pid": 1002244,
+    "started_at": "2026-12-07T23:32:13+08:00",
+    "deadline_seconds": 7200,
+    "isolation_policy": "NEVER_STOP_OTHERS"
+  },
+  "rc1_changed": false,
+  "tags_changed": false,
+  "LATEST_changed": false,
+  "deferred": [
+    {
+      "name": "semantics_free_random_tensor_perturbation",
+      "status": "FUTURE_EVALUATION_ONLY",
+      "requirements": [
+        "真实消费",
+        "所有权和恢复",
+        "新公开类别/配方版本"
+      ],
+      "existing_capability_fallback": false
+    }
+  ],
+  "readonly_extension_changed": true,
+  "cpu": {
+    "status": "PASSED",
+    "tests": 431,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3,
+    "skip_reasons": [
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image"
+    ],
+    "seconds": 7.467999999993481,
+    "files": {
+      "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+      "fault_injection/b3/acceptance_trace.py": "07a342a7d6d3cb88d3c1a97222da609fcf6cae6d4be2f4e3badcd2cc08b71964",
+      "fault_injection/b3/alias.py": "625063c6fd172896a257a4b833c9753d1cf9ac5a5547b3dc6a28719250ae3014",
+      "fault_injection/b3/attention.py": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de",
+      "fault_injection/b3/capability_inventory.py": "0ea4c27122f3dfb2482212da3dea30d41d52e7ae7e7d90dfc15226149f6123be",
+      "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+      "fault_injection/b3/communication.py": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d",
+      "fault_injection/b3/consumer_aliases.py": "5ee5b43493f0ff64b1bef8cbd3dab57214cf5664c4f8990f9b0c2ef862b7dc0d",
+      "fault_injection/b3/contract_dataflow.py": "e572a983cd19d2425d0d85595957528e053164e3a2f99b84ca5f8b6a43f27e27",
+      "fault_injection/b3/contract_observer.py": "161e3fa15519f70f6d7a31dd2b5717d88b30325896b43157d9361779b97377e2",
+      "fault_injection/b3/contract_runtime.py": "ba98d7eec664559e08ed10c2c784ed48eef664f7bdcc38032e04ce02e88207e8",
+      "fault_injection/b3/contract_survey.py": "73ac4bdcab87cf10d7b07a9bd7343ce931c0ccc9df8daf656829fa169696f8b4",
+      "fault_injection/b3/control_contract.py": "2edad21a91364d46043565f234d179bf9ce42544e88034d1b82170f01e630078",
+      "fault_injection/b3/deployment_bindings.py": "e8fd86c6cd86c1f5039fd350a6eed1404d1709631514e1a580bb780c4b233434",
+      "fault_injection/b3/entry_contract_catalog.py": "0ebbb22ed11084f8abb4db42810258ec3f0f618d8e4b62e33c3d4e7c36d7ce3d",
+      "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+      "fault_injection/b3/environment_runtime.py": "37584b37e070ef32da77890686980267c9b3de5b6fcfeef125fb6df4b250b843",
+      "fault_injection/b3/foundation_binding.py": "a98393ea0745707b21e7784e206ad5d774df60d1c6c25b75629d78e84a11cd4f",
+      "fault_injection/b3/foundation_protocol.py": "8e4008b5d7e1acea4234c6dbd4bdfd12b58102e0631ed625d26af18c83ad2c60",
+      "fault_injection/b3/frame_evidence.py": "9bbc010e20c5712170f0e781a2e0a6d9c96d8ab6cb43abcad1ae60967d542b5c",
+      "fault_injection/b3/generic.py": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+      "fault_injection/b3/generic_catalogue.py": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c",
+      "fault_injection/b3/group.py": "d23040154cf0e018e478dcd2a4481d1f8bc1777382a0856f5c1f43665a8601ea",
+      "fault_injection/b3/kv_misdirect.py": "f6e5ed48c91a47cdafb62e8de0cdfe216371c37fdbf3cb9a32e652b43dc4bca7",
+      "fault_injection/b3/kv_trace.py": "8fed70497f38d6d03a9af88c832e12eea67f6c7b3257a44501877c886ec0344c",
+      "fault_injection/b3/matmul.py": "c051e6af46825d981ceb44ae26163e016ed3d8afd6dc80c3ba0efa9bdd621e59",
+      "fault_injection/b3/measurement.py": "e9c9cdc83d504f66366cdb313fe44d1df33375b70a08a0815fe2a93dca0b3974",
+      "fault_injection/b3/misdirect_trace.py": "6eb2b645006b73ac835ee6da93f4ff4645688431747b2659ce12738a5c640066",
+      "fault_injection/b3/mla_admission.py": "ccb1fd246b14d9d7dad088f4452e5a2e9dce0e5ad6fd3e0380191d94a8d1d473",
+      "fault_injection/b3/mla_rope.py": "94a057ac17c3d1a2adcfa416ced9c00ba3e9ebc48252e51fda9a8910cff345fb",
+      "fault_injection/b3/model_plugins.py": "64a904a203a69210c893f79d517f33f2e4e1c8ee1623191a66842c75954e92b1",
+      "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+      "fault_injection/b3/model_roles.py": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74",
+      "fault_injection/b3/module_contracts.py": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c",
+      "fault_injection/b3/native.py": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81",
+      "fault_injection/b3/native_trace.py": "7f7923d90c081329f7c5c175094ca3f8e179b0ac8c4b3cba36d278d9adb3f500",
+      "fault_injection/b3/opaque_consumers.py": "fc67b753a5cdf8241336fe69b7d937777bec0dd39f8d23010af279cc4d39d58a",
+      "fault_injection/b3/prepared_linear.py": "a38c5ca670018609d0d25f1c784d9f44a7cfcaac310990000000661c151ef978",
+      "fault_injection/b3/prepared_runtime.py": "99e4fbdad21e5e194c69e5e50be8f805430f25578e81542e7a3d6009b26c6677",
+      "fault_injection/b3/primitives.py": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+      "fault_injection/b3/quant.py": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba",
+      "fault_injection/b3/quant_contract_join.py": "06c268932445002ca0d9728ae5ab591059bd17c2a7b79867f7c2a72f2550b1e6",
+      "fault_injection/b3/quant_contract_observer.py": "717a956a23c0276d5beb4a998b4e07d2ca3d4a044a9961056ed027d053691b13",
+      "fault_injection/b3/quant_contracts.py": "9e2580cc18ce4e5bde9b8e4604804be1e0903b6c510396d70142b04e779795c4",
+      "fault_injection/b3/quant_trace.py": "c4d5029f065ed21d6d726375038e7ce46676635c93fe873c2660741e56eae04f",
+      "fault_injection/b3/recipes.py": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f",
+      "fault_injection/b3/reviewed_source_contracts.py": "f7b0c5cd77fc4b6f9c8beba280e2baa7dec277b517e59fcb0bf4c877b1c33203",
+      "fault_injection/b3/reviewed_source_contracts_030.py": "42564ffb9e239d67cca729d97f3713d22633022283310d37bb4fbf7b586977bd",
+      "fault_injection/b3/role_table.py": "d2cf41c6b3560898129b3f67ba6494d8884fa10e7004a1c780de81dab23ebec8",
+      "fault_injection/b3/rope.py": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811",
+      "fault_injection/b3/row26.py": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b",
+      "fault_injection/b3/runtime.py": "3ffa833fb56e1a62a74ca1ff6f948984016b3dcbb977062bb32ceacfc014324c",
+      "fault_injection/b3/sampling.py": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e",
+      "fault_injection/b3/source_contracts.py": "0620c84c47c4884f1ccf670a68790d9f79a22bb554fbe8f6ecb83837b20d56c0",
+      "fault_injection/b3/stack.py": "f60c1a332d9d9b4a6b460402268977f95d439cfee4af6878e7536ebdc74f85d4",
+      "fault_injection/b3/stack_probe.py": "39ec3b9ea4bd02bae375ccb3a8b69f3a2ac08a544ed72efa4c2479600942e8e0",
+      "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+      "fault_injection/b3/survey.py": "eed82021f536a763b74a9def13a1692336e8cc1e282847cca4f4b816613af3aa",
+      "fault_injection/b3/survey_compare.py": "50a6a614af501224a55ddb398b52bd3e2f6e18faa4ccc0f50e59bc67d2af43f5",
+      "fault_injection/b3/unreviewed_path.py": "00af3f6a721239933d65a11151b1a03d8d7981ca7e146ad586e1c5691f2da578",
+      "fault_injection/b3/v4_moe_contract.py": "c52306139ec7f2887133e6e55c5226351723230cc862f776328a2d91127fe0a3",
+      "fault_injection/b3/vision.py": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a",
+      "fault_injection/b3/weight_trace.py": "d911958aae2fa5afc759a15a51f9e7beeea30ca9e1e84a8c475ab3c7cc1078ad",
+      "fault_injection/b3/weights.py": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae",
+      "experiments/v11_20261206/actual_reference_calibration.py": "23f1140ae7f867db9f5ce68d24a4390075d534e2a3697ea47109987727dd51f0",
+      "experiments/v11_20261206/actual_reference_replay.py": "9dab92fa54d9ec6887d23fbea451fe2616a7e493984033cb78f03935c2f8d90a",
+      "experiments/v11_20261206/batch_request_ids.py": "96a33d69e81527f1ea27b33c7bd3dc3d16bbc8f6cc92a2c23636e8f0d900727f",
+      "experiments/v11_20261206/batch_v026.py": "3af913ac155e47ec974f8c19d8008a24a69371af69431b48f785d555ea611c30",
+      "experiments/v11_20261206/build_030_source_contracts.py": "e323c5d6e6edbee8ceeeb148405cded85d8ee073ce1335851c71a4947308329c",
+      "experiments/v11_20261206/build_candidate.py": "f364a3b1961dafd283e360ce154e12fc68c77762ab44d833581ecd950b90c125",
+      "experiments/v11_20261206/build_source_contracts.py": "ff8dce3f8af6dfc40c5908e426f95eda7fc86cf5e1f838cde23f86eccf2417c0",
+      "experiments/v11_20261206/card_guard_observe_only.py": "d36c8cb2873aeadaef384c47cc4398910c6cb7a53b8f95e96b72c546beedc9ff",
+      "experiments/v11_20261206/check_device_reference_candidate.py": "b696cd43fd098e64a33feb96b79060d433336a5b6a39c505b5b8d3cc3e8bea23",
+      "experiments/v11_20261206/compare_installed_python.py": "77bd749d331ecba253f7cc9015dc67c965c559ed8366e449378803e8cbd7d450",
+      "experiments/v11_20261206/config_campaign.py": "8317cca98a899b0918ffce1ffaef049abd89121271c8ddc97c9eb0d564993c7f",
+      "experiments/v11_20261206/config_review.py": "790b368df9700a59aa84c825a7a84158f464514448f2b91f6afb39b7c974d1ce",
+      "experiments/v11_20261206/contract_b_module_window.py": "46d22ed6261d4e83836736e38687c645e4943df40f3a59f66ec5be69282a1f8f",
+      "experiments/v11_20261206/contract_b_quant_cases.py": "42d1f8208e17631ffa8aac5e1c7c210f52d20d8294bdb8da849e0ded4cd24989",
+      "experiments/v11_20261206/contract_b_quant_window.py": "724cc119e0a53820eccc0706672f66933e3085c85391c546d5cc0429b479f860",
+      "experiments/v11_20261206/contract_foundation_window.py": "21ea92630acb8ed624f831fd05a53afa3521ecc6f227117d3a34ed72f55ce16c",
+      "experiments/v11_20261206/contract_protocol_window.py": "c68743e004d5b2ef5313d9e4bf10e623e0a6f4e0bbf2bfa789a972c48f5ff77c",
+      "experiments/v11_20261206/contract_readonly_window.py": "9fc18b5aa9aa60dc96195c2996c8149f81525e95399c488347dd1322d8457ed2",
+      "experiments/v11_20261206/contract_survey_client.py": "dd64242f5b1b5e3b5cce710db168890c5021080a7e7b17336cbae746d2726a4f",
+      "experiments/v11_20261206/contract_survey_server.py": "e9db793268c0847a2fdfa91ded911caaf064d71889fae76cd87768574a1bd991",
+      "experiments/v11_20261206/daily_byte_compare.py": "38e9949e8e400b3f7f9ad2703d95608ec84f123b88160c594ead5cd8b8b5fe9f",
+      "experiments/v11_20261206/device_reference_candidate.py": "70fd3c5b09f7770949ffcf9a1ffdfab679cbbb23b5ef1ed25912f8ac5645ec63",
+      "experiments/v11_20261206/export_contract_survey.py": "f9e5d9afeb71f6128ce9584e553c9b9c3e1c0410cd0df52c080132d0b386db56",
+      "experiments/v11_20261206/head_artifact_reference_diagnostic.py": "a2d72957ca19ed407ed22607d1c7c37fcd7690d7b6d6117ece78d787c2e14392",
+      "experiments/v11_20261206/head_reference_diagnostic.py": "d8432a36825d4eae6f8214b4b10313ea98be5f7e564327ed9d10371c3c81d2a6",
+      "experiments/v11_20261206/installed_check.py": "0ee29b0d21e59eae1b9613451aecd77b675acbc522b08788326d981f6757ea5c",
+      "experiments/v11_20261206/internal_recipe_mapping.py": "6fa1510d49576203e4fa22ecbe28293011fb4c643d6c5fc705641ce4234f8167",
+      "experiments/v11_20261206/kv_reference_diagnostic.py": "79e89a77d521d0daeae72558314ecfa195ccaf13476fd3b52d42beeb651b0e48",
+      "experiments/v11_20261206/launch_contract.py": "98ccc3c98cb09f994566b15413a8b889232001d331f033886309a2e2127f5b7f",
+      "experiments/v11_20261206/m030_source_fixtures.py": "e7af2cb6d42864cbc78ed89a497517146d18dcf24ec1f01d3f9adeae414afd1c",
+      "experiments/v11_20261206/m_executor.py": "87a120b00008e54ee02c79dadb3c5aa8efc595e3509afde0eeda1a2cd8ba3ada",
+      "experiments/v11_20261206/m_inject_review.py": "11b25ad5a8dee8cb51ed44a3a1142a03c27cbcf672c0374af7bd207638501bdf",
+      "experiments/v11_20261206/m_preflight.py": "ef5ed3b267a05cd4b86b29d46f7d64f450b58d50e26110cf2b3207162c9db743",
+      "experiments/v11_20261206/m_preflight_cases.py": "bb77d3d3ec99743950bf409c591235c9799cb0f6b41014ec5a59600bd1872a25",
+      "experiments/v11_20261206/m_registry_cli_preflight.py": "7e6511edeb0cf41005215029b0952f8f5c9262046be8532ef1b04475df4be6dd",
+      "experiments/v11_20261206/m_window.py": "0c0d178c593694711203cd023c075aea8867466a868e304497608274896d75fa",
+      "experiments/v11_20261206/native030_build.py": "ff1601b46184f6dccb6e229afb93423bea2773679bb181d353d1fe449c3291e5",
+      "experiments/v11_20261206/native_dependency_check.py": "06bc2f5db351ae8065d9f9ca29f7620f2d2aef9eb202a9b7db50a5cf61f0ea62",
+      "experiments/v11_20261206/native_environment_bundle.py": "d7aa9dbf969b06c4c145fa6e4215800a28cdacf9f847d8c15ada8f7783363b97",
+      "experiments/v11_20261206/prepare_contract_launch.py": "a941b50a4f935a635575fd07eec14d224c61866d8524107a7c576f000191a9d8",
+      "experiments/v11_20261206/public_stack_review.py": "83f7b503439ae5d35b6fdd7c1727f065b2f6c7def7f0f22ff4f7fbc06ef757c7",
+      "experiments/v11_20261206/quant_boundary_diagnostic.py": "5cf2851bb8847819fc5ab34b7dad9d15fa52612ccb26bc1549036abd559ce1e1",
+      "experiments/v11_20261206/quant_math_diagnostic.py": "5bedba6881ba11f7417f824592ba8cf20e284b4e3b6cc25a6145d42ba649efcd",
+      "experiments/v11_20261206/rc1_acceptance_executor.py": "18bcb0b848f52a9eaaeafe31971966273686c74dac6ba51008969a8e70c4aea6",
+      "experiments/v11_20261206/rc1_acceptance_review.py": "3d395655d2599b81444ce4e222c3627fa6a7fc39697ba0f58fb973d18156bb48",
+      "experiments/v11_20261206/rc1_candidate.py": "1d03dc081e1aa71552946aa4136f4ac7977c2ae7c28400549fbee9d67fff9ba8",
+      "experiments/v11_20261206/rc1_continuation.py": "13aa3883984491e7cdbf6bfff425092c71b5b0d89313cd5757f2833e0013575c",
+      "experiments/v11_20261206/rc1_daily_compare.py": "e99f41d325c260159caa78cc0bd02ef7349cc83802b22775412b683f20f4abd6",
+      "experiments/v11_20261206/rc1_daily_executor.py": "204d066f24e314c07d003a5fa9cc675ddce3808da54610479059594104160c34",
+      "experiments/v11_20261206/rc1_deferred_review.py": "659824ccc2c7a284c72094e70fb2013a0139c9f043076803af9ce658c758cb28",
+      "experiments/v11_20261206/rc1_environment_identity.py": "a1a795ad5aa11720616c0982ddc8009dae63233a96cad6f38b058b5548d18c03",
+      "experiments/v11_20261206/rc1_identity.py": "0cfef7e666f64d0077acf28934083882aed010b0055afdaf954bc6b705cd57fb",
+      "experiments/v11_20261206/rc1_l3_review.py": "f5ba227fe0e9e05154d29af2143438128b069278f7bd360c01706370733c64b0",
+      "experiments/v11_20261206/rc1_long_request.py": "22d3ada9250fe35c94156d644f824ee3c4190b9735996be5467cec21c4ec2d7b",
+      "experiments/v11_20261206/rc1_nan_words.py": "17c4e51210a9b27d7888102c095097bde80f68159d3932c9318d7d24cf822bd2",
+      "experiments/v11_20261206/rc1_negatives.py": "52c359b69a26bfc4c2df8b89dceae0122e3cea3ce9256bb9834987fdf2bd23b0",
+      "experiments/v11_20261206/rc1_profile_executor.py": "94e5df22e41e35f88e2592cc00de1fd39a2de1d52385d23ceaabd2c9866446bf",
+      "experiments/v11_20261206/rc1_profile_review.py": "a610a8b8fbbe7d4f3955d53dcba8744ae83b24f693282e00fd8ed040488e38d5",
+      "experiments/v11_20261206/rc1_registration_review.py": "b43120dfa10c9a6585383f2ec8e6820c3e9d6521d4859f486511c576f6de469c",
+      "experiments/v11_20261206/rc1_semantic_review.py": "067448966eb861a3dda7a64a533dfcb361210620b922567c45c5800c701da133",
+      "experiments/v11_20261206/rc1_survey_policy.py": "eddf80a3d77919ceffe51d97eac3d3011a11ed7b3041392e312d91a8eb710e4e",
+      "experiments/v11_20261206/rc1_survey_supervisor.py": "7e78293a86dbd5a6f8b15f6a6b29891076f248719e08cba58aa1d26a65bd6dcb",
+      "experiments/v11_20261206/rc1_window.py": "2066517b62100ef108149d865f8d193641311c5e8f6e1dd780e4918a4419b823",
+      "experiments/v11_20261206/readonly_launch_identity.py": "97ce3f7f967773644aa3ce8a11d33f7d1456486b716e207ccf0cd898e92f094b",
+      "experiments/v11_20261206/review_contract_foundation.py": "5f5e27be2d2f1a878b9a80e9f4e92b39b56da6b92240008b054dbf13421943cc",
+      "experiments/v11_20261206/review_contract_window.py": "be9c3bddc1c0a73542d63767ef8359c8374636a0fa1bdde146112b7f9fe088b1",
+      "experiments/v11_20261206/review_foundation_protocol.py": "e52bc0f4bb290c73048356edfb033d35c745c5809889c094a822485d74f54bf4",
+      "experiments/v11_20261206/review_guards.py": "333da4d38edca7358c9e420d8468df06e3a443e984df316a6f732c6040b90c6c",
+      "experiments/v11_20261206/review_kv_zero.py": "11ce6248a03ba52ea835248045f3497f26b9071df07432da39327ed4b91a8ce6",
+      "experiments/v11_20261206/review_m_archive.py": "75a9339034a0c001a4ac3295723b2a5348e2e7200a1bcae69c459058882b61bf",
+      "experiments/v11_20261206/run_cpu.py": "dca700b1ee29f6f125aa93e58c6b9d702efd50ba205de2320590cc011f213d2b",
+      "experiments/v11_20261206/survey_result_review.py": "44bcc5f54e55933e12a185595358f3884ae1fb969b6257388a7a17d59ce3bfaf",
+      "experiments/v11_20261206/test_030_runtime_paths.py": "a46fe41daa93bf1d0f4ae9a5d30c5afe809c5ac44f8f0d8f4393642f3272b2dd",
+      "experiments/v11_20261206/test_card_guard_observe_only.py": "09fba9cdfa0fdd258d541c6d7622bad871163505ec4388604c51b4f20fa39013",
+      "experiments/v11_20261206/test_contract_client_coverage.py": "091611db9417c304d85832321cd7267342fc52b19c8bcc95a3a5649544d68817",
+      "experiments/v11_20261206/test_contract_dataflow.py": "aa7bfab4a8cb83f56d381de233a27920e0fb37ed709c8278fc3cf93d6a23a27f",
+      "experiments/v11_20261206/test_contract_export.py": "d948c817f0a8a0391cc6754060254e3a7c65f918d57eecd4cb4dedc63669b002",
+      "experiments/v11_20261206/test_contract_launcher.py": "663bb71b6dbd7688e7bc8ca3d5983e8cf81df6ac0d8815285c952deff4e0276c",
+      "experiments/v11_20261206/test_contract_observer.py": "ef6c5ba281ce602b7128dac4ec9f1d75e0259090d6775acab819a5cddd8b0806",
+      "experiments/v11_20261206/test_contract_runtime.py": "1db0c8d6f3d940601bf02f305b64e7e652919fffdc22ee495b5e656f2d06ba60",
+      "experiments/v11_20261206/test_contract_survey_server.py": "610d64cf806c681750674bb530a50ab9026431c4893c86d621adb2d9b691c481",
+      "experiments/v11_20261206/test_contract_topology.py": "a4f402e3cad6aa9a6afb990c018b92121e304888894ca5572367ec0b52bc9e82",
+      "experiments/v11_20261206/test_daily_byte_compare.py": "2aa733dd3569c2cb38139ab1506b4b6921f7854b5a2eeaf7485f1b8cce6b2d7d",
+      "experiments/v11_20261206/test_device_reference_candidate.py": "c5a4fa73ba38812fb561f41067c0862d58b2a94573d9383a16453081f7b2314e",
+      "experiments/v11_20261206/test_environment.py": "59f78572bdfc77ed12f2cdd5664becea73abf1695bd32c1d0de128667d47c44d",
+      "experiments/v11_20261206/test_foundation_binding.py": "8d0a2a99c086c3bbc3dc7145936035b333f4d8ef9d7c9bdae25368300da5712d",
+      "experiments/v11_20261206/test_foundation_control.py": "9e3b7c81a54a10138844b74bd8a36fd3599b8898a42e3df591276057097bc936",
+      "experiments/v11_20261206/test_foundation_protocol.py": "7cd336c0f49a876b2916d6056028aadd994f502f6efe64740e7784d5a701f9cf",
+      "experiments/v11_20261206/test_inject_proof.py": "39b78440e78a913a2f9718cb4bb4769a9a2d80b401cbf8caaa6f6401d1ed2f9f",
+      "experiments/v11_20261206/test_launch_contract.py": "2beb55dc59d0170c91ca918f5d5c6e46cce9ba2edad1afbb75dfe0a670b9d54c",
+      "experiments/v11_20261206/test_m_window.py": "f825e7ad65d30a2d1f7f088d9bb257a64e97f85b4cae6f79dbbeb649f61b4d89",
+      "experiments/v11_20261206/test_manifest_comparison.py": "a7533963f39677c44868936615a807f3f99bd4b2d04148e31642a2c478410c77",
+      "experiments/v11_20261206/test_mla.py": "fbac5bacf7d197ae61effa58936acd8c8615b2e4bc0855ad62d50f8157d99292",
+      "experiments/v11_20261206/test_model_roles.py": "c0805491e0c38b723f3aa9da2b0945702a0bb9b721492edcf3c7255cdbc2ea32",
+      "experiments/v11_20261206/test_module_contracts.py": "568e34741a35c4d400a6b5a6c558931b32fdbe107d8ba6131c1e1728b3218928",
+      "experiments/v11_20261206/test_module_window.py": "efb17f460ef60556d812411f1b48f21f4e052798738c5a6dc68fc3b047b1e957",
+      "experiments/v11_20261206/test_offline_contract_assessor.py": "cd1c95e06da360f35c4107d5d63571b2d604124a364b3506e7f0a79bcad05918",
+      "experiments/v11_20261206/test_prepared_linear.py": "507b40e78b7556611e2bba54627893fb8b97e088d414daaa9a6cc3d8bcc3f488",
+      "experiments/v11_20261206/test_prepared_runtime.py": "57cc7fbb09c0d91978e83b1b8b3dfad78f07a497c99c26ebd74f06438c4dabe3",
+      "experiments/v11_20261206/test_protocol_inputs.py": "731eb62540e45b08aadc6c356b47aada4466deb9ccc8d27650b64b96aa070862",
+      "experiments/v11_20261206/test_quant_and_plugins.py": "2826f7ead3c62b119cec9681d4094f9b09c582c7f8a9862ebbe4014baa895a8a",
+      "experiments/v11_20261206/test_quant_contract_capture.py": "c8f06a9efd6974d4d2bbab588ba5058465a83195ab39b3b3e4a68f2625f95512",
+      "experiments/v11_20261206/test_quant_contract_join.py": "60e57454bfd04803867e8764cf3f52cebc466a99bb395ee3c5daccc8c761b41c",
+      "experiments/v11_20261206/test_quant_contract_options.py": "68e9817c4f5157dad6882ec3be0ef94fdebf5879f7713127ae2183657b8513f1",
+      "experiments/v11_20261206/test_quant_contract_pipeline.py": "4ed2d2a2eed6508bb7cc13b7ddfd082d2b262ae4378cbd7b2abc69a972ece604",
+      "experiments/v11_20261206/test_quant_window.py": "99eabb90950226af3a4179bef3804c48c18f6a9ba4ffcb65d99e7ffc80f4bfcd",
+      "experiments/v11_20261206/test_rc1_acceptance.py": "74e3b6e5490ce43058765e54ee9ffbebbe6742feb5ea7d35cde2ce7515446040",
+      "experiments/v11_20261206/test_rc1_candidate.py": "dc08505141dd4bf08c9a9303d0cc954db95edf9fe0d2b38d76872d21377cd93f",
+      "experiments/v11_20261206/test_rc1_continuation.py": "94d364e76ccc06aebd90ddee83d25d7652a090f10e60c5dd502c245d0242f53b",
+      "experiments/v11_20261206/test_rc1_daily_compare.py": "48a6c6decfb27873c7d140a65c09999d43bc9db9412e3c220b6790ee15276910",
+      "experiments/v11_20261206/test_rc1_deferred_review.py": "efc1c5f52534b47789af4b68bf1f2c031fc819330c0adae64e3fe6fee43af292",
+      "experiments/v11_20261206/test_rc1_environment_identity.py": "aaa56705007f69191f3c209d41cfa6af37f069a986ba1ae3ba4507b48561c875",
+      "experiments/v11_20261206/test_rc1_l3_review.py": "a24a4c1156d67fd60e032550789c4c6cf6d9d6bbee09c547f1c34176b76d8680",
+      "experiments/v11_20261206/test_rc1_long_request.py": "5156f6cde1ded4bc45381ec84e42efb4756b03febb35fa377e0a5d05fb56ec01",
+      "experiments/v11_20261206/test_rc1_nan_words.py": "520c35140e37f8dd9a35a223ea1593dcc887791b725b08c97e380291c50f1a03",
+      "experiments/v11_20261206/test_rc1_negatives.py": "b3fc1b62dde77c309257ed394a84f4e8d69fc41b4639720016ff817a8d12d3dd",
+      "experiments/v11_20261206/test_rc1_profile_review.py": "eb419eeb2ae67f31afbc694359bea50bbdb7c6034774dac9addbfa4d5e4eeb41",
+      "experiments/v11_20261206/test_rc1_profiles.py": "9a3123743147491338cac2a894212a6f022810139c60c550a8072f10636863fd",
+      "experiments/v11_20261206/test_rc1_registration_review.py": "853ea9914ba3a6ab49b7254669271dd517e98c85a31378675654d019759539bd",
+      "experiments/v11_20261206/test_rc1_semantic_review.py": "93114724ebe4b0f6a2c28a14542ad6ab88b703ad40cd055c61e26fb9963aae5c",
+      "experiments/v11_20261206/test_rc1_survey_policy.py": "20170a2b415f7f33f9ab2fb0b8e828dea86232a512040c6492cae8732c7af3a8",
+      "experiments/v11_20261206/test_serving_routes.py": "20c650d87e9b47b5d3081feca4291ee9cf884d14dd87dd705eab22e5374cdbca",
+      "experiments/v11_20261206/test_shared_contracts.py": "2fbc7f6e4d619fc35355481e2534b6da46ea5ca9dad82133d04a4e38655d94c4",
+      "experiments/v11_20261206/test_stack.py": "9e65208032d19407248a420720752464e67ee9dbd63eb949e7c85edd48e2ed73",
+      "experiments/v11_20261206/test_startup_identity.py": "838c112b89cf8b74101512c26d0dd43923664d3dfd875878be60cd5c40985411",
+      "experiments/v11_20261206/test_survey.py": "67138a2b9e30192c4b3c3b429f46dfe3ff11968da7919df72fbde833bca17739",
+      "experiments/v11_20261206/test_survey_execution.py": "38c65b09b9110986329198992003f21199a506b45026b52844517df45ea5caf7",
+      "experiments/v11_20261206/test_v11_injection_window.py": "006bc8a7d3a5f6fd06c6f447d3fb7cb35d5f0b38a731bcca0d7a1aacb0915ec5",
+      "experiments/v11_20261206/test_v11_partial_review.py": "664a77f83f68c5066260122d5af0c17034f01d1cd3347155981e071a84ad34e0",
+      "experiments/v11_20261206/test_v11_regression_review.py": "cfc401ad57231303f725f2164a1607362a2e415a970275e098949086e3979e22",
+      "experiments/v11_20261206/test_v11_survey_window.py": "f8fe4498b73f44a69112c1fe5abdff74e05c653634a78c501918401e2a4399f4",
+      "experiments/v11_20261206/test_v4_moe_contract.py": "50cf424670477961f2e4ef8fb3006382a54277451d35c6f7891e6a9645313daf",
+      "experiments/v11_20261206/test_validation_requests.py": "8f4ab83ab7a5ae73ee0ba8a4b5d6229880c04ced176319790a1de9190c528640",
+      "experiments/v11_20261206/test_verified_control.py": "e36193e860dde9d2328226f25e81201f387a4f00814b8c07dad85dd39b73c351",
+      "experiments/v11_20261206/v11_injection_window.py": "b76d63e5d74234bdd29a2ad223963cf9aba8c805422de47007a4da2e18613b13",
+      "experiments/v11_20261206/v11_partial_review.py": "d307bc0380bd9db8564a3c1d652cb5f3eee4e412033950eb2047f2bf7b1d3903",
+      "experiments/v11_20261206/v11_regression_review.py": "2c998ce45317b32a2101e983b8d498a54d9c0970b047004eb84eca8b0f0a964b",
+      "experiments/v11_20261206/v11_survey_server.py": "1d3f3ab0ce0c5722a3a9efc26a5addf89d70f4a350dac0ea1031a41fde5620de",
+      "experiments/v11_20261206/v11_survey_window.py": "fee212c3c0be5b350d673da14c5e8c06308bedc9563f9466476bc54a4ed35ef0",
+      "experiments/v11_20261206/v11_v2_executor.py": "aa4e66a011488f91d6c051ad4f60b33c5e4862c624f9fe9d28fda32f38d25def",
+      "experiments/v11_20261206/where_precision_diagnostic.py": "6043996595828f0f02beab74844d53f70625eef51e7f0e66e7fc69d3822254d9"
+    },
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  "upload": {
+    "authorized": "本聊天明确授权本包及后续同范围增量",
+    "status": "UPLOADED",
+    "previous_auto_review_rejection": "错误沿用13文件范围；本聊天明确授权后已解除"
+  },
+  "topology_revision_attachment_sha256": "1416aa6de6ea3cb1dea1c5ff53dfa24ad570cd206ee542af3ff7cec7f9b4b2b0",
+  "runtime_change_scope": "新v1.1入口门禁、C20依赖隔离、独立底座执行帧观测和无owner的标准空clean检查；旧B3数学/Native/生命周期协议不改。",
+  "prior_windows": [
+    {
+      "name": "ca02-readonly-w01",
+      "status": "FAILED_BEFORE_INFERENCE",
+      "reason": "python -I屏蔽CANN Python路径，spawn Worker找不到acl；改用-P，不添加产品源码路径",
+      "closed": true,
+      "evidence_retained": true
+    },
+    {
+      "name": "ca02-readonly-w02",
+      "status": "FAILED_BEFORE_INFERENCE",
+      "reason": "vLLM已构建ASGI中间件栈，工具再次add_middleware失败；工具改用外层ASGI gate并补预构建测试",
+      "closed": true,
+      "evidence_retained": true
+    },
+    {
+      "name": "ca03-readonly-w03",
+      "status": "READONLY_A2_REVIEW_PASSED",
+      "closed": true,
+      "evidence_retained": true,
+      "events_per_rank": {
+        "0": 15928,
+        "1": 15928
+      },
+      "seconds": 389.80110553186387,
+      "exact_completions_and_top5_logprobs": true,
+      "method_identity_restored": true,
+      "bindings_passed": 0
+    },
+    {
+      "name": "ca04-readonly-w04",
+      "status": "READONLY_A2_REVIEW_PASSED",
+      "closed": true,
+      "evidence_retained": true,
+      "events_per_rank": {
+        "0": 15928,
+        "1": 15928
+      },
+      "seconds": 391.6072178282775,
+      "archive_sha256": "6c6c617af468d77496d097d556ea363bf695d35f69ae93f10ccb7b468b5c7743",
+      "exact_completions_and_top5_logprobs": true,
+      "method_identity_restored": true,
+      "bindings_passed": 0,
+      "original_reported_bindings": 1,
+      "correction": "C23同轮组元数据仅为部分证据，未完成准入/拒绝及collective消费者证明，原件不改"
+    },
+    {
+      "name": "ca05-readonly-w05",
+      "status": "READONLY_A2_REVIEW_PASSED",
+      "closed": true,
+      "events_per_rank": {
+        "0": 15940,
+        "1": 15940
+      },
+      "seconds": 391.23375390004367,
+      "request_rows": "4/4 logits-boundary rows joined per rank",
+      "archive_sha256": "de5180909705675e47188a17d1be4a3b6d53186b7a527e1ffc5cc8fa90267a3f",
+      "bindings_passed": 0,
+      "evidence_retained": true
+    },
+    {
+      "name": "ca09-protocol-w07",
+      "status": "FAILED_TOOL_LENGTH_ASSUMPTION_CONFIRMED",
+      "closed": true,
+      "archive_sha256": "4b689d1007089c985f19672ad527abf5dc4a5e26b28cb4f7d20e7532ac1bee57",
+      "review": "ca09-failure-review.json"
+    },
+    {
+      "name": "ca10-protocol-w08",
+      "status": "FOUNDATION_PROTOCOL_A2_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 373.9991086940281,
+      "archive_sha256": "b2aa104a3e30ab27cc4caf142e50795380bf4ccc596e47a80f842a0ae23784b9",
+      "evidence_manifest_sha256": "d86085b54db98e6d0bd2d25dccaab734e8481a9c2524147efc8767968d314f5b",
+      "review": "ca10-protocol-review.json",
+      "mutation_recovery_tested": false,
+      "bindings_passed": 0
+    },
+    {
+      "name": "ca11-host-protocol-w09",
+      "status": "FOUNDATION_PROTOCOL_A2_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 413.024121706374,
+      "archive_sha256": "86867bac249923a9b4bfde70bc1f4d9e84808997a7137865b306280b2d6dff5f",
+      "review": "ca11-protocol-review.json",
+      "mutation_recovery_tested": false,
+      "bindings_passed": 0
+    },
+    {
+      "name": "ca13-binding-w10",
+      "status": "FAILED_BINDING_REFUSAL",
+      "closed": true,
+      "seconds": 376.2270304351114,
+      "archive_sha256": "149307fd0dbd47dbc7eb3d306e175b0fb6f69646fe3b82a84b36a45ab541623c",
+      "review": "ca13-failure-review.json",
+      "fault_enabled": false
+    },
+    {
+      "name": "ca14-binding-w11",
+      "status": "FOUNDATION_PROTOCOL_A2_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 453.7738137319684,
+      "archive_sha256": "ddf272a1df1897e1167d3f9d5a51777a5bb22970a81ff501dfa62569c4baf84c",
+      "review": "ca14-protocol-review.json",
+      "complete_bindings": 4,
+      "qualification_granted": false
+    },
+    {
+      "name": "ca16-module-w12",
+      "status": "FAILED_OBSERVATION_RULE",
+      "closed": true,
+      "seconds": 412.64,
+      "archive_sha256": "70805aa79ef116ac4e4e5db025cf5281b0c01b8bfea96100c9a8e64dd9ab4014",
+      "fault_enabled": false,
+      "reason": "maybe_chunk_residual.x is metadata-only, not alias; raw 321-site replay passes both ranks after correction. New live verification required."
+    },
+    {
+      "name": "ca17-module-w13",
+      "status": "FAILED_INACTIVE_CHILD_CONSUMPTION_REQUIREMENT",
+      "closed": true,
+      "seconds": 652.64,
+      "passed": [
+        "activation.swiglu_precision"
+      ],
+      "failed": "mlp.contribution_loss",
+      "standard_clean": "PASSED",
+      "both_rank_counts": "12 applied=12 consumed per active MLP target; failed0",
+      "new_candidate_requires_all_13_regression": true,
+      "archive_sha256": "d7b5829b90f36c8d6c6f52a5ac17e1e45fe879111b7a0dcefc2ba74804718b1e"
+    },
+    {
+      "name": "ca18-module-w14",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 2378.1730209998786,
+      "passed": [
+        "activation.swiglu_precision",
+        "mlp.contribution_loss",
+        "norm.output_gain",
+        "projection.nonfinite",
+        "norm.variance_over",
+        "norm.variance_under",
+        "activation.bitflip_sign",
+        "activation.bitflip_exponent",
+        "activation.zero",
+        "activation.random",
+        "activation.precision",
+        "activation.nan",
+        "activation.inf"
+      ],
+      "bindings": 6,
+      "open_names": 13,
+      "archive_sha256": "5358847512826fe647a7c0a1b934ff2fc0c9bcb8a82f6f50729c0b155a9741e6",
+      "raw_manifest_sha256": "830a513c526e2ca1951d51760d708da660ac188327985a3f04d4fff37d881d10",
+      "standard_clean": "PASSED",
+      "audit": "BOTH_RANK_ZERO",
+      "review": "ca18-module-independent-review.json"
+    },
+    {
+      "name": "ca19-quant-w15",
+      "status": "PASSED",
+      "seconds": 1768.3202734002843,
+      "completed": [
+        "projection.input_attenuation",
+        "quant.scale_overestimate",
+        "quant.activation_requant",
+        "quant.saturation",
+        "quant.requant_path",
+        "quant.scale_transfer_corruption",
+        "quant.rounding_bias",
+        "quant.batch_scale_crowding"
+      ],
+      "bindings": 9,
+      "open_names": 21,
+      "archive_sha256": "4fdbb4fcbea1c35b426e4e3b4248522407cbf13ce7bb47228a1fcb05215a365c",
+      "raw_manifest_sha256": "66363dd75d243d3e2479ee56c942ad9b2302a8a3be72cecf4c86cf591cb1ec58",
+      "standard_clean": "PASSED",
+      "audit": "BOTH_RANK_ZERO",
+      "review": "ca19-quant-independent-review.json"
+    },
+    {
+      "name": "ca23-logits-w18",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 1125.7170961350203,
+      "completed": [
+        "lm_head.accumulation_precision",
+        "logits.random",
+        "logits.nan",
+        "logits.inf"
+      ],
+      "bindings": 15,
+      "open_names": 33,
+      "archive_sha256": "59c900bad5d66212a1ab3ed792d24c3abe411b62926d248f8b053dbbe7026164",
+      "raw_manifest_sha256": "3b030af546219b53a05d75d9cf93fbd3e4c2f3abfdeb7edabe7ff98a13f23b98",
+      "standard_clean": "PASSED",
+      "audit": "BOTH_RANK_ZERO",
+      "review": "ca23-logits-independent-review.json"
+    },
+    {
+      "name": "ca24-vision-w19",
+      "status": "BEFORE_INJECTION_REFUSED",
+      "closed": true,
+      "reason": "M2_RECIPE_VALIDATION_PROFILE_MISSING",
+      "seconds": 609.4740368672647,
+      "review": "ca24-vision-failure-review.json"
+    },
+    {
+      "name": "ca25-vision-w20",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 1103.2081105872057,
+      "completed": [
+        "vision.compute_precision",
+        "vision.input_quant",
+        "vision.operand_quant",
+        "vision.spatial_padding",
+        "vision.output_gain"
+      ],
+      "bindings": 16,
+      "open_names": 38,
+      "archive_sha256": "4596b9562402e94cc8d276b34d00730cc25ba66002a3edd8b3d16a8e577b6578",
+      "raw_manifest_sha256": "0a573c9fad4ba33374f261c9390d7bc733f0d14b7890bfbf78827107612b0113",
+      "standard_clean": "PASSED",
+      "audit": "BOTH_RANK_ZERO",
+      "review": "ca25-vision-independent-review.json"
+    },
+    {
+      "name": "ca27-rope-w21",
+      "status": "BEFORE_INJECTION_REFUSED",
+      "closed": true,
+      "seconds": 592.4152562599629,
+      "reason": "B3_FUSED_ROPE_SOURCE_CHANGED",
+      "review": "ca27-rope-failure-review.json"
+    },
+    {
+      "name": "ca37-collective-w29",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 1045.5521567161195,
+      "completed": [
+        "comm.allreduce_quant.entry"
+      ],
+      "bindings": 19,
+      "open_names": 42,
+      "archive_sha256": "3d848e4d275d24bbb72af389aed6541e02141c33369b6bc22cdb744da70df981",
+      "raw_manifest_sha256": "54d2fb0bd6650f86af93880e43eee0bf0968703afc57fb76f0f8470fbea33226",
+      "standard_clean": "PASSED",
+      "audit": "BOTH_RANK_ZERO",
+      "review": "ca37-collective-independent-review.json"
+    },
+    {
+      "name": "ca39-attention-w31",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 685.5121218278073,
+      "completed": [
+        "attention.denominator_proxy"
+      ],
+      "bindings": 7,
+      "open_names": 14,
+      "archive_sha256": "6a52d7a2275faa2974767499d14f6bb604ee0aa3c6f507860ba841c29407ee0f",
+      "raw_manifest_sha256": "284086aa64f9b7b7d20d31f8366ca8c7b1f2f4a39d02e1bd39f40f9a07893220",
+      "standard_clean": "PASSED",
+      "audit": "BOTH_RANK_ZERO",
+      "review": "ca39-attention-independent-review.json"
+    },
+    {
+      "name": "ca40-alias-w32",
+      "status": "BEFORE_INJECTION_RPC_TIMEOUT",
+      "closed": true,
+      "seconds": 529.4836825351231,
+      "review": "ca40-alias-timeout-review.json",
+      "fault_activated": false,
+      "all_rank_audit_zero": true
+    },
+    {
+      "name": "ca43-alias-w33",
+      "status": "C22_FAULT_OUTPUT_MISMATCH",
+      "closed": true,
+      "seconds": 658.5956987892278,
+      "review": "ca43-alias-failure-review.json",
+      "exact_fault_cases": 6,
+      "total_cases": 16,
+      "standard_clean": "PASSED",
+      "all_rank_audit_zero": true,
+      "restored_outputs_collected": false
+    },
+    {
+      "name": "ca43-kv-survey-w34",
+      "status": "READONLY_CAPTURE_FAILED",
+      "error": "AssertionError:KV_CAPTURE_INCOMPLETE",
+      "seconds": 415.5540679721162,
+      "source_manifest_sha256": "6baf652fc97febcea4214953517a50473ba5a7fd0bb5c9b33589cbe94fa671e7",
+      "errors": {
+        "0": [
+          "KV_BACKEND:KV_SLOT_BLOCK_LAYOUT"
+        ],
+        "1": [
+          "KV_BACKEND:KV_SLOT_BLOCK_LAYOUT"
+        ]
+      },
+      "fault_activated": false,
+      "all_rank_audit_zero": true,
+      "window_closed": true,
+      "raw_archive_sha256": "9e1145983ce1b0668656ea7a62f8293535d51f612ae1503f0425d79f34413b62",
+      "raw_manifest_sha256": "90af18310c9e40e6d893384f3de6687a9a49875f9bcad181a44b78b53eabf3a7",
+      "qualification_granted": false
+    },
+    {
+      "name": "ca44-alias-w35",
+      "status": "PRELAUNCH_PORT_IN_USE",
+      "closed": true,
+      "fault_activated": false,
+      "no_model_started": true
+    },
+    {
+      "name": "ca44-alias-w36",
+      "status": "C22_FAULT_OUTPUT_MISMATCH_RECOVERY_PROVEN",
+      "closed": true,
+      "seconds": 695.7601052108221,
+      "review": "ca44-alias-recovery-review.json",
+      "exact_fault_cases": 6,
+      "restored_cases": 16,
+      "baseline_restored_equal": true,
+      "all_rank_audit_zero": true,
+      "archive_sha256": "c822e721b7c75285809cf7d77606e1f20b9549375f1d87a035e37f72f40a1be3",
+      "raw_manifest_sha256": "cf20a3350a377ea97b22f9ec40e794ae119f6f146ac1f038ca5d1b55df649076"
+    },
+    {
+      "name": "ca46-kv-survey-w37",
+      "status": "RAW_CAPTURE_COMPLETE_WRITER_FRAGMENT_GAP",
+      "closed": true,
+      "seconds": 429.39830502215773,
+      "review": "ca46-kv-survey-review.json",
+      "reader_decode_calls_per_rank": 160,
+      "writer_calls_per_rank": 192,
+      "writer_proven_per_rank": 180,
+      "baseline_equal_to_c22": true,
+      "all_rank_audit_zero": true,
+      "archive_sha256": "afb15c3bae749ae199dbd5e7ad3295ac3a15b8867ddbead6bd1da942da60408f",
+      "raw_manifest_sha256": "acf5b72731163ca4719432fb3f165bb4597516d22d0fbf0825344b7b8aaa9ac7"
+    },
+    {
+      "name": "ca47-kv-survey-w38",
+      "status": "READONLY_FRAGMENTS_OBSERVED",
+      "closed": true,
+      "seconds": 425.8186409957707,
+      "review": "ca47-kv-survey-review.json",
+      "writer_calls_per_rank": 192,
+      "writer_proven_per_rank": 192,
+      "reader_decode_calls_per_rank": 160,
+      "baseline_equal_to_c22": true,
+      "all_rank_audit_zero": true,
+      "archive_sha256": "2bff387548219dbdca3675a12db6e3afe376778312102b741d9503525e323868",
+      "raw_manifest_sha256": "0634abe1c3a86d944f2cfe838536e3e9d94c88fad973d5a09b77cd1488cda017"
+    },
+    {
+      "name": "ca48-kv-survey-w39",
+      "status": "READONLY_HEAD_AND_ROUTE_FACTS_CAPTURED",
+      "closed": true,
+      "seconds": 444.4064658409916,
+      "review": "ca48-kv-survey-review.json",
+      "writer_calls_per_rank": 192,
+      "reader_decode_calls_per_rank": 160,
+      "baseline_equal_to_c22": true,
+      "all_rank_audit_zero": true,
+      "archive_sha256": "6f8856fae03fcc8dfb0b84e4ec33ed6f2533c2573af5ca777b3776293685489a",
+      "raw_manifest_sha256": "1ee170ee6c40fe822d7f569363c98c1f1e22c03c5067cc5e5bae81cbd9b5a95b"
+    },
+    {
+      "name": "ca49-kv-w40",
+      "status": "FAILED_OBSERVATION_JOIN",
+      "closed": true,
+      "seconds": 499.94258241774514,
+      "review": "ca49-kv-failure-review.json",
+      "all_rank_audit_zero": true,
+      "complete_16_case_recovery": false
+    },
+    {
+      "name": "ca50-kv-w41",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 1672.258407079149,
+      "completed": [
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.bitflip_sign",
+        "kv.bitflip_exponent",
+        "kv.precision",
+        "kv.random",
+        "kv.zero",
+        "kv.nan"
+      ],
+      "bindings": 8,
+      "open_names": 10,
+      "archive_sha256": "94cfe2e04203b75b6851e3bd86b96eb867962b9714bdce6af6c88826b707806b",
+      "raw_manifest_sha256": "0da6753a471b0682325387ef9b98b1b6db3f930708d2c5e20d5c406c189271f4",
+      "standard_clean": "PASSED",
+      "audit": "BOTH_RANK_ZERO",
+      "review": "ca50-kv-independent-review.json"
+    },
+    {
+      "name": "ca51-misdirect-w42",
+      "status": "BEFORE_INFERENCE_STARTUP_CONFIG_REFUSED",
+      "closed": true,
+      "review": "ca51-misdirect-failure-review.json",
+      "seconds": 320.9736468438059,
+      "fault_activated": false,
+      "all_rank_audit_zero": true
+    },
+    {
+      "name": "ca52-misdirect-in-w43",
+      "status": "READONLY_BASELINE_HOST_HASH_INPUT_ERROR",
+      "closed": true,
+      "review": "ca52-misdirect-failure-review.json",
+      "seconds": 414.7182077569887,
+      "fault_activated": false,
+      "all_rank_audit_zero": true
+    },
+    {
+      "name": "ca53-misdirect-in-w44",
+      "status": "BLOCKED_POSTWRITE_BYTES_PROOF",
+      "closed": true,
+      "review": "ca53-misdirect-failure-review.json",
+      "seconds": 520.8400961789303,
+      "standard_clean": "PASSED",
+      "all_rank_audit_zero": true
+    },
+    {
+      "window": "ca54-pre-rope-w45",
+      "status": "PASSED",
+      "closed": true,
+      "controller_pid": 2167023,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "ce73d015125a310612a9bf5ff265197fecef2c79598b58e0ccfbafab208fdc83",
+      "bound_contracts": 9,
+      "open_names": 14,
+      "item": "kv.key_quant.int4.token_pre",
+      "seconds": 991.36874067178,
+      "independent_review": "ca54-pre-rope-independent-review.json",
+      "archive_sha256": "63648e4f09fb2252c06ac469da155da8cbf6d4129b3f38ffb1e370113c2558de"
+    },
+    {
+      "window": "ca55-native-hccl-w46",
+      "status": "PASSED",
+      "closed": true,
+      "controller_pid": 2233972,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "ddfa4163146422a1706b0e824bc38ce1fa75509c8de5354f9566a5fa9971b6f5",
+      "bound_contracts": 5,
+      "open_names": 1,
+      "item": "comm.allreduce_quant.native",
+      "seconds": 784.4543196898885,
+      "review": "ca55-native-hccl-independent-review.json",
+      "archive_sha256": "6a2f5f2fd493e2e176da461ec5ad3f08e072e59771d33794270b865c3dfc5fc2"
+    },
+    {
+      "window": "ca56-native-row26-w47",
+      "status": "BASELINE_OBSERVATION_REJECTED",
+      "closed": true,
+      "controller_pid": 2308184,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "3b0cc7262091f818a4e92c5a2d220244ec6f130dd6a9e353e670b18eb54a932b",
+      "bound_contracts": 0,
+      "open_names": 0,
+      "seconds": 445.3707241900265,
+      "fault_enabled": false,
+      "reason": "NATIVE26_ACTUAL_TOKEN_ROWS",
+      "source": "execute_model entry InputBatch stale; actual attention compute already populated",
+      "audit_zero": true,
+      "archive_sha256": "34eb437bde02e2a26adc7a618f2529c89a268ffa02a74f98584f602e850c88f2"
+    },
+    {
+      "window": "ca57-native-row26-w48",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "controller_pid": 2349869,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "ce9af91effa91fe7e0ad86172860e2119d401fc24912c00c24537d6301e9e4ff",
+      "repair_number": 1,
+      "bound_contracts": 8,
+      "open_names": 1,
+      "phase": "baseline",
+      "seconds": 690.4509182772599,
+      "review": "ca57-native-row26-independent-review.json",
+      "archive_sha256": "74b517f249c3f1434ea22c4c9d22b16af771197622119100a3626e09d86e3b32"
+    },
+    {
+      "window": "ca58-native-input-w49",
+      "status": "PRECHECK_ORIGINAL_PATH_FAILED",
+      "closed": true,
+      "controller_pid": 2405863,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "0d8ec1c38aad8a5f9c1fa4a586393549060d36ef7349bc6b6df81079da9f5805",
+      "bound_contracts": 0,
+      "open_names": 0,
+      "fault_enabled": false,
+      "server_started": false,
+      "reason": "c22 row20 original lives in a19; executor selected a06"
+    },
+    {
+      "window": "ca59-native-input-w50",
+      "status": "BASELINE_CONSUMER_SCOPE_REFUSED",
+      "closed": true,
+      "controller_pid": 2422248,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "db4f8519bac68f9ee8cf01d309e2fc6e3336bc8d874addad71a369c93b2c5ff6",
+      "bound_contracts": 0,
+      "open_names": 0,
+      "tool_repair": 1,
+      "seconds": 445.83167927572504,
+      "fault_enabled": false,
+      "audit_zero": true,
+      "archive_sha256": "bb24dc4675d97e85ffe1913918bc95e00d1b012042545f1602f1e85e616e8df1"
+    },
+    {
+      "window": "ca60-native-tail-w51",
+      "status": "BASELINE_SOURCE_METADATA_REVIEW_FAILED",
+      "closed": true,
+      "controller_pid": 2454710,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "026233d9dd3fc376a88518d8c92470ca9083be148db6c944798fc2ecba258586",
+      "bound_contracts": 0,
+      "open_names": 0,
+      "elapsed_seconds": 398.43655929202214,
+      "seconds": 410.9539289167151,
+      "fault_enabled": false,
+      "audit_zero": true,
+      "reason": "Native source entry has no method name",
+      "archive_sha256": "b4a7815d2e6955923ecba9b4b42d43efa76036a29e3347b99cee9e21f43bf17b"
+    },
+    {
+      "window": "ca61-native-input-w52",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "controller_pid": 2484159,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "4706986ef3caacc6e2043835ac3668c58b2555f7eef2538ad708fcf36c320c04",
+      "bound_contracts": 9,
+      "open_names": 1,
+      "repair_number": 2,
+      "phase": "restored",
+      "fault_active": false,
+      "capture_calls_per_rank": 1408,
+      "capture_pages_per_rank": 145,
+      "downloaded_page_pairs": 57,
+      "seconds": 803.8498202231713,
+      "archive_sha256": "7a497e47e14f38db74f91964e4b975eb3eea168c19d0d56cb22607bddd23246b",
+      "review": "ca61-native-input-independent-review.json"
+    },
+    {
+      "window": "ca62-native-tail-w53",
+      "status": "FAULT_OBSERVATION_FAILED_CLEAN_PASSED",
+      "closed": true,
+      "controller_pid": 2538008,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "063abf0a54fdf21956de7f484e72229d5096884f33ccbde61a35b709ba2cf4bb",
+      "bound_contracts": 10,
+      "open_names": 1,
+      "repair_number": 1,
+      "phase": "closed",
+      "fault_active": false,
+      "audit_zero": true,
+      "seconds": 520.655135,
+      "archive_sha256": "0bf5ade4157938ddcf55cfe095843396ba2d545a6bde998924ba8613720eac29",
+      "reason": "NATIVE41_ACTUAL_READER_RETURN: outer observation after Native restoration"
+    },
+    {
+      "window": "ca63-native-tail-w54",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "controller_pid": 2598047,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+      "bound_contracts": 10,
+      "open_names": 1,
+      "repair_number": 2,
+      "phase": "closed",
+      "fault_active": false,
+      "capture_calls_per_rank": 112,
+      "capture_complete": true,
+      "audit_zero": true,
+      "seconds": 588.422041747719,
+      "archive_sha256": "ecfed3d5ff9516a6889e56659b2bd84e6368e55ae36b7842f008eee831550994",
+      "review": "ca63-native-tail-independent-review.json"
+    }
+  ],
+  "readonly_kit": {
+    "name": "kit-a5",
+    "files": 22,
+    "manifest_sha256": "f1bf033282e1608e16506e29985696b95632071e64f293af8b62b07d7fc26947",
+    "archive_sha256": "bffb8ccfeff7b18e76ea6533ec5f67239f01aacad71d782e5dd2ab85c8f7603d",
+    "installed_imports": "NO_DEVICE_PARENT_AND_WORKER_SUBPROCESS_PASSED",
+    "A2": "No new A2 readonly window: observer unchanged; launcher and identity changes tested CPU/no-device",
+    "review": "kit-a5-no-device-review.json",
+    "rc1_changes": false
+  },
+  "working_tree_after_ca05": "ca14正向底座提交及四profile实测通过；此前ca13拒绝不计入通过。全部源码与ca14清单匹配。",
+  "preflight_corrections": [
+    "ca07/ca08未开设备窗口；旧M06配置不含8K/视觉，q03视觉项source_request仍是旧文本，改为读取原图片SHA并构造真实图文请求；CPU补对应检查。",
+    "ca12仅做CPU/无设备396项，未占卡；ca13追加源码逐文件摘要以独立核对绑定source_identity，不沿用ca12的验证身份。",
+    "ca41无设备556/556通过但未上卡；补实际slot与block table身份后ca42仅本地检查。ca43合入C11每报告一次索引复用，证明与ca40原件逐位一致；不沿用ca41的安装身份。"
+  ],
+  "b_task_attachment_sha256": "f19bdc62dbf532aada0770a5897f0dbbd7834caaa7aeb71f78c63159673fa744",
+  "yellow86_readonly": {
+    "status": "TEXT_RECEIPT_RECEIVED_RAW_ARCHIVES_PENDING",
+    "receipt_path": "D:\\CodexArchives\\20261207\\yellow-86-v030-tp2-readonly-102bd474",
+    "expected_archive_sha256": "63338394f81143f7fc70e04ea7c8b57954b8ab5617fa24399cfd3c11a9a2de7e",
+    "expected_supporting_sha256": "a036259fbe6930463df231d264a07ec7d841270a6d2db366dd6d0b3b57c12b77",
+    "binding_executed": false,
+    "offline_assessor_selftest": "ca05-offline-observation-selftest.json",
+    "live_plan": "yellow86-live-binding-plan.md",
+    "live_plan_status": "WITHDRAWN_FOR_030_SOURCE_PREFLIGHT_NOT_SENT",
+    "execution_taskbook": "yellow86-ca63-execution-taskbook.md",
+    "preparation_archive_sha256": "cd09420e9329922f6d4a8a492db5dd096e8bd4b98664ba546b3ea76c9024bf22",
+    "approval_submission_commit": "0a59a3b428b76286150287998d63084115e0fb15",
+    "approval_decision": {
+      "submission_commit": "0a59a3b428b76286150287998d63084115e0fb15",
+      "answer": "调整方案后再审批",
+      "approved": false,
+      "adjustment_details": "78c6e00d-0424-4921-9a26-0d607cc012f8: 0.30 exact-image source guard audit, driver compatibility, conditional ca64 structural contracts; 0.30 A2 requires separate approval",
+      "recorded_at": "2026-12-08T03:28:55.647117+00:00"
+    }
+  },
+  "reporting_counts": {
+    "a2_fault_and_recovery_passed": 61,
+    "total_public_names": 65,
+    "last_completed_deployment_open_names": 1,
+    "last_completed_deployment_bound_contracts": 10,
+    "current_deployment": null,
+    "current_deployment_open_names": 0,
+    "qualification_granted": false,
+    "current_deployment_bound_contracts": 0
+  },
+  "latest_adjustments": {
+    "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
+    "yellow_windows": [
+      {
+        "names": 21,
+        "max_num_seqs": 8
+      },
+      {
+        "names": 8,
+        "focus": "ACL_CANN_9_2_1"
+      }
+    ],
+    "yellow_candidate": "ca63",
+    "approval": "PENDING_OWNER_REVIEW",
+    "eager_fact": "CA23_A2_PASSED",
+    "gap_report": "fixed-layer-gap-report.md"
+  },
+  "current_window": {
+    "window": "ca65-regression-r1-w01",
+    "group": "R1",
+    "controller_pid": 4159228,
+    "home_free_bytes": 44874547200,
+    "source_manifest_sha256": "92ee8198d83f3396c7519fe337ac2a2c2e8c5dfe45bac666cab7cd9ff6029b6c",
+    "deadline_seconds": 7200,
+    "isolation_policy": "NEVER_STOP_OTHERS",
+    "closed": true,
+    "status": "INDEPENDENTLY_PASSED",
+    "open_names": 0,
+    "fault_active": false,
+    "independent_review_pending": false,
+    "phase": "restored",
+    "item": "quant.batch_scale_crowding",
+    "bound_contracts": 9,
+    "window_completed_names": [
+      "activation.swiglu_precision",
+      "mlp.contribution_loss",
+      "norm.output_gain",
+      "projection.nonfinite",
+      "norm.variance_over",
+      "norm.variance_under",
+      "activation.bitflip_sign",
+      "activation.bitflip_exponent",
+      "activation.zero",
+      "activation.random",
+      "activation.precision",
+      "activation.nan",
+      "activation.inf",
+      "projection.input_attenuation",
+      "quant.scale_overestimate",
+      "quant.activation_requant",
+      "quant.saturation",
+      "quant.requant_path",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias",
+      "quant.batch_scale_crowding"
+    ],
+    "failed_items": [],
+    "seconds": 3764.732530240901
+  },
+  "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
+  "attention_survey": "ca38-attention-survey-review.json",
+  "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md",
+  "next_candidate": null,
+  "remaining_work": [
+    "C11 alias: 6/16 fault outputs equal c22, two repairs exhausted this round",
+    "C21 in_block/cross_block: actual post-write bytes unproven, two repairs exhausted; shared dependent cross_block not run",
+    "row39 unchanged per owner decision",
+    "Yellow .86 ca63 plan and executable taskbook ready for owner approval; no execution"
+  ],
+  "frozen_candidate": {
+    "candidate": "ca63",
+    "source_commit": "1aa0d59d5c585949a3f33d82b90e7861a00b3c19",
+    "files": 465,
+    "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+    "wheel_sha256": "c0b9c31a5e58101360bb5f4b3689de590cb36b1de63485fadefd64132e1eb574",
+    "archive_sha256": "56df22c2ba48213df08995e0d16a73f5f5f7d13d037e2dbe1c42131c14bdc5e7",
+    "frozen_for_regression": true,
+    "published_tag": false,
+    "code_changes_allowed": false,
+    "no_device_receipt": "ca63-regression-no-device.json"
+  },
+  "single_candidate_regression": {
+    "candidate": "ca63",
+    "passed": 61,
+    "total": 61,
+    "status": "native41_INDEPENDENTLY_PASSED",
+    "historical_passed": 61,
+    "historical_total": 65,
+    "windows": [
+      {
+        "group": "R1",
+        "window": "ca63-regression-r1-w01",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "activation.swiglu_precision",
+          "mlp.contribution_loss",
+          "norm.output_gain",
+          "projection.nonfinite",
+          "norm.variance_over",
+          "norm.variance_under",
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent",
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "seconds": 3742.5523507590406,
+        "review": "ca63-regression-r1-independent-review.json",
+        "review_sha256": "3c2e320d2c8478081529031bae2e4d95f30724ff002e88e56c530a551dd2af49",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-r1-w01-originals.tar.gz",
+          "bytes": 137795776,
+          "sha256": "658bf43da0dfb54c780a477e20d03ceaa64d55b6668a07778e843b0cce4f36bc",
+          "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+        },
+        "reviewed_at": "2026-12-08T02:47:23.220664+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "R2",
+        "window": "ca63-regression-r2-w02",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "weight.requant_bias",
+          "weight.sign_corruption",
+          "lm_head.vocabulary_collapse",
+          "weight.scale_corruption",
+          "weight.bitflip_sign",
+          "weight.zero",
+          "weight.random",
+          "weight.precision"
+        ],
+        "seconds": 1641.0139931393787,
+        "review": "ca63-regression-r2-independent-review.json",
+        "review_sha256": "d60234076e3d10d5a7b665764a54862cc95da885cf86fdfe97e3dedfb52efc5d",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-r2-w02-originals.tar.gz",
+          "bytes": 101314379,
+          "sha256": "b2c0a58a8bc75962182c73e54e8311e36904a03b18b9d6e85e53e1ee8d530cbe",
+          "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab"
+        },
+        "reviewed_at": "2026-12-08T03:18:36.864385+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "logits",
+        "window": "ca63-regression-logits-w03",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "lm_head.accumulation_precision",
+          "logits.random",
+          "logits.nan",
+          "logits.inf"
+        ],
+        "seconds": 1124.162499321159,
+        "review": "ca63-regression-logits-independent-review.json",
+        "review_sha256": "adde117578274e216d6097fb785b069a2e5fc880aba2a7ed1ced1f54ee88b390",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-logits-w03-originals.tar.gz",
+          "bytes": 65757992,
+          "sha256": "d2204d62f86b3ed578b641513a47b894bf93c763e00690d3603f040b86c8db8f",
+          "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2"
+        },
+        "reviewed_at": "2026-12-08T03:42:08.584169+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "vision",
+        "window": "ca63-regression-vision-w04",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "vision.compute_precision",
+          "vision.input_quant",
+          "vision.operand_quant",
+          "vision.spatial_padding",
+          "vision.output_gain"
+        ],
+        "seconds": 1111.4052792428993,
+        "review": "ca63-regression-vision-independent-review.json",
+        "review_sha256": "a4bcb2d6c1bf6bf9f25dc85e00439712fab3fe4919acbb0e81d9ddb8da5a3ad9",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-vision-w04-originals.tar.gz",
+          "bytes": 74978743,
+          "sha256": "14f145ccb7f0d0c71cc61c8e381515b3eb5d7a7c7df8cbb9f85426684072215e",
+          "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f"
+        },
+        "reviewed_at": "2026-12-08T04:02:40.666754+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "rope",
+        "window": "ca63-regression-rope-w05",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "rope.position_row_swap",
+          "rope.position_clip"
+        ],
+        "seconds": 998.2731920443475,
+        "review": "ca63-regression-rope-independent-review.json",
+        "review_sha256": "f2a1cee64d835b5dc69ec00abc53a3d2210decd4f760259b01354ad5e4496669",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-rope-w05-originals.tar.gz",
+          "bytes": 62160018,
+          "sha256": "c930a485c8a63ee7cae73bd5931af31df4a29bbc4955a9cf6b1cd67c3a30f7e6",
+          "raw_manifest_sha256": "212227d84af6b4fc20a889c5ce5ed3d58ef66cb6487e175c8f194edd412c54db"
+        },
+        "reviewed_at": "2026-12-08T04:20:40.869759+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "sampling",
+        "window": "ca63-regression-sampling-w06",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "sampling.noise_bias"
+        ],
+        "seconds": 844.5885133109987,
+        "review": "ca63-regression-sampling-independent-review.json",
+        "review_sha256": "d8b59367c91735f96aadde799b2dcc7304723f1586b9eecce7e8e98201c1fedb",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-sampling-w06-originals.tar.gz",
+          "bytes": 51338153,
+          "sha256": "a6e92591dce1374904679200ec9a409a9bd152c440adff0d989121c043f38441",
+          "raw_manifest_sha256": "dd18cd51577af84d531fb5d09f883353ac0da62ae5c1cb08d755cefe0b181d3a"
+        },
+        "reviewed_at": "2026-12-08T04:36:54.256159+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "collective",
+        "window": "ca63-regression-collective-w07",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "comm.allreduce_quant.entry"
+        ],
+        "seconds": 1063.61268960312,
+        "review": "ca63-regression-collective-independent-review.json",
+        "review_sha256": "db548ffd4774cb1ebe113ca80ebdb04cc0541de80c28ab2649b7ff238ca6fe5b",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-collective-w07-originals.tar.gz",
+          "bytes": 70751666,
+          "sha256": "d2f4fd4e3d66ddaa157090ce35a8e29bdf357b10b4f33aa89b3c9479307a7d66",
+          "raw_manifest_sha256": "a70cc5b9804e3645569c2de4380535f592aa2608cf914617044a68d10dd93337"
+        },
+        "reviewed_at": "2026-12-08T04:57:24.950452+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "attention",
+        "window": "ca63-regression-attention-w08",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "attention.denominator_proxy"
+        ],
+        "seconds": 725.4129057065584,
+        "review": "ca63-regression-attention-independent-review.json",
+        "review_sha256": "ca52b149c22845bf2afa26c9fbf935e8ee4e3dd765d48c0a0d863c9978e054c9",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-attention-w08-originals.tar.gz",
+          "bytes": 25595605,
+          "sha256": "39576f9ea7426e85e0cdb0ba0d6e0b94888f1b90b859b63145454e6d7e59b6e4",
+          "raw_manifest_sha256": "f75e36709404f8d9d6555cd41b680d372f7fad49bef4f5dda36a72357c56f6c5"
+        },
+        "reviewed_at": "2026-12-08T05:11:48.590937+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "kv",
+        "window": "ca63-regression-kv-w09",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "kv.key_quant.int4.token_post",
+          "kv.key_quant.int4.head_post",
+          "kv.key_quant.fp8_coarse.token_post",
+          "kv.key_quant.fp8_coarse.head_post",
+          "kv.bitflip_sign",
+          "kv.bitflip_exponent",
+          "kv.precision",
+          "kv.random",
+          "kv.zero",
+          "kv.nan"
+        ],
+        "seconds": 1685.9276371239685,
+        "review": "ca63-regression-kv-independent-review.json",
+        "review_sha256": "82b809fc721e5bc43f90b812d4d2f6be15e6e33fb39ebe8d6a31583360802f9a",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-kv-w09-originals.tar.gz",
+          "bytes": 22563509,
+          "sha256": "33f23754fe76e72155cf5d58e7aadc071e71c0ed705daba7ce3962bf7117d386",
+          "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36"
+        },
+        "reviewed_at": "2026-12-08T05:47:53.425023+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "pre_rope",
+        "window": "ca63-regression-pre-rope-w10",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "kv.key_quant.int4.token_pre",
+          "kv.key_quant.int4.head_pre",
+          "kv.key_quant.fp8_coarse.token_pre",
+          "kv.key_quant.fp8_coarse.head_pre"
+        ],
+        "seconds": 1010.4152009747922,
+        "review": "ca63-regression-pre_rope-independent-review.json",
+        "review_sha256": "d0af9a05f5e1ae812d2e518c48dae87f77337b795001773e8cb3110f81b12938",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-pre-rope-w10-originals.tar.gz",
+          "bytes": 12942523,
+          "sha256": "556b55acf9eb23035856176e22a7ad5f21345834ebda92c315472a53908ef173",
+          "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa"
+        },
+        "reviewed_at": "2026-12-08T06:06:37.224510+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "native_hccl",
+        "window": "ca63-regression-native-hccl-w11",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "comm.allreduce_quant.native"
+        ],
+        "seconds": 802.7118098293431,
+        "review": "ca63-regression-native_hccl-independent-review.json",
+        "review_sha256": "3c46a3723f3ed2609da3aea84f54f86e3116805861c3d0d5bbf86ea39169eacf",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-native-hccl-w11-originals.tar.gz",
+          "bytes": 39900886,
+          "sha256": "a4888201bb13164cd77ea857d8969524c0b61f893f74d4a3571507114f553ac0",
+          "raw_manifest_sha256": "dddbe4d4a2aba946de9c92d23eb57b73573118d2645622c27c35da45acdcbe8e"
+        },
+        "reviewed_at": "2026-12-08T06:22:28.802895+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "native26",
+        "window": "ca63-regression-native26-w12",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "attention.destination_misdirect"
+        ],
+        "seconds": 713.136398319155,
+        "review": "ca63-regression-native26-independent-review.json",
+        "review_sha256": "9fdaaa025221de527d796db51f4dd968ddc98d439a028701fa4e872ba3e09c3f",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-native26-w12-originals.tar.gz",
+          "bytes": 20656029,
+          "sha256": "04a9ee304b4fbef38874e63951a4a264d86fff80f71371ab920596eadf49bfc3",
+          "raw_manifest_sha256": "02880f29919a8fdaab3c7c004d95e3e76c5194924bd78d92e184e3ea9118ffb6"
+        },
+        "reviewed_at": "2026-12-08T06:36:45.069778+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "native20",
+        "window": "ca63-regression-native20-w13",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "projection.input_buffer_swap"
+        ],
+        "seconds": 824.3208322110586,
+        "review": "ca63-regression-native20-independent-review.json",
+        "review_sha256": "fd1c5d570957c3ce41611ddaec086f53272b92192c0f422413a8ef5548e78402",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-native20-w13-originals.tar.gz",
+          "bytes": 27161258,
+          "sha256": "f4a9d1a1e95752de6871c94a5f4f5579a4596f81b83bc70666a934b635ae500d",
+          "raw_manifest_sha256": "25bc00333b22c2e9cd6f4826d77c1a7de6577017c6441f2be080247a03d917c4"
+        },
+        "reviewed_at": "2026-12-08T06:56:22.557654+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "native41",
+        "window": "ca63-regression-native41-w14",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "kv.tail_corruption"
+        ],
+        "seconds": 588.3088222970255,
+        "review": "ca63-regression-native41-independent-review.json",
+        "review_sha256": "60075790e1809633cd96688392808e191a4e18d6b20e98d2db254dc9d093e16c",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-native41-w14-originals.tar.gz",
+          "bytes": 5627769,
+          "sha256": "e6b2d076df3bdbd353fc97bbe75e61bb49ea69bc17d74ac83d13da08a4485006",
+          "raw_manifest_sha256": "282744e7f8663c69a9f1ad8eb4e3049caeee94d484a1aa144a1c21f9f265a623"
+        },
+        "reviewed_at": "2026-12-08T07:07:42.201591+00:00",
+        "qualification_granted": false
+      }
+    ],
+    "excluded": [
+      "attention.alias_write_loss",
+      "kv.misdirect.in_block",
+      "kv.misdirect.cross_block",
+      "matmul.accumulation_range"
+    ],
+    "yellow_approval": "WITHDRAWN_FOR_030_SOURCE_PREFLIGHT",
+    "preflight": "ca63-regression-no-device.json",
+    "diff": "ca21-ca63-contract-diff.json",
+    "current_window_completed_count": 1
+  },
+  "phases_are_historical": true,
+  "parallel_work": {
+    "kit_a5": "ARCHIVE_AND_MANIFEST_UNCHANGED",
+    "yellow86_raw_originals": "PENDING_RECEIPT_ONLY",
+    "yellow86_taskbook": "WITHDRAWN_PENDING_030_SOURCE_AND_DRIVER_CHECKS",
+    "candidate_files_unchanged": 465,
+    "v030_preflight": {
+      "image": "quay.io/ascend/vllm-ascend:v0.30.0",
+      "expected_image_id": "74224d25260decde6abdd26c6ebc383faadbaf792115631bdbe966793742c4db",
+      "status": "SOURCE_PREFLIGHT_COMPLETE_RUNTIME_INTERFACES_PARTIAL",
+      "devices": false,
+      "driver": "25.5.0.b060",
+      "firmware": "7.8.0.5.201",
+      "compatibility": "CANN_METADATA_DRIVER_FAMILY_MATCH_RUNTIME_UNTESTED",
+      "cross_environment_verified_names": 0,
+      "ca63_code_modified": false,
+      "report_split": [
+        "foundation_interface_and_runtime_evidence_pending",
+        "r1_r2_29_individual_source_guards"
+      ],
+      "reviewed_030_contract_keys": 6,
+      "blanket_foundation_refusal_claim": "WITHDRAWN_NOT_SUPPORTED_BY_CODE",
+      "live_binding_count": 0,
+      "new_attachment": "62ecbb30-4dde-4595-9b4d-fdb0791ee6d7",
+      "image_id": "sha256:74224d25260decde6abdd26c6ebc383faadbaf792115631bdbe966793742c4db",
+      "stack_counts": {
+        "DRIFT_ACCEPTABLE": 6,
+        "DRIFT_REJECTED": 7,
+        "MATCH": 2
+      },
+      "installed_python_files_verified": 155,
+      "report": "ca63-030-preflight-report.md",
+      "w8a8_recognition_fix": "APPROVED_MINIMAL_CA64_AND_FULL_61_REGRESSION",
+      "quantization_class_mismatch_confirmed": true,
+      "host_entry_status": "CONFIRMED_030_CLI_APP_FACTORY_ERROR_PROTOCOL_GAPS_NO_PRODUCT_EDIT",
+      "native_030_argument_parser": "PASSED_NO_DEVICE_UNKNOWN_OPTION_REJECTED",
+      "host_entry_report": "ca64-030-host-entry-gap.md",
+      "v030_launch_approved": false
+    },
+    "control_discovery_review": "DOCUMENTED_6_CONTROL_CONTRACTS_FIXED_LAYER_UNCHANGED",
+    "injection_point_map": {
+      "status": "DRAFT_38_CONTRACTS_VERIFIED_19_TOOL_TESTS_PASSED_WAITING_STAGE4_RAW",
+      "request_attachment": "d6e0e5a9-1813-427e-963f-4a2f6cc14fd6",
+      "scope": "Documentation catalog and generator only; frozen candidate unchanged",
+      "requirements": [
+        "38 contracts: write/consume/recovery lifecycle from ca63 and A2 raw evidence",
+        "impact_scope and enabled-period meaning; shared rank weights and actual vocabulary owner",
+        "retain control discovery_provider and evidence_sources",
+        "generate injection-point-map.md from catalog and a2-65-progress.json; observed positions only",
+        "unused readonly observed operators in appendix; no claimed unobserved kernel internals",
+        "depends_on: nine closed dimensions, individually grounded in ca63 functions/guards",
+        "readonly deployment comparison: changed/unknown dimensions, affected contracts/public names; prediction is not admission",
+        "after .86 actual originals: compare prediction to observation and record reuse/data/code/unavailable/insufficient evidence plus human time"
+      ],
+      "not_in_scope": [
+        "new eager gate",
+        "service lifecycle/stack architecture prose",
+        "product list/show behavior change",
+        "profiles directories or new model/backend/hardware profiles",
+        "compatibility declarations or JSON admission/recovery logic"
+      ],
+      "product_scope_display": "SEPARATE_REVIEW_AFTER_YELLOW86_VALIDATION",
+      "no_startup_injection": true,
+      "additional_request_attachment": "d77d02e6-e8ca-46f4-b6b7-cd0e0844d00c",
+      "draft": ".codex-tmp/entry-contract-catalog-annotated-draft.json",
+      "tool": "tools/deployment_impact_report.py",
+      "tool_tests": 16,
+      "observed_contracts_in_draft": 20,
+      "source_verified_files": 465,
+      "map_tool_tests": 3,
+      "archive_replay": "CA05_SELF_COMPARISON_PASSED_WITH_EXPLICIT_GAPS"
+    },
+    "ca64": {
+      "status": "CPU_668_NO_DEVICE_668_PASSED",
+      "approved_at": "2026-12-08T04:32:51.154998+00:00",
+      "scope": [
+        "capability_inventory explicit 0.30 W8A8 full name",
+        "negative and old-path CPU tests",
+        "new candidate and all 61 A2 regressions"
+      ],
+      "development_worktree": "../blue-v11-ca64-20261208",
+      "ca63_stage4_continues": true,
+      "v030_npu_window": "SEPARATE_APPROVAL_REQUIRED",
+      "source_commit": "b3da492d69820024e10839bb6fc05472fba0d695",
+      "source_manifest_sha256": "c09c40d50962cf0a627edba21f6a967eea2615a7dcf4ab551c523763b74b6b68",
+      "real_030_class_cpu_check": "PASSED_CA63_UNKNOWN_CA64_KNOWN_SOURCE_GUARD_RETAINED",
+      "queue_preflight": "14_GROUPS_61_NAMES_PLAN_ONLY_PASSED"
+    }
+  },
+  "ca64_candidate": {
+    "candidate": "ca64",
+    "published": false,
+    "frozen": false,
+    "files": 466,
+    "source_manifest_sha256": "c09c40d50962cf0a627edba21f6a967eea2615a7dcf4ab551c523763b74b6b68",
+    "wheel_sha256": "dc618a4c80364bd18153ff48f6529b000bcd659bccb3a45373ae014761281f1e",
+    "archive_sha256": "d97a718787d70f8be596e58fa0765592e97684d8a5a710e12e4eeb11a929a19d",
+    "source_commit": "b3da492d69820024e10839bb6fc05472fba0d695",
+    "branch": "codex/blue-v11-ca64-20261208",
+    "no_device": {
+      "status": "PASSED",
+      "tests": 668,
+      "skipped": 0,
+      "receipt": "ca64-no-device.json"
+    },
+    "a2_regression": {
+      "required": 61,
+      "passed": 0,
+      "migration": false,
+      "status": "WAITING_CA63_STAGE4_COMPLETION"
+    },
+    "regression_status": "SUPERSEDED_BY_APPROVED_CA65_NO_A2_STARTED"
+  },
+  "ca65_candidate": {
+    "candidate": "ca65",
+    "published": false,
+    "frozen": false,
+    "files": 467,
+    "source_manifest_sha256": "92ee8198d83f3396c7519fe337ac2a2c2e8c5dfe45bac666cab7cd9ff6029b6c",
+    "wheel_sha256": "4fd9320512c287f059d186ed722ed74a2ec54e102252dfeff3ede77be65eb9f0",
+    "archive_sha256": "682365f465b232b1998563353e7b03d1c3a10d3e73007847d6047e9242b2b3d7",
+    "source_commit": "5464d726bd97170a4d9b0e328c26c7037b721693",
+    "branch": "codex/blue-v11-ca65-20261208",
+    "cpu_tests": 675,
+    "cpu_skipped": 4,
+    "no_device_status": "BOTH_IMAGES_PASSED_675_ZERO_SKIP",
+    "approval": "批准宿主最小修复，ca65 完整回归",
+    "a2_regression_status": "R1_RUNNING_PAUSE_AFTER_REVIEW",
+    "a2_030_status": "SUPERSEDED_BY_032_PLAN",
+    "changed_product_files": [
+      "dcatpfi_tools/b3_serve.py"
+    ],
+    "call_chain": "ca65-host-call-chain-and-approval.md",
+    "upload_status": "UPLOADED_ARCHIVE_SHA_VERIFIED",
+    "upload_authorization": "授权 ca65 上传并继续验证",
+    "host_entry_status": "BOTH_REAL_FACTORIES_AND_PROTOCOLS_PASSED"
+  },
+  "next_steps": [
+    "ca65 R1标准收尾并独立复核；后续窗口暂停",
+    "P1：0.32/Qwen4无设备与源码核查，不加载权重",
+    "提交ca66范围审批，批准后实施及完整61项回归",
+    "0.32实机和.86只读普查分别报批"
+  ],
+  "ca65_regression": {
+    "candidate": "ca65",
+    "source_manifest_sha256": "92ee8198d83f3396c7519fe337ac2a2c2e8c5dfe45bac666cab7cd9ff6029b6c",
+    "passed": 21,
+    "total": 61,
+    "status": "R1_INDEPENDENTLY_PASSED_FOLLOWING_WINDOWS_PAUSED_BY_OWNER",
+    "windows": [
+      {
+        "group": "R1",
+        "window": "ca65-regression-r1-w01",
+        "candidate": "ca65",
+        "source_manifest_sha256": "92ee8198d83f3396c7519fe337ac2a2c2e8c5dfe45bac666cab7cd9ff6029b6c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "activation.swiglu_precision",
+          "mlp.contribution_loss",
+          "norm.output_gain",
+          "projection.nonfinite",
+          "norm.variance_over",
+          "norm.variance_under",
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent",
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "seconds": 3764.732530240901,
+        "review": "ca65-regression-r1-independent-review.json",
+        "review_sha256": "06613ce5408b6c438f8886b7623142c138a83a2236e0fafcb6d6cb8230e26578",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca65-regression-r1-w01-originals.tar.gz",
+          "bytes": 253478524,
+          "sha256": "22c0af7a444ed4dfee1c099e955679a73820122129b4e4df4e9a0973aec7138e",
+          "raw_manifest_sha256": "50041e2d374f89c0213117cdb9353d4750f914fecbfc4957bcc438a45e8b1ac5"
+        },
+        "reviewed_at": "2026-12-08T08:18:19.509388+00:00",
+        "qualification_granted": false
+      }
+    ],
+    "historical_passed": 61,
+    "historical_total": 65,
+    "current_window_completed_count": 21
+  },
+  "active_candidate": "ca65",
+  "active_regression_key": "ca65_regression",
+  "active_progress_file": "a2-ca65-progress.json",
+  "execution_directive": {
+    "owner_decision": "当前 R1 后暂停，新范围用 ca66",
+    "finish_window": "ca65-regression-r1-w01",
+    "after_window": "INDEPENDENT_REVIEW_THEN_PAUSE",
+    "start_following_ca65_windows": false,
+    "next_candidate": "ca66",
+    "product_change_approval": "PENDING_QWEN4_S4_SCOPE_APPROVAL",
+    "decision_document": "q1-qwen4-report-20261208.md",
+    "target": "QWEN4_OFFICIAL_IMAGE",
+    "ca66_032_proposal": "SUPERSEDED_BEFORE_IMPLEMENTATION",
+    "current_authorized_phase": "BACKUP_REPORT_COMPLETE_NO_UPGRADE",
+    "yellow86_87_tasks": "PAUSED_BY_OWNER",
+    "driver_upgrade_authorized": false,
+    "weight_download_authorized": true,
+    "new_npu_windows_authorized": "PAUSED: latest instruction says report before any upgrade; S1-S4 not started",
+    "driver_upgrade_conditions": "s0-upgrade-runbook-20261208.md",
+    "latest_owner_instruction": "2026-12-08: 完成备份、救援恢复验证及驱动/固件配套核实后报告；暂不升级。",
+    "previous_conditional_upgrade_authorization": "SUPERSEDED_BY_NO_UPGRADE_PENDING_REPORT"
+  },
+  "p1_supplement": {
+    "updated_at": "2026-12-08T08:00:38.627907+00:00",
+    "capability_families": "p1-capability-families-65.json",
+    "capability_names": 65,
+    "internal_recipes": 67,
+    "classification_only": true,
+    "experiment_ladder": "p1-experiment-ladder-and-hardware.md",
+    "blue_qwen4_feasibility": "Q1_MODEL_SOURCE_CONFIRMED_METADATA_ONLY",
+    "nodevice_032": "p1-032-no-device-receipt.json",
+    "nodevice_qwen4_reference": "p1-qwen4-no-device-receipt.json",
+    "source_findings": "p1-032-qwen4-no-device-findings.md",
+    "impact_report_cpu_tests": 18,
+    "candidate_product_changed": false,
+    "ca66": "TARGET_CHANGED_QWEN4_Q4_APPROVAL_REQUIRED",
+    "new_npu_windows_authorized": false
+  },
+  "qwen4_q1": {
+    "status": "REPORT_READY_WITH_EXPLICIT_UNPROVEN_PREREQUISITES",
+    "attachments": [
+      "4762d122-7fa7-425e-bf50-20b26ffc1487",
+      "4596ac78-7529-49e1-abb8-385a07dcb4aa"
+    ],
+    "next_approval": [],
+    "ca66_scope_approval": "AFTER_Q3_Q4",
+    "product_changed": false,
+    "updated_at": "2026-12-08T08:08:44.174543+00:00",
+    "report": "q1-qwen4-report-20261208.md",
+    "format_proposal": "q1-w4a8-format-proposal.md",
+    "model_manifest": "q1-model-file-manifest.json",
+    "source_guard_impact": "q1-source-guard-impact.json",
+    "prediction": "q1-prediction-65.json"
+  },
+  "qwen4_s0": {
+    "state": "s0-state.json",
+    "model": "SHA_VERIFIED_COMPLETE",
+    "maintenance_started": false,
+    "updated_at": "2026-12-09T09:23:05.231897+08:00",
+    "materials_research": "s0-firmware-materials-receipt-20261209.json",
+    "status": "UPGRADE_VALIDATION_PASSED_SERVICES_RESTORED",
+    "current_directive": "COMPLETE",
+    "backup_review": "s0-backup-rollback-feasibility-20261208.md",
+    "backup_result": "cold partitions and independent file-image restore PASS; restored-copy boot/NPU not proven",
+    "report": "s0-upgrade-execution-20261209.md"
+  },
+  "firmware_materials_review": {
+    "receipt": "s0-firmware-materials-receipt-20261209.json",
+    "target_pair": "26.1.0 / 9.0.0.8.200",
+    "target_package_pair_verified": true,
+    "machine_pair_verified": false,
+    "rollback_ready": false,
+    "upgrade_performed": false
+  },
+  "qwen4_b060_runtime_test": {
+    "status": "FAILED_BEFORE_FIRST_OPERATOR",
+    "window": {
+      "status": "FAILED",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "driver": "25.5.0.b060",
+      "official_pairing": false,
+      "max_seconds": 600,
+      "isolation_installed": false,
+      "returncode": 1,
+      "container_closed": true,
+      "seconds": 480.68319392204285
+    },
+    "receipt": "qwen4-b060-runtime-receipt-20261209.json",
+    "report": "qwen4-b060-runtime-check-20261209.md",
+    "model_tests": "NOT_RUN_DEPENDENCY"
+  },
+  "preupgrade_reassessment": {
+    "status": "READ_ONLY_CHECKS_COMPLETED_UPGRADE_NOT_AUTHORIZED_YET",
+    "report": "s0-preupgrade-reassessment-20261209.md",
+    "board_gate": "SP_XML_6000_OMISSION_NOT_A_RUN_BLOCKER",
+    "kernel_modules_built": 41,
+    "upgrade_performed": false
+  },
+  "post_upgrade_v0_v5": {
+    "plan": "post-upgrade-v0-v5-plan-20261209.md",
+    "attachment": "c0913524-a997-43b1-845e-5d6015b9e953",
+    "v0": {
+      "status": "MANUAL_START_ONLY",
+      "automation_id": "1c6fc47c-6100-471d-b732-66ba360ed242",
+      "completed": 0,
+      "total": 61,
+      "automation_cancelled": true
+    },
+    "v1": "PASSED",
+    "v2": "COMPLETE_QWEN38_DETERMINISTIC_QWEN4_NONDETERMINISTIC",
+    "v3_v4": "V3_REVISION_REQUESTED_N1_RUNNING_V4_WAIT",
+    "v5": "ASSESSMENT_ONLY",
+    "upload_authority": {
+      "scope": "ca66 source/tests/wheel/no-device scripts and kit-a6 plus same-scope revisions",
+      "destination": "124/npu-dual project validation directories",
+      "excludes": [
+        "models",
+        "credentials",
+        "V3/V4 injection tests"
+      ]
+    },
+    "v1_report": "v1-ca66-kit-a6-report-20261209.md",
+    "current_npu_window": "n1-readonly-20261209/w02",
+    "v2_plan": "v2-execution-20261209.md",
+    "v2_controller_root": "/home/dcat-q38-full-20261201/v2-readonly-20261209",
+    "updated_at": "2026-12-09T15:43:32.773813+08:00",
+    "v2_preflight": "r3: actual V2 identity and ExecuteModelState NamedTuple tested; focused final CPU 13/13",
+    "v2_first_failure": {
+      "window": "qwen38-w01",
+      "stage": "BEFORE_MODEL_LOADING",
+      "reason": "CARDS_NOT_IDLE: renamed ATK process was missed by truncated docker top args output",
+      "resolution": "use pid,comm,args; fresh w02; first originals retained",
+      "isolation_removed": true
+    },
+    "v2_second_failure": {
+      "window": "qwen38-w02",
+      "stage": "IDENTITY_RPC_BEFORE_FIRST_REQUEST",
+      "reason": "probe read removed NPUWorker.use_v2_model_runner; actual Runner class is authoritative",
+      "resolution": "probe now compares exact runner class; add missing-legacy-attribute CPU test and image actual-class test",
+      "window_closed": true,
+      "isolation_removed": true
+    },
+    "v2_third_failure": {
+      "window": "qwen38-w03",
+      "stage": "FIRST_REQUEST_COMPLETED_FULL_LOGITS_CAPTURED",
+      "reason": "ExecuteModelState is NamedTuple; native tuple getter was not read, sampling replaced prepared metadata with UNKNOWN",
+      "resolution": "support native tuple getters only; CPU property-negative + actual image ExecuteModelState test; unknown rows remain explicit survey gaps",
+      "first_request_full_logits_calls_per_rank": 4,
+      "window_closed": true,
+      "isolation_removed": true
+    },
+    "v2_fourth_failure": {
+      "window": "qwen38-w04",
+      "stage": "EIGHTH_REQUEST_COMPLETED_EOS",
+      "reason": "tool assumed computed logits count equals emitted tokens: actual eight compute calls, seven generated tokens including EOS",
+      "resolution": "keep all computed logits; separate emitted and extra computed positions; compare all calls without tolerance",
+      "window_closed": true,
+      "isolation_removed": true
+    },
+    "v2_qwen38": {
+      "report": "v2-qwen38-independent-review.json",
+      "requests_per_pass": 16,
+      "passes": 2,
+      "compared_rank_positions": 188,
+      "bitwise_differences": 0,
+      "nonfinite": 0,
+      "capture_events_per_rank": 12686,
+      "capture_complete": true,
+      "post_capture_logits_equal": true,
+      "window_seconds": 369.6778,
+      "originals_archive_sha256": "38ef286dfc6e6d2bfdc4f8338972c1eddd93a8da07d6c0f99f0cabf6e35e47fb",
+      "isolated_ATK_restart": "two original containers no longer exist; monitor removed, subsequent dispatch allowed"
+    },
+    "v2_report": "v2-results-20261209.md",
+    "latest_attachment": "229c5b99-fed4-4e9b-8893-a618c73c21d8",
+    "latest_attachment_sha256": "b30a037bb0c3f4380553718b77eecfeba2268e9dc15895a035e9acef1a4d08fc",
+    "v2_qwen4": {
+      "report": "v2-qwen4-independent-review.json",
+      "requests_per_pass": 16,
+      "passes": 3,
+      "compared_rank_positions_per_pair": 188,
+      "different_positions_per_pair": 188,
+      "answer_changed_requests_1_to_2": [
+        2,
+        8
+      ],
+      "answer_changed_requests_2_to_3": [
+        1,
+        5,
+        8
+      ],
+      "nonfinite": 0,
+      "capture_events_per_rank": 11943,
+      "capture_complete": true,
+      "post_capture_logits_equal": false,
+      "window_seconds": 703.8310346609978,
+      "originals_archive_sha256": "fdaab4281b9972ea7ee9319345f8fd78a60e793481d6e3ed489f21db61f0e885",
+      "status": "NONDETERMINISTIC_REASON_UNRESOLVED",
+      "window_closed": true,
+      "isolation_removed": true,
+      "isolated_ATK_restart": "two original containers no longer exist; followup inspect confirms; no task containers running"
+    },
+    "m1": {
+      "status": "PROPOSED_NOT_IMPLEMENTED",
+      "proposal": "v3-v4-scope-proposal-20261209.md",
+      "models": [
+        "Qwen3.8",
+        "Qwen4"
+      ],
+      "configuration_matrix": [
+        "TP2 eager prefix-off seq1",
+        "TP2 eager prefix-off seq8",
+        "TP2 eager prefix-on seq8"
+      ],
+      "negative_dimensions": [
+        "MTP",
+        "graph"
+      ],
+      "code_and_capability_rules_fixed": true,
+      "hardware_injection_authorized": false
+    },
+    "offline_prediction": {
+      "report": "mechanism-pack-model-prediction-20261209.md",
+      "status": "INSTALLED_SOURCE_AND_CONFIG_SCHEMA_PREDICTION",
+      "checkpoint_config_values": "NOT_COLLECTED",
+      "weights_downloaded": false,
+      "source_files_verified": 11,
+      "glm_config_schema": "same 0.32 image Transformers source acquired read-only"
+    },
+    "card_policy": "ATK on cards 2/5 may be stopped under existing scoped authorization; latest user overrides idle-only attachment",
+    "n1": {
+      "status": "W01_COLLECTED_W02_RUNNING",
+      "window": "n1-readonly-20261209/w02",
+      "controller_pid": 1879101,
+      "started_at": "2026-12-09T16:32:27+08:00",
+      "max_seconds": 7200,
+      "fault_injection": false,
+      "probe_source_archive_sha256": "a30c17e79aa8bd024bf7ea50a102e91fbc578702983b15641538973bfd96ce44",
+      "local_cpu": "4/4",
+      "image_no_device": "4/4",
+      "first_preflight_failures": [
+        "read-only container lacked tempdir",
+        "driver library mount missing"
+      ],
+      "first_failures_preserved": true,
+      "w01": {
+        "seconds": 582.8376053210013,
+        "window_closed": true,
+        "isolation_removed": true,
+        "archive_sha256": "a8d37282eaa3bcc04b2ef76ea8e0910e793dda4500c239ba3457c5c4daf8c288",
+        "independent_review": "IN_PROGRESS",
+        "first_module": "language_model.model.layers.0.mlp",
+        "first_operator_boundary": "vllm.moe_forward_shared.default"
+      }
+    },
+    "v3_approval": {
+      "status": "REVISION_REQUESTED",
+      "proposal": "v3-qwen38-r1-approval-20261209.md",
+      "requested_changes": "AWAITING_OWNER_DETAILS",
+      "product_implementation_started": false
+    }
+  },
+  "ca66_candidate": {
+    "candidate": "ca66",
+    "published": false,
+    "frozen": false,
+    "files": 470,
+    "source_manifest_sha256": "fc17993256609a24c2029f501917a7ef2343968c49abdbe9c9c36861a6c3f908",
+    "wheel_sha256": "c67471b52c2be495ec1a5b8c2dbf13739a4e31b7ccc3befe4f61f0df2e330cf6",
+    "archive_sha256": "5c5cf3c47174ea5f583466cce82b6a2d23d8dc80afb0fdaaf4bc17b29cb40b8a",
+    "scope": "V1 host entry and readonly kit only; no V3/V4 injection",
+    "status": "V1_NO_DEVICE_PASSED",
+    "independent_review": "ca66-v1-independent-review.json"
+  },
+  "current_enabled": 0
+}
