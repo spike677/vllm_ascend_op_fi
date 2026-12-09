@@ -1,0 +1,57 @@
+{
+  "updated_at": "2026-12-09T09:42:52.370358+08:00",
+  "status": "FAILED_BEFORE_FIRST_OPERATOR",
+  "authorization_attachment": "ef879b8e-7322-4f41-9580-4bb795976c1f",
+  "window": {
+    "status": "FAILED",
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "driver": "25.5.0.b060",
+    "official_pairing": false,
+    "max_seconds": 600,
+    "isolation_installed": false,
+    "returncode": 1,
+    "container_closed": true,
+    "seconds": 480.68319392204285
+  },
+  "first_error": {
+    "operation": "torch.npu.set_device(0)",
+    "code": "507033",
+    "inner_code": "E39011",
+    "message": "Failed to load the package cann-hybm-compat.tar.gz on the device",
+    "root_cause": "UNCONFIRMED: device signature verification/decompression/installation failure are reported alternatives, not proven diagnosis"
+  },
+  "stages": {
+    "container_npu_smi": "PASS",
+    "torch_npu_import_and_device_count_2": "PASS",
+    "device_init": "FAILED",
+    "add": "NOT_RUN_DEPENDENCY",
+    "matmul": "NOT_RUN_DEPENDENCY",
+    "hccl": "NOT_RUN_DEPENDENCY",
+    "qwen38": "NOT_RUN_DEPENDENCY",
+    "qwen4": "NOT_RUN_DEPENDENCY"
+  },
+  "after": {
+    "cards_2_5_health": "OK",
+    "npu_processes": 0,
+    "driver_installed": false,
+    "firmware_flashed": false,
+    "host_rebooted": false,
+    "isolation_installed": false
+  },
+  "originals_sha_verified_count": 9,
+  "archive": {
+    "path": "releases/qwen4-s0-20261208/qwen4-b060-basic-20261209.tar.gz",
+    "bytes": 19163,
+    "sha256": "112f6cb9c006b83c44d7d39e9bebf499263e72b80ec5128262ce092976567575"
+  },
+  "raw_private_local": ".codex-tmp/qwen4-b060-20261209",
+  "remote": "/home/dcat-q38-full-20261201/qwen4-b060-20261209",
+  "board_identity": {
+    "product": "IT22PDHA",
+    "board_id": "0xbd",
+    "pcb": "A",
+    "bom": "1",
+    "pci": "19e5:d802:19e5:6000",
+    "official_product_mapping": "UNCONFIRMED"
+  }
+}

@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-09T09:23:05.231897+08:00",
-  "status": "TARGET_PACKAGE_PAIR_VERIFIED_MACHINE_PAIR_AND_ROLLBACK_PENDING",
+  "updated_at": "2026-12-09T09:42:52.370358+08:00",
+  "status": "UPGRADE_PAUSED_CURRENT_DRIVER_RUNTIME_INIT_FAILED",
   "authorization_attachment": "da56ae1e-7a12-4e4d-bd8e-2adc0924cf86",
   "driver_target": "26.1.0",
   "driver_installed": false,
@@ -106,11 +106,11 @@
   "materials_research": "s0-materials-research-receipt.json",
   "driver_signature": "VALIDSIG_OFFICIAL_FINGERPRINT_MATCHED",
   "maintenance_started": false,
-  "current_directive": "COMPLETE_FIRMWARE_MATERIALS_NO_UPGRADE",
+  "current_directive": "PAUSE_UPGRADE_TEST_PINNED_QWEN4_ON_B060",
   "backup_rollback_review": "s0-backup-rollback-feasibility-20261208.md",
   "backup_replaces_exact_package": false,
-  "execution_directive": "BACKUP_AND_RESCUE_VALIDATION_NO_UPGRADE",
-  "latest_user_instruction": "先完成系统备份和救援恢复验证，核实能否只升级驱动、保持固件不变；条件满足后回报，暂不升级。",
+  "execution_directive": "CONTAINER_ONLY_CARDS_2_5_NO_DRIVER_OR_FIRMWARE_INSTALL",
+  "latest_user_instruction": "ef879b8e：升级暂停；现有 b060 驱动上基础算子通过后依次运行 Qwen3.8/Qwen4；补板卡身份与厂商确认单。",
   "backup_progress": {
     "online_preservation": {
       "bytes": 1109387637,
@@ -220,5 +220,34 @@
   "firmware_target": "9.0.0.8.200",
   "firmware_materials_receipt": "s0-firmware-materials-receipt-20261209.json",
   "target_package_pair_verified": true,
-  "firmware_rollback_ready": false
+  "firmware_rollback_ready": false,
+  "current_runtime_test": {
+    "status": "FAILED_BEFORE_FIRST_OPERATOR",
+    "window": {
+      "status": "FAILED",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "driver": "25.5.0.b060",
+      "official_pairing": false,
+      "max_seconds": 600,
+      "isolation_installed": false,
+      "returncode": 1,
+      "container_closed": true,
+      "seconds": 480.68319392204285
+    },
+    "receipt": "qwen4-b060-runtime-receipt-20261209.json",
+    "report": "qwen4-b060-runtime-check-20261209.md",
+    "model_tests": "NOT_RUN_DEPENDENCY"
+  },
+  "board_identity": {
+    "product_name": "IT22PDHA",
+    "board_id": "0xbd",
+    "pcb": "A",
+    "bom": "1",
+    "pci_subsystem": "19e5:6000",
+    "physical_cards": [
+      2,
+      5
+    ],
+    "commercial_model_mapping": "UNCONFIRMED"
+  }
 }
