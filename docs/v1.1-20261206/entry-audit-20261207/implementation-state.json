@@ -20,7 +20,8 @@
     "A2": "APPROVED_659d0fb4_WITH_SIX_CONDITIONS",
     "N1": "W03_CLOSED_NO_BATCH_INVARIANT_RETRY",
     "ATK": "HISTORICAL_FOLLOWUP_DEFERRED_TEMPORARY_CARD_STOP_AUTHORIZED",
-    "execution_decision": "v3-execution-decisions-20261209.md"
+    "execution_decision": "v3-execution-decisions-20261209.md",
+    "V3_AB_batch": "A_LOCAL_CPU_PASSED_B_SOURCE_CONTRACT_APPROVAL_PENDING_NO_NEXT_WINDOW"
   },
   "reporting_counts": {
     "functional_historical": 64,
@@ -5677,6 +5678,59 @@
         "detail_path": "runtime-guard-inventory-20261209.json",
         "detail_sha256": "bc064add5efd5184fd8dc674aebc93716a5d59f07de232700d1b68b1e5eb8cd8",
         "scope": "All device comparisons/source-check candidates in b3 and legacy qwen38; boundary classification distinguishes initialization from later or unrelated paths.",
+        "runtime_execution_claimed": false,
+        "qualification_granted": false
+      }
+    },
+    "V3_AB_batch": {
+      "evidence": "v3-ab-batch-review-20261209.json",
+      "report": {
+        "schema": "v3-batched-discovery-source-review.v1",
+        "updated_at": "2026-12-09T19:44:41.469767+08:00",
+        "status": "A_LOCAL_CPU_PASSED_B_APPROVAL_REQUIRED",
+        "candidate": "b-cpu-r3-20261209 remains immutable; no successor built",
+        "A": {
+          "product_modified": 4,
+          "product_added": 1,
+          "product_unchanged": 411,
+          "cpu_total": 741,
+          "cpu_passed": 737,
+          "cpu_skipped": 4,
+          "cpu_seconds": 16.07799999997951,
+          "tool_tests_passed": 4,
+          "strict_mutation_recovery_audit_unchanged": true,
+          "installed_image_tests": "PENDING_COMBINED_CANDIDATE_AFTER_B_APPROVAL"
+        },
+        "B": {
+          "review": "v3-r1-source-contract-review-20261209.md",
+          "groups": [
+            "gdn.device",
+            "gdn.kernel",
+            "quant.dynamic",
+            "tp.communicator",
+            "tp.parallel_state"
+          ],
+          "contract_registration": "PENDING_APPROVAL",
+          "additional_existing_category_findings": [
+            "GDN exact-four-argument admission guard",
+            "GDN consumer evidence contains legacy kernel SHA"
+          ],
+          "additional_product_changes_applied": false
+        },
+        "next": "Approve five source contracts and associated GDN admission/evidence wiring; then combined candidate, no-device checks, offline R1 catalogue and V3 step1.",
+        "current_window_open": false,
+        "current_deployment_open_names": 0,
+        "qualification_granted": false,
+        "latest_changed": false
+      }
+    },
+    "F_device_guards_current": {
+      "evidence": "v3-source-review-20261209/guard-inventory-summary.json",
+      "report": {
+        "guard_candidates": 112,
+        "device_conditions": 31,
+        "detail_path": "v3-source-review-20261209/guard-inventory.json",
+        "detail_sha256": "62564afcaed3fe0c94daf2427f12fad82122a5c363af222e04e3e35b6a3ad9ad",
         "runtime_execution_claimed": false,
         "qualification_granted": false
       }

@@ -22,7 +22,6 @@ from .recipes import recipe, SemanticTargets, RECIPES
 from .storage import Snapshot, SlotLedger
 from .stack import StackAdapter
 from .acceptance_trace import supported as acceptance_supported
-from demoncat.runtime.vllm_ascend.worker_extension.serving_context import ContextRefused
 
 
 def require(ok, code):
@@ -183,6 +182,7 @@ class Runtime:
         from . import mla_admission
         mla_initial = mla_admission.selected(resolver)
         self.target_cache, self.catalogue, self.dispatch_hooks = {}, {}, []
+        self.discovery_failures = {}
         self.file_hash_cache = {}
         self.stack_adapter = StackAdapter(self._source_sha)
         from . import environment_runtime
@@ -204,9 +204,11 @@ class Runtime:
         # must not abort construction of unrelated capability descriptions.
         from .opaque_consumers import validated_reader
         self.opaque_probe_error = None
+        opaque_discovery_error = None
         try:validated_reader(self)
-        except (ValueError, ImportError, AttributeError) as error:
-            self.opaque_probe_error = str(error)
+        except Exception as error:
+            self.opaque_probe_error = str(error) or type(error).__name__
+            opaque_discovery_error = error
         # One initialization RPC resolves every pilot role. An unsupported
         # recipe cannot prevent unrelated, supported roles from bootstrapping.
         for name, definition in RECIPES.items():
@@ -298,14 +300,16 @@ class Runtime:
                 self.catalogue[name] = dict(self._describe(name, pairs), applicability=applicability)
                 if definition['scope'] in resolver.exclusions:
                     self.catalogue[name]['excluded_targets']=resolver.exclusions[definition['scope']]
-            except (ValueError, ContextRefused) as exc:
-                from .unreviewed_path import UnreviewedPath
-                self.catalogue[name] = dict(name=name, supported=False, reason=str(exc),unreviewed_path=isinstance(exc,UnreviewedPath))
-            environment = environment_runtime.evaluate(self, name, pairs, self.catalogue[name])
-            self.catalogue[name]['environment'] = environment
-            if self.model_device.type == 'npu' and not environment['allowed']:
-                self.catalogue[name].update(supported=False, reason=environment['reason'])
-                self.target_cache.pop(name, None)
+                if opaque_discovery_error is not None and definition['kind'] in ('transient','quant','input','matmul','attention','alias','rope'):
+                    raise opaque_discovery_error
+                environment = environment_runtime.evaluate(self, name, pairs, self.catalogue[name])
+                self.catalogue[name]['environment'] = environment
+                if self.model_device.type == 'npu' and not environment['allowed']:
+                    self.catalogue[name].update(supported=False, reason=environment['reason'])
+                    self.target_cache.pop(name, None)
+            except Exception as exc:
+                from .discovery import record
+                record(self,name,exc,'recipe_initialization')
         self.stack_adapter.current_recipe = None
         if readonly:
             from .quant import validated_sites
@@ -455,6 +459,10 @@ class Runtime:
     def inspect(self, name):
         self._identity_current()
         require(name in self.catalogue, 'B3_UNKNOWN_RECIPE')
+        if self.contract_store is not None:
+            from .contract_runtime import catalogue
+            entries, _ = catalogue(self)
+            return entries[name]
         return self.catalogue[name]
 
     def _source_sha(self, path):

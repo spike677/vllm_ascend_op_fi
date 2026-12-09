@@ -21,10 +21,10 @@ class GuardAuditTests(unittest.TestCase):
         for key in [('weights.py','prepare_metadata'),('runtime.py','_describe'),
                     ('runner_adapters.py','select_adapter'),('rope_contracts.py','validate_parent')]:
             self.assertTrue(by[key]['device_conditions'])
-        self.assertEqual(by['lm_head_provider.py','audit_sources']['boundary']['caught'],['ContextRefused'])
-        self.assertIn('ImportError',by['sampling.py','validate']['boundary']['escaping'])
+        self.assertEqual(by['lm_head_provider.py','audit_sources']['boundary']['caught'],['Exception'])
+        self.assertEqual(by['sampling.py','validate']['boundary']['caught'],['Exception'])
 
-    def test_missing_sampling_module_still_aborts_real_runtime_catalogue(self):
+    def test_missing_sampling_module_only_disables_sampling(self):
         from fault_injection.b3.runtime import Runtime
         from fault_injection.b3.group import Group
         from fault_injection.b3.recipes import RECIPES
@@ -33,11 +33,12 @@ class GuardAuditTests(unittest.TestCase):
         subset={n:r for n,r in RECIPES.items() if r['kind']=='sampling' or n=='b3.row18.norm_output'}
         with mock.patch.dict(RECIPES,subset,clear=True), mock.patch.dict('sys.modules',{
                 'vllm_ascend.sample.sampler':None}):
-            with self.assertRaises(ImportError):
-                Runtime(types.SimpleNamespace(rank=0,model_runner=runner),group=Group((0,1),0),
+            runtime=Runtime(types.SimpleNamespace(rank=0,model_runner=runner),group=Group((0,1),0),
                         exchange=lambda r:[dict(r,rank=i) for i in (0,1)])
+            for name in subset:
+                self.assertEqual(runtime.catalogue[name]['supported'],name=='b3.row18.norm_output')
 
-    def test_public_foundation_reason_overrides_provider_reason_before_binding(self):
+    def test_public_foundation_and_provider_reasons_both_visible(self):
         from fault_injection.b3.contract_runtime import catalogue
         from fault_injection.b3.recipes import RECIPES
         name=next(n for n,r in RECIPES.items() if r['handler']=='vocabulary_zero')
@@ -46,7 +47,8 @@ class GuardAuditTests(unittest.TestCase):
         r=types.SimpleNamespace(contract_store=store,catalogue={name:dict(supported=False,
             reason='LM_HEAD_SOURCE_CHANGED',environment=dict(state='unavailable',allowed=False))})
         entries,_=catalogue(r)
-        self.assertEqual(entries[name]['reason'],'FOUNDATION_UNPROVEN')
+        self.assertEqual(entries[name]['reason'],'LM_HEAD_SOURCE_CHANGED')
+        self.assertEqual(entries[name]['foundation_reason'],'FOUNDATION_UNPROVEN')
         self.assertEqual(r.catalogue[name]['reason'],'LM_HEAD_SOURCE_CHANGED')
 
 

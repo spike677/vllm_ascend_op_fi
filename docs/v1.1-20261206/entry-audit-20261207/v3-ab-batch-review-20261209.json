@@ -1,0 +1,39 @@
+{
+  "schema": "v3-batched-discovery-source-review.v1",
+  "updated_at": "2026-12-09T19:44:41.469767+08:00",
+  "status": "A_LOCAL_CPU_PASSED_B_APPROVAL_REQUIRED",
+  "candidate": "b-cpu-r3-20261209 remains immutable; no successor built",
+  "A": {
+    "product_modified": 4,
+    "product_added": 1,
+    "product_unchanged": 411,
+    "cpu_total": 741,
+    "cpu_passed": 737,
+    "cpu_skipped": 4,
+    "cpu_seconds": 16.07799999997951,
+    "tool_tests_passed": 4,
+    "strict_mutation_recovery_audit_unchanged": true,
+    "installed_image_tests": "PENDING_COMBINED_CANDIDATE_AFTER_B_APPROVAL"
+  },
+  "B": {
+    "review": "v3-r1-source-contract-review-20261209.md",
+    "groups": [
+      "gdn.device",
+      "gdn.kernel",
+      "quant.dynamic",
+      "tp.communicator",
+      "tp.parallel_state"
+    ],
+    "contract_registration": "PENDING_APPROVAL",
+    "additional_existing_category_findings": [
+      "GDN exact-four-argument admission guard",
+      "GDN consumer evidence contains legacy kernel SHA"
+    ],
+    "additional_product_changes_applied": false
+  },
+  "next": "Approve five source contracts and associated GDN admission/evidence wiring; then combined candidate, no-device checks, offline R1 catalogue and V3 step1.",
+  "current_window_open": false,
+  "current_deployment_open_names": 0,
+  "qualification_granted": false,
+  "latest_changed": false
+}

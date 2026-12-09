@@ -1,0 +1,3246 @@
+{
+  "schema": "v3-source-ast-review.v1",
+  "originals_zip_sha256": "2cca5bacdb79f72677d9eb66735780f2af0b98d3615dcf5b6c474bbf09123fef",
+  "groups": {
+    "attention.backend": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "file": "026/attention.backend.py",
+          "description": {
+            "entries": {
+              "AscendAttentionBackendImpl.forward": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AttentionLayer\"},\"node\":\"Name\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output_scale\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output_block_scale\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "NotImplementedError",
+                  "isinstance",
+                  "kv_cache.dim",
+                  "len",
+                  "output.fill_",
+                  "self._forward_encoder_attention",
+                  "self.forward_impl",
+                  "self.reshape_and_cache"
+                ],
+                "returns": [
+                  "{\"fields\":{\"args\":[{\"fields\":{\"kind\":null,\"value\":0},\"node\":\"Constant\"}],\"func\":{\"fields\":{\"attr\":\"fill_\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}",
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+                ]
+              },
+              "AscendAttentionBackendImpl.forward_impl": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "record_attention_compute_start",
+                  "self.forward_fused_infer_attention",
+                  "self.forward_paged_attention",
+                  "using_paged_attention"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "AscendAttentionBackendImpl": "6e137885ae4b7646e89abbd2d1b8356aae6279834c257be4d82ef4e70956d02b",
+              "AscendAttentionState": "3c746600d0aca55f1d1efeca1e7cbf204f2fc048d94c5b16146fe3c4ceac92e3",
+              "AscendMetadata": "c484d2c636451f0c7150d2efdad2f9999dbe58e91ce3b31c698f9e1d80cb5d4b"
+            },
+            "module_context": "b3105bae785bb1740547f1565172f717cb962ceaf84b66c2d7dd1746bda63337"
+          }
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "file": "qwen4/attention.backend.py",
+          "description": {
+            "entries": {
+              "AscendAttentionBackendImpl.forward": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AttentionLayer\"},\"node\":\"Name\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output_scale\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output_block_scale\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "NotImplementedError",
+                  "isinstance",
+                  "kv_cache.dim",
+                  "len",
+                  "output.fill_",
+                  "self._forward_encoder_attention",
+                  "self._reshape_and_cache_pcp",
+                  "self.forward_impl",
+                  "self.reshape_and_cache"
+                ],
+                "returns": [
+                  "{\"fields\":{\"args\":[{\"fields\":{\"kind\":null,\"value\":0},\"node\":\"Constant\"}],\"func\":{\"fields\":{\"attr\":\"fill_\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}",
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+                ]
+              },
+              "AscendAttentionBackendImpl.forward_impl": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "attention_transfer_window",
+                  "diffusion_causal[:num_tokens].view",
+                  "getattr",
+                  "isinstance",
+                  "output.zero_",
+                  "output[:num_tokens].copy_",
+                  "replace",
+                  "self.forward_fused_infer_attention",
+                  "self.forward_paged_attention",
+                  "torch.empty_like",
+                  "torch.where",
+                  "using_paged_attention"
+                ],
+                "returns": [
+                  "{\"fields\":{\"args\":[],\"func\":{\"fields\":{\"attr\":\"zero_\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}",
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "AscendAttentionBackendImpl": "5b62299321c5bbf5275977ba42ba73521e964e78c9c11799f4fda9296ea449d2",
+              "AscendAttentionState": "3c746600d0aca55f1d1efeca1e7cbf204f2fc048d94c5b16146fe3c4ceac92e3",
+              "AscendMetadata": "ac3e2023e1bcc8aff896899c7166696462c9726ca5906ec4d6f6a3ab1797c7bd",
+              "FIAParamProvider": "34a68fdbd7d0a7b88e380a339406ae216f351eb02a9440bd4cfa15100f0e1a53",
+              "FIAV2ParamProvider": "444ba81f23805ee0214c6a23a1751b82c32fe659891fb6499daf9b02ff8b9005",
+              "PAParamProvider": "d75beaad6189503786c94ebb579aca504a0d4007eb71f6bf02fd1b290063bcd6"
+            },
+            "module_context": "6d00e2a83a44a84a7a6a586d791dc68c42859c66df6097b6bb9bcda89331a239"
+          }
+        }
+      },
+      "changed_functions": {
+        "AscendAttentionBackend.copy_blocks": {
+          "status": "changed",
+          "old_line": 124,
+          "new_line": 163
+        },
+        "AscendAttentionBackend.get_builder_cls": {
+          "status": "changed",
+          "old_line": 92,
+          "new_line": 126
+        },
+        "AscendAttentionBackend.get_impl_cls": {
+          "status": "changed",
+          "old_line": 84,
+          "new_line": 122
+        },
+        "AscendAttentionBackend.get_kv_cache_shape": {
+          "status": "changed",
+          "old_line": 100,
+          "new_line": 137
+        },
+        "AscendAttentionBackend.get_name": {
+          "status": "changed",
+          "old_line": 77,
+          "new_line": 112
+        },
+        "AscendAttentionBackend.get_runtime_shapes": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 90
+        },
+        "AscendAttentionBackend.get_supported_kernel_block_sizes": {
+          "status": "changed",
+          "old_line": 138,
+          "new_line": 175
+        },
+        "AscendAttentionBackend.supports_batch_invariance": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 116
+        },
+        "AscendAttentionBackend.supports_pcp": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 130
+        },
+        "AscendAttentionBackend.swap_blocks": {
+          "status": "changed",
+          "old_line": 110,
+          "new_line": 149
+        },
+        "AscendAttentionBackend.wrap_kv_cache_views": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 86
+        },
+        "AscendAttentionBackendImpl.__init__": {
+          "status": "changed",
+          "old_line": 421,
+          "new_line": 568
+        },
+        "AscendAttentionBackendImpl._forward_fia_chunked_prefill_split": {
+          "status": "changed",
+          "old_line": 1405,
+          "new_line": 1149
+        },
+        "AscendAttentionBackendImpl._get_fia_mask_params": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 667
+        },
+        "AscendAttentionBackendImpl._get_fia_params": {
+          "status": "changed",
+          "old_line": 1212,
+          "new_line": 927
+        },
+        "AscendAttentionBackendImpl._get_kv_cache_view": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 918
+        },
+        "AscendAttentionBackendImpl._reshape_and_cache_pcp": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1343
+        },
+        "AscendAttentionBackendImpl.do_kv_cache_update": {
+          "status": "changed",
+          "old_line": 1531,
+          "new_line": 1281
+        },
+        "AscendAttentionBackendImpl.forward": {
+          "status": "changed",
+          "old_line": 1608,
+          "new_line": 1423
+        },
+        "AscendAttentionBackendImpl.forward_fused_infer_attention": {
+          "status": "changed",
+          "old_line": 1272,
+          "new_line": 972
+        },
+        "AscendAttentionBackendImpl.forward_impl": {
+          "status": "changed",
+          "old_line": 1585,
+          "new_line": 1382
+        },
+        "AscendAttentionBackendImpl.full_graph_fia": {
+          "status": "changed",
+          "old_line": 849,
+          "new_line": 701
+        },
+        "AscendAttentionBackendImpl.full_graph_fia_v2": {
+          "status": "changed",
+          "old_line": 1020,
+          "new_line": 813
+        },
+        "AscendAttentionBackendImpl.full_graph_pa": {
+          "status": "changed",
+          "old_line": 1146,
+          "new_line": 880
+        },
+        "AscendAttentionBackendImpl.reshape_and_cache": {
+          "status": "changed",
+          "old_line": 1553,
+          "new_line": 1304
+        },
+        "AscendAttentionBackendImpl.update_graph_params": {
+          "status": "changed",
+          "old_line": 476,
+          "new_line": 654
+        },
+        "AscendAttentionMetadataBuilder.__init__": {
+          "status": "changed",
+          "old_line": 218,
+          "new_line": 278
+        },
+        "AscendAttentionMetadataBuilder._build_backend_metadata": {
+          "status": "removed",
+          "old_line": 273,
+          "new_line": null
+        },
+        "AscendAttentionMetadataBuilder._finalize_pcp_metadata": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 465
+        },
+        "AscendAttentionMetadataBuilder._split_decodes_and_prefills": {
+          "status": "changed",
+          "old_line": 264,
+          "new_line": 323
+        },
+        "AscendAttentionMetadataBuilder.build": {
+          "status": "changed",
+          "old_line": 291,
+          "new_line": 333
+        },
+        "AscendAttentionMetadataBuilder.reorder_batch": {
+          "status": "removed",
+          "old_line": 261,
+          "new_line": null
+        },
+        "AscendC8AttentionBackendImpl._forward_c8_chunked_prefill": {
+          "status": "changed",
+          "old_line": 1924,
+          "new_line": 1752
+        },
+        "AscendC8AttentionBackendImpl._forward_c8_fused_infer_attention": {
+          "status": "changed",
+          "old_line": 2025,
+          "new_line": 1853
+        },
+        "AscendC8AttentionBackendImpl.forward": {
+          "status": "changed",
+          "old_line": 1684,
+          "new_line": 1509
+        },
+        "FIAParamProvider.resolve": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 520
+        },
+        "FIAV2ParamProvider.resolve": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 547
+        },
+        "PAParamProvider.resolve": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 559
+        }
+      },
+      "contract_registered": false
+    },
+    "gdn.device": {
+      "review_scope": "R1_APPROVAL_REQUIRED",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/device/device_op.py",
+          "sha256": "9b78eaa5232b6aba526d1ab23e04955b4b932e1cef4ef8d392891b00badec827",
+          "file": "026/gdn.device.py",
+          "description": {
+            "entries": {
+              "BaseDeviceAdaptor.fused_gdn_gating": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"A_log\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"a\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"b\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"dt_bias\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"staticmethod\"},\"node\":\"Name\"}"
+                ],
+                "calls": [
+                  "fused_gdn_gating_patch"
+                ],
+                "returns": [
+                  "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"A_log\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"a\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"b\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"dt_bias\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"fused_gdn_gating_patch\"},\"node\":\"Name\"},\"keywords\":[]},\"node\":\"Call\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "A5DeviceAdaptor": "11557a9f9a967c1936abb9e0c8759b7e422413bab0924633879efb301d651a2a",
+              "Ascend310PDeviceAdaptor": "f23fafdc1fa853547c31f2bd4126b0a16056f9449e37ad03374b17b68f5408eb",
+              "BaseDeviceAdaptor": "9d78b0084bf8e983cac325b9cd3bf0192b72fc18af1de5313ea63fab0a3fc6ec",
+              "_npu_mla_prolog_v3_no_rope": "6fb4802cde5f9ddc46216f49e568940452b47e8d55bd28833736407bc79ace65",
+              "get_device_adaptor": "eb54243c6810d0646e8f1ab99a9aa899e96a17616a8258da252d037d1d0b611a"
+            },
+            "module_context": "ad69af642160d7d38b65e676284b67d33285cc6c6827f80d535dd627e4e15757"
+          }
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/device/device_op.py",
+          "sha256": "3cf0a262953fe54beee3f86ab4bec8c7868fcc58731ef4a5d6dac92b0a2086a8",
+          "file": "qwen4/gdn.device.py",
+          "description": {
+            "entries": {
+              "BaseDeviceAdaptor.fused_gdn_gating": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"A_log\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"a\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"b\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"dt_bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"output_head_major\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"output_raw_beta\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":false},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":false},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"staticmethod\"},\"node\":\"Name\"}"
+                ],
+                "calls": [
+                  "fused_gdn_gating_patch"
+                ],
+                "returns": [
+                  "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"A_log\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"a\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"b\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"dt_bias\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"fused_gdn_gating_patch\"},\"node\":\"Name\"},\"keywords\":[{\"fields\":{\"arg\":\"output_head_major\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output_head_major\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"output_raw_beta\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output_raw_beta\"},\"node\":\"Name\"}},\"node\":\"keyword\"}]},\"node\":\"Call\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "A5DeviceAdaptor": "4060445c7e11f306baa6f218e37f1a1dc54e45d493de5fbbdd2b50275efc751b",
+              "Ascend310PDeviceAdaptor": "f511134b513ad12f55d8f2dcfe155ce31306effbdf951881c41023d216fa1c67",
+              "BaseDeviceAdaptor": "f1cd32e62a36bc913000b39562676c9119da30af5aec11ebe21a6b64898ea1a9",
+              "_fla_gdn_supports_optional_beta_output": "a68621be84b92cb84240d8c16d7233bd70ba8111122bef29ecbb9a5c2fc16ec8",
+              "get_device_adaptor": "9ec786ae96887af3ee5d445e720116554dead5b96321cb608a9d1db381135dea"
+            },
+            "module_context": "d35e5d723965719ecdacc16a4def1b4779311da95a1c4125bfc9934d21d92ba5"
+          }
+        }
+      },
+      "changed_functions": {
+        "A5DeviceAdaptor._align_gmm_situ_weight_scale": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1482
+        },
+        "A5DeviceAdaptor._execute_kv_quant_sparse_flash_attention": {
+          "status": "removed",
+          "old_line": 1016,
+          "new_line": null
+        },
+        "A5DeviceAdaptor._load_cann_quant_lightning_indexer_ops": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1236
+        },
+        "A5DeviceAdaptor._restore_mxfp_semantic_dtype": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1493
+        },
+        "A5DeviceAdaptor._scatter_cache": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1210
+        },
+        "A5DeviceAdaptor.add_dsa_sparse_attn_extra_kwargs": {
+          "status": "removed",
+          "old_line": 1672,
+          "new_line": null
+        },
+        "A5DeviceAdaptor.build_indexer_local_metadata": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1777
+        },
+        "A5DeviceAdaptor.clipped_swiglu": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1577
+        },
+        "A5DeviceAdaptor.dsa_kv_compress_scatter": {
+          "status": "removed",
+          "old_line": 1514,
+          "new_line": null
+        },
+        "A5DeviceAdaptor.fla_gdn_prefill": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2101
+        },
+        "A5DeviceAdaptor.format_dsa_slot_mapping": {
+          "status": "removed",
+          "old_line": 1662,
+          "new_line": null
+        },
+        "A5DeviceAdaptor.fused_gdn_gating": {
+          "status": "changed",
+          "old_line": 1847,
+          "new_line": 2177
+        },
+        "A5DeviceAdaptor.get_dsa_compressor_slot_mapping_format": {
+          "status": "removed",
+          "old_line": 1507,
+          "new_line": null
+        },
+        "A5DeviceAdaptor.get_dsa_indexer_quant_mode": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1670
+        },
+        "A5DeviceAdaptor.get_dsa_sparse_attn_base_kwargs": {
+          "status": "removed",
+          "old_line": 1503,
+          "new_line": null
+        },
+        "A5DeviceAdaptor.get_dsa_sparse_attn_metadata_kwargs": {
+          "status": "removed",
+          "old_line": 1495,
+          "new_line": null
+        },
+        "A5DeviceAdaptor.get_dsa_sparse_attn_metadata_op": {
+          "status": "removed",
+          "old_line": 1491,
+          "new_line": null
+        },
+        "A5DeviceAdaptor.get_dsa_sparse_attn_op": {
+          "status": "removed",
+          "old_line": 1499,
+          "new_line": null
+        },
+        "A5DeviceAdaptor.get_dsv41_packed_cache_ops": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1241
+        },
+        "A5DeviceAdaptor.get_indexer_metadata_config": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1188
+        },
+        "A5DeviceAdaptor.get_indexer_metadata_op": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1205
+        },
+        "A5DeviceAdaptor.get_quant_gmm2_kwargs": {
+          "status": "changed",
+          "old_line": 1275,
+          "new_line": 1511
+        },
+        "A5DeviceAdaptor.indexer_select_dcp_candidates": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1817
+        },
+        "A5DeviceAdaptor.indexer_select_local_candidates": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1865
+        },
+        "A5DeviceAdaptor.indexer_select_post_process": {
+          "status": "changed",
+          "old_line": 1699,
+          "new_line": 1902
+        },
+        "A5DeviceAdaptor.kv_cache_load": {
+          "status": "changed",
+          "old_line": 1402,
+          "new_line": 1592
+        },
+        "A5DeviceAdaptor.mla_preprocess_only_decode": {
+          "status": "removed",
+          "old_line": 1414,
+          "new_line": null
+        },
+        "A5DeviceAdaptor.moe_gating_top_k": {
+          "status": "removed",
+          "old_line": 1094,
+          "new_line": null
+        },
+        "A5DeviceAdaptor.npu_dynamic_quant": {
+          "status": "changed",
+          "old_line": 1159,
+          "new_line": 1364
+        },
+        "A5DeviceAdaptor.npu_flash_attention": {
+          "status": "removed",
+          "old_line": 1768,
+          "new_line": null
+        },
+        "A5DeviceAdaptor.npu_fused_infer_attention_score": {
+          "status": "changed",
+          "old_line": 987,
+          "new_line": 1262
+        },
+        "A5DeviceAdaptor.npu_grouped_matmul_gmm2": {
+          "status": "changed",
+          "old_line": 1311,
+          "new_line": 1534
+        },
+        "A5DeviceAdaptor.npu_grouped_matmul_situ_quant": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1430
+        },
+        "A5DeviceAdaptor.npu_grouped_matmul_swiglu_quant": {
+          "status": "changed",
+          "old_line": 1180,
+          "new_line": 1389
+        },
+        "A5DeviceAdaptor.reshape_and_cache": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1247
+        },
+        "A5DeviceAdaptor.unpack_dsa_forward_kv_cache": {
+          "status": "changed",
+          "old_line": 1634,
+          "new_line": 1721
+        },
+        "A5DeviceAdaptor.unpack_dsa_indexer_kv_cache": {
+          "status": "changed",
+          "old_line": 1627,
+          "new_line": 1711
+        },
+        "Ascend310PDeviceAdaptor.clipped_swiglu": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2277
+        },
+        "Ascend310PDeviceAdaptor.reshape_and_cache": {
+          "status": "changed",
+          "old_line": 1888,
+          "new_line": 2232
+        },
+        "BaseDeviceAdaptor._execute_kv_quant_sparse_flash_attention": {
+          "status": "removed",
+          "old_line": 613,
+          "new_line": null
+        },
+        "BaseDeviceAdaptor._execute_kv_quant_sparse_flash_attention_vllm": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 748
+        },
+        "BaseDeviceAdaptor._is_row_cache": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 261
+        },
+        "BaseDeviceAdaptor._scatter_cache": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 272
+        },
+        "BaseDeviceAdaptor.add_dsa_sparse_attn_extra_kwargs": {
+          "status": "removed",
+          "old_line": 856,
+          "new_line": null
+        },
+        "BaseDeviceAdaptor.apply_dsa_q_rms": {
+          "status": "changed",
+          "old_line": 798,
+          "new_line": 900
+        },
+        "BaseDeviceAdaptor.apply_partial_rotary_inplace": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 231
+        },
+        "BaseDeviceAdaptor.build_indexer_local_metadata": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 83
+        },
+        "BaseDeviceAdaptor.clipped_swiglu": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 558
+        },
+        "BaseDeviceAdaptor.dsa_indexer_scatter_scale_part3": {
+          "status": "changed",
+          "old_line": 756,
+          "new_line": 851
+        },
+        "BaseDeviceAdaptor.dsa_kv_compress_scatter": {
+          "status": "changed",
+          "old_line": 710,
+          "new_line": 805
+        },
+        "BaseDeviceAdaptor.execute_sparse_flash_attention_process": {
+          "status": "changed",
+          "old_line": 542,
+          "new_line": 648
+        },
+        "BaseDeviceAdaptor.fla_gdn_prefill": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1030
+        },
+        "BaseDeviceAdaptor.format_dsa_slot_mapping": {
+          "status": "removed",
+          "old_line": 844,
+          "new_line": null
+        },
+        "BaseDeviceAdaptor.fused_gdn_gating": {
+          "status": "changed",
+          "old_line": 936,
+          "new_line": 1092
+        },
+        "BaseDeviceAdaptor.get_dsa_compressor_slot_mapping_format": {
+          "status": "removed",
+          "old_line": 703,
+          "new_line": null
+        },
+        "BaseDeviceAdaptor.get_dsa_indexer_quant_mode": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 876
+        },
+        "BaseDeviceAdaptor.get_dsa_sparse_attn_base_kwargs": {
+          "status": "removed",
+          "old_line": 698,
+          "new_line": null
+        },
+        "BaseDeviceAdaptor.get_dsa_sparse_attn_metadata_kwargs": {
+          "status": "removed",
+          "old_line": 688,
+          "new_line": null
+        },
+        "BaseDeviceAdaptor.get_dsa_sparse_attn_metadata_op": {
+          "status": "removed",
+          "old_line": 683,
+          "new_line": null
+        },
+        "BaseDeviceAdaptor.get_dsa_sparse_attn_op": {
+          "status": "removed",
+          "old_line": 693,
+          "new_line": null
+        },
+        "BaseDeviceAdaptor.get_dsv41_packed_cache_ops": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 209
+        },
+        "BaseDeviceAdaptor.get_indexer_metadata_config": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 75
+        },
+        "BaseDeviceAdaptor.get_indexer_metadata_op": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 79
+        },
+        "BaseDeviceAdaptor.host_register_flags": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 214
+        },
+        "BaseDeviceAdaptor.indexer_quant_scatter": {
+          "status": "changed",
+          "old_line": 725,
+          "new_line": 820
+        },
+        "BaseDeviceAdaptor.indexer_quant_scatter_part1": {
+          "status": "changed",
+          "old_line": 744,
+          "new_line": 839
+        },
+        "BaseDeviceAdaptor.indexer_select_dcp_candidates": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 121
+        },
+        "BaseDeviceAdaptor.indexer_select_local_candidates": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 173
+        },
+        "BaseDeviceAdaptor.indexer_select_post_process": {
+          "status": "changed",
+          "old_line": 473,
+          "new_line": 587
+        },
+        "BaseDeviceAdaptor.kv_cache_load": {
+          "status": "changed",
+          "old_line": 306,
+          "new_line": 573
+        },
+        "BaseDeviceAdaptor.mla_preprocess_only_decode": {
+          "status": "removed",
+          "old_line": 318,
+          "new_line": null
+        },
+        "BaseDeviceAdaptor.moe_gating_top_k": {
+          "status": "removed",
+          "old_line": 146,
+          "new_line": null
+        },
+        "BaseDeviceAdaptor.npu_flash_attention": {
+          "status": "removed",
+          "old_line": 650,
+          "new_line": null
+        },
+        "BaseDeviceAdaptor.npu_fused_infer_attention_score": {
+          "status": "changed",
+          "old_line": 68,
+          "new_line": 331
+        },
+        "BaseDeviceAdaptor.npu_grouped_matmul_situ_quant": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 486
+        },
+        "BaseDeviceAdaptor.reshape_and_cache": {
+          "status": "changed",
+          "old_line": 57,
+          "new_line": 300
+        },
+        "BaseDeviceAdaptor.rms_norm_cast": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 220
+        },
+        "BaseDeviceAdaptor.scatter_cache": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 249
+        },
+        "BaseDeviceAdaptor.sfa_preprocess_with_mlapo": {
+          "status": "removed",
+          "old_line": 413,
+          "new_line": null
+        },
+        "BaseDeviceAdaptor.split_qkv_rmsnorm_rope_vnorm": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1139
+        },
+        "BaseDeviceAdaptor.warmup_indexer_quant_scatter": {
+          "status": "changed",
+          "old_line": 765,
+          "new_line": 860
+        },
+        "_fla_gdn_supports_optional_beta_output": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 60
+        },
+        "_npu_mla_prolog_v3_no_rope": {
+          "status": "removed",
+          "old_line": 39,
+          "new_line": null
+        },
+        "get_device_adaptor": {
+          "status": "changed",
+          "old_line": 1923,
+          "new_line": 2292
+        }
+      },
+      "contract_registered": false
+    },
+    "gdn.kernel": {
+      "review_scope": "R1_APPROVAL_REQUIRED",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/fused_gdn_gating.py",
+          "sha256": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+          "file": "026/gdn.kernel.py",
+          "description": {
+            "entries": {
+              "fused_gdn_gating_patch": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"A_log\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"a\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"b\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"dt_bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"float\"},\"node\":\"Name\"},\"arg\":\"beta\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"float\"},\"node\":\"Name\"},\"arg\":\"threshold\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":1.0},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":20.0},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "fused_gdn_gating_kernel[grid]",
+                  "get_vectorcore_num",
+                  "torch.empty",
+                  "triton.cdiv"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"g\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"beta_output\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "fused_gdn_gating_kernel": "a4abe05f0a3aff6a290b23faf811ec9e4dff07eafd0b9fd14ae1830d81b3488c",
+              "fused_gdn_gating_patch": "37940be7d058f340e004f4b8920f452bf5492ece469060fedd8b0d5e2cd6b51b"
+            },
+            "module_context": "2ad37328de5931f98d9147aa888e7bcd36c5397137538df3216826d218d95e4d"
+          }
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/fused_gdn_gating.py",
+          "sha256": "8c12fefaaa5c23a8a51bd3f9ca6c106904fa10dcd3451b7d7e5b994e2cf734a5",
+          "file": "qwen4/gdn.kernel.py",
+          "description": {
+            "entries": {
+              "fused_gdn_gating_patch": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"A_log\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"a\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"b\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"dt_bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"float\"},\"node\":\"Name\"},\"arg\":\"beta\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"float\"},\"node\":\"Name\"},\"arg\":\"threshold\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"output_head_major\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"output_raw_beta\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":1.0},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":20.0},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":false},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":false},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "fused_gdn_gating_kernel[grid]",
+                  "get_vectorcore_num",
+                  "torch.empty",
+                  "triton.cdiv"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"g\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"beta_output\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "fused_gdn_gating_kernel": "951fd8b3b532125ec4b52ec7809849df1f424c8b764c9a30f63a8510075e6c2b",
+              "fused_gdn_gating_patch": "33816398f28027a807908a6953b8c1e88d98fe165b705cf06aa2acdefa40f2ea"
+            },
+            "module_context": "2ad37328de5931f98d9147aa888e7bcd36c5397137538df3216826d218d95e4d"
+          }
+        }
+      },
+      "changed_functions": {
+        "fused_gdn_gating_kernel": {
+          "status": "changed",
+          "old_line": 14,
+          "new_line": 14
+        },
+        "fused_gdn_gating_patch": {
+          "status": "changed",
+          "old_line": 59,
+          "new_line": 67
+        }
+      },
+      "contract_registered": false
+    },
+    "legacy.lm_head.ascend": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/vocab_parallel_embedding.py",
+          "sha256": "a4a8517abc3a4f8494f27cc4cc3a876264ef8fea8cfc6de9abdbaf75d42c3b24",
+          "file": "026/legacy.lm_head.ascend.py",
+          "description": null
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/vocab_parallel_embedding.py",
+          "sha256": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6",
+          "file": "qwen4/legacy.lm_head.ascend.py",
+          "description": null
+        }
+      },
+      "changed_functions": {
+        "AscendLogitsProcessor._get_logits": {
+          "status": "changed",
+          "old_line": 299,
+          "new_line": 592
+        },
+        "AscendLogitsProcessor._get_logits_lmheadtp": {
+          "status": "changed",
+          "old_line": 310,
+          "new_line": 625
+        },
+        "AscendLogitsProcessor._get_logits_normal": {
+          "status": "changed",
+          "old_line": 331,
+          "new_line": 643
+        },
+        "AscendLogitsProcessor._get_logits_pcp_weight_sharding": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 614
+        },
+        "AscendParallelLMHead.__init__": {
+          "status": "changed",
+          "old_line": 256,
+          "new_line": 456
+        },
+        "AscendVocabParallelEmbedding.__init__": {
+          "status": "changed",
+          "old_line": 52,
+          "new_line": 200
+        },
+        "AscendVocabParallelEmbedding._forward_embed_tp": {
+          "status": "removed",
+          "old_line": 170,
+          "new_line": null
+        },
+        "AscendVocabParallelEmbedding._forward_origin": {
+          "status": "removed",
+          "old_line": 229,
+          "new_line": null
+        },
+        "AscendVocabParallelEmbedding._forward_standard": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 422
+        },
+        "AscendVocabParallelEmbedding._forward_with_token_exchange": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 339
+        },
+        "AscendVocabParallelEmbedding.forward": {
+          "status": "changed",
+          "old_line": 164,
+          "new_line": 334
+        },
+        "AscendVocabParallelEmbedding.set_embedding_num_tokens_padded": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 301
+        },
+        "_resolve_vocab_parallel_plan": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 102
+        },
+        "gather_lm_head_hidden_states": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 535
+        },
+        "gather_lm_head_outputs": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 542
+        },
+        "lmhead_all_to_all": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 494
+        }
+      },
+      "contract_registered": false
+    },
+    "legacy.lm_head.utils": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm/vllm/model_executor/layers/utils.py",
+          "sha256": "8d732d33cbc9ebcf18eba9ec3ef3ecedd46d0fc1405beff97d2854fadb7532fd",
+          "file": "026/legacy.lm_head.utils.py",
+          "description": null
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm/vllm/model_executor/layers/utils.py",
+          "sha256": "d53561bf97e6582707fd25a8108ad0c8b4106d12a409b732ccedccc5a74e08f7",
+          "file": "qwen4/legacy.lm_head.utils.py",
+          "description": null
+        }
+      },
+      "changed_functions": {
+        "_amd_l3_cache_bytes": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 389
+        },
+        "_bf16_mm_shape_supported": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 109
+        },
+        "_can_use_flashinfer_cudnn_bf16": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 174
+        },
+        "_can_use_flashinfer_cutedsl_bf16": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 154
+        },
+        "_get_flashinfer_bf16_backend": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 205
+        },
+        "_skinny_gemm_max_weight_bytes": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 421
+        },
+        "cache_aliasing_pad_elems": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 347
+        },
+        "check_cpu_sgl_kernel": {
+          "status": "changed",
+          "old_line": 219,
+          "new_line": 749
+        },
+        "cuda_flashinfer_bf16_gemm": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 250
+        },
+        "cuda_flashinfer_bf16_gemm_fake": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 240
+        },
+        "cuda_flashinfer_bf16_gemm_impl": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 216
+        },
+        "cuda_skinny_unquantized_gemm_fake": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 661
+        },
+        "cuda_skinny_unquantized_gemm_impl": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 637
+        },
+        "cuda_unquantized_gemm": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 693
+        },
+        "dispatch_cpu_unquantized_gemm": {
+          "status": "changed",
+          "old_line": 228,
+          "new_line": 780
+        },
+        "dispatch_unquantized_gemm": {
+          "status": "changed",
+          "old_line": 338,
+          "new_line": 932
+        },
+        "is_layer_moe_router_gate": {
+          "status": "removed",
+          "old_line": 28,
+          "new_line": null
+        },
+        "lmhead_skinny_guard_permits": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 438
+        },
+        "maybe_pad_weight_avoid_cache_aliasing": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 364
+        },
+        "maybe_use_skinny_gemm": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 674
+        },
+        "rocm_unquantized_gemm": {
+          "status": "changed",
+          "old_line": 203,
+          "new_line": 614
+        },
+        "rocm_unquantized_gemm_impl": {
+          "status": "changed",
+          "old_line": 122,
+          "new_line": 480
+        },
+        "use_aiter_triton_gemm": {
+          "status": "changed",
+          "old_line": 101,
+          "new_line": 278
+        },
+        "warmup_rocm_skinny_gemm_workspaces": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 712
+        },
+        "wvsplitkrc_dispatch": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 304
+        }
+      },
+      "contract_registered": false
+    },
+    "legacy.lm_head.vocab_parallel_embedding": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm/vllm/model_executor/layers/vocab_parallel_embedding.py",
+          "sha256": "60b116e260d5438513c9bb60370306eed5e9b0ce612bfbe0a3885e64fdf0587b",
+          "file": "026/legacy.lm_head.vocab_parallel_embedding.py",
+          "description": null
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm/vllm/model_executor/layers/vocab_parallel_embedding.py",
+          "sha256": "0d781e812fbaa4d37373d48dffdc1afaa5a4fe2585791f51dda83017ba4edc53",
+          "file": "qwen4/legacy.lm_head.vocab_parallel_embedding.py",
+          "description": null
+        }
+      },
+      "changed_functions": {
+        "ParallelLMHead.__init__": {
+          "status": "changed",
+          "old_line": 523,
+          "new_line": 603
+        },
+        "UnquantizedEmbeddingMethod.apply": {
+          "status": "changed",
+          "old_line": 67,
+          "new_line": 78
+        },
+        "UnquantizedEmbeddingMethod.process_weights_after_loading": {
+          "status": "changed",
+          "old_line": 61,
+          "new_line": 70
+        },
+        "VocabParallelEmbedding.__init__": {
+          "status": "changed",
+          "old_line": 239,
+          "new_line": 257
+        },
+        "VocabParallelEmbedding.extra_repr": {
+          "status": "changed",
+          "old_line": 494,
+          "new_line": 571
+        },
+        "VocabParallelEmbedding.forward": {
+          "status": "changed",
+          "old_line": 472,
+          "new_line": 527
+        },
+        "VocabParallelEmbedding.update_param_tp_status": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 377
+        },
+        "VocabParallelEmbedding.weight_loader": {
+          "status": "changed",
+          "old_line": 430,
+          "new_line": 486
+        }
+      },
+      "contract_registered": false
+    },
+    "mla.backend": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/attention/mla_v1.py",
+          "sha256": "67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545",
+          "file": "026/mla.backend.py",
+          "description": null
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/attention/mla_v1.py",
+          "sha256": "acec3a08b9f1d23ff0a45238bc1707dcdd91e5860e1320a7fd0c5d3574fc19c7",
+          "file": "qwen4/mla.backend.py",
+          "description": null
+        }
+      },
+      "changed_functions": {
+        "AscendMLAAttention._get_ascend_cache_layout": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 214
+        },
+        "AscendMLAAttention._get_kv_cache_format": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 275
+        },
+        "AscendMLAAttention.get_kv_cache_spec": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 207
+        },
+        "AscendMLABackend.get_builder_cls": {
+          "status": "changed",
+          "old_line": 235,
+          "new_line": 139
+        },
+        "AscendMLABackend.get_impl_cls": {
+          "status": "changed",
+          "old_line": 253,
+          "new_line": 158
+        },
+        "AscendMLABackend.get_kv_cache_shape": {
+          "status": "changed",
+          "old_line": 243,
+          "new_line": 148
+        },
+        "AscendMLABackend.get_name": {
+          "status": "changed",
+          "old_line": 228,
+          "new_line": 129
+        },
+        "AscendMLABackend.get_supported_kernel_block_sizes": {
+          "status": "changed",
+          "old_line": 261,
+          "new_line": 167
+        },
+        "AscendMLABackend.supports_batch_invariance": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 133
+        },
+        "AscendMLAImpl.__init__": {
+          "status": "changed",
+          "old_line": 884,
+          "new_line": 1107
+        },
+        "AscendMLAImpl._build_prolog_v3_weights": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2279
+        },
+        "AscendMLAImpl._cache_requires_prolog_v3_writer": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2496
+        },
+        "AscendMLAImpl._can_use_flashmla": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1273
+        },
+        "AscendMLAImpl._can_use_quant_flashmla": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1259
+        },
+        "AscendMLAImpl._compute_prefill_context": {
+          "status": "changed",
+          "old_line": 1366,
+          "new_line": 1675
+        },
+        "AscendMLAImpl._copy_prolog_v3_weights": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2418
+        },
+        "AscendMLAImpl._decode_requires_current_kv": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1989
+        },
+        "AscendMLAImpl._exec_kv_mla_nope": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1961
+        },
+        "AscendMLAImpl._exec_kv_no_rope": {
+          "status": "changed",
+          "old_line": 1547,
+          "new_line": 1915
+        },
+        "AscendMLAImpl._exec_quant_flashmla_kv_writer": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2207
+        },
+        "AscendMLAImpl._exec_strided_kv_writer": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2170
+        },
+        "AscendMLAImpl._flatten_prolog_rope_table": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2519
+        },
+        "AscendMLAImpl._forward_decode": {
+          "status": "changed",
+          "old_line": 1670,
+          "new_line": 3029
+        },
+        "AscendMLAImpl._forward_external_flashmla": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 3271
+        },
+        "AscendMLAImpl._forward_prefill": {
+          "status": "changed",
+          "old_line": 1475,
+          "new_line": 1843
+        },
+        "AscendMLAImpl._fused_preprocess_type": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1341
+        },
+        "AscendMLAImpl._fused_qkv_a_kv_end": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 3551
+        },
+        "AscendMLAImpl._gather_current_kv_from_cache": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2688
+        },
+        "AscendMLAImpl._get_context_prolog_quant_method": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2060
+        },
+        "AscendMLAImpl._get_dcp_current_kv_workspace": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2700
+        },
+        "AscendMLAImpl._get_num_prefill_kv_tokens": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 3439
+        },
+        "AscendMLAImpl._load_fa_quant_scales": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1533
+        },
+        "AscendMLAImpl._mla_preprocess": {
+          "status": "changed",
+          "old_line": 2034,
+          "new_line": 3578
+        },
+        "AscendMLAImpl._prefill_requires_current_kv": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1992
+        },
+        "AscendMLAImpl._prepare_flashmla_writer_buffers": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1435
+        },
+        "AscendMLAImpl._prepare_prolog_v3_token": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2527
+        },
+        "AscendMLAImpl._prepare_prolog_v3_weights": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2265
+        },
+        "AscendMLAImpl._prepare_prolog_v3_weights_after_loading": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1513
+        },
+        "AscendMLAImpl._prepare_quant_flashmla_prolog_workspace": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1482
+        },
+        "AscendMLAImpl._prepare_strided_kv_workspace": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2152
+        },
+        "AscendMLAImpl._preprocess_quant_flashmla_with_prolog": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2633
+        },
+        "AscendMLAImpl._process_weights_for_fused": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1539
+        },
+        "AscendMLAImpl._process_weights_for_fused_fa_quant": {
+          "status": "removed",
+          "old_line": 1202,
+          "new_line": null
+        },
+        "AscendMLAImpl._process_weights_for_fused_mlapo": {
+          "status": "removed",
+          "old_line": 1226,
+          "new_line": null
+        },
+        "AscendMLAImpl._process_weights_for_fused_mlapo_a5": {
+          "status": "removed",
+          "old_line": 1298,
+          "new_line": null
+        },
+        "AscendMLAImpl._prolog_v3_writer_workspace": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1470
+        },
+        "AscendMLAImpl._q_proj_and_k_up_proj": {
+          "status": "changed",
+          "old_line": 1122,
+          "new_line": 1327
+        },
+        "AscendMLAImpl._refresh_prolog_v3_weights": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2396
+        },
+        "AscendMLAImpl._run_prolog_v3": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2558
+        },
+        "AscendMLAImpl._split_fused_qkv_lora": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 3561
+        },
+        "AscendMLAImpl._supports_flashmla": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1247
+        },
+        "AscendMLAImpl._supports_fused_v_up_proj_size": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1303
+        },
+        "AscendMLAImpl._supports_prolog_v3_input_size": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2109
+        },
+        "AscendMLAImpl._supports_prolog_v3_ops": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2101
+        },
+        "AscendMLAImpl._supports_strided_mla_projection": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2112
+        },
+        "AscendMLAImpl._unpack_prolog_decode_q": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2624
+        },
+        "AscendMLAImpl._uses_strided_kv_adapter": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2128
+        },
+        "AscendMLAImpl._v_up_proj_batch_major": {
+          "status": "changed",
+          "old_line": 1107,
+          "new_line": 1306
+        },
+        "AscendMLAImpl._v_up_proj_fp8_batch_major": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1317
+        },
+        "AscendMLAImpl._validate_mla_cache_layout": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2452
+        },
+        "AscendMLAImpl.exec_context_kv_prolog_v3": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2879
+        },
+        "AscendMLAImpl.exec_kv_decode": {
+          "status": "changed",
+          "old_line": 1578,
+          "new_line": 1995
+        },
+        "AscendMLAImpl.exec_kv_prefill": {
+          "status": "changed",
+          "old_line": 1616,
+          "new_line": 2920
+        },
+        "AscendMLAImpl.forward": {
+          "status": "changed",
+          "old_line": 2105,
+          "new_line": 3663
+        },
+        "AscendMLAImpl.forward_mha": {
+          "status": "changed",
+          "old_line": 2083,
+          "new_line": 3643
+        },
+        "AscendMLAImpl.forward_mqa": {
+          "status": "changed",
+          "old_line": 2094,
+          "new_line": 3653
+        },
+        "AscendMLAImpl.get_context_block_table": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1651
+        },
+        "AscendMLAImpl.mla_preprocess_decode": {
+          "status": "changed",
+          "old_line": 2010,
+          "new_line": 3495
+        },
+        "AscendMLAImpl.mla_preprocess_only_decode": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 3314
+        },
+        "AscendMLAImpl.mla_preprocess_prefill": {
+          "status": "changed",
+          "old_line": 1988,
+          "new_line": 3453
+        },
+        "AscendMLAImpl.mla_preprocess_prolog_v3": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2724
+        },
+        "AscendMLAImpl.process_weights_after_loading": {
+          "status": "changed",
+          "old_line": 1136,
+          "new_line": 1352
+        },
+        "AscendMLAImpl.reorg_decode_q": {
+          "status": "changed",
+          "old_line": 1982,
+          "new_line": 3265
+        },
+        "AscendMLAImpl.rope_single": {
+          "status": "changed",
+          "old_line": 1653,
+          "new_line": 3013
+        },
+        "AscendMLAImpl.supports_prolog_v3_dtype": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2091
+        },
+        "AscendMLAImpl.supports_prolog_v3_projection": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2081
+        },
+        "AscendMLAImpl.supports_prolog_v3_quantization": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2063
+        },
+        "AscendMLAImpl.supports_prolog_v3_writer": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2124
+        },
+        "AscendMLAImpl.supports_strided_mla_writer": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2146
+        },
+        "AscendMLAImpl.update_graph_params": {
+          "status": "removed",
+          "old_line": 968,
+          "new_line": null
+        },
+        "AscendMLAMetadataBuilder.__init__": {
+          "status": "changed",
+          "old_line": 395,
+          "new_line": 443
+        },
+        "AscendMLAMetadataBuilder._build_external_flashmla": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 547
+        },
+        "AscendMLAMetadataBuilder._finalize_pcp_metadata": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 787
+        },
+        "AscendMLAMetadataBuilder.build": {
+          "status": "changed",
+          "old_line": 586,
+          "new_line": 700
+        },
+        "AscendMLAMetadataBuilder.build_chunked_metadata": {
+          "status": "changed",
+          "old_line": 662,
+          "new_line": 814
+        },
+        "AscendMLAMetadataBuilder.build_decode_metadata": {
+          "status": "changed",
+          "old_line": 756,
+          "new_line": 929
+        },
+        "AscendMLAMetadataBuilder.build_for_cudagraph_capture": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 997
+        },
+        "AscendMLAMetadataBuilder.build_prefill_metadata": {
+          "status": "changed",
+          "old_line": 718,
+          "new_line": 887
+        },
+        "AscendMLAMetadataBuilder.get_block_table_size": {
+          "status": "changed",
+          "old_line": 706,
+          "new_line": 880
+        },
+        "AscendMLAMetadataBuilder.reorder_batch": {
+          "status": "removed",
+          "old_line": 466,
+          "new_line": null
+        },
+        "MLAParamProvider.resolve": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1066
+        },
+        "_broadcast_mla_fia_tensor": {
+          "status": "removed",
+          "old_line": 123,
+          "new_line": null
+        },
+        "_merge_mla_fia_splits": {
+          "status": "removed",
+          "old_line": 160,
+          "new_line": null
+        },
+        "_mla_fia_num_splits": {
+          "status": "removed",
+          "old_line": 76,
+          "new_line": null
+        },
+        "_mla_nope_zero_rope": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 3831
+        },
+        "_normalize_mla_fia_output": {
+          "status": "removed",
+          "old_line": 134,
+          "new_line": null
+        },
+        "_quantize_flashmla_kv_rows": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 120
+        },
+        "_quantize_flashmla_query": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 113
+        },
+        "_split_mla_fia_block_table": {
+          "status": "removed",
+          "old_line": 83,
+          "new_line": null
+        },
+        "_split_mla_fia_seq_lens": {
+          "status": "removed",
+          "old_line": 104,
+          "new_line": null
+        }
+      },
+      "contract_registered": false
+    },
+    "mla.model": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm/vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "file": "026/mla.model.py",
+          "description": null
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm/vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "file": "qwen4/mla.model.py",
+          "description": null
+        }
+      },
+      "changed_functions": {
+        "DeepseekV2Attention.__init__": {
+          "status": "changed",
+          "old_line": 448,
+          "new_line": 459
+        },
+        "DeepseekV2DecoderLayer.__init__": {
+          "status": "changed",
+          "old_line": 1178,
+          "new_line": 1190
+        },
+        "DeepseekV2ForCausalLM.__init__": {
+          "status": "changed",
+          "old_line": 1796,
+          "new_line": 1814
+        },
+        "DeepseekV2MLAAttention.__init__": {
+          "status": "changed",
+          "old_line": 961,
+          "new_line": 947
+        },
+        "DeepseekV2MoE.__init__": {
+          "status": "changed",
+          "old_line": 278,
+          "new_line": 295
+        },
+        "DeepseekV2MoE.forward": {
+          "status": "changed",
+          "old_line": 397,
+          "new_line": 414
+        },
+        "DeepseekV2Model.__init__": {
+          "status": "changed",
+          "old_line": 1350,
+          "new_line": 1373
+        },
+        "DeepseekV2Model.forward": {
+          "status": "changed",
+          "old_line": 1413,
+          "new_line": 1451
+        },
+        "DeepseekV2Model.load_weights": {
+          "status": "changed",
+          "old_line": 1503,
+          "new_line": 1545
+        },
+        "DeepseekV32IndexerCache.bind_kv_cache": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 656
+        },
+        "DeepseekV32IndexerCache.get_attn_backend": {
+          "status": "changed",
+          "old_line": 639,
+          "new_line": 679
+        },
+        "DeepseekV32IndexerCache.get_kv_cache_config": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 661
+        },
+        "DeepseekV32IndexerCache.get_kv_cache_spec": {
+          "status": "removed",
+          "old_line": 629,
+          "new_line": null
+        },
+        "DeepseekV32IndexerCache.uses_shuffled_layout": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 675
+        },
+        "Indexer.__init__": {
+          "status": "changed",
+          "old_line": 644,
+          "new_line": 684
+        },
+        "Indexer.process_weights_after_loading": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 758
+        },
+        "_try_load_fp8_indexer_wk": {
+          "status": "removed",
+          "old_line": 820,
+          "new_line": null
+        }
+      },
+      "contract_registered": false
+    },
+    "mla.rotary": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/rotary_embedding.py",
+          "sha256": "7f041448559229932b804872dbb9d77a8a83c5c206e5aa52e30b58daf5cf4d38",
+          "file": "026/mla.rotary.py",
+          "description": null
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/rotary_embedding.py",
+          "sha256": "054adc3c7be19fb4b2bfa1bab392e18cd56cda8f4bb698857888074a041bdc4c",
+          "file": "qwen4/mla.rotary.py",
+          "description": null
+        }
+      },
+      "changed_functions": {
+        "AscendApplyRotaryEmb.forward_oot": {
+          "status": "changed",
+          "old_line": 585,
+          "new_line": 780
+        },
+        "AscendGemma4RotaryEmbedding.__init__": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 450
+        },
+        "AscendGemma4RotaryEmbedding.forward_oot": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 464
+        },
+        "AscendMRotaryEmbedding.forward_oot": {
+          "status": "changed",
+          "old_line": 532,
+          "new_line": 704
+        },
+        "AscendMRotaryEmbedding.forward_triton": {
+          "status": "changed",
+          "old_line": 491,
+          "new_line": 662
+        },
+        "AscendRotaryEmbedding.__init__": {
+          "status": "changed",
+          "old_line": 232,
+          "new_line": 309
+        },
+        "AscendRotaryEmbedding.forward_oot": {
+          "status": "changed",
+          "old_line": 248,
+          "new_line": 325
+        },
+        "AscendYaRNRotaryEmbedding.__init__": {
+          "status": "changed",
+          "old_line": 269,
+          "new_line": 383
+        },
+        "AscendYaRNRotaryEmbedding.forward_oot": {
+          "status": "changed",
+          "old_line": 302,
+          "new_line": 420
+        },
+        "_record_cos_and_sin_cache": {
+          "status": "changed",
+          "old_line": 126,
+          "new_line": 162
+        },
+        "_record_cos_and_sin_cache_interleaved": {
+          "status": "changed",
+          "old_line": 133,
+          "new_line": 175
+        },
+        "get_cos_and_sin_mla": {
+          "status": "changed",
+          "old_line": 90,
+          "new_line": 95
+        },
+        "get_identity_cos_and_sin_mla": {
+          "status": "removed",
+          "old_line": 105,
+          "new_line": null
+        },
+        "rope_forward_oot": {
+          "status": "changed",
+          "old_line": 168,
+          "new_line": 244
+        }
+      },
+      "contract_registered": false
+    },
+    "native.decoder": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_next.py",
+          "sha256": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+          "file": "026/native.decoder.py",
+          "description": {
+            "entries": {
+              "Qwen3NextDecoderLayer.forward": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"hidden_states\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"residual\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"positions\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"object\"},\"node\":\"Name\"},\"arg\":\"kwargs\",\"type_comment\":null},\"node\":\"arg\"},\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "ValueError",
+                  "get_tensor_model_parallel_world_size",
+                  "len",
+                  "self.attn_layer_scale.to",
+                  "self.ffn_layer_scale.to",
+                  "self.input_layernorm",
+                  "self.linear_attn",
+                  "self.mlp",
+                  "self.post_attention_layernorm",
+                  "self.self_attn",
+                  "sequence_parallel_chunk",
+                  "tensor_model_parallel_all_gather",
+                  "tensor_model_parallel_reduce_scatter",
+                  "torch.nn.functional.pad"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"hidden_states\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"residual\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "Qwen3NextAttention": "3379f79f70198af41b48d12d19d8aaa69d5152740578ee384e1dad479bfdd661",
+              "Qwen3NextDecoderLayer": "e137f166ed2f85f62db798e071e6ba68118d94e12797812f49e093a69946423a",
+              "Qwen3NextSparseMoeBlock": "0d75e926130e1645ede1a2f4fbf46c9432d3d8e6b78594303acebe2243be2af7",
+              "_is_shared_expert_fse_compatible": "e35baf77442380d1077812199b14307b9c7fc4be3f921307daec9dca7c3624d7"
+            },
+            "module_context": "f52b0aea1dbc0f8deb39eff515648018f8316a297e24a352d3557d755bbaedc3"
+          }
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "file": "qwen4/native.decoder.py",
+          "description_error": "ENTRY_MISSING:Qwen3NextDecoderLayer.forward"
+        }
+      },
+      "changed_functions": {
+        "AscendQwen3NextAttention.forward": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 134
+        },
+        "AscendQwen3_5DecoderLayer.forward": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 217
+        },
+        "Qwen3NextAttention.__init__": {
+          "status": "removed",
+          "old_line": 232,
+          "new_line": null
+        },
+        "Qwen3NextAttention._project_qkv_gate": {
+          "status": "removed",
+          "old_line": 333,
+          "new_line": null
+        },
+        "Qwen3NextAttention.forward": {
+          "status": "removed",
+          "old_line": 389,
+          "new_line": null
+        },
+        "Qwen3NextDecoderLayer.__init__": {
+          "status": "removed",
+          "old_line": 404,
+          "new_line": null
+        },
+        "Qwen3NextDecoderLayer.forward": {
+          "status": "removed",
+          "old_line": 492,
+          "new_line": null
+        },
+        "Qwen3NextForCausalLM.__init__": {
+          "status": "removed",
+          "old_line": 789,
+          "new_line": null
+        },
+        "Qwen3NextForCausalLM.compute_logits": {
+          "status": "removed",
+          "old_line": 877,
+          "new_line": null
+        },
+        "Qwen3NextForCausalLM.embed_input_ids": {
+          "status": "removed",
+          "old_line": 823,
+          "new_line": null
+        },
+        "Qwen3NextForCausalLM.forward": {
+          "status": "removed",
+          "old_line": 826,
+          "new_line": null
+        },
+        "Qwen3NextForCausalLM.get_mamba_state_copy_func": {
+          "status": "removed",
+          "old_line": 874,
+          "new_line": null
+        },
+        "Qwen3NextForCausalLM.get_mamba_state_dtype_from_config": {
+          "status": "removed",
+          "old_line": 841,
+          "new_line": null
+        },
+        "Qwen3NextForCausalLM.get_mamba_state_shape_from_config": {
+          "status": "removed",
+          "old_line": 852,
+          "new_line": null
+        },
+        "Qwen3NextForCausalLM.load_weights": {
+          "status": "removed",
+          "old_line": 883,
+          "new_line": null
+        },
+        "Qwen3NextModel.__init__": {
+          "status": "removed",
+          "old_line": 606,
+          "new_line": null
+        },
+        "Qwen3NextModel.embed_input_ids": {
+          "status": "removed",
+          "old_line": 645,
+          "new_line": null
+        },
+        "Qwen3NextModel.forward": {
+          "status": "removed",
+          "old_line": 648,
+          "new_line": null
+        },
+        "Qwen3NextModel.load_weights": {
+          "status": "removed",
+          "old_line": 716,
+          "new_line": null
+        },
+        "Qwen3NextSparseMoeBlock.__init__": {
+          "status": "removed",
+          "old_line": 104,
+          "new_line": null
+        },
+        "Qwen3NextSparseMoeBlock.forward": {
+          "status": "removed",
+          "old_line": 197,
+          "new_line": null
+        },
+        "QwenNextMixtureOfExperts.set_moe_parameters": {
+          "status": "removed",
+          "old_line": 745,
+          "new_line": null
+        },
+        "QwenNextMixtureOfExperts.update_physical_experts_metadata": {
+          "status": "removed",
+          "old_line": 728,
+          "new_line": null
+        },
+        "_all_gather_hidden_and_residual": {
+          "status": "removed",
+          "old_line": 573,
+          "new_line": null
+        },
+        "_flashcomm_switch_enabled": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 53
+        },
+        "_gdn_init_with_packed_weight": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 365
+        },
+        "_is_shared_expert_fse_compatible": {
+          "status": "removed",
+          "old_line": 83,
+          "new_line": null
+        },
+        "_patch_gdn_model_state_classmethods": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 370
+        },
+        "_qwen3_5_decoder_layer_init_with_dense_sp": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 286
+        },
+        "_sequence_parallel_dense_mlp_forward": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 188
+        },
+        "_uses_multimodal_rope": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 128
+        },
+        "enable_dense_sp": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 76
+        }
+      },
+      "contract_registered": false
+    },
+    "native.norm": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+          "file": "026/native.norm.py",
+          "description": {
+            "entries": {
+              "AscendGemmaRMSNorm.forward_oot": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"residual\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "DeviceOperator.npu_gemma_rms_norm",
+                  "enable_custom_op",
+                  "torch.ops._C_ascend.npu_add_rms_norm_bias",
+                  "torch.ops.vllm.maybe_chunk_residual",
+                  "torch_npu.npu_add_rms_norm"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"residual\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}",
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"}"
+                ]
+              },
+              "AscendRMSNorm.forward_oot": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"residual\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "enable_custom_op",
+                  "torch.ops._C_ascend.npu_add_rms_norm_bias",
+                  "torch.ops.vllm.maybe_chunk_residual",
+                  "torch_npu.npu_add_rms_norm",
+                  "torch_npu.npu_rms_norm",
+                  "x.add_"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"residual\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}",
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "AscendGemmaRMSNorm": "a133267b47366fb55955cd45947bbbeea660d097659e7e04ed2c7af1c2ca9483",
+              "AscendRMSNorm": "8b356e78bf62a991a81a4b9b07b6ac0e9aeda2e9842af5921b7256108d6e5d70"
+            },
+            "module_context": "bf3e3d26cf535ae09904de7cd99d960c2b76486b91bdce886304ddd68173da23"
+          }
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+          "file": "qwen4/native.norm.py",
+          "description": {
+            "entries": {
+              "AscendGemmaRMSNorm.forward_oot": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"residual\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "DeviceOperator.npu_gemma_rms_norm",
+                  "torch_npu.npu_add_rms_norm"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"residual\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}",
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"}"
+                ]
+              },
+              "AscendRMSNorm.forward_oot": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"residual\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "enable_custom_op",
+                  "torch.ops._C_ascend.npu_add_rms_norm_bias",
+                  "torch_npu.npu_add_rms_norm",
+                  "torch_npu.npu_rms_norm",
+                  "x.add_"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"residual\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}",
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "AscendGemmaRMSNorm": "652806e19fd036a6a01804508aa0c6434c9ae88cfbb1b987d3d197d854974d94",
+              "AscendRMSNorm": "cdbebc39bd00ad3746ac58551f3fa75ac5e7e698c22a6c62cec76522caf45ded",
+              "_quant_description_has_norm_bias": "54750927ceeba60de205760168a5bbcedcaea46e90773a9e710509470d9b8a07"
+            },
+            "module_context": "75e8ee55ab3af7b25261e077acd84acae0483ecab4248ecc55ed21a090cb419f"
+          }
+        }
+      },
+      "changed_functions": {
+        "AscendGemmaRMSNorm.forward_oot": {
+          "status": "changed",
+          "old_line": 90,
+          "new_line": 116
+        },
+        "AscendRMSNorm.__init__": {
+          "status": "changed",
+          "old_line": 29,
+          "new_line": 48
+        },
+        "AscendRMSNorm.forward_oot": {
+          "status": "changed",
+          "old_line": 63,
+          "new_line": 88
+        },
+        "AscendRMSNormGated.__init__": {
+          "status": "changed",
+          "old_line": 162,
+          "new_line": 182
+        },
+        "AscendRMSNormGated.forward_oot": {
+          "status": "changed",
+          "old_line": 199,
+          "new_line": 218
+        },
+        "__getattr__": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 264
+        },
+        "_quant_description_has_norm_bias": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 35
+        }
+      },
+      "contract_registered": false
+    },
+    "quant.dynamic": {
+      "review_scope": "R1_APPROVAL_REQUIRED",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "file": "026/quant.dynamic.py",
+          "description": {
+            "entries": {
+              "AscendW8A8DynamicLinearMethod.apply": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Module\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"nn\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"tp_rank\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":0},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "getattr",
+                  "isinstance",
+                  "output.unsqueeze",
+                  "pertoken_scale.dim",
+                  "pertoken_scale.squeeze",
+                  "quantized_x.squeeze",
+                  "torch.cat",
+                  "torch_npu.npu_dynamic_quant",
+                  "torch_npu.npu_quant_matmul"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+                ]
+              },
+              "AscendW8A8DynamicLinearMethod.process_weights_after_loading": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":null,\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "enable_dsa_cp",
+                  "getattr",
+                  "layer.weight.data.transpose",
+                  "layer.weight.data.transpose(0, 1).contiguous",
+                  "layer.weight.data[:, :chunk_size].contiguous",
+                  "layer.weight.data[:, chunk_size:].contiguous",
+                  "layer.weight_1_scale.to",
+                  "layer.weight_2_scale.to",
+                  "layer.weight_offset.data.flatten",
+                  "layer.weight_offset.data[:chunk_size].flatten",
+                  "layer.weight_offset.data[:chunk_size].flatten().contiguous",
+                  "layer.weight_offset.data[chunk_size:].flatten",
+                  "layer.weight_offset.data[chunk_size:].flatten().contiguous",
+                  "layer.weight_scale.data.flatten",
+                  "layer.weight_scale.data.to",
+                  "layer.weight_scale.data[:chunk_size].flatten",
+                  "layer.weight_scale.data[:chunk_size].flatten().contiguous",
+                  "layer.weight_scale.data[chunk_size:].flatten",
+                  "layer.weight_scale.data[chunk_size:].flatten().contiguous",
+                  "maybe_trans_nz"
+                ],
+                "returns": []
+              }
+            },
+            "local_dependencies": {
+              "AscendW8A8DynamicLinearMethod": "a54adbd26bbf83f2ff05564b4857214022064c38bbcf75a9e200ce30d53f219d"
+            },
+            "module_context": "2358268b7f1722f5dd15037fc59220ca1782289e870f719a9719f9da71245d80"
+          }
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "file": "qwen4/quant.dynamic.py",
+          "description": {
+            "entries": {
+              "AscendW8A8DynamicLinearMethod.apply": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Module\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"nn\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"PreparedLinearInput\"},\"node\":\"Name\"}},\"node\":\"BinOp\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"tp_rank\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":0},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "isinstance",
+                  "output.unsqueeze",
+                  "pertoken_scale.dim",
+                  "pertoken_scale.squeeze",
+                  "quantized_x.squeeze",
+                  "torch_npu.npu_dynamic_quant",
+                  "torch_npu.npu_quant_matmul"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+                ]
+              },
+              "AscendW8A8DynamicLinearMethod.process_weights_after_loading": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":null,\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "layer.weight.data.transpose",
+                  "layer.weight.data.transpose(0, 1).contiguous",
+                  "layer.weight_offset.data.flatten",
+                  "layer.weight_scale.data.flatten",
+                  "layer.weight_scale.data.to",
+                  "maybe_trans_nz"
+                ],
+                "returns": []
+              }
+            },
+            "local_dependencies": {
+              "AscendW8A8DynamicLinearMethod": "c597d35396531f21bd1fb7114ade215075a14e83da8e34f73011bb8db34377d3"
+            },
+            "module_context": "a841987c2cfe50fae90cd42ba88b7bac91198b32890ee158480f8134e626f81f"
+          }
+        }
+      },
+      "changed_functions": {
+        "AscendW8A8DynamicFusedMoEMethod.__init__": {
+          "status": "changed",
+          "old_line": 161,
+          "new_line": 166
+        },
+        "AscendW8A8DynamicFusedMoEMethod._get_mlp_weights": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 348
+        },
+        "AscendW8A8DynamicFusedMoEMethod.apply": {
+          "status": "changed",
+          "old_line": 211,
+          "new_line": 209
+        },
+        "AscendW8A8DynamicFusedMoEMethod.apply_act_quant": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 557
+        },
+        "AscendW8A8DynamicFusedMoEMethod.apply_gmm1": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 532
+        },
+        "AscendW8A8DynamicFusedMoEMethod.apply_gmm1_act_quant": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 437
+        },
+        "AscendW8A8DynamicFusedMoEMethod.apply_gmm2": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 560
+        },
+        "AscendW8A8DynamicFusedMoEMethod.get_eplb_weight_views": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 243
+        },
+        "AscendW8A8DynamicFusedMoEMethod.get_fused_mc2_weights": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 364
+        },
+        "AscendW8A8DynamicFusedMoEMethod.get_mlp_weights": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 427
+        },
+        "AscendW8A8DynamicFusedMoEMethod.process_weights_after_loading": {
+          "status": "changed",
+          "old_line": 357,
+          "new_line": 284
+        },
+        "AscendW8A8DynamicLinearMethod.apply": {
+          "status": "changed",
+          "old_line": 74,
+          "new_line": 114
+        },
+        "AscendW8A8DynamicLinearMethod.prepare_input_for_overlap": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 104
+        },
+        "AscendW8A8DynamicLinearMethod.process_weights_after_loading": {
+          "status": "changed",
+          "old_line": 126,
+          "new_line": 146
+        },
+        "flatten_expert_dims": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 65
+        }
+      },
+      "contract_registered": false
+    },
+    "quant.prepared": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "MISSING",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/prepared_linear_input.py"
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/prepared_linear_input.py",
+          "sha256": "1f70a1aacdfd6c5627b22628355333646c5cefb8f62dcda28c88d8759996610e",
+          "file": "qwen4/quant.prepared.py",
+          "description": null
+        }
+      },
+      "changed_functions": {},
+      "contract_registered": false
+    },
+    "rope.attention": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127",
+          "file": "026/rope.attention.py",
+          "description": {
+            "entries": {
+              "AscendQwen3NextAttention.forward": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"positions\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"hidden_states\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "cos_sin.to",
+                  "gate.reshape",
+                  "k.view",
+                  "q.reshape",
+                  "q.view",
+                  "q_gate.view",
+                  "qkv.split",
+                  "self.attn",
+                  "self.k_norm",
+                  "self.k_norm(k.view(-1, self.num_kv_heads, self.head_dim)).view",
+                  "self.o_proj",
+                  "self.q_norm",
+                  "self.q_norm(q.view(-1, self.num_heads, self.head_dim)).view",
+                  "self.qkv_proj",
+                  "self.rotary_emb",
+                  "torch.chunk",
+                  "torch.ops.vllm.triton_split_qkv_rmsnorm_mrope",
+                  "torch.sigmoid"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"out\"},\"node\":\"Name\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "AscendQwen3NextAttention": "76b4f6fb180fb69f79d245c7d241b7bd86f296d6d98846b72ad13acc1b0b3cee",
+              "_ascend_all_gather_hidden_and_residual": "b1e222f3f9fb14a98d092d3e6f3f68c5d86a7ad87338e5a05fdac45a5add9f77"
+            },
+            "module_context": "81a2b4b0aa8726b41b706420f203bec7f702519c7877c68c5f0fefde745bcd7a"
+          }
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "file": "qwen4/rope.attention.py",
+          "description": {
+            "entries": {
+              "AscendQwen3NextAttention.forward": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"positions\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"hidden_states\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "_uses_multimodal_rope",
+                  "cos_sin.to",
+                  "gate.reshape",
+                  "k.view",
+                  "positions.unsqueeze",
+                  "positions.unsqueeze(0).expand",
+                  "q.reshape",
+                  "q.view",
+                  "q_gate.view",
+                  "qkv.split",
+                  "self.attn",
+                  "self.k_norm",
+                  "self.k_norm(k.view(-1, self.num_kv_heads, self.head_dim)).view",
+                  "self.o_proj",
+                  "self.q_norm",
+                  "self.q_norm(q.view(-1, self.num_heads, self.head_dim)).view",
+                  "self.qkv_proj",
+                  "self.rotary_emb",
+                  "torch.chunk",
+                  "torch.ops.vllm.triton_split_qkv_rmsnorm_mrope",
+                  "torch.sigmoid"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"out\"},\"node\":\"Name\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "AscendQwen3NextAttention": "5b487e3d03ef6a30bdc399f44d67a6dd6666ea1fbff473d5c8dc279bddd1cd87",
+              "AscendQwen3_5DecoderLayer": "765347c957d0a57d557321c18ef5a7000419dee096cd8c90e67b854a21932481",
+              "_flashcomm_switch_enabled": "bc7b7e9f13c6a6d18e339fc6fae4df51286e825ef07a5b445e32d098af448e76",
+              "_gdn_init_with_packed_weight": "b6ac3a7114b9ffebbc9087437bfad5e41e2ad86ee6fddb0fcd78d2365d0293a2",
+              "_patch_gdn_model_state_classmethods": "c376f1b97ac0b2348aeadac1b5975c72aeb8721f7c5f5f38e018186a921dda1b",
+              "_qwen3_5_decoder_layer_init_with_dense_sp": "210cc0942e0710969aeba8f298caa7127a0aaec5d02f5cf521ce506eef30c54d",
+              "_sequence_parallel_dense_mlp_forward": "254e1ade783f2cd50fe021c515a45e4339bbfdb8c5549d612a9725d0e49f9714",
+              "_uses_multimodal_rope": "7f195ef5ae0c15ebc41123e8137e6552ee2a5e075925d138a4411555f3b0c6d8",
+              "enable_dense_sp": "c1e9ba73405bc7615dbd0081f22a13687a98a6831f6875a1d436a2678533ab09"
+            },
+            "module_context": "e31be3d9a706088b4bca64b1c4016b28d4bd9bcc9ca25f292015f91defdee513"
+          }
+        }
+      },
+      "changed_functions": {
+        "AscendQwen3NextAttention.forward": {
+          "status": "changed",
+          "old_line": 66,
+          "new_line": 134
+        },
+        "AscendQwen3_5DecoderLayer.forward": {
+          "status": "changed",
+          "old_line": 118,
+          "new_line": 217
+        },
+        "_ascend_all_gather_hidden_and_residual": {
+          "status": "removed",
+          "old_line": 40,
+          "new_line": null
+        },
+        "_flashcomm_switch_enabled": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 53
+        },
+        "_gdn_init_with_packed_weight": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 365
+        },
+        "_patch_gdn_model_state_classmethods": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 370
+        },
+        "_qwen3_5_decoder_layer_init_with_dense_sp": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 286
+        },
+        "_sequence_parallel_dense_mlp_forward": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 188
+        },
+        "_uses_multimodal_rope": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 128
+        },
+        "enable_dense_sp": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 76
+        }
+      },
+      "contract_registered": false
+    },
+    "rope.kernel": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+          "sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+          "file": "026/rope.kernel.py",
+          "description": {
+            "entries": {
+              "triton_split_qkv_rmsnorm_mrope": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"qkv\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"q_weight\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"k_weight\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"cos_sin\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"arg\":\"num_q_heads\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"arg\":\"num_kv_heads\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"arg\":\"head_size\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"float\"},\"node\":\"Name\"},\"arg\":\"eps\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"list\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"mrope_section\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"is_interleaved\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"rope_dim\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"q_bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"k_bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"has_gate\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":false},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "get_vectorcore_num",
+                  "split_qkv_rmsnorm_mrope_kernel[block_dim,]",
+                  "torch.empty"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"q_output\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"k_output\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"v_output\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"gate_output\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "split_qkv_rmsnorm_mrope_kernel": "a7f32531575e1b8c9b7b1590f56784823e8f17953f67b2ec10d67ac1d6819e23",
+              "triton_split_qkv_rmsnorm_mrope": "6dd00e9cdce8737882842d84ee9a4bd9c4d785621fa5f3b355d5cc940c166819",
+              "triton_split_qkv_rmsnorm_mrope_fake": "9066bca2944e660d91ecbb52d1c04b74d0995ca342ca296485fd236bbddd58c7"
+            },
+            "module_context": "a2cc16adbfb7422738601c2a2071704f86031ec90048263953ab8c104931e5c4"
+          }
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+          "sha256": "695ee59e9c921cbf458933dc043751b80de76674fe19891ba022ca50d448a5cf",
+          "file": "qwen4/rope.kernel.py",
+          "description": {
+            "entries": {
+              "triton_split_qkv_rmsnorm_mrope": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"qkv\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"q_weight\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"k_weight\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"cos_sin\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"arg\":\"num_q_heads\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"arg\":\"num_kv_heads\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"arg\":\"head_size\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"float\"},\"node\":\"Name\"},\"arg\":\"eps\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"list\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"mrope_section\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"is_interleaved\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"rope_dim\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"q_bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"k_bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"bool\"},\"node\":\"Name\"},\"arg\":\"has_gate\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"positions\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"float\"},\"node\":\"Name\"},\"arg\":\"weight_offset\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":false},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":0.0},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "_triton_split_qkv_rmsnorm_mrope"
+                ],
+                "returns": [
+                  "{\"fields\":{\"args\":[],\"func\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"_triton_split_qkv_rmsnorm_mrope\"},\"node\":\"Name\"},\"keywords\":[{\"fields\":{\"arg\":\"qkv\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"qkv\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"q_weight\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"q_weight\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"k_weight\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"k_weight\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"cos_sin\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"cos_sin\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"num_q_heads\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"num_q_heads\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"num_kv_heads\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"num_kv_heads\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"head_size\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"head_size\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"eps\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"eps\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"mrope_section\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"mrope_section\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"is_interleaved\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"is_interleaved\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"rope_dim\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"rope_dim\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"q_bias\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"q_bias\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"k_bias\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"k_bias\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"has_gate\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"has_gate\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"positions\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"positions\"},\"node\":\"Name\"}},\"node\":\"keyword\"},{\"fields\":{\"arg\":\"weight_offset\",\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"weight_offset\"},\"node\":\"Name\"}},\"node\":\"keyword\"}]},\"node\":\"Call\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "_triton_split_qkv_rmsnorm_mrope": "aa91baf95426873ca3a8d8e1891058f4bb9d0378009c8633b7ab52f2e543016e",
+              "_validate_rope_positions": "974a82872fe76b1329588cec21ac61767956f5c836e2b3ef4192522198d9b16e",
+              "split_qkv_rmsnorm_mrope_kernel": "95cc3ff4b2a58a145320a7c4573627a92402386f97204373b0cba6522aec72b8",
+              "triton_split_qkv_indexer_qk_rmsnorm_mrope_with_gate_out": "5a2de4de7ae1234c51df1c08fb17860944da8cce7ba171683cc9730cb0659dee",
+              "triton_split_qkv_indexer_qk_rmsnorm_mrope_with_gate_out_fake": "75d0ed19ed4c9bed3b78dcf81cf9ab74ac84a09c565a6823c23ba30cbd249f22",
+              "triton_split_qkv_rmsnorm_mrope": "31cc6f544d8fd424e18389e4db8d2c5062d5f0e9d08ba6864ce0a8eddf57099c",
+              "triton_split_qkv_rmsnorm_mrope_fake": "f0b71db380269bd407ff6417a4241d9e79e8493eeaba6247228f1808bb6ed5fe",
+              "triton_split_qkv_rmsnorm_mrope_with_gate_out": "8f212d5652f1add5180136e1daa4a6c97abfc9654c289b4b8327d72826790b77",
+              "triton_split_qkv_rmsnorm_mrope_with_gate_out_fake": "52f1088b34dcd5321987c08513a2d66bfcbf1a165033e824442794c100d8dedb"
+            },
+            "module_context": "4fe3eaa7026344dd47827e8c045e38f434b0d05ecd61e469ed4d93d15811debc"
+          }
+        }
+      },
+      "changed_functions": {
+        "_triton_split_qkv_rmsnorm_mrope": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 455
+        },
+        "_validate_rope_positions": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 26
+        },
+        "split_qkv_rmsnorm_mrope_kernel": {
+          "status": "changed",
+          "old_line": 29,
+          "new_line": 57
+        },
+        "triton_split_qkv_indexer_qk_rmsnorm_mrope_with_gate_out": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 675
+        },
+        "triton_split_qkv_indexer_qk_rmsnorm_mrope_with_gate_out_fake": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 809
+        },
+        "triton_split_qkv_rmsnorm_mrope": {
+          "status": "changed",
+          "old_line": 282,
+          "new_line": 597
+        },
+        "triton_split_qkv_rmsnorm_mrope_fake": {
+          "status": "changed",
+          "old_line": 369,
+          "new_line": 851
+        },
+        "triton_split_qkv_rmsnorm_mrope_with_gate_out": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 635
+        },
+        "triton_split_qkv_rmsnorm_mrope_with_gate_out_fake": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 905
+        }
+      },
+      "contract_registered": false
+    },
+    "sampling.exponential": {
+      "review_scope": "DIFFERENCE_ONLY",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/sample/sampler.py",
+          "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+          "file": "026/sampling.exponential.py",
+          "description": {
+            "entries": {
+              "random_sample": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"probs\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},{\"fields\":{\"attr\":\"Generator\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}]},\"node\":\"Tuple\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"dict\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"generators\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "generators.items",
+                  "global_stream",
+                  "len",
+                  "npu_stream_switch",
+                  "probs.div_",
+                  "probs.div_(q).argmax",
+                  "probs.div_(q).argmax(dim=-1).view",
+                  "q.exponential_",
+                  "q.record_stream",
+                  "q[i].exponential_",
+                  "torch.empty_like",
+                  "torch.npu.current_stream",
+                  "torch.npu.current_stream().wait_stream"
+                ],
+                "returns": [
+                  "{\"fields\":{\"args\":[{\"fields\":{\"op\":{\"fields\":{},\"node\":\"USub\"},\"operand\":{\"fields\":{\"kind\":null,\"value\":1},\"node\":\"Constant\"}},\"node\":\"UnaryOp\"}],\"func\":{\"fields\":{\"attr\":\"view\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"args\":[],\"func\":{\"fields\":{\"attr\":\"argmax\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"q\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"attr\":\"div_\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"probs\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}},\"node\":\"Attribute\"},\"keywords\":[{\"fields\":{\"arg\":\"dim\",\"value\":{\"fields\":{\"op\":{\"fields\":{},\"node\":\"USub\"},\"operand\":{\"fields\":{\"kind\":null,\"value\":1},\"node\":\"Constant\"}},\"node\":\"UnaryOp\"}},\"node\":\"keyword\"}]},\"node\":\"Call\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "_apply_top_k_top_p_pytorch": "46f259973c16c2e3f2cb777d7690e262219e52f4412588a2c4a030baf467f368",
+              "_apply_top_k_top_p_torch_npu": "01f5fa7a803e55d5812020091421ae7f87dadacf6f8d8c508c2062436b4defae",
+              "random_sample": "a2e4838af7f2af027c1e8dac5fc9b5223407b0bce632911d48727616a0529d55"
+            },
+            "module_context": "18562fea0a6821a4a38645ce15566df4af3a4b08ca102ed77a922c16d4c828f6"
+          }
+        },
+        "qwen4": {
+          "status": "MISSING",
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/sample/sampler.py"
+        }
+      },
+      "changed_functions": {},
+      "contract_registered": false
+    },
+    "tp.communicator": {
+      "review_scope": "R1_APPROVAL_REQUIRED",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm/vllm/distributed/device_communicators/base_device_communicator.py",
+          "sha256": "c4fafc71bbb3a7652ecdf425bf116e3a9ad203ba44baf005cbab5db88a8b8221",
+          "file": "026/tp.communicator.py",
+          "description": {
+            "entries": {
+              "DeviceCommunicatorBase.all_reduce": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"input_\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "dist.all_reduce"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "All2AllManagerBase": "48a358b05c4150ab09c3f1d26da185e0e92e56970aa05d771ca95659a778b4e5",
+              "DeviceCommunicatorBase": "2847e75e31ddafaeec891c5b4e5009b1b04f19fda96ea026d53070ae7f2257f3"
+            },
+            "module_context": "d5bf35a2cc0d96da75f5452e600ad998cac3163423e69232be427806155f5b36"
+          }
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm/vllm/distributed/device_communicators/base_device_communicator.py",
+          "sha256": "396ed5e6bedf9ded2b5737923708ff6bee84e9a5fa5aa625e2ef279b3085a7d8",
+          "file": "qwen4/tp.communicator.py",
+          "description": {
+            "entries": {
+              "DeviceCommunicatorBase.all_reduce": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"input_\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "dist.all_reduce"
+                ],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "All2AllManagerBase": "f3e2f55a67d20e31933f9825894ebeda82d63489dc14dbbd13d1f570eb2adf8a",
+              "DeviceCommunicatorBase": "0289b7817182473afe667993bafbe120da54cda5adb535334ff4c187dcf37c8a"
+            },
+            "module_context": "ff345bad4f1ebc667239172bb50a2e12b3e47f6ae2f0ad259f660222a22e6a28"
+          }
+        }
+      },
+      "changed_functions": {
+        "All2AllManagerBase.allocate_combine_input": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 164
+        },
+        "All2AllManagerBase.checkpoint_prepare": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 149
+        },
+        "All2AllManagerBase.checkpoint_restore": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 155
+        },
+        "All2AllManagerBase.clean_buffers": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 129
+        },
+        "All2AllManagerBase.combine_into_output": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 173
+        },
+        "All2AllManagerBase.commit_ep_size": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 188
+        },
+        "All2AllManagerBase.mask_remote_ranks": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 192
+        },
+        "All2AllManagerBase.stage_ep_size": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 185
+        },
+        "All2AllManagerBase.update_mask": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 139
+        },
+        "DeviceCommunicatorBase.__init__": {
+          "status": "changed",
+          "old_line": 135,
+          "new_line": 203
+        },
+        "DeviceCommunicatorBase.all_to_all_single": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 359
+        },
+        "DeviceCommunicatorBase.allocate_combine_input": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 488
+        },
+        "DeviceCommunicatorBase.checkpoint_prepare": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 257
+        },
+        "DeviceCommunicatorBase.checkpoint_restore": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 260
+        },
+        "DeviceCommunicatorBase.combine_into_output": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 497
+        },
+        "DeviceCommunicatorBase.get_symmetric_memory_buffer": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 350
+        },
+        "DeviceCommunicatorBase.prepare_communication_buffer_for_model": {
+          "status": "removed",
+          "old_line": 330,
+          "new_line": null
+        },
+        "DeviceCommunicatorBase.reduce_scatterv_into_output": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 340
+        },
+        "DeviceCommunicatorBase.resume": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 266
+        },
+        "DeviceCommunicatorBase.suspend": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 263
+        }
+      },
+      "contract_registered": false
+    },
+    "tp.parallel_state": {
+      "review_scope": "R1_APPROVAL_REQUIRED",
+      "originals": {
+        "026": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm/vllm/distributed/parallel_state.py",
+          "sha256": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+          "file": "026/tp.parallel_state.py",
+          "description": {
+            "entries": {
+              "GroupCoordinator.all_reduce": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"input_\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "self._all_reduce_out_place",
+                  "torch.ops.vllm.all_reduce"
+                ],
+                "returns": [
+                  "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"attr\":\"_all_reduce_out_place\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"self\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}",
+                  "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"attr\":\"all_reduce\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"vllm\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"ops\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"keywords\":[{\"fields\":{\"arg\":\"group_name\",\"value\":{\"fields\":{\"attr\":\"unique_name\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"self\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"keyword\"}]},\"node\":\"Call\"}",
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}"
+                ]
+              },
+              "get_tp_group": {
+                "signature": "{\"fields\":{\"args\":[],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"_TP\"},\"node\":\"Name\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "GraphCaptureContext": "1c7d942ed189f9a9be954f8a7e05074dc9bc621ed5feec47a38e4fd2e8609282",
+              "GroupCoordinator": "a942fc09dbcd0973859f1444644a3b47ea9fc9adf2c7c617b7237cef779235cf",
+              "Handle": "590e4ab2eebaa42b579d9ddea5a8b25c16867e627e88e2642f66d01097171e6f",
+              "_create_subgroups_split_group": "e4609f204a1cbf5659f5414d1568fe6d60782e2b97e3e22045736bd8cc6a6608",
+              "_device_backend_str": "4d2945674caf0356ec62e78e62a1d1657b313a3dff9045c180157b216709b25b",
+              "_get_unique_name": "4528eb84e6ed927949a79f13ee56f381249d80da2f347a0d0cbb21c8f52d269a",
+              "_platform_device_type": "dec9d3dae66c9f2afabb5bb6a31fd32e53bf9180d2bffe3f5cef0999b90a2100",
+              "_register_group": "2c7efe6275a61640f0805b9d256a917d158ba0fc1373e160881b6b9619c38f5e",
+              "_split_tensor_dict": "5b625cc1d543413e6859807127aee613095f81ddfa407f346c948e13878fab80",
+              "all_gather": "4dd482d299600ac3cf54bb5cfd344248a7004c1b9fee5da59fc272e80e1f5050",
+              "all_gather_fake": "84e0f6f7a3c1e7f499cde5e428b8d9734c3a44613a50f28935d8c0d4218b400c",
+              "all_reduce": "2dcb87cc278bd76e8e557f2d0943cee49ebc66e6f86aa2fb760de3d0a1b30037",
+              "all_reduce_fake": "1cadb89e20b0019df0fc5f270003b50c9ca845506f660b9bf820cc8867994901",
+              "get_tp_group": "fddd23dccd790695bd9d46f8d786072e7df56548c40bae19ea5ebf7651e86250",
+              "patched_fused_scaled_matmul_reduce_scatter": "d1b94bcacfeb11333c5fbed5e7e8caee3c7cb25b0cf95c01c07f549c7f6b6f5e",
+              "patched_fused_scaled_matmul_reduce_scatter_fake": "8589fdd3e8956e9c6099e4cb4df6b3a8754c4570c3e720a2abb8a929882f83e2",
+              "reduce_scatter": "b8834149c67da83f6a34380d624bfaeeb10e5dfc2a9571c6c0ead1052cdfd146",
+              "reduce_scatter_fake": "a7992570230867a595f652c2ad7a58193e104d6865a7884ff505b8aa6a928f53"
+            },
+            "module_context": "116fc711b9a92b2cbc07a994893305ef2ad88007a572c3f7a2d29bc2f113db2e"
+          }
+        },
+        "qwen4": {
+          "status": "COPIED_VERIFIED",
+          "path": "/vllm-workspace/vllm/vllm/distributed/parallel_state.py",
+          "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+          "file": "qwen4/tp.parallel_state.py",
+          "description": {
+            "entries": {
+              "GroupCoordinator.all_reduce": {
+                "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"input_\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [
+                  "self._all_reduce_out_place",
+                  "torch.ops.vllm.all_reduce"
+                ],
+                "returns": [
+                  "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"attr\":\"_all_reduce_out_place\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"self\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}",
+                  "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"attr\":\"all_reduce\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"vllm\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"ops\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"keywords\":[{\"fields\":{\"arg\":\"group_name\",\"value\":{\"fields\":{\"attr\":\"unique_name\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"self\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"keyword\"}]},\"node\":\"Call\"}",
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}"
+                ]
+              },
+              "get_tp_group": {
+                "signature": "{\"fields\":{\"args\":[],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                "decorators": [],
+                "calls": [],
+                "returns": [
+                  "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"_TP\"},\"node\":\"Name\"}"
+                ]
+              }
+            },
+            "local_dependencies": {
+              "GraphCaptureContext": "b413fe65e87ea9663cc345df7f256e2ba8c54ced7704f4448357129e37f7abf0",
+              "GroupCoordinator": "c008190f841c78ddcd69ea455aa243361d2a022e98aa5012800587a99ca22c84",
+              "Handle": "590e4ab2eebaa42b579d9ddea5a8b25c16867e627e88e2642f66d01097171e6f",
+              "_RetainedHandle": "d97b85d7f2744a11e9cb566aca30a27712bcabffb29fd30745e4c69d9960a3fa",
+              "_create_subgroups_split_group": "e4609f204a1cbf5659f5414d1568fe6d60782e2b97e3e22045736bd8cc6a6608",
+              "_device_backend_str": "4d2945674caf0356ec62e78e62a1d1657b313a3dff9045c180157b216709b25b",
+              "_get_unique_name": "4528eb84e6ed927949a79f13ee56f381249d80da2f347a0d0cbb21c8f52d269a",
+              "_platform_device_type": "dec9d3dae66c9f2afabb5bb6a31fd32e53bf9180d2bffe3f5cef0999b90a2100",
+              "_register_group": "2c7efe6275a61640f0805b9d256a917d158ba0fc1373e160881b6b9619c38f5e",
+              "_split_tensor_dict": "5b625cc1d543413e6859807127aee613095f81ddfa407f346c948e13878fab80",
+              "all_gather": "4dd482d299600ac3cf54bb5cfd344248a7004c1b9fee5da59fc272e80e1f5050",
+              "all_gather_fake": "84e0f6f7a3c1e7f499cde5e428b8d9734c3a44613a50f28935d8c0d4218b400c",
+              "all_reduce": "2dcb87cc278bd76e8e557f2d0943cee49ebc66e6f86aa2fb760de3d0a1b30037",
+              "all_reduce_fake": "1cadb89e20b0019df0fc5f270003b50c9ca845506f660b9bf820cc8867994901",
+              "get_tp_group": "fddd23dccd790695bd9d46f8d786072e7df56548c40bae19ea5ebf7651e86250",
+              "patched_fused_scaled_matmul_reduce_scatter": "d1b94bcacfeb11333c5fbed5e7e8caee3c7cb25b0cf95c01c07f549c7f6b6f5e",
+              "patched_fused_scaled_matmul_reduce_scatter_fake": "8589fdd3e8956e9c6099e4cb4df6b3a8754c4570c3e720a2abb8a929882f83e2",
+              "reduce_scatter": "b8834149c67da83f6a34380d624bfaeeb10e5dfc2a9571c6c0ead1052cdfd146",
+              "reduce_scatter_fake": "a7992570230867a595f652c2ad7a58193e104d6865a7884ff505b8aa6a928f53"
+            },
+            "module_context": "fd0197b847f121972cd2baace2619aadf78f775b5986540bba5de5c955912f36"
+          }
+        }
+      },
+      "changed_functions": {
+        "GroupCoordinator.__init__": {
+          "status": "changed",
+          "old_line": 387,
+          "new_line": 455
+        },
+        "GroupCoordinator._all_reduce_out_place": {
+          "status": "changed",
+          "old_line": 665,
+          "new_line": 753
+        },
+        "GroupCoordinator._reap_completed_isends": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1146
+        },
+        "GroupCoordinator.allocate_combine_input": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1485
+        },
+        "GroupCoordinator.combine_into_output": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1498
+        },
+        "GroupCoordinator.cpu_all_reduce_": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1400
+        },
+        "GroupCoordinator.destroy": {
+          "status": "changed",
+          "old_line": 1204,
+          "new_line": 1420
+        },
+        "GroupCoordinator.graph_capture": {
+          "status": "changed",
+          "old_line": 598,
+          "new_line": 679
+        },
+        "GroupCoordinator.isend_object": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 979
+        },
+        "GroupCoordinator.isend_tensor_dict": {
+          "status": "changed",
+          "old_line": 998,
+          "new_line": 1183
+        },
+        "GroupCoordinator.prepare_communication_buffer_for_model": {
+          "status": "removed",
+          "old_line": 1216,
+          "new_line": null
+        },
+        "GroupCoordinator.reduce_scatterv_into_output": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 827
+        },
+        "GroupCoordinator.send_tensor_dict": {
+          "status": "changed",
+          "old_line": 960,
+          "new_line": 1102
+        },
+        "_RetainedHandle.__init__": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 99
+        },
+        "_RetainedHandle.is_completed": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 104
+        },
+        "_RetainedHandle.wait": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 107
+        },
+        "_aiter_registers_graph_buffers": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1739
+        },
+        "_apply_to_device_comms": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 167
+        },
+        "_elastic_join_warmup_ctx": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2094
+        },
+        "_engram_dp_shard_size": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2108
+        },
+        "_init_process_group_for_split_group": {
+          "status": "changed",
+          "old_line": 1467,
+          "new_line": 1791
+        },
+        "_init_stateless_group": {
+          "status": "changed",
+          "old_line": 1316,
+          "new_line": 1559
+        },
+        "_replace_active_groups": {
+          "status": "changed",
+          "old_line": 1341,
+          "new_line": 1586
+        },
+        "checkpoint_prepare_distributed_state": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2529
+        },
+        "checkpoint_restore_distributed_state": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2536
+        },
+        "cleanup_dist_env_and_memory": {
+          "status": "changed",
+          "old_line": 2107,
+          "new_line": 2628
+        },
+        "destroy_model_parallel": {
+          "status": "changed",
+          "old_line": 2058,
+          "new_line": 2569
+        },
+        "get_dcp_world_size_and_rank": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1652
+        },
+        "get_engram_dp_group": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1630
+        },
+        "get_engram_dp_size": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1639
+        },
+        "get_etp_group": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1621
+        },
+        "get_pipeline_model_parallel_rank": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 2558
+        },
+        "graph_capture": {
+          "status": "changed",
+          "old_line": 1430,
+          "new_line": 1745
+        },
+        "in_single_pp_stage": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1693
+        },
+        "init_distributed_environment": {
+          "status": "changed",
+          "old_line": 1563,
+          "new_line": 1889
+        },
+        "init_model_parallel_group": {
+          "status": "changed",
+          "old_line": 1298,
+          "new_line": 1539
+        },
+        "initialize_model_parallel": {
+          "status": "changed",
+          "old_line": 1721,
+          "new_line": 2131
+        },
+        "prepare_communication_buffer_for_model": {
+          "status": "removed",
+          "old_line": 2013,
+          "new_line": null
+        },
+        "resume_device_comms": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 194
+        },
+        "single_pp_stage": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 1671
+        },
+        "suspend_device_comms": {
+          "status": "added",
+          "old_line": null,
+          "new_line": 189
+        }
+      },
+      "contract_registered": false
+    }
+  },
+  "qualification_granted": false
+}

@@ -1,0 +1,418 @@
+--- 026/legacy.lm_head.utils
++++ fixed-image/legacy.lm_head.utils
+@@ -1,0 +2 @@
++import functools
+@@ -2,0 +4 @@
++from dataclasses import dataclass
+@@ -3,0 +6 @@
++from vllm import _cpu_ops as cpu_ops
+@@ -8,0 +12 @@
++from vllm.utils.flashinfer import flashinfer_bf16_mm, is_flashinfer_bf16_gemm_supported, is_flashinfer_cutedsl_bf16_gemm_supported
+@@ -10 +14 @@
+-from vllm.utils.torch_utils import direct_register_custom_op
++from vllm.utils.torch_utils import direct_register_custom_op, eager_bypass_custom_op
+@@ -12,6 +15,0 @@
+-MOE_LAYER_ROUTER_GATE_SUFFIXES = {'gate', 'router', 'router_gate', 'shared_expert_gate', 'expert_gate'}
+-
+-def is_layer_moe_router_gate(prefix: str) -> bool:
+-    if not prefix:
+-        return False
+-    return prefix.rsplit('.', 1)[-1] in MOE_LAYER_ROUTER_GATE_SUFFIXES
+@@ -27,12 +25,14 @@
+-    """
+-    Applies penalties in place to the logits tensor
+-    logits : The input logits tensor of shape [num_seqs, vocab_size]
+-    prompt_tokens_tensor: A tensor containing the prompt tokens. The prompts
+-        are padded to the maximum prompt length within the batch using
+-        `vocab_size` as the padding value. The value `vocab_size` is used
+-        for padding because it does not correspond to any valid token ID
+-        in the vocabulary.
+-    output_tokens_tensor: The output tokens tensor.
+-    presence_penalties: The presence penalties of shape (num_seqs, )
+-    frequency_penalties: The frequency penalties of shape (num_seqs, )
+-    repetition_penalties: The repetition penalties of shape (num_seqs, )
++    """Applies penalties in place to the logits tensor.
++
++    Args:
++        logits: The input logits tensor of shape [num_seqs, vocab_size].
++        prompt_tokens_tensor: A tensor containing the prompt tokens. The prompts
++            are padded to the maximum prompt length within the batch using
++            `vocab_size` as the padding value. The value `vocab_size` is used
++            for padding because it does not correspond to any valid token ID
++            in the vocabulary.
++        output_tokens_tensor: The output tokens tensor.
++        presence_penalties: The presence penalties of shape (num_seqs, ).
++        frequency_penalties: The frequency penalties of shape (num_seqs, ).
++        repetition_penalties: The repetition penalties of shape (num_seqs, ).
++
+@@ -50,0 +51,59 @@
++_FlashInferBf16RuntimeCheck = Callable[[torch.Tensor, torch.Tensor, torch.Tensor | None], bool]
++
++@dataclass(frozen=True, slots=True)
++class _FlashInferBf16Backend:
++    flashinfer_backend: str
++    is_supported: Callable[[], bool]
++    can_implement: _FlashInferBf16RuntimeCheck
++
++def _bf16_mm_shape_supported(x: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor | None) -> bool:
++    """Shape and layout constraints shared by every FlashInfer BF16 mm backend."""
++    if x.ndim < 1 or weight.ndim != 2:
++        return False
++    if not x.is_cuda or not weight.is_cuda or x.device != weight.device or (x.dtype != torch.bfloat16) or (weight.dtype != torch.bfloat16) or (not x.is_contiguous()) or (not weight.is_contiguous()):
++        return False
++    k = x.shape[-1]
++    n = weight.shape[0]
++    if k <= 0 or n <= 0 or x.numel() == 0 or (weight.shape[1] != k) or (k % 128 != 0) or (x.data_ptr() % 32 != 0) or (weight.data_ptr() % 32 != 0):
++        return False
++    return bias is None or (bias.is_cuda and bias.device == x.device and (bias.dtype == torch.bfloat16) and (bias.ndim == 1) and (bias.shape[0] == n) and bias.is_contiguous())
++_FLASHINFER_CUTEDSL_BF16_MAX_M = 32
++
++def _can_use_flashinfer_cutedsl_bf16(x: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor | None) -> bool:
++    if not (current_platform.is_cuda() and current_platform.is_device_capability_family(100)):
++        return False
++    return _bf16_mm_shape_supported(x, weight, bias) and x.numel() <= _FLASHINFER_CUTEDSL_BF16_MAX_M * x.shape[-1]
++_FLASHINFER_BF16_MAX_N = 128
++
++def _can_use_flashinfer_cudnn_bf16(x: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor | None) -> bool:
++    if not (current_platform.is_cuda() and current_platform.is_device_capability_family(120)):
++        return False
++    if weight.shape[0] > _FLASHINFER_BF16_MAX_N:
++        return False
++    return _bf16_mm_shape_supported(x, weight, bias)
++_FLASHINFER_BF16_BACKENDS = {'flashinfer_cutedsl': _FlashInferBf16Backend(flashinfer_backend='cute-dsl', is_supported=is_flashinfer_cutedsl_bf16_gemm_supported, can_implement=_can_use_flashinfer_cutedsl_bf16), 'flashinfer_cudnn': _FlashInferBf16Backend(flashinfer_backend='cudnn', is_supported=lambda: is_flashinfer_bf16_gemm_supported('cudnn'), can_implement=_can_use_flashinfer_cudnn_bf16)}
++
++def _get_flashinfer_bf16_backend(vllm_backend: str) -> _FlashInferBf16Backend:
++    backend_spec = _FLASHINFER_BF16_BACKENDS.get(vllm_backend)
++    if backend_spec is None:
++        supported = ', '.join(sorted(_FLASHINFER_BF16_BACKENDS))
++        raise ValueError(f'Unsupported vLLM FlashInfer BF16 backend {vllm_backend!r}; supported backends: {supported}')
++    return backend_spec
++
++def cuda_flashinfer_bf16_gemm_impl(x: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor | None, pdl: bool, vllm_backend: str) -> torch.Tensor:
++    backend_spec = _get_flashinfer_bf16_backend(vllm_backend)
++    if not backend_spec.can_implement(x, weight, bias):
++        return torch.nn.functional.linear(x, weight, bias)
++    k = x.shape[-1]
++    n = weight.shape[0]
++    x_2d = x.view(-1, k)
++    out_2d = flashinfer_bf16_mm(x_2d, weight.t(), bias, pdl, backend_spec.flashinfer_backend)
++    return out_2d.view(*x.shape[:-1], n)
++
++def cuda_flashinfer_bf16_gemm_fake(x: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor | None, pdl: bool, vllm_backend: str) -> torch.Tensor:
++    return x.new_empty((*x.shape[:-1], weight.shape[0]))
++
++def cuda_flashinfer_bf16_gemm(layer: torch.nn.Module, x: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor | None=None, *, vllm_backend: str, pdl: bool) -> torch.Tensor:
++    return _cuda_flashinfer_bf16_gemm_op(x, weight, bias, pdl, vllm_backend)
++direct_register_custom_op(op_name='cuda_flashinfer_bf16_gemm', op_func=cuda_flashinfer_bf16_gemm_impl, fake_impl=cuda_flashinfer_bf16_gemm_fake)
++_cuda_flashinfer_bf16_gemm_op = eager_bypass_custom_op('cuda_flashinfer_bf16_gemm', cuda_flashinfer_bf16_gemm_impl)
+@@ -52,0 +112 @@
++    from vllm.platforms.rocm import on_gfx1250
+@@ -54,0 +115,2 @@
++    if on_gfx1250():
++        return True
+@@ -58,0 +121,132 @@
++def wvsplitkrc_dispatch(n: int, k: int, m: int, cu_count: int) -> tuple[int, bool]:
++    """Pick the K-shard split for wvSplitKrc and say whether the shape fits.
++
++    Mirrors wvSplitKrc() in csrc/rocm/skinny_gemms_wvsplitkrc.cu, which is also
++    where the shard cap is explained. Both must pick the same chunkk or the
++    workspace check here bounds the wrong k_rnd.
++
++    Returns:
++        The CHUNKK the kernel will dispatch with, and whether the CU budget and
++        split-K workspace admit the shape at all.
++
++    """
++    N_p2 = 1 << (n - 1).bit_length()
++    GrpsShrB = min(N_p2 // 16, 4)
++    CuNeeded = (m + 64 - 1) // 64 * ((k + 512 - 1) // 512) * GrpsShrB
++    CHUNKK2_MAX_SHARDS = 11
++    shards_chunkk2 = (k + 256 - 1) // 256
++    chunkk = 2 if N_p2 != 16 and CuNeeded * 2 <= cu_count and (shards_chunkk2 <= CHUNKK2_MAX_SHARDS) else 1
++    k_rnd = (k + 512 // chunkk - 1) // (512 // chunkk)
++    fits = N_p2 * m * k_rnd <= 128 * 1024 * 12 and CuNeeded <= cu_count
++    return (chunkk, fits)
++
++def cache_aliasing_pad_elems(k: int, element_size: int) -> int:
++    """Row-stride pad, in elements, that stops an `[n, k]` weight aliasing on gfx11,
++    or 0 when the stride does not alias.
++
++    Args:
++        k: Number of elements per weight row.
++        element_size: Size of one element in bytes.
++
++    Returns:
++        The number of elements to add to the row stride.
++
++    """
++    if k * element_size % 2048 != 0:
++        return 0
++    return 128 // element_size
++
++def maybe_pad_weight_avoid_cache_aliasing(weight: torch.Tensor) -> torch.Tensor:
++    """Offset a dense weight's row stride so it stops aliasing.
++
++    Returns a view with the original shape whose row stride is one cache line
++    wider, or `weight` unchanged when the pad does not apply.
++    """
++    from vllm.platforms.rocm import on_gfx11
++    if not (current_platform.is_rocm() and on_gfx11()):
++        return weight
++    if weight.dim() != 2 or not weight.is_contiguous():
++        return weight
++    pad = cache_aliasing_pad_elems(weight.shape[1], weight.element_size())
++    if pad == 0:
++        return weight
++    return torch.nn.functional.pad(weight, (0, pad))[..., :-pad]
++_skinny_guard_warned: set[tuple[tuple[int, ...], int]] = set()
++_SKINNY_GEMM_FALLBACK_WEIGHT_BYTES = 256 * 1024 * 1024
++
++def _amd_l3_cache_bytes(cache_info: list | None=None) -> int | None:
++    """The GPU's L3 (memory-side) cache size in bytes, or None.
++
++    The skinny-GEMM weight cap tracks this cache: past it a weight cannot
++    stay resident, and the skinny kernel's cost at n activation rows (~n
++    weight passes) pays HBM round trips instead. The device-properties
++    API exposes only the far smaller L2 (4 MiB on gfx950), so query the
++    L3 through AMD's amdsmi library: 256 MiB on MI355X, 128 MiB on
++    MI300X-class parts. `cache_info` (an amdsmi cache list) lets tests
++    drive the parse; the default queries the library.
++    """
++    if cache_info is None:
++        try:
++            import amdsmi
++            amdsmi.amdsmi_init()
++            try:
++                handles = amdsmi.amdsmi_get_processor_handles()
++                cache_info = amdsmi.amdsmi_get_gpu_cache_info(handles[0])['cache']
++            finally:
++                amdsmi.amdsmi_shut_down()
++        except Exception:
++            return None
++    for cache in cache_info:
++        if cache.get('cache_level') == 3 and 'DATA_CACHE' in cache.get('cache_properties', []):
++            return cache['cache_size'] * 1024
++    return None
++
++@functools.lru_cache(maxsize=1)
++def _skinny_gemm_max_weight_bytes() -> int:
++    """Effective skinny-GEMM weight cap in bytes, evaluated once.
++
++    VLLM_SKINNY_GEMM_MAX_WEIGHT_BYTES > 0 overrides; 0 (the default)
++    derives the cap from the hardware L3 (memory-side) cache size,
++    falling back to _SKINNY_GEMM_FALLBACK_WEIGHT_BYTES where that cannot
++    be read. lmhead_skinny_guard_permits runs per decode step, so this is
++    computed on the first call only (env access in hot paths: #17067).
++    Tests that change the env var or mock the hardware read must call
++    cache_clear().
++    """
++    env_bytes = envs.VLLM_SKINNY_GEMM_MAX_WEIGHT_BYTES
++    if env_bytes > 0:
++        return env_bytes
++    return _amd_l3_cache_bytes() or _SKINNY_GEMM_FALLBACK_WEIGHT_BYTES
++
++def lmhead_skinny_guard_permits(weight: torch.Tensor, n: int) -> bool:
++    """Should this weight still take the wvSplitK skinny path at n?
++
++    wvSplitK_hf_sml's cost at n activation rows scales as ~n passes over
++    the weight (MI355X measurements in the PR description), so past the
++    last-level (memory-side) cache its effective bandwidth collapses:
++    every pass beyond the first is an HBM round trip. Weights above
++    VLLM_SKINNY_GEMM_MAX_WEIGHT_BYTES (default: the memory-side cache
++    size, read from the hardware once at first use, 256 MiB on MI355X;
++    see envs.py for what the cap controls and how to tune it) therefore
++    skip the skinny path at 1 < n <= 5 and fall through to the generic
++    GEMM.
++
++    n == 1 always keeps wvSplitK: the n=1 kernel variant shows no
++    pathology on large weights, and its fall-through would be a numerics
++    change with no speed win, so single-row calls stay on the stock path.
++
++    Returns True (keep wvSplitK) when n <= 1 or the weight is under the
++    cap; otherwise returns False after emitting a census WARNING (once per
++    (shape, n) per process) naming the redirected site.
++    """
++    if n <= 1:
++        return True
++    max_bytes = _skinny_gemm_max_weight_bytes()
++    if weight.nbytes <= max_bytes:
++        return True
++    key = (tuple(weight.shape), n)
++    if key not in _skinny_guard_warned:
++        _skinny_guard_warned.add(key)
++        logger.warning('lm_head skinny-GEMM guard engaged: weight %s (%d bytes) exceeds the weight cap %d (VLLM_SKINNY_GEMM_MAX_WEIGHT_BYTES, or the hardware memory-side cache size when unset) at n=%d; skipping wvSplitK for the generic GEMM fall-through', tuple(weight.shape), weight.nbytes, max_bytes, n)
++    return False
++
+@@ -60 +254,4 @@
+-    from vllm.platforms.rocm import on_gfx1x, on_gfx9, on_gfx950
++    if envs.VLLM_BATCH_INVARIANT:
++        from vllm.model_executor.determinism.batch_invariant import linear_batch_invariant
++        return linear_batch_invariant(x, weight, bias)
++    from vllm.platforms.rocm import on_gfx1x, on_gfx9, on_gfx11, on_gfx950, on_rdna4
+@@ -65,7 +262,4 @@
+-    N_p2 = 1 << (n - 1).bit_length()
+-    rndup_cus = (m + 64 - 1) // 64 * ((k + 512 - 1) // 512)
+-    GrpsShrB = min(N_p2 // 16, 4)
+-    CuNeeded = rndup_cus * GrpsShrB
+-    fits_wvsplitkrc = N_p2 * m * ((k + 512 - 1) // 512) <= 128 * 1024 * 12
+-    fits_wvsplitkrc &= CuNeeded <= cu_count
+-    use_skinny_reduce_counting = envs.VLLM_ROCM_USE_SKINNY_GEMM and on_gfx950() and (x.dtype in [torch.float16, torch.bfloat16]) and (x.dim() == 2) and (10 <= n <= 128 and k % 8 == 0 and (k > 512) and (m % 16 == 0) and fits_wvsplitkrc and weight.is_contiguous())
++    _, fits_wvsplitkrc = wvsplitkrc_dispatch(n, k, m, cu_count)
++    skinny_operands_compatible = weight.is_contiguous() and (bias is None or bias.is_contiguous())
++    swmmac_bias_compatible = bias is None or (bias.dtype == x.dtype and (bias.dim() == 1 and bias.shape[0] in (1, m) or (bias.dim() == 2 and bias.shape[0] in (1, n) and (bias.shape[1] in (1, m)))))
++    use_skinny_reduce_counting = envs.VLLM_ROCM_USE_SKINNY_GEMM and on_gfx950() and (x.dtype in [torch.float16, torch.bfloat16]) and (x.dim() == 2) and (10 <= n <= 128 and k % 8 == 0 and (k > 512) and (m % 16 == 0) and fits_wvsplitkrc and skinny_operands_compatible)
+@@ -73 +267,2 @@
+-        return ops.wvSplitKrc(x, weight, cu_count, bias)
++        x_view = x.reshape(-1, x.size(-1)).contiguous()
++        return ops.wvSplitKrc(x_view, weight, cu_count, bias)
+@@ -77,11 +272,19 @@
+-    use_skinny = envs.VLLM_ROCM_USE_SKINNY_GEMM and (on_gfx9() or on_gfx1x()) and (x.dtype in [torch.float16, torch.bfloat16]) and (k % 8 == 0)
+-    if use_skinny:
+-        x_view = x.reshape(-1, x.size(-1))
+-        if m > 8 and 0 < n <= 5:
+-            cu_count = num_compute_units()
+-            out = ops.wvSplitK(weight, x_view, cu_count, bias)
+-            return out.reshape(*x.shape[:-1], weight.shape[0])
+-        elif m % 4 == 0 and n == 1 and (k <= 8192) and (bias is None):
+-            out = ops.LLMM1(weight, x_view, 4)
+-            return out.reshape(*x.shape[:-1], weight.shape[0])
+-    if rocm_aiter_ops.is_tgemm_enabled():
++    use_skinny_n5to8 = envs.VLLM_ROCM_USE_SKINNY_GEMM and on_rdna4() and (x.dtype in [torch.float16, torch.bfloat16]) and (x.dtype == weight.dtype) and (x.dim() == 2) and (5 <= n <= 8) and (k % 32 == 0) and skinny_operands_compatible and swmmac_bias_compatible
++    if use_skinny_n5to8:
++        x_view = x.reshape(-1, x.size(-1)).contiguous()
++        out = ops.swmmac_gemm(x_view, weight, m, cu_count, bias)
++        return out.reshape(*x.shape[:-1], out.shape[-1])
++    skinny_gemm_enabled = envs.VLLM_ROCM_USE_SKINNY_GEMM and (on_gfx9() or on_gfx1x()) and (x.dtype in [torch.float16, torch.bfloat16]) and (k % 8 == 0)
++    weight_ok_for_wvsplitk = weight.is_contiguous() or (on_gfx11() and weight.stride(1) == 1)
++    use_wvsplitk = skinny_gemm_enabled and weight_ok_for_wvsplitk and (bias is None or bias.is_contiguous()) and (m == 1 or m > 8) and (0 < n <= 5) and lmhead_skinny_guard_permits(weight, n)
++    use_llmm1 = skinny_gemm_enabled and weight.is_contiguous() and (bias is None) and (m % 4 == 0) and (n == 1) and (k <= 8192)
++    if use_wvsplitk:
++        x_view = x.reshape(-1, x.size(-1)).contiguous()
++        out = ops.wvSplitK(weight, x_view, cu_count, bias)
++        return out.reshape(*x.shape[:-1], weight.shape[0])
++    if use_llmm1:
++        x_view = x.reshape(-1, x.size(-1)).contiguous()
++        out = ops.LLMM1(weight, x_view, 4)
++        return out.reshape(*x.shape[:-1], weight.shape[0])
++    aiter_hgemm_unsafe = n * m >= 1 << 31 or max(n, m) * k * x.element_size() >= 1 << 32
++    if rocm_aiter_ops.is_tgemm_enabled() and (not aiter_hgemm_unsafe):
+@@ -95,0 +299,2 @@
++    if not x.is_cuda:
++        return default_unquantized_gemm(layer, x, weight, bias)
+@@ -98,0 +304,53 @@
++def cuda_skinny_unquantized_gemm_impl(x: torch.Tensor, weight: torch.Tensor) -> torch.Tensor:
++    from vllm.model_executor.kernels.linear.cute_dsl.skinny_gemm import row_stride_ok, shape_dynamic_skinny_gemm
++    from vllm.model_executor.kernels.linear.cute_dsl.skinny_gemm_plans import get_skinny_gemm_plan
++    plan = get_skinny_gemm_plan(weight.shape[0], weight.shape[1])
++    config = None if plan is None else plan.get(x.shape[0])
++    if config is not None and x.dtype == torch.bfloat16 and weight.is_cuda and weight.is_contiguous() and row_stride_ok(x, config):
++        return shape_dynamic_skinny_gemm(x, weight, config)
++    return torch.nn.functional.linear(x, weight)
++
++def cuda_skinny_unquantized_gemm_fake(x: torch.Tensor, weight: torch.Tensor) -> torch.Tensor:
++    return x.new_empty((*x.shape[:-1], weight.shape[0]))
++direct_register_custom_op(op_name='cuda_skinny_unquantized_gemm', op_func=cuda_skinny_unquantized_gemm_impl, fake_impl=cuda_skinny_unquantized_gemm_fake)
++
++def maybe_use_skinny_gemm(layer: torch.nn.Module) -> None:
++    """Mark `layer` for the skinny GEMM if its weight shape has a plan."""
++    from vllm.model_executor.kernels.linear.cute_dsl.skinny_gemm_plans import get_skinny_gemm_plan
++    weight = layer.weight
++    if weight.ndim != 2:
++        return
++    if not envs.VLLM_BATCH_INVARIANT and weight.dtype == torch.bfloat16 and (getattr(layer, 'bias', None) is None) and (get_skinny_gemm_plan(*weight.shape) is not None):
++        layer.use_skinny_gemm = True
++
++def cuda_unquantized_gemm(layer: torch.nn.Module, x: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor | None=None) -> torch.Tensor:
++    if bias is None and getattr(layer, 'use_skinny_gemm', False) and x.is_cuda and (x.dim() == 2):
++        return torch.ops.vllm.cuda_skinny_unquantized_gemm(x, weight)
++    return torch.nn.functional.linear(x, weight, bias)
++
++@functools.cache
++def warmup_rocm_skinny_gemm_workspaces(device: torch.device) -> None:
++    """Eagerly allocate wvSplitKrc's per-device split-K workspace pool.
++
++    wvSplitKrc partitions one per-device allocation into `kWvSlots` slots
++    (csrc/rocm/skinny_gemms_wvsplitkrc.cu) and hands each stream one on first
++    use, so that two streams never share the split-K partials and counters.
++
++    The pool is otherwise created lazily on the first qualifying GEMM
++    (csrc/rocm/skinny_gemms_wvsplitkrc.cu), which can be the first real request — after
++    the KV cache backing buffer exists. If it landed in that segment's rounding
++    tail, it would pin the entire segment at engine shutdown; it could also land
++    inside a cudagraph capture, where it would be taken from the graph's private
++    pool and its zero-fill would become a replayed graph node.
++    """
++    from vllm.platforms.rocm import on_gfx950
++    if not on_gfx950():
++        return
++    try:
++        x = torch.zeros(16, 1024, dtype=torch.bfloat16, device=device)
++        weight = torch.zeros(32, 1024, dtype=torch.bfloat16, device=device)
++        ops.wvSplitKrc(x, weight, num_compute_units())
++    except Exception:
++        logger.debug('wvSplitKrc workspace warmup failed', exc_info=True)
++_CPU_SGL_GEMM_MAX_WEIGHT_BYTES = 1 * 1024 * 1024
++
+@@ -100 +358,11 @@
+-    return torch.cpu._is_amx_tile_supported() and dtype in (torch.bfloat16, torch.int8) and (k % 32 == 0) and (n % 16 == 0)
++    if not torch.cpu._is_amx_tile_supported() or dtype not in (torch.bfloat16, torch.float16, torch.int8):
++        return False
++    if dtype == torch.float16 and (not torch.cpu._is_amx_fp16_supported()):
++        return False
++    if dtype == torch.int8:
++        return k % 32 == 0 and n % 16 == 0
++    if n * k * dtype.itemsize > _CPU_SGL_GEMM_MAX_WEIGHT_BYTES:
++        return False
++    if n < 16:
++        return True
++    return k % 32 == 0 and n % 16 == 0
+@@ -107 +375,3 @@
+-        if torch.cpu._is_amx_tile_supported():
++        is_causal_conv1d_weight = layer.weight.ndim == 3 and layer.weight.size(1) == 1 and (layer.weight.size(2) == 4) and (layer.weight.dtype == torch.bfloat16)
++        is_arm_bf16 = current_platform.get_cpu_architecture() == CpuArchEnum.ARM and torch.cpu.get_capabilities().get('bf16', False)
++        if (is_arm_bf16 or torch.cpu._is_avx512_bf16_supported()) and is_causal_conv1d_weight and hasattr(cpu_ops, 'causal_conv1d_weight_pack'):
+@@ -110 +380 @@
+-            layer.weight.data = ops.causal_conv1d_weight_pack(unpacked)
++            layer.weight.data = cpu_ops.causal_conv1d_weight_pack(unpacked)
+@@ -122 +392 @@
+-            layer.weight = torch.nn.Parameter(torch.empty(0), requires_grad=False)
++            layer.weight = torch.nn.Parameter(torch.empty(0, dtype=dtype, device=layer.weight.device), requires_grad=False)
+@@ -125 +395 @@
+-    if envs.VLLM_CPU_SGL_KERNEL and check_cpu_sgl_kernel(N, K, dtype):
++    if check_cpu_sgl_kernel(N, K, dtype):
+@@ -128,4 +398,2 @@
+-            bias_f32 = layer.bias.to(torch.float32)
+-        else:
+-            bias_f32 = None
+-        layer.cpu_linear = lambda x, weight, bias: torch.ops._C.weight_packed_linear(x, packed_weight, bias_f32 if bias is not None else None, True)
++            layer.bias.data = layer.bias.to(torch.float32)
++        layer.cpu_linear = lambda x, weight, bias: cpu_ops.weight_packed_linear_cpu(x, packed_weight, N, bias)
+@@ -133 +401 @@
+-            layer.weight = torch.nn.Parameter(torch.empty(0), requires_grad=False)
++            layer.weight = torch.nn.Parameter(torch.empty(0, dtype=dtype, device=layer.weight.device), requires_grad=False)
+@@ -136 +404 @@
+-    elif ops._supports_onednn and current_platform.get_cpu_architecture() != CpuArchEnum.POWERPC:
++    if cpu_ops._supports_onednn and current_platform.get_cpu_architecture() != CpuArchEnum.POWERPC:
+@@ -139,2 +407,2 @@
+-            handler = ops.create_onednn_mm(origin_weight.t(), 32)
+-            layer.cpu_linear = lambda x, weight, bias: ops.onednn_mm(handler, x, bias)
++            handler = cpu_ops.create_onednn_mm(origin_weight.t(), 32)
++            layer.cpu_linear = lambda x, weight, bias: cpu_ops.onednn_mm(handler, x, bias)
+@@ -142 +410 @@
+-                layer.weight = torch.nn.Parameter(torch.empty(0), requires_grad=False)
++                layer.weight = torch.nn.Parameter(torch.empty(0, dtype=dtype, device=layer.weight.device), requires_grad=False)
+@@ -153 +421 @@
+-def dispatch_unquantized_gemm() -> Callable[..., torch.Tensor]:
++def dispatch_unquantized_gemm(linear_backend: str='auto') -> Callable[..., torch.Tensor]:
+@@ -158 +426 @@
+-    else:
++    elif not current_platform.is_cuda():
+@@ -159,0 +428,8 @@
++    backend_spec = _FLASHINFER_BF16_BACKENDS.get(linear_backend)
++    if backend_spec is None:
++        return cuda_unquantized_gemm
++    if not backend_spec.is_supported():
++        logger.warning_once('--linear-backend=%s requested FlashInfer mm_bf16 backend %r, but it is unavailable on the current hardware or environment; using automatic selection for unquantized linear layers.', linear_backend, backend_spec.flashinfer_backend)
++        return cuda_unquantized_gemm
++    logger.info_once('Using FlashInfer %s for eligible unquantized BF16 GEMMs.', backend_spec.flashinfer_backend)
++    return functools.partial(cuda_flashinfer_bf16_gemm, vllm_backend=linear_backend, pdl=current_platform.is_arch_support_pdl())

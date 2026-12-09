@@ -201,12 +201,25 @@ def catalogue(runtime):
                 runtime.contract_store.observe_failure(cid,str(error) or type(error).__name__)
     report = runtime.contract_store.report(RECIPES)
     entries = {}
-    for name, old in runtime.catalogue.items():
-        state = runtime.contract_store.recipe_state(name, RECIPES[name])
-        value = dict(old, shared_contracts=state)
-        if not state['allowed']:
-            value.update(supported=False, reason=state['reason'])
-            value['environment'] = dict(old.get('environment', {}), state=state['state'],
-                allowed=False, reason=state['reason'], qualification_granted=False)
-        entries[name] = value
+    for name, old in list(runtime.catalogue.items()):
+        try:
+            state = runtime.contract_store.recipe_state(name, RECIPES[name])
+            value = dict(old, shared_contracts=state)
+            provider_reason=old.get('provider_reason') or (old.get('reason') if not old.get('supported') else None)
+            foundation=state.get('foundation') or runtime.contract_store.foundation()
+            foundation_reason=None if foundation['status']=='PASS' else ('FOUNDATION_FAILED' if foundation['status']=='FAIL' else 'FOUNDATION_UNPROVEN')
+            value.update(provider_reason=provider_reason,foundation_reason=foundation_reason)
+            if not state['allowed']:
+                value.update(supported=False, reason=provider_reason or state['reason'])
+                value['environment'] = dict(old.get('environment', {}), state=state['state'],
+                    allowed=False, reason=provider_reason or state['reason'],
+                    provider_reason=provider_reason,foundation_reason=foundation_reason,qualification_granted=False)
+            entries[name] = value
+        except Exception as error:
+            from .discovery import record,unavailable
+            value=record(runtime,name,error,'bootstrap_catalogue_entry')
+            value['environment']=unavailable(value['discovery_failure'],runtime.contract_store.foundation())
+            entries[name]=value
+    # Include failures discovered while formatting individual entries.
+    report=runtime.contract_store.report(RECIPES)
     return entries, report

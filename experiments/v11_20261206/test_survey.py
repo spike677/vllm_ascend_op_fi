@@ -27,7 +27,11 @@ class SurveyTests(unittest.TestCase):
             actual=copy.deepcopy(value)
             # A new Worker gets a different cache key. Every semantic field,
             # target and source observation must still match the read-only run.
-            self.assertNotEqual(census['environment'].pop('cache_key'),actual['environment'].pop('cache_key'))
+            if 'cache_key' in census['environment']:
+                self.assertNotEqual(census['environment'].pop('cache_key'),actual['environment'].pop('cache_key'))
+            else:
+                self.assertEqual(census['environment']['state'],'unavailable')
+                self.assertFalse(actual['supported'])
             self.assertEqual(census,actual,name)
         self.assertTrue(report['readonly_verified']);self.assertFalse(report['qualified'])
         self.assertEqual(report['c22_target_comparison']['status'],'MATCHED')

@@ -33,17 +33,17 @@ LATER={'kv_cache_identity.py:describe','parameter_storage_probe.py:layout',
 def boundary(path, fn):
     key=Path(path).name+':'+fn
     if key in PER_RECIPE:
-        return dict(stage='recipe_initialization',caught=['ValueError','ContextRefused'],
-                    escaping=['ImportError','AttributeError','TypeError','OSError','RuntimeError (except ContextRefused)'],
-                    note='Explicit refusals are local; imports, reflection and file reads can still escape. Revalidation outside the loop is not covered.')
+        return dict(stage='recipe_initialization',caught=['Exception'],
+                    escaping=['BaseException (process interruption)'],
+                    note='Read-only per-recipe exceptions disable that recipe and preserve traceback. Revalidation outside this loop stays strict.')
     if key=='opaque_consumers.py:validated_reader':
-        return dict(stage='shared_optional_probe',caught=['ValueError','ImportError','AttributeError'],
-                    escaping=['TypeError','OSError','RuntimeError'],note='Recorded as opaque_probe_error in the initial probe; install calls it again outside this catch.')
+        return dict(stage='shared_optional_probe',caught=['Exception'],
+                    escaping=['BaseException (process interruption)'],note='Initial read-only failure is retained for each dependent recipe. Actual install and revalidation remain strict.')
     if key in SHARED:return dict(stage='shared_initialization',caught=[],escaping=['All exceptions at this boundary'],note='Shared failures abort initialization; do not convert to per-recipe success.')
     if key in LATER:return dict(stage='later_binding_or_execution',caught=[],escaping=['Caller-dependent'],note='Not a source-only Runtime catalogue check; retained for impact visibility.')
     if '/qwen38/' in path:
         if Path(path).name=='lm_head_provider.py' and fn=='audit_sources':
-            return dict(stage='legacy_recipe_initialization',caught=['ContextRefused'],escaping=['ImportError','TypeError','OSError'],note='Actual B3 vocabulary_zero caller; fixed source SHA retained.')
+            return dict(stage='legacy_recipe_initialization',caught=['Exception'],escaping=['BaseException (process interruption)'],note='Actual B3 vocabulary_zero caller; fixed source SHA retained.')
         return dict(stage='legacy_provider_not_called_by_b3_catalogue',caught=[],escaping=['Caller-dependent'],note='Historical provider path; not treated as an executed B3 check.')
     return dict(stage='static_candidate_requires_caller_review',caught=[],escaping=['Unresolved'],note='Not silently considered safe or covered.')
 

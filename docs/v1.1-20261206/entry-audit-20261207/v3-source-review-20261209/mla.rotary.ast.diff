@@ -1,0 +1,261 @@
+--- 026/mla.rotary
++++ fixed-image/mla.rotary
+@@ -5,0 +6 @@
++from vllm.distributed import get_tp_group
+@@ -7 +8,2 @@
+-from vllm.model_executor.layers.rotary_embedding import DeepseekScalingRotaryEmbedding, MRotaryEmbedding, RotaryEmbedding, YaRNScalingRotaryEmbedding
++from vllm.logger import logger
++from vllm.model_executor.layers.rotary_embedding import DeepseekScalingRotaryEmbedding, Gemma4RotaryEmbedding, MRotaryEmbedding, RotaryEmbedding, YaRNScalingRotaryEmbedding
+@@ -10,0 +13 @@
++from vllm_ascend.device.hardware_profile import HardwareCapability, get_current_hardware_profile
+@@ -12 +15 @@
+-from vllm_ascend.utils import has_rope, is_vl_model
++from vllm_ascend.utils import enable_sp, has_rope, is_vl_model
+@@ -19,0 +23 @@
++_cos_sin_flat: torch.Tensor | None = None
+@@ -48 +52 @@
+-def get_cos_and_sin_mla(positions, use_cache=False):
++def get_cos_and_sin_mla(positions, use_cache=False, *, use_rope=True):
+@@ -51,2 +55,17 @@
+-    cos = _cos_cache[positions].unsqueeze(1).unsqueeze(2)
+-    sin = _sin_cache[positions].unsqueeze(1).unsqueeze(2)
++    global _cos_mla
++    global _sin_mla
++    global _cos_sin_flat
++    num_tokens = positions.size(0)
++    if not use_rope:
++        return (_cos_mla[:num_tokens], _sin_mla[:num_tokens])
++    if _cos_mla is not None and _cos_mla.shape[-1] == 0:
++        return (_cos_mla[:num_tokens], _sin_mla[:num_tokens])
++    if _cos_sin_flat is not None:
++        even_positions = positions * 2
++        cos = _cos_sin_flat[even_positions]
++        sin = _cos_sin_flat[even_positions + 1]
++    else:
++        cos = _cos_cache[positions]
++        sin = _sin_cache[positions]
++    cos = cos.unsqueeze(1).unsqueeze(2)
++    sin = sin.unsqueeze(1).unsqueeze(2)
+@@ -55,3 +74,3 @@
+-    global _cos_mla
+-    global _sin_mla
+-    num_tokens = positions.size(0)
++    if _cos_mla is None or _cos_mla.shape[-1] != cos.shape[-1]:
++        logger.warning_once('MLA rope cache is unusable (buffer rope_dim=%s, requested rope_dim=%d); returning a temporary cos/sin pair instead of the persistent buffer. This is unsafe inside ACL graph capture.', 'unset' if _cos_mla is None else _cos_mla.shape[-1], cos.shape[-1])
++        return (cos, sin)
+@@ -60,13 +78,0 @@
+-    return (_cos_mla[:num_tokens, ...], _sin_mla[:num_tokens, ...])
+-
+-def get_identity_cos_and_sin_mla(positions, use_cache=False):
+-    """Return the preallocated identity rotation used by no-RoPE MLA.
+-
+-    A no-RoPE model can still carry a q/k positional slice, so the fused MLA
+-    kernels retain their normal shapes. Supplying cos=1 and sin=0 makes both
+-    transforms position independent without consulting a rotary cache.
+-    """
+-    del use_cache
+-    if _cos_mla is None or _sin_mla is None:
+-        raise RuntimeError('MLA identity rotary buffers have not been initialized')
+-    num_tokens = positions.size(0)
+@@ -83,0 +90 @@
++    global _cos_sin_flat
+@@ -86,2 +93,23 @@
+-
+-def _record_cos_and_sin_cache_interleaved(cos_sin_cache):
++    _cos_sin_flat = None
++
++def _record_cos_and_sin_cache_interleaved(owner: 'torch.nn.Module', cos_sin_cache) -> None:
++    """Publish the interleaved cos/sin pair derived from ``cos_sin_cache``.
++
++    ``cos_sin_cache`` is a non-persistent buffer of ``owner``, but the
++    de-interleaved pair every MLA/SFA rope lookup reads through the module
++    globals is a *derived* tensor pair, allocated while
++    ``NPUWorker.load_model()`` holds the sleep-mode ``weights`` mem-pool.
++    Holding them only in module globals makes them invisible to the level-2
++    wake backup, which walks ``model.named_buffers()``: a level-2 wake then
++    leaves every rope lookup reading discarded (remapped, zeroed) storage and
++    silently changes the model output, while the pointers stay valid so nothing
++    crashes. This is the ownership bug RFC #16558 describes.
++
++    Own the pair as non-persistent buffers of the module that built it, the
++    contract RFC #16558 section "Prefer model buffers or host values for static
++    state" prescribes: the globals keep the very same tensor objects, so the
++    lookup path and the addresses baked into captured ACL graphs are unchanged,
++    ``named_buffers()`` de-duplicates the shared pair, and ``persistent=False``
++    keeps them out of ``state_dict()`` and makes vLLM's layerwise reload keep
++    their bytes instead of re-materialising them from meta storage.
++    """
+@@ -89,0 +118 @@
++    global _cos_sin_flat
+@@ -93 +122,2 @@
+-    cos_cache, sin_cache = cos_sin_cache.view(-1, 2, hidden_dim).repeat(1, 1, 2).chunk(2, dim=1)
++    repeated = cos_sin_cache.view(-1, 2, hidden_dim).repeat(1, 1, 2)
++    cos_cache, sin_cache = repeated.chunk(2, dim=1)
+@@ -95,0 +126,3 @@
++    owner.register_buffer('_rope_derived_cos_cache', _cos_cache, persistent=False)
++    owner.register_buffer('_rope_derived_sin_cache', _sin_cache, persistent=False)
++    _cos_sin_flat = repeated.view(-1, repeated.shape[-1])
+@@ -113 +146,3 @@
+-def rope_forward_oot(positions: torch.Tensor, query: torch.Tensor, key: torch.Tensor, cos_sin_cache: torch.Tensor, head_size: int, rotary_dim: int, is_neox_style: bool, offsets: torch.Tensor | None=None) -> tuple[torch.Tensor, torch.Tensor]:
++def rope_forward_oot(positions: torch.Tensor, query: torch.Tensor, key: torch.Tensor, cos_sin_cache: torch.Tensor, head_size: int, rotary_dim: int, is_neox_style: bool, offsets: torch.Tensor | None=None, out_dtype: torch.dtype | None=None) -> tuple[torch.Tensor, torch.Tensor]:
++    if out_dtype == torch.float8_e4m3fn and key is None:
++        raise ValueError('float8_e4m3fn RoPE output requires a key tensor')
+@@ -116,0 +152,2 @@
++    if out_dtype is not None and out_dtype != torch.float8_e4m3fn:
++        raise NotImplementedError(f'Unsupported RoPE output dtype: {out_dtype}')
+@@ -119,16 +156,11 @@
+-        query, key = rope_forward_triton(query.view(num_tokens, -1, head_size), key.view(num_tokens, -1, head_size), cos_sin_cache=cos_sin_cache, positions=positions, rope_dim=rotary_dim, is_neox_style=is_neox_style)
+-    elif rotary_dim < head_size:
+-        num_tokens = query.shape[0]
+-        query = query.view(num_tokens, -1, head_size)
+-        key = key.view(num_tokens, -1, head_size)
+-        q_rot = query[..., :rotary_dim]
+-        q_pass = query[..., rotary_dim:]
+-        k_rot = key[..., :rotary_dim]
+-        k_pass = key[..., rotary_dim:]
+-        q_rot = q_rot.contiguous().view(num_tokens, -1)
+-        k_rot = k_rot.contiguous().view(num_tokens, -1)
+-        torch_npu._npu_rotary_embedding(positions, q_rot, k_rot, rotary_dim, cos_sin_cache, is_neox_style)
+-        q_rot = q_rot.view(num_tokens, -1, rotary_dim)
+-        k_rot = k_rot.view(num_tokens, -1, rotary_dim)
+-        query = torch.cat((q_rot, q_pass), dim=-1).reshape(query_shape)
+-        key = torch.cat((k_rot, k_pass), dim=-1).reshape(key_shape)
++        if out_dtype == torch.float8_e4m3fn:
++            if num_tokens == 0:
++                return (torch.empty(query_shape, dtype=out_dtype, device=query.device), torch.empty(key_shape, dtype=out_dtype, device=key.device))
++            query_width = query.numel() // num_tokens
++            key_width = key.numel() // num_tokens
++            if query_width % head_size != 0 or key_width % head_size != 0:
++                head_size = key_width
++                if head_size == 0 or query_width % head_size != 0:
++                    raise ValueError(f'Cannot infer the FP8 RoPE head size from query_width={query_width}, key_width={key_width}')
++            rotary_dim = min(rotary_dim, head_size)
++        query, key = rope_forward_triton(query.view(num_tokens, -1, head_size), key.view(num_tokens, -1, head_size), cos_sin_cache=cos_sin_cache, positions=positions, rope_dim=rotary_dim, is_neox_style=is_neox_style, out_dtype=out_dtype)
+@@ -136,3 +168,4 @@
+-        query = query.contiguous().view(query.shape[0], -1)
+-        key = key.contiguous().view(key.shape[0], -1)
+-        torch_npu._npu_rotary_embedding(positions, query, key, head_size, cos_sin_cache, is_neox_style)
++        if out_dtype == torch.float8_e4m3fn:
++            raise RuntimeError('float8_e4m3fn RoPE output requires Triton')
++        rotary_mode = 'half' if is_neox_style else 'interleave'
++        query, key = torch_npu.npu_mrope(positions, query.contiguous().view(query.shape[0], -1), key.contiguous().view(key.shape[0], -1), cos_sin_cache, head_size, mrope_section=[0, 0, 0], rotary_mode=rotary_mode, cache_mode='default')
+@@ -148,3 +181,5 @@
+-        _record_cos_and_sin_cache_interleaved(self.cos_sin_cache)
+-
+-    def forward_oot(self, positions: torch.Tensor, query: torch.Tensor, key: torch.Tensor, offsets: torch.Tensor | None=None, is_neox_style_override: bool | None=None):
++        _record_cos_and_sin_cache_interleaved(self, self.cos_sin_cache)
++
++    def forward_oot(self, positions: torch.Tensor, query: torch.Tensor, key: torch.Tensor | None, offsets: torch.Tensor | None=None, is_neox_style_override: bool | None=None, out_dtype: torch.dtype | None=None):
++        if offsets is not None:
++            raise NotImplementedError('Batched rotary embedding is currently not supported on NPU.')
+@@ -155,4 +190,15 @@
+-        flash_comm_v1_enabled = _EXTRA_CTX.flash_comm_v1_enabled if is_forward_context_available() else False
+-        if is_draft_model and self.use_mtp and flash_comm_v1_enabled:
+-            positions = torch.ops.vllm.maybe_all_gather_and_maybe_unpad(positions.contiguous(), True)
+-        return torch.ops.vllm.npu_rotary_embedding(positions, query, key, self.cos_sin_cache, self.head_size, self.rotary_dim, is_neox_style)
++        if is_draft_model and self.use_mtp and enable_sp():
++            tp_group = get_tp_group()
++            positions = torch.ops.vllm.all_gather(positions.contiguous(), 0, tp_group.world_size, tp_group.unique_name)
++        if key is None:
++            if out_dtype == torch.float8_e4m3fn:
++                raise ValueError('float8_e4m3fn RoPE output requires a key tensor')
++            if out_dtype is not None:
++                raise NotImplementedError(f'Unsupported RoPE output dtype: {out_dtype}')
++            dummy_key = torch.empty(query.shape[0], 0, self.head_size, dtype=query.dtype, device=query.device) if HAS_TRITON else torch.empty((query.shape[0], 1, self.head_size) if query.ndim == 3 else (query.shape[0], self.head_size), dtype=query.dtype, device=query.device)
++            query, _ = rope_forward_oot(positions, query, dummy_key, self.cos_sin_cache, self.head_size, self.rotary_dim, is_neox_style)
++            return (query, None)
++        rope_args = (positions, query, key, self.cos_sin_cache, self.head_size, self.rotary_dim, is_neox_style)
++        if out_dtype is None:
++            return torch.ops.vllm.npu_rotary_embedding(*rope_args)
++        return torch.ops.vllm.npu_rotary_embedding(*rope_args, out_dtype=out_dtype)
+@@ -162,2 +208,2 @@
+-    def __init__(self, head_size: int, rotary_dim: int, max_position_embeddings: int, base: float, is_neox_style: bool, scaling_factor: float, dtype: torch.dtype, *, extrapolation_factor: float=1, attn_factor: float=1, beta_fast: int=32, beta_slow: int=1, apply_yarn_scaling: bool=True, truncate: bool=False) -> None:
+-        extra_kwargs = {'extrapolation_factor': extrapolation_factor, 'attn_factor': attn_factor, 'beta_fast': beta_fast, 'beta_slow': beta_slow, 'apply_yarn_scaling': apply_yarn_scaling, 'truncate': truncate}
++    def __init__(self, head_size: int, rotary_dim: int, max_position_embeddings: int, base: float, is_neox_style: bool, scaling_factor: float, dtype: torch.dtype, *, extrapolation_factor: float=1, attn_factor: float=1, beta_fast: int=32, beta_slow: int=1, apply_yarn_scaling: bool=True, mscale: float | None=None, mscale_all_dim: float | None=None, attention_factor: float | None=None, truncate: bool=False) -> None:
++        extra_kwargs = {'beta_fast': beta_fast, 'beta_slow': beta_slow, 'mscale': mscale, 'mscale_all_dim': mscale_all_dim, 'attention_factor': attention_factor, 'truncate': truncate}
+@@ -169,2 +215,21 @@
+-    def forward_oot(self, positions: torch.Tensor, query: torch.Tensor, key: torch.Tensor, offsets: torch.Tensor | None=None, is_neox_style_override: bool | None=None):
+-        return AscendRotaryEmbedding.forward_oot(self, positions, query, key, offsets, is_neox_style_override)
++    def forward_oot(self, positions: torch.Tensor, query: torch.Tensor, key: torch.Tensor, offsets: torch.Tensor | None=None, is_neox_style_override: bool | None=None, out_dtype: torch.dtype | None=None):
++        return AscendRotaryEmbedding.forward_oot(self, positions, query, key, offsets, is_neox_style_override, out_dtype)
++
++class AscendGemma4RotaryEmbedding(Gemma4RotaryEmbedding):
++    """Gemma4 proportional RoPE on the NPU rotary kernel.
++
++    Subclasses rather than reusing AscendRotaryEmbedding so Gemma4's
++    `_compute_inv_freq`, which zero-pads the non-rotated frequency pairs, keeps
++    building the cos/sin cache. Only the forward is swapped, which lets full
++    attention layers emit `npu_rotary_embedding` like the sliding ones instead
++    of an unfused rotate_half chain.
++    """
++
++    def __init__(self, head_size: int, rotary_dim: int, max_position_embeddings: int, base: float, is_neox_style: bool, dtype: torch.dtype) -> None:
++        super().__init__(head_size, rotary_dim, max_position_embeddings, base, is_neox_style, dtype)
++        vllm_config = get_current_vllm_config()
++        self.use_mtp = vllm_config.speculative_config and vllm_config.speculative_config.method == 'mtp'
++        _record_cos_sin_cache(self.cos_sin_cache)
++
++    def forward_oot(self, positions: torch.Tensor, query: torch.Tensor, key: torch.Tensor | None, offsets: torch.Tensor | None=None, is_neox_style_override: bool | None=None, out_dtype: torch.dtype | None=None):
++        return AscendRotaryEmbedding.forward_oot(self, positions, query, key, offsets, is_neox_style_override, out_dtype)
+@@ -302 +367 @@
+-        q, k = triton_mrope(query, key, self.cos, self.sin, self.mrope_section, self.head_size, self.rotary_dim, self.mrope_interleaved)
++        q, k = triton_mrope(query, key, self.cos, self.sin, self.mrope_section, self.head_size, self.rotary_dim, self.mrope_interleaved, self.is_neox_style)
+@@ -305 +370,8 @@
+-    def forward_oot(self, positions: torch.Tensor, query: torch.Tensor, key: torch.Tensor):
++    def forward_oot(self, positions: torch.Tensor, query: torch.Tensor, key: torch.Tensor | None=None):
++        if positions.ndim == 1 and key is None:
++            q_in = query
++            query, unused_key = RotaryEmbedding.forward_static(positions, query, None, self.head_size, self.rotary_dim, self._match_cos_sin_cache_dtype(query), self.is_neox_style)
++            q_in.copy_(query.view(q_in.shape))
++            return (q_in, unused_key)
++        assert key is not None
++        q_in, k_in = (query, key)
+@@ -307,11 +379,15 @@
+-            return self.forward_triton(positions, query, key)
+-        if self.mrope_section != [16, 24, 24]:
+-            return super().forward_oot(positions, query, key)
+-        import torch_npu
+-        mrope_section = [0, 0, 0] if positions.ndim == 1 else self.mrope_section
+-        if self.cos_sin_cache.device != query.device:
+-            self.cos_sin_cache = self.cos_sin_cache.to(query.device)
+-        if self.cos_sin_cache.dtype != query.dtype:
+-            self.cos_sin_cache = self.cos_sin_cache.to(query.dtype)
+-        query, key = torch_npu.npu_mrope(positions.contiguous(), query.contiguous(), key.contiguous(), self.cos_sin_cache.contiguous(), self.head_size, mrope_section=mrope_section, rotary_mode='half')
+-        return (query, key)
++            query, key = self.forward_triton(positions, query, key)
++        elif self.mrope_section is None or tuple(self.mrope_section) not in ((16, 24, 24), (8, 12, 12)):
++            query, key = super().forward_oot(positions, query, key)
++        else:
++            import torch_npu
++            mrope_section = [0, 0, 0] if positions.ndim == 1 else self.mrope_section
++            if self.cos_sin_cache.device != query.device:
++                self.cos_sin_cache = self.cos_sin_cache.to(query.device)
++            if self.cos_sin_cache.dtype != query.dtype:
++                self.cos_sin_cache = self.cos_sin_cache.to(query.dtype)
++            rotary_mode = 'half' if self.is_neox_style else 'interleave'
++            query, key = torch_npu.npu_mrope(positions.to(dtype=torch.int64).contiguous(), query.contiguous(), key.contiguous(), self.cos_sin_cache.contiguous(), self.head_size, mrope_section=mrope_section, rotary_mode=rotary_mode)
++        q_in.copy_(query.view(q_in.shape))
++        k_in.copy_(key.view(k_in.shape))
++        return (q_in, k_in)
+@@ -330,2 +406,13 @@
+-        cos = torch.cat((cos, cos), dim=-1)
+-        sin = torch.cat((sin, sin), dim=-1)
++        if not self.is_neox_style and (not get_current_hardware_profile().supports(HardwareCapability.FUSED_ROTARY_MUL_INTERLEAVE)):
++            output = self.forward_static(x[..., :rotary_dim], cos, sin, is_neox_style=False)
++            if rotary_dim < head_dim:
++                output = torch.cat((output, x[..., rotary_dim:]), dim=-1)
++            return self._post_process(output, origin_shape, origin_dtype)
++        if self.is_neox_style:
++            cos = torch.cat((cos, cos), dim=-1)
++            sin = torch.cat((sin, sin), dim=-1)
++            rotary_mode = 'half'
++        else:
++            cos = cos.repeat_interleave(2, dim=-1)
++            sin = sin.repeat_interleave(2, dim=-1)
++            rotary_mode = 'interleave'
+@@ -335 +422 @@
+-            output = torch_npu.npu_rotary_mul(x, cos, sin)
++            output = torch_npu.npu_rotary_mul(x, cos, sin, rotary_mode=rotary_mode)
+@@ -337 +424 @@
+-            x_rot = torch_npu.npu_rotary_mul(x[..., :rotary_dim], cos, sin)
++            x_rot = torch_npu.npu_rotary_mul(x[..., :rotary_dim], cos, sin, rotary_mode=rotary_mode)

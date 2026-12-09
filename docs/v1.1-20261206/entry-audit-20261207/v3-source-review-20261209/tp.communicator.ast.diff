@@ -1,0 +1,152 @@
+--- 026/tp.communicator
++++ fixed-image/tp.communicator
+@@ -1,0 +2,2 @@
++from collections.abc import Generator
++from contextlib import contextmanager
+@@ -6 +8,2 @@
+-from vllm.utils import is_moe_layer
++from vllm.logger import init_logger
++logger = init_logger(__name__)
+@@ -52,0 +56,7 @@
++        """Return the all2all liveness mask for the EP ranks.
++
++        Returns:
++            An int32 device tensor where 0 marks a live rank and 1 marks a
++            masked (dead/unreachable) rank.
++
++        """
+@@ -56 +66,19 @@
+-        """Returns has_fault scalar."""
++        """Return a scalar bool tensor, True if a new fault appeared.
++
++        Compares the current mask against the baseline recorded at the last
++        recovery point.
++        """
++        raise NotImplementedError
++
++    def clean_buffers(self) -> None:
++        """Reset this rank's RDMA buffers and all2all mask state (rank-local).
++
++        Post-fault cleanup: a dispatch/combine that hit a dead peer or timed
++        out can leave partially-written or stale tokens in the RDMA receive
++        buffer, so it is zeroed to stop the next forward from reading that
++        contaminated data.
++        """
++        raise NotImplementedError
++
++    def update_mask(self, rank: int, masked: bool=True) -> None:
++        """Set the mask for a specific EP rank. Used during scale-down."""
+@@ -64,0 +93,6 @@
++    def checkpoint_prepare(self) -> None:
++        logger.warning_once('%s.checkpoint_prepare is not implemented; skipping.', type(self).__name__)
++
++    def checkpoint_restore(self) -> None:
++        logger.warning_once('%s.checkpoint_restore is not implemented; skipping.', type(self).__name__)
++
+@@ -67,0 +102,7 @@
++    def allocate_combine_input(self, shape: tuple[int, ...], dtype: torch.dtype, device: torch.device, is_sequence_parallel: bool=False) -> torch.Tensor | None:
++        return None
++
++    def combine_into_output(self, hidden_states: torch.Tensor, output: torch.Tensor, is_sequence_parallel: bool=False) -> torch.Tensor:
++        output.copy_(self.combine(hidden_states, is_sequence_parallel))
++        return output
++
+@@ -70,0 +112,10 @@
++    def stage_ep_size(self) -> None:
++        pass
++
++    def commit_ep_size(self) -> None:
++        pass
++
++    @contextmanager
++    def mask_remote_ranks(self) -> Generator[None]:
++        yield
++
+@@ -72,2 +123 @@
+-    """
+-    Base class for device-specific communicator.
++    """Base class for device-specific communicator.
+@@ -79 +129 @@
+-    def __init__(self, cpu_group: ProcessGroup, device: torch.device | None=None, device_group: ProcessGroup | None=None, unique_name: str='', global_ranks: list[int] | None=None, global_world_size: int | None=None):
++    def __init__(self, cpu_group: ProcessGroup, device: torch.device | None=None, device_group: ProcessGroup | None=None, unique_name: str='', global_ranks: list[int] | None=None, global_world_size: int | None=None, use_all2all: bool=False):
+@@ -102 +151,0 @@
+-        use_ep = False
+@@ -107,3 +156 @@
+-            parallel_config = config.parallel_config
+-            use_ep = parallel_config.data_parallel_size > 1 or parallel_config.use_sequence_parallel_moe or (parallel_config.enable_expert_parallel and parallel_config.prefill_context_parallel_size > 1)
+-            all2all_backend = parallel_config.all2all_backend
++            all2all_backend = config.parallel_config.all2all_backend
+@@ -111 +158 @@
+-        self.use_all2all = self.is_ep_communicator and use_ep
++        self.use_all2all = self.is_ep_communicator and use_all2all
+@@ -117,0 +165,12 @@
++
++    def checkpoint_prepare(self) -> None:
++        """Prepare reclaimable communicator state for checkpoint (default: no-op)."""
++
++    def checkpoint_restore(self) -> None:
++        """Restore communicator state after checkpoint (default: no-op)."""
++
++    def suspend(self) -> None:
++        """Release reclaimable communicator memory (default: no-op)."""
++
++    def resume(self) -> None:
++        """Restore memory released by `suspend` (default: no-op)."""
+@@ -151,0 +211,19 @@
++    def reduce_scatterv_into_output(self, input_: torch.Tensor, output: torch.Tensor, dim: int=-1, sizes: list[int] | None=None) -> torch.Tensor:
++        output.copy_(self.reduce_scatterv(input_, dim, sizes))
++        return output
++
++    def get_symmetric_memory_buffer(self, role: str, shape: tuple[int, ...], dtype: torch.dtype, device: torch.device) -> torch.Tensor | None:
++        return None
++
++    def all_to_all_single(self, input_: torch.Tensor, output_split_sizes: list[int] | None=None, input_split_sizes: list[int] | None=None) -> torch.Tensor:
++        """All-to-all over dim 0, split evenly across ranks if sizes are None."""
++        if self.world_size == 1:
++            return input_
++        input_ = input_.contiguous()
++        if output_split_sizes is None:
++            output = torch.empty_like(input_)
++        else:
++            output = torch.empty((sum(output_split_sizes), *tuple(input_.shape[1:])), dtype=input_.dtype, device=input_.device)
++        torch.distributed.all_to_all_single(output, input_, output_split_sizes=output_split_sizes, input_split_sizes=input_split_sizes, group=self.device_group)
++        return output
++
+@@ -153,2 +231 @@
+-        """
+-        NOTE: We assume that the input tensor is on the same device across
++        """NOTE: We assume that the input tensor is on the same device across
+@@ -174 +251 @@
+-        """Sends a tensor to the destination rank in a blocking way"""
++        """Sends a tensor to the destination rank in a blocking way."""
+@@ -199,10 +275,0 @@
+-    def prepare_communication_buffer_for_model(self, model: torch.nn.Module) -> None:
+-        """
+-        Prepare the communication buffer for the model.
+-        """
+-        if not self.is_ep_communicator:
+-            return
+-        moe_modules = [module for module in model.modules() if is_moe_layer(module)]
+-        for module in moe_modules:
+-            module.maybe_init_modular_kernel()
+-
+@@ -210,2 +277 @@
+-        """
+-        Dispatch the hidden states and router logits to the appropriate device.
++        """Dispatch the hidden states and router logits to the appropriate device.
+@@ -219,2 +285 @@
+-        """
+-        Dispatch the hidden states and topk weights/ids to the appropriate device.
++        """Dispatch the hidden states and topk weights/ids to the appropriate device.
+@@ -228,2 +293 @@
+-        """
+-        Combine the hidden states and router logits from the appropriate device.
++        """Combine the hidden states and router logits from the appropriate device.
+@@ -233,0 +298,7 @@
++    def allocate_combine_input(self, shape: tuple[int, ...], dtype: torch.dtype, device: torch.device, is_sequence_parallel: bool=False) -> torch.Tensor | None:
++        return None
++
++    def combine_into_output(self, hidden_states: torch.Tensor, output: torch.Tensor, is_sequence_parallel: bool=False) -> torch.Tensor:
++        output.copy_(self.combine(hidden_states, is_sequence_parallel))
++        return output
++

@@ -121,13 +121,21 @@ class CatalogueDeviceGuardTests(unittest.TestCase):
         self.assertIsNone(r.owner)
         self.assertEqual(r.snapshots,[])
 
-    def test_unexpected_runtime_error_is_not_suppressed(self):
-        with self.assertRaisesRegex(RuntimeError,'UNEXPECTED_INITIALIZATION_BUG'):
-            self.build(RuntimeError('UNEXPECTED_INITIALIZATION_BUG'))
+    def test_ordinary_discovery_errors_are_local_and_retained(self):
+        for error in (RuntimeError('UNEXPECTED_INITIALIZATION_BUG'), OSError('SOURCE_READ_FAILED'),
+                      ModuleNotFoundError('missing module'), TypeError('bad type')):
+            with self.subTest(error=type(error).__name__):
+                r,_,name=self.build(error)
+                row=r.catalogue[name]
+                self.assertEqual(row['environment']['state'],'unavailable')
+                self.assertIn(type(error).__name__,row['discovery_failure']['exception_type'])
+                self.assertIn(str(error),row['discovery_failure']['traceback'])
+                self.assertTrue(r.catalogue['b3.row18.norm_output']['supported'])
+                with self.assertRaises(ValueError):r.enable(name,'owner',1)
+                self.assertIsNone(r.owner)
 
-    def test_unexpected_os_error_is_not_suppressed(self):
-        with self.assertRaisesRegex(OSError,'SOURCE_READ_FAILED'):
-            self.build(OSError('SOURCE_READ_FAILED'))
+    def test_process_interrupt_is_not_swallowed(self):
+        with self.assertRaises(KeyboardInterrupt):self.build(KeyboardInterrupt())
 
     def test_cpu_branch_does_not_call_device_source_audit(self):
         r,calls,name=self.build(ContextRefused('SHOULD_NOT_RUN'),'cpu')

@@ -1,0 +1,39 @@
+--- 026/gdn.kernel
++++ fixed-image/gdn.kernel
+@@ -7 +7 @@
+-def fused_gdn_gating_kernel(g, beta_output, A_log, a, b, dt_bias, seq_len, NUM_HEADS, NUM_BATCHES, beta, threshold, BLK_HEADS: tl.constexpr, BLK_BATCHES: tl.constexpr, ROW_ITER):
++def fused_gdn_gating_kernel(g, beta_output, A_log, a, b, dt_bias, seq_len, NUM_HEADS, NUM_BATCHES, beta, threshold, OUTPUT_HEAD_MAJOR: tl.constexpr, OUTPUT_RAW_BETA: tl.constexpr, BLK_HEADS: tl.constexpr, BLK_BATCHES: tl.constexpr, ROW_ITER):
+@@ -14 +14,5 @@
+-            off = batch_off[:, None] * seq_len * NUM_HEADS + i_s * NUM_HEADS + head_off[None, :]
++            input_off = batch_off[:, None] * seq_len * NUM_HEADS + i_s * NUM_HEADS + head_off[None, :]
++            if OUTPUT_HEAD_MAJOR:
++                output_off = head_off[None, :] * NUM_BATCHES * seq_len + batch_off[:, None] * seq_len + i_s
++            else:
++                output_off = input_off
+@@ -18,2 +22,2 @@
+-            blk_a = tl.load(a + off, mask=mask)
+-            blk_b = tl.load(b + off, mask=mask)
++            blk_a = tl.load(a + input_off, mask=mask)
++            blk_b = tl.load(b + input_off, mask=mask)
+@@ -24,3 +28,6 @@
+-            tl.store(g + off, blk_g.to(g.dtype.element_ty), mask=mask)
+-            blk_beta_output = tl.sigmoid(blk_b.to(tl.float32))
+-            tl.store(beta_output + off, blk_beta_output.to(beta_output.dtype.element_ty), mask=mask)
++            tl.store(g + output_off, blk_g.to(g.dtype.element_ty), mask=mask)
++            if OUTPUT_RAW_BETA:
++                blk_beta_output = blk_b
++            else:
++                blk_beta_output = tl.sigmoid(blk_b.to(tl.float32))
++            tl.store(beta_output + output_off, blk_beta_output.to(beta_output.dtype.element_ty), mask=mask)
+@@ -28 +35 @@
+-def fused_gdn_gating_patch(A_log: torch.Tensor, a: torch.Tensor, b: torch.Tensor, dt_bias: torch.Tensor, beta: float=1.0, threshold: float=20.0) -> tuple[torch.Tensor, torch.Tensor]:
++def fused_gdn_gating_patch(A_log: torch.Tensor, a: torch.Tensor, b: torch.Tensor, dt_bias: torch.Tensor, beta: float=1.0, threshold: float=20.0, output_head_major: bool=False, output_raw_beta: bool=False) -> tuple[torch.Tensor, torch.Tensor]:
+@@ -37,2 +44,3 @@
+-    g = torch.empty(1, batch, num_heads, dtype=torch.float32, device=a.device)
+-    beta_output = torch.empty(1, batch, num_heads, dtype=b.dtype, device=b.device)
++    output_shape = (1, num_heads, batch) if output_head_major else (1, batch, num_heads)
++    g = torch.empty(output_shape, dtype=torch.float32, device=a.device)
++    beta_output = torch.empty(output_shape, dtype=b.dtype, device=b.device)
+@@ -40 +48 @@
+-    fused_gdn_gating_kernel[grid](g, beta_output, A_log, a, b, dt_bias, seq_len, num_heads, batch, beta, threshold, BLK_HEADS=BLK_HEADS, BLK_BATCHES=BLK_BATCHES, ROW_ITER=ROW_ITER)
++    fused_gdn_gating_kernel[grid](g, beta_output, A_log, a, b, dt_bias, seq_len, num_heads, batch, beta, threshold, OUTPUT_HEAD_MAJOR=output_head_major, OUTPUT_RAW_BETA=output_raw_beta, BLK_HEADS=BLK_HEADS, BLK_BATCHES=BLK_BATCHES, ROW_ITER=ROW_ITER)

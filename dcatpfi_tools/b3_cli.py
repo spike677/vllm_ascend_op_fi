@@ -22,6 +22,18 @@ def environment_state(rows):
     return result,labels[result['state']]
 
 
+def refusal_reasons(rows, fallback=None):
+    reasons=[]
+    for row in rows:
+        value=row.get('value',{})
+        env=value.get('environment',{})
+        for field,label in (('provider_reason','配方'),('foundation_reason','底座')):
+            reason=value.get(field) or env.get(field)
+            text=label+'：'+str(reason) if reason else None
+            if text and text not in reasons:reasons.append(text)
+    return '；'.join(reasons) or str(fallback or '详情中列出原因')
+
+
 def parse(argv):
     words=shlex.split(argv[0]) if len(argv)==1 else argv
     parser=argparse.ArgumentParser(prog='dcat')
@@ -80,14 +92,14 @@ def _render(values,result):
                 if values.row is not None and values.row not in e['source_rows']:continue
                 selected=[dict(rank=r.get('rank'),value=r['value']['recipes'].get(key,{})) for r in rows]
                 environment,label=environment_state(selected)
-                if not environment['allowed']:label+='；'+str(environment.get('reason') or '详情中列出原因')
+                if not environment['allowed']:label+='；'+refusal_reasons(selected,environment.get('reason'))
                 lines.append(name+'  '+label)
         return lines
     if values.verb=='show':
         rows=[r['value'] for r in result['ranks']];first=rows[0]
         environment,label=environment_state(result['ranks'])
         if not all(r.get('supported') for r in rows) or not environment['allowed']:
-            return [name,label,str(environment.get('reason') or first.get('reason','详情中列出原因'))]
+            return [name,label,refusal_reasons(result['ranks'],environment.get('reason') or first.get('reason'))]
         title,effect=description(first['recipe'])
         unverified=any(r.get('applicability',{}).get('environment')=='UNVERIFIED_ENVIRONMENT' for r in rows)
         identity=first.get('environment',{}).get('environment_sha256','未提供')

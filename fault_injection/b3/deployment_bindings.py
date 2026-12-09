@@ -43,6 +43,12 @@ class DeploymentBindings:
         self.branch_selections = {}
         self.roles = {}
         self.validation = {}
+        self.discovery_failures = {}
+
+    def record_discovery_failure(self, name, failure):
+        if name not in REGISTRY['recipes']:raise ValueError('UNKNOWN_DISCOVERY_RECIPE')
+        self.discovery_failures.setdefault(name,copy.deepcopy(failure))
+        self.validation.pop(name,None)
 
     def record(self, contract_id, observation):
         """Replace the one binding for this contract; never append per recipe."""
@@ -119,6 +125,9 @@ class DeploymentBindings:
             if expected != recipe['definition_identity']:
                 raise ValueError('RECIPE_MATHEMATICS_OR_PARAMETERS_CHANGED')
         fnd = self.foundation()
+        if name in self.discovery_failures:
+            from .discovery import unavailable
+            return unavailable(self.discovery_failures[name],fnd)
         checks = prerequisite_checks(definition, self.inventory)
         deps = set(recipe['required_contract_ids']) | set(REGISTRY['foundation'])
         branches_missing = []
@@ -183,13 +192,21 @@ class DeploymentBindings:
         self.validation[name] = copy.deepcopy(receipt)
 
     def report(self, definitions):
-        recipe_rows = {n: self.recipe_state(n, definitions[n]) for n in REGISTRY['recipes']}
+        recipe_rows = {}
+        for name in REGISTRY['recipes']:
+            try:
+                recipe_rows[name] = self.recipe_state(name,definitions[name])
+            except Exception as error:
+                from .discovery import describe_error,unavailable
+                self.record_discovery_failure(name,describe_error(error,'bootstrap_recipe_state'))
+                recipe_rows[name]=unavailable(self.discovery_failures[name],self.foundation())
         public = {}
         severity = {'unavailable': 3, 'unknown': 2, 'available_unvalidated': 1, 'validated': 0}
         for name in sorted({r['public_name'] for r in REGISTRY['recipes'].values()}):
             chosen = {n: v for n, v in recipe_rows.items() if REGISTRY['recipes'][n]['public_name'] == name}
             worst = max(chosen.values(), key=lambda v: severity[v['state']])
-            public[name] = dict(state=worst['state'], allowed=worst['allowed'], reason=worst['reason'], recipes=chosen)
+            public[name] = dict(state=worst['state'], allowed=worst['allowed'], reason=worst['reason'], recipes=chosen,
+                provider_reason=worst.get('provider_reason'),foundation_reason=worst.get('foundation_reason'))
         counts = Counter(row['state'] for row in public.values())
         return dict(schema='dcat.shared-contract-bindings.v1', deployment_sha256=self.identity,
             inventory_sha256=self.inventory['sha256'], boot_id=self.boot_id,
