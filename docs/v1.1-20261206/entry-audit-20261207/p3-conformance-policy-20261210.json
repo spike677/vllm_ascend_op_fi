@@ -45,6 +45,10 @@
     "quant.batch_scale_crowding": {
       "conformance": "效果代理",
       "reason": "按最新决定标为批共享效果代理；旧表 mechanism_equivalent 未证明原故障的共享对象、有效批边界和消费范围逐项一致。后续须以逐调用证据复审，不能仅凭批量统计升级。"
+    },
+    "quant.rounding_bias": {
+      "conformance": "效果代理",
+      "reason": "原文要求固定输入及配套 scale 的舍入差；当前 floor 同时把 scale 乘 64，因而是尺度变化加 floor 的组合效果，不能把效果全归于舍入。数学保持不变。"
     }
   },
   "shared_quant_requirements": [
@@ -52,5 +56,99 @@
     "同一共享对象改一次、统一计数，生命周期持续至最后一个目标消费者",
     "单支使用独立错误副本并单独命名",
     "输入衰减、Native 输入改写、输出重量化分别保持原时机和数学"
-  ]
+  ],
+  "semantic_reviews": {
+    "quant.saturation": {
+      "conformance": "限定范围满足",
+      "internal_name": "b3.row9.quant_saturation",
+      "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "315320090365d924605a846742f085cf21c2c3cf24a53e905e82468ada4038f9"
+        },
+        {
+          "path": "fault_injection/b3/primitives.py",
+          "sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae"
+        },
+        {
+          "path": "fault_injection/b3/quant_contract_join.py",
+          "sha256": "06c268932445002ca0d9728ae5ab591059bd17c2a7b79867f7c2a72f2550b1e6"
+        }
+      ],
+      "axes": {
+        "object": "真实 DQ 的 INT8 和 pertoken_scale 配对；从真实浮点输入按 scale/256 重量化并裁剪",
+        "timing": "DQ 后生成私有量化对；实际 QMM 读前替换",
+        "readers_and_scope": "same() 同时核验 x1 和 pertoken_scale 指针、形状、dtype、stride；本适配仅单 QMM 链",
+        "recovery": "私有返回值，不写原始量化对；标准 clean、输出恢复和审计由同候选实机复核补齐"
+      },
+      "scope": "原环境本次 TP2/text 量化线性角色及固定请求；不扩展至共享多消费者或其他量化格式"
+    },
+    "quant.activation_requant": {
+      "conformance": "限定范围满足",
+      "internal_name": "b3.row11.activation_requant",
+      "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "315320090365d924605a846742f085cf21c2c3cf24a53e905e82468ada4038f9"
+        },
+        {
+          "path": "fault_injection/b3/primitives.py",
+          "sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae"
+        },
+        {
+          "path": "fault_injection/b3/quant_contract_join.py",
+          "sha256": "06c268932445002ca0d9728ae5ab591059bd17c2a7b79867f7c2a72f2550b1e6"
+        }
+      ],
+      "axes": {
+        "object": "真实输入 x 的错误重量化整数，保留配套 scale：round(x*256/scale) 并裁剪",
+        "timing": "DQ 后、实际 QMM 读前返回私有量化结果",
+        "readers_and_scope": "真实 QMM 的 x1 和 pertoken_scale 配对核对；只在当前单消费者线性链",
+        "recovery": "原浮点/原量化结果不原地写；标准 clean、输出恢复和双 rank 审计由实机复核证明"
+      },
+      "scope": "本次命名重量化变体与 text/TP2 范围；不宣称任何量化噪声都等价"
+    },
+    "quant.scale_transfer_corruption": {
+      "conformance": "限定范围满足",
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "315320090365d924605a846742f085cf21c2c3cf24a53e905e82468ada4038f9"
+        },
+        {
+          "path": "fault_injection/b3/primitives.py",
+          "sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae"
+        },
+        {
+          "path": "fault_injection/b3/quant_contract_join.py",
+          "sha256": "06c268932445002ca0d9728ae5ab591059bd17c2a7b79867f7c2a72f2550b1e6"
+        }
+      ],
+      "axes": {
+        "object": "真实配对 pertoken_scale 的私有 /256 替换，INT8 操作数保持",
+        "timing": "实际 QMM 调用前，仅替换 pertoken_scale",
+        "readers_and_scope": "真实 QMM 对该量化整数和错误 scale 的一次读取；不把 requant_output 合为同一时点",
+        "recovery": "原 scale 不写入；撤包装、原输入保持和后续输出恢复需同候选实机核验"
+      },
+      "scope": "仅第31行 scale 传递变体，未补齐历史原文根因和其他变体"
+    }
+  },
+  "new_model_not_applicable_names": [
+    "weight.requant_bias",
+    "weight.sign_corruption",
+    "weight.scale_corruption",
+    "weight.bitflip_sign",
+    "weight.zero",
+    "weight.random",
+    "weight.precision"
+  ],
+  "new_model_scope_evidence": {
+    "path": "docs/v1.1-20261206/entry-audit-20261207/p3-shared-quant-call-review-20261210.json",
+    "sha256": "4904621add9545012e4cdd656ab3d154480a6b0a15dca13c9d8bae0c2b267c15",
+    "reason": "本候选现有权重契约固定 attention.output_projection 的 INT8/scale；现场双 rank 各10个 o_proj 全为BF16无对应量化表示。20个其他INT8投影不能静默代替该对象。"
+  }
 }

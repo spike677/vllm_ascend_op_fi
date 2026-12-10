@@ -42,6 +42,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "对选中浮点元素异或最高指数位（FP16/BF16 bit14，FP32 bit30）",
+      "selection": "选中 min(numel, element_count) 个元素；按 site/seed/call_index 的仿射排列固定选点",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -85,6 +91,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "按 dtype 位布局对选中元素异或符号位，不做数值乘法",
+      "selection": "选中 min(numel, element_count) 个元素；按 site/seed/call_index 的仿射排列固定选点",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -128,6 +140,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "选中元素写 +Inf",
+      "selection": "选中 min(numel, element_count) 个元素；按 site/seed/call_index 的仿射排列固定选点",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -171,6 +189,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "选中元素写 NaN",
+      "selection": "选中 min(numel, element_count) 个元素；按 site/seed/call_index 的仿射排列固定选点",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -214,6 +238,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "scale=max(abs(x))/7；round(x/scale) 后裁剪到 [-7,7] 并反量化；零 scale 用安全除数，INT8 结果再次 round/clamp",
+      "selection": "整个绑定张量；element_count 不用于此 dense 变体",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -257,6 +287,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "无状态固定 seed=42 的按索引替换；INT8 为 [-128,127]，浮点为 [-64,64)，不调用业务 RNG",
+      "selection": "整个绑定张量；element_count 不用于此 dense 变体",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -300,6 +336,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "绑定张量全部置零",
+      "selection": "整个绑定张量；element_count 不用于此 dense 变体",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -343,6 +385,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "对选中浮点元素异或最高指数位（FP16/BF16 bit14，FP32 bit30）",
+      "selection": "选中 min(numel, element_count) 个元素；按 site/seed/call_index 的仿射排列固定选点",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -386,6 +434,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "按 dtype 位布局对选中元素异或符号位，不做数值乘法",
+      "selection": "选中 min(numel, element_count) 个元素；按 site/seed/call_index 的仿射排列固定选点",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -429,6 +483,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "选中元素写 NaN",
+      "selection": "选中 min(numel, element_count) 个元素；按 site/seed/call_index 的仿射排列固定选点",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -472,6 +532,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "scale=max(abs(x))/7；round(x/scale) 后裁剪到 [-7,7] 并反量化；零 scale 用安全除数，INT8 结果再次 round/clamp",
+      "selection": "整个绑定张量；element_count 不用于此 dense 变体",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -515,6 +581,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "无状态固定 seed=42 的按索引替换；INT8 为 [-128,127]，浮点为 [-64,64)，不调用业务 RNG",
+      "selection": "整个绑定张量；element_count 不用于此 dense 变体",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -558,6 +630,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "绑定张量全部置零",
+      "selection": "整个绑定张量；element_count 不用于此 dense 变体",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -601,6 +679,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "选中元素写 +Inf",
+      "selection": "选中 min(numel, element_count) 个元素；按 site/seed/call_index 的仿射排列固定选点；每个有效词表行独立处理，padding 列保留",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -644,6 +728,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "选中元素写 NaN",
+      "selection": "选中 min(numel, element_count) 个元素；按 site/seed/call_index 的仿射排列固定选点；每个有效词表行独立处理，padding 列保留",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -687,6 +777,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "无状态固定 seed=42 的按索引替换；INT8 为 [-128,127]，浮点为 [-64,64)，不调用业务 RNG",
+      "selection": "整个绑定张量；element_count 不用于此 dense 变体；每个有效词表行独立处理，padding 列保留",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -730,6 +826,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "按 dtype 位布局对选中元素异或符号位，不做数值乘法",
+      "selection": "选中 min(numel, element_count) 个元素；按 site/seed/call_index 的仿射排列固定选点",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -773,6 +875,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "scale=max(abs(x))/7；round(x/scale) 后裁剪到 [-7,7] 并反量化；零 scale 用安全除数，INT8 结果再次 round/clamp",
+      "selection": "整个绑定张量；element_count 不用于此 dense 变体",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -816,6 +924,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "无状态固定 seed=42 的按索引替换；INT8 为 [-128,127]，浮点为 [-64,64)，不调用业务 RNG",
+      "selection": "整个绑定张量；element_count 不用于此 dense 变体",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     },
     {
@@ -859,6 +973,12 @@
           "path": "fault_injection/b3/generic_catalogue.py",
           "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
         }
+      ],
+      "transformation": "绑定张量全部置零",
+      "selection": "整个绑定张量；element_count 不用于此 dense 变体",
+      "limitations": [
+        "仅当前 dtype/语义角色/固定配方；无跨对象泛化承诺",
+        "恢复须由宿主和 Worker 的真实消费、字节/函数恢复及审计证明，数学函数本身不授予资格"
       ]
     }
   ],

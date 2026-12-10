@@ -68,6 +68,9 @@ def state_for(variant, dep, live, policy, generic=False, row=None):
     if dep == 'new_model_new_image':
         if row in policy['new_model_fia_not_applicable_rows']:
             status.update(conformance='不适用', reason='新环境没有对应 FIA 结构；按本轮决定，不将输出代理冒充原对象。')
+        elif name in policy.get('new_model_not_applicable_names',[]):
+            status.update(conformance='不适用',reason=policy['new_model_scope_evidence']['reason'])
+            status['evidence'].append(policy['new_model_scope_evidence'])
         return status
     if variant.get('static_conformance') == '效果代理':
         status.update(conformance='效果代理', reason=variant['difference'])
@@ -76,7 +79,11 @@ def state_for(variant, dep, live, policy, generic=False, row=None):
     if result and result['passed'] and generic:
         status.update(conformance='限定范围满足', reason='固定原语、固定语义角色与本次请求范围；真实消费、逐位恢复及双 rank 审计通过，不扩展到其他目标或部署。')
     elif result and result['passed'] and status['conformance'] != '效果代理':
-        status['reason'] = '实机执行通过；原故障的对象、时机、读取者范围仍待逐项语义复核，不能按旧入口等级自动升级。'
+        reviewed=variant.get('semantic_review')
+        if reviewed:
+            status.update(conformance=reviewed['conformance'],reason=reviewed['scope'])
+        else:
+            status['reason'] = '实机执行通过；原故障的对象、时机、读取者范围仍待逐项语义复核，不能按旧入口等级自动升级。'
     return status
 
 
@@ -107,6 +114,9 @@ def generate():
     policy_path = DOC/'p3-conformance-policy-20261210.json'
     policy = read(policy_path)
     assert sha(seed_path) == policy['source_contract_sha256'], 'CONTRACT_SEED_DRIFT'
+    if policy.get('new_model_scope_evidence'):
+        ref=policy['new_model_scope_evidence']
+        assert sha(ROOT/ref['path'])==ref['sha256'],'NEW_MODEL_SCOPE_EVIDENCE_DRIFT'
     candidate = ROOT/'.codex-tmp/contracts-candidates/p3-core-r3-20261210'
     manifest = sha(candidate/'source-manifest.json')
     assert manifest == read(candidate/'prepare.json')['source_manifest_sha256']
@@ -115,6 +125,11 @@ def generate():
     primitives = read(primitive_path)
     assert primitives['source_manifest_sha256'] == manifest, 'PRIMITIVE_SOURCE_IDENTITY'
     source_files = read(candidate/'source-manifest.json')
+    for reviewed in policy.get('semantic_reviews',{}).values():
+        assert reviewed['source_manifest_sha256']==manifest and set(reviewed['axes'])==set(AXES), 'SEMANTIC_REVIEW_IDENTITY_OR_AXES'
+        assert reviewed['conformance'] in STATES[:2], 'SEMANTIC_REVIEW_STATE'
+        for source in reviewed['source_evidence']:
+            assert source_files[source['path']]==source['sha256'], 'SEMANTIC_REVIEW_SOURCE'
     for item in primitives['contracts']:
         assert set(item['contract_axes']) == set(AXES), 'PRIMITIVE_AXES'
         for source in item['source_evidence']:
@@ -136,6 +151,10 @@ def generate():
                     contract_axes=dict(original['equivalence_criteria']),
                     current_scope=impl['logical_scope'],
                     contract_evidence=[reference(seed_path, '/contracts/'+str(i)), reference(policy_path)])
+                reviewed=policy.get('semantic_reviews',{}).get(name)
+                if reviewed:
+                    assert reviewed['internal_name']==impl['internal_name'], 'SEMANTIC_VARIANT_MISMATCH'
+                    variant['semantic_review']=reviewed
                 variant['deployments'] = {d:state_for(variant,d,live,policy,row=row['row']) for d in DEPLOYMENTS}
                 row['variants'].append(variant)
         row['deployments'] = {}
