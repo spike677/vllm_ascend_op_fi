@@ -1,0 +1,866 @@
+{
+  "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+  "contracts": [
+    {
+      "public_name": "activation.bitflip_exponent",
+      "internal_name": "generic.activation.bitflip_exponent",
+      "scope": "decoder.generic_activation",
+      "contract_axes": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "parameters": {
+        "target": "activation",
+        "mode": "bitflip_exponent",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "transient",
+        "handler": "generic",
+        "generic_target": "activation",
+        "scope": "decoder.generic_activation",
+        "sharding": "replicated",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "7084045049677d826598ed4a100cad8eb7f7beb412852cadc6d28be82ebdf27f"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.bitflip_sign",
+      "internal_name": "generic.activation.bitflip_sign",
+      "scope": "decoder.generic_activation",
+      "contract_axes": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "parameters": {
+        "target": "activation",
+        "mode": "bitflip_sign",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "transient",
+        "handler": "generic",
+        "generic_target": "activation",
+        "scope": "decoder.generic_activation",
+        "sharding": "replicated",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "0d84667e92b6e9788d83311536ec59a4b4f2364e60bd36e21c3efda35a8e7a1f"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.inf",
+      "internal_name": "generic.activation.inf",
+      "scope": "decoder.generic_activation",
+      "contract_axes": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "parameters": {
+        "target": "activation",
+        "mode": "inf",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "transient",
+        "handler": "generic",
+        "generic_target": "activation",
+        "scope": "decoder.generic_activation",
+        "sharding": "replicated",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "3d986315d893849ebe05aab6003f2dc34e45230dc50aeb758ccf4cf57486e60c"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.nan",
+      "internal_name": "generic.activation.nan",
+      "scope": "decoder.generic_activation",
+      "contract_axes": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "parameters": {
+        "target": "activation",
+        "mode": "nan",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "transient",
+        "handler": "generic",
+        "generic_target": "activation",
+        "scope": "decoder.generic_activation",
+        "sharding": "replicated",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "8e338e026c251a928f9bf3f9c86c4d1305e6c109808e713c5f718f1141e89310"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.precision",
+      "internal_name": "generic.activation.precision",
+      "scope": "decoder.generic_activation",
+      "contract_axes": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "parameters": {
+        "target": "activation",
+        "mode": "precision",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "transient",
+        "handler": "generic",
+        "generic_target": "activation",
+        "scope": "decoder.generic_activation",
+        "sharding": "replicated",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "9bbd224dbddcf9c7b294f5a4e121c84d14da9e0c936628b4792c2a5e2292ad08"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.random",
+      "internal_name": "generic.activation.random",
+      "scope": "decoder.generic_activation",
+      "contract_axes": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "parameters": {
+        "target": "activation",
+        "mode": "random",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "transient",
+        "handler": "generic",
+        "generic_target": "activation",
+        "scope": "decoder.generic_activation",
+        "sharding": "replicated",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "0cc32a267bdecfb0fdc728561231ef4d788879f59c2f570ac48fee3d341e9694"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.zero",
+      "internal_name": "generic.activation.zero",
+      "scope": "decoder.generic_activation",
+      "contract_axes": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "parameters": {
+        "target": "activation",
+        "mode": "zero",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "transient",
+        "handler": "generic",
+        "generic_target": "activation",
+        "scope": "decoder.generic_activation",
+        "sharding": "replicated",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "dafcbdaddaf51a7d1f8731beb6fc57ae2099e698d69de0af30ee4ca8834a221d"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.bitflip_exponent",
+      "internal_name": "generic.kv.bitflip_exponent",
+      "scope": "attention.new_key_all_layers",
+      "contract_axes": {
+        "object": "本请求新写入的 K cache 区域",
+        "timing": "新 K 写入后，真实 attention 读取前",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复"
+      },
+      "parameters": {
+        "target": "kv",
+        "mode": "bitflip_exponent",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "kv",
+        "handler": "generic",
+        "generic_target": "kv",
+        "scope": "attention.new_key_all_layers",
+        "sharding": "kv_head",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "5df9a6fc4fd2ba20acbb4385ffd71954e60bd147c3499b90869aa6db1b57a627"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.bitflip_sign",
+      "internal_name": "generic.kv.bitflip_sign",
+      "scope": "attention.new_key_all_layers",
+      "contract_axes": {
+        "object": "本请求新写入的 K cache 区域",
+        "timing": "新 K 写入后，真实 attention 读取前",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复"
+      },
+      "parameters": {
+        "target": "kv",
+        "mode": "bitflip_sign",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "kv",
+        "handler": "generic",
+        "generic_target": "kv",
+        "scope": "attention.new_key_all_layers",
+        "sharding": "kv_head",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "0e1de2058c6a578ef80aafd1bf9c05f7a81feb13bfd8b4c3b8f70a317cfe87b3"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.nan",
+      "internal_name": "generic.kv.nan",
+      "scope": "attention.new_key_all_layers",
+      "contract_axes": {
+        "object": "本请求新写入的 K cache 区域",
+        "timing": "新 K 写入后，真实 attention 读取前",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复"
+      },
+      "parameters": {
+        "target": "kv",
+        "mode": "nan",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "kv",
+        "handler": "generic",
+        "generic_target": "kv",
+        "scope": "attention.new_key_all_layers",
+        "sharding": "kv_head",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "15c6fa30f9404f5612447da8b5199a2d251e650ed8728cf04ea5122b71d5e53a"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.precision",
+      "internal_name": "generic.kv.precision",
+      "scope": "attention.new_key_all_layers",
+      "contract_axes": {
+        "object": "本请求新写入的 K cache 区域",
+        "timing": "新 K 写入后，真实 attention 读取前",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复"
+      },
+      "parameters": {
+        "target": "kv",
+        "mode": "precision",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "kv",
+        "handler": "generic",
+        "generic_target": "kv",
+        "scope": "attention.new_key_all_layers",
+        "sharding": "kv_head",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "b95726abf41182b25871c5d07e82f6c4295a25849c3a9ee227cf112465266cf9"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.random",
+      "internal_name": "generic.kv.random",
+      "scope": "attention.new_key_all_layers",
+      "contract_axes": {
+        "object": "本请求新写入的 K cache 区域",
+        "timing": "新 K 写入后，真实 attention 读取前",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复"
+      },
+      "parameters": {
+        "target": "kv",
+        "mode": "random",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "kv",
+        "handler": "generic",
+        "generic_target": "kv",
+        "scope": "attention.new_key_all_layers",
+        "sharding": "kv_head",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "75268f45e7fac4886779f1e968a9e1d6ac6d20e7f839197e6b853eca8b87d855"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.zero",
+      "internal_name": "generic.kv.zero",
+      "scope": "attention.new_key_all_layers",
+      "contract_axes": {
+        "object": "本请求新写入的 K cache 区域",
+        "timing": "新 K 写入后，真实 attention 读取前",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复"
+      },
+      "parameters": {
+        "target": "kv",
+        "mode": "zero",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "kv",
+        "handler": "generic",
+        "generic_target": "kv",
+        "scope": "attention.new_key_all_layers",
+        "sharding": "kv_head",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "96fb112377a400c95c71f495d57d55905af491606c5840c1ecc2d258cc5e2a68"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "logits.inf",
+      "internal_name": "generic.logits.inf",
+      "scope": "decoder.logits",
+      "contract_axes": {
+        "object": "compute_logits 的浮点输出",
+        "timing": "logits 已计算，采样消费者读取前",
+        "readers_and_scope": "decoder.logits 的真实词表分片和采样读取",
+        "recovery": "移除替换、恢复函数身份、新请求输出恢复及审计归零"
+      },
+      "parameters": {
+        "target": "logits",
+        "mode": "inf",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "logits",
+        "handler": "generic",
+        "generic_target": "logits",
+        "scope": "decoder.logits",
+        "sharding": "vocabulary",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "73e8e3fe566708d62fbb24af5d3f1c0803fae1325ca0111cedabe6a346d94848"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "logits.nan",
+      "internal_name": "generic.logits.nan",
+      "scope": "decoder.logits",
+      "contract_axes": {
+        "object": "compute_logits 的浮点输出",
+        "timing": "logits 已计算，采样消费者读取前",
+        "readers_and_scope": "decoder.logits 的真实词表分片和采样读取",
+        "recovery": "移除替换、恢复函数身份、新请求输出恢复及审计归零"
+      },
+      "parameters": {
+        "target": "logits",
+        "mode": "nan",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "logits",
+        "handler": "generic",
+        "generic_target": "logits",
+        "scope": "decoder.logits",
+        "sharding": "vocabulary",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "9ad7c94056d766ff45477f798c9eeb5f0ea24b9b68166f463722abe8d1c348f7"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "logits.random",
+      "internal_name": "generic.logits.random",
+      "scope": "decoder.logits",
+      "contract_axes": {
+        "object": "compute_logits 的浮点输出",
+        "timing": "logits 已计算，采样消费者读取前",
+        "readers_and_scope": "decoder.logits 的真实词表分片和采样读取",
+        "recovery": "移除替换、恢复函数身份、新请求输出恢复及审计归零"
+      },
+      "parameters": {
+        "target": "logits",
+        "mode": "random",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "logits",
+        "handler": "generic",
+        "generic_target": "logits",
+        "scope": "decoder.logits",
+        "sharding": "vocabulary",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "e386cbfebfa3bd0c17368ac9badc0ac5a489021e9e937374a12318f374492056"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "weight.bitflip_sign",
+      "internal_name": "generic.weight.bitflip_sign",
+      "scope": "attention.output_projection",
+      "contract_axes": {
+        "object": "实际绑定的 INT8 权重存储",
+        "timing": "目标线性算子读取前，持久改写窗口",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计"
+      },
+      "parameters": {
+        "target": "weight",
+        "mode": "bitflip_sign",
+        "basis_points": 100,
+        "element_count": 4,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "weight",
+        "handler": "generic",
+        "generic_target": "weight",
+        "scope": "attention.output_projection",
+        "sharding": "row_sharded",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "f876360a91c782383e01d536879c4f4bb8e0f0548a2a8fd54af887e49a91c4c9"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "weight.precision",
+      "internal_name": "generic.weight.precision",
+      "scope": "attention.output_projection",
+      "contract_axes": {
+        "object": "实际绑定的 INT8 权重存储",
+        "timing": "目标线性算子读取前，持久改写窗口",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计"
+      },
+      "parameters": {
+        "target": "weight",
+        "mode": "precision",
+        "basis_points": 100,
+        "element_count": 4,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "weight",
+        "handler": "generic",
+        "generic_target": "weight",
+        "scope": "attention.output_projection",
+        "sharding": "row_sharded",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "4b7b7a5cae76f1a10d4a0da6a750aa50e5ab6be21f3e54fba08152339aa995c5"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "weight.random",
+      "internal_name": "generic.weight.random",
+      "scope": "attention.output_projection",
+      "contract_axes": {
+        "object": "实际绑定的 INT8 权重存储",
+        "timing": "目标线性算子读取前，持久改写窗口",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计"
+      },
+      "parameters": {
+        "target": "weight",
+        "mode": "random",
+        "basis_points": 100,
+        "element_count": 4,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "weight",
+        "handler": "generic",
+        "generic_target": "weight",
+        "scope": "attention.output_projection",
+        "sharding": "row_sharded",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "a17e67916d28daf27e6d5a553510b30e710bd8032a4c4189e1d1483b9ecefc3e"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    },
+    {
+      "public_name": "weight.zero",
+      "internal_name": "generic.weight.zero",
+      "scope": "attention.output_projection",
+      "contract_axes": {
+        "object": "实际绑定的 INT8 权重存储",
+        "timing": "目标线性算子读取前，持久改写窗口",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计"
+      },
+      "parameters": {
+        "target": "weight",
+        "mode": "zero",
+        "basis_points": 100,
+        "element_count": 4,
+        "seed": 42,
+        "revision": 1
+      },
+      "recipe": {
+        "row": 0,
+        "kind": "weight",
+        "handler": "generic",
+        "generic_target": "weight",
+        "scope": "attention.output_projection",
+        "sharding": "row_sharded",
+        "snapshot_cap_bytes": 1073741824,
+        "generic_recipe_sha256": "bd6a57c410cdcef610cec3904ffe23bd9f0dc3ec9fcadb95d9dcf308bf705d27"
+      },
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/generic.py",
+          "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906"
+        },
+        {
+          "path": "fault_injection/b3/recipes.py",
+          "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f"
+        },
+        {
+          "path": "fault_injection/b3/generic_catalogue.py",
+          "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c"
+        }
+      ]
+    }
+  ],
+  "qualification_granted": false
+}

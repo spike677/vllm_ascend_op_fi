@@ -1,0 +1,56 @@
+{
+  "source_contract_sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+  "decision": {
+    "attachment": "f03d899e-9da6-4c7c-be5b-0f4d39ad3a81",
+    "sha256": "bda0d1b4eea10cb9ab983ac9ee67196c8d19c0051fb93ad0b252b5f0eafee89e"
+  },
+  "deployments": {
+    "original_026": {
+      "label": "原环境原镜像",
+      "model": "Qwen3.8",
+      "image": "0.26",
+      "tp": 2
+    },
+    "original_new_image": {
+      "label": "原环境新镜像",
+      "model": "Qwen3.8",
+      "image_sha256": "0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "tp": 2
+    },
+    "new_model_new_image": {
+      "label": "新环境",
+      "model": "Qwen4",
+      "image_sha256": "0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "tp": 2
+    }
+  },
+  "out_of_runtime_scope_rows": [
+    1,
+    4,
+    5,
+    29,
+    36
+  ],
+  "new_model_fia_not_applicable_rows": [
+    26,
+    28,
+    35,
+    33
+  ],
+  "variant_overrides": {
+    "activation.swiglu_precision": {
+      "conformance": "效果代理",
+      "reason": "原文为门控乘法前分支中间值；当前 mantissa0 改整个 SwiGLU 输出，对象和时机不同。"
+    },
+    "quant.batch_scale_crowding": {
+      "conformance": "效果代理",
+      "reason": "按最新决定标为批共享效果代理；旧表 mechanism_equivalent 未证明原故障的共享对象、有效批边界和消费范围逐项一致。后续须以逐调用证据复审，不能仅凭批量统计升级。"
+    }
+  },
+  "shared_quant_requirements": [
+    "逐次关联生产与全部目标消费，不用次数比例代替",
+    "同一共享对象改一次、统一计数，生命周期持续至最后一个目标消费者",
+    "单支使用独立错误副本并单独命名",
+    "输入衰减、Native 输入改写、输出重量化分别保持原时机和数学"
+  ]
+}

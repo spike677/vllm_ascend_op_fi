@@ -1,0 +1,48 @@
+import unittest
+from generate_p3_contract_status import state_for, valid_live, summarize, DEPLOYMENTS
+
+
+def passed():
+    return dict(status='INDEPENDENTLY_PASSED',same_instance_bitwise_restored=True,
+        audit_zero=True,consumer_verification='HIT_AND_CONSUMER_PROVEN',
+        counts=[dict(rank=r,failed=0,consumed=1) for r in (0,1)])
+
+
+class ContractsTest(unittest.TestCase):
+    def test_missing_rank_or_failed_recovery_cannot_qualify(self):
+        r=passed();self.assertTrue(valid_live(r))
+        r['counts'].pop();self.assertFalse(valid_live(r))
+        r=passed();r['same_instance_bitwise_restored']=False
+        self.assertFalse(valid_live(r))
+
+    def test_proxy_never_upgraded_by_runtime_pass(self):
+        v=dict(public_name='proxy',static_conformance='效果代理',difference='different object',contract_evidence=[])
+        live={d:{} for d in DEPLOYMENTS};live['original_026']['proxy']=dict(passed=True,evidence={})
+        state=state_for(v,'original_026',live,dict(new_model_fia_not_applicable_rows=[]))
+        self.assertEqual(state['conformance'],'效果代理')
+        self.assertEqual(state['execution'],'实机复核通过')
+
+    def test_old_deployment_cannot_qualify_new_model(self):
+        v=dict(public_name='activation.zero',contract_evidence=[])
+        live={d:{} for d in DEPLOYMENTS};live['original_026'][v['public_name']]=dict(passed=True,evidence={})
+        policy=dict(new_model_fia_not_applicable_rows=[26,28,35,33])
+        self.assertEqual(state_for(v,'original_026',live,policy,generic=True)['conformance'],'限定范围满足')
+        self.assertEqual(state_for(v,'new_model_new_image',live,policy,generic=True)['conformance'],'未验证')
+        self.assertEqual(state_for(v,'new_model_new_image',live,policy,row=33)['conformance'],'不适用')
+
+    def test_runtime_pass_alone_is_not_historical_mechanism_proof(self):
+        v=dict(public_name='name',static_conformance='未验证',contract_evidence=[])
+        live={d:{} for d in DEPLOYMENTS};live['original_026']['name']=dict(passed=True,evidence={})
+        state=state_for(v,'original_026',live,dict(new_model_fia_not_applicable_rows=[]))
+        self.assertEqual(state['conformance'],'未验证')
+
+    def test_shared_public_name_requires_internal_variant_identity(self):
+        v=dict(public_name='vision.compute_precision',internal_name='variant_a',
+               ambiguous_public_name=True,contract_evidence=[])
+        live={d:{} for d in DEPLOYMENTS}
+        live['original_026'][v['public_name']]=dict(passed=True,evidence={},result={'internal_name':'variant_b'})
+        state=state_for(v,'original_026',live,dict(new_model_fia_not_applicable_rows=[]))
+        self.assertEqual(state['execution'],'未验证')
+
+
+if __name__=='__main__':unittest.main()

@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import sys
+import types
 from pathlib import Path
 import review_daily_window as daily
 
@@ -79,6 +80,12 @@ def main():
     assert sha(candidate/'source-manifest.json')==daily.MANIFEST
     for name,h in read(candidate/'source-manifest.json').items():assert sha(candidate/'source'/name)==h,'SOURCE_DRIFT:'+name
     sys.path[:0]=[str(candidate/'source'),str(candidate/'source/experiments/v11_20261206')]
+    # The candidate is an installed namespace fragment; a checkout __init__.py
+    # otherwise wins over it even when source is first on sys.path.
+    package=types.ModuleType('fault_injection')
+    package.__path__=[str(candidate/'source/fault_injection')]
+    assert not any(n.startswith('fault_injection.') for n in sys.modules),'CANDIDATE_IMPORT_ALREADY_LOADED'
+    sys.modules['fault_injection']=package
     assert state['window_closed'] and state['isolation_removed']
     assert state['source_manifest_sha256']==daily.MANIFEST
     for name,h in read(root/'SHA256SUMS.json').items():
