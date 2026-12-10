@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-09T13:07:48.289288+00:00",
+  "updated_at": "2026-12-10T01:21:53.090313+00:00",
   "generated_by": "tools/generate_daily_progress.py",
   "authority_sha256": "8562708889b8230a4085440b0ace93754ef848557c644816a52e326f4061735c",
   "P3_addendum_sha256": "eaacfa32a25aa2ff48c62970f231ed707ae1bfb82aca0200baecf42c40a8cc73",
-  "phase": "P1",
-  "status": "INSTALLATION_RETEST_PENDING",
+  "phase": "P2",
+  "status": "DEVICE_WINDOW_RUNNING",
   "candidate": {
     "name": "daily-r1-20261209",
     "source_files": 499,
@@ -13,7 +13,26 @@
     "input_archive_sha256": "59fa88578fc369e80e0f5acf3c0831ceaaca81226c4d1f82ad0bf752d1f0ea92",
     "local_product_drift": []
   },
-  "window": null,
+  "window": {
+    "status": "STARTING",
+    "started_at": "2026-12-10T01:19:02.928456+00:00",
+    "container": "dcat-daily-w01",
+    "source_manifest_sha256": "939dec1d9c596ab7d85bcf66f581cb94b0501609a324e53f46219bbef7e4922b",
+    "candidate": "daily-r1-20261209",
+    "profile": "qwen4",
+    "window_closed": false,
+    "isolation_removed": false,
+    "max_window_seconds": 7200,
+    "fault_active": false,
+    "completed": [],
+    "failed_items": [],
+    "cards": [
+      2,
+      5
+    ],
+    "heartbeat": "2026-12-10T01:21:48.473088+00:00",
+    "elapsed_seconds": 165.54467789600312
+  },
   "tests": {
     "cpu": {
       "status": "PASSED",
@@ -38,6 +57,18 @@
         "source_imports": {}
       },
       {
+        "attempt": "daily-install-026-r3",
+        "report": ".codex-tmp/contracts-candidates/daily-r1-20261209/daily-install-026-r3",
+        "receipt_sha256": "74665bc93fbab1e7201e5f2b1622a9457d92ff587992b18052ee723ba64f706e",
+        "originals_manifest_sha256": "eecc5886d4aa36a1b2ec07a7a97f6972cc793c536b493fb1f9db4f831597f11d",
+        "status": "PASSED",
+        "tests": 17,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "source_imports": {}
+      },
+      {
         "attempt": "daily-install-qwen4",
         "report": ".codex-tmp/contracts-candidates/daily-r1-20261209/daily-install-qwen4",
         "receipt_sha256": "6bea490e9d991f099849c4f4847c03c788176647a965dc9c51034ba73ced7ca7",
@@ -48,18 +79,30 @@
         "failures": 1,
         "skipped": 0,
         "source_imports": {}
+      },
+      {
+        "attempt": "daily-install-qwen4-r3",
+        "report": ".codex-tmp/contracts-candidates/daily-r1-20261209/daily-install-qwen4-r3",
+        "receipt_sha256": "e15238651dc2501d676f72518451cfec4f117a47d361f7b62b01c88376d5cba1",
+        "originals_manifest_sha256": "e57c281dd3d82bbdb145a285f725c29a2ed72716ec66f3e629191b0d407921f2",
+        "status": "PASSED",
+        "tests": 17,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "source_imports": {}
       }
     ]
   },
   "steps": [
     {
       "id": "P1",
-      "status": "CPU_PASSED_INSTALLATION_FIXTURES_MISSING"
+      "status": "INSTALLATION_VERIFIED"
     },
     {
       "id": "P2",
-      "status": "WAITING_P1",
-      "windows_started": 0
+      "status": "RUNNING",
+      "windows_started": 1
     },
     {
       "id": "P3",
@@ -78,13 +121,13 @@
       "status": "PENDING"
     }
   ],
-  "next_action": "Await explicit fixture transfer approval, rerun both installed-image suites",
+  "next_action": "Monitor P2 and review originals; continue the authorized sequence",
   "upload_approval": {
-    "status": "PENDING_USER_REPLY",
-    "files": 69,
-    "archive_sha256": "5eea5ad5a828272e358a692d5984fad91ac61faa5add3189ff97e32d88a55480",
-    "destination": "/home/dcat-q38-full-20261201/daily-r1-20261209-daily-install-r2/",
-    "reason": "Automatic approval review rejected new fixture upload; no transfer attempted after rejection"
+    "status": "LONG_TERM_AUTHORIZED",
+    "authority_file": "transfer-authorization-20261210.json",
+    "authority_sha256": "f92653dd2ba3e396b3619953618a88f4429e59ce6371808c20a6e818f48480b7",
+    "offline_fixture_bundle": "NOT_UPLOADED_BY_OWNER_REQUEST",
+    "scope": "Project files and approved P1-P4 windows on 124 /home/dcat-*; until revoked"
   },
   "tags": false,
   "LATEST_changed": false,

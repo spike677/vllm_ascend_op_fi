@@ -10,6 +10,9 @@ class EvidenceStateTests(unittest.TestCase):
     def setUp(self):
         self.index=json.loads((DOCS/'current-evidence-index.json').read_bytes())
         self.sources=read_sources(DOCS,self.index)
+        # Historical count tests must not depend on a currently running window.
+        if self.index.get('daily_plan_state'):
+            self.sources[self.index['daily_plan_state']]['window']=None
 
     def test_actual_sets_and_zero_current_deployment_are_distinct(self):
         state,_=generate(self.index,self.sources)
@@ -47,6 +50,14 @@ class EvidenceStateTests(unittest.TestCase):
         self.sources[self.index['latest_window']]['state']['isolation_removed']=False
         state,_=generate(self.index,self.sources)
         self.assertIsNone(state['reporting_counts']['current_deployment_open_names'])
+
+    def test_daily_window_supersedes_closed_historical_window(self):
+        self.index['daily_plan_state']='daily-fixture'
+        self.sources['daily-fixture']=dict(updated_at='2026-12-10',window=dict(status='STARTING',window_closed=False,isolation_removed=False))
+        state,progress=generate(self.index,self.sources)
+        self.assertIsNone(state['reporting_counts']['current_deployment_open_names'])
+        self.assertIsNone(progress['current_open_names'])
+        self.assertEqual(state['current_window']['status'],'STARTING')
 
 
 if __name__=='__main__':unittest.main()

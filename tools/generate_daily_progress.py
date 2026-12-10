@@ -31,28 +31,30 @@ def main():
             receipt_sha256=sha(folder/'check.json'), originals_manifest_sha256=sha(folder/'SHA256SUMS.json'),
             **{k:check[k] for k in ('status','tests','errors','failures','skipped','source_imports')}))
     p3=json.loads((DOCS/'p3-offline-rule-candidates-20261209.json').read_bytes())
-    r2=[r for r in installed if r['attempt'].endswith('-r2')]
-    ready=len(r2)==2 and all(r['status']=='PASSED' and not r['skipped'] and not r['source_imports'] for r in r2)
+    current_checks=[r for r in installed if r['attempt'].endswith('-r3')]
+    ready=len(current_checks)==2 and all(r['status']=='PASSED' and r['tests']==17 and not r['skipped'] and not r['source_imports'] for r in current_checks)
+    windows=[json.loads(p.read_bytes()) for p in (ROOT/'.codex-tmp/daily-20261209').glob('w*/observed-state.json')]
+    window=max(windows,key=lambda w:w.get('started_at','')) if windows else None
+    active=window is not None and not window.get('window_closed',False)
+    authorization=DOCS/'transfer-authorization-20261210.json'
     state=dict(updated_at=datetime.now(timezone.utc).isoformat(), generated_by='tools/generate_daily_progress.py',
         authority_sha256=previous['authority_sha256'],P3_addendum_sha256=previous['P3_addendum_sha256'],
-        phase='P2_READY' if ready else 'P1',status='READY_FOR_DEVICE_WINDOW' if ready else 'INSTALLATION_RETEST_PENDING',
+        phase='P2' if ready else 'P1',status=('DEVICE_WINDOW_RUNNING' if active else 'DEVICE_WINDOW_CLOSED' if window else 'READY_FOR_DEVICE_WINDOW') if ready else 'INSTALLATION_RETEST_PENDING',
         candidate=dict(name='daily-r1-20261209',source_files=len(manifest),source_manifest_sha256=sha(candidate/'source-manifest.json'),
             wheel_sha256=sha(next(candidate.glob('*.whl'))),input_archive_sha256=sha(candidate/'input.tar.gz'),
-            local_product_drift=drift),window=None,
+            local_product_drift=drift),window=window,
         tests=dict(cpu={k:cpu[k] for k in ('status','tests','failures','errors','skipped','seconds')},
             cpu_receipt_sha256=sha(candidate/'cpu.json'),installed=installed),
         steps=[dict(id='P1',status='INSTALLATION_VERIFIED' if ready else 'CPU_PASSED_INSTALLATION_FIXTURES_MISSING'),
-            dict(id='P2',status='READY' if ready else 'WAITING_P1',windows_started=0),
+            dict(id='P2',status='RUNNING' if active else 'REVIEW_WINDOW' if window else 'READY' if ready else 'WAITING_P1',windows_started=len(windows)),
             dict(id='P3',status='OFFLINE_PROTOTYPE_TESTED',historical_equivalence=p3['equivalence']['status'],
                 public_names=p3['equivalence']['public_names'],rank_recipe_rows=len(p3['equivalence']['rows']),
                 native_missing_declarations=sum(r['missing_live_target_declaration'] for r in p3['equivalence']['rows']),
                 source='p3-offline-rule-candidates-20261209.json',source_sha256=sha(DOCS/'p3-offline-rule-candidates-20261209.json'),
                 product_integrated=False,device_confirmation=False),dict(id='P4',status='PENDING')],
-        next_action='Start authorized P2 window' if ready else 'Await explicit fixture transfer approval, rerun both installed-image suites',
-        upload_approval=dict(status='PENDING_USER_REPLY' if not ready else 'RETEST_RECEIPTS_PRESENT',
-            files=69,archive_sha256=sha(candidate/'test-fixtures.tar.gz'),
-            destination='/home/dcat-q38-full-20261201/daily-r1-20261209-daily-install-r2/',
-            reason='Automatic approval review rejected new fixture upload; no transfer attempted after rejection'),
+        next_action='Monitor P2 and review originals; continue the authorized sequence' if window else 'Start authorized P2 window' if ready else 'Run scoped image-dependent checks',
+        upload_approval=dict(status='LONG_TERM_AUTHORIZED',authority_file=authorization.name,authority_sha256=sha(authorization),
+            offline_fixture_bundle='NOT_UPLOADED_BY_OWNER_REQUEST',scope='Project files and approved P1-P4 windows on 124 /home/dcat-*; until revoked'),
         tags=False,LATEST_changed=False,L3_granted=False)
     assert not drift,drift
     (DOCS/'daily-capability-state-20261209.json').write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

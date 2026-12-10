@@ -88,7 +88,9 @@ def generate(index, sources):
         # runtime rejection codes and do not authorize different recipes.
         if any(x in family.lower() for x in ('kv', 'rope', 'weight')):
             groups['new_mechanisms'].append(name)
-    window = sources[index['latest_window']]['state']
+    historical_window = sources[index['latest_window']]['state']
+    daily_plan=sources.get(index.get('daily_plan_state'),{})
+    window = daily_plan.get('window') or historical_window
     representative_plan=sources.get(index.get('step3_plan'),{})
     step3_names=sorted(r['public_name'] for r in representative_plan.get('rows',[])) or sorted(single)
     closed = window.get('window_closed') is True and window.get('isolation_removed') is True
@@ -119,7 +121,7 @@ def generate(index, sources):
     if index.get('daily_plan_state'):
         state['daily_plan']=sources[index['daily_plan_state']]
         state['as_of']=state['daily_plan']['updated_at']
-        state['prior_window_as_of']=window.get('ended_at',window.get('heartbeat'))
+        state['prior_window_as_of']=historical_window.get('ended_at',historical_window.get('heartbeat'))
     return state, dict(schema='dcat.generated-progress.v1', generated_by=state['generated_by'],
         as_of=state['as_of'], total_public_names=len(names), current_open_names=0 if closed else None, rows=rows)
 
@@ -151,7 +153,7 @@ def markdown(state, progress):
         current=['## 当前 P1–P4', '',
             'P1：'+plan['status']+'；固定候选 '+plan['candidate']['name']+'。',
             f"CPU：{cpu['tests']} 项，失败 {cpu['failures']}，错误 {cpu['errors']}，跳过 {cpu['skipped']}（服务依赖需镜像内补验）。",
-            'P2 尚未开窗；P3 离线规则表已生成，未接入固定候选、未做试注入。',
+            'P2：'+next(s['status'] for s in plan['steps'] if s['id']=='P2')+'；P3 离线规则表已生成，未接入固定候选、未做试注入。',
             '下一步：'+plan['next_action'], '',
             '下文 V3/V0 数字保留为历史计划和原件记录，当前执行已由 P1–P4 替代。', '']
         lines[2:2]=current

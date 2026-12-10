@@ -12,9 +12,13 @@ def main(revision,attempt='r1'):
     assert json.loads((candidate/'cpu.json').read_bytes())['status']=='PASSED'
     base='/home/dcat-q38-full-20261201/'+revision+('-daily-install-'+attempt if attempt!='r1' else '')
     files={'input.tar.gz':candidate/'input.tar.gz'}
-    if attempt != 'r1':
+    if attempt == 'r2':
         files.update({'test-fixtures.tar.gz':candidate/'test-fixtures.tar.gz',
                       'run_installed.py':ROOT/'tools/run_daily_installed.py'})
+    elif attempt == 'r3':
+        files['daily_image_checks.py']=ROOT/'tools/daily_image_checks.py'
+    else:
+        assert attempt=='r1','UNKNOWN_CHECK_ATTEMPT'
     hashes={n:sha(p) for n,p in files.items()}
     remote('import pathlib,shutil; assert shutil.disk_usage("/home").free>=10*1024**3; pathlib.Path('+repr(base)+').mkdir(exist_ok=False)')
     for n,p in files.items():subprocess.run(['scp',str(p),'npu-dual:'+base+'/'+n],check=True,capture_output=True)
@@ -41,7 +45,7 @@ result=$?
 cp /tmp/daily-installed-check/no-device.json /output/check.json
 exit "$result"
 '''.replace('PROFILE',name)
-        if attempt != 'r1':
+        if attempt == 'r2':
             shell=shell.replace('cd /tmp\n', '''mkdir /tmp/daily-fixtures
 python -c 'import tarfile; tarfile.open("/checker/test-fixtures.tar.gz").extractall("/tmp/daily-fixtures",filter="data")'
 cp -a /tmp/daily-fixtures/source/. /tmp/daily-installed-check/source/
@@ -50,6 +54,9 @@ cp /tmp/daily-fixtures/external026/model_runner_v1.py /tmp/.codex-tmp/v11-stack0
 cd /tmp
 ''').replace('python -P /tmp/daily-installed-check/source/experiments/v11_20261206/installed_check.py',
             'python -P /checker/run_installed.py')
+        elif attempt == 'r3':
+            shell=shell.replace('python -P /tmp/daily-installed-check/source/experiments/v11_20261206/installed_check.py',
+                                'python -P /checker/daily_image_checks.py')
         (local/'run.sh').write_text(shell,encoding='utf-8',newline='\n')
         remote('import pathlib,shutil; assert shutil.disk_usage("/home").free>=10*1024**3; pathlib.Path('+repr(target)+').mkdir(exist_ok=False)')
         subprocess.run(['scp',str(local/'run.sh'),'npu-dual:'+target+'/run.sh'],check=True,capture_output=True)

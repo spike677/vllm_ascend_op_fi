@@ -2,16 +2,16 @@
 
 ## 当前 P1–P4
 
-P1：INSTALLATION_RETEST_PENDING；固定候选 daily-r1-20261209。
+P1：DEVICE_WINDOW_RUNNING；固定候选 daily-r1-20261209。
 CPU：759 项，失败 0，错误 0，跳过 4（服务依赖需镜像内补验）。
-P2 尚未开窗；P3 离线规则表已生成，未接入固定候选、未做试注入。
-下一步：Await explicit fixture transfer approval, rerun both installed-image suites
+P2：RUNNING；P3 离线规则表已生成，未接入固定候选、未做试注入。
+下一步：Monitor P2 and review originals; continue the authorized sequence
 
 下文 V3/V0 数字保留为历史计划和原件记录，当前执行已由 P1–P4 替代。
 
 生成器：`tools/generate_current_evidence_state.py`。输入SHA见 `current-evidence-index.json`。
 
-这是已归档证据的汇总，不替代原件复审；状态时点：2026-12-09T13:07:48.289288+00:00
+这是已归档证据的汇总，不替代原件复审；状态时点：2026-12-10T01:21:53.090313+00:00
 
 | 口径 | 数量 | 判据 |
 |---|---:|---|
@@ -19,7 +19,7 @@ P2 尚未开窗；P3 离线规则表已生成，未接入固定候选、未做�
 | 历史契约累计 | 61/65 | 各候选逐项独立复核 |
 | ca63单包历史回归 | 61/61 | 同一包的完整循环及c22逐位对照 |
 | 旧 V0/V3 计划 | 已由 P1–P4 替代 | 无定时任务，历史61项清单保留 |
-| 当前部署可开启 | 0/65 | 最新窗口已关闭时为0；按上列时点 |
+| 当前部署可开启 | None/65 | 最新窗口已关闭时为0；按上列时点 |
 
 功能通过但契约累计未通过：attention.alias_write_loss, kv.misdirect.cross_block, kv.misdirect.in_block
 
