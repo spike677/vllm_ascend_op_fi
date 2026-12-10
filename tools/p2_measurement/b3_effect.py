@@ -8,7 +8,9 @@ from pathlib import Path
 import sys
 import time
 import urllib.request
+import urllib.error
 import uuid
+import concurrent.futures
 from .b3_public_names import PUBLIC,internal_name
 NAMES=frozenset(PUBLIC)
 
@@ -64,7 +66,15 @@ class Measure:
     def post(self,path,body,label):
         start=time.monotonic();request=urllib.request.Request(self.url+path,data=json.dumps(body).encode(),
                                                              headers={'Content-Type':'application/json'})
-        with urllib.request.urlopen(request,timeout=300) as response:raw=response.read()
+        try:
+            with urllib.request.urlopen(request,timeout=300) as response:raw=response.read()
+        except urllib.error.HTTPError as error:
+            raw=error.read();self.serial+=1
+            name=f'{time.time_ns()}-{self.serial}-{label}-http-error.json'
+            (self.root/name).write_text(json.dumps(dict(request=body,http_status=error.code,
+                response_text=raw.decode('utf8',errors='replace'),seconds=time.monotonic()-start,
+                response_sha256=hashlib.sha256(raw).hexdigest()),ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+            raise
         value=json.loads(raw);self.serial+=1
         name=f'{time.time_ns()}-{self.serial}-{label}.json'
         (self.root/name).write_text(json.dumps(dict(request=body,response=value,seconds=time.monotonic()-start,
@@ -97,9 +107,42 @@ class Measure:
     def request(self,prompt,tokens,label):
         self.control('measurement',dict(enabled=True))
         rid='b3-effect-'+uuid.uuid4().hex
-        value=self.post('/v1/completions',dict(model='acceptance',prompt=prompt,max_tokens=tokens,temperature=0,
-            seed=42,return_token_ids=True,add_special_tokens=False,request_id=rid),label)
+        body=dict(model='acceptance',prompt=prompt,max_tokens=tokens,temperature=0,
+            seed=42,return_token_ids=True,add_special_tokens=False,request_id=rid)
+        if self.batch:
+            value=self.queued_batch(body,label)
+        else:value=self.post('/v1/completions',body,label)
         return rid,value
+
+    def paused(self):
+        with urllib.request.urlopen(self.url+'/is_paused',timeout=15) as response:
+            value=json.loads(response.read())
+        if type(value.get('is_paused')) is not bool:raise ValueError('B3_EFFECT_PAUSE_STATE_UNPROVEN')
+        return value['is_paused']
+
+    def queued_batch(self,body,label):
+        """Dedicated test service: enqueue B8 before resuming the scheduler.
+
+        The delay is not batching evidence. The actual per-rank frame proof
+        remains mandatory in b3_effect_batch and refuses a split batch.
+        No token count, prefix, score position or fault parameter is changed.
+        """
+        if self.paused():raise ValueError('B3_EFFECT_OTHER_CONTROLLER_PAUSED')
+        reply=self.post('/pause?mode=wait&clear_cache=false',{},'batch-pause')
+        if reply.get('status')!='paused' or not self.paused():raise ValueError('B3_EFFECT_PAUSE_UNPROVEN')
+        pool=concurrent.futures.ThreadPoolExecutor(max_workers=1)
+        future=None
+        try:
+            future=pool.submit(self.post,'/v1/completions',body,label)
+            # One completion carries all eight token sequences; allow the API
+            # to enqueue them. No retry or inference of scheduling success.
+            time.sleep(2)
+        finally:
+            try:
+                resumed=self.post('/resume',{},'batch-resume')
+                if resumed.get('status')!='resumed' or self.paused():raise ValueError('B3_EFFECT_RESUME_UNPROVEN')
+            finally:pool.shutdown(wait=False,cancel_futures=True)
+        return future.result(timeout=300)
 
     def stage(self,label,refs,kv):
         if self.batch:
@@ -131,6 +174,30 @@ class Measure:
         (self.root/(label+'.json')).write_text(json.dumps(values,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
         return values
 
+    def answer_baselines(self,refs):
+        """Establish the exact token-list request later used for answer checks.
+
+        The reference discovery request used a string. Equal tokenization does
+        not make those two request bodies the same host attribution key.
+        This runs only before inject; never relax nonfinite attribution.
+        """
+        if self.batch:
+            from .b3_effect_batch import request as batch_request
+            response,_,_=batch_request(self,[r['prompt'] for r in refs],4,'answer-baseline')
+            choices=sorted(response.get('choices',[]),key=lambda c:c['index'])
+        else:
+            choices=[]
+            for ref in refs:
+                _,response=self.request(ref['prompt'],4,'answer-baseline')
+                rows=response.get('choices',[])
+                if len(rows)!=1:raise ValueError('B3_EFFECT_ANSWER_BASELINE_CHOICES')
+                choices.extend(rows)
+        if len(choices)!=len(refs):raise ValueError('B3_EFFECT_ANSWER_BASELINE_CHOICES')
+        for choice,ref in zip(choices,refs):
+            if (choice.get('prompt_token_ids')!=ref['prompt'] or choice.get('token_ids')!=ref['tokens']
+                    or choice.get('text')!=ref['text']):
+                raise ValueError('B3_EFFECT_ANSWER_BASELINE_CHANGED')
+
     def run(self,action):
         identity=self.identity(action=='measure')
         kv=self.internal_name.startswith(('b3.row14.','b3.row40.','b3.row41.','generic.kv.'))
@@ -150,6 +217,7 @@ class Measure:
                 if self.batch:
                     from .b3_effect_batch import reference
                     refs=reference(self,prompts)
+                self.answer_baselines(refs)
                 data=dict(mechanism=self.name,identity=identity,questions=list(QUESTIONS),references=refs,recovery_check=self.recovery_check)
                 self.references.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
                 self.stage('warmup',refs,kv);baseline=self.stage('baseline',refs,kv)

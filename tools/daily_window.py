@@ -66,29 +66,35 @@ def compare_catalogues(before,after,registry):
                 per_name_product_code_added=False,qualification_granted=False)
 
 
-def verify_cycle(stages,query,audits):
+def verify_cycle(stages,query,audits,group='r1',name=None,verification=None):
     assert stages['baseline']==stages['restored'],'SAME_INSTANCE_RESTORATION_DIFFERS'
     assert len(stages['baseline'])==len(stages['fault'])==16,'REQUEST_SET_INCOMPLETE'
     assert any(a!=b for a,b in zip(stages['baseline'],stages['fault'])),'NO_EFFECT'
     assert sorted(r['rank'] for r in query['ranks'])==[0,1],'QUERY_RANK_SET'
-    for rank in query['ranks']:
-        targets=rank['value']['targets']
-        assert rank['ok'] and targets and not rank['value']['failure'],'QUERY_FAILURE'
-        assert all(t['applied']==t['consumed']>0 and t['failed']==0 for t in targets),'TARGET_CONSUMPTION_COUNTS'
+    if group=='r1':
+        from daily_result_policy import targets
+        targets(query,verification or dict(status='HIT_AND_CONSUMER_PROVEN'))
+    else:
+        from daily_group_cases import check_counts
+        check_counts(group,name,query,stages['fault'])
     assert sorted(r['rank'] for r in audits)==[0,1],'AUDIT_RANK_SET'
 
 
-def run(number, profile="qwen4", with_measure=False, requested_names=None):
-    global IMAGE
+def run(number, profile="qwen4", with_measure=False, requested_names=None, group='r1', revision='daily-r1-20261209', manifest=SHA):
+    global IMAGE,CANDIDATE,SHA
+    require_revision=revision.replace("-","").isalnum() and revision==revision.lower()
+    assert require_revision and len(manifest)==64 and set(manifest)<=set("0123456789abcdef"),"CANDIDATE_ARGUMENT_INVALID"
+    CANDIDATE=BASE/(revision+"-daily-install-r3")/"candidate";SHA=manifest
     assert profile in ("qwen4","026")
+    assert group in ('r1','weights','logits','communication','attention'),'DAILY_PROFILE_NOT_WIRED'
     if profile=="026":IMAGE="sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702"
     import fcntl
     assert number.startswith('w') and number[1:].isdigit()
     root=BASE/'daily-20261209'/number;root.mkdir(parents=True,exist_ok=False)
     name='dcat-daily-'+number;start=time.monotonic();stopped={};done=threading.Event();process=None;watcher=None
     lock=threading.RLock();state=dict(status='PRECHECK',started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        container=name,source_manifest_sha256=SHA,candidate='daily-r1-20261209',profile=profile,window_closed=False,isolation_removed=False,
-        max_window_seconds=7200,fault_active=False,completed=[],failed_items=[],cards=[2,5],measure_validation4=with_measure)
+        container=name,source_manifest_sha256=SHA,candidate=revision,profile=profile,window_closed=False,isolation_removed=False,
+        max_window_seconds=7200,fault_active=False,completed=[],failed_items=[],cards=[2,5],measure_validation4=with_measure,group=group)
     def save(status=None,**kw):
         with lock:
             if status is not None:state['status']=status
@@ -132,22 +138,37 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None):
         Measure,sources=load_measurement(directory)
         write(root/'measurement-tool-identity.json',dict(files=sources,scope='HOST_ONLY_SCORING_TOOL',worker_candidate_unchanged=True))
     w.ROOT=root;w.CANDIDATE=CANDIDATE;w.PORT=PORT;w.CONTAINER=name;w.START=start;w.STATE=state;w.state=save
-    names=tuple(m.NAMES)+tuple(q.NAMES)
+    helper_dir=Path(__file__).resolve().parent
+    helper_hashes=json.loads((helper_dir/'helper-manifest.json').read_bytes())
+    for rel,expected in helper_hashes.items():assert digest(helper_dir/rel)==expected,'CONTROLLER_HELPER_SHA:'+rel
+    write(root/'controller-identity.json',dict(controller_sha256=digest(__file__),helpers=helper_hashes))
+    if group=='r1':names=tuple(m.NAMES)+tuple(q.NAMES)
+    else:
+        import daily_group_cases as grouped
+        names=grouped.names(group)
     if requested_names is not None:
         assert requested_names and len(set(requested_names))==len(requested_names) and set(requested_names)<=set(names),'UNKNOWN_OR_DUPLICATE_CASE'
-        names=tuple(n for n in names if n in requested_names)
+        names=tuple(requested_names)
     save(planned_names=list(names),remaining_names=list(names),measure_validation4=with_measure)
     def control(action):
         value=w.request('/b3/control',dict(action=action),timeout=180);w.save(action+'-last.json',value)
         assert value['exit_code']==0,(action,value)
         return value
+    def control_cli(folder,verb,public):
+        try:return m.cli(folder,verb,public)
+        except AssertionError as error:
+            path=Path(folder)/(verb+'.json')
+            receipt=json.loads(path.read_bytes()) if path.exists() else {}
+            response=receipt.get('response',{})
+            reason=response.get('code') or str(error) or response.get('verification',{}).get('status') or 'CONTROL_RECEIPT_INVALID'
+            raise ValueError('DAILY_CONTROL_'+verb.upper()+':'+str(reason)+':exit='+str(response.get('exit_code'))) from error
     def run_case(public,record):
         folder=root/'items'/public.replace('.','_');folder.mkdir(parents=True)
-        stages={};active=False;capturing=False
+        stages={};active=False;capturing=False;snapshots=None
         capture='module_contract' if public in m.NAMES else 'quant_contract'
         stop_capture=m.stop_capture if public in m.NAMES else q.stop_capture
         save('ITEM_RUNNING',item=public,phase='baseline',injection_attempted=False,clean_failed=False)
-        m.cli(folder,'show',public)
+        control_cli(folder,'show',public)
         stages['baseline']=[v for i,body in enumerate(record['requests']) for v in q.generate(folder/'baseline',str(i),body)]
         measurement=None;effect=dict(status='PENDING_VALIDATION4')
         if with_measure:
@@ -155,15 +176,19 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None):
             save(phase='effect_baseline');write(folder/'effect-baseline.json',measurement.run('baseline'))
         try:
             save('ITEM_RUNNING',item=public,phase='inject',injection_attempted=True)
-            enabled=m.cli(folder,'inject',public);active=True;save(fault_active=True)
-            assert enabled['verification']['status']=='HIT_AND_CONSUMER_PROVEN'
+            enabled=control_cli(folder,'inject',public);active=True;save(fault_active=True)
+            from daily_result_policy import verification as check_verification
+            check_verification(enabled['verification'])
+            if group=='weights':
+                snapshots=m.rpc('parameter_snapshot_state')
+                write(folder/'physical-fault-snapshots.json',snapshots)
             stages['fault']=q.flatten_output(enabled['verification']['fault']['output'])
             stages['fault']+=q.generate(folder/'fault','1',record['requests'][1])
             for i,body in enumerate(record['requests'][2:],2):
                 save(phase='fault',case=i);stages['fault']+=q.generate(folder/'fault',str(i),body)
             if measurement:
                 save(phase='effect_fault');write(folder/'effect-fault.json',measurement.run('measure'))
-            query=m.cli(folder,'query',public)
+            query=control_cli(folder,'query',public)
         except BaseException as error:
             write(folder/'execution-first-error.json',dict(error=type(error).__name__+':'+str(error),phase=state.get('phase')))
             raise
@@ -172,7 +197,9 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None):
                 w.save(public.replace('.','_')+'-failure-capture.json',m.rpc(capture+'_stop'))
             if active:
                 try:
-                    m.cli(folder,'clean',public);save(fault_active=False)
+                    cleaned=control_cli(folder,'clean',public)
+                    if group=='weights':grouped.check_physical_restoration(group,snapshots,cleaned)
+                    save(fault_active=False)
                 except BaseException as error:
                     save(clean_failed=True)
                     write(folder/'clean-first-error.json',dict(error=repr(error)))
@@ -182,12 +209,13 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None):
         if measurement:
             save(phase='effect_restored');effect=measurement.run('report');write(folder/'effect-report.json',effect)
         audit=m.rpc('audit');zero(audit);w.save(str(folder.relative_to(root))+'/audit.json',audit)
-        verify_cycle(stages,query,audit)
+        verify_cycle(stages,query,audit,group,public,enabled['verification'])
         result=dict(status='PASSED',stages=stages,same_instance_bitwise_restored=True,all_rank_audit_zero=True,
             cross_image_c22={s:dict(equal=stages[s]==record['stages'][s],
                 different_choices=[i for i,(a,b) in enumerate(zip(stages[s],record['stages'][s])) if a!=b]) for s in stages},
             source_manifest_sha256=SHA,qualification_granted=False,
-            effect_validation4=effect,
+            effect_validation4=effect,consumer_verification=enabled['verification']['status'],
+            consumer_warning_code=enabled['verification'].get('code'),
             per_rank_targets=[dict(rank=r['rank'],targets=r['value']['targets'],warnings=r['value'].get('warnings',[])) for r in query['ranks']],
             answer_changed=answers(stages['baseline'])!=answers(stages['fault']))
         w.save(str(folder.relative_to(root))+'/review.json',result)
@@ -235,15 +263,16 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None):
         isolate(initial=True);time.sleep(3)
         npu=command(['npu-smi','info'],'npu-before.txt').stdout
         assert all('No running processes found in NPU %s'%i in npu for i in (2,5)),'NPU_NOT_IDLE'
-        all_records=q.originals(tuple(m.NAMES)+tuple(q.NAMES),(set(m.NAMES)-{'activation.precision'})|q.A19)
+        all_records=(q.originals(tuple(m.NAMES)+tuple(q.NAMES),(set(m.NAMES)-{'activation.precision'})|q.A19)
+                     if group=='r1' else grouped.originals(group))
         records={n:all_records[n] for n in names};w.save('c22-originals.json',records)
         first=dict(records[names[0]]['requests'][0]);first.pop('return_token_ids',None)
-        batch=dict(all_records['quant.batch_scale_crowding']['requests'][0])
-        batch.pop('return_token_ids',None)
+        profiles={'text':dict(endpoint='completion',timeout_seconds=120,request=first)}
+        if group=='r1':
+            batch=dict(all_records['quant.batch_scale_crowding']['requests'][0]);batch.pop('return_token_ids',None)
+            profiles['b8']=dict(endpoint='completion',timeout_seconds=120,request=batch)
         selected={v['public_name']:k for k,v in REGISTRY['recipes'].items() if v['public_name'] in names}
-        validation=dict(schema='dcat.inject-validation.v1',profiles={
-            'text':dict(endpoint='completion',timeout_seconds=120,request=first),
-            'b8':dict(endpoint='completion',timeout_seconds=120,request=batch)},
+        validation=dict(schema='dcat.inject-validation.v1',profiles=profiles,
             recipes={selected[n]:'b8' if records[n]['batch'] else 'text' for n in names})
         validation_sha=w.save('validation.json',validation)
         args=['--model','/model','--served-model-name','acceptance','--host','127.0.0.1','--port',str(PORT),
@@ -351,4 +380,4 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
     return state['status'] in ('PASSED','WINDOW_BUDGET_CHECKPOINT')
 
 
-if __name__=='__main__':raise SystemExit(not run(sys.argv[1],sys.argv[2],len(sys.argv)>3 and sys.argv[3]=='measure',sys.argv[4].split(',') if len(sys.argv)>4 else None))
+if __name__=='__main__':raise SystemExit(not run(sys.argv[1],sys.argv[2],len(sys.argv)>3 and sys.argv[3]=='measure',sys.argv[4].split(',') if len(sys.argv)>4 and sys.argv[4] else None,sys.argv[5] if len(sys.argv)>5 else 'r1',sys.argv[6] if len(sys.argv)>6 else 'daily-r1-20261209',sys.argv[7] if len(sys.argv)>7 else SHA))

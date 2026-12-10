@@ -13,12 +13,17 @@ def sha(path):
 
 
 def main():
-    candidate=ROOT/'.codex-tmp/contracts-candidates/daily-r1-20261209'
+    windows=[json.loads(p.read_bytes()) for p in (ROOT/'.codex-tmp/daily-20261209').glob('w*/observed-state.json')]
+    window=max(windows,key=lambda w:w.get('started_at','')) if windows else None
+    revision=window.get('candidate','daily-r1-20261209') if window else 'daily-r1-20261209'
+    assert revision.replace('-','').isalnum(),'CANDIDATE_NAME'
+    candidate=ROOT/'.codex-tmp/contracts-candidates'/revision
     previous=json.loads((DOCS/'daily-capability-state-20261209.json').read_bytes())
     cpu=json.loads((candidate/'cpu.json').read_bytes())
     manifest=json.loads((candidate/'source-manifest.json').read_bytes())
     product={n:h for n,h in manifest.items() if n.startswith(('fault_injection/','dcatpfi_tools/','src/'))}
-    drift=[n for n,h in product.items() if sha(ROOT/n)!=h]
+    source_root=ROOT if revision=='daily-r1-20261209' else candidate/'source'
+    drift=[n for n,h in product.items() if sha(source_root/n)!=h]
     installed=[]
     for folder in sorted(candidate.glob('daily-install-*')):
         if not folder.is_dir() or not (folder/'check.json').exists():
@@ -37,23 +42,36 @@ def main():
     window=max(windows,key=lambda w:w.get('started_at','')) if windows else None
     active=window is not None and not window.get('window_closed',False)
     items=[]
+    window_reviews=[]
     for item_path in sorted((ROOT/'.codex-tmp/daily-20261209').glob('w*/items-progress.json')):
         review_path=item_path.parent/'independent-review.json'
         reviewed=json.loads(review_path.read_bytes()) if review_path.exists() else {}
-        if reviewed:assert reviewed['source_manifest_sha256']==sha(candidate/'source-manifest.json')
+        if reviewed:
+            observed=json.loads((item_path.parent/'observed-state.json').read_bytes())
+            assert reviewed['source_manifest_sha256']==observed['source_manifest_sha256']
+            window_reviews.append(dict(window=item_path.parent.name,
+                status=reviewed['status'],receipt_sha256=sha(review_path),
+                teardown_complete=reviewed.get('teardown_complete'),
+                teardown_failure_count=len(reviewed.get('teardown_failures',[])),
+                teardown_reason='SERVICE_RESTORE_FAILED' if reviewed.get('teardown_failures') else None,
+                evidence=review_path.relative_to(ROOT).as_posix()))
         for row in json.loads(item_path.read_bytes()):
             checked=reviewed.get('results',{}).get(row['name'])
             if checked:
                 row.update(status=checked['status'],independent_review_sha256=sha(review_path))
-            items.append(dict(window=item_path.parent.name,**row))
+            item_state=json.loads((item_path.parent/'observed-state.json').read_bytes())
+            items.append(dict(window=item_path.parent.name,candidate=item_state['candidate'],source_manifest_sha256=item_state['source_manifest_sha256'],**row))
     authorization=DOCS/'transfer-authorization-20261210.json'
+    failures=[dict(window=p.parent.name,**row) for p in sorted((ROOT/'.codex-tmp/daily-20261209').glob('w*/failure-progress.json')) for row in json.loads(p.read_bytes())]
+    parallel_path=DOCS/'p3-parallel-work-20261210.json'
+    parallel=json.loads(parallel_path.read_bytes()) if parallel_path.exists() else None
     state=dict(updated_at=datetime.now(timezone.utc).isoformat(), generated_by='tools/generate_daily_progress.py',
         authority_sha256=previous['authority_sha256'],P3_addendum_sha256=previous['P3_addendum_sha256'],
         phase='P2' if ready else 'P1',status=('DEVICE_WINDOW_RUNNING' if active else 'DEVICE_WINDOW_CLOSED' if window else 'READY_FOR_DEVICE_WINDOW') if ready else 'INSTALLATION_RETEST_PENDING',
-        candidate=dict(name='daily-r1-20261209',source_files=len(manifest),source_manifest_sha256=sha(candidate/'source-manifest.json'),
+        candidate=dict(name=revision,source_byte_check_root=str(source_root),source_files=len(manifest),source_manifest_sha256=sha(candidate/'source-manifest.json'),
             wheel_sha256=sha(next(candidate.glob('*.whl'))),input_archive_sha256=sha(candidate/'input.tar.gz'),
             local_product_drift=drift),window=window,
-        per_item=items,tests=dict(cpu={k:cpu[k] for k in ('status','tests','failures','errors','skipped','seconds')},
+        per_item=items,failed_items=failures,window_reviews=window_reviews,P3_parallel_additions=parallel,tests=dict(cpu={k:cpu[k] for k in ('status','tests','failures','errors','skipped','seconds')},
             cpu_receipt_sha256=sha(candidate/'cpu.json'),installed=installed),
         steps=[dict(id='P1',status='INSTALLATION_VERIFIED' if ready else 'CPU_PASSED_INSTALLATION_FIXTURES_MISSING'),
             dict(id='P2',status='RUNNING' if active else 'REVIEW_WINDOW' if window else 'READY' if ready else 'WAITING_P1',windows_started=len(windows)),
@@ -83,6 +101,15 @@ def main():
         lines.append('| '+ ' | '.join([row['window'],row['name'],row['status'],str(row['answer_changed']),
             f"{row['inject_seconds']:.3f}/{row['clean_seconds']:.3f}",str(row['delta_nll']) if row['delta_nll'] is not None else '待测' if row['measurement_status'].startswith('PENDING') else '未定义',
             str(row['ppl_ratio']) if row['ppl_ratio'] is not None else '待测' if row['measurement_status'].startswith('PENDING') else '未定义',row['measurement_status']])+' |')
+    lines+=['','## 失败项（不计通过）','','| 窗口 | 名字 | 首次错误 | clean 返回码 | 恢复已证明 |','|---|---|---|---:|---|']
+    for row in failures:
+        lines.append('| '+' | '.join([row['window'],row['name'],str(row['record'].get('first_error')),str(row['clean_exit']),str(row['record'].get('recovery_proven'))])+' |')
+    lines+=['','## 窗口收尾复核','','逐项数值恢复通过不代替窗口服务恢复检查。原始错误留在复核回执中。','',
+        '| 窗口 | 独立复核状态 | 收尾完成 | 服务恢复异常数 | 回执 SHA256 |',
+        '|---|---|---|---:|---|']
+    for row in window_reviews:
+        lines.append('| '+' | '.join([row['window'],row['status'],str(row['teardown_complete']),
+            str(row['teardown_failure_count']),row['receipt_sha256']])+' |')
     (DOCS/'daily-p2-progress-20261210.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print(json.dumps(dict(status=state['status'],cpu=state['tests']['cpu'],installed=installed,product_drift=drift),ensure_ascii=False))
 

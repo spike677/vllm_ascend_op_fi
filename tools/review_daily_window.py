@@ -92,11 +92,18 @@ def review(root):
         assert sha(path)==digest,'ORIGINAL_SHA:'+name
     originals=read(root/'c22-originals.json')
     historical=read(root/'c22-original-manifests-review.json')
-    assert {k:v['sha256'] for k,v in historical.items()}=={
+    expected_historical={
         'a06':'6bf19fabcdbff0cbd33787ed6ad5708672c26de02968b00e9f79dd0ab8679907',
-        'a19':'5802adea0279e1501c5df1f6b533f4e96d6daa2677422ec4879a41ab6d0c8c3d'},'C22_REFERENCE_IDENTITY'
+        'a19':'5802adea0279e1501c5df1f6b533f4e96d6daa2677422ec4879a41ab6d0c8c3d'}
+    required={Path(r['root'].replace(chr(92),'/')).parent.parent.name for r in originals.values()}
+    assert set(historical)==required and all(v['sha256']==expected_historical.get(k) for k,v in historical.items()),'C22_REFERENCE_IDENTITY'
     planned=set(state.get('planned_names',NAMES));remaining=set(state.get('remaining_names',[]))
-    assert planned<=set(NAMES) and set(originals)==planned==set(state['completed'])|set(state['failed_items'])|remaining,'NAME_COVERAGE'
+    group=state.get('group','r1')
+    if group=='r1':allowed=set(NAMES)
+    else:
+        from daily_group_cases import names
+        allowed=set(names(group))
+    assert planned<=allowed and set(originals)==planned==set(state['completed'])|set(state['failed_items'])|remaining,'NAME_COVERAGE'
     assert not remaining&(set(state['completed'])|set(state['failed_items'])),'COMPLETED_STILL_PENDING'
     assert not set(state['completed'])&set(state['failed_items']),'DUPLICATE_RESULT'
     results={}
@@ -107,7 +114,8 @@ def review(root):
             assert receipt['returncode']==receipt['response']['exit_code']==0,(name,verb)
             receipts[verb]=receipt['response']
         verification=receipts['inject']['verification']
-        assert verification['status']=='HIT_AND_CONSUMER_PROVEN','INJECT_CONSUMPTION_UNPROVEN'
+        from daily_result_policy import verification as check_verification,targets as check_targets
+        warned=check_verification(verification)
         baseline=[r for i,request in enumerate(expected) for r in raw(folder/'baseline',i,request)]
         fault=flatten(verification['fault']['output'])+[r for i in range(1,len(expected)) for r in raw(folder/'fault',i,expected[i])]
         restored=[r for i,request in enumerate(expected) for r in raw(folder/'restored',i,request)]
@@ -115,15 +123,19 @@ def review(root):
         assert baseline==restored,'RESTORATION_NOT_BITWISE'
         assert any(b!=f for b,f in zip(baseline,fault)),'NO_EFFECT'
         query=receipts['query']['ranks'];assert sorted(r['rank'] for r in query)==[0,1],'QUERY_RANK_SET'
+        if group=='r1':check_targets(receipts['query'],verification)
+        else:
+            from daily_group_cases import check_counts
+            check_counts(group,name,receipts['query'],fault)
         counts=[]
         for row in query:
             value=row['value'];targets=value['targets']
             assert row['ok'] and not value['failure'] and targets,'TARGETS_OR_RUNTIME_FAILED'
-            assert all(t['applied']==t['consumed']>0 and t['failed']==0 for t in targets),'TARGET_COUNT_MISMATCH'
-            counts.append(dict(rank=row['rank'],targets=len(targets),applied=sum(t['applied'] for t in targets),consumed=sum(t['consumed'] for t in targets),failed=0))
+            counts.append(dict(rank=row['rank'],targets=len(targets),applied=sum(t['applied'] for t in targets),consumed=sum(t['consumed'] for t in targets),failed=sum(t['failed'] for t in targets)))
         audit(read(folder/'audit.json'))
         result=dict(status='INDEPENDENTLY_PASSED',cases=16,same_instance_bitwise_restored=True,audit_zero=True,
             answer_changed=[r['choices'] for r in baseline]!=[r['choices'] for r in fault],counts=counts,
+            consumer_verification=verification['status'],unrecognized_reader_targets=sorted(warned),
             cross_image_c22={stage:dict(equal=rows==originals[name]['stages'][stage],different_choices=[i for i,(x,y) in enumerate(zip(rows,originals[name]['stages'][stage])) if x!=y]) for stage,rows in [('baseline',baseline),('fault',fault),('restored',restored)]},
             inject_seconds=read(folder/'inject.json')['seconds'],clean_seconds=read(folder/'clean.json')['seconds'])
         metric_path=folder/'effect-report.json'
@@ -141,16 +153,22 @@ def review(root):
         assert record.get('continued') and record.get('recovery_proven') and not record.get('recovery_required'),'FAILED_ITEM_UNRECOVERED'
         failures[name]=record
     audit(read(root/'audit-final.json'))
-    assert all(r['exit_code']==0 for r in read(root/'restoration.json')),'SERVICE_RESTORE_FAILED'
-    return dict(status='PASSED' if not failures else 'REVIEWED_WITH_ITEM_FAILURES',source_manifest_sha256=MANIFEST,
+    teardown_failures=[r for r in read(root/'restoration.json') if r['exit_code']!=0]
+    return dict(status='REVIEWED_WITH_TEARDOWN_FAILURES' if teardown_failures else 'PASSED' if not failures else 'REVIEWED_WITH_ITEM_FAILURES',source_manifest_sha256=MANIFEST,
         window=root.name,profile=state['profile'],raw_manifest_sha256=sha(root/'SHA256SUMS.json'),
         passed=len(results),failed=len(failures),results=results,failures=failures,remaining_names=sorted(remaining),seconds=state['elapsed_seconds'],
-        current_deployment_open_names=0,qualification_granted=False)
+        current_deployment_open_names=0,qualification_granted=False,teardown_complete=not teardown_failures,
+        teardown_failures=teardown_failures)
 
 
 def main():
+    global MANIFEST
     p=argparse.ArgumentParser();p.add_argument('window');a=p.parse_args()
-    candidate=ROOT/'.codex-tmp/contracts-candidates/daily-r1-20261209';manifest=candidate/'source-manifest.json'
+    folder=ROOT/'.codex-tmp/daily-20261209'/a.window
+    state=read(folder/'originals'/a.window/'state.json')
+    revision=state['candidate'];assert revision.replace('-','').isalnum(),'CANDIDATE_NAME'
+    candidate=ROOT/'.codex-tmp/contracts-candidates'/revision;manifest=candidate/'source-manifest.json'
+    MANIFEST=read(candidate/'prepare.json')['source_manifest_sha256']
     assert sha(manifest)==MANIFEST
     for name,h in read(manifest).items():assert sha(candidate/'source'/name)==h,'CANDIDATE_SOURCE_DRIFT:'+name
     sys.path.insert(0,str(candidate/'source'))
