@@ -28,6 +28,60 @@ def runtime(handler, pairs, **options):
 
 
 class WeightTests(unittest.TestCase):
+    def test_daily_weight_effect_observes_real_region_and_nonowner(self):
+        from fault_injection.b3.effect_changes import EffectChanges
+        from dcatpfi_tools.b3_role_trial import position_results
+        for start in (0,16):
+            head=module(start,start+16); before=head.weight.clone()
+            r=runtime('vocabulary_zero',[('lm_head',head)],token_ids=[10,11,12])
+            r.effect_changes=EffectChanges()
+            weights.activate(r,[('lm_head',head)])
+            effect=r.effect_changes.report('lm_head')
+            if start==0:
+                self.assertEqual(effect[0]['changed_elements'],int((before!=head.weight).sum()))
+                self.assertEqual(effect[0]['elements'],12)
+                self.assertEqual(effect[0]['calls'],1)
+                self.assertIsNone(effect[0]['sample_frame'])
+                self.assertEqual(effect[0]['sample_request_ids'],[])
+            else:self.assertEqual(effect,[])
+            rows=[dict(rank=0,ok=True,value=dict(targets=[dict(name='lm_head',applied=int(r.counts[0,0]),consumed=4,failed=0,effect=effect)],vocabulary_guards=r.vocabulary_guards))]
+            result=position_results(rows,(0,),kind='weight',recovery_proven=True)
+            self.assertEqual(result[0]['binding_progress'],'validated')
+            for snapshot in r.snapshots:snapshot.restore()
+            self.assertTrue(torch.equal(before,head.weight))
+
+    def test_daily_int8_weight_effect_matches_written_values(self):
+        from fault_injection.b3.effect_changes import EffectChanges
+        head=torch.nn.Module();head.weight=torch.nn.Parameter(torch.arange(16,dtype=torch.int8).reshape(4,4),requires_grad=False)
+        before=head.weight.clone();r=runtime('weight_sign',[('projection',head)])
+        r.effect_changes=EffectChanges();weights.activate(r,[('projection',head)])
+        effect=r.effect_changes.report('projection')[0]
+        self.assertEqual(effect['changed_elements'],int((before!=head.weight).sum()))
+        self.assertEqual(effect['changed_elements'],16)
+        for snapshot in r.snapshots:snapshot.restore()
+        self.assertTrue(torch.equal(before,head.weight))
+
+    def test_daily_scale_reports_main_and_derived_regions(self):
+        from fault_injection.b3.effect_changes import EffectChanges
+        head=module();head.quant_method=types.SimpleNamespace(quant_method=AscendW8A8DynamicLinearMethod())
+        head.weight_scale=torch.tensor([1.,2.,3.],dtype=torch.bfloat16)
+        head.weight_scale_fp32=head.weight_scale.float()
+        r=runtime('weight_scale',[('projection',head)]);r.weight_metadata=weights.prepare_metadata(r,[('projection',head)])
+        r.effect_changes=EffectChanges();weights.activate(r,[('projection',head)])
+        effect=r.effect_changes.report('projection')[0]
+        self.assertEqual(effect['calls'],2);self.assertEqual(effect['elements'],6)
+        self.assertEqual(effect['changed_elements'],6)
+        for snapshot in r.snapshots:snapshot.restore()
+        self.assertTrue(torch.equal(head.weight_scale,torch.tensor([1.,2.,3.],dtype=torch.bfloat16)))
+
+    def test_daily_zero_write_is_not_numeric_change(self):
+        from fault_injection.b3.effect_changes import EffectChanges
+        head=module();head.weight.data.zero_()
+        r=runtime('vocabulary_zero',[('lm_head',head)],token_ids=[10,11,12])
+        r.effect_changes=EffectChanges();weights.activate(r,[('lm_head',head)])
+        self.assertEqual(r.effect_changes.report('lm_head')[0]['changed_elements'],0)
+        for snapshot in r.snapshots:snapshot.restore()
+
     def test_vocabulary_ownership_two_owners_preserves_other_rows_and_padding(self):
         for start in (0,16):
             head=module(start,start+16); before=head.weight.clone()

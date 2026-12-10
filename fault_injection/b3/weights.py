@@ -104,7 +104,14 @@ def activate(runtime, pairs):
         runtime.snapshots.append(snapshot)
     runtime.weight_pointers.update(readers)
     runtime.vocabulary_guards = guards
+    sites_by_index = {index: site for site, index in runtime.indices.items()}
     for ordinal,(index, target, replacement, _) in enumerate(plan):
+        collector = getattr(runtime, 'effect_changes', None)
+        if collector is not None:
+            # Enable-time parameter mutation is not attributable to the last
+            # baseline request. Record the complete selected region once.
+            collector.observe(sites_by_index[index], target, replacement,
+                              frame=None, request_ids=[], component='parameter')
         target.copy_(replacement)
         runtime.counts[index, 0].add_(1)
         if getattr(runtime,'acceptance_trace',None) is not None:

@@ -3,7 +3,7 @@ import copy
 import hashlib
 import json
 import time
-from .b3_inject_proof import by_rank
+from .b3_inject_proof import by_rank, ProofRejected
 
 
 def position_results(statuses,members,*,kind,recovery_proven):
@@ -57,9 +57,17 @@ async def trial_role(control,payload):
         result=await control._verified_enable_locked({'name':payload['name'],'owner':payload['owner']},started)
         statuses=result.get('ranks') or result.get('trial_statuses')
         if result['exit_code']!=0:
-            positions=(position_results(statuses,control.members,kind=definition['kind'],recovery_proven=result.get('recovery_proven') is True)
-                       if statuses else [])
-            return dict(result,role=payload['role'],positions=positions,cache_hit=False,qualification_granted=False)
+            # A rejected enable contains per-rank refusals, not successful
+            # status rows. Preserve that first result instead of replacing it
+            # with an exception from the positional evidence reviewer.
+            review_error=None
+            try:
+                positions=(position_results(statuses,control.members,kind=definition['kind'],recovery_proven=result.get('recovery_proven') is True)
+                           if statuses else [])
+            except ProofRejected as error:
+                positions=[];review_error=str(error)
+            return dict(result,role=payload['role'],positions=positions,position_review_error=review_error,
+                        cache_hit=False,qualification_granted=False)
         # Keep ingress closed throughout the entire cohort; do not expose
         # ordinary requests between validation and clean.
         cleanup=await control._verified_clean_locked({},started)

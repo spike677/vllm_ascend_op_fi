@@ -39,6 +39,29 @@ class RoleTrialTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(c.role_trials);self.assertTrue(any(x['reason'] for x in r['positions']))
             self.assertTrue(all(x['operations'] for x in r['positions']))
 
+    async def test_prewrite_rank_refusals_preserve_raw_result_without_fake_positions(self):
+        for refused in ((0, 1), (1,)):
+            b=RoleBackend();original=b.rpc
+            async def rpc(action,payload):
+                if action=='enable':
+                    b.calls.append(action)
+                    return [dict(rank=r,ok=False,code='PREWRITE_TEST_REFUSAL',audit=b.audit()) if r in refused
+                        else dict(rank=r,ok=True,value=b.status(r)) for r in b.members]
+                if action=='rollback_if_owner':
+                    b.calls.append(action)
+                    return [dict(rank=r,ok=True,value=dict(unchanged=True,recovery_required=False,audit=b.audit())) for r in b.members]
+                return await original(action,payload)
+            b.rpc=rpc;c=b.control()
+            result=await c.command('trial_role',dict(name='n0',role='role',owner='test'))
+            self.assertEqual(result['exit_code'],4,result)
+            self.assertEqual(result['positions'],[])
+            self.assertEqual([r['rank'] for r in result['ranks'] if not r['ok']],list(refused))
+            self.assertTrue(all(r['code']=='PREWRITE_TEST_REFUSAL' for r in result['ranks'] if not r['ok']))
+            self.assertNotIn('fault',b.calls);self.assertNotIn('clean',b.calls)
+            self.assertIn('rollback_if_owner',b.calls)
+            self.assertIsNone(b.owner);self.assertFalse(b.measurement);self.assertFalse(c.gate.closing)
+            self.assertFalse(c.role_trials);self.assertFalse(result['cache_hit'])
+
     async def test_foreign_scope_does_not_inject(self):
         b=RoleBackend();c=b.control();r=await c.command('trial_role',dict(name='n0',role='wrong',owner='test'))
         self.assertEqual(r['exit_code'],4);self.assertNotIn('enable',b.calls)
