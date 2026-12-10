@@ -1,0 +1,15 @@
+{
+  "window": "w19",
+  "status": "FAILED_BEFORE_MODEL_START",
+  "fault_started": false,
+  "error": "OSError:98 Address already in use",
+  "finding": "Linux preflight bind without SO_REUSEADDR rejects TIME_WAIT from the closed previous server; no listener found at read-only check.",
+  "validation": {
+    "active_listener_refused": true,
+    "closed_connection_time_wait_reproduced": true,
+    "reuse_preflight_passed": true,
+    "devices": false
+  },
+  "fix": "Only controller port preflight sets SO_REUSEADDR; candidate unchanged.",
+  "continuation": "w20 new image, original model, p3-core-r6b-20261210"
+}

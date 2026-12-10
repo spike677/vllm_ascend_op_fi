@@ -265,7 +265,9 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
         assert shutil.disk_usage('/home').free>=10*1024**3,'HOME_FREE_BELOW_10_GIB'
         assert digest(CANDIDATE/'source-manifest.json')==SHA
         for rel,h in json.loads((CANDIDATE/'source-manifest.json').read_bytes()).items():assert digest(CANDIDATE/'source'/rel)==h,rel
-        with socket.socket() as sock:sock.bind(('127.0.0.1',PORT))
+        with socket.socket() as sock:
+            sock.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+            sock.bind(('127.0.0.1',PORT))
         isolate(initial=True);time.sleep(3)
         npu=command(['npu-smi','info'],'npu-before.txt').stdout
         assert all('No running processes found in NPU %s'%i in npu for i in (2,5)),'NPU_NOT_IDLE'

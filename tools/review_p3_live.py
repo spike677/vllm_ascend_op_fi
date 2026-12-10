@@ -29,7 +29,24 @@ def review_positions(reply,bindings,kind):
             assert kind=='weight' and r['applied']==0,'ROLE_INVALID_NONOWNER'
         else:
             assert r['applied']>0 and r['value_changed'],'ROLE_NO_CHANGE'
-            if kind!='weight':assert r['applied']==r['consumed'],'ROLE_CONSUMPTION_COUNT'
+            if kind=='kv':
+                raw=reply['inject']['ranks']
+                assert sorted(v['rank'] for v in raw)==[0,1] and all(v['ok'] for v in raw),'ROLE_KV_RANKS'
+                status=next(v['value'] for v in raw if v['rank']==r['rank'])
+                targets=[t for t in status['targets'] if t['name']==r['site']]
+                assert len(targets)==1,'ROLE_KV_TARGET'
+                target=targets[0]
+                assert [target[k] for k in ('applied','consumed','failed')]==[r[k] for k in ('applied','consumed','failed')],'ROLE_KV_COUNTS'
+                assert any(e.get('changed_elements',0)>0 for e in target.get('effect',[])),'ROLE_KV_EFFECT'
+                all_proofs=status['kv_restore_proofs'];proofs=[p for p in all_proofs if p['site']==r['site']]
+                assert status['kv_proof_records_dropped']==0 and status['kv_proof_records_total']==len(all_proofs),'ROLE_KV_PROOF_COVERAGE'
+                assert len(proofs)==r['applied'] and set(status['requests'])=={p['request_id'] for p in proofs},'ROLE_KV_WRITE_COVERAGE'
+                for p in proofs:
+                    assert p['generation'] and p['consumer_reads']>0 and p['bytes']>0,'ROLE_KV_READER'
+                    assert p['boundary']=='ACTUAL_ENGINE_BEFORE_FREE' and len(p['before_sha256'])==64 and p['before_sha256']==p['restored_sha256'],'ROLE_KV_RESTORE'
+                for rid in status['requests']:
+                    assert len({p['generation'] for p in proofs if p['request_id']==rid})==1,'ROLE_KV_GENERATION'
+            elif kind!='weight':assert r['applied']==r['consumed'],'ROLE_CONSUMPTION_COUNT'
     return len(actual)
 
 

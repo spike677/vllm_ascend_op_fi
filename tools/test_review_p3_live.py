@@ -17,6 +17,26 @@ class ReviewTests(unittest.TestCase):
         for key,value in [('applied',0),('consumed',0),('failed',1),('value_changed',False),('recovery_proven',False)]:
             r,b=self.fixture();r['positions'][0][key]=value
             with self.assertRaises(AssertionError):review_positions(r,b,'quant')
+    def test_kv_different_call_counts_require_full_raw_physical_proof(self):
+        r,b=self.fixture();r['inject']={'ranks':[]}
+        for position in r['positions']:
+            position.update(applied=4,consumed=3)
+            proof=dict(site='x',request_id='request',generation='g',consumer_reads=3,bytes=16,
+                before_sha256='a'*64,restored_sha256='a'*64,boundary='ACTUAL_ENGINE_BEFORE_FREE')
+            target=dict(name='x',applied=4,consumed=3,failed=0,effect=[dict(changed_elements=1)])
+            r['inject']['ranks'].append(dict(rank=position['rank'],ok=True,value=dict(targets=[target],requests=['request'],
+                kv_restore_proofs=[dict(proof) for _ in range(4)],kv_proof_records_total=4,kv_proof_records_dropped=0)))
+        self.assertEqual(review_positions(r,b,'kv'),2)
+        for field,value in [('consumer_reads',0),('restored_sha256','b'*64),('generation','other'),('request_id','foreign')]:
+            bad=copy.deepcopy(r);bad['inject']['ranks'][0]['value']['kv_restore_proofs'][0][field]=value
+            with self.assertRaises(AssertionError):review_positions(bad,b,'kv')
+        for mode in ('missing','dropped','unchanged'):
+            bad=copy.deepcopy(r);v=bad['inject']['ranks'][0]['value']
+            if mode=='missing':v['kv_restore_proofs'].pop()
+            if mode=='dropped':v['kv_proof_records_dropped']=1
+            if mode=='unchanged':v['targets'][0]['effect']=[]
+            with self.assertRaises(AssertionError):review_positions(bad,b,'kv')
+
     def test_nonowner_only_weights(self):
         r,b=self.fixture();r['positions'][0].update(applied=0,guarded_nonowner=True,value_changed=False)
         self.assertEqual(review_positions(r,b,'weight'),2)

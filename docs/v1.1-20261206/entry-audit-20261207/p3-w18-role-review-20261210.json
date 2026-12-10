@@ -1,0 +1,256 @@
+{
+  "window": "w18",
+  "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+  "roles": {
+    "results": [
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "status": "PASSED",
+        "positions": 384,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "01ed2d609af11dc0dbb5d9d5616e686670cd32232b723b1d1bc1929f009b4e07"
+      },
+      {
+        "role": "decoder.lm_head",
+        "status": "PASSED",
+        "positions": 2,
+        "physical": {
+          "required": true,
+          "checked": true,
+          "ranks": [
+            {
+              "rank": 0,
+              "proofs": 1,
+              "bytes": 30720
+            },
+            {
+              "rank": 1,
+              "proofs": 0,
+              "bytes": 0
+            }
+          ]
+        },
+        "receipt_sha256": "073706a4c1e9be521e429ad6c7fc618fbbd5b653ab85e02b9f5d5b3eccc55942"
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "status": "PASSED",
+        "positions": 32,
+        "physical": {
+          "required": true,
+          "checked": true,
+          "ranks": [
+            {
+              "rank": 0,
+              "proofs": 64,
+              "bytes": 425984
+            },
+            {
+              "rank": 1,
+              "proofs": 64,
+              "bytes": 425984
+            }
+          ]
+        },
+        "receipt_sha256": "a19119c4743b0fa131774b3fec78b383e39eb9d3b266ca0ebf7f269718e8d4b1"
+      },
+      {
+        "role": "attention.full_attention_backend",
+        "status": "PASSED",
+        "positions": 32,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "dcd2da0927e4349d22a91cbacdc64d4a813a0c073c6e587552c4d01107c1ad36"
+      },
+      {
+        "role": "vision.patch_conv3d",
+        "status": "PASSED",
+        "positions": 2,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "6e49a8f41a9c2dbe90f4f438098e6c232c90dbd2a4f743dc68dc2fcc2cf87c9f"
+      },
+      {
+        "role": "decoder.input_and_post_attention_norm",
+        "status": "PASSED",
+        "positions": 256,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "5d282e0d4e86d23afa8b67cd1d15fdce84642f5571f70d959991fa1deeb6181f"
+      },
+      {
+        "role": "attention.output_projection",
+        "status": "PASSED",
+        "positions": 32,
+        "physical": {
+          "required": true,
+          "checked": true,
+          "ranks": [
+            {
+              "rank": 0,
+              "proofs": 16,
+              "bytes": 251658240
+            },
+            {
+              "rank": 1,
+              "proofs": 16,
+              "bytes": 251658240
+            }
+          ]
+        },
+        "receipt_sha256": "6ce6f2071eaf734fc98299e2d709752642ad63232006a328d35e7a6df68f6501"
+      },
+      {
+        "role": "decoder.native_residual_projection",
+        "status": "PASSED",
+        "positions": 352,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "e7101408d9bec87d0e93d19c292773acd18aa59be14834d27b5586940c2e87fc"
+      },
+      {
+        "role": "attention.rope",
+        "status": "PASSED",
+        "positions": 32,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "fb16e06ef5c0f4045d4e19a658f91a3e377cdf26d5a31169a0e63c583184878b"
+      },
+      {
+        "role": "decoder.final_mlp_output_projection.last_valid_token",
+        "status": "PASSED",
+        "positions": 2,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "dedc4e0a9f8fbfb0f5a9519d00c481afe6d95ef8b9b706f3ce4b2711b61d2e18"
+      },
+      {
+        "role": "sampler.exponential_noise",
+        "status": "PASSED",
+        "positions": 2,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "146cd87e4cfab338a719eeae45af8dafa849423c2769f44ca6568f6600cfcf35"
+      },
+      {
+        "role": "decoder.swiglu_output",
+        "status": "PASSED",
+        "positions": 128,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "a56846abae5c8254e34937296fc2ad6c43c6d085a93186bfebf05f5139aeca35"
+      },
+      {
+        "role": "tp.collective_buffers",
+        "status": "PASSED",
+        "positions": 2,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "2df17ee7591b97965c4b14741cea10266a1d40443a962eda836dc95397b9eb34"
+      },
+      {
+        "role": "decoder.local_column_projection",
+        "status": "REFUSED",
+        "code": "M2_ZERO_HIT:visual.merger.linear_fc1",
+        "receipt_sha256": "1fc5b6eb6a2bd21aa7c9960a0ec30a34d1072d5f7f0f8bba8643bf884f2183a4"
+      },
+      {
+        "role": "decoder.mlp_output",
+        "status": "PASSED",
+        "positions": 128,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "6dfe1742d5eacf2aae54730c1f51c7b2305917645b7b3ecb543a056a3dec15b7"
+      },
+      {
+        "role": "decoder.generic_activation",
+        "status": "PASSED",
+        "positions": 512,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "4e743f7e0aada14478f2b0327aaceff433fefed17f87ece3572c57b9ee954acb"
+      },
+      {
+        "role": "decoder.logits",
+        "status": "PASSED",
+        "positions": 2,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "576dae91f4bdfb08303d21ce690ade4406df3e3cee14b311177ca2739f2b7755"
+      }
+    ],
+    "remaining_roles": {},
+    "qualification_granted": false
+  },
+  "qualification_granted": false,
+  "teardown_failures": [],
+  "review_sha256": "063307236e98f59e1f2a4870ed93240d30ca3a2a33b44f55aa2e002cda051e6d",
+  "role_counts": {
+    "PASSED": 16,
+    "REFUSED": 1
+  },
+  "all_role_positions_passed": false,
+  "bindings": {
+    "public_names": 65,
+    "exact_target_rows": 132,
+    "differing_rows": [
+      {
+        "rank": 0,
+        "public_name": "comm.allreduce_quant.entry",
+        "internal_name": "b3.row38.communication_quant.entry",
+        "expected": [],
+        "actual": [
+          "@tp"
+        ],
+        "targets_equal": false,
+        "rpc_ok": true,
+        "reason": null,
+        "live_identity_sha256": "a34d0c02dd1c3d2b0a62e19ca5086530b2012d8f3431c3558f7235430900c6f2",
+        "comparison_scope": "same-process object/function identities retained separately; addresses are not cross-process comparable"
+      },
+      {
+        "rank": 1,
+        "public_name": "comm.allreduce_quant.entry",
+        "internal_name": "b3.row38.communication_quant.entry",
+        "expected": [],
+        "actual": [
+          "@tp"
+        ],
+        "targets_equal": false,
+        "rpc_ok": true,
+        "reason": null,
+        "live_identity_sha256": "d5efc166a4f1ab59b961809b5485adddadd3ce33fc7d69f709cc48071cafbec2",
+        "comparison_scope": "same-process object/function identities retained separately; addresses are not cross-process comparable"
+      }
+    ]
+  },
+  "remaining": "decoder.local_column_projection: text request misses visual sites; decoder QKV outputs meet opaque custom operators not in current numeric-reader rules (GDN core / fused QKV RMSNorm RoPE). No causal claim of numerical cascade. Retain unvalidated; R1 21 runs still required under this identity.",
+  "binding_difference_explanation": "Two communication-entry rows: historical reference has [], actual live target is @tp on each rank. Actual entry consumption and restoration passed; do not rewrite historical target list."
+}
