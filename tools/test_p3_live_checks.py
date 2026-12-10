@@ -1,9 +1,40 @@
-import unittest,json,tempfile,types,sys
+import unittest,json,tempfile,types,sys,io,urllib.error
 from pathlib import Path
 from unittest.mock import patch
-from p3_live_checks import compare_bindings,run,physical_recovery
+from p3_live_checks import compare_bindings,run,physical_recovery,role_request,fixed_batch_warmup
 
 class Checks(unittest.TestCase):
+    def test_http_error_keeps_raw_body_and_diagnostics(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);(root/'p3-role-trials').mkdir();saved={};calls=[]
+            error=urllib.error.HTTPError('http://localhost',400,'Bad Request',{},io.BytesIO(b'{"error":"original"}'))
+            def request(*args,**kwargs):raise error
+            w=types.SimpleNamespace(ROOT=root,request=request,save=lambda n,v:saved.__setitem__(n,v))
+            m=types.SimpleNamespace(rpc=lambda action,payload:calls.append(action) or [])
+            with self.assertRaises(urllib.error.HTTPError) as caught:role_request(w,m,'recipe','role','owner')
+            self.assertIs(caught.exception,error)
+            self.assertEqual((root/'p3-role-trials/recipe-http-error.bin').read_bytes(),b'{"error":"original"}')
+            self.assertEqual(calls,['audit','status','evidence'])
+
+    def test_new_image_has_exactly_one_predeclared_batch_warmup(self):
+        foundation=types.ModuleType('contract_foundation_window');events=[]
+        foundation.zero=lambda rows:events.append('zero')
+        with tempfile.TemporaryDirectory() as d,patch.dict(sys.modules,{'contract_foundation_window':foundation}):
+            root=Path(d);(root/'state.json').write_text(json.dumps(dict(profile='qwen4')))
+            body=dict(prompt=['question']*8,max_tokens=4)
+            (root/'validation.json').write_text(json.dumps(dict(profiles=dict(b8=dict(request=body)))))
+            def save(n,v):events.append(('save',n,v))
+            w=types.SimpleNamespace(save=save)
+            m=types.SimpleNamespace(rpc=lambda action:events.append(action) or [])
+            q=types.SimpleNamespace(generate=lambda *args:events.append(('generate',args[-1])))
+            fixed_batch_warmup(w,m,q,root)
+            self.assertEqual(sum(isinstance(e,tuple) and e[0]=='generate' for e in events),1)
+            self.assertEqual(events[0][2]['warmup_runs'],1)
+            self.assertFalse(events[0][2]['adaptive_retries'])
+            self.assertEqual(events[-1],'zero')
+            events.clear();(root/'state.json').write_text(json.dumps(dict(profile='026')))
+            fixed_batch_warmup(w,m,q,root);self.assertEqual(events,[])
+
     def reference(self):
         return {'qwen38':{'rows':[{'rank':r,'public_name':'test','variants':[{'internal_name':'n','targets':['a'],'original_targets':['a']}]} for r in (0,1)]}}
     def observed(self):

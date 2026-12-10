@@ -7,7 +7,7 @@ from p3_batch_diagnostic import run, snapshot
 
 
 class BatchDiagnosticTests(unittest.TestCase):
-    def execute(self, rounds, reply):
+    def execute(self, rounds, reply, *, warmup=False):
         saved = {}; calls = []
         def request(*args, **kwargs):
             calls.append(kwargs)
@@ -23,7 +23,7 @@ class BatchDiagnosticTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, patch.dict('sys.modules', {'contract_foundation_window': foundation}):
             try:
                 run(w, m, q, {'quant.batch_scale_crowding': {'requests': [{'prompt': ['p'] * 8}]}},
-                    lambda *a, **kw: None, Path(d))
+                    lambda *a, **kw: None, Path(d), warmup=warmup)
             except AssertionError as e:
                 return saved, calls, str(e)
         return saved, calls, None
@@ -33,6 +33,13 @@ class BatchDiagnosticTests(unittest.TestCase):
         self.assertEqual(error, 'BATCH_NO_INJECTION_OUTPUT_VARIES')
         self.assertFalse(calls)
         self.assertFalse(saved['batch-diagnostic/no-injection-review.json']['all_equal'])
+
+    def test_fixed_warmup_not_adaptive_retry(self):
+        saved, calls, error = self.execute([[0], [1], [2], [2]], {}, warmup=True)
+        self.assertEqual(error, 'BATCH_NO_INJECTION_OUTPUT_VARIES')
+        self.assertFalse(calls)
+        self.assertEqual(saved['batch-diagnostic/plan.json']['warmup_runs'], 1)
+        self.assertFalse(saved['batch-diagnostic/plan.json']['adaptive_retries'])
 
     def test_failed_clean_retains_evidence_and_no_new_request(self):
         saved, calls, error = self.execute([[1], [1], [1]], {'recovery_required': True})

@@ -347,7 +347,7 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
             w.save('daily-catalogue-report.json',summary)
             save('DAILY_CATALOGUE_READY',available_names=len(summary['available_public_names']),step1_seconds=time.monotonic()-start)
             import p3_batch_diagnostic
-            p3_batch_diagnostic.run(w,m,q,all_records,save,root)
+            p3_batch_diagnostic.run(w,m,q,all_records,save,root,warmup=True)
             names=()
             durations=[]
             for index,public in enumerate(names):

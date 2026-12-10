@@ -1,6 +1,49 @@
 """Host-only P3 live binding and bounded role trials for a sealed candidate."""
 import json
+import urllib.error
 from pathlib import Path
+
+
+def failure_snapshot(w,m,label):
+    """Read-only diagnostics; never replace the first error or retry control."""
+    if m is None:return
+    for action in ('audit','status','evidence'):
+        try:w.save(label+'-'+action+'.json',m.rpc(action,{}))
+        except Exception as error:
+            w.save(label+'-'+action+'-error.json',dict(error=type(error).__name__+':'+str(error)))
+
+
+def role_request(w,m,internal,role,owner):
+    label='p3-role-trials/'+internal
+    try:
+        return w.request('/b3/control',dict(action='trial_role',payload=dict(name=internal,role=role,owner=owner)),timeout=300)
+    except urllib.error.HTTPError as error:
+        raw=error.read()
+        path=Path(w.ROOT)/(label+'-http-error.bin')
+        path.write_bytes(raw)
+        import hashlib
+        w.save(label+'-http-error.json',dict(status=error.code,body_sha256=hashlib.sha256(raw).hexdigest(),bytes=len(raw)))
+        failure_snapshot(w,m,label+'-after-error')
+        raise
+    except Exception:
+        failure_snapshot(w,m,label+'-after-error')
+        raise
+
+
+def fixed_batch_warmup(w,m,q,root):
+    """One prospectively fixed B8 warmup for the new-image validation profile."""
+    from contract_foundation_window import zero
+    state=Path(root)/'state.json'
+    if not state.exists() or json.loads(state.read_bytes()).get('profile')!='qwen4':return
+    body=json.loads((Path(root)/'validation.json').read_bytes())['profiles']['b8']['request']
+    assert isinstance(body.get('prompt'),list) and len(body['prompt'])==8,'B8_WARMUP_FIXED_COHORT'
+    label='p3-role-trials/b8-fixed-warmup'
+    w.save(label+'-plan.json',dict(warmup_runs=1,adaptive_retries=False,
+        reason='w13 cold first batch differed; w15 one fixed warmup plus three baselines and strict clean passed',
+        recovery_check='bitwise',qualification_granted=False))
+    zero(m.rpc('audit'))
+    q.generate(Path(root)/'p3-role-trials','b8-fixed-warmup',body)
+    audits=m.rpc('audit');w.save(label+'-audit.json',audits);zero(audits)
 
 
 def physical_recovery(reply,kind):
@@ -63,12 +106,14 @@ def run(w,m,q,registry,names,first,save,root,reference_path):
         if entry['public_name'] in names:
             representatives.setdefault(role,(internal,entry['public_name']))
         else:pending.setdefault(role,[]).append(entry['public_name'])
+    fixed_batch_warmup(w,m,q,root)
     baseline=q.generate(root/'p3-role-trials','baseline',first)
     results=[]
     for role,(internal,public) in representatives.items():
         save('P3_ROLE_TRIAL',phase='role_trial',item=public)
-        reply=w.request('/b3/control',dict(action='trial_role',payload=dict(name=internal,role=role,owner='p3-role-'+str(len(results)))),timeout=300)
+        reply=role_request(w,m,internal,role,'p3-role-'+str(len(results)))
         w.save('p3-role-trials/'+internal+'.json',reply)
+        if reply.get('exit_code')!=0:failure_snapshot(w,m,'p3-role-trials/'+internal+'-after-refusal')
         assert not reply.get('recovery_required'),'P3_ROLE_RECOVERY_REQUIRED'
         audits=m.rpc('audit');zero(audits)
         w.save('p3-role-trials/'+internal+'-audit.json',audits)

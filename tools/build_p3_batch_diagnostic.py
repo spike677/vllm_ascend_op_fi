@@ -8,7 +8,7 @@ def build():
     text = (ROOT / 'tools/p3_daily_window.py').read_text()
     old = "p3_live_checks.run(w,m,q,REGISTRY['recipes'],names,first,save,root,helper_dir/'p3-target-reference.json')"
     assert text.count(old) == 1
-    text = text.replace(old, "p3_batch_diagnostic.run(w,m,q,all_records,save,root)\n            names=()")
+    text = text.replace(old, "p3_batch_diagnostic.run(w,m,q,all_records,save,root,warmup=True)\n            names=()")
     text = text.replace('            import p3_live_checks\n',
                         '            import p3_batch_diagnostic\n')
     compile(text, 'p3_batch_diagnostic_window.py', 'exec')

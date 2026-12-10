@@ -17,13 +17,20 @@ def snapshot(w, rpc, label):
     return results
 
 
-def run(w, m, q, records, save, root):
+def run(w, m, q, records, save, root, *, warmup=False):
     from contract_foundation_window import zero
     body = records['quant.batch_scale_crowding']['requests'][0]
     assert isinstance(body['prompt'], list) and len(body['prompt']) == 8
     folder = Path(root) / 'batch-diagnostic'
     folder.mkdir(exist_ok=False)
     zero(m.rpc('audit'))
+    w.save('batch-diagnostic/plan.json', dict(warmup_runs=int(warmup), baseline_runs=3,
+        adaptive_retries=False, recovery_check='bitwise', qualification_granted=False))
+    if warmup:
+        save('BATCH_DIAGNOSTIC', phase='fixed_warmup')
+        q.generate(folder, 'cold-warmup', body)
+        snapshot(w, m.rpc, 'batch-diagnostic/cold-warmup')
+        zero(m.rpc('audit'))
     rounds = []
     for index in range(3):
         save('BATCH_DIAGNOSTIC', phase='no_injection_baseline', case=index)
@@ -33,6 +40,7 @@ def run(w, m, q, records, save, root):
     equal = rounds[0] == rounds[1] == rounds[2]
     w.save('batch-diagnostic/no-injection-review.json', dict(
         rounds=3, all_equal=equal, comparisons=[rounds[0] == value for value in rounds],
+        warmup_runs=int(warmup), adaptive_retries=False,
         same_request_choice_index_order=True, injection_attempted=False,
         qualification_granted=False))
     if not equal:

@@ -1,0 +1,58 @@
+{
+  "window": "w10",
+  "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+  "status": "PARTIAL_ROLE_VALIDATION",
+  "raw_manifest_sha256": "bab6ec32445ba3bd8e11d3ffc409c07b1c4319f01f7aed4271893e16d6cac81d",
+  "passed": [
+    {
+      "role": "decoder.dynamic_quant_projection",
+      "positions": 384,
+      "receipt_sha256": "bfd6cca0cd75c3de7158d889bc4aa57f386852507a562c5359102c1f0c8890b3"
+    }
+  ],
+  "refused": [
+    {
+      "role": "decoder.lm_head",
+      "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+      "positions": [
+        {
+          "rank": 0,
+          "site": "language_model.lm_head",
+          "applied": 1,
+          "consumed": 4,
+          "failed": 0,
+          "binding_progress": "bound",
+          "reason": "VALUE_CHANGE_NOT_OBSERVED",
+          "value_changed": false,
+          "guarded_nonowner": false,
+          "recovery_proven": true,
+          "operations": [],
+          "operation_scope": "LAST_64_CONSUMPTION_EVENTS; MAX_16_FOR_THIS_SITE",
+          "qualification_granted": false
+        },
+        {
+          "rank": 1,
+          "site": "language_model.lm_head",
+          "applied": 0,
+          "consumed": 4,
+          "failed": 0,
+          "binding_progress": "validated",
+          "reason": null,
+          "value_changed": false,
+          "guarded_nonowner": true,
+          "recovery_proven": true,
+          "operations": [],
+          "operation_scope": "LAST_64_CONSUMPTION_EVENTS; MAX_16_FOR_THIS_SITE",
+          "qualification_granted": false
+        }
+      ],
+      "recovery_proven": true
+    }
+  ],
+  "first_error": {
+    "error": "<HTTPError 400: 'Bad Request'>",
+    "phase": "role_trial"
+  },
+  "next_action": "Preserve LM-head numeric-effect wiring gap; capture original HTTP body and post-error audit for KV baseline in next same-sequence diagnostic.",
+  "qualification_granted": false
+}
