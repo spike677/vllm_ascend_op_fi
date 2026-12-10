@@ -4,6 +4,15 @@ import urllib.error
 from pathlib import Path
 
 
+def actual_members(rows):
+    assert rows and all(r.get('ok') is True for r in rows),'P3_GROUP_RPC_REJECTED'
+    members=tuple(rows[0]['value']['members'])
+    assert members and len(set(members))==len(members),'P3_GROUP_MEMBERS_INVALID'
+    assert sorted(r['rank'] for r in rows)==sorted(members),'P3_GROUP_MEMBER_MISSING'
+    assert all(tuple(r['value']['members'])==members for r in rows),'P3_GROUP_MEMBERS_DIVERGED'
+    return members
+
+
 def failure_snapshot(w,m,label):
     """Read-only diagnostics; never replace the first error or retry control."""
     if m is None:return
@@ -85,16 +94,19 @@ def compare_bindings(reference, observed):
         differing_rows=[r for r in rows if not r['rpc_ok'] or not r['targets_equal']],qualification_granted=False)
 
 
-def run(w,m,q,registry,names,first,save,root,reference_path):
+def run(w,m,q,registry,names,first,save,root,reference_path,*,per_variant=False):
     from fault_injection.b3.recipes import recipe
     from contract_foundation_window import zero
     (Path(root)/'p3-bindings').mkdir(parents=True,exist_ok=False)
     (Path(root)/'p3-role-trials').mkdir(parents=True,exist_ok=False)
+    group_rows=m.rpc('group',{})
+    members=actual_members(group_rows)
+    w.save('actual-workers.json',group_rows)
     observed={}
     save('P3_BINDING_CHECK',phase='live_binding')
     for internal in registry:
         value=w.request('/collective_rpc',dict(method='demoncat_b3',args=['role_bindings',{'name':internal}],timeout=170),timeout=180)
-        assert sorted(r['rank'] for r in value['results'])==[0,1],'P3_BINDING_RANK_SET'
+        assert sorted(r['rank'] for r in value['results'])==sorted(members),'P3_BINDING_RANK_SET'
         observed[internal]=value
         w.save('p3-bindings/'+internal+'.json',value)
     reference=json.loads(Path(reference_path).read_bytes())
@@ -104,14 +116,15 @@ def run(w,m,q,registry,names,first,save,root,reference_path):
     for internal,entry in registry.items():
         definition,_=recipe(internal);role=definition['scope']
         if entry['public_name'] in names:
-            representatives.setdefault(role,(internal,entry['public_name']))
+            representatives.setdefault(internal if per_variant else role,(internal,entry['public_name']))
         else:pending.setdefault(role,[]).append(entry['public_name'])
     config=json.loads((Path(root)/'validation.json').read_bytes())
     calibrated=all(p.get('recovery_check')=='engineering_observed_clean' for p in config['profiles'].values())
     if not calibrated and 'quant.batch_scale_crowding' in names:fixed_batch_warmup(w,m,q,root)
     baseline=None if calibrated else q.generate(root/'p3-role-trials','baseline',first)
     results=[]
-    for role,(internal,public) in representatives.items():
+    for _,(internal,public) in representatives.items():
+        definition,_=recipe(internal);role=definition['scope']
         save('P3_ROLE_TRIAL',phase='role_trial',item=public)
         reply=role_request(w,m,internal,role,'p3-role-'+str(len(results)))
         w.save('p3-role-trials/'+internal+'.json',reply)
@@ -147,7 +160,8 @@ def run(w,m,q,registry,names,first,save,root,reference_path):
             positions=reply.get('positions',[]),output_bitwise_restored=(reply.get('cleanup',{}).get('health_check',{}).get('bitwise_proven') if calibrated else True),
             recovery_method=reply.get('cleanup',{}).get('health_check',{}).get('method','bitwise' if not calibrated else None),all_rank_audit_zero=True))
     w.save('p3-role-trials/summary.json',dict(results=results,
-        remaining_roles={r:n for r,n in pending.items() if r not in representatives},
+        coverage_kind='NAMED_VARIANTS' if per_variant else 'ROLE_REPRESENTATIVES',
+        remaining_roles={r:n for r,n in pending.items() if r not in {recipe(i)[0]['scope'] for i,_ in representatives.values()}},
         remaining_reason='Needs its request profile and physical restoration evidence; not validated by R1',qualification_granted=False))
     save('P3_ROLE_CHECKS_COMPLETE',phase='R1_PENDING',role_trials_completed=len(results),
         role_validated_count=sum(r['exit_code']==0 for r in results),

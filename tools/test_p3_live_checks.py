@@ -1,7 +1,7 @@
 import unittest,json,tempfile,types,sys,io,urllib.error
 from pathlib import Path
 from unittest.mock import patch
-from p3_live_checks import compare_bindings,run,physical_recovery,role_request,fixed_batch_warmup
+from p3_live_checks import compare_bindings,run,physical_recovery,role_request,fixed_batch_warmup,actual_members
 
 class Checks(unittest.TestCase):
     def test_http_error_keeps_raw_body_and_diagnostics(self):
@@ -54,12 +54,14 @@ class Checks(unittest.TestCase):
         foundation=types.ModuleType('contract_foundation_window');foundation.zero=lambda rows:None
         with tempfile.TemporaryDirectory() as d,patch.dict(sys.modules,{'fault_injection.b3.recipes':recipes,'contract_foundation_window':foundation}):
             root=Path(d);reference=root/'reference.json';reference.write_text(json.dumps(self.reference()))
+            (root/'validation.json').write_text(json.dumps(dict(profiles={'text':{'recovery_check':'engineering_observed_clean'}})))
             def request(*args,**kw):
                 self.assertTrue((root/'p3-bindings').is_dir());return self.observed()['n']
             def save(name,value):(root/name).write_text(json.dumps(value))
             w=types.SimpleNamespace(request=request,save=save)
             q=types.SimpleNamespace(generate=lambda *args:[])
-            run(w,None,q,{'n':{'public_name':'test'}},[],{},lambda *a,**kw:None,root,reference)
+            m=types.SimpleNamespace(rpc=lambda *a:[{'rank':r,'ok':True,'value':{'members':[0,1]}} for r in (0,1)])
+            run(w,m,q,{'n':{'public_name':'test'}},[],{},lambda *a,**kw:None,root,reference)
             self.assertTrue((root/'p3-bindings/n.json').is_file())
             self.assertTrue((root/'p3-role-trials/summary.json').is_file())
     def test_physical_proof_required_after_weight_write(self):
@@ -69,5 +71,32 @@ class Checks(unittest.TestCase):
         self.assertTrue(physical_recovery(reply,'weight')['checked'])
         reply['cleanup']['ranks'][1]['value']['snapshots'][0]['restored_sha256']='b'*64
         with self.assertRaisesRegex(AssertionError,'BYTES_DIFFER'):physical_recovery(reply,'weight')
+
+    def test_named_variants_do_not_collapse_to_one_role(self):
+        recipes=types.ModuleType('fault_injection.b3.recipes');recipes.recipe=lambda n:({'scope':'same_role','kind':'activation'},'sha')
+        foundation=types.ModuleType('contract_foundation_window');foundation.zero=lambda rows:None
+        for per_variant,expected in ((False,1),(True,2)):
+            with tempfile.TemporaryDirectory() as d,patch.dict(sys.modules,{'fault_injection.b3.recipes':recipes,'contract_foundation_window':foundation}):
+                root=Path(d);reference=root/'reference.json';reference.write_text(json.dumps(self.reference()))
+                (root/'validation.json').write_text(json.dumps(dict(profiles={'text':{'recovery_check':'engineering_observed_clean'}})))
+                calls=[]
+                def request(path,payload,**kwargs):
+                    if path=='/collective_rpc':return self.observed()['n']
+                    calls.append(payload['payload']['name']);return dict(exit_code=4,code='REFUSED_BEFORE_ARM',recovery_required=False)
+                def save(name,value):(root/name).write_text(json.dumps(value))
+                w=types.SimpleNamespace(ROOT=root,request=request,save=save)
+                m=types.SimpleNamespace(rpc=lambda *a:[{'rank':r,'ok':True,'value':{'members':[0,1]}} for r in (0,1)] if a[0]=='group' else [])
+                run(w,m,None,{'n':{'public_name':'first'},'second':{'public_name':'second'}},['first','second'],{},lambda *a,**kw:None,root,reference,per_variant=per_variant)
+                self.assertEqual(len(calls),expected)
+                summary=json.loads((root/'p3-role-trials/summary.json').read_text())
+                self.assertEqual(len(summary['results']),expected)
+                self.assertTrue(all(r['exit_code']==4 for r in summary['results']))
+
+    def test_actual_noncontiguous_group_requires_every_member(self):
+        rows=[{'rank':r,'ok':True,'value':{'members':[2,4,6,8]}} for r in (2,4,6,8)]
+        self.assertEqual(actual_members(rows),(2,4,6,8))
+        with self.assertRaisesRegex(AssertionError,'MEMBER_MISSING'):actual_members(rows[:-1])
+        rows[-1]['value']['members']=[0,1]
+        with self.assertRaisesRegex(AssertionError,'MEMBERS_DIVERGED'):actual_members(rows)
 
 if __name__=='__main__':unittest.main()

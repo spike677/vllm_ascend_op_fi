@@ -20,9 +20,9 @@ def main():
     global CANDIDATE,MANIFEST
     parser=argparse.ArgumentParser();parser.add_argument('window');parser.add_argument('profile',choices=['qwen4','026'])
     parser.add_argument('--start',action='store_true');parser.add_argument('--measure',action='store_true');parser.add_argument('--names',nargs='+')
-    parser.add_argument('--group',choices=['r1','weights','logits','communication','attention'],default='r1')
+    parser.add_argument('--group',choices=['r1','variants','weights','logits','communication','attention'],default='r1')
     parser.add_argument('--candidate',default='p3-core-r3-20261210');args=parser.parse_args()
-    assert args.candidate not in ('p3-core-r7-20261210','p3-core-r7b-20261210'),'WITHDRAWN_RANGE_POLICY_CANDIDATE'
+    assert args.candidate not in ('p3-core-r7-20261210','p3-core-r7b-20261210','p3-core-r8c-20261210'),'WITHDRAWN_CANDIDATE'
     if args.group=='weights':
         raise ValueError('DAILY_WEIGHT_SNAPSHOT_ENDPOINT_NOT_YET_WIRED: prepare physical recovery proof before opening a window')
     assert args.candidate.replace('-','').isalnum() and args.candidate==args.candidate.lower(),'CANDIDATE_NAME_INVALID'
@@ -30,7 +30,7 @@ def main():
     identity=json.loads((CANDIDATE/'prepare.json').read_bytes());MANIFEST=identity['source_manifest_sha256']
     assert identity['candidate']==args.candidate and sha(CANDIDATE/'input.tar.gz')==identity['archive_sha256']
     if args.names:
-        if args.group=='r1':
+        if args.group in ('r1','variants'):
             from review_daily_window import NAMES
             allowed=NAMES
         else:
@@ -78,7 +78,7 @@ for name,expected in helpers.items():assert hashlib.sha256((controller/name).rea
 (controller/'helper-manifest.json').write_text(json.dumps(helpers,sort_keys=True,indent=2)+'\\n')
 import sys
 sys.path[:0]=[str(controller),str(candidate/'source/experiments/v11_20261206'),str(candidate/'source')]
-if group!='r1':
+if group not in ('r1','variants'):
  import daily_group_cases
  assert daily_group_cases.names(group)
 (controller/'measurement-manifest.json').write_text(json.dumps(measurement,sort_keys=True,indent=2)+'\\n')

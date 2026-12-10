@@ -44,7 +44,7 @@ result['archive']=dict(path=str(out),sha256=hashlib.sha256(out.read_bytes()).hex
     if review:assert review['source_manifest_sha256']==r['state']['source_manifest_sha256'],'REVIEW_IDENTITY_CHANGED'
     data['windows'][a.window]=dict(state=r['state'],items=r['items'],independent_review_pending=review is None,
         independent_review_sha256=hashlib.sha256(reviewed.read_bytes()).hexdigest() if review else None,
-        independent_status=review.get('daily',{}).get('status') if review else None,
+        independent_status=review.get('status',review.get('daily',{}).get('status')) if review else None,
         archive=r.get('archive') or previous.get('archive'))
     state.write_text(json.dumps(data,indent=2)+'\n')
     brief={k:r['state'].get(k) for k in ('status','phase','item','elapsed_seconds','first_error','window_closed','isolation_removed')}

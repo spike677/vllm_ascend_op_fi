@@ -204,5 +204,18 @@
   ],
   "allows_in_place_reset": false,
   "qualification_granted": false,
-  "next": "Complete lifetime and convolution/MTP joins; no runtime reset success inferred from an API name. Unknown state requires whole-instance rebuild."
+  "next": "Complete remaining lifetime branches; separate reset adapter needs its own all-worker real-device evidence. Source initialization is not a reset receipt.",
+  "source_initialization_alone_is_reset_proof": false,
+  "separate_reset_adapter": {
+    "candidate": "p3-core-r8a-20261210",
+    "source_commit": "9882cfda",
+    "mode": "STATE_RESET",
+    "status": "CPU_AND_TWO_IMAGES_PASSED_NPU_PENDING",
+    "scope": "FullAttentionSpec/MambaSpec floating cache; eager, exclusive drained instance, no speculative configuration; all pools/views verified before write",
+    "limitations": [
+      "QSA owners not covered",
+      "MTP excluded until dedicated source/lifetime review",
+      "quantized cache static scale excluded"
+    ]
+  }
 }

@@ -15,6 +15,7 @@ def rebuild_after_trial(w,m,reply,internal,bindings,restart):
     profile=config['recipes'][internal];plan=config['profiles'][profile]
     envelope=reply['inject']['verification']['calibration']
     folder='p3-role-trials/'+internal+'-recovery'
+    (Path(w.ROOT)/folder).mkdir(parents=True, exist_ok=True)
     events=[]
     class Actions:
         async def cleanup(self):

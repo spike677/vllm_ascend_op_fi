@@ -148,7 +148,7 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
     helper_hashes=json.loads((helper_dir/'helper-manifest.json').read_bytes())
     for rel,expected in helper_hashes.items():assert digest(helper_dir/rel)==expected,'CONTROLLER_HELPER_SHA:'+rel
     write(root/'controller-identity.json',dict(controller_sha256=digest(__file__),helpers=helper_hashes))
-    if group=='r1':names=tuple(m.NAMES)+tuple(q.NAMES)
+    if group in ('r1','variants'):names=tuple(m.NAMES)+tuple(q.NAMES)
     else:
         import daily_group_cases as grouped
         names=grouped.names(group)
@@ -384,7 +384,7 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
             import p3_live_checks
             remaining=list(requested_names) if requested_names else list(dict.fromkeys(v['public_name'] for v in REGISTRY['recipes'].values()))
             save(selected_role_names=remaining,role_only=True)
-            p3_live_checks.run(w,m,q,REGISTRY['recipes'],remaining,first,save,root,helper_dir/'p3-target-reference.json')
+            p3_live_checks.run(w,m,q,REGISTRY['recipes'],remaining,first,save,root,helper_dir/'p3-target-reference.json',per_variant=group=='variants')
             names=()
             durations=[]
             for index,public in enumerate(names):

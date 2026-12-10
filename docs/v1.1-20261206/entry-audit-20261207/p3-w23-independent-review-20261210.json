@@ -1,0 +1,56 @@
+{
+  "window": "w23",
+  "status": "FAILED",
+  "candidate": "p3-core-r8a-20261210",
+  "source_manifest_sha256": "fa6763eba69dffdf74b739797f5ecce6711dd7ee5843069d53c549c1d21dbf4b",
+  "originals_sha_verified": true,
+  "role_executed_count": 1,
+  "role_passed_count": 0,
+  "role_receipt_sha256": "8f9e6081809a726e0ac24c3bcacfb2591ada6cd10d26b00b3b1ca1c82a0d85e8",
+  "criteria_version": "PLAN-v1.1",
+  "injection": {
+    "exit_code": 0,
+    "positions": 384,
+    "consumed": 1920,
+    "failed": 0
+  },
+  "reset": {
+    "phase": "request_state_reset",
+    "expected_workers": [
+      0,
+      1
+    ],
+    "missing_workers": [],
+    "duplicate_workers": [],
+    "unexpected_workers": [],
+    "failed_workers": [
+      0,
+      1
+    ],
+    "still_enabled_workers": [],
+    "pending_cleanup_workers": [],
+    "workers": [
+      {
+        "rank": 0,
+        "ok": false,
+        "code": "'KVCacheGroup' object has no attribute 'kv_cache_spec'",
+        "owner": null,
+        "recovery_required": null
+      },
+      {
+        "rank": 1,
+        "ok": false,
+        "code": "'KVCacheGroup' object has no attribute 'kv_cache_spec'",
+        "owner": null,
+        "recovery_required": null
+      }
+    ],
+    "complete": false,
+    "recovery_proven": false
+  },
+  "recovery_mode": "UNRECOVERED",
+  "rebuild_error": "FileNotFoundError:[Errno 2] No such file or directory: '/home/dcat-q38-full-20261201/daily-20261209/w23/p3-role-trials/b3.row10.batch_scale_crowding-recovery/events.json'",
+  "window_closed": true,
+  "isolation_removed": true,
+  "qualification_granted": false
+}
