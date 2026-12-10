@@ -3,7 +3,7 @@
   "generated_by": "tools/generate_current_evidence_state.py",
   "evidence_index": "current-evidence-index.json",
   "historical_snapshot": "implementation-state-before-af-20261209.json",
-  "as_of": "2026-12-10T05:12:09.957628+00:00",
+  "as_of": "2026-12-10T05:23:40.982905+00:00",
   "directives": {
     "plan": "daily-capability-effective-plan-20261209.md",
     "A": "EVIDENCE_RECONCILED",
@@ -31,7 +31,7 @@
     "single_ca63_historical": 61,
     "V0_planned": 61,
     "V0_completed": 0,
-    "current_deployment_open_names": 56,
+    "current_deployment_open_names": 0,
     "total_public_names": 65
   },
   "functional": {
@@ -314,16 +314,16 @@
     "scope_note": "Owner manual start required."
   },
   "current_window": {
-    "status": "ITEM_RUNNING",
+    "status": "COMPLETED_WITH_ITEM_FAILURES",
     "started_at": "2026-12-10T03:53:58.229232+00:00",
     "container": "dcat-daily-w03",
     "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
     "candidate": "p3-components-r3-20261210",
     "profile": "026",
-    "window_closed": false,
-    "isolation_removed": false,
+    "window_closed": true,
+    "isolation_removed": true,
     "max_window_seconds": 7200,
-    "fault_active": true,
+    "fault_active": false,
     "completed": [
       "mlp.contribution_loss",
       "activation.bitflip_sign",
@@ -335,7 +335,9 @@
       "quant.activation_requant",
       "quant.saturation",
       "quant.requant_path",
-      "quant.scale_transfer_corruption"
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias",
+      "quant.batch_scale_crowding"
     ],
     "failed_items": [
       "projection.nonfinite",
@@ -368,20 +370,18 @@
       "quant.rounding_bias",
       "quant.batch_scale_crowding"
     ],
-    "remaining_names": [
-      "quant.rounding_bias",
-      "quant.batch_scale_crowding"
-    ],
-    "heartbeat": "2026-12-10T05:12:50.360177+00:00",
-    "elapsed_seconds": 4732.1309932909935,
+    "remaining_names": [],
+    "heartbeat": "2026-12-10T05:19:23.321675+00:00",
+    "elapsed_seconds": 5125.092466736998,
     "available_names": 56,
     "step1_seconds": 274.2382516099897,
-    "item": "quant.rounding_bias",
-    "phase": "fault",
+    "item": "quant.batch_scale_crowding",
+    "phase": "R1_COMPLETE",
     "injection_attempted": true,
     "clean_failed": false,
-    "case": 4,
-    "open_names": 56
+    "case": 15,
+    "ended_at": "2026-12-10T05:19:23.321649+00:00",
+    "open_names": 0
   },
   "qwen4": {
     "runtime_reasons": {
@@ -5927,12 +5927,12 @@
     "P1_current": {
       "evidence": "daily-capability-state-20261209.json",
       "report": {
-        "updated_at": "2026-12-10T05:12:09.957628+00:00",
+        "updated_at": "2026-12-10T05:23:40.982905+00:00",
         "generated_by": "tools/generate_daily_progress.py",
         "authority_sha256": "8562708889b8230a4085440b0ace93754ef848557c644816a52e326f4061735c",
         "P3_addendum_sha256": "eaacfa32a25aa2ff48c62970f231ed707ae1bfb82aca0200baecf42c40a8cc73",
         "phase": "P2",
-        "status": "DEVICE_WINDOW_RUNNING",
+        "status": "DEVICE_WINDOW_CLOSED",
         "candidate": {
           "name": "p3-components-r3-20261210",
           "source_byte_check_root": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\contracts-candidates\\p3-components-r3-20261210\\source",
@@ -5943,16 +5943,16 @@
           "local_product_drift": []
         },
         "window": {
-          "status": "ITEM_RUNNING",
+          "status": "COMPLETED_WITH_ITEM_FAILURES",
           "started_at": "2026-12-10T03:53:58.229232+00:00",
           "container": "dcat-daily-w03",
           "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
           "candidate": "p3-components-r3-20261210",
           "profile": "026",
-          "window_closed": false,
-          "isolation_removed": false,
+          "window_closed": true,
+          "isolation_removed": true,
           "max_window_seconds": 7200,
-          "fault_active": true,
+          "fault_active": false,
           "completed": [
             "mlp.contribution_loss",
             "activation.bitflip_sign",
@@ -5964,7 +5964,9 @@
             "quant.activation_requant",
             "quant.saturation",
             "quant.requant_path",
-            "quant.scale_transfer_corruption"
+            "quant.scale_transfer_corruption",
+            "quant.rounding_bias",
+            "quant.batch_scale_crowding"
           ],
           "failed_items": [
             "projection.nonfinite",
@@ -5997,19 +5999,17 @@
             "quant.rounding_bias",
             "quant.batch_scale_crowding"
           ],
-          "remaining_names": [
-            "quant.rounding_bias",
-            "quant.batch_scale_crowding"
-          ],
-          "heartbeat": "2026-12-10T05:12:50.360177+00:00",
-          "elapsed_seconds": 4732.1309932909935,
+          "remaining_names": [],
+          "heartbeat": "2026-12-10T05:19:23.321675+00:00",
+          "elapsed_seconds": 5125.092466736998,
           "available_names": 56,
           "step1_seconds": 274.2382516099897,
-          "item": "quant.rounding_bias",
-          "phase": "fault",
+          "item": "quant.batch_scale_crowding",
+          "phase": "R1_COMPLETE",
           "injection_attempted": true,
           "clean_failed": false,
-          "case": 4
+          "case": 15,
+          "ended_at": "2026-12-10T05:19:23.321649+00:00"
         },
         "per_item": [
           {
@@ -6529,7 +6529,7 @@
             "candidate": "p3-components-r3-20261210",
             "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
             "name": "mlp.contribution_loss",
-            "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+            "status": "INDEPENDENTLY_PASSED",
             "answer_changed": true,
             "restored": true,
             "audit_zero": true,
@@ -6537,14 +6537,15 @@
             "ppl_ratio": 3833.981414261556,
             "measurement_status": "RESTORED",
             "inject_seconds": 5.791020286997082,
-            "clean_seconds": 2.500845311995363
+            "clean_seconds": 2.500845311995363,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
           },
           {
             "window": "w03",
             "candidate": "p3-components-r3-20261210",
             "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
             "name": "activation.bitflip_sign",
-            "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+            "status": "INDEPENDENTLY_PASSED",
             "answer_changed": true,
             "restored": true,
             "audit_zero": true,
@@ -6552,14 +6553,15 @@
             "ppl_ratio": 0.9999453096919864,
             "measurement_status": "RESTORED",
             "inject_seconds": 7.794152646994917,
-            "clean_seconds": 3.057844868002576
+            "clean_seconds": 3.057844868002576,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
           },
           {
             "window": "w03",
             "candidate": "p3-components-r3-20261210",
             "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
             "name": "activation.zero",
-            "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+            "status": "INDEPENDENTLY_PASSED",
             "answer_changed": true,
             "restored": true,
             "audit_zero": true,
@@ -6567,14 +6569,15 @@
             "ppl_ratio": 242990.54539453748,
             "measurement_status": "RESTORED",
             "inject_seconds": 7.9960952370020095,
-            "clean_seconds": 3.0871003130014287
+            "clean_seconds": 3.0871003130014287,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
           },
           {
             "window": "w03",
             "candidate": "p3-components-r3-20261210",
             "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
             "name": "activation.random",
-            "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+            "status": "INDEPENDENTLY_PASSED",
             "answer_changed": true,
             "restored": true,
             "audit_zero": true,
@@ -6582,14 +6585,15 @@
             "ppl_ratio": 2232135.9169632564,
             "measurement_status": "RESTORED",
             "inject_seconds": 8.622868358987034,
-            "clean_seconds": 3.288056511999457
+            "clean_seconds": 3.288056511999457,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
           },
           {
             "window": "w03",
             "candidate": "p3-components-r3-20261210",
             "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
             "name": "activation.precision",
-            "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+            "status": "INDEPENDENTLY_PASSED",
             "answer_changed": true,
             "restored": true,
             "audit_zero": true,
@@ -6597,14 +6601,15 @@
             "ppl_ratio": 1413879.3621822656,
             "measurement_status": "RESTORED",
             "inject_seconds": 8.388873285992304,
-            "clean_seconds": 3.235518276997027
+            "clean_seconds": 3.235518276997027,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
           },
           {
             "window": "w03",
             "candidate": "p3-components-r3-20261210",
             "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
             "name": "projection.input_attenuation",
-            "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+            "status": "INDEPENDENTLY_PASSED",
             "answer_changed": true,
             "restored": true,
             "audit_zero": true,
@@ -6612,14 +6617,15 @@
             "ppl_ratio": 1185.455358944388,
             "measurement_status": "RESTORED",
             "inject_seconds": 8.019913252006518,
-            "clean_seconds": 3.035611207000329
+            "clean_seconds": 3.035611207000329,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
           },
           {
             "window": "w03",
             "candidate": "p3-components-r3-20261210",
             "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
             "name": "quant.scale_overestimate",
-            "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+            "status": "INDEPENDENTLY_PASSED",
             "answer_changed": true,
             "restored": true,
             "audit_zero": true,
@@ -6627,14 +6633,15 @@
             "ppl_ratio": 2954881.0483278236,
             "measurement_status": "RESTORED",
             "inject_seconds": 8.235289680989808,
-            "clean_seconds": 2.989764591999119
+            "clean_seconds": 2.989764591999119,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
           },
           {
             "window": "w03",
             "candidate": "p3-components-r3-20261210",
             "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
             "name": "quant.activation_requant",
-            "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+            "status": "INDEPENDENTLY_PASSED",
             "answer_changed": true,
             "restored": true,
             "audit_zero": true,
@@ -6642,14 +6649,15 @@
             "ppl_ratio": 1153649.4968166896,
             "measurement_status": "RESTORED",
             "inject_seconds": 9.464372404007008,
-            "clean_seconds": 3.4253060210030526
+            "clean_seconds": 3.4253060210030526,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
           },
           {
             "window": "w03",
             "candidate": "p3-components-r3-20261210",
             "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
             "name": "quant.saturation",
-            "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+            "status": "INDEPENDENTLY_PASSED",
             "answer_changed": true,
             "restored": true,
             "audit_zero": true,
@@ -6657,14 +6665,15 @@
             "ppl_ratio": 16044.44688492527,
             "measurement_status": "RESTORED",
             "inject_seconds": 10.314999299996998,
-            "clean_seconds": 3.5127610320050735
+            "clean_seconds": 3.5127610320050735,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
           },
           {
             "window": "w03",
             "candidate": "p3-components-r3-20261210",
             "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
             "name": "quant.requant_path",
-            "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+            "status": "INDEPENDENTLY_PASSED",
             "answer_changed": true,
             "restored": true,
             "audit_zero": true,
@@ -6672,14 +6681,15 @@
             "ppl_ratio": 6187.928723954788,
             "measurement_status": "RESTORED",
             "inject_seconds": 8.914941647002706,
-            "clean_seconds": 3.0214687260013307
+            "clean_seconds": 3.0214687260013307,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
           },
           {
             "window": "w03",
             "candidate": "p3-components-r3-20261210",
             "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
             "name": "quant.scale_transfer_corruption",
-            "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+            "status": "INDEPENDENTLY_PASSED",
             "answer_changed": true,
             "restored": true,
             "audit_zero": true,
@@ -6687,7 +6697,40 @@
             "ppl_ratio": 1185.455358944388,
             "measurement_status": "RESTORED",
             "inject_seconds": 8.50563919499109,
-            "clean_seconds": 2.955520621006144
+            "clean_seconds": 2.955520621006144,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
+          },
+          {
+            "window": "w03",
+            "candidate": "p3-components-r3-20261210",
+            "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+            "name": "quant.rounding_bias",
+            "status": "INDEPENDENTLY_PASSED",
+            "answer_changed": true,
+            "restored": true,
+            "audit_zero": true,
+            "delta_nll": 14.451257962733358,
+            "ppl_ratio": 1888433.0379963524,
+            "measurement_status": "RESTORED",
+            "inject_seconds": 9.692170950991567,
+            "clean_seconds": 3.612470039006439,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
+          },
+          {
+            "window": "w03",
+            "candidate": "p3-components-r3-20261210",
+            "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+            "name": "quant.batch_scale_crowding",
+            "status": "INDEPENDENTLY_PASSED",
+            "answer_changed": true,
+            "restored": true,
+            "audit_zero": true,
+            "delta_nll": 10.351623618805801,
+            "ppl_ratio": 31307.833563391017,
+            "measurement_status": "RESTORED",
+            "inject_seconds": 13.339085019993945,
+            "clean_seconds": 4.407768891003798,
+            "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
           }
         ],
         "failed_items": [
@@ -9918,6 +9961,15 @@
             "teardown_failure_count": 2,
             "teardown_reason": "SERVICE_RESTORE_FAILED",
             "evidence": ".codex-tmp/daily-20261209/w02/independent-review.json"
+          },
+          {
+            "window": "w03",
+            "status": "REVIEWED_WITH_TEARDOWN_FAILURES",
+            "receipt_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef",
+            "teardown_complete": false,
+            "teardown_failure_count": 1,
+            "teardown_reason": "SERVICE_RESTORE_FAILED",
+            "evidence": ".codex-tmp/daily-20261209/w03/independent-review.json"
           }
         ],
         "P3_parallel_additions": {
@@ -10061,7 +10113,7 @@
           },
           {
             "id": "P2",
-            "status": "RUNNING",
+            "status": "REVIEW_WINDOW",
             "windows_started": 3
           },
           {
@@ -10076,7 +10128,7 @@
             "product_integrated": false,
             "device_confirmation": false,
             "effective_plan": "p3-qwen4-prerequisites-20261210.md",
-            "effective_plan_sha256": "b70cde38424b28466c7bc603d9173d65116f36271617962893fd293e5e62c210",
+            "effective_plan_sha256": "ab8ed49d98e277a14f6439a0f79435706f6af0f34b8279aa49c201e175821015",
             "legacy_attribute_prototype_is_current_rule": false,
             "quant_qsa_classification": "INJECTION_TOOL_ADAPTATION_GAPS_NOT_MISSING_FRAMEWORK_COMPUTATION",
             "sequence": [
@@ -13882,12 +13934,12 @@
     "cache_scope": "deployment boot/rank/live object and functions/rules/profile/representative recipe; no L3 transfer"
   },
   "daily_plan": {
-    "updated_at": "2026-12-10T05:12:09.957628+00:00",
+    "updated_at": "2026-12-10T05:23:40.982905+00:00",
     "generated_by": "tools/generate_daily_progress.py",
     "authority_sha256": "8562708889b8230a4085440b0ace93754ef848557c644816a52e326f4061735c",
     "P3_addendum_sha256": "eaacfa32a25aa2ff48c62970f231ed707ae1bfb82aca0200baecf42c40a8cc73",
     "phase": "P2",
-    "status": "DEVICE_WINDOW_RUNNING",
+    "status": "DEVICE_WINDOW_CLOSED",
     "candidate": {
       "name": "p3-components-r3-20261210",
       "source_byte_check_root": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\contracts-candidates\\p3-components-r3-20261210\\source",
@@ -13898,16 +13950,16 @@
       "local_product_drift": []
     },
     "window": {
-      "status": "ITEM_RUNNING",
+      "status": "COMPLETED_WITH_ITEM_FAILURES",
       "started_at": "2026-12-10T03:53:58.229232+00:00",
       "container": "dcat-daily-w03",
       "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
       "candidate": "p3-components-r3-20261210",
       "profile": "026",
-      "window_closed": false,
-      "isolation_removed": false,
+      "window_closed": true,
+      "isolation_removed": true,
       "max_window_seconds": 7200,
-      "fault_active": true,
+      "fault_active": false,
       "completed": [
         "mlp.contribution_loss",
         "activation.bitflip_sign",
@@ -13919,7 +13971,9 @@
         "quant.activation_requant",
         "quant.saturation",
         "quant.requant_path",
-        "quant.scale_transfer_corruption"
+        "quant.scale_transfer_corruption",
+        "quant.rounding_bias",
+        "quant.batch_scale_crowding"
       ],
       "failed_items": [
         "projection.nonfinite",
@@ -13952,19 +14006,17 @@
         "quant.rounding_bias",
         "quant.batch_scale_crowding"
       ],
-      "remaining_names": [
-        "quant.rounding_bias",
-        "quant.batch_scale_crowding"
-      ],
-      "heartbeat": "2026-12-10T05:12:50.360177+00:00",
-      "elapsed_seconds": 4732.1309932909935,
+      "remaining_names": [],
+      "heartbeat": "2026-12-10T05:19:23.321675+00:00",
+      "elapsed_seconds": 5125.092466736998,
       "available_names": 56,
       "step1_seconds": 274.2382516099897,
-      "item": "quant.rounding_bias",
-      "phase": "fault",
+      "item": "quant.batch_scale_crowding",
+      "phase": "R1_COMPLETE",
       "injection_attempted": true,
       "clean_failed": false,
-      "case": 4
+      "case": 15,
+      "ended_at": "2026-12-10T05:19:23.321649+00:00"
     },
     "per_item": [
       {
@@ -14484,7 +14536,7 @@
         "candidate": "p3-components-r3-20261210",
         "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
         "name": "mlp.contribution_loss",
-        "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+        "status": "INDEPENDENTLY_PASSED",
         "answer_changed": true,
         "restored": true,
         "audit_zero": true,
@@ -14492,14 +14544,15 @@
         "ppl_ratio": 3833.981414261556,
         "measurement_status": "RESTORED",
         "inject_seconds": 5.791020286997082,
-        "clean_seconds": 2.500845311995363
+        "clean_seconds": 2.500845311995363,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
       },
       {
         "window": "w03",
         "candidate": "p3-components-r3-20261210",
         "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
         "name": "activation.bitflip_sign",
-        "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+        "status": "INDEPENDENTLY_PASSED",
         "answer_changed": true,
         "restored": true,
         "audit_zero": true,
@@ -14507,14 +14560,15 @@
         "ppl_ratio": 0.9999453096919864,
         "measurement_status": "RESTORED",
         "inject_seconds": 7.794152646994917,
-        "clean_seconds": 3.057844868002576
+        "clean_seconds": 3.057844868002576,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
       },
       {
         "window": "w03",
         "candidate": "p3-components-r3-20261210",
         "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
         "name": "activation.zero",
-        "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+        "status": "INDEPENDENTLY_PASSED",
         "answer_changed": true,
         "restored": true,
         "audit_zero": true,
@@ -14522,14 +14576,15 @@
         "ppl_ratio": 242990.54539453748,
         "measurement_status": "RESTORED",
         "inject_seconds": 7.9960952370020095,
-        "clean_seconds": 3.0871003130014287
+        "clean_seconds": 3.0871003130014287,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
       },
       {
         "window": "w03",
         "candidate": "p3-components-r3-20261210",
         "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
         "name": "activation.random",
-        "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+        "status": "INDEPENDENTLY_PASSED",
         "answer_changed": true,
         "restored": true,
         "audit_zero": true,
@@ -14537,14 +14592,15 @@
         "ppl_ratio": 2232135.9169632564,
         "measurement_status": "RESTORED",
         "inject_seconds": 8.622868358987034,
-        "clean_seconds": 3.288056511999457
+        "clean_seconds": 3.288056511999457,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
       },
       {
         "window": "w03",
         "candidate": "p3-components-r3-20261210",
         "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
         "name": "activation.precision",
-        "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+        "status": "INDEPENDENTLY_PASSED",
         "answer_changed": true,
         "restored": true,
         "audit_zero": true,
@@ -14552,14 +14608,15 @@
         "ppl_ratio": 1413879.3621822656,
         "measurement_status": "RESTORED",
         "inject_seconds": 8.388873285992304,
-        "clean_seconds": 3.235518276997027
+        "clean_seconds": 3.235518276997027,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
       },
       {
         "window": "w03",
         "candidate": "p3-components-r3-20261210",
         "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
         "name": "projection.input_attenuation",
-        "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+        "status": "INDEPENDENTLY_PASSED",
         "answer_changed": true,
         "restored": true,
         "audit_zero": true,
@@ -14567,14 +14624,15 @@
         "ppl_ratio": 1185.455358944388,
         "measurement_status": "RESTORED",
         "inject_seconds": 8.019913252006518,
-        "clean_seconds": 3.035611207000329
+        "clean_seconds": 3.035611207000329,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
       },
       {
         "window": "w03",
         "candidate": "p3-components-r3-20261210",
         "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
         "name": "quant.scale_overestimate",
-        "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+        "status": "INDEPENDENTLY_PASSED",
         "answer_changed": true,
         "restored": true,
         "audit_zero": true,
@@ -14582,14 +14640,15 @@
         "ppl_ratio": 2954881.0483278236,
         "measurement_status": "RESTORED",
         "inject_seconds": 8.235289680989808,
-        "clean_seconds": 2.989764591999119
+        "clean_seconds": 2.989764591999119,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
       },
       {
         "window": "w03",
         "candidate": "p3-components-r3-20261210",
         "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
         "name": "quant.activation_requant",
-        "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+        "status": "INDEPENDENTLY_PASSED",
         "answer_changed": true,
         "restored": true,
         "audit_zero": true,
@@ -14597,14 +14656,15 @@
         "ppl_ratio": 1153649.4968166896,
         "measurement_status": "RESTORED",
         "inject_seconds": 9.464372404007008,
-        "clean_seconds": 3.4253060210030526
+        "clean_seconds": 3.4253060210030526,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
       },
       {
         "window": "w03",
         "candidate": "p3-components-r3-20261210",
         "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
         "name": "quant.saturation",
-        "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+        "status": "INDEPENDENTLY_PASSED",
         "answer_changed": true,
         "restored": true,
         "audit_zero": true,
@@ -14612,14 +14672,15 @@
         "ppl_ratio": 16044.44688492527,
         "measurement_status": "RESTORED",
         "inject_seconds": 10.314999299996998,
-        "clean_seconds": 3.5127610320050735
+        "clean_seconds": 3.5127610320050735,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
       },
       {
         "window": "w03",
         "candidate": "p3-components-r3-20261210",
         "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
         "name": "quant.requant_path",
-        "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+        "status": "INDEPENDENTLY_PASSED",
         "answer_changed": true,
         "restored": true,
         "audit_zero": true,
@@ -14627,14 +14688,15 @@
         "ppl_ratio": 6187.928723954788,
         "measurement_status": "RESTORED",
         "inject_seconds": 8.914941647002706,
-        "clean_seconds": 3.0214687260013307
+        "clean_seconds": 3.0214687260013307,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
       },
       {
         "window": "w03",
         "candidate": "p3-components-r3-20261210",
         "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
         "name": "quant.scale_transfer_corruption",
-        "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+        "status": "INDEPENDENTLY_PASSED",
         "answer_changed": true,
         "restored": true,
         "audit_zero": true,
@@ -14642,7 +14704,40 @@
         "ppl_ratio": 1185.455358944388,
         "measurement_status": "RESTORED",
         "inject_seconds": 8.50563919499109,
-        "clean_seconds": 2.955520621006144
+        "clean_seconds": 2.955520621006144,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
+      },
+      {
+        "window": "w03",
+        "candidate": "p3-components-r3-20261210",
+        "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+        "name": "quant.rounding_bias",
+        "status": "INDEPENDENTLY_PASSED",
+        "answer_changed": true,
+        "restored": true,
+        "audit_zero": true,
+        "delta_nll": 14.451257962733358,
+        "ppl_ratio": 1888433.0379963524,
+        "measurement_status": "RESTORED",
+        "inject_seconds": 9.692170950991567,
+        "clean_seconds": 3.612470039006439,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
+      },
+      {
+        "window": "w03",
+        "candidate": "p3-components-r3-20261210",
+        "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+        "name": "quant.batch_scale_crowding",
+        "status": "INDEPENDENTLY_PASSED",
+        "answer_changed": true,
+        "restored": true,
+        "audit_zero": true,
+        "delta_nll": 10.351623618805801,
+        "ppl_ratio": 31307.833563391017,
+        "measurement_status": "RESTORED",
+        "inject_seconds": 13.339085019993945,
+        "clean_seconds": 4.407768891003798,
+        "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
       }
     ],
     "failed_items": [
@@ -17873,6 +17968,15 @@
         "teardown_failure_count": 2,
         "teardown_reason": "SERVICE_RESTORE_FAILED",
         "evidence": ".codex-tmp/daily-20261209/w02/independent-review.json"
+      },
+      {
+        "window": "w03",
+        "status": "REVIEWED_WITH_TEARDOWN_FAILURES",
+        "receipt_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef",
+        "teardown_complete": false,
+        "teardown_failure_count": 1,
+        "teardown_reason": "SERVICE_RESTORE_FAILED",
+        "evidence": ".codex-tmp/daily-20261209/w03/independent-review.json"
       }
     ],
     "P3_parallel_additions": {
@@ -18016,7 +18120,7 @@
       },
       {
         "id": "P2",
-        "status": "RUNNING",
+        "status": "REVIEW_WINDOW",
         "windows_started": 3
       },
       {
@@ -18031,7 +18135,7 @@
         "product_integrated": false,
         "device_confirmation": false,
         "effective_plan": "p3-qwen4-prerequisites-20261210.md",
-        "effective_plan_sha256": "b70cde38424b28466c7bc603d9173d65116f36271617962893fd293e5e62c210",
+        "effective_plan_sha256": "ab8ed49d98e277a14f6439a0f79435706f6af0f34b8279aa49c201e175821015",
         "legacy_attribute_prototype_is_current_rule": false,
         "quant_qsa_classification": "INJECTION_TOOL_ADAPTATION_GAPS_NOT_MISSING_FRAMEWORK_COMPUTATION",
         "sequence": [
