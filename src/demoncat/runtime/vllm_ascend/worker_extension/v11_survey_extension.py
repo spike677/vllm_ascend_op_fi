@@ -18,9 +18,19 @@ class V11SurveyExtension:
         if action == 'start':
             if getattr(self, '_dcat_contract_observer', None) is not None:
                 raise ValueError('CONTRACT_CAPTURE_ALREADY_EXISTS')
-            from fault_injection.b3.contract_observer import ReadonlyObserver
-            observer = ReadonlyObserver(self.model_runner.model, self.model_runner, rank=self.rank,
-                max_events=payload.get('max_events', 50000), max_bytes=payload.get('max_bytes', 64 * 1024 * 1024))
+            channels=payload.get('channels','legacy')
+            if channels not in ('legacy','three_channel'):
+                raise ValueError('CONTRACT_CAPTURE_CHANNELS_INVALID')
+            options=dict(rank=self.rank,max_events=payload.get('max_events',50000),max_bytes=payload.get('max_bytes',64*1024*1024))
+            if channels=='three_channel':
+                from fault_injection.b3.three_channel_observer import ThreeChannelObserver
+                from fault_injection.b3.readonly_api_profile import targets
+                points,missing=targets(self.model_runner.model)
+                observer=ThreeChannelObserver(self.model_runner.model,self.model_runner,api_targets=points,**options)
+                observer.api_inventory.extend(missing)
+            else:
+                from fault_injection.b3.contract_observer import ReadonlyObserver
+                observer=ReadonlyObserver(self.model_runner.model,self.model_runner,**options)
             observer.install()
             self._dcat_contract_observer = observer
             return observer.page(0, 1)

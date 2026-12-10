@@ -102,3 +102,5 @@ dispatch、python_api_wrapper、module_hook 同时启用，记录相同的 rank/
 负责人附件 536900d3-0c4e-49ab-8ede-508287513a23：A/B/开源阅读不再扩展新的文档任务；集中 P3-1 至 P3-4。下一候选为 p3-components-r1 加 Operator 融合残差归一化分类、日常下游变化警告与带原因码的控制器判定。先复测 w02 的 9 项，并对照 W8A8 结果；附 daily-r1 全量字节差异。w01 validation4 在下一新镜像窗口补测。Qwen4 只读窗口只依赖三通道观察器，注入仍等闭环。
 
 首次原件更正：w02 的 mlp.contribution_loss 产品 inject returncode/exit_code 均为 0，verification=HIT_OBSERVED_CONSUMPTION_PARTIAL、output_changed=true；空 AssertionError 来自测试控制器对该状态的严格断言。保留原结果，按新日常规则在新窗口重测，不倒改为通过。严格模式及消费计数不伪造。
+
+三通道接线更新：独立只读导出已接通；818 项 CPU 回归（814 通过、4 项镜像依赖跳过），Qwen4 镜像无设备检查通过。原始六项实验结论保留，产品接线证据追加在 p3-three-channel-cpu-20261210.json 的 product_integration。导出时只移除不可能存在于隔离命名空间的产品 adapter 注册表查询，保留专用只读 V1/V2 行映射；不打包 Runtime。实际 QSA 内部调用及三通道完整性仍待上卡。

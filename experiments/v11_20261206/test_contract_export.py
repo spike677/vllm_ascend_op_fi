@@ -34,6 +34,28 @@ class ExportTests(unittest.TestCase):
                 self.assertEqual(report['deployment']['public_name_count'],65)
                 self.assertFalse(report['injection_allowed'])
                 self.assertNotIn('C20',report['deployment']['foundation']['blocking_contracts'])
+                import torch
+                instance=worker.V11SurveyExtension()
+                instance.model_runner=Runner(ModelWithLogits());instance.rank=0
+                runner=instance.model_runner
+                runner.input_batch.req_id_to_index={'request-1':0}
+                request=types.SimpleNamespace(x=torch.ones(1,8),num_scheduled_tokens={'request-1':1})
+                baseline=runner.sample_tokens(runner.execute_model(request))
+                with patch.dict('os.environ',{'DCAT_CONTRACT_SURVEY_AUTHORITY':'dedicated-readonly-only'}):
+                    instance.dcat_v11_contract_capture('start',{'channels':'three_channel'})
+                    actual=runner.sample_tokens(runner.execute_model(request))
+                    receipt=instance.dcat_v11_contract_capture('stop')
+                    events=instance.dcat_v11_contract_capture('page',{'limit':256})['events']
+                self.assertTrue(torch.equal(baseline,actual))
+                self.assertTrue(receipt['complete'],receipt.get('capture_errors'))
+                self.assertGreater(receipt['channels']['dispatch'],0)
+                self.assertGreater(receipt['channels']['module_hook'],0)
+                logits=[e for e in events if e['kind']=='logits_boundary_result']
+                self.assertEqual(logits[0]['rows']['status'],'OBSERVED')
+                self.assertNotIn('dcatpfi_contract_survey.runner_adapters',sys.modules)
+                self.assertFalse((root/'dcatpfi_contract_survey/runtime.py').exists())
+                self.assertFalse(any(m._forward_hooks for m in runner.model.modules()))
+
             finally:
                 sys.path.remove(str(root))
                 for name in list(sys.modules):

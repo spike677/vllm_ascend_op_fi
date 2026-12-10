@@ -14,5 +14,62 @@
     "first exception preserved without replay",
     "API binding restored",
     "output and RNG unchanged"
-  ]
+  ],
+  "product_integration": {
+    "updated_at": "2026-12-10T04:11:43.493048+00:00",
+    "status": "CPU_AND_QWEN4_IMAGE_NO_DEVICE_PASSED",
+    "product_changed": true,
+    "cpu": {
+      "status": "PASSED",
+      "tests": 818,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4,
+      "seconds": 17.81300000002375
+    },
+    "cpu_receipt_sha256": "17cf070cfd6a397691d6b124b9db20b7bf899e239edd0f201364fb8d304ca29b",
+    "source_files": {
+      "fault_injection/b3/three_channel_observer.py": "054d2012acfce0eb16547ca937bf518d8c76e27910b868a8da374bf2373f9005",
+      "fault_injection/b3/readonly_api_profile.py": "5b3070073a825856e0bb5570b6948924b73a674a0a21b7d3fd61196f76f5c426",
+      "src/demoncat/runtime/vllm_ascend/worker_extension/v11_survey_extension.py": "b6eee145e7d247c9362feae399a744aa9f64f9ff9765c8feab64693b67fb4043",
+      "experiments/v11_20261206/export_contract_survey.py": "d7922ff05016d619e76e85eabbf04f8cc8e862b2fdaaa43c27ec234794077a9d",
+      "experiments/v11_20261206/test_contract_export.py": "eff41326483c7aac31e4b28d61c411848e892f6367a8ef82bc13a3145a6ac3f5",
+      "experiments/v11_20261206/test_three_channel_capture.py": "7aaa9898213e09b4d751c6194fd1b8b9b9a27ad50edd55f4c21ac23b670fc2cc"
+    },
+    "installed": {
+      "status": "PASSED",
+      "checks": [
+        "standalone capture",
+        "opaque inner call once",
+        "same output and RNG",
+        "no property execution",
+        "owned bindings removed",
+        "no injection imports"
+      ],
+      "channels": {
+        "control": 9,
+        "module_hook": 2,
+        "dispatch": 5,
+        "python_api_wrapper": 2
+      },
+      "unresolved_namespaces": 13,
+      "device": "CPU",
+      "npu_used": false,
+      "kit_manifest_sha256": "2305db9c124be690260e9c1f090e158bd096a4742887147029842e1f797abef1"
+    },
+    "installed_receipt_sha256": "cc529f18c3cc55be73d2a31498643027c849e342c4436b0884cd216047d16b9d",
+    "npu_verified": false,
+    "archive": {
+      "remote": "/home/dcat-q38-full-20261201/three-channel-kit-r1-20261210",
+      "archive_sha256": "fa65bc44176948a4e8d174f9d2698525155c82ff770177a2783162fb934c5474",
+      "kit_manifest_sha256": "2305db9c124be690260e9c1f090e158bd096a4742887147029842e1f797abef1",
+      "result": {
+        "exit_code": 0,
+        "seconds": 5.871346557003562,
+        "devices": [],
+        "running": false
+      }
+    },
+    "qualification_granted": false
+  }
 }

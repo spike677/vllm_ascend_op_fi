@@ -8,7 +8,7 @@ import tarfile
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 MODULES=('capability_inventory','model_profile','stack','environment','group',
          'deployment_bindings','entry_contract_catalog','contract_survey','contract_observer',
-         'readonly_v2_rows','source_contracts','reviewed_source_contracts','reviewed_source_contracts_030')
+         'readonly_v2_rows','three_channel_observer','readonly_api_profile','source_contracts','reviewed_source_contracts','reviewed_source_contracts_030')
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 
@@ -18,9 +18,23 @@ def export(output, definitions):
     provenance={}
     for name in MODULES:
         source=ROOT/'fault_injection/b3'/f'{name}.py'
-        target=package/source.name;target.write_bytes(source.read_bytes())
+        target=package/source.name
+        raw=source.read_bytes();transform='byte_identical'
+        if name=='contract_observer':
+            # An isolated kit has no product Runtime/adapter registration.
+            # Keep the dedicated readonly V1/V2 row observer, omit only this
+            # optional product registry lookup, and record the transformation.
+            lookup=('    from .runner_adapters import for_runner\n'
+                    '    adapter = for_runner(runner)\n'
+                    "    if adapter is not None and adapter.kind == 'prepared_batch':\n"
+                    '        return adapter.rows()\n')
+            text=raw.decode('utf8').replace('\r\n','\n')
+            assert text.count(lookup)==1,'READONLY_ADAPTER_LOOKUP_SOURCE_CHANGED'
+            raw=text.replace(lookup,'').encode('utf8')
+            transform='omit optional product adapter registry; isolated kit never registers a Runtime'
+        target.write_bytes(raw)
         provenance[str(target.relative_to(output))]=dict(source=str(source.relative_to(ROOT)).replace('\\','/'),
-            source_sha256=sha(source.read_bytes()),transform='byte_identical')
+            source_sha256=sha(source.read_bytes()),transform=transform)
     (package/'__init__.py').write_text('"""Isolated readonly survey: no injection Runtime or handlers are shipped."""\n')
     # Definitions are literal metadata, not executable handlers. Keep the exact
     # reviewed dictionary identities without importing the full fault runtime.
@@ -59,7 +73,7 @@ manifest=json.loads((root/'manifest.json').read_bytes())
 for name,digest in manifest.items():
     path=(root/name).resolve()
     assert path.is_relative_to(root) and hashlib.sha256(path.read_bytes()).hexdigest()==digest, name
-for name in ("capability_inventory","deployment_bindings","contract_survey","contract_observer","worker","recipes"):
+for name in ("capability_inventory","deployment_bindings","contract_survey","contract_observer","three_channel_observer","readonly_api_profile","worker","recipes"):
     loaded=importlib.import_module("dcatpfi_contract_survey."+name)
     assert pathlib.Path(loaded.__file__).resolve().is_relative_to(root)
 assert not any(n=="fault_injection" or n.startswith("fault_injection.") or n=="demoncat" or n.startswith("demoncat.") for n in sys.modules)
