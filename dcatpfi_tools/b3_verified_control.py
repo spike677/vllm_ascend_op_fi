@@ -106,9 +106,14 @@ class VerifiedControl(Control):
         statuses = None
         enabled = False
         original_failure = None
+        calibration = None
         try:
             await self.set_measurement(True)
-            baseline = await asyncio.wait_for(self.validation.run('baseline', plan, self), plan['timeout_seconds'])
+            if plan.get('recovery_check') == 'window_three_baselines':
+                from .b3_window_validation import baseline as window_baseline
+                baseline, calibration = await window_baseline(self.validation,plan,self)
+            else:
+                baseline = await asyncio.wait_for(self.validation.run('baseline', plan, self), plan['timeout_seconds'])
             if baseline.get('nonfinite'):
                 raise ProofRejected('M2_BASELINE_NONFINITE')
             initial = await self._controlled_command('enable', payload, started)
@@ -126,10 +131,18 @@ class VerifiedControl(Control):
             if type(self) is VerifiedControl:
                 from .b3_daily_consumer_result import finalize
                 evidence = finalize(evidence, baseline, fault, self.members)
-            self.recovery_context = dict(plan=plan, baseline=baseline, measurement=previous_measurement)
+            effect = None
+            if calibration is not None:
+                from .b3_window_recovery import assess
+                from .b3_window_validation import identity
+                if fault.get('nll_scores'):
+                    effect=assess(fault,calibration,identity(plan,self),self.members,phase='fault')
+                else:
+                    effect=dict(status=fault.get('nll_status','NLL_UNAVAILABLE'),delta_nll=None)
+            self.recovery_context = dict(plan=plan, baseline=baseline, measurement=previous_measurement, calibration=calibration)
             await self.set_measurement(previous_measurement)
             return dict(exit_code=0, ranks=statuses, service_healthy=True, mode=self.mode,
-                verification=dict(**evidence, baseline=baseline, fault=fault,
+                verification=dict(**evidence, baseline=baseline, fault=fault, calibration=calibration, effect=effect,
                     output_changed=baseline['output_sha256'] != fault['output_sha256'],
                     validation_manifest_sha256=plan['manifest_sha256']),
                 elapsed_seconds=time.monotonic() - started)
@@ -147,12 +160,13 @@ class VerifiedControl(Control):
                 restored = None
                 if enabled:
                     restored = await asyncio.wait_for(self.validation.run('restored', plan, self), plan['timeout_seconds'])
-                    self.check_restored(plan, baseline, restored)
+                    self.check_restored(plan, baseline, restored, calibration)
                     audit = clean_audit(await self.bounded_rpc('audit', {}), self.members)
                 await self.set_measurement(previous_measurement)
                 return dict(exit_code=4, code=original_failure, automatic_clean=enabled,
                     recovery_proven=True, state_unchanged=not enabled, service_healthy=True,
-                    verification=dict(baseline=baseline, restored=restored, audit=audit, cleanup=cleanup),
+                    verification=dict(baseline=baseline, restored=restored, audit=audit, cleanup=cleanup,
+                        calibration=calibration,calibration_attempts=getattr(self.validation,'window_calibration_originals',{})),
                     trial_statuses=statuses,
                     elapsed_seconds=time.monotonic() - started)
             except (Exception, asyncio.CancelledError) as cleanup_error:
@@ -160,11 +174,16 @@ class VerifiedControl(Control):
                 result['cleanup_error'] = str(cleanup_error) or type(cleanup_error).__name__
                 return result
 
-    @staticmethod
-    def check_restored(plan, baseline, restored):
+    def check_restored(self, plan, baseline, restored, calibration=None):
         if restored.get('nonfinite') is not False:
             raise RuntimeError('M2_RESTORED_OUTPUT_NONFINITE_OR_UNKNOWN')
         method = plan.get('recovery_check', 'bitwise')
+        if method == 'window_three_baselines':
+            from .b3_window_validation import identity
+            from .b3_window_recovery import assess
+            health = assess(restored,calibration,identity(plan,self),self.members,phase='restored')
+            if not health['passed']:raise RuntimeError('P3_OUTPUT_OUTSIDE_CALIBRATED_RANGE')
+            return health
         if method == 'bitwise' and (baseline is None or restored['output_sha256'] != baseline['output_sha256']):
             raise RuntimeError('M2_FULL_OUTPUT_NOT_RESTORED')
         if method not in ('bitwise','finite_health'):
@@ -188,12 +207,12 @@ class VerifiedControl(Control):
             await self.set_measurement(True)
             plan = context['plan']
             restored = await asyncio.wait_for(self.validation.run('restored', plan, self), plan['timeout_seconds'])
-            health = self.check_restored(plan, context['baseline'], restored)
+            health = self.check_restored(plan, context['baseline'], restored, context.get('calibration'))
             audit = clean_audit(await self.bounded_rpc('audit', {}), self.members)
             await self.set_measurement(context['measurement'])
             self.recovery_context = None
-            result.update(recovery_proven=health['bitwise_proven'], health_check=health,
-                verification=dict(baseline=context['baseline'], restored=restored, audit=audit),
+            result.update(recovery_proven=health['passed'] and health['method'] != 'finite_health', health_check=health,
+                verification=dict(baseline=context['baseline'], restored=restored, audit=audit, calibration=context.get('calibration')),
                 elapsed_seconds=time.monotonic()-started)
             return result
         except (Exception, asyncio.CancelledError) as error:

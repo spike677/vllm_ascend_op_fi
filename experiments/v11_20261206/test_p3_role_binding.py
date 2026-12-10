@@ -58,6 +58,18 @@ class BindingTests(unittest.TestCase):
         r=SemanticTargets(model,candidates=row,facts=facts);self.assertIn(path,[p for p,_ in r.resolve('decoder.dynamic_quant_projection')])
         self.assertFalse(next(x for x in r.binding_reports['decoder.dynamic_quant_projection'] if x.get('site')==path)['validated'])
 
+    def test_column_projection_excludes_vision_even_with_explicit_candidate(self):
+        from test_model_roles import ColumnParallelLinear
+        model,runner=model_fixture();model.visual.foreign=ColumnParallelLinear()
+        role='decoder.local_column_projection'
+        r=SemanticTargets(model,runner=runner)
+        pairs=r.resolve(role)
+        self.assertTrue(pairs)
+        self.assertTrue(all(p.startswith('language_model.model.layers.') for p,_ in pairs))
+        hint=candidate('visual.foreign','projection','visual.foreign',role)
+        with self.assertRaisesRegex(ValueError,'WRONG_PARENT|TEXT_DECODER_PARENT'):
+            SemanticTargets(model,runner=runner,candidates=hint).resolve(role)
+
     def test_full_visual_inventory_target_parity(self):
         root=Path(os.environ['DCAT_P3_FACTS_ROOT'])
         path=root/'.codex-tmp/contracts-evidence/ca03-readonly-w03/survey-before.json'
@@ -67,7 +79,10 @@ class BindingTests(unittest.TestCase):
             old=reference_class()(model,modules,runner);new=SemanticTargets(model,modules,runner)
             for name,d in RECIPES.items():
                 if d['kind']=='communication':continue
-                self.assertEqual(new.resolve(d['scope']),old.resolve(d['scope']),name)
+                expected=old.resolve(d['scope'])
+                if d['scope']=='decoder.local_column_projection':
+                    expected=[(p,m) for p,m in expected if any(p.startswith(next(p for p,m in modules.items() if m is l)+'.') for l in old.layers)]
+                self.assertEqual(new.resolve(d['scope']),expected,name)
                 compared+=1
         self.assertEqual(compared,130) # 65 internal model recipes x 2 ranks; two TP routes separate.
 

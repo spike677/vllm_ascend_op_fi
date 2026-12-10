@@ -1,4 +1,4 @@
-"""Immutable startup manifest for bounded internal validation, never NLL/PPL."""
+"""Immutable validation requests; PLAN-v1 adds fixed-reference NLL recovery."""
 import copy
 import hashlib
 import json
@@ -11,6 +11,9 @@ class ValidationRequests:
     def __init__(self, path, expected_sha256, invoke):
         self.invoke = invoke
         self.plans = {}
+        self.window_calibrations = {}
+        self.window_calibration_errors = {}
+        self.window_calibration_originals = {}
         self.error = None
         if not path:
             self.error = 'M2_STARTUP_VALIDATION_MANIFEST_REQUIRED'
@@ -28,7 +31,7 @@ class ValidationRequests:
                 raise ValueError('M2_VALIDATION_PROFILE_UNKNOWN')
             if set(profile) not in ({'request', 'timeout_seconds', 'endpoint'}, {'request', 'timeout_seconds', 'endpoint', 'recovery_check'}):
                 raise ValueError('M2_VALIDATION_PROFILE_FIELDS')
-            if profile.get('recovery_check','bitwise') not in ('bitwise','finite_health'):
+            if profile.get('recovery_check','bitwise') not in ('bitwise','finite_health','window_three_baselines'):
                 raise ValueError('M2_RECOVERY_CHECK_INVALID')
             timeout = profile['timeout_seconds']
             body = profile['request']
@@ -73,9 +76,16 @@ class ValidationRequests:
         return copy.deepcopy(self.plans[name])
 
     async def run(self, phase, plan, control):
+        if plan.get('recovery_check') == 'window_three_baselines':
+            from .b3_window_validation import run
+            return await run(self,phase,plan,control)
+        return await self._run(phase,plan,control)
+
+    async def _run(self, phase, plan, control):
         data = copy.deepcopy(plan['request'])
         rid = 'm2-' + phase + '-' + uuid.uuid4().hex
         data['request_id'] = rid
+        if plan.get('recovery_check') == 'window_three_baselines':data['return_token_ids'] = True
         body, evidence = await self.invoke(data, plan['endpoint'] == 'chat', control)
         prefix = ('chatcmpl-' if plan['endpoint'] == 'chat' else 'cmpl-') + rid
         values = by_rank(evidence, control.members)
@@ -85,6 +95,10 @@ class ValidationRequests:
         prompt=data.get('prompt')
         count=len(prompt) if plan['endpoint']=='completion' and isinstance(prompt,list) and prompt and not isinstance(prompt[0],int) else 1
         output = output_fingerprint(body, evidence, control.members, request_id=prefix,expected_choices=count)
-        return dict(request_ids=sorted(request_sets[0]), output_sha256=output['sha256'],
+        result = dict(request_ids=sorted(request_sets[0]), output_sha256=output['sha256'],
             output=output['result'], nonfinite=body.get('status') == 'NONFINITE_RESULT',
             phase=phase, profile=plan['profile'])
+        if plan.get('recovery_check') == 'window_three_baselines' and not result['nonfinite']:
+            from .b3_window_validation import reference_from
+            result['reference'] = reference_from(body,plan['endpoint'])
+        return result

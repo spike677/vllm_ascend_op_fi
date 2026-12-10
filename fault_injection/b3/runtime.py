@@ -78,7 +78,12 @@ class Consumption(TorchDispatchMode):
         from .daily_policy import enabled, warn
         if pending and enabled(r):
             from .daily_consumers import known
-            if not known(func._schema):
+            from .reviewed_component_readers import select
+            numeric = select(r,func._schema,args,kwargs)
+            if numeric is not None:
+                readers = {pointer(t) for t in tensors(numeric)}
+                pending = [(p,i) for p,i in pending if p in readers]
+            elif not known(func._schema):
                 warn(r,'UNKNOWN_OPERATOR_OBSERVED',operator=str(func._schema))
                 pending=[]
         result = func(*args, **kwargs)

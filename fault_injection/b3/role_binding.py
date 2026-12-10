@@ -123,6 +123,7 @@ class RoleBinder:
                 if kind=='quant' and path.rsplit('.',1)[-1] not in slots and not observed:continue
                 if kind=='quant_column' and not (lineage(module)&STRUCTURAL_TYPES['column'] and stored(module,'gather_output') is False):continue
                 parents=[l for l in r.layers if path.startswith(r.names[id(l)]+'.')]
+                if kind=='quant_column' and len(parents)!=1:continue
                 if kind=='native_geometry':
                     if len(parents)!=1:continue
                     from .model_roles import native_projection_width
@@ -178,6 +179,8 @@ class RoleBinder:
     def _guard(self,kind,role,slot,path,obj):
         # All candidate sources cross the same live geometry checks. These
         # checks do not replace the handler's dtype/layout/lifetime contract.
+        if kind=='quant_column' and sum(path.startswith(self.r.names[id(l)]+'.') for l in self.r.layers)!=1:
+            raise ValueError('B3_COLUMN_TEXT_DECODER_PARENT_REQUIRED')
         weight=stored(obj,'weight')
         ndim=getattr(weight,'ndim',None)
         if 'norm' in slot and ndim is not None and ndim!=1:

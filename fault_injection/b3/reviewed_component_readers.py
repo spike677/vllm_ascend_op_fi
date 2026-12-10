@@ -1,0 +1,45 @@
+"""Source-reviewed opaque input readers. Output buffers never count as reads."""
+import hashlib
+import sys
+from pathlib import Path
+
+SOURCES = {'gdn': [{'module': 'vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn', 'sha256': '1227d6f385a52296e9f08223544b1c5fdc7e8d9aa09a848e7a8e522a8dc51214'}, {'module': 'vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn', 'sha256': 'ab382eb452adb1466f68d0e9e303f70b2b5248f77f3e73f211ea07e94dfd3c92'}], 'gdn_impl': [{'module': 'vllm_ascend.ops.gdn', 'sha256': '4e0663d014503b49ce68e36b95a4dd728e33671983d4d8788db0dbfb9cea64f6'}, {'module': 'vllm_ascend.attention.gdn', 'sha256': 'e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40'}], 'qkv': [{'module': 'vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope', 'sha256': 'ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d'}, {'module': 'vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope', 'sha256': '695ee59e9c921cbf458933dc043751b80de76674fe19891ba022ca50d448a5cf'}], 'residual': [{'module': 'vllm_ascend.ops.register_custom_ops', 'sha256': 'ab93899f54889999cd767b0db01334ad46f20e29fca0d96ce0fee31538fe2a52'}, {'module': 'vllm_ascend.ops.register_custom_ops', 'sha256': '439e4554e3149d028dc73db1fb3c43f707a24e139a525c7295d9d167fd55093e'}]}
+
+
+def source_matches(runtime,key):
+    cache=getattr(runtime,'component_reader_source_cache',None)
+    if cache is None:cache=runtime.component_reader_source_cache={}
+    for record in SOURCES[key]:
+        module=sys.modules.get(record['module']);path=getattr(module,'__file__',None)
+        identity=(key,id(module),path,record['sha256'])
+        if identity not in cache:
+            try:cache[identity]=hashlib.sha256(Path(path).read_bytes()).hexdigest()==record['sha256']
+            except (TypeError,OSError):cache[identity]=False
+        if cache[identity]:return True
+    return False
+
+
+def numeric_arguments(name,arguments,*,reviewed):
+    if not reviewed:return None
+    if name=='vllm::qwen_gdn_attention_core':
+        required={'qkv_or_qkvz','b_or_ba','a_or_z_out','core_attn_out','layer_name','use_aiter'}
+        if set(arguments)!=required or arguments['use_aiter'] is not False:return None
+        return tuple(arguments[k] for k in ('qkv_or_qkvz','b_or_ba','a_or_z_out'))
+    if name=='vllm::triton_split_qkv_rmsnorm_mrope':
+        base={'qkv','q_weight','k_weight','cos_sin','num_q_heads','num_kv_heads','head_size','eps','mrope_section','is_interleaved','rope_dim','q_bias','k_bias','has_gate'}
+        if set(arguments) not in (base,base|{'positions','weight_offset'}):return None
+        return tuple(arguments.get(k) for k in ('qkv','q_weight','k_weight','cos_sin','q_bias','k_bias','positions'))
+    if name=='vllm::maybe_chunk_residual':return ()
+    return None
+
+
+def select(runtime,schema,args,kwargs):
+    keys={'vllm::qwen_gdn_attention_core':('gdn','gdn_impl'),
+          'vllm::triton_split_qkv_rmsnorm_mrope':('qkv',),
+          'vllm::maybe_chunk_residual':('residual',)}.get(schema.name)
+    if keys is None:return None
+    arguments={field.name:value for field,value in zip(schema.arguments,args)}
+    arguments.update(kwargs)
+    for field in schema.arguments:
+        if field.name not in arguments and field.has_default_value():arguments[field.name]=field.default_value
+    return numeric_arguments(schema.name,arguments,reviewed=all(source_matches(runtime,k) for k in keys))
