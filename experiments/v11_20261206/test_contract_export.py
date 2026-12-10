@@ -26,6 +26,11 @@ class ExportTests(unittest.TestCase):
             try:
                 survey=importlib.import_module('dcatpfi_contract_survey.contract_survey')
                 worker=importlib.import_module('dcatpfi_contract_survey.worker')
+                stack=importlib.import_module('dcatpfi_contract_survey.stack')
+                probe=stack.StackAdapter().check_source('readonly.unreviewed_fixture',str(root/'check.py'))
+                self.assertEqual(probe['status'],'UNKNOWN')
+                self.assertFalse(probe['admissible'])
+                self.assertIn('dcatpfi_contract_survey.reviewed_source_contracts_qwen4',sys.modules)
                 self.assertFalse(hasattr(worker.V11SurveyExtension,'dcat_v11_survey'))
                 self.assertFalse(hasattr(worker.V11SurveyExtension,'demoncat_b3'))
                 with patch('fault_injection.b3.runtime.Runtime.__init__',side_effect=AssertionError('product Runtime called')):

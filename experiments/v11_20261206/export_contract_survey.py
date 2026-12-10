@@ -8,7 +8,7 @@ import tarfile
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 MODULES=('capability_inventory','model_profile','stack','environment','group',
          'deployment_bindings','entry_contract_catalog','contract_survey','contract_observer',
-         'readonly_v2_rows','three_channel_observer','readonly_api_profile','source_contracts','reviewed_source_contracts','reviewed_source_contracts_030')
+         'readonly_v2_rows','three_channel_observer','readonly_api_profile','source_contracts','reviewed_source_contracts','reviewed_source_contracts_030','reviewed_source_contracts_qwen4')
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 
@@ -77,6 +77,9 @@ for name in ("capability_inventory","deployment_bindings","contract_survey","con
     loaded=importlib.import_module("dcatpfi_contract_survey."+name)
     assert pathlib.Path(loaded.__file__).resolve().is_relative_to(root)
 assert not any(n=="fault_injection" or n.startswith("fault_injection.") or n=="demoncat" or n.startswith("demoncat.") for n in sys.modules)
+from dcatpfi_contract_survey.stack import StackAdapter
+probe=StackAdapter().check_source("readonly.unreviewed_fixture",__file__)
+assert probe["status"]=="UNKNOWN" and not probe["admissible"]
 from dcatpfi_contract_survey.worker import V11SurveyExtension
 assert not hasattr(V11SurveyExtension,"demoncat_b3")
 print(json.dumps({"status":"READONLY_KIT_IMPORTS_AND_SHA_PASSED","files":len(manifest),"injection_available":False}))
