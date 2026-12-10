@@ -124,7 +124,7 @@ def reset(runtime, payload):
     runtime.request_state_reset_prepared = None
     runtime.fence()
     try:
-        with torch.no_grad():
+        with torch.inference_mode():
             for tensor in views:
                 tensor.zero_()
         runtime.fence()

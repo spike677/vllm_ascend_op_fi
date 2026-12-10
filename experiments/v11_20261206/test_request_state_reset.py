@@ -81,3 +81,14 @@ class RequestStateResetTests(unittest.TestCase):
     def test_same_name_foreign_spec_is_not_accepted(self):
         r=runtime();r.runner.kv_cache_config.kv_cache_groups[0].kv_cache_spec=type('FullAttentionSpec',(),{'__module__':'other_plugin'})()
         with self.assertRaisesRegex(ValueError,'SPEC_UNREVIEWED'):prepare(r)
+
+    def test_framework_inference_tensors_reset_in_inference_mode(self):
+        with torch.inference_mode():r=runtime()
+        p=self.payload()
+        with patch('fault_injection.b3.request_state_reset.verify_sources',return_value={}):
+            receipt=reset(r,p)
+            p.update(phase='commit',tokens={str(i):receipt['token'] for i in (2,4,6,8)})
+            result=reset(r,p)
+        self.assertTrue(result['request_state_resolved'])
+        self.assertFalse(r.quarantined)
+        self.assertTrue(all(t.count_nonzero()==0 for t in r.runner.kv_caches[0]))
