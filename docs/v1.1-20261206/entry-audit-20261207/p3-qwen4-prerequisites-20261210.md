@@ -62,3 +62,37 @@
 本地保存的 qsa.py SHA256 `41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f` 与现场 forward 身份相同。其 `_qsa_shared_dynamic_quant_with_output` 的非融合分支生成一个 PreparedLinearInput，再直接调用主投影的 quant_method.apply；索引投影直接或经 _run_qsa 接收预量化包。直接 apply 绕过 Module.forward，单加投影 forward hook 不足以覆盖它。融合投影是另一分支；下次只读窗口记录实际分支、量化 tensor/scale 的存储身份及消费者，不把源码分支存在当作现场数据共享证明。
 
 不打标签、不改 LATEST、不登记 L3；当前 P2 wheel 不受 P3 开发影响。
+
+## 三处开源核对后的执行修订（2026-12-10）
+
+依据负责人附件 fe725824-5161-4b1d-a238-a8346923f6c5；[固定源码与借鉴决定](open-source-adoption-decisions-20261210.md)。以下为待接线的完成标准，不算已经上线。P2 当前候选继续原样运行。
+
+### 定位、绑定与能力记录
+
+1. 候选来源固定为 structural_rule、reviewed_family_profile、user_json。家族档案保存 profile_id/revision、semantic_role、locator（provider/path/type/edge/tensor_selector/schema）、guards、已实现的 mutation_provider/scope_provider 和审查来源。用户 JSON 只提供明确路径及选择器，不能提供 PASS、validated 或跳过守卫的字段。
+2. 三种来源进入同一绑定器：真实对象和函数身份、结构/布局、实际调用、请求帧、真实读取者、所需恢复责任逐项验证。路径、类名和置信度仅帮助定位；不取首个候选。对同一真实对象重复发现可合并来源；不同对象均满足角色时报告歧义，不以分数抹掉语义冲突。
+3. 按公开项及具体位置保存进度。沿用现有目录准入状态，增加单独的绑定进度表达 observed → candidate → bound → validated，以及 ambiguous 原因；明确 unsupported 与 unknown。逐位置结果汇总，不用一个模型级布尔开关覆盖 QSA、普通投影和持久 KV。实际代码的枚举映射须列出，不能只写文档中的英文就声称已接线。
+4. 源码变化在日常模式仍为警告；同时按文件/旧新 SHA/关联契约和公开项生成差异审查清单，对应能力的 source_review 显示“源码未审”。该审查维度与命中/绑定进度分开；已有“看到了”记录不因此消失，也不被自动升级为“已审”。
+
+### Runner 的实际可达入口
+
+报告实际 runner 类与函数身份、eager/图重放、prefix 配置及本次命中/已计算 token、投机配置及 draft/target/commit 阶段，缺事实标 unknown。每个入口包含通道、可达/不可达/未知、原因与证据位置；区分配置推断和本次实际观测。
+
+以 execute/prepared/sample/logits 和模块/API/dispatch 入口为单位。空 housekeeping 步、prefix 复用跳过的 token、图重放不执行 Python、未适配的投机阶段分别解释；不能仅因 hook 零调用就判定路径错误。按现有 RunnerAdapter 提供帧事实，能力报告只消费这些事实，不重复实现执行步。
+
+### Qwen4 三通道只读观测
+
+dispatch、python_api_wrapper、module_hook 同时启用，记录相同的 rank/frame/site/父调用身份。重点为 ascend_qsa_shared_dynamic_quant、moe_forward_shared 及其真实内部调用；API 包装动态解析现有 Python 属性，保留一次原调用、原返回值和原异常，所有权一致才撤销。
+
+三通道记录分别统计，不能把同一调用相加成三次消费。保留已包装 API 清单、原函数身份、未解析项、缓存旧引用等已知覆盖限制、记录容量/溢出及完整性。只读观察不修改张量、RNG 或故障数学；不导入整个 msProbe 作为新产品依赖。先 CPU 不透明调用/缓存引用/异常撤销验证，再随既定 Qwen4 只读窗口验证，未上卡前不声称看到 QSA 内部。
+
+### A–D 验收矩阵
+
+| 场景 | 允许的实现变化 | 必须保留并核对的证据 | 当前对应任务 |
+|---|---|---|---|
+| A 改名 | 只改经过审查的家族档案，公共角色绑定器和故障实现不变 | 相同契约唯一绑定；同一真实读取者类别；效果、影响范围及恢复；新旧文件字节比较 | P3 三来源绑定、四组夹具；Qwen4 mlp/norm 仅在语义相同时算改名，不把 gated residual 代理伪称同实现 |
+| B 换 Runner | 仅 Runner 适配及所需身份声明，不改故障数学 | 同候选双镜像的实际帧/行映射、命中消费、完整恢复、双 rank 审计；差异逐项记录 | P2 + 0.26 对照；出现消费分类器差异时准确标为额外适配缺口，不硬称“只改 Runner 已通过” |
+| C 换实现 | 新增组件 provider 与能力声明 | 同一故障契约、真实布局/时点/读取者及恢复；共用原语未变；无法表达原契约则拒绝 | W8A8 选择器先做现有实现等价；FIA→QSA、W8A8→W4A8 分别适配，Q1 格式沿用 |
+| D 范围外 | 仅负例输入或配置 | 缺目标、多个候选、错布局、缓存/执行模式不支持时写入前拒绝；不替换成别的目标；全部参与 rank 状态明确 | CPU 与现场负例；未知不冒充支持 |
+
+每次评审固定四问：换了什么；哪些代码不变；复用了哪些实现和证据；哪些仍不支持。结果从原件生成，不能手工维护第二套通过数字。

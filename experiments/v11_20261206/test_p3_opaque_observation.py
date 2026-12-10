@@ -103,6 +103,68 @@ class OpaqueObservationTests(unittest.TestCase):
         self.assertEqual(inner, [])
         self.assertTrue(torch.equal(torch.ops.dcat_p3_readonly_probe.opaque(self.input), torch.round(self.input)))
 
+    def test_python_api_wrapper_sees_inner_call_while_dispatch_only_sees_outer(self):
+        from unittest.mock import patch
+        events, api_events, hooks = [], [], []
+        original_round = torch.round
+        original_mm = torch.mm
+        baseline = torch.ops.dcat_p3_readonly_probe.opaque(self.input)
+        before = torch.get_rng_state().clone()
+        calls = self.projection.calls
+        def wrapped_round(*args, **kwargs):
+            api_events.append(dict(channel='python_api_wrapper', name='torch.round'))
+            return original_round(*args, **kwargs)
+        def wrapped_mm(*args, **kwargs):
+            api_events.append(dict(channel='python_api_wrapper', name='torch.mm'))
+            return original_mm(*args, **kwargs)
+        handle = self.projection.register_forward_hook(lambda *args: hooks.append(True))
+        try:
+            with patch.object(torch, 'round', wrapped_round), patch.object(torch, 'mm', wrapped_mm):
+                with Recorder(events):
+                    result = torch.ops.dcat_p3_readonly_probe.opaque(self.input)
+        finally:
+            handle.remove()
+        self.assertEqual(events, ['dcat_p3_readonly_probe::opaque'])
+        self.assertEqual([e['name'] for e in api_events], ['torch.round', 'torch.mm'])
+        self.assertEqual(hooks, [])
+        self.assertEqual(self.projection.calls - calls, 1)
+        self.assertIs(torch.round, original_round)
+        self.assertIs(torch.mm, original_mm)
+        self.assertTrue(torch.equal(result, baseline))
+        self.assertTrue(torch.equal(torch.get_rng_state(), before))
+
+    def test_cached_python_reference_bypasses_later_api_wrapper(self):
+        from unittest.mock import patch
+        cached_round = torch.round
+        calls = []
+        def wrapped(*args, **kwargs):
+            calls.append(True)
+            return cached_round(*args, **kwargs)
+        with patch.object(torch, 'round', wrapped):
+            cached_result = cached_round(self.input)
+            self.assertEqual(calls, [])
+            dynamic_result = torch.round(self.input)
+        self.assertEqual(calls, [True])
+        self.assertTrue(torch.equal(cached_result, dynamic_result))
+        self.assertIs(torch.round, cached_round)
+
+    def test_python_api_failure_restores_binding_and_preserves_first_exception(self):
+        from unittest.mock import patch
+        original_mm = torch.mm
+        first = RuntimeError('CPU_API_FIRST_FAILURE')
+        calls = []
+        def failed(*args, **kwargs):
+            calls.append(True)
+            raise first
+        with patch.object(torch, 'mm', failed):
+            with self.assertRaises(RuntimeError) as caught:
+                torch.ops.dcat_p3_readonly_probe.opaque(self.input)
+        self.assertIs(caught.exception, first)
+        self.assertEqual(calls, [True])
+        self.assertEqual(self.projection.calls, 1)
+        self.assertIs(torch.mm, original_mm)
+        self.assertTrue(torch.equal(torch.ops.dcat_p3_readonly_probe.opaque(self.input), torch.round(self.input)))
+
 
 if __name__ == '__main__':
     unittest.main()
