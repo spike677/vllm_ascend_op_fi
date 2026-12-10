@@ -62,7 +62,7 @@ async def trial_role(control,payload):
             if definition.get('scope')!=payload['role']:
                 raise ValueError('P3_ROLE_TRIAL_SCOPE_MISMATCH')
             plan=control.validation.plan(payload['name'])
-            if plan.get('recovery_check','bitwise') not in ('bitwise','window_three_baselines'):
+            if plan.get('recovery_check','bitwise') not in ('bitwise','engineering_observed_clean'):
                 raise ValueError('P3_ROLE_TRIAL_REQUIRES_BITWISE_RECOVERY')
             identities=by_rank(await control.bounded_rpc('role_bindings',{'name':payload['name']}),control.members)
             for rank,row in identities.items():

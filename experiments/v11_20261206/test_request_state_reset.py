@@ -1,0 +1,49 @@
+import unittest
+from types import SimpleNamespace as NS
+from unittest.mock import patch
+import torch
+from fault_injection.b3.request_state_reset import reset, prepare
+
+
+def runtime():
+    spec = type('MambaSpec', (), {'__module__':'vllm.v1.kv_cache_interface'})()
+    caches = [torch.ones(2,3), torch.ones(2,4)]
+    runner=NS(vllm_config=NS(model_config=NS(enforce_eager=True),speculative_config=None),
+        cache_config=NS(cache_dtype='auto'), kv_caches=[caches],
+        compilation_config=NS(static_forward_context={'state':NS(kv_cache=caches)}),
+        kv_cache_config=NS(kv_cache_groups=[NS(layer_names=['state'],kv_cache_spec=spec,is_eagle_group=False)]))
+    return NS(runner=runner, model=torch.nn.Linear(3,4), owner=None,in_step=False,
+        runner_adapter=NS(require_idle=lambda:None), group=NS(members=(2,4,6,8)),rank=2,
+        boot_id='boot2',fence=lambda:None,quarantined=False)
+
+
+class RequestStateResetTests(unittest.TestCase):
+    def payload(self):return dict(phase='prepare',prefix_reset_confirmed=True,boot_ids={str(r):'boot'+str(r) for r in (2,4,6,8)})
+    def test_prepare_does_not_write_commit_clears_both_state_views(self):
+        r=runtime();before=r.model.weight.detach().clone();p=self.payload()
+        with patch('fault_injection.b3.request_state_reset.verify_sources',return_value={'CPU_FIXTURE':'test'}):
+            prepared=reset(r,p)
+            self.assertTrue(all(t.count_nonzero()>0 for t in r.runner.kv_caches[0]))
+            p.update(phase='commit',tokens={str(i):prepared['token'] for i in (2,4,6,8)})
+            done=reset(r,p)
+        self.assertTrue(done['request_state_resolved'])
+        self.assertTrue(all(t.count_nonzero()==0 for t in r.runner.kv_caches[0]))
+        self.assertTrue(torch.equal(before,r.model.weight))
+    def test_parameter_alias_and_unreviewed_spec_reject_before_write(self):
+        for change in ('alias','spec','active','draft'):
+            r=runtime()
+            if change=='alias':r.runner.kv_caches[0][0]=r.model.weight
+            if change=='spec':r.runner.kv_cache_config.kv_cache_groups[0].kv_cache_spec=NS()
+            if change=='active':r.owner='owner'
+            if change=='draft':r.runner.vllm_config.speculative_config=NS()
+            with self.assertRaises(ValueError):prepare(r)
+            self.assertTrue(r.runner.kv_caches[0][1].count_nonzero()>0)
+    def test_missing_prepare_or_changed_storage_rejects(self):
+        r=runtime();p=self.payload()
+        with patch('fault_injection.b3.request_state_reset.verify_sources',return_value={}):
+            prepared=reset(r,p)
+            p.update(phase='commit',tokens={'2':prepared['token']})
+            with self.assertRaisesRegex(ValueError,'ALL_PREPARES'):reset(r,p)
+            p['tokens']={str(i):prepared['token'] for i in (2,4,6,8)}
+            r.runner.kv_caches[0][0]=torch.ones(2,3)
+            with self.assertRaisesRegex(ValueError,'PREPARE_CHANGED'):reset(r,p)

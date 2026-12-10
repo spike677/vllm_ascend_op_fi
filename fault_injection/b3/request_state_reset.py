@@ -1,0 +1,116 @@
+"""Reset reviewed paged attention and Mamba storage after scheduler drain.
+
+This clears request-owned storage, never writes an old snapshot. Unreviewed
+cache specifications or speculative state require whole-instance recovery.
+"""
+import hashlib
+import inspect
+from pathlib import Path
+import sys
+
+SOURCE_HASHES = {'vllm.v1.worker.utils': ['1728dbbac7b8bf70f82679babeecaaef1901711b7244e9a6f61565e7374e125e', 'cdfcaa1dec57a2ce8751bed12aa21cbca10b2131ca66ee2dda86ec1076e7f753'], 'vllm.v1.kv_cache_interface': ['73b5967f23ff2d4526b984cf90c1203e550575e5f329650c8899269b8f78edcf', '93b5400d321a721d2b117ea0eeb528c867588e1bb2fc05b0cfc57eb7a8774e35'], 'vllm_ascend.worker.model_runner_v1': ['4699af75ac8b4b55283d55190365e93d13820a05888bfa65aea8746deabc4d3a'], 'vllm_ascend.worker.v2.model_runner': ['d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066']}  # Populated from the two archived installed-source manifests.
+
+
+def require(ok, code):
+    if not ok:
+        raise ValueError(code)
+
+
+def verify_sources(runtime):
+    modules = ('vllm.v1.worker.utils', 'vllm.v1.kv_cache_interface', type(runtime.runner).__module__)
+    result = {}
+    for name in modules:
+        module = sys.modules.get(name)
+        path = getattr(module, '__file__', None)
+        require(path and name in SOURCE_HASHES, 'P3_STATE_SOURCE_UNREVIEWED:' + name)
+        sha = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        require(sha in SOURCE_HASHES[name], 'P3_STATE_SOURCE_CHANGED:' + name)
+        result[name] = sha
+    return result
+
+
+def flatten(value):
+    import torch
+    if isinstance(value, torch.Tensor):
+        return [value]
+    require(isinstance(value, (tuple, list)), 'P3_STATE_CACHE_CONTAINER_UNREVIEWED')
+    return [t for child in value for t in flatten(child)]
+
+
+def prepare(runtime):
+    import torch
+    runner = runtime.runner
+    require(runtime.owner is None and not runtime.in_step, 'P3_STATE_INJECTOR_OR_STEP_ACTIVE')
+    runtime.runner_adapter.require_idle()
+    cfg = runner.vllm_config
+    require(cfg.model_config.enforce_eager is True, 'P3_STATE_EAGER_REQUIRED')
+    require(cfg.speculative_config is None, 'P3_STATE_SPECULATIVE_RESET_UNIMPLEMENTED')
+    require(runner.cache_config.cache_dtype in ('auto', 'bfloat16', 'float16'), 'P3_STATE_CACHE_DTYPE_UNREVIEWED')
+    groups = runner.kv_cache_config.kv_cache_groups
+    context = runner.compilation_config.static_forward_context
+    require(bool(groups), 'P3_STATE_CACHE_GROUPS_MISSING')
+    bound = []
+    names = []
+    for group in groups:
+        require(not getattr(group, 'is_eagle_group', False), 'P3_STATE_DRAFT_GROUP_UNIMPLEMENTED')
+        spec = group.kv_cache_spec
+        specs = getattr(spec, 'kv_cache_specs', None)
+        for name in group.layer_names:
+            item = specs[name] if isinstance(specs, dict) else spec
+            require(type(item).__module__ == 'vllm.v1.kv_cache_interface'
+                and type(item).__name__ in ('FullAttentionSpec', 'MambaSpec'),
+                'P3_STATE_SPEC_UNREVIEWED:' + type(item).__name__)
+            require(name in context, 'P3_STATE_FORWARD_CONTEXT_MISSING')
+            values = flatten(context[name].kv_cache)
+            require(values and all(t.numel() > 0 for t in values), 'P3_STATE_EMPTY_BINDING')
+            names.append(name)
+            bound.extend(values)
+    require(len(names) == len(set(names)), 'P3_STATE_DUPLICATE_LAYER')
+    # Every live view must be owned by the framework's pool, and no storage may
+    # alias a parameter. All checks run before the first write.
+    pool = flatten(runner.kv_caches)
+    pool_storage = {t.untyped_storage().data_ptr() for t in pool}
+    parameters = {t.untyped_storage().data_ptr() for t in runtime.model.parameters()}
+    require({t.untyped_storage().data_ptr() for t in bound} == pool_storage, 'P3_STATE_POOL_OWNERSHIP')
+    require(not pool_storage.intersection(parameters), 'P3_STATE_PARAMETER_ALIAS')
+    require(all(t.dtype in (torch.float16, torch.bfloat16, torch.float32)
+        and not t.requires_grad for t in bound), 'P3_STATE_TENSOR_LAYOUT_UNREVIEWED')
+    return names, bound
+
+
+def reset(runtime, payload):
+    import torch
+    require(set(payload) in ({'boot_ids', 'prefix_reset_confirmed', 'phase'},
+                            {'boot_ids', 'prefix_reset_confirmed', 'phase', 'tokens'})
+        and payload['prefix_reset_confirmed'] is True
+        and set(payload['boot_ids']) == {str(r) for r in runtime.group.members}
+        and payload['boot_ids'][str(runtime.rank)] == runtime.boot_id, 'P3_STATE_RESET_IDENTITY')
+    sources = verify_sources(runtime)
+    names, views = prepare(runtime)
+    identity = tuple((id(t), t.data_ptr(), tuple(t.shape), tuple(t.stride())) for t in views)
+    if payload['phase'] == 'prepare':
+        import uuid
+        token = uuid.uuid4().hex
+        runtime.request_state_reset_prepared = (token, identity)
+        return dict(rank=runtime.rank, boot_id=runtime.boot_id, prepared=True,
+                    token=token, layers=names, sources=sources)
+    require(payload['phase'] == 'commit' and set(payload.get('tokens', {})) == {str(r) for r in runtime.group.members},
+            'P3_STATE_RESET_ALL_PREPARES_REQUIRED')
+    require(getattr(runtime, 'request_state_reset_prepared', None) ==
+            (payload['tokens'][str(runtime.rank)], identity), 'P3_STATE_RESET_PREPARE_CHANGED')
+    runtime.request_state_reset_prepared = None
+    runtime.fence()
+    try:
+        with torch.no_grad():
+            for tensor in views:
+                tensor.zero_()
+        runtime.fence()
+        require(all(int(torch.count_nonzero(t).item()) == 0 for t in views), 'P3_STATE_ZERO_VERIFICATION_FAILED')
+    except Exception:
+        runtime.quarantined = True
+        raise
+    return dict(rank=runtime.rank, boot_id=runtime.boot_id, request_state_resolved=True,
+        evidence=dict(mode='STATE_RESET', layers=names, views=len(views),
+            logical_bytes=sum(t.numel()*t.element_size() for t in views),
+            all_views_zero_verified=True, sources=sources,
+            prefix_invalidated=True, old_snapshot_written=False))

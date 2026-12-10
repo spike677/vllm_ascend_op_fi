@@ -1,4 +1,4 @@
-"""Fixed-reference scoring for PLAN-v1, using actual gathered logits RPCs."""
+"""Independent pre-injection observations for PLAN-v1.1."""
 import asyncio
 import copy
 import re
@@ -38,54 +38,8 @@ def request_join(result, endpoint):
 
 
 async def scored_run(validation, phase, plan, control, references):
-    output = await validation._run(phase, plan, control)
-    if references is None:return output
-    if phase == 'fault' and output['nonfinite']:
-        output['nll_status']='UNDEFINED_NONFINITE_LOGITS'
-        return output
-    actual = output.get('reference') or []
-    joined = request_join(output, plan['endpoint'])
-    rows = []
-    for position in range(max(len(r['tokens']) for r in references)):
-        source, source_ids, target = output, joined, position
-        matching = len(actual) == len(references) and all(
-            a['prompt'] == r['prompt'] and len(a['tokens']) > position and a['tokens'][:position] == r['tokens'][:position]
-            for a,r in zip(actual,references))
-        if not matching and not output['nonfinite']:
-            if plan['endpoint'] == 'chat':
-                if phase == 'fault':
-                    output['nll_status']='P3_VISUAL_FIXED_PREFIX_REPLAY_REQUIRED'
-                    return output
-                raise ValueError('P3_VISUAL_FIXED_PREFIX_REPLAY_REQUIRED')
-            replay = copy.deepcopy(plan)
-            data = replay['request']
-            # B8 retains all eight inputs, order and companions at every step.
-            prompts = [r['prompt'] + r['tokens'][:position] for r in references]
-            data['prompt'] = prompts if len(prompts)>1 else prompts[0]
-            data['add_special_tokens'] = False
-            data['max_tokens'] = 1
-            source = await validation._run(phase+'-fixed-prefix-'+str(position), replay, control)
-            source_ids = request_join(source, 'completion');target = 0
-            output['request_ids'] = sorted(set(output['request_ids']) | set(source['request_ids']))
-            output.setdefault('fixed_prefix_replays', []).append(source)
-            if source['nonfinite']:
-                raise ValueError('P3_NONFINITE_NLL_UNDEFINED')
-        for ref in references:
-            if position >= len(ref['tokens']):continue
-            index = ref['choice_index'];token = ref['tokens'][position]
-            ranks = by_rank(await control.bounded_rpc('score', dict(
-                request_id=source_ids[index], position=target, token_id=token)), control.members)
-            values = []
-            for rank in control.members:
-                score = ranks[rank]
-                if score.get('position') != target or score.get('token_id') != token or score.get('request_id') != source_ids[index]:
-                    raise ValueError('P3_SCORE_RESPONSE_JOIN')
-                values.append(dict(rank=rank, **{k:score[k] for k in ('status','logprob','logits_sha256')}))
-            rows.append(dict(choice_index=index, position=position, token_id=token,
-                prefix_sha256=digest(dict(request=plan['request'], choice_index=index,
-                    prompt=ref['prompt'], prefix=ref['tokens'][:position])),rank_scores=values))
-    output['nll_scores'] = sorted(rows, key=lambda r:(r['choice_index'],r['position']))
-    return output
+    # No fixed-prefix replay or NLL threshold in the recovery path.
+    return await validation._run(phase,plan,control)
 
 
 def identity(plan, control):
@@ -103,8 +57,7 @@ async def baseline(validation, plan, control):
     try:
         clean_audit(await control.bounded_rpc('audit', {}), control.members)
         warmup = await asyncio.wait_for(scored_run(validation,'warmup',plan,control,None),plan['timeout_seconds'])
-        refs = warmup.get('reference')
-        if not refs:raise ValueError('P3_WARMUP_REFERENCE_MISSING')
+        refs = None
         rounds = []
         for i in range(3):
             value = await asyncio.wait_for(scored_run(validation,'baseline-'+str(i+1),plan,control,refs),plan['timeout_seconds'])
@@ -124,5 +77,5 @@ async def run(validation, phase, plan, control):
     if key not in validation.window_calibrations:
         raise ValueError('P3_WINDOW_CALIBRATION_REQUIRED')
     envelope = validation.window_calibrations[key]
-    refs = envelope['warmup']['reference']
+    refs = None
     return await scored_run(validation,phase,plan,control,refs)

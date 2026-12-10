@@ -56,6 +56,9 @@ class B3Extension:
             elif action=='role_bindings':
                 if set(payload)!={'name'}:raise ValueError('B3_ROLE_BINDINGS_PAYLOAD')
                 value=runtime.role_bindings(payload['name'])
+            elif action=='request_state_reset':
+                from fault_injection.b3.request_state_reset import reset
+                value=reset(runtime,payload)
             elif action=='status':value=runtime.status()
             elif action=='audit':value=runtime.audit()
             elif action=='evidence':value=runtime.evidence(payload.get('request_id'))

@@ -72,7 +72,8 @@ def install(api_server, *, error_protocol='vllm.entrypoints.openai.engine.protoc
                     if os.environ.get('DCAT_V11_CONTRACT_AUTHORITY')=='dedicated-contract-candidate':
                         from .b3_contract_control import ContractControl
                         controller=ContractControl
-                    control=controller(rpc,pause,resume,members=members,
+                    from .b3_request_state_recovery import for_engine
+                    control=controller(rpc,pause,resume,members=members,state_recovery=for_engine(engine),
                         mode=os.environ.get('DCAT_B3_MODE','daily'),validation=validation)
             return control
         router=APIRouter()

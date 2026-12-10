@@ -10,14 +10,23 @@ from .b3_inject_proof import ProofRejected, proof, clean_audit, by_rank
 
 
 class VerifiedControl(Control):
-    def __init__(self, *args, validation, **kwargs):
+    def __init__(self, *args, validation, state_recovery=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.validation = validation
+        self.state_recovery = state_recovery
         self.recovery_context = None
         self.role_trials = {}
+        self.worker_receipts = {}
 
     async def bounded_rpc(self, action, payload):
-        return await asyncio.wait_for(self.rpc(action, payload), 20)
+        from .b3_worker_receipts import summarize
+        try:
+            rows=await asyncio.wait_for(self.rpc(action,payload),20)
+        except Exception:
+            self.worker_receipts[action]=summarize([],self.members,phase=action)
+            raise
+        self.worker_receipts[action]=summarize(rows,self.members,phase=action)
+        return rows
 
     async def set_measurement(self, enabled):
         rows = await self.bounded_rpc('measurement', dict(enabled=enabled))
@@ -32,6 +41,7 @@ class VerifiedControl(Control):
             pass
         return dict(exit_code=5, code=reason, recovery_required=True,
             scheduler_paused=self.owned_pause, next_action='restart_dedicated_service',
+            worker_receipts=dict(self.worker_receipts),recovery_mode='UNRECOVERED',
             elapsed_seconds=time.monotonic() - started)
 
     async def quiesce(self):
@@ -94,6 +104,8 @@ class VerifiedControl(Control):
         try:
             definition, digest = self.selected(payload['name'])
             plan = self.validation.plan(payload['name'])
+            if plan.get('recovery_check')=='engineering_observed_clean' and not callable(self.state_recovery):
+                raise ValueError('P3_REVIEWED_STATE_RECOVERY_ADAPTER_REQUIRED')
         except (ValueError, KeyError) as error:
             return self.refused(str(error), started)
         previous = await self.bounded_rpc('status', {})
@@ -109,13 +121,21 @@ class VerifiedControl(Control):
         calibration = None
         try:
             await self.set_measurement(True)
-            if plan.get('recovery_check') == 'window_three_baselines':
+            if plan.get('recovery_check') == 'engineering_observed_clean':
                 from .b3_window_validation import baseline as window_baseline
                 baseline, calibration = await window_baseline(self.validation,plan,self)
             else:
                 baseline = await asyncio.wait_for(self.validation.run('baseline', plan, self), plan['timeout_seconds'])
             if baseline.get('nonfinite'):
                 raise ProofRejected('M2_BASELINE_NONFINITE')
+            if calibration is not None:
+                bindings=by_rank(await self.bounded_rpc('role_bindings',dict(name=payload['name'])),self.members)
+                boots={r['rank']:r['value']['boot_id'] for r in self.catalogue}
+                for rank,binding in bindings.items():
+                    if (binding.get('boot_id')!=boots[rank] or binding.get('recipe_sha256')!=digest
+                        or binding.get('role')!=definition['scope'] or not binding.get('targets')
+                        or not binding.get('identity_sha256')):
+                        raise ProofRejected('P3_ALL_WORKER_BINDING_UNPROVEN')
             initial = await self._controlled_command('enable', payload, started)
             if initial['exit_code'] != 0:
                 if not initial.get('recovery_required'):
@@ -135,10 +155,10 @@ class VerifiedControl(Control):
             if calibration is not None:
                 from .b3_window_recovery import assess
                 from .b3_window_validation import identity
-                if fault.get('nll_scores'):
+                if not fault.get('nonfinite'):
                     effect=assess(fault,calibration,identity(plan,self),self.members,phase='fault')
                 else:
-                    effect=dict(status=fault.get('nll_status','NLL_UNAVAILABLE'),delta_nll=None)
+                    effect=dict(status='INJECTED_NONFINITE_OUTPUT',delta_nll=None)
             self.recovery_context = dict(plan=plan, baseline=baseline, measurement=previous_measurement, calibration=calibration)
             await self.set_measurement(previous_measurement)
             return dict(exit_code=0, ranks=statuses, service_healthy=True, mode=self.mode,
@@ -159,6 +179,7 @@ class VerifiedControl(Control):
                 audit = clean_audit(await self.bounded_rpc('audit', {}), self.members)
                 restored = None
                 if enabled:
+                    state_recovery=await self.recover_request_state(plan)
                     restored = await asyncio.wait_for(self.validation.run('restored', plan, self), plan['timeout_seconds'])
                     self.check_restored(plan, baseline, restored, calibration)
                     audit = clean_audit(await self.bounded_rpc('audit', {}), self.members)
@@ -174,15 +195,26 @@ class VerifiedControl(Control):
                 result['cleanup_error'] = str(cleanup_error) or type(cleanup_error).__name__
                 return result
 
+    async def recover_request_state(self,plan):
+        if plan.get('recovery_check')!='engineering_observed_clean':return None
+        receipt=await asyncio.wait_for(self.state_recovery(plan,self),60)
+        from .b3_inject_proof import by_rank
+        workers=by_rank(receipt.get('workers'),self.members)
+        if not all(v.get('request_state_resolved') is True and v.get('evidence') for v in workers.values()):
+            raise RuntimeError('P3_REQUEST_STATE_RECOVERY_UNPROVEN')
+        if receipt.get('mode') not in ('CLEAN_ROLLBACK','STATE_RESET'):
+            raise RuntimeError('P3_IN_PROCESS_RECOVERY_MODE')
+        return receipt
+
     def check_restored(self, plan, baseline, restored, calibration=None):
         if restored.get('nonfinite') is not False:
             raise RuntimeError('M2_RESTORED_OUTPUT_NONFINITE_OR_UNKNOWN')
         method = plan.get('recovery_check', 'bitwise')
-        if method == 'window_three_baselines':
+        if method == 'engineering_observed_clean':
             from .b3_window_validation import identity
             from .b3_window_recovery import assess
             health = assess(restored,calibration,identity(plan,self),self.members,phase='restored')
-            if not health['passed']:raise RuntimeError('P3_OUTPUT_OUTSIDE_CALIBRATED_RANGE')
+            if not health['passed']:raise RuntimeError('P3_STABLE_OUTPUT_NOT_RESTORED')
             return health
         if method == 'bitwise' and (baseline is None or restored['output_sha256'] != baseline['output_sha256']):
             raise RuntimeError('M2_FULL_OUTPUT_NOT_RESTORED')
@@ -206,12 +238,15 @@ class VerifiedControl(Control):
             audit = clean_audit(await self.bounded_rpc('audit', {}), self.members)
             await self.set_measurement(True)
             plan = context['plan']
+            state_recovery=await self.recover_request_state(plan)
             restored = await asyncio.wait_for(self.validation.run('restored', plan, self), plan['timeout_seconds'])
             health = self.check_restored(plan, context['baseline'], restored, context.get('calibration'))
             audit = clean_audit(await self.bounded_rpc('audit', {}), self.members)
             await self.set_measurement(context['measurement'])
             self.recovery_context = None
-            result.update(recovery_proven=health['passed'] and health['method'] != 'finite_health', health_check=health,
+            result.update(recovery_mode=state_recovery['mode'] if state_recovery else 'CLEAN_ROLLBACK',
+                state_recovery=state_recovery,worker_receipts=dict(self.worker_receipts),
+                recovery_proven=health['passed'] and health['method'] != 'finite_health', health_check=health,
                 verification=dict(baseline=context['baseline'], restored=restored, audit=audit, calibration=context.get('calibration')),
                 elapsed_seconds=time.monotonic()-started)
             return result
