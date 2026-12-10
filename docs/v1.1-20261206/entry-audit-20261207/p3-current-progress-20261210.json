@@ -1,0 +1,64 @@
+{
+  "candidate": "p3-core-r6b-20261210",
+  "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+  "candidate_evidence": {
+    "path": "docs/v1.1-20261206/entry-audit-20261207/p3-r6b-candidate-20261210.json",
+    "sha256": "e0ab736c6b2ca36111d7eefccad906e903436c3d184cbd869b916894e033758a"
+  },
+  "windows": [
+    {
+      "window": "w18",
+      "profile": "026",
+      "status": "PASSED",
+      "phase": "ROLE_WINDOW_COMPLETE",
+      "item": "logits.inf",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 569.7057742500037,
+      "first_error": null,
+      "role_only": true,
+      "raw_controller_phase": "R1_COMPLETE",
+      "role_counts": {
+        "PASSED": 16,
+        "REFUSED": 1
+      },
+      "passed_positions": 1900,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+        "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+      }
+    },
+    {
+      "window": "w19",
+      "profile": "qwen4",
+      "status": "FAILED",
+      "phase": null,
+      "item": null,
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 0.03679644598742016,
+      "first_error": "OSError:[Errno 98] Address already in use",
+      "role_only": false
+    },
+    {
+      "window": "w20",
+      "profile": "qwen4",
+      "status": "STARTING",
+      "phase": null,
+      "item": null,
+      "window_closed": false,
+      "isolation_removed": false,
+      "elapsed_seconds": 277.53968014899874,
+      "first_error": null,
+      "role_only": true
+    }
+  ],
+  "qualification_granted": false,
+  "historical_r3_results": "Retained separately; not counted for this candidate.",
+  "pending": [
+    "Complete both-image role review including explicit refusals",
+    "Both-image R1 21 daily cycles with validation4 under this candidate",
+    "Observer OFF/ON/OFF",
+    "Framework-fact binding and actual new-model adaptation"
+  ]
+}
