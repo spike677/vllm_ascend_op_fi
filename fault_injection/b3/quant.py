@@ -169,7 +169,10 @@ class QuantMode(TorchDispatchMode):
                             return result
                     observe(self.r,self.site,original,result,'output')
                     self.r.pending[result.untyped_storage().data_ptr()]=(index,result)
-                else:self.r.counts[index,1].add_(1)  # This actual QMM consumed substituted arguments.
+                else:
+                    self.r.counts[index,1].add_(1)  # This actual QMM consumed substituted arguments.
+                    from .quant_component import consumed
+                    consumed(self.r,self.site,func._schema.name)
             return result
         return func(*args,**kwargs)
 
@@ -225,7 +228,15 @@ def validate_pairs(runtime, pairs):
 
 
 def install(runtime):
-    for site,module in validated_sites(runtime).items():
+    from .quant_component import select
+    from .prepared_runtime import declared_prepared_type
+    sites=validated_sites(runtime)
+    # Select all sites before installing any wrapper; incomplete/ambiguous
+    # facts must not leave a partially installed set of dispatchers.
+    selected={site:select(runtime,site,module,declared_prepared_type(runtime,module.quant_method.quant_method))
+              for site,module in sites.items()}
+    runtime.quant_components=selected
+    for site,module in sites.items():
         scheme=module.quant_method.quant_method
         original=scheme.apply
         from .prepared_runtime import install_producer,apply_prepared
@@ -261,4 +272,4 @@ def install(runtime):
                 if mode.calls!=1:mode.failed('B3_SINGLE_REAL_QMM_REQUIRED')
                 return result
             finally:quant_end(r,_site,ticket)
-        runtime._pin(scheme,'apply',apply,permanent=True)
+        runtime._pin(scheme,'apply',selected[site].bind(apply),permanent=True)

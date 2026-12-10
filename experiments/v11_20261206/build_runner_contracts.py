@@ -1,24 +1,26 @@
 """Generate C37 descriptions from reviewed originals, never from live candidates."""
 import hashlib
+import os
 from pathlib import Path
 import pprint
 from fault_injection.b3.source_contracts import describe_source
 
 ROOT = Path(__file__).resolve().parents[2]
+FACTS_ROOT = Path(os.environ.get('DCAT_P3_FACTS_ROOT', ROOT))
 SPECS = (
-    ('stored_batch', ROOT/'../../.codex-tmp/v11-stack026-actual/vllm_ascend/worker/model_runner_v1.py',
+    ('stored_batch', FACTS_ROOT/'../../.codex-tmp/v11-stack026-actual/vllm_ascend/worker/model_runner_v1.py',
      '4699af75ac8b4b55283d55190365e93d13820a05888bfa65aea8746deabc4d3a',
      ('NPUModelRunner.execute_model', 'NPUModelRunner.sample_tokens', 'NPUModelRunner._model_forward')),
-    ('prepared_batch', ROOT/'.codex-tmp/v2-source-review/vllm_ascend/worker/v2/model_runner.py',
+    ('prepared_batch', FACTS_ROOT/'.codex-tmp/v2-source-review/vllm_ascend/worker/v2/model_runner.py',
      'd19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066',
      ('NPUModelRunner.execute_model', 'NPUModelRunner.prepare_inputs', 'NPUModelRunner.sample_tokens', 'NPUModelRunner.sample')),
-    ('prepared_batch_base', ROOT/'.codex-tmp/v2-source-review/vllm/v1/worker/gpu/model_runner.py',
+    ('prepared_batch_base', FACTS_ROOT/'.codex-tmp/v2-source-review/vllm/v1/worker/gpu/model_runner.py',
      '50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72',
      ('GPUModelRunner.execute_model', 'GPUModelRunner.prepare_inputs', 'GPUModelRunner.sample_tokens', 'GPUModelRunner.sample')),
-    ('runtime_guard_wrappers', ROOT/'.codex-tmp/v2-source-review/vllm_ascend/observability/runtime_guard/hooks.py',
+    ('runtime_guard_wrappers', FACTS_ROOT/'.codex-tmp/v2-source-review/vllm_ascend/observability/runtime_guard/hooks.py',
      '6b333b616770ee28aa02836818c9a731f5d196c98697f605b35874ba28440525',
      ('runtime_guard_step', 'runtime_guard_sample_tokens')),
-    ('eplb_wrapper', ROOT/'.codex-tmp/v2-source-review/vllm/v1/worker/gpu/eplb_utils.py',
+    ('eplb_wrapper', FACTS_ROOT/'.codex-tmp/v2-source-review/vllm/v1/worker/gpu/eplb_utils.py',
      '65367fde1a944238598f5639b33ae23a86922e0c94e97fcf2aeff79fb9827931',
      ('step_eplb_after',)),
 )

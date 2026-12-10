@@ -1,14 +1,17 @@
 import copy
 import json
+import os
+from pathlib import Path
 import unittest
 from experiments.v11_20261206.component_model_design import ROOT, DOCS, OUT, INTERFACES, applicability, load, profile_v2, source_fact
+FACTS_ROOT=Path(os.environ.get('DCAT_P3_FACTS_ROOT',ROOT))
 
 
 class ComponentDesignTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog=load(DOCS/'entry-contract-catalog.json')
-        cls.surveys={g:load(ROOT/'.codex-tmp/v2-20261209'/g/'survey-before.json')
+        cls.surveys={g:load(FACTS_ROOT/'.codex-tmp/v2-20261209'/g/'survey-before.json')
                      for g in ('qwen38-w05','qwen4-w01')}
 
     def test_all_contracts_have_interface_and_original_binding(self):
@@ -52,7 +55,7 @@ class ComponentDesignTests(unittest.TestCase):
         self.assertTrue(all(r['implementation_state']=='SOURCE_CANDIDATE_ONLY' for r in static['profiles']))
         self.assertTrue(all(r['runner']=='UNKNOWN_NO_LIVE_RUNNER' for r in static['profiles']))
         with self.assertRaisesRegex(ValueError,'DEFINITION_MISSING'):
-            source_fact(ROOT/'.codex-tmp/v2-offline-032/vllm/transformers_utils/configs/deepseek_v41.py',['ImaginaryConfig'])
+            source_fact(FACTS_ROOT/'.codex-tmp/v2-offline-032/vllm/transformers_utils/configs/deepseek_v41.py',['ImaginaryConfig'])
 
     def test_all_65_targets_saved_without_claiming_new_resolver_equivalence(self):
         targets=load(OUT/'target-specs-baseline.json')

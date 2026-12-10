@@ -854,6 +854,8 @@ class Runtime:
         require(not self.in_step, 'B3_INFLIGHT_MODEL_STEP')
         adapter = getattr(self, 'runner_adapter', None)
         if adapter is not None:adapter.require_idle()
+        from .quant_component import clean as clean_quant_components
+        clean_quant_components(self)
         self.fence()
         require(not self.kv_ledger or not self.kv_ledger.entries, 'B3_KV_RELEASE_BARRIER_NOT_COMPLETED')
         require(self.native is None or self.native.count()==0,'B3_NATIVE_LIVE_REGIONS_RECOVERY_REQUIRED')
@@ -883,6 +885,7 @@ class Runtime:
         self.trace_pending.clear()
         from .prepared_runtime import clear_after_recovery
         clear_after_recovery(self)
+        clean_quant_components(self,restored=True)
         self.weight_trace_regions.clear();self.weight_trace_readers.clear()
         self.weight_pointers.clear()
         self.kv_pointers.clear()
@@ -912,6 +915,7 @@ class Runtime:
     def status(self):
         counts = self.counts.cpu().tolist() if hasattr(self, 'counts') else []
         from .execution_policy import summary as path_summary
+        from .quant_component import describe as describe_quant_components
         return dict(rank=self.rank, owner=self.owner, generation=self.generation,
                     recipe=self.recipe, recipe_sha256=self.recipe_sha256,
                     targets=[dict(name=n, applied=c[0], consumed=c[1], failed=c[2],
@@ -920,6 +924,7 @@ class Runtime:
                     auto_clean_pending=self.auto_clean_pending, daily_suspended=self.daily_suspended,
                     requests=list(self.requests), failure=self.failure, audit=self.audit(),
                     execution_paths=path_summary(self),
+                    quant_components=describe_quant_components(self),
                     consumer_failure_diagnostics=self.consumer_failure_diagnostics,
                     request_count=self.request_count,frame_count=self.frame_count,
                     count_basis='scheduled_frame',mode=self.mode,measurement=self.measurement,

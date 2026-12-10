@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "status": {
+      "const": "DOCUMENTATION_ONLY_NO_RUNTIME_ADMISSION"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "filename",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "implementation_sources": {
+      "type": "object",
+      "minProperties": 2,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "model_specific_points": {
+          "const": false
+        },
+        "names_are_reviewed_hints_only": {
+          "const": true
+        },
+        "binding_requires": {
+          "const": [
+            "structure",
+            "dataflow",
+            "actual_call",
+            "unambiguous_owner"
+          ]
+        },
+        "fidelity_is_not_qualification": {
+          "const": true
+        },
+        "entry_types": {
+          "const": [
+            "module_hook",
+            "visible_operator",
+            "parameter_storage",
+            "runner",
+            "component",
+            "native",
+            "control"
+          ]
+        },
+        "fidelity_levels": {
+          "const": [
+            "mechanism_equivalent",
+            "same_object_relocated",
+            "effect_proxy"
+          ]
+        },
+        "historical_missing_information_is_not_inferred": {
+          "const": true
+        }
+      },
+      "required": [
+        "model_specific_points",
+        "names_are_reviewed_hints_only",
+        "binding_requires",
+        "fidelity_is_not_qualification",
+        "entry_types",
+        "fidelity_levels",
+        "historical_missing_information_is_not_inferred"
+      ],
+      "additionalProperties": false
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 41,
+      "maxItems": 41,
+      "items": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 41
+          },
+          "reference_fault": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reference_status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reference_excerpt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "logical_object": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timing": {
+            "type": "string",
+            "minLength": 1
+          },
+          "readers_and_scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "recovery_obligations": {
+            "type": "string",
+            "minLength": 1
+          },
+          "acceptable_entries": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "priority": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "entry_type": {
+                  "enum": [
+                    "module_hook",
+                    "visible_operator",
+                    "parameter_storage",
+                    "runner",
+                    "component",
+                    "native",
+                    "control"
+                  ]
+                },
+                "fidelity": {
+                  "enum": [
+                    "mechanism_equivalent",
+                    "same_object_relocated",
+                    "effect_proxy"
+                  ]
+                },
+                "condition": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "priority",
+                "entry_type",
+                "fidelity",
+                "condition"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "current_implementations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "internal_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "public_names": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "entry_type": {
+                  "enum": [
+                    "module_hook",
+                    "visible_operator",
+                    "parameter_storage",
+                    "runner",
+                    "component",
+                    "native",
+                    "control"
+                  ]
+                },
+                "fidelity": {
+                  "enum": [
+                    "mechanism_equivalent",
+                    "same_object_relocated",
+                    "effect_proxy"
+                  ]
+                },
+                "handler": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "logical_scope": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "assessment": {
+                  "const": "STATIC_CONTRACT_REVIEW_NOT_RUNTIME_QUALIFICATION"
+                },
+                "difference": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "internal_name",
+                "public_names",
+                "entry_type",
+                "fidelity",
+                "handler",
+                "logical_scope",
+                "assessment",
+                "difference"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "current_registration": {
+            "enum": [
+              "REGISTERED",
+              "NOT_REGISTERED_IN_CURRENT_PUBLIC_LIBRARY"
+            ]
+          },
+          "equivalence_criteria": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "type": "string",
+                "minLength": 1
+              },
+              "timing": {
+                "type": "string",
+                "minLength": 1
+              },
+              "readers_and_scope": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recovery": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "object",
+              "timing",
+              "readers_and_scope",
+              "recovery"
+            ],
+            "additionalProperties": false
+          },
+          "suggested_change": {
+            "type": "string",
+            "minLength": 1
+          },
+          "historical_related_rows": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 41
+            }
+          }
+        },
+        "required": [
+          "row",
+          "reference_fault",
+          "reference_status",
+          "reference_excerpt",
+          "logical_object",
+          "timing",
+          "readers_and_scope",
+          "recovery_obligations",
+          "acceptable_entries",
+          "current_implementations",
+          "current_registration",
+          "equivalence_criteria",
+          "suggested_change",
+          "historical_related_rows"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "source",
+    "implementation_sources",
+    "policy",
+    "contracts"
+  ],
+  "additionalProperties": false
+}

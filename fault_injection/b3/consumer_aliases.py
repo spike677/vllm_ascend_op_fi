@@ -34,6 +34,8 @@ def consumed(runtime,pointer,reader):
     roots=origins(runtime);root=roots.get(pointer,pointer)
     index=runtime.pending[pointer][0]
     runtime.counts[index,1].add_(1)
+    from .quant_component import consumed_index
+    consumed_index(runtime,index,reader)
     if getattr(runtime,'acceptance_trace',None) is not None:runtime._trace_consumed(pointer,reader)
     for p in list(runtime.pending):
         if roots.get(p,p)==root:runtime.pending.pop(p);roots.pop(p,None)

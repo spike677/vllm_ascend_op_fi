@@ -58,11 +58,11 @@ class QuantTraceTests(unittest.TestCase):
     def test_input_route_proves_real_dynamic_quant_reader_and_private_restore(self):
         class AscendW8A8DynamicLinearMethod:
             def apply(self,layer,x):
-                q,s=dynamic_quant(x);return qmm(q,layer.weight,layer.scale,s)
-        layer=types.SimpleNamespace(weight=torch.ones((4,2),dtype=torch.int8),scale=torch.ones(2),
+                q,s=dynamic_quant(x);return qmm(q,layer.weight,layer.weight_scale,s)
+        layer=types.SimpleNamespace(weight=torch.ones((4,2),dtype=torch.int8),weight_scale=torch.ones(2),
             quant_method=types.SimpleNamespace(quant_method=AscendW8A8DynamicLinearMethod()))
         x=torch.tensor([[1.,4.,2.,3.],[9.,-4.,3.,1.]],dtype=torch.bfloat16);before=x.clone()
-        r=self.runtime('input_gain');r.recipe['kind']='input';r.owner='o';r.generation=1
+        r=self.runtime('input_gain');r.recipe['kind']='input';r.owner='o';r.generation=1;r.rank=0
         r.trace_pending={};r.targets=['site'];r.weight_pointers={};r.weight_trace_readers={};r.kv_pointers={};r.kv_ledger=None
         r.model_device=torch.device('cpu');r.target_cache={'input':[('site',layer)]}
         r.catalogue={'input':{'recipe':r.recipe}};r._pin=lambda obj,name,fn,**kw:setattr(obj,name,fn)

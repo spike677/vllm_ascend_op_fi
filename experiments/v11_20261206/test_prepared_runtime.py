@@ -35,7 +35,7 @@ class AscendW8A8DynamicLinearMethod:
 def setup(handler,scheme=None):
     scheme=scheme or AscendW8A8DynamicLinearMethod()
     layer=types.SimpleNamespace(weight=torch.tensor([[1,2],[3,4],[-1,2],[3,-2]],dtype=torch.int8),weight_scale=torch.tensor([.2,.4]),quant_method=types.SimpleNamespace(quant_method=scheme))
-    r=types.SimpleNamespace(owner='owner',generation=1,sequence=1,request_ids=['a','b'],in_step=True,
+    r=types.SimpleNamespace(rank=0,owner='owner',generation=1,sequence=1,request_ids=['a','b'],in_step=True,
         recipe={'kind':'quant','handler':handler},indices={'site':0},counts=torch.zeros((1,3),dtype=torch.int64),
         pending={},failure=None,acceptance_trace=None,permanent_bindings=[],model_device=torch.device('cpu'),
         weight_pointers={},kv_pointers={},measurement=False,kv_ledger=None)
