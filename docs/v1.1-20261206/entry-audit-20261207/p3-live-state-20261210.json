@@ -439,14 +439,14 @@
     },
     "w12": {
       "state": {
-        "status": "STARTING",
+        "status": "FAILED",
         "started_at": "2026-12-10T09:22:08.642081+00:00",
         "container": "dcat-daily-w12",
         "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
         "candidate": "p3-core-r3-20261210",
         "profile": "qwen4",
-        "window_closed": false,
-        "isolation_removed": false,
+        "window_closed": true,
+        "isolation_removed": true,
         "max_window_seconds": 7200,
         "fault_active": false,
         "completed": [],
@@ -503,8 +503,50 @@
           "quant.rounding_bias",
           "quant.batch_scale_crowding"
         ],
-        "heartbeat": "2026-12-10T09:22:39.185573+00:00",
-        "elapsed_seconds": 30.54352681399905
+        "heartbeat": "2026-12-10T09:28:07.391069+00:00",
+        "elapsed_seconds": 358.7490116669942,
+        "available_names": 55,
+        "step1_seconds": 325.40276412099774,
+        "phase": "role_trial",
+        "item": "quant.batch_scale_crowding",
+        "first_error": "AssertionError:P3_ROLE_RECOVERY_REQUIRED",
+        "ended_at": "2026-12-10T09:28:07.391046+00:00"
+      },
+      "items": [],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w12-originals.tar.gz",
+        "sha256": "be1dccfecbb291d4eea19c975f01b775db9ceca35f7f113ddaf2e7d90c20a033",
+        "files": 107
+      }
+    },
+    "w10": {
+      "state": {
+        "status": "STARTING",
+        "started_at": "2026-12-10T09:31:18.989600+00:00",
+        "container": "dcat-daily-w10",
+        "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+        "candidate": "p3-core-r3-20261210",
+        "profile": "026",
+        "window_closed": false,
+        "isolation_removed": false,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "r1",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-10T09:33:17.259531+00:00",
+        "elapsed_seconds": 118.2699730029999,
+        "role_only": true
       },
       "items": [],
       "independent_review_pending": true,
@@ -514,5 +556,5 @@
     }
   },
   "qualification_granted": false,
-  "updated_at": "2026-12-10T17:21:53.282881+08:00"
+  "updated_at": "2026-12-10T17:32:34.559576+08:00"
 }

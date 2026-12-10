@@ -1,0 +1,55 @@
+"""Host-only first-failure investigation; never relax recovery or reset a Worker."""
+from pathlib import Path
+
+
+def snapshot(w, rpc, label):
+    results = {}
+    for action in ('audit', 'status', 'evidence'):
+        try:
+            value = rpc(action, {})
+            w.save(label + '-' + action + '.json', value)
+            results[action] = dict(saved=True)
+        except Exception as error:
+            value = dict(error=type(error).__name__ + ':' + str(error))
+            w.save(label + '-' + action + '-error.json', value)
+            results[action] = dict(saved=False, **value)
+    w.save(label + '-snapshot.json', results)
+    return results
+
+
+def run(w, m, q, records, save, root):
+    from contract_foundation_window import zero
+    body = records['quant.batch_scale_crowding']['requests'][0]
+    assert isinstance(body['prompt'], list) and len(body['prompt']) == 8
+    folder = Path(root) / 'batch-diagnostic'
+    folder.mkdir(exist_ok=False)
+    zero(m.rpc('audit'))
+    rounds = []
+    for index in range(3):
+        save('BATCH_DIAGNOSTIC', phase='no_injection_baseline', case=index)
+        rounds.append(q.generate(folder, 'baseline-%d' % index, body))
+        snapshot(w, m.rpc, 'batch-diagnostic/baseline-%d' % index)
+        zero(m.rpc('audit'))
+    equal = rounds[0] == rounds[1] == rounds[2]
+    w.save('batch-diagnostic/no-injection-review.json', dict(
+        rounds=3, all_equal=equal, comparisons=[rounds[0] == value for value in rounds],
+        same_request_choice_index_order=True, injection_attempted=False,
+        qualification_granted=False))
+    if not equal:
+        raise AssertionError('BATCH_NO_INJECTION_OUTPUT_VARIES')
+    save('BATCH_DIAGNOSTIC', phase='standard_role_trial', injection_attempted=True)
+    try:
+        reply = w.request('/b3/control', dict(action='trial_role', payload=dict(
+            name='b3.row10.batch_scale_crowding', role='decoder.dynamic_quant_projection',
+            owner='p3-batch-diagnostic')), timeout=300)
+        w.save('batch-diagnostic/trial-role.json', reply)
+    finally:
+        snapshot(w, m.rpc, 'batch-diagnostic/after-trial')
+    # Never send another inference request through a quarantined deployment.
+    if reply.get('recovery_required'):
+        raise AssertionError('BATCH_DIAGNOSTIC_RECOVERY_UNPROVEN')
+    zero(m.rpc('audit'))
+    assert reply.get('exit_code') == 0, 'BATCH_DIAGNOSTIC_ROLE_REFUSED'
+    w.save('batch-diagnostic/conclusion.json', dict(
+        status='DIAGNOSTIC_TRIAL_RECOVERED', previous_failure_overridden=False,
+        qualification_granted=False))
