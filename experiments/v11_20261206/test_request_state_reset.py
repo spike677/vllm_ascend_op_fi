@@ -47,3 +47,25 @@ class RequestStateResetTests(unittest.TestCase):
             p['tokens']={str(i):prepared['token'] for i in (2,4,6,8)}
             r.runner.kv_caches[0][0]=torch.ones(2,3)
             with self.assertRaisesRegex(ValueError,'PREPARE_CHANGED'):reset(r,p)
+
+    def test_new_group_direct_specs_reset_without_legacy_field(self):
+        r=runtime();old=r.runner.kv_cache_config.kv_cache_groups[0]
+        r.runner.kv_cache_config.kv_cache_groups=[NS(layer_names=['state'],
+            kv_cache_specs={'state':old.kv_cache_spec},host_resident=False,role='default')]
+        p=self.payload()
+        with patch('fault_injection.b3.request_state_reset.verify_sources',return_value={}):
+            receipt=reset(r,p)
+            self.assertTrue(all(t.count_nonzero()>0 for t in r.runner.kv_caches[0]))
+            p.update(phase='commit',tokens={str(i):receipt['token'] for i in (2,4,6,8)})
+            result=reset(r,p)
+        self.assertTrue(result['evidence']['all_views_zero_verified'])
+    def test_new_group_unreviewed_pool_and_layer_map_rejected_without_write(self):
+        for change in ('host','role','map'):
+            r=runtime();spec=r.runner.kv_cache_config.kv_cache_groups[0].kv_cache_spec
+            group=NS(layer_names=['state'],kv_cache_specs={'state':spec},host_resident=False,role='default')
+            if change=='host':group.host_resident=True
+            if change=='role':group.role='hisparse_indexer'
+            if change=='map':group.kv_cache_specs['unbound']=spec
+            r.runner.kv_cache_config.kv_cache_groups=[group]
+            with self.assertRaises(ValueError):prepare(r)
+            self.assertTrue(all(t.count_nonzero()>0 for t in r.runner.kv_caches[0]))

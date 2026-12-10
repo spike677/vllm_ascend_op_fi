@@ -53,8 +53,17 @@ def prepare(runtime):
     names = []
     for group in groups:
         require(not getattr(group, 'is_eagle_group', False), 'P3_STATE_DRAFT_GROUP_UNIMPLEMENTED')
-        spec = group.kv_cache_spec
-        specs = getattr(spec, 'kv_cache_specs', None)
+        require(not getattr(group, 'host_resident', False)
+            and getattr(group, 'role', 'default') == 'default', 'P3_STATE_GROUP_ROLE_UNREVIEWED')
+        specs = getattr(group, 'kv_cache_specs', None)
+        if isinstance(specs, dict):
+            # Reviewed new KVCacheGroup owns the layer->spec mapping directly.
+            require(set(specs) == set(group.layer_names), 'P3_STATE_SPEC_LAYER_SET')
+            spec = None
+        else:
+            spec = getattr(group, 'kv_cache_spec', None)
+            require(spec is not None, 'P3_STATE_GROUP_LAYOUT_UNREVIEWED')
+            specs = getattr(spec, 'kv_cache_specs', None)
         for name in group.layer_names:
             item = specs[name] if isinstance(specs, dict) else spec
             require(type(item).__module__ == 'vllm.v1.kv_cache_interface'
