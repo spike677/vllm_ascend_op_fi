@@ -1,0 +1,140 @@
+"""Independently rebuild daily results from sealed transport originals."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+NAMES=('activation.swiglu_precision','mlp.contribution_loss','norm.output_gain','projection.nonfinite',
+    'norm.variance_over','norm.variance_under','activation.bitflip_sign','activation.bitflip_exponent',
+    'activation.zero','activation.random','activation.precision','activation.nan','activation.inf',
+    'projection.input_attenuation','quant.scale_overestimate','quant.activation_requant','quant.saturation',
+    'quant.requant_path','quant.scale_transfer_corruption','quant.rounding_bias','quant.batch_scale_crowding')
+MANIFEST='939dec1d9c596ab7d85bcf66f581cb94b0501609a324e53f46219bbef7e4922b'
+ZERO=('active_hooks','kv_leases','method_pins','snapshots','native_regions','hccl_state','hccl_buffer_bytes','pending')
+
+
+def read(path):return json.loads(path.read_bytes())
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def audit(rows):
+    assert sorted(r['rank'] for r in rows)==[0,1],'AUDIT_RANK_SET'
+    for row in rows:
+        assert row['ok'],'AUDIT_RPC'
+        value=row['value'].get('audit',row['value'])
+        assert value['owner'] is None and value['recovery_required'] is False,'AUDIT_OWNER'
+        assert all(type(value[k]) is int and value[k]==0 for k in ZERO),'AUDIT_NOT_ZERO'
+
+
+def flatten(output):
+    assert sorted(r['rank'] for r in output['logits'])==[0,1],'LOGITS_RANK_SET'
+    count=len(output['logits'][0]['requests']);indices=set(range(count));result=[]
+    for rank in output['logits']:
+        assert len(rank['requests'])==count and {tuple(r['index']) for r in rank['requests']}=={(i,) for i in indices},'LOGITS_CHOICE_JOIN'
+    choices=output['choices']
+    assert output['nonfinite'] or (len(choices)==count and {c['index'] for c in choices}==indices),'CHOICE_COVERAGE'
+    for i in range(count):
+        hashes=[]
+        for rank in sorted(output['logits'],key=lambda r:r['rank']):
+            steps=next(r['steps'] for r in rank['requests'] if r['index']==[i])
+            assert steps and all(s.get('request_row_join') is True for s in steps),'LOGITS_FRAME_JOIN'
+            values=[s['logits_sha256'] for s in steps]
+            assert all(len(h)==64 and set(h)<=set('0123456789abcdef') for h in values),'LOGITS_HASH'
+            hashes.append(dict(rank=rank['rank'],steps=values))
+        assert hashes[0]['steps']==hashes[1]['steps'],'RANK_LOGITS_DIFF'
+        choice=[{k:c.get(k) for k in ('index','text','message','finish_reason')} for c in choices if c['index']==i]
+        result.append(dict(choices=choice,nonfinite=output['nonfinite'],hashes=hashes))
+    return result
+
+
+def raw(folder,index,expected):
+    from dcatpfi_tools.b3_inject_proof import output_fingerprint
+    request=read(folder/(str(index)+'.request.json'));rid=request.pop('request_id')
+    assert request==expected,'REQUEST_OR_SEED_CHANGED'
+    response=read(folder/(str(index)+'.response.json'));ranks=read(folder/(str(index)+'.evidence.json'))
+    count=len(request['prompt']) if isinstance(request['prompt'],list) else 1
+    output=output_fingerprint(response,ranks,[0,1],request_id='cmpl-'+rid,expected_choices=count)['result']
+    return flatten(output)
+
+
+def review(root):
+    state=read(root/'state.json')
+    assert state['window_closed'] and state['isolation_removed'] and not state['fault_active'],'WINDOW_NOT_CLOSED_CLEAN'
+    assert state['status'] in ('PASSED','COMPLETED_WITH_ITEM_FAILURES','WINDOW_BUDGET_CHECKPOINT') and not state.get('recovery_required'),'WINDOW_FAILED'
+    assert state['source_manifest_sha256']==MANIFEST,'CANDIDATE_CHANGED'
+    sealed=read(root/'SHA256SUMS.json')
+    for name,digest in sealed.items():
+        path=root/name;assert path.resolve().is_relative_to(root.resolve()),'MANIFEST_PATH_ESCAPE'
+        assert sha(path)==digest,'ORIGINAL_SHA:'+name
+    originals=read(root/'c22-originals.json')
+    planned=set(state.get('planned_names',NAMES));remaining=set(state.get('remaining_names',[]))
+    assert planned<=set(NAMES) and set(originals)==planned==set(state['completed'])|set(state['failed_items'])|remaining,'NAME_COVERAGE'
+    assert not remaining&(set(state['completed'])|set(state['failed_items'])),'COMPLETED_STILL_PENDING'
+    assert not set(state['completed'])&set(state['failed_items']),'DUPLICATE_RESULT'
+    results={}
+    for name in state['completed']:
+        folder=root/'items'/name.replace('.','_');expected=originals[name]['requests'];receipts={}
+        for verb in ('show','inject','query','clean'):
+            receipt=read(folder/(verb+'.json'))
+            assert receipt['returncode']==receipt['response']['exit_code']==0,(name,verb)
+            receipts[verb]=receipt['response']
+        verification=receipts['inject']['verification']
+        assert verification['status']=='HIT_AND_CONSUMER_PROVEN','INJECT_CONSUMPTION_UNPROVEN'
+        baseline=[r for i,request in enumerate(expected) for r in raw(folder/'baseline',i,request)]
+        fault=flatten(verification['fault']['output'])+[r for i in range(1,len(expected)) for r in raw(folder/'fault',i,expected[i])]
+        restored=[r for i,request in enumerate(expected) for r in raw(folder/'restored',i,request)]
+        assert len(baseline)==len(fault)==len(restored)==16,'CASE_COVERAGE'
+        assert baseline==restored,'RESTORATION_NOT_BITWISE'
+        assert any(b!=f for b,f in zip(baseline,fault)),'NO_EFFECT'
+        query=receipts['query']['ranks'];assert sorted(r['rank'] for r in query)==[0,1],'QUERY_RANK_SET'
+        counts=[]
+        for row in query:
+            value=row['value'];targets=value['targets']
+            assert row['ok'] and not value['failure'] and targets,'TARGETS_OR_RUNTIME_FAILED'
+            assert all(t['applied']==t['consumed']>0 and t['failed']==0 for t in targets),'TARGET_COUNT_MISMATCH'
+            counts.append(dict(rank=row['rank'],targets=len(targets),applied=sum(t['applied'] for t in targets),consumed=sum(t['consumed'] for t in targets),failed=0))
+        audit(read(folder/'audit.json'))
+        result=dict(status='INDEPENDENTLY_PASSED',cases=16,same_instance_bitwise_restored=True,audit_zero=True,
+            answer_changed=[r['choices'] for r in baseline]!=[r['choices'] for r in fault],counts=counts,
+            cross_image_c22={stage:dict(equal=rows==originals[name]['stages'][stage],different_choices=[i for i,(x,y) in enumerate(zip(rows,originals[name]['stages'][stage])) if x!=y]) for stage,rows in [('baseline',baseline),('fault',fault),('restored',restored)]},
+            inject_seconds=read(folder/'inject.json')['seconds'],clean_seconds=read(folder/'clean.json')['seconds'])
+        metric_path=folder/'effect-report.json'
+        if metric_path.exists():
+            from dcatpfi_tools.b3_effect import compare
+            directory=folder/'effect-validation4'
+            metric=compare(*(read(directory/(stage+'.json')) for stage in ('baseline','fault','restored')))
+            saved=read(metric_path)
+            for key in ('delta_nll','ppl_ratio','baseline','fault','restored'):assert metric[key]==saved[key],'MEASUREMENT_REPLAY_DIFF'
+            result.update(delta_nll=metric['delta_nll'],ppl_ratio=metric['ppl_ratio'],measurement_status=metric['status'])
+        else:result.update(delta_nll=None,ppl_ratio=None,measurement_status='PENDING_VALIDATION4')
+        results[name]=result
+    failures={}
+    for name in state['failed_items']:
+        folder=root/'items'/name.replace('.','_');record=read(folder/'first-error.json')
+        assert record.get('continued') and record.get('recovery_proven') and not record.get('recovery_required'),'FAILED_ITEM_UNRECOVERED'
+        failures[name]=record
+    audit(read(root/'audit-final.json'))
+    assert all(r['exit_code']==0 for r in read(root/'restoration.json')),'SERVICE_RESTORE_FAILED'
+    return dict(status='PASSED' if not failures else 'REVIEWED_WITH_ITEM_FAILURES',source_manifest_sha256=MANIFEST,
+        window=root.name,profile=state['profile'],raw_manifest_sha256=sha(root/'SHA256SUMS.json'),
+        passed=len(results),failed=len(failures),results=results,failures=failures,remaining_names=sorted(remaining),seconds=state['elapsed_seconds'],
+        current_deployment_open_names=0,qualification_granted=False)
+
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('window');a=p.parse_args()
+    candidate=ROOT/'.codex-tmp/contracts-candidates/daily-r1-20261209';manifest=candidate/'source-manifest.json'
+    assert sha(manifest)==MANIFEST
+    for name,h in read(manifest).items():assert sha(candidate/'source'/name)==h,'CANDIDATE_SOURCE_DRIFT:'+name
+    sys.path.insert(0,str(candidate/'source'))
+    import dcatpfi_tools
+    dcatpfi_tools.__path__=[str(candidate/'source/dcatpfi_tools')]
+    folder=ROOT/'.codex-tmp/daily-20261209'/a.window
+    result=review(folder/'originals'/a.window)
+    (folder/'independent-review.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    print(json.dumps({k:v for k,v in result.items() if k not in ('results','failures')},ensure_ascii=False))
+
+
+if __name__=='__main__':main()

@@ -61,7 +61,7 @@ def verify_cycle(stages,query,audits):
     assert sorted(r['rank'] for r in audits)==[0,1],'AUDIT_RANK_SET'
 
 
-def run(number, profile="qwen4"):
+def run(number, profile="qwen4", with_measure=False, requested_names=None):
     global IMAGE
     assert profile in ("qwen4","026")
     if profile=="026":IMAGE="sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702"
@@ -71,7 +71,7 @@ def run(number, profile="qwen4"):
     name='dcat-daily-'+number;start=time.monotonic();stopped={};done=threading.Event();process=None;watcher=None
     lock=threading.RLock();state=dict(status='PRECHECK',started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
         container=name,source_manifest_sha256=SHA,candidate='daily-r1-20261209',profile=profile,window_closed=False,isolation_removed=False,
-        max_window_seconds=7200,fault_active=False,completed=[],failed_items=[],cards=[2,5])
+        max_window_seconds=7200,fault_active=False,completed=[],failed_items=[],cards=[2,5],measure_validation4=with_measure)
     def save(status=None,**kw):
         with lock:
             if status is not None:state['status']=status
@@ -110,8 +110,24 @@ def run(number, profile="qwen4"):
     import contract_b_quant_cases as q
     from contract_foundation_window import zero
     from fault_injection.b3.entry_contract_catalog import REGISTRY
+    if with_measure:
+        import importlib.util
+        directory=Path(__file__).resolve().parent
+        sources=json.loads((directory/'measurement-manifest.json').read_bytes())
+        for filename,expected in sources.items():
+            path=directory/filename
+            assert digest(path)==expected,'MEASUREMENT_TOOL_SHA:'+filename
+            qualified='dcatpfi_tools.'+('p2_measure' if filename=='b3_effect.py' else path.stem)
+            spec=importlib.util.spec_from_file_location(qualified,path)
+            module=importlib.util.module_from_spec(spec);sys.modules[qualified]=module;spec.loader.exec_module(module)
+        Measure=sys.modules['dcatpfi_tools.p2_measure'].Measure
+        write(root/'measurement-tool-identity.json',dict(files=sources,scope='HOST_ONLY_SCORING_TOOL',worker_candidate_unchanged=True))
     w.ROOT=root;w.CANDIDATE=CANDIDATE;w.PORT=PORT;w.CONTAINER=name;w.START=start;w.STATE=state;w.state=save
     names=tuple(m.NAMES)+tuple(q.NAMES)
+    if requested_names is not None:
+        assert requested_names and len(set(requested_names))==len(requested_names) and set(requested_names)<=set(names),'UNKNOWN_OR_DUPLICATE_CASE'
+        names=tuple(n for n in names if n in requested_names)
+    save(planned_names=list(names),remaining_names=list(names),measure_validation4=with_measure)
     def control(action):
         value=w.request('/b3/control',dict(action=action),timeout=180);w.save(action+'-last.json',value)
         assert value['exit_code']==0,(action,value)
@@ -124,6 +140,10 @@ def run(number, profile="qwen4"):
         save('ITEM_RUNNING',item=public,phase='baseline',injection_attempted=False,clean_failed=False)
         m.cli(folder,'show',public)
         stages['baseline']=[v for i,body in enumerate(record['requests']) for v in q.generate(folder/'baseline',str(i),body)]
+        measurement=None;effect=dict(status='PENDING_VALIDATION4')
+        if with_measure:
+            measurement=Measure('http://127.0.0.1:'+str(PORT),folder/'effect-validation4',public)
+            save(phase='effect_baseline');write(folder/'effect-baseline.json',measurement.run('baseline'))
         try:
             save('ITEM_RUNNING',item=public,phase='inject',injection_attempted=True)
             enabled=m.cli(folder,'inject',public);active=True;save(fault_active=True)
@@ -132,6 +152,8 @@ def run(number, profile="qwen4"):
             stages['fault']+=q.generate(folder/'fault','1',record['requests'][1])
             for i,body in enumerate(record['requests'][2:],2):
                 save(phase='fault',case=i);stages['fault']+=q.generate(folder/'fault',str(i),body)
+            if measurement:
+                save(phase='effect_fault');write(folder/'effect-fault.json',measurement.run('measure'))
             query=m.cli(folder,'query',public)
         except BaseException as error:
             write(folder/'execution-first-error.json',dict(error=type(error).__name__+':'+str(error),phase=state.get('phase')))
@@ -148,12 +170,15 @@ def run(number, profile="qwen4"):
                     raise
         save(phase='restored')
         stages['restored']=[v for i,body in enumerate(record['requests']) for v in q.generate(folder/'restored',str(i),body)]
+        if measurement:
+            save(phase='effect_restored');effect=measurement.run('report');write(folder/'effect-report.json',effect)
         audit=m.rpc('audit');zero(audit);w.save(str(folder.relative_to(root))+'/audit.json',audit)
         verify_cycle(stages,query,audit)
         result=dict(status='PASSED',stages=stages,same_instance_bitwise_restored=True,all_rank_audit_zero=True,
             cross_image_c22={s:dict(equal=stages[s]==record['stages'][s],
                 different_choices=[i for i,(a,b) in enumerate(zip(stages[s],record['stages'][s])) if a!=b]) for s in stages},
             source_manifest_sha256=SHA,qualification_granted=False,
+            effect_validation4=effect,
             per_rank_targets=[dict(rank=r['rank'],targets=r['value']['targets'],warnings=r['value'].get('warnings',[])) for r in query['ranks']],
             answer_changed=answers(stages['baseline'])!=answers(stages['fault']))
         w.save(str(folder.relative_to(root))+'/review.json',result)
@@ -201,9 +226,11 @@ def run(number, profile="qwen4"):
         isolate(initial=True);time.sleep(3)
         npu=command(['npu-smi','info'],'npu-before.txt').stdout
         assert all('No running processes found in NPU %s'%i in npu for i in (2,5)),'NPU_NOT_IDLE'
-        records=q.originals(names,(set(m.NAMES)-{'activation.precision'})|q.A19);w.save('c22-originals.json',records)
+        all_records=q.originals(tuple(m.NAMES)+tuple(q.NAMES),(set(m.NAMES)-{'activation.precision'})|q.A19)
+        records={n:all_records[n] for n in names};w.save('c22-originals.json',records)
         first=dict(records[names[0]]['requests'][0]);first.pop('return_token_ids',None)
-        batch=dict(records['quant.batch_scale_crowding']['requests'][0]);batch.pop('return_token_ids',None)
+        batch=dict(all_records['quant.batch_scale_crowding']['requests'][0])
+        batch.pop('return_token_ids',None)
         selected={v['public_name']:k for k,v in REGISTRY['recipes'].items() if v['public_name'] in names}
         validation=dict(schema='dcat.inject-validation.v1',profiles={
             'text':dict(endpoint='completion',timeout_seconds=120,request=first),
@@ -276,12 +303,21 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
                 source_manifest_sha256=SHA,contract_store_enabled=False,qualification_granted=False)
             w.save('daily-catalogue-report.json',summary)
             save('DAILY_CATALOGUE_READY',available_names=len(summary['available_public_names']),step1_seconds=time.monotonic()-start)
-            for public in names:
+            durations=[]
+            for index,public in enumerate(names):
+                # Stop between cases with no active fault. Keep all remaining
+                # names explicit for the next bounded window, never drop them.
+                allowance=max([600 if with_measure else 360]+[d*1.5 for d in durations])+120
+                if 7200-(time.monotonic()-start)<allowance:
+                    save('WINDOW_BUDGET_CHECKPOINT',remaining_names=list(names[index:]));break
+                case_start=time.monotonic()
                 try:run_case(public,records[public])
                 except Exception as error:failed_item(public,records[public],error)
+                durations.append(time.monotonic()-case_start)
+                save(remaining_names=list(names[index+1:]))
             audit=m.rpc('audit');zero(audit);w.save('audit-final.json',audit)
             w.save('readiness.json',w.request('/b3/readiness'))
-            save('PASSED' if not state['failed_items'] else 'COMPLETED_WITH_ITEM_FAILURES',phase='R1_COMPLETE')
+            save('WINDOW_BUDGET_CHECKPOINT' if state['remaining_names'] else 'PASSED' if not state['failed_items'] else 'COMPLETED_WITH_ITEM_FAILURES',phase='R1_CHECKPOINT' if state['remaining_names'] else 'R1_COMPLETE')
     except BaseException as error:
         phase=state.get('phase',state['status'])
         save('FAILED',first_error=type(error).__name__+':'+str(error))
@@ -303,7 +339,7 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
         save(ended_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),window_closed=True,isolation_removed=True)
         command(['npu-smi','info'],'npu-after.txt')
         write(root/'SHA256SUMS.json',{str(p.relative_to(root)):digest(p) for p in root.rglob('*') if p.is_file() and p.name!='SHA256SUMS.json'})
-    return state['status']=='PASSED'
+    return state['status'] in ('PASSED','WINDOW_BUDGET_CHECKPOINT')
 
 
-if __name__=='__main__':raise SystemExit(not run(sys.argv[1],sys.argv[2]))
+if __name__=='__main__':raise SystemExit(not run(sys.argv[1],sys.argv[2],len(sys.argv)>3 and sys.argv[3]=='measure',sys.argv[4].split(',') if len(sys.argv)>4 else None))

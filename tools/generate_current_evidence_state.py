@@ -94,12 +94,13 @@ def generate(index, sources):
     representative_plan=sources.get(index.get('step3_plan'),{})
     step3_names=sorted(r['public_name'] for r in representative_plan.get('rows',[])) or sorted(single)
     closed = window.get('window_closed') is True and window.get('isolation_removed') is True
+    open_names=0 if closed else window.get('available_names')
     state = dict(schema='dcat.generated-current-state.v1', generated_by='tools/generate_current_evidence_state.py',
         evidence_index='current-evidence-index.json', historical_snapshot=index['historical_snapshot'],
         as_of=window.get('ended_at', window.get('heartbeat')), directives=index['directives'],
         reporting_counts=dict(functional_historical=len(functional), cumulative_contract_historical=len(cumulative),
             single_ca63_historical=len(single), V0_planned=len(step3_names), V0_completed=0,
-            current_deployment_open_names=0 if closed else None, total_public_names=len(names)),
+            current_deployment_open_names=open_names, total_public_names=len(names)),
         functional=dict(names=functional, source_manifest_sha256=daily['source_manifest_sha256'],
             as_of=daily['updated_utc'], criterion='historical reviewed daily function; not L3',
             evidence=index['functional'], raw_reviews_reverified_this_run=False),
@@ -112,7 +113,7 @@ def generate(index, sources):
             standalone_run=False if index['directives'].get('V0')=='MERGED_INTO_V3_STEP3' else None,
             scope_note='V3 step 3 validates the combined driver and candidate configuration; ca63 reruns only failed items for attribution.'
                 if index['directives'].get('V0')=='MERGED_INTO_V3_STEP3' else 'Owner manual start required.'),
-        current_window=dict(**window, open_names=0 if closed else None),
+        current_window=dict(**window, open_names=open_names),
         qwen4=dict(runtime_reasons=runtime_reasons, component_groups=groups,
             group_semantics='overlapping dependencies; C36/C37 unresolved, C23/C38 reuse unproven; secondary groups are review scope, not observed additional rejection'),
         phase_reports={phase:dict(evidence=path,report=sources[path])
@@ -123,7 +124,7 @@ def generate(index, sources):
         state['as_of']=state['daily_plan']['updated_at']
         state['prior_window_as_of']=historical_window.get('ended_at',historical_window.get('heartbeat'))
     return state, dict(schema='dcat.generated-progress.v1', generated_by=state['generated_by'],
-        as_of=state['as_of'], total_public_names=len(names), current_open_names=0 if closed else None, rows=rows)
+        as_of=state['as_of'], total_public_names=len(names), current_open_names=open_names, rows=rows)
 
 
 def markdown(state, progress):

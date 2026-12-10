@@ -36,6 +36,16 @@ def main():
     windows=[json.loads(p.read_bytes()) for p in (ROOT/'.codex-tmp/daily-20261209').glob('w*/observed-state.json')]
     window=max(windows,key=lambda w:w.get('started_at','')) if windows else None
     active=window is not None and not window.get('window_closed',False)
+    items=[]
+    for item_path in sorted((ROOT/'.codex-tmp/daily-20261209').glob('w*/items-progress.json')):
+        review_path=item_path.parent/'independent-review.json'
+        reviewed=json.loads(review_path.read_bytes()) if review_path.exists() else {}
+        if reviewed:assert reviewed['source_manifest_sha256']==sha(candidate/'source-manifest.json')
+        for row in json.loads(item_path.read_bytes()):
+            checked=reviewed.get('results',{}).get(row['name'])
+            if checked:
+                row.update(status=checked['status'],independent_review_sha256=sha(review_path))
+            items.append(dict(window=item_path.parent.name,**row))
     authorization=DOCS/'transfer-authorization-20261210.json'
     state=dict(updated_at=datetime.now(timezone.utc).isoformat(), generated_by='tools/generate_daily_progress.py',
         authority_sha256=previous['authority_sha256'],P3_addendum_sha256=previous['P3_addendum_sha256'],
@@ -43,7 +53,7 @@ def main():
         candidate=dict(name='daily-r1-20261209',source_files=len(manifest),source_manifest_sha256=sha(candidate/'source-manifest.json'),
             wheel_sha256=sha(next(candidate.glob('*.whl'))),input_archive_sha256=sha(candidate/'input.tar.gz'),
             local_product_drift=drift),window=window,
-        tests=dict(cpu={k:cpu[k] for k in ('status','tests','failures','errors','skipped','seconds')},
+        per_item=items,tests=dict(cpu={k:cpu[k] for k in ('status','tests','failures','errors','skipped','seconds')},
             cpu_receipt_sha256=sha(candidate/'cpu.json'),installed=installed),
         steps=[dict(id='P1',status='INSTALLATION_VERIFIED' if ready else 'CPU_PASSED_INSTALLATION_FIXTURES_MISSING'),
             dict(id='P2',status='RUNNING' if active else 'REVIEW_WINDOW' if window else 'READY' if ready else 'WAITING_P1',windows_started=len(windows)),
@@ -58,6 +68,14 @@ def main():
         tags=False,LATEST_changed=False,L3_granted=False)
     assert not drift,drift
     (DOCS/'daily-capability-state-20261209.json').write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    lines=['# P2 逐项进度（自动生成）','','截至 '+state['updated_at']+'。控制器通过与独立复核分开；空缺指标不记为零。','',
+        '| 窗口 | 名字 | 执行记录 | 回答变化 | inject/clean 秒 | ΔNLL | PPL 比值 | 测量状态 |',
+        '|---|---|---|---|---:|---:|---:|---|']
+    for row in items:
+        lines.append('| '+ ' | '.join([row['window'],row['name'],row['status'],str(row['answer_changed']),
+            f"{row['inject_seconds']:.3f}/{row['clean_seconds']:.3f}",str(row['delta_nll']) if row['delta_nll'] is not None else '待测' if row['measurement_status'].startswith('PENDING') else '未定义',
+            str(row['ppl_ratio']) if row['ppl_ratio'] is not None else '待测' if row['measurement_status'].startswith('PENDING') else '未定义',row['measurement_status']])+' |')
+    (DOCS/'daily-p2-progress-20261210.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print(json.dumps(dict(status=state['status'],cpu=state['tests']['cpu'],installed=installed,product_drift=drift),ensure_ascii=False))
 
 
