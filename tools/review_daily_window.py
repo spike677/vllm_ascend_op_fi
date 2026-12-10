@@ -14,10 +14,20 @@ NAMES=('activation.swiglu_precision','mlp.contribution_loss','norm.output_gain',
     'quant.requant_path','quant.scale_transfer_corruption','quant.rounding_bias','quant.batch_scale_crowding')
 MANIFEST='939dec1d9c596ab7d85bcf66f581cb94b0501609a324e53f46219bbef7e4922b'
 ZERO=('active_hooks','kv_leases','method_pins','snapshots','native_regions','hccl_state','hccl_buffer_bytes','pending')
+HISTORICAL_SHA={
+    'a06':'6bf19fabcdbff0cbd33787ed6ad5708672c26de02968b00e9f79dd0ab8679907',
+    'a19':'5802adea0279e1501c5df1f6b533f4e96d6daa2677422ec4879a41ab6d0c8c3d'}
 
 
 def read(path):return json.loads(path.read_bytes())
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def historical_identity(required,historical):
+    # A subset run still loads both fixed source bundles before selecting its
+    # cases. Validate every retained bundle, including unused ones.
+    assert required<=set(historical)<=set(HISTORICAL_SHA),'C22_REFERENCE_SET'
+    assert all(v['sha256']==HISTORICAL_SHA[k] for k,v in historical.items()),'C22_REFERENCE_IDENTITY'
 
 
 def review_measurements(baseline,fault,restored):
@@ -92,11 +102,8 @@ def review(root):
         assert sha(path)==digest,'ORIGINAL_SHA:'+name
     originals=read(root/'c22-originals.json')
     historical=read(root/'c22-original-manifests-review.json')
-    expected_historical={
-        'a06':'6bf19fabcdbff0cbd33787ed6ad5708672c26de02968b00e9f79dd0ab8679907',
-        'a19':'5802adea0279e1501c5df1f6b533f4e96d6daa2677422ec4879a41ab6d0c8c3d'}
     required={Path(r['root'].replace(chr(92),'/')).parent.parent.name for r in originals.values()}
-    assert set(historical)==required and all(v['sha256']==expected_historical.get(k) for k,v in historical.items()),'C22_REFERENCE_IDENTITY'
+    historical_identity(required,historical)
     planned=set(state.get('planned_names',NAMES));remaining=set(state.get('remaining_names',[]))
     group=state.get('group','r1')
     if group=='r1':allowed=set(NAMES)

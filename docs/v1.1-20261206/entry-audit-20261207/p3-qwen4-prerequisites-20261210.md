@@ -112,3 +112,5 @@ dispatch、python_api_wrapper、module_hook 同时启用，记录相同的 rank/
 w03 测量诊断：projection.nonfinite 正式故障请求完成，双 rank applied=consumed=111、failed=0，11 个固定位置评分均为 UNDEFINED_NONFINITE_LOGITS。后续回答对照使用 token 列表请求，而原回答基线使用字符串请求，宿主按完整请求身份拒绝非有限归因（B3_NONFINITE_ATTRIBUTION_UNPROVEN）。标准 clean 与恢复通过。只修宿主测量工具：注入前补相同 token 列表、4 token 的回答基线并核对原答案，HTTP 错误原文落盘；15 项宿主 CPU 测试通过。固定 r3 与正在跑的控制器不热改，首次失败保留，下一窗口补测。
 
 Qwen4 三通道实测及第七节分类：[真实缺口表](p3-qwen4-actual-gaps-20261210.md)。只读完整性与数值无影响分开报告，P3 角色注入仍未执行。
+
+非有限值测量补测：w04 四项独立复核通过（22分48秒），与 w03 的13项使用同一 r3 产品清单，合计17项功能复测；w03原ATK收尾异常仍保留。详见 [w04复核](p2-r3-nonfinite-independent-review-20261210.json)。P3核心候选的 NPU 绑定/角色试注入、Qwen4数值对照问题仍未完成，不将 CPU 接线写成整体闭环。

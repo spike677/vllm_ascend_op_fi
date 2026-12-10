@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-10T05:57:06.046549+00:00",
+  "updated_at": "2026-12-10T06:15:43.925256+00:00",
   "generated_by": "tools/generate_daily_progress.py",
   "authority_sha256": "8562708889b8230a4085440b0ace93754ef848557c644816a52e326f4061735c",
   "P3_addendum_sha256": "eaacfa32a25aa2ff48c62970f231ed707ae1bfb82aca0200baecf42c40a8cc73",
   "phase": "P2",
-  "status": "DEVICE_WINDOW_RUNNING",
+  "status": "DEVICE_WINDOW_CLOSED",
   "candidate": {
     "name": "p3-components-r3-20261210",
     "source_byte_check_root": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\contracts-candidates\\p3-components-r3-20261210\\source",
@@ -15,17 +15,22 @@
     "local_product_drift": []
   },
   "window": {
-    "status": "ITEM_RUNNING",
+    "status": "PASSED",
     "started_at": "2026-12-10T05:50:37.083856+00:00",
     "container": "dcat-daily-w04",
     "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
     "candidate": "p3-components-r3-20261210",
     "profile": "026",
-    "window_closed": false,
-    "isolation_removed": false,
+    "window_closed": true,
+    "isolation_removed": true,
     "max_window_seconds": 7200,
-    "fault_active": true,
-    "completed": [],
+    "fault_active": false,
+    "completed": [
+      "projection.nonfinite",
+      "activation.bitflip_exponent",
+      "activation.nan",
+      "activation.inf"
+    ],
     "failed_items": [],
     "cards": [
       2,
@@ -39,21 +44,17 @@
       "activation.nan",
       "activation.inf"
     ],
-    "remaining_names": [
-      "projection.nonfinite",
-      "activation.bitflip_exponent",
-      "activation.nan",
-      "activation.inf"
-    ],
-    "heartbeat": "2026-12-10T05:57:51.451821+00:00",
-    "elapsed_seconds": 434.36799719899136,
+    "remaining_names": [],
+    "heartbeat": "2026-12-10T06:13:24.824316+00:00",
+    "elapsed_seconds": 1367.7404825999984,
     "available_names": 56,
     "step1_seconds": 300.1853413039935,
-    "item": "projection.nonfinite",
-    "phase": "fault",
+    "item": "activation.inf",
+    "phase": "R1_COMPLETE",
     "injection_attempted": true,
     "clean_failed": false,
-    "case": 15
+    "case": 15,
+    "ended_at": "2026-12-10T06:13:24.824298+00:00"
   },
   "per_item": [
     {
@@ -775,6 +776,70 @@
       "inject_seconds": 13.339085019993945,
       "clean_seconds": 4.407768891003798,
       "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
+    },
+    {
+      "window": "w04",
+      "candidate": "p3-components-r3-20261210",
+      "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+      "name": "projection.nonfinite",
+      "status": "INDEPENDENTLY_PASSED",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "RESTORED",
+      "inject_seconds": 5.309161181998206,
+      "clean_seconds": 2.2530600989994127,
+      "independent_review_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf"
+    },
+    {
+      "window": "w04",
+      "candidate": "p3-components-r3-20261210",
+      "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+      "name": "activation.bitflip_exponent",
+      "status": "INDEPENDENTLY_PASSED",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "RESTORED",
+      "inject_seconds": 7.393674758000998,
+      "clean_seconds": 2.8912559620075626,
+      "independent_review_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf"
+    },
+    {
+      "window": "w04",
+      "candidate": "p3-components-r3-20261210",
+      "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+      "name": "activation.nan",
+      "status": "INDEPENDENTLY_PASSED",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "RESTORED",
+      "inject_seconds": 7.8235014179954305,
+      "clean_seconds": 2.851287377998233,
+      "independent_review_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf"
+    },
+    {
+      "window": "w04",
+      "candidate": "p3-components-r3-20261210",
+      "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+      "name": "activation.inf",
+      "status": "INDEPENDENTLY_PASSED",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "RESTORED",
+      "inject_seconds": 7.729444127005991,
+      "clean_seconds": 2.865004523002426,
+      "independent_review_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf"
     }
   ],
   "failed_items": [
@@ -4014,6 +4079,15 @@
       "teardown_failure_count": 1,
       "teardown_reason": "SERVICE_RESTORE_FAILED",
       "evidence": ".codex-tmp/daily-20261209/w03/independent-review.json"
+    },
+    {
+      "window": "w04",
+      "status": "PASSED",
+      "receipt_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf",
+      "teardown_complete": true,
+      "teardown_failure_count": 0,
+      "teardown_reason": null,
+      "evidence": ".codex-tmp/daily-20261209/w04/independent-review.json"
     }
   ],
   "P3_parallel_additions": {
@@ -4157,7 +4231,7 @@
     },
     {
       "id": "P2",
-      "status": "RUNNING",
+      "status": "REVIEW_WINDOW",
       "windows_started": 4
     },
     {
@@ -4189,7 +4263,7 @@
       "status": "PENDING"
     }
   ],
-  "next_action": "Monitor P2 and review originals; continue the authorized sequence",
+  "next_action": "P2 window closed; retain per-window reviews. P3 core live binding and role-trial confirmation remain.",
   "upload_approval": {
     "status": "LONG_TERM_AUTHORIZED",
     "authority_file": "transfer-authorization-20261210.json",

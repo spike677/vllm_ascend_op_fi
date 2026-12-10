@@ -1,8 +1,8 @@
 # P2 逐项进度（自动生成）
 
-截至 2026-12-10T05:57:06.046549+00:00。控制器通过与独立复核分开；空缺指标不记为零。
+截至 2026-12-10T06:15:43.925256+00:00。控制器通过与独立复核分开；空缺指标不记为零。
 
-当前窗口：dcat-daily-w04 / 026 / ITEM_RUNNING。下表按完成项列出，尚未完成的项不计通过。
+当前窗口：dcat-daily-w04 / 026 / PASSED。下表按完成项列出，尚未完成的项不计通过。
 
 | 窗口 | 名字 | 执行记录 | 回答变化 | inject/clean 秒 | ΔNLL | PPL 比值 | 测量状态 |
 |---|---|---|---|---:|---:|---:|---|
@@ -51,6 +51,10 @@
 | w03 | quant.scale_transfer_corruption | INDEPENDENTLY_PASSED | True | 8.506/2.956 | 7.077882248908132 | 1185.455358944388 | RESTORED |
 | w03 | quant.rounding_bias | INDEPENDENTLY_PASSED | True | 9.692/3.612 | 14.451257962733358 | 1888433.0379963524 | RESTORED |
 | w03 | quant.batch_scale_crowding | INDEPENDENTLY_PASSED | True | 13.339/4.408 | 10.351623618805801 | 31307.833563391017 | RESTORED |
+| w04 | projection.nonfinite | INDEPENDENTLY_PASSED | True | 5.309/2.253 | 未定义 | 未定义 | RESTORED |
+| w04 | activation.bitflip_exponent | INDEPENDENTLY_PASSED | True | 7.394/2.891 | 未定义 | 未定义 | RESTORED |
+| w04 | activation.nan | INDEPENDENTLY_PASSED | True | 7.824/2.851 | 未定义 | 未定义 | RESTORED |
+| w04 | activation.inf | INDEPENDENTLY_PASSED | True | 7.729/2.865 | 未定义 | 未定义 | RESTORED |
 
 ## 失败项（不计通过）
 
@@ -80,3 +84,4 @@
 | w01 | PASSED | None | 0 | ffd0b5418d934c71980c455c7afac9adefa4cfc19cde943fcd46b38b0adbaab1 |
 | w02 | REVIEWED_WITH_TEARDOWN_FAILURES | False | 2 | 2e99cbc5b40c19fb4c3bd4865ab6597c476e2263057481585eaf44597eff2fc6 |
 | w03 | REVIEWED_WITH_TEARDOWN_FAILURES | False | 1 | 4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef |
+| w04 | PASSED | True | 0 | 0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf |

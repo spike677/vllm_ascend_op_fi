@@ -1,9 +1,17 @@
 import copy
 import unittest
-from tools.review_daily_window import flatten,audit,review_measurements
+from tools.review_daily_window import flatten,audit,review_measurements,historical_identity,HISTORICAL_SHA
 
 
 class DailyReviewTests(unittest.TestCase):
+    def test_subset_allows_only_fixed_hash_checked_extra_references(self):
+        references={k:dict(sha256=v) for k,v in HISTORICAL_SHA.items()}
+        historical_identity({'a19'},references)
+        for changed,reason in (({'a06':references['a06']},'REFERENCE_SET'),
+                (dict(references,a20=dict(sha256='0'*64)),'REFERENCE_SET'),
+                (dict(references,a06=dict(sha256='0'*64)),'REFERENCE_IDENTITY')):
+            with self.assertRaisesRegex(AssertionError,reason):historical_identity({'a19'},changed)
+
     def test_measurement_replay_checks_batch_replica_and_nonfinite(self):
         rows=[dict(question=0,replica=i,position=0,token_id=7,prefix_sha256='a'*64,
                    rank_scores=[{'rank':0,'sha256':'b'*64},{'rank':1,'sha256':'b'*64}],

@@ -86,7 +86,9 @@ def main():
                 quant_qsa_classification='INJECTION_TOOL_ADAPTATION_GAPS_NOT_MISSING_FRAMEWORK_COMPUTATION',
                 sequence=['P2','P3-a structural loop and Qwen3.8 parity','P3-b nested observation and dataflow rules',
                           'Qwen4 readonly observation','classified backend adaptation','Qwen4 daily injection']),dict(id='P4',status='PENDING')],
-        next_action='Monitor P2 and review originals; continue the authorized sequence' if window else 'Start authorized P2 window' if ready else 'Run scoped image-dependent checks',
+        next_action=('Monitor active P2 window and review originals' if active else
+            'P2 window closed; retain per-window reviews. P3 core live binding and role-trial confirmation remain.' if window else
+            'Start authorized P2 window' if ready else 'Run scoped image-dependent checks'),
         upload_approval=dict(status='LONG_TERM_AUTHORIZED',authority_file=authorization.name,authority_sha256=sha(authorization),
             offline_fixture_bundle='NOT_UPLOADED_BY_OWNER_REQUEST',scope='Project files and approved P1-P4 windows on 124 /home/dcat-*; until revoked'),
         tags=False,LATEST_changed=False,L3_granted=False)

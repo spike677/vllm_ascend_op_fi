@@ -3,7 +3,7 @@
   "generated_by": "tools/generate_current_evidence_state.py",
   "evidence_index": "current-evidence-index.json",
   "historical_snapshot": "implementation-state-before-af-20261209.json",
-  "as_of": "2026-12-10T05:57:06.046549+00:00",
+  "as_of": "2026-12-10T06:15:43.925256+00:00",
   "directives": {
     "plan": "daily-capability-effective-plan-20261209.md",
     "A": "EVIDENCE_RECONCILED",
@@ -31,7 +31,7 @@
     "single_ca63_historical": 61,
     "V0_planned": 61,
     "V0_completed": 0,
-    "current_deployment_open_names": 56,
+    "current_deployment_open_names": 0,
     "total_public_names": 65
   },
   "functional": {
@@ -314,17 +314,22 @@
     "scope_note": "Owner manual start required."
   },
   "current_window": {
-    "status": "ITEM_RUNNING",
+    "status": "PASSED",
     "started_at": "2026-12-10T05:50:37.083856+00:00",
     "container": "dcat-daily-w04",
     "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
     "candidate": "p3-components-r3-20261210",
     "profile": "026",
-    "window_closed": false,
-    "isolation_removed": false,
+    "window_closed": true,
+    "isolation_removed": true,
     "max_window_seconds": 7200,
-    "fault_active": true,
-    "completed": [],
+    "fault_active": false,
+    "completed": [
+      "projection.nonfinite",
+      "activation.bitflip_exponent",
+      "activation.nan",
+      "activation.inf"
+    ],
     "failed_items": [],
     "cards": [
       2,
@@ -338,22 +343,18 @@
       "activation.nan",
       "activation.inf"
     ],
-    "remaining_names": [
-      "projection.nonfinite",
-      "activation.bitflip_exponent",
-      "activation.nan",
-      "activation.inf"
-    ],
-    "heartbeat": "2026-12-10T05:57:51.451821+00:00",
-    "elapsed_seconds": 434.36799719899136,
+    "remaining_names": [],
+    "heartbeat": "2026-12-10T06:13:24.824316+00:00",
+    "elapsed_seconds": 1367.7404825999984,
     "available_names": 56,
     "step1_seconds": 300.1853413039935,
-    "item": "projection.nonfinite",
-    "phase": "fault",
+    "item": "activation.inf",
+    "phase": "R1_COMPLETE",
     "injection_attempted": true,
     "clean_failed": false,
     "case": 15,
-    "open_names": 56
+    "ended_at": "2026-12-10T06:13:24.824298+00:00",
+    "open_names": 0
   },
   "qwen4": {
     "runtime_reasons": {
@@ -5899,12 +5900,12 @@
     "P1_current": {
       "evidence": "daily-capability-state-20261209.json",
       "report": {
-        "updated_at": "2026-12-10T05:57:06.046549+00:00",
+        "updated_at": "2026-12-10T06:15:43.925256+00:00",
         "generated_by": "tools/generate_daily_progress.py",
         "authority_sha256": "8562708889b8230a4085440b0ace93754ef848557c644816a52e326f4061735c",
         "P3_addendum_sha256": "eaacfa32a25aa2ff48c62970f231ed707ae1bfb82aca0200baecf42c40a8cc73",
         "phase": "P2",
-        "status": "DEVICE_WINDOW_RUNNING",
+        "status": "DEVICE_WINDOW_CLOSED",
         "candidate": {
           "name": "p3-components-r3-20261210",
           "source_byte_check_root": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\contracts-candidates\\p3-components-r3-20261210\\source",
@@ -5915,17 +5916,22 @@
           "local_product_drift": []
         },
         "window": {
-          "status": "ITEM_RUNNING",
+          "status": "PASSED",
           "started_at": "2026-12-10T05:50:37.083856+00:00",
           "container": "dcat-daily-w04",
           "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
           "candidate": "p3-components-r3-20261210",
           "profile": "026",
-          "window_closed": false,
-          "isolation_removed": false,
+          "window_closed": true,
+          "isolation_removed": true,
           "max_window_seconds": 7200,
-          "fault_active": true,
-          "completed": [],
+          "fault_active": false,
+          "completed": [
+            "projection.nonfinite",
+            "activation.bitflip_exponent",
+            "activation.nan",
+            "activation.inf"
+          ],
           "failed_items": [],
           "cards": [
             2,
@@ -5939,21 +5945,17 @@
             "activation.nan",
             "activation.inf"
           ],
-          "remaining_names": [
-            "projection.nonfinite",
-            "activation.bitflip_exponent",
-            "activation.nan",
-            "activation.inf"
-          ],
-          "heartbeat": "2026-12-10T05:57:51.451821+00:00",
-          "elapsed_seconds": 434.36799719899136,
+          "remaining_names": [],
+          "heartbeat": "2026-12-10T06:13:24.824316+00:00",
+          "elapsed_seconds": 1367.7404825999984,
           "available_names": 56,
           "step1_seconds": 300.1853413039935,
-          "item": "projection.nonfinite",
-          "phase": "fault",
+          "item": "activation.inf",
+          "phase": "R1_COMPLETE",
           "injection_attempted": true,
           "clean_failed": false,
-          "case": 15
+          "case": 15,
+          "ended_at": "2026-12-10T06:13:24.824298+00:00"
         },
         "per_item": [
           {
@@ -6675,6 +6677,70 @@
             "inject_seconds": 13.339085019993945,
             "clean_seconds": 4.407768891003798,
             "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
+          },
+          {
+            "window": "w04",
+            "candidate": "p3-components-r3-20261210",
+            "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+            "name": "projection.nonfinite",
+            "status": "INDEPENDENTLY_PASSED",
+            "answer_changed": true,
+            "restored": true,
+            "audit_zero": true,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "measurement_status": "RESTORED",
+            "inject_seconds": 5.309161181998206,
+            "clean_seconds": 2.2530600989994127,
+            "independent_review_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf"
+          },
+          {
+            "window": "w04",
+            "candidate": "p3-components-r3-20261210",
+            "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+            "name": "activation.bitflip_exponent",
+            "status": "INDEPENDENTLY_PASSED",
+            "answer_changed": true,
+            "restored": true,
+            "audit_zero": true,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "measurement_status": "RESTORED",
+            "inject_seconds": 7.393674758000998,
+            "clean_seconds": 2.8912559620075626,
+            "independent_review_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf"
+          },
+          {
+            "window": "w04",
+            "candidate": "p3-components-r3-20261210",
+            "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+            "name": "activation.nan",
+            "status": "INDEPENDENTLY_PASSED",
+            "answer_changed": true,
+            "restored": true,
+            "audit_zero": true,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "measurement_status": "RESTORED",
+            "inject_seconds": 7.8235014179954305,
+            "clean_seconds": 2.851287377998233,
+            "independent_review_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf"
+          },
+          {
+            "window": "w04",
+            "candidate": "p3-components-r3-20261210",
+            "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+            "name": "activation.inf",
+            "status": "INDEPENDENTLY_PASSED",
+            "answer_changed": true,
+            "restored": true,
+            "audit_zero": true,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "measurement_status": "RESTORED",
+            "inject_seconds": 7.729444127005991,
+            "clean_seconds": 2.865004523002426,
+            "independent_review_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf"
           }
         ],
         "failed_items": [
@@ -9914,6 +9980,15 @@
             "teardown_failure_count": 1,
             "teardown_reason": "SERVICE_RESTORE_FAILED",
             "evidence": ".codex-tmp/daily-20261209/w03/independent-review.json"
+          },
+          {
+            "window": "w04",
+            "status": "PASSED",
+            "receipt_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf",
+            "teardown_complete": true,
+            "teardown_failure_count": 0,
+            "teardown_reason": null,
+            "evidence": ".codex-tmp/daily-20261209/w04/independent-review.json"
           }
         ],
         "P3_parallel_additions": {
@@ -10057,7 +10132,7 @@
           },
           {
             "id": "P2",
-            "status": "RUNNING",
+            "status": "REVIEW_WINDOW",
             "windows_started": 4
           },
           {
@@ -10089,7 +10164,7 @@
             "status": "PENDING"
           }
         ],
-        "next_action": "Monitor P2 and review originals; continue the authorized sequence",
+        "next_action": "P2 window closed; retain per-window reviews. P3 core live binding and role-trial confirmation remain.",
         "upload_approval": {
           "status": "LONG_TERM_AUTHORIZED",
           "authority_file": "transfer-authorization-20261210.json",
@@ -20232,6 +20307,252 @@
           "qualification_granted": false
         }
       }
+    },
+    "P2-r3-nonfinite-retest": {
+      "evidence": "p2-r3-nonfinite-independent-review-20261210.json",
+      "report": {
+        "status": "PASSED",
+        "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+        "window": "w04",
+        "profile": "026",
+        "raw_manifest_sha256": "9af36eba145512a16b0eb3cf1068d79c960dfee8f958615de01011221462224b",
+        "passed": 4,
+        "failed": 0,
+        "results": {
+          "projection.nonfinite": {
+            "status": "INDEPENDENTLY_PASSED",
+            "cases": 16,
+            "same_instance_bitwise_restored": true,
+            "audit_zero": true,
+            "answer_changed": true,
+            "counts": [
+              {
+                "rank": 0,
+                "targets": 1,
+                "applied": 123,
+                "consumed": 123,
+                "failed": 0
+              },
+              {
+                "rank": 1,
+                "targets": 1,
+                "applied": 123,
+                "consumed": 123,
+                "failed": 0
+              }
+            ],
+            "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+            "unrecognized_reader_targets": [],
+            "cross_image_c22": {
+              "baseline": {
+                "equal": false,
+                "different_choices": [
+                  7,
+                  9
+                ]
+              },
+              "fault": {
+                "equal": true,
+                "different_choices": []
+              },
+              "restored": {
+                "equal": false,
+                "different_choices": [
+                  7,
+                  9
+                ]
+              }
+            },
+            "inject_seconds": 5.309161181998206,
+            "clean_seconds": 2.2530600989994127,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "measurement_status": "RESTORED"
+          },
+          "activation.bitflip_exponent": {
+            "status": "INDEPENDENTLY_PASSED",
+            "cases": 16,
+            "same_instance_bitwise_restored": true,
+            "audit_zero": true,
+            "answer_changed": true,
+            "counts": [
+              {
+                "rank": 0,
+                "targets": 256,
+                "applied": 31488,
+                "consumed": 31488,
+                "failed": 0
+              },
+              {
+                "rank": 1,
+                "targets": 256,
+                "applied": 31488,
+                "consumed": 31488,
+                "failed": 0
+              }
+            ],
+            "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+            "unrecognized_reader_targets": [],
+            "cross_image_c22": {
+              "baseline": {
+                "equal": false,
+                "different_choices": [
+                  7,
+                  9
+                ]
+              },
+              "fault": {
+                "equal": true,
+                "different_choices": []
+              },
+              "restored": {
+                "equal": false,
+                "different_choices": [
+                  7,
+                  9
+                ]
+              }
+            },
+            "inject_seconds": 7.393674758000998,
+            "clean_seconds": 2.8912559620075626,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "measurement_status": "RESTORED"
+          },
+          "activation.nan": {
+            "status": "INDEPENDENTLY_PASSED",
+            "cases": 16,
+            "same_instance_bitwise_restored": true,
+            "audit_zero": true,
+            "answer_changed": true,
+            "counts": [
+              {
+                "rank": 0,
+                "targets": 256,
+                "applied": 31488,
+                "consumed": 31488,
+                "failed": 0
+              },
+              {
+                "rank": 1,
+                "targets": 256,
+                "applied": 31488,
+                "consumed": 31488,
+                "failed": 0
+              }
+            ],
+            "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+            "unrecognized_reader_targets": [],
+            "cross_image_c22": {
+              "baseline": {
+                "equal": false,
+                "different_choices": [
+                  7,
+                  9
+                ]
+              },
+              "fault": {
+                "equal": true,
+                "different_choices": []
+              },
+              "restored": {
+                "equal": false,
+                "different_choices": [
+                  7,
+                  9
+                ]
+              }
+            },
+            "inject_seconds": 7.8235014179954305,
+            "clean_seconds": 2.851287377998233,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "measurement_status": "RESTORED"
+          },
+          "activation.inf": {
+            "status": "INDEPENDENTLY_PASSED",
+            "cases": 16,
+            "same_instance_bitwise_restored": true,
+            "audit_zero": true,
+            "answer_changed": true,
+            "counts": [
+              {
+                "rank": 0,
+                "targets": 256,
+                "applied": 31488,
+                "consumed": 31488,
+                "failed": 0
+              },
+              {
+                "rank": 1,
+                "targets": 256,
+                "applied": 31488,
+                "consumed": 31488,
+                "failed": 0
+              }
+            ],
+            "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+            "unrecognized_reader_targets": [],
+            "cross_image_c22": {
+              "baseline": {
+                "equal": false,
+                "different_choices": [
+                  7,
+                  9
+                ]
+              },
+              "fault": {
+                "equal": true,
+                "different_choices": []
+              },
+              "restored": {
+                "equal": false,
+                "different_choices": [
+                  7,
+                  9
+                ]
+              }
+            },
+            "inject_seconds": 7.729444127005991,
+            "clean_seconds": 2.865004523002426,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "measurement_status": "RESTORED"
+          }
+        },
+        "failures": {},
+        "remaining_names": [],
+        "seconds": 1367.7404825999984,
+        "current_deployment_open_names": 0,
+        "qualification_granted": false,
+        "teardown_complete": true,
+        "teardown_failures": [],
+        "originals_archive": {
+          "path": "/home/dcat-q38-full-20261201/daily-20261209/w04-originals.tar.gz",
+          "sha256": "452b7f839415e747fed460b1f7bc3bc2e2aa773be62447cbf9779fb371286ecd",
+          "files": 1554
+        },
+        "review_tool_first_failure": {
+          "error": "C22_REFERENCE_IDENTITY",
+          "tool_sha256": "99fd93cd925cd06f42f09c7d6b27c7b0d573f44fb45e3313d322b6029821c089",
+          "required": [
+            "a19"
+          ],
+          "observed": {
+            "a19": {
+              "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a19/SHA256SUMS.json",
+              "sha256": "5802adea0279e1501c5df1f6b533f4e96d6daa2677422ec4879a41ab6d0c8c3d"
+            },
+            "a06": {
+              "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a06/SHA256SUMS.json",
+              "sha256": "6bf19fabcdbff0cbd33787ed6ad5708672c26de02968b00e9f79dd0ab8679907"
+            }
+          },
+          "product_or_original_changed": false
+        },
+        "review_tool_first_failure_retained": true,
+        "review_tool_sha256": "72cae33774ac2687abc3db26699abebe0b4e142c2705cb5273417ec68b24b8d4"
+      }
     }
   },
   "qualification_granted": false,
@@ -23527,12 +23848,12 @@
     "qualification_granted": false
   },
   "daily_plan": {
-    "updated_at": "2026-12-10T05:57:06.046549+00:00",
+    "updated_at": "2026-12-10T06:15:43.925256+00:00",
     "generated_by": "tools/generate_daily_progress.py",
     "authority_sha256": "8562708889b8230a4085440b0ace93754ef848557c644816a52e326f4061735c",
     "P3_addendum_sha256": "eaacfa32a25aa2ff48c62970f231ed707ae1bfb82aca0200baecf42c40a8cc73",
     "phase": "P2",
-    "status": "DEVICE_WINDOW_RUNNING",
+    "status": "DEVICE_WINDOW_CLOSED",
     "candidate": {
       "name": "p3-components-r3-20261210",
       "source_byte_check_root": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\contracts-candidates\\p3-components-r3-20261210\\source",
@@ -23543,17 +23864,22 @@
       "local_product_drift": []
     },
     "window": {
-      "status": "ITEM_RUNNING",
+      "status": "PASSED",
       "started_at": "2026-12-10T05:50:37.083856+00:00",
       "container": "dcat-daily-w04",
       "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
       "candidate": "p3-components-r3-20261210",
       "profile": "026",
-      "window_closed": false,
-      "isolation_removed": false,
+      "window_closed": true,
+      "isolation_removed": true,
       "max_window_seconds": 7200,
-      "fault_active": true,
-      "completed": [],
+      "fault_active": false,
+      "completed": [
+        "projection.nonfinite",
+        "activation.bitflip_exponent",
+        "activation.nan",
+        "activation.inf"
+      ],
       "failed_items": [],
       "cards": [
         2,
@@ -23567,21 +23893,17 @@
         "activation.nan",
         "activation.inf"
       ],
-      "remaining_names": [
-        "projection.nonfinite",
-        "activation.bitflip_exponent",
-        "activation.nan",
-        "activation.inf"
-      ],
-      "heartbeat": "2026-12-10T05:57:51.451821+00:00",
-      "elapsed_seconds": 434.36799719899136,
+      "remaining_names": [],
+      "heartbeat": "2026-12-10T06:13:24.824316+00:00",
+      "elapsed_seconds": 1367.7404825999984,
       "available_names": 56,
       "step1_seconds": 300.1853413039935,
-      "item": "projection.nonfinite",
-      "phase": "fault",
+      "item": "activation.inf",
+      "phase": "R1_COMPLETE",
       "injection_attempted": true,
       "clean_failed": false,
-      "case": 15
+      "case": 15,
+      "ended_at": "2026-12-10T06:13:24.824298+00:00"
     },
     "per_item": [
       {
@@ -24303,6 +24625,70 @@
         "inject_seconds": 13.339085019993945,
         "clean_seconds": 4.407768891003798,
         "independent_review_sha256": "4b49429792b32119086ab49060aa82650afcac2f5ed9f5b8845fcd1ade7796ef"
+      },
+      {
+        "window": "w04",
+        "candidate": "p3-components-r3-20261210",
+        "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+        "name": "projection.nonfinite",
+        "status": "INDEPENDENTLY_PASSED",
+        "answer_changed": true,
+        "restored": true,
+        "audit_zero": true,
+        "delta_nll": null,
+        "ppl_ratio": null,
+        "measurement_status": "RESTORED",
+        "inject_seconds": 5.309161181998206,
+        "clean_seconds": 2.2530600989994127,
+        "independent_review_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf"
+      },
+      {
+        "window": "w04",
+        "candidate": "p3-components-r3-20261210",
+        "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+        "name": "activation.bitflip_exponent",
+        "status": "INDEPENDENTLY_PASSED",
+        "answer_changed": true,
+        "restored": true,
+        "audit_zero": true,
+        "delta_nll": null,
+        "ppl_ratio": null,
+        "measurement_status": "RESTORED",
+        "inject_seconds": 7.393674758000998,
+        "clean_seconds": 2.8912559620075626,
+        "independent_review_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf"
+      },
+      {
+        "window": "w04",
+        "candidate": "p3-components-r3-20261210",
+        "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+        "name": "activation.nan",
+        "status": "INDEPENDENTLY_PASSED",
+        "answer_changed": true,
+        "restored": true,
+        "audit_zero": true,
+        "delta_nll": null,
+        "ppl_ratio": null,
+        "measurement_status": "RESTORED",
+        "inject_seconds": 7.8235014179954305,
+        "clean_seconds": 2.851287377998233,
+        "independent_review_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf"
+      },
+      {
+        "window": "w04",
+        "candidate": "p3-components-r3-20261210",
+        "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
+        "name": "activation.inf",
+        "status": "INDEPENDENTLY_PASSED",
+        "answer_changed": true,
+        "restored": true,
+        "audit_zero": true,
+        "delta_nll": null,
+        "ppl_ratio": null,
+        "measurement_status": "RESTORED",
+        "inject_seconds": 7.729444127005991,
+        "clean_seconds": 2.865004523002426,
+        "independent_review_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf"
       }
     ],
     "failed_items": [
@@ -27542,6 +27928,15 @@
         "teardown_failure_count": 1,
         "teardown_reason": "SERVICE_RESTORE_FAILED",
         "evidence": ".codex-tmp/daily-20261209/w03/independent-review.json"
+      },
+      {
+        "window": "w04",
+        "status": "PASSED",
+        "receipt_sha256": "0e9f20d26e5b4397a92d464f7cc48c82b414593e5c0ded9dc172221624600adf",
+        "teardown_complete": true,
+        "teardown_failure_count": 0,
+        "teardown_reason": null,
+        "evidence": ".codex-tmp/daily-20261209/w04/independent-review.json"
       }
     ],
     "P3_parallel_additions": {
@@ -27685,7 +28080,7 @@
       },
       {
         "id": "P2",
-        "status": "RUNNING",
+        "status": "REVIEW_WINDOW",
         "windows_started": 4
       },
       {
@@ -27717,7 +28112,7 @@
         "status": "PENDING"
       }
     ],
-    "next_action": "Monitor P2 and review originals; continue the authorized sequence",
+    "next_action": "P2 window closed; retain per-window reviews. P3 core live binding and role-trial confirmation remain.",
     "upload_approval": {
       "status": "LONG_TERM_AUTHORIZED",
       "authority_file": "transfer-authorization-20261210.json",
