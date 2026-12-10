@@ -38,7 +38,14 @@ result['archive']=dict(path=str(out),sha256=hashlib.sha256(out.read_bytes()).hex
     state=ROOT/'docs/v1.1-20261206/entry-audit-20261207/p3-live-state-20261210.json'
     data=json.loads(state.read_bytes()) if state.exists() else dict(windows={},qualification_granted=False)
     data['updated_at']=datetime.now(timezone(timedelta(hours=8))).isoformat()
-    data['windows'][a.window]=dict(state=r['state'],items=r['items'],independent_review_pending=True,archive=r.get('archive'))
+    previous=data['windows'].get(a.window,{})
+    reviewed=local/'independent-review.json'
+    review=json.loads(reviewed.read_bytes()) if reviewed.exists() else None
+    if review:assert review['source_manifest_sha256']==r['state']['source_manifest_sha256'],'REVIEW_IDENTITY_CHANGED'
+    data['windows'][a.window]=dict(state=r['state'],items=r['items'],independent_review_pending=review is None,
+        independent_review_sha256=hashlib.sha256(reviewed.read_bytes()).hexdigest() if review else None,
+        independent_status=review.get('daily',{}).get('status') if review else None,
+        archive=r.get('archive') or previous.get('archive'))
     state.write_text(json.dumps(data,indent=2)+'\n')
     brief={k:r['state'].get(k) for k in ('status','phase','item','elapsed_seconds','first_error','window_closed','isolation_removed')}
     brief.update(completed=len(r['items']),failed=r['state'].get('failed_items',[]))

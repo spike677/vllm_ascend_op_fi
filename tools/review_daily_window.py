@@ -91,10 +91,13 @@ def raw(folder,index,expected):
     return flatten(output)
 
 
-def review(root):
+def review(root,*,allow_interrupted=False):
     state=read(root/'state.json')
-    assert state['window_closed'] and state['isolation_removed'] and not state['fault_active'],'WINDOW_NOT_CLOSED_CLEAN'
-    assert state['status'] in ('PASSED','COMPLETED_WITH_ITEM_FAILURES','WINDOW_BUDGET_CHECKPOINT') and not state.get('recovery_required'),'WINDOW_FAILED'
+    interrupted=allow_interrupted and state['status']=='FAILED'
+    assert state['window_closed'] and state['isolation_removed'],'WINDOW_NOT_CLOSED'
+    if not interrupted:
+        assert not state['fault_active'],'WINDOW_NOT_CLOSED_CLEAN'
+        assert state['status'] in ('PASSED','COMPLETED_WITH_ITEM_FAILURES','WINDOW_BUDGET_CHECKPOINT') and not state.get('recovery_required'),'WINDOW_FAILED'
     assert state['source_manifest_sha256']==MANIFEST,'CANDIDATE_CHANGED'
     sealed=read(root/'SHA256SUMS.json')
     for name,digest in sealed.items():
@@ -159,13 +162,15 @@ def review(root):
         folder=root/'items'/name.replace('.','_');record=read(folder/'first-error.json')
         assert record.get('continued') and record.get('recovery_proven') and not record.get('recovery_required'),'FAILED_ITEM_UNRECOVERED'
         failures[name]=record
-    audit(read(root/'audit-final.json'))
+    if not interrupted:audit(read(root/'audit-final.json'))
     teardown_failures=[r for r in read(root/'restoration.json') if r['exit_code']!=0]
-    return dict(status='REVIEWED_WITH_TEARDOWN_FAILURES' if teardown_failures else 'PASSED' if not failures else 'REVIEWED_WITH_ITEM_FAILURES',source_manifest_sha256=MANIFEST,
+    return dict(status='PARTIAL_INTERRUPTED_NOT_WINDOW_PASS' if interrupted else 'REVIEWED_WITH_TEARDOWN_FAILURES' if teardown_failures else 'PASSED' if not failures else 'REVIEWED_WITH_ITEM_FAILURES',source_manifest_sha256=MANIFEST,
         window=root.name,profile=state['profile'],raw_manifest_sha256=sha(root/'SHA256SUMS.json'),
         passed=len(results),failed=len(failures),results=results,failures=failures,remaining_names=sorted(remaining),seconds=state['elapsed_seconds'],
         current_deployment_open_names=0,qualification_granted=False,teardown_complete=not teardown_failures,
-        teardown_failures=teardown_failures)
+        teardown_failures=teardown_failures,window_passed=not interrupted and not failures and not teardown_failures and not remaining,
+        interruption=dict(first_error=state.get('first_error'),unconfirmed_item=state.get('item'),
+            recovery_required=state.get('recovery_required'),fault_active=state.get('fault_active')) if interrupted else None)
 
 
 def main():

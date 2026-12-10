@@ -1,0 +1,154 @@
+{
+  "cause": "CONTROLLER_BATCH_INSPECT_REMOVAL_RACE",
+  "first_error": "RuntimeError:SHARED_RECOVERY_STOP:RemoteDisconnected:Remote end closed connection without response",
+  "watch_error": "CalledProcessError(1, ['docker', 'inspect', 'd5d2c2894a12', '5618e1ed2c22', 'e55c62ed7220', 'a8eeda3a5db3', 'cdd5724ca45e'])",
+  "controller_logs": [
+    {
+      "path": "/home/dcat-q38-full-20261201/daily-20261209/controller-1d2444315010/w06-controller.log",
+      "sha256": "982ae1c591664a779d78f28ac1cd5c51c76f36d8c0096193b9c7031ceb92b22a",
+      "errors": [
+        "Error: No such object: d5d2c2894a12"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "status": "kill",
+      "id": "5618e1ed2c221fff9336a937652e171576d64d542e51366d46d45470d24f51d5",
+      "from": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "Type": "container",
+      "Action": "kill",
+      "Actor": {
+        "ID": "5618e1ed2c221fff9336a937652e171576d64d542e51366d46d45470d24f51d5",
+        "Attributes": {
+          "dcat.task": "daily-20261209",
+          "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+          "name": "dcat-daily-w06",
+          "org.opencontainers.image.version": "22.04",
+          "signal": "15"
+        }
+      },
+      "scope": "local",
+      "time": 1796889733,
+      "timeNano": 1796889733868511885
+    },
+    {
+      "status": "kill",
+      "id": "5618e1ed2c221fff9336a937652e171576d64d542e51366d46d45470d24f51d5",
+      "from": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "Type": "container",
+      "Action": "kill",
+      "Actor": {
+        "ID": "5618e1ed2c221fff9336a937652e171576d64d542e51366d46d45470d24f51d5",
+        "Attributes": {
+          "dcat.task": "daily-20261209",
+          "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+          "name": "dcat-daily-w06",
+          "org.opencontainers.image.version": "22.04",
+          "signal": "9"
+        }
+      },
+      "scope": "local",
+      "time": 1796889753,
+      "timeNano": 1796889753876477238
+    },
+    {
+      "status": "exec_create: dcatpfi-b3-registry disable activation.zero",
+      "id": "5618e1ed2c221fff9336a937652e171576d64d542e51366d46d45470d24f51d5",
+      "from": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "Type": "container",
+      "Action": "exec_create: dcatpfi-b3-registry disable activation.zero",
+      "Actor": {
+        "ID": "5618e1ed2c221fff9336a937652e171576d64d542e51366d46d45470d24f51d5",
+        "Attributes": {
+          "dcat.task": "daily-20261209",
+          "execID": "a11444842491683d294c095bc5dbde867794cab372bfd35e18cfbfbd48f913fc",
+          "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+          "name": "dcat-daily-w06",
+          "org.opencontainers.image.version": "22.04"
+        }
+      },
+      "scope": "local",
+      "time": 1796889753,
+      "timeNano": 1796889753940442809
+    },
+    {
+      "status": "exec_start: dcatpfi-b3-registry disable activation.zero",
+      "id": "5618e1ed2c221fff9336a937652e171576d64d542e51366d46d45470d24f51d5",
+      "from": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "Type": "container",
+      "Action": "exec_start: dcatpfi-b3-registry disable activation.zero",
+      "Actor": {
+        "ID": "5618e1ed2c221fff9336a937652e171576d64d542e51366d46d45470d24f51d5",
+        "Attributes": {
+          "dcat.task": "daily-20261209",
+          "execID": "a11444842491683d294c095bc5dbde867794cab372bfd35e18cfbfbd48f913fc",
+          "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+          "name": "dcat-daily-w06",
+          "org.opencontainers.image.version": "22.04"
+        }
+      },
+      "scope": "local",
+      "time": 1796889753,
+      "timeNano": 1796889753940870478
+    },
+    {
+      "status": "die",
+      "id": "5618e1ed2c221fff9336a937652e171576d64d542e51366d46d45470d24f51d5",
+      "from": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "Type": "container",
+      "Action": "die",
+      "Actor": {
+        "ID": "5618e1ed2c221fff9336a937652e171576d64d542e51366d46d45470d24f51d5",
+        "Attributes": {
+          "dcat.task": "daily-20261209",
+          "exitCode": "137",
+          "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+          "name": "dcat-daily-w06",
+          "org.opencontainers.image.version": "22.04"
+        }
+      },
+      "scope": "local",
+      "time": 1796889753,
+      "timeNano": 1796889753973379899
+    },
+    {
+      "status": "stop",
+      "id": "5618e1ed2c221fff9336a937652e171576d64d542e51366d46d45470d24f51d5",
+      "from": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "Type": "container",
+      "Action": "stop",
+      "Actor": {
+        "ID": "5618e1ed2c221fff9336a937652e171576d64d542e51366d46d45470d24f51d5",
+        "Attributes": {
+          "dcat.task": "daily-20261209",
+          "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+          "name": "dcat-daily-w06",
+          "org.opencontainers.image.version": "22.04"
+        }
+      },
+      "scope": "local",
+      "time": 1796889754,
+      "timeNano": 1796889754373743980
+    }
+  ],
+  "container_state": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 137,
+    "Error": "",
+    "StartedAt": "2026-12-10T07:20:20.987851329Z",
+    "FinishedAt": "2026-12-10T08:02:33.931100118Z"
+  },
+  "private_originals_archive_sha256": "6b451d42562fa0a0c0784cde125dc17ac24c955cb09fce42caa430051d5fed57",
+  "interruption_evidence_sha256": "c3627fb38fccdcefac8b9829895b4e01b6b2d7b203f51c6e1ecefeb49979081e",
+  "completed_independently_reviewed": 8,
+  "interrupted_item": "activation.zero",
+  "interrupted_item_passed": false,
+  "recovery_proven": false
+}

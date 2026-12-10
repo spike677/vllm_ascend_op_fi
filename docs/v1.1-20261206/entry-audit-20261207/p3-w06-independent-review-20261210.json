@@ -1,0 +1,589 @@
+{
+  "window": "w06",
+  "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+  "roles": {
+    "results": [
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "status": "PASSED",
+        "positions": 384,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "b7b411353fcbb482c0d761fcdafc33c1bec70c82b0ed042e663169fa2f9e8b6a"
+      },
+      {
+        "role": "decoder.input_and_post_attention_norm",
+        "status": "PASSED",
+        "positions": 256,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "3a910d4e81cc25f96c05792899b638ba82c04a21fdece3d3e3887ddd73a5ff68"
+      },
+      {
+        "role": "decoder.final_mlp_output_projection.last_valid_token",
+        "status": "PASSED",
+        "positions": 2,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "66d36f064872b356257f5242bb6a670aa99b1f87a03bbb9b78ebad8cec9c7810"
+      },
+      {
+        "role": "decoder.swiglu_output",
+        "status": "PASSED",
+        "positions": 128,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "f6b121bf22ff88b117ada1e9da08a0b6b9ab74895a9151090640cbfa235099c6"
+      },
+      {
+        "role": "decoder.mlp_output",
+        "status": "PASSED",
+        "positions": 128,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "88ea49fedbf1b8599299b33619b4635d9c3c892c94ec599d9982e71724be93ea"
+      },
+      {
+        "role": "decoder.generic_activation",
+        "status": "PASSED",
+        "positions": 512,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "receipt_sha256": "6b591e9d4d495450b252cdf893c6bf8b2b361b72ff6f0b5471c5c3188b1c86d6"
+      }
+    ],
+    "remaining_roles": {
+      "decoder.lm_head": [
+        "lm_head.vocabulary_collapse",
+        "lm_head.accumulation_precision"
+      ],
+      "attention.new_key_all_layers": [
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.tail_corruption",
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.zero"
+      ],
+      "attention.full_attention_backend": [
+        "attention.alias_write_loss",
+        "attention.destination_misdirect",
+        "attention.denominator_proxy"
+      ],
+      "vision.patch_conv3d": [
+        "vision.compute_precision",
+        "vision.spatial_padding",
+        "vision.output_gain",
+        "vision.compute_precision",
+        "vision.operand_quant",
+        "vision.compute_precision",
+        "vision.input_quant"
+      ],
+      "attention.output_projection": [
+        "weight.sign_corruption",
+        "weight.requant_bias",
+        "weight.scale_corruption",
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.zero"
+      ],
+      "decoder.native_residual_projection": [
+        "projection.input_buffer_swap"
+      ],
+      "attention.rope": [
+        "rope.position_row_swap",
+        "rope.position_clip"
+      ],
+      "sampler.exponential_noise": [
+        "sampling.noise_bias"
+      ],
+      "tp.collective_buffers": [
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native"
+      ],
+      "decoder.local_column_projection": [
+        "matmul.accumulation_range"
+      ],
+      "decoder.logits": [
+        "logits.inf",
+        "logits.nan",
+        "logits.random"
+      ]
+    },
+    "qualification_granted": false
+  },
+  "qualification_granted": false,
+  "daily": {
+    "status": "PARTIAL_INTERRUPTED_NOT_WINDOW_PASS",
+    "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+    "window": "w06",
+    "profile": "026",
+    "raw_manifest_sha256": "2f87290b73f977e79a877ad19cad328d13050fece808582b39e48cd7235184e0",
+    "passed": 8,
+    "failed": 0,
+    "results": {
+      "activation.swiglu_precision": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 64,
+            "applied": 7616,
+            "consumed": 7616,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 64,
+            "applied": 7616,
+            "consumed": 7616,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": false,
+            "different_choices": [
+              9
+            ]
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 6.0930186710029375,
+        "clean_seconds": 2.412119921995327,
+        "delta_nll": 0.0005960461746936248,
+        "ppl_ratio": 1.000596223845513,
+        "measurement_status": "RESTORED"
+      },
+      "mlp.contribution_loss": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 64,
+            "applied": 7872,
+            "consumed": 7872,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 64,
+            "applied": 7872,
+            "consumed": 7872,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 5.89359482000873,
+        "clean_seconds": 2.4206313969916664,
+        "delta_nll": 8.251659075983396,
+        "ppl_ratio": 3833.981414261556,
+        "measurement_status": "RESTORED"
+      },
+      "norm.output_gain": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 128,
+            "applied": 15744,
+            "consumed": 15744,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 128,
+            "applied": 15744,
+            "consumed": 15744,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 6.387496818002546,
+        "clean_seconds": 2.6425976650061784,
+        "delta_nll": 14.742809119210852,
+        "ppl_ratio": 2527671.596116616,
+        "measurement_status": "RESTORED"
+      },
+      "projection.nonfinite": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 123,
+            "consumed": 123,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 123,
+            "consumed": 123,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 5.454796361998888,
+        "clean_seconds": 2.1600946890102932,
+        "delta_nll": null,
+        "ppl_ratio": null,
+        "measurement_status": "RESTORED"
+      },
+      "norm.variance_over": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 128,
+            "applied": 15744,
+            "consumed": 15744,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 128,
+            "applied": 15744,
+            "consumed": 15744,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 6.115505926994956,
+        "clean_seconds": 2.6319719690072816,
+        "delta_nll": 16.54698710934117,
+        "ppl_ratio": 15355543.537988402,
+        "measurement_status": "RESTORED"
+      },
+      "norm.variance_under": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 128,
+            "applied": 15744,
+            "consumed": 15744,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 128,
+            "applied": 15744,
+            "consumed": 15744,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 6.464015842997469,
+        "clean_seconds": 2.7999267490085913,
+        "delta_nll": 15.758857810700333,
+        "ppl_ratio": 6982082.695669266,
+        "measurement_status": "RESTORED"
+      },
+      "activation.bitflip_sign": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 30464,
+            "consumed": 30464,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 30464,
+            "consumed": 30464,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": false,
+            "different_choices": [
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 7.878325375000713,
+        "clean_seconds": 3.0168007989996113,
+        "delta_nll": -5.4691803583104784e-05,
+        "ppl_ratio": 0.9999453096919864,
+        "measurement_status": "RESTORED"
+      },
+      "activation.bitflip_exponent": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 7.967423875001259,
+        "clean_seconds": 2.809387451998191,
+        "delta_nll": null,
+        "ppl_ratio": null,
+        "measurement_status": "RESTORED"
+      }
+    },
+    "failures": {},
+    "remaining_names": [
+      "activation.inf",
+      "activation.nan",
+      "activation.precision",
+      "activation.random",
+      "activation.zero",
+      "projection.input_attenuation",
+      "quant.activation_requant",
+      "quant.batch_scale_crowding",
+      "quant.requant_path",
+      "quant.rounding_bias",
+      "quant.saturation",
+      "quant.scale_overestimate",
+      "quant.scale_transfer_corruption"
+    ],
+    "seconds": 2539.4105592749984,
+    "current_deployment_open_names": 0,
+    "qualification_granted": false,
+    "teardown_complete": true,
+    "teardown_failures": [],
+    "window_passed": false,
+    "interruption": {
+      "first_error": "RuntimeError:SHARED_RECOVERY_STOP:RemoteDisconnected:Remote end closed connection without response",
+      "unconfirmed_item": "activation.zero",
+      "recovery_required": true,
+      "fault_active": true
+    }
+  }
+}

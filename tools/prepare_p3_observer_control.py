@@ -3,7 +3,7 @@ import argparse,hashlib,json,subprocess
 from pathlib import Path
 from build_p3_observer_control import build,ROOT
 from prepare_ca66_v1_no_device import remote
-BASE='/home/dcat-q38-full-20261201/p3-observer-control-r1-20261210'
+BASE='/home/dcat-q38-full-20261201/p3-observer-control-r2-20261210'
 IMAGE='sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7'
 
 def main():
@@ -12,6 +12,7 @@ def main():
     files={n:local/n for n in ('run_window.py','requests16.json')}
     files['probe/serve_v2.py']=local/'serve_v2.py'
     files['probe/observer_control_probe.py']=ROOT/'experiments/v2_readonly_20261209/observer_control_probe.py'
+    files['p3_docker_inventory.py']=ROOT/'tools/p3_docker_inventory.py'
     check='''import json,tempfile,torch
 from observer_control_probe import Recorder
 class Model:
@@ -45,7 +46,7 @@ if identity.exists():assert json.loads(identity.read_bytes())==expected
 else:identity.write_text(json.dumps(expected,indent=2)+'\\n')
 '''
     code+='image='+repr(IMAGE)+'\n'
-    code+='''cmd=['docker','run','--runtime','runc','--network','none','--name','dcat-p3-observer-nodevice-r1','-e','TORCH_DEVICE_BACKEND_AUTOLOAD=0','-e','PYTHONDONTWRITEBYTECODE=1','-e','PYTHONPATH=/probe:/kit','-v',str(p/'probe')+':/probe:ro','-v',str(p/'kit-a6')+':/kit:ro','-v','/dev/null:/etc/ld.so.preload:ro','--entrypoint','python',image,'-P','/probe/check.py']
+    code+='''cmd=['docker','run','--runtime','runc','--network','none','--name','dcat-p3-observer-nodevice-r2','-e','TORCH_DEVICE_BACKEND_AUTOLOAD=0','-e','PYTHONDONTWRITEBYTECODE=1','-e','PYTHONPATH=/probe:/kit','-v',str(p/'probe')+':/probe:ro','-v',str(p/'kit-a6')+':/kit:ro','-v','/dev/null:/etc/ld.so.preload:ro','--entrypoint','python',image,'-P','/probe/check.py']
 check_path=p/'no-device.json'
 if not check_path.exists():
  result=subprocess.run(cmd,capture_output=True,text=True,timeout=180)

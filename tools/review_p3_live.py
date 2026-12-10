@@ -79,14 +79,15 @@ def main():
     assert sha(candidate/'source-manifest.json')==daily.MANIFEST
     for name,h in read(candidate/'source-manifest.json').items():assert sha(candidate/'source'/name)==h,'SOURCE_DRIFT:'+name
     sys.path[:0]=[str(candidate/'source'),str(candidate/'source/experiments/v11_20261206')]
-    assert state['window_closed'] and state['isolation_removed'] and not state['fault_active']
+    assert state['window_closed'] and state['isolation_removed']
     assert state['source_manifest_sha256']==daily.MANIFEST
     for name,h in read(root/'SHA256SUMS.json').items():
         path=root/name
         assert path.resolve().is_relative_to(root.resolve()) and sha(path)==h,'ORIGINAL_SHA:'+name
     result=dict(window=a.window,source_manifest_sha256=daily.MANIFEST,roles=roles(root),qualification_granted=False)
-    if not state.get('role_only'):result['daily']=daily.review(root)
+    if not state.get('role_only'):result['daily']=daily.review(root,allow_interrupted=True)
     else:
+        assert state['status']=='PASSED' and not state['fault_active'] and not state.get('recovery_required')
         daily.audit(read(root/'audit-final.json'))
         result['teardown_failures']=[r for r in read(root/'restoration.json') if r['exit_code']!=0]
     (folder/'independent-review.json').write_text(json.dumps(result,indent=2)+'\n')

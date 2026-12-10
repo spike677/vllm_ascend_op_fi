@@ -106,7 +106,12 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
     def isolate(initial=False):
         ids=subprocess.check_output(['docker','ps','-q'],text=True).split()
         if not ids:return
-        for item in json.loads(subprocess.check_output(['docker','inspect',*ids])):
+        from p3_docker_inventory import inspect_listed
+        inventory,vanished=inspect_listed(ids)
+        if vanished:
+            with (root/'inventory-races.jsonl').open('a') as log:
+                log.write(json.dumps(dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(),vanished=vanished,action='SKIP_ALREADY_REMOVED'))+'\n')
+        for item in inventory:
             cards={d['PathOnHost'] for d in item['HostConfig'].get('Devices',[]) or [] if d['PathOnHost'].startswith('/dev/davinci') and d['PathOnHost'][12:].isdigit()}
             if not cards or not cards.issubset({'/dev/davinci2','/dev/davinci5'}) or item['Name'].lstrip('/')==name:continue
             top=subprocess.run(['docker','top',item['Id'],'-eo','pid,comm,args'],capture_output=True,text=True,timeout=15).stdout

@@ -84,16 +84,16 @@
     },
     "w06": {
       "state": {
-        "status": "ITEM_RUNNING",
+        "status": "FAILED",
         "started_at": "2026-12-10T07:20:15.019427+00:00",
         "container": "dcat-daily-w06",
         "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
         "candidate": "p3-core-r3-20261210",
         "profile": "026",
-        "window_closed": false,
-        "isolation_removed": false,
+        "window_closed": true,
+        "isolation_removed": true,
         "max_window_seconds": 7200,
-        "fault_active": false,
+        "fault_active": true,
         "completed": [
           "activation.swiglu_precision",
           "mlp.contribution_loss",
@@ -101,7 +101,8 @@
           "projection.nonfinite",
           "norm.variance_over",
           "norm.variance_under",
-          "activation.bitflip_sign"
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent"
         ],
         "failed_items": [],
         "cards": [
@@ -134,7 +135,6 @@
           "quant.batch_scale_crowding"
         ],
         "remaining_names": [
-          "activation.bitflip_exponent",
           "activation.zero",
           "activation.random",
           "activation.precision",
@@ -149,16 +149,20 @@
           "quant.rounding_bias",
           "quant.batch_scale_crowding"
         ],
-        "heartbeat": "2026-12-10T07:55:43.654900+00:00",
-        "elapsed_seconds": 2128.635526212005,
+        "heartbeat": "2026-12-10T08:02:34.429960+00:00",
+        "elapsed_seconds": 2539.4105592749984,
         "available_names": 56,
         "step1_seconds": 266.1436518940027,
-        "phase": "inject",
-        "item": "activation.bitflip_exponent",
+        "phase": "fault",
+        "item": "activation.zero",
         "role_trials_completed": 6,
         "injection_attempted": true,
-        "clean_failed": false,
-        "case": 15
+        "clean_failed": true,
+        "case": 13,
+        "watch_error": "CalledProcessError(1, ['docker', 'inspect', 'd5d2c2894a12', '5618e1ed2c22', 'e55c62ed7220', 'a8eeda3a5db3', 'cdd5724ca45e'])",
+        "recovery_required": true,
+        "first_error": "RuntimeError:SHARED_RECOVERY_STOP:RemoteDisconnected:Remote end closed connection without response",
+        "ended_at": "2026-12-10T08:02:34.429938+00:00"
       },
       "items": [
         {
@@ -223,12 +227,86 @@
           "audit_zero": true,
           "delta_nll": -5.4691803583104784e-05,
           "measurement": "RESTORED"
+        },
+        {
+          "name": "activation.bitflip_exponent",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": null,
+          "measurement": "RESTORED"
         }
       ],
+      "independent_review_pending": false,
+      "independent_review_sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+      "independent_status": "PARTIAL_INTERRUPTED_NOT_WINDOW_PASS",
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w06-originals.tar.gz",
+        "sha256": "6b451d42562fa0a0c0784cde125dc17ac24c955cb09fce42caa430051d5fed57",
+        "files": 3405
+      }
+    },
+    "w09": {
+      "state": {
+        "status": "STARTING",
+        "started_at": "2026-12-10T08:07:15.681341+00:00",
+        "container": "dcat-daily-w09",
+        "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+        "candidate": "p3-core-r3-20261210",
+        "profile": "026",
+        "window_closed": false,
+        "isolation_removed": false,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": true,
+        "group": "r1",
+        "planned_names": [
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "remaining_names": [
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "heartbeat": "2026-12-10T08:09:51.937155+00:00",
+        "elapsed_seconds": 156.25585651100846
+      },
+      "items": [],
       "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
       "archive": null
     }
   },
   "qualification_granted": false,
-  "updated_at": "2026-12-10T15:55:03.103298+08:00"
+  "updated_at": "2026-12-10T16:09:05.927253+08:00"
 }

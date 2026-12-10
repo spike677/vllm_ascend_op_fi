@@ -10,7 +10,13 @@ def build():
         nonlocal source
         assert source.count(old)==1,old
         source=source.replace(old,new)
-    replace("BASE=Path('/home/dcat-q38-full-20261201/v2-readonly-20261209')", "BASE=Path('/home/dcat-q38-full-20261201/p3-observer-control-r1-20261210')")
+    replace("BASE=Path('/home/dcat-q38-full-20261201/v2-readonly-20261209')", "BASE=Path('/home/dcat-q38-full-20261201/p3-observer-control-r2-20261210')")
+    replace("name='dcat-v2-readonly-'+kind+'-'+number", "name='dcat-p3-observer-r2-'+kind+'-'+number")
+    replace("        items=json.loads(subprocess.check_output(['docker','inspect',*ids]))", """        from p3_docker_inventory import inspect_listed
+        items,vanished=inspect_listed(ids)
+        if vanished:
+            with (root/'inventory-races.jsonl').open('a') as log:
+                log.write(json.dumps(dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(),vanished=vanished,action='SKIP_ALREADY_REMOVED'))+'\\n')""")
     replace("method='v2_readonly'", "method='observer_control'")
     replace("assert x['removed'] and y['removed'] and x['events'] and y['events']", "assert x['complete'] and y['complete'] and x['events'] and y['events']")
     replace("rpc('logits_start',dict(label=label))", "rpc('begin',dict(label=label))")
@@ -42,7 +48,7 @@ def build():
         write(root/'observer-control-review.json',dict(status='PASSED' if all(c[k]['equal'] for c in checks for k in ('off_on','off_after')) and all(c['equal'] for c in comparisons) and all(x['complete'] for x in stopped) else 'FAILED',
             scope='four fixed token prompts, one generated token, both ranks; no claim about unexecuted model-specific APIs',comparisons=checks,qualification_granted=False))""")
     source=source.replace('requests_per_pass=16','requests_per_pass=4')
-    out=ROOT/'.codex-tmp/p3-observer-control-r1';out.mkdir(exist_ok=True)
+    out=ROOT/'.codex-tmp/p3-observer-control-r2';out.mkdir(exist_ok=True)
     compile(source,'run_window.py','exec');(out/'run_window.py').write_text(source,encoding='utf-8',newline='\n')
     original=json.loads((ROOT/'.codex-tmp/v2-20261209/requests16.json').read_bytes())
     selected=[]
