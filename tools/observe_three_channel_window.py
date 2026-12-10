@@ -12,10 +12,13 @@ BASE = '/home/dcat-q38-full-20261201/p3-three-channel-readonly-r1-20261210'
 
 
 def main():
+    global BASE
     parser = argparse.ArgumentParser()
     parser.add_argument('window', choices=('qwen4-w02', 'qwen4-w03', 'qwen4-w04'))
+    parser.add_argument('--revision', choices=('r1','r2'), default='r1')
     parser.add_argument('--archive', action='store_true')
     args = parser.parse_args()
+    BASE='/home/dcat-q38-full-20261201/p3-three-channel-readonly-'+args.revision+'-20261210'
     code = 'from pathlib import Path;import json,hashlib,tarfile,shutil\np=Path(' + repr(BASE+'/'+args.window) + ')\n'
     code += '''state=json.loads((p/'state.json').read_bytes())
 result=dict(state={k:v for k,v in state.items() if k!='container'})
@@ -35,7 +38,7 @@ result['archive']=dict(path=str(archive),sha256=hashlib.sha256(archive.read_byte
 '''
     code += 'print(json.dumps(result))'
     result = json.loads(remote(code))
-    out = ROOT/'.codex-tmp/three-channel-readonly-r1'/args.window
+    out = ROOT/('.codex-tmp/three-channel-readonly-'+args.revision)/args.window
     out.mkdir(parents=True, exist_ok=True)
     (out/'observed-state.json').write_text(json.dumps(result['state'], indent=2)+'\n')
     if args.archive:
@@ -48,6 +51,26 @@ result['archive']=dict(path=str(archive),sha256=hashlib.sha256(archive.read_byte
         for name, digest in json.loads((root/'SHA256SUMS.json').read_bytes()).items():
             assert hashlib.sha256((root/name).read_bytes()).hexdigest() == digest, name
         (out/'download-receipt.json').write_text(json.dumps(result['archive'], indent=2)+'\n')
+    docs = ROOT/'docs/v1.1-20261206/entry-audit-20261207'
+    status_file = docs/'p3-three-channel-window-state-20261210.json'
+    status_file.write_text(json.dumps(dict(window=result['state'],
+        evidence_directory=out.relative_to(ROOT).as_posix(),
+        archive=result.get('archive'), injection_available=False,
+        qualification_granted=False), indent=2)+'\n')
+    index_path = docs/'current-evidence-index.json'
+    index = json.loads(index_path.read_bytes())
+    index['readonly_window_state'] = status_file.name
+    index['sources'][status_file.name] = hashlib.sha256(status_file.read_bytes()).hexdigest()
+    index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2)+'\n', encoding='utf8')
+    import contextlib, io, sys
+    from generate_current_evidence_state import main as generate
+    original = sys.argv
+    try:
+        sys.argv = ['generate_current_evidence_state.py']
+        with contextlib.redirect_stdout(io.StringIO()):
+            generate()
+    finally:
+        sys.argv = original
     print(json.dumps(result, ensure_ascii=False))
 
 

@@ -11,9 +11,12 @@ BASE='/home/dcat-q38-full-20261201/p3-three-channel-readonly-r1-20261210'
 
 
 def main():
+    global BASE
     parser=argparse.ArgumentParser();parser.add_argument('--start',action='store_true')
+    parser.add_argument('--revision',choices=['r1','r2'],default='r1')
     parser.add_argument('--number',choices=['w02','w03','w04'],default='w02');args=parser.parse_args()
-    kit=ROOT/'.codex-tmp/three-channel-kit-r1'
+    BASE='/home/dcat-q38-full-20261201/p3-three-channel-readonly-'+args.revision+'-20261210'
+    kit=ROOT/('.codex-tmp/three-channel-kit-'+args.revision)
     receipt=json.loads((kit/'prepare.json').read_bytes())
     assert receipt['result']['exit_code']==0 and not receipt['result']['devices'] and not receipt['result']['running']
     check=json.loads((kit/'output/check.json').read_bytes());assert check['status']=='PASSED'
@@ -67,7 +70,7 @@ result.update(started=True,controller_pid=child.pid,window='qwen4-'+number)
 '''
     code+='print(json.dumps(result))'
     result=json.loads(remote(code))
-    folder=ROOT/'.codex-tmp/three-channel-readonly-r1';folder.mkdir(exist_ok=True)
+    folder=ROOT/('.codex-tmp/three-channel-readonly-'+args.revision);folder.mkdir(exist_ok=True)
     (folder/('launch.json' if args.start else 'prepare.json')).write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result))
 

@@ -3,7 +3,7 @@
   "generated_by": "tools/generate_current_evidence_state.py",
   "evidence_index": "current-evidence-index.json",
   "historical_snapshot": "implementation-state-before-af-20261209.json",
-  "as_of": "2026-12-10T05:23:40.982905+00:00",
+  "as_of": "2026-12-10T13:39:36.150148+08:00",
   "directives": {
     "plan": "daily-capability-effective-plan-20261209.md",
     "A": "EVIDENCE_RECONCILED",
@@ -314,73 +314,20 @@
     "scope_note": "Owner manual start required."
   },
   "current_window": {
-    "status": "COMPLETED_WITH_ITEM_FAILURES",
-    "started_at": "2026-12-10T03:53:58.229232+00:00",
-    "container": "dcat-daily-w03",
-    "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
-    "candidate": "p3-components-r3-20261210",
-    "profile": "026",
-    "window_closed": true,
-    "isolation_removed": true,
+    "status": "STARTING",
+    "kind": "qwen4",
+    "started_at": "2026-12-10T05:37:27.839524+00:00",
+    "source_manifest_sha256": "a1882b286adfeac732cce7b103c1b5e8ea94eecc5c84f260a1913ba55c8b8db0",
+    "read_only": true,
+    "product_installed": false,
     "max_window_seconds": 7200,
-    "fault_active": false,
-    "completed": [
-      "mlp.contribution_loss",
-      "activation.bitflip_sign",
-      "activation.zero",
-      "activation.random",
-      "activation.precision",
-      "projection.input_attenuation",
-      "quant.scale_overestimate",
-      "quant.activation_requant",
-      "quant.saturation",
-      "quant.requant_path",
-      "quant.scale_transfer_corruption",
-      "quant.rounding_bias",
-      "quant.batch_scale_crowding"
-    ],
-    "failed_items": [
-      "projection.nonfinite",
-      "activation.bitflip_exponent",
-      "activation.nan",
-      "activation.inf"
-    ],
     "cards": [
       2,
       5
     ],
-    "measure_validation4": true,
-    "group": "r1",
-    "planned_names": [
-      "mlp.contribution_loss",
-      "projection.nonfinite",
-      "activation.bitflip_sign",
-      "activation.bitflip_exponent",
-      "activation.zero",
-      "activation.random",
-      "activation.precision",
-      "activation.nan",
-      "activation.inf",
-      "projection.input_attenuation",
-      "quant.scale_overestimate",
-      "quant.activation_requant",
-      "quant.saturation",
-      "quant.requant_path",
-      "quant.scale_transfer_corruption",
-      "quant.rounding_bias",
-      "quant.batch_scale_crowding"
-    ],
-    "remaining_names": [],
-    "heartbeat": "2026-12-10T05:19:23.321675+00:00",
-    "elapsed_seconds": 5125.092466736998,
-    "available_names": 56,
-    "step1_seconds": 274.2382516099897,
-    "item": "quant.batch_scale_crowding",
-    "phase": "R1_COMPLETE",
-    "injection_attempted": true,
-    "clean_failed": false,
-    "case": 15,
-    "ended_at": "2026-12-10T05:19:23.321649+00:00",
+    "isolation_removed": false,
+    "heartbeat": 1796881176.1501484,
+    "completed_requests_count": 0,
     "open_names": 0
   },
   "qwen4": {
@@ -10676,6 +10623,70 @@
           "tools/generate_current_evidence_state.py": "91bf4d5fa48efe72d7b48d4b5be7a21078cb10cbc3d8a1e99229bed74d59e9a0"
         }
       }
+    },
+    "P3-readonly-repair": {
+      "evidence": "p3-three-channel-r2-repair.json",
+      "report": {
+        "cause": "No module named 'dcatpfi_contract_survey.reviewed_source_contracts_qwen4'",
+        "first_failure": "p3-three-channel-w02-failure-review.json",
+        "repair": "export missing dependency unchanged; exercise deferred source-drift branch in CPU and actual-image checks",
+        "product_candidate_changed": false,
+        "kit": {
+          "remote": "/home/dcat-q38-full-20261201/three-channel-kit-r2-20261210",
+          "archive_sha256": "7fb3e367ad64ad217983943f63883230798c604ae011c494b3df3039a8d6e5ed",
+          "kit_manifest_sha256": "efc08dcd438e489dc6d0f841f8cda8e7f47ca3ab0d1b42122caf1105267d7f31",
+          "result": {
+            "exit_code": 0,
+            "seconds": 6.273358053993434,
+            "devices": [],
+            "running": false
+          }
+        },
+        "added": [
+          "dcatpfi_contract_survey/reviewed_source_contracts_qwen4.py"
+        ],
+        "changed": [
+          "check.py",
+          "provenance.json"
+        ],
+        "unchanged": [
+          "README.md",
+          "collect.py",
+          "dcatpfi_contract_survey/__init__.py",
+          "dcatpfi_contract_survey/capability_inventory.py",
+          "dcatpfi_contract_survey/contract_observer.py",
+          "dcatpfi_contract_survey/contract_survey.py",
+          "dcatpfi_contract_survey/deployment_bindings.py",
+          "dcatpfi_contract_survey/entry_contract_catalog.py",
+          "dcatpfi_contract_survey/environment.py",
+          "dcatpfi_contract_survey/group.py",
+          "dcatpfi_contract_survey/host_entry.py",
+          "dcatpfi_contract_survey/model_profile.py",
+          "dcatpfi_contract_survey/readonly_api_profile.py",
+          "dcatpfi_contract_survey/readonly_v2_rows.py",
+          "dcatpfi_contract_survey/recipes.py",
+          "dcatpfi_contract_survey/reviewed_source_contracts.py",
+          "dcatpfi_contract_survey/reviewed_source_contracts_030.py",
+          "dcatpfi_contract_survey/source_contracts.py",
+          "dcatpfi_contract_survey/stack.py",
+          "dcatpfi_contract_survey/three_channel_observer.py",
+          "dcatpfi_contract_survey/worker.py",
+          "prepare-launch.py",
+          "readonly_launch_identity.py",
+          "serve.py"
+        ],
+        "new_window": {
+          "prepared": true,
+          "started": true,
+          "manifest_sha256": "a1882b286adfeac732cce7b103c1b5e8ea94eecc5c84f260a1913ba55c8b8db0",
+          "source_files": 34,
+          "home_free_bytes": 53588901888,
+          "read_only": true,
+          "controller_pid": 2785565,
+          "window": "qwen4-w03"
+        },
+        "qualification_granted": false
+      }
     }
   },
   "qualification_granted": false,
@@ -13932,6 +13943,28 @@
       }
     ],
     "cache_scope": "deployment boot/rank/live object and functions/rules/profile/representative recipe; no L3 transfer"
+  },
+  "readonly_window": {
+    "window": {
+      "status": "STARTING",
+      "kind": "qwen4",
+      "started_at": "2026-12-10T05:37:27.839524+00:00",
+      "source_manifest_sha256": "a1882b286adfeac732cce7b103c1b5e8ea94eecc5c84f260a1913ba55c8b8db0",
+      "read_only": true,
+      "product_installed": false,
+      "max_window_seconds": 7200,
+      "cards": [
+        2,
+        5
+      ],
+      "isolation_removed": false,
+      "heartbeat": 1796881176.1501484,
+      "completed_requests_count": 0
+    },
+    "evidence_directory": ".codex-tmp/three-channel-readonly-r2/qwen4-w03",
+    "archive": null,
+    "injection_available": false,
+    "qualification_granted": false
   },
   "daily_plan": {
     "updated_at": "2026-12-10T05:23:40.982905+00:00",

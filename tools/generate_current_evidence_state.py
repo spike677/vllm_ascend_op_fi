@@ -5,6 +5,7 @@ Historical raw evidence is not re-reviewed by this tool. A missing/mutated
 review invalidates generation instead of silently retaining its old count.
 """
 import argparse
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -91,10 +92,13 @@ def generate(index, sources):
     historical_window = sources[index['latest_window']]['state']
     daily_plan=sources.get(index.get('daily_plan_state'),{})
     window = daily_plan.get('window') or historical_window
+    readonly = sources.get(index.get('readonly_window_state'), {})
+    if readonly.get('window', {}).get('started_at', '') > window.get('started_at', ''):
+        window = readonly['window']
     representative_plan=sources.get(index.get('step3_plan'),{})
     step3_names=sorted(r['public_name'] for r in representative_plan.get('rows',[])) or sorted(single)
     closed = window.get('window_closed') is True and window.get('isolation_removed') is True
-    open_names=0 if closed else window.get('available_names')
+    open_names=0 if closed or window.get('read_only') else window.get('available_names')
     state = dict(schema='dcat.generated-current-state.v1', generated_by='tools/generate_current_evidence_state.py',
         evidence_index='current-evidence-index.json', historical_snapshot=index['historical_snapshot'],
         as_of=window.get('ended_at', window.get('heartbeat')), directives=index['directives'],
@@ -121,10 +125,16 @@ def generate(index, sources):
         qualification_granted=False)
     if index.get('p3_core_state'):
         state['p3_core']=sources[index['p3_core_state']]
+    if readonly:
+        state['readonly_window'] = readonly
     if index.get('daily_plan_state'):
         state['daily_plan']=sources[index['daily_plan_state']]
         state['as_of']=state['daily_plan']['updated_at']
         state['prior_window_as_of']=historical_window.get('ended_at',historical_window.get('heartbeat'))
+    if window.get('read_only'):
+        moment=window.get('heartbeat',window.get('started_at'))
+        state['as_of']=(datetime.fromtimestamp(moment,timezone(timedelta(hours=8))).isoformat()
+                        if isinstance(moment,(int,float)) else moment)
     return state, dict(schema='dcat.generated-progress.v1', generated_by=state['generated_by'],
         as_of=state['as_of'], total_public_names=len(names), current_open_names=open_names, rows=rows)
 
@@ -160,6 +170,11 @@ def markdown(state, progress):
             '下一步：'+plan['next_action'], '',
             '下文 V3/V0 数字保留为历史计划和原件记录，当前执行已由 P1–P4 替代。', '']
         lines[2:2]=current
+    if state.get('current_window', {}).get('read_only'):
+        window = state['current_window']
+        lines[2:2]=['## 当前只读窗口', '',
+            'Qwen4 三通道：'+window['status']+'；开始于 '+window['started_at']+'。',
+            '不安装注入产品，不计入可开启项；独立复核和真实缺口表在归档后生成。', '']
     return '\n'.join(lines)+'\n'
 
 
