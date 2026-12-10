@@ -43,8 +43,8 @@ def generate(profile):
              ['actual class and MRO', 'all actual parent edges', 'config architecture',
               'postprocessed parameter objects and purposes', 'packed_modules_mapping'],
              'complete runner.load_model return',
-             ['Attribute names are hints; class alone does not distinguish attention/MLP roles.',
-              'packed_modules_mapping describes packing only.', 'Deduplicate shared object identity, retain every parent edge.'],
+             ['Attribute purpose established by reviewed architecture source is authoritative; class alone does not distinguish attention/MLP roles.',
+              'packed_modules_mapping describes packing only.', 'Deduplicate within each semantic event, retain every parent edge; reused storage in later steps is a new event.'],
              'load_model', 'process_weights_after_loading'),
         rule('linear_quantization', 'after_complete_load_and_patches_before_capture',
              ['module.quant_method', 'selected implementation object', 'actual parameters, dtype, stride and storage format'],
@@ -118,7 +118,8 @@ def generate(profile):
             fallback='Read actual module, quant_method and backend objects directly when summary API is absent.'),
         lifecycle=['load and patches complete', 'module/parameter binding', 'cache allocation complete',
                    'cache binding', 'install selected boundaries before graph capture', 'read current step metadata'],
-        verification=['correct instance and phase', 'actual intended consumer', 'standard recovery proof'],
+        verification=['correct instance and phase', 'actual intended consumer', 'affected range',
+                      'injection count', 'duration', 'standard recovery proof'],
         rules=rules, qualification_granted=False)
 
 
