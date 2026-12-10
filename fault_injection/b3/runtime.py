@@ -800,6 +800,12 @@ class Runtime:
                         kwargs.get('value') if 'value' in kwargs else values[2])
                     binding.arguments['key'] = replacement
                     result=_original(*binding.args, **binding.kwargs)
+                    # Record only operands handed to the successful real writer.
+                    # Cache consumption/restoration remain separate ledger proofs.
+                    from .effect_changes import observe
+                    observe(self,_site,key[:count],replacement[:count],'key_writer_operand')
+                    if self.recipe['handler']=='generic':
+                        observe(self,_site,original_value[:count],binding.arguments['value'][:count],'value_writer_operand')
                     if self.acceptance_trace is not None:
                         with _disable_current_modes():
                             kv_trace.written(self,trace_key,cache,expected)

@@ -34,6 +34,8 @@ def install(runtime):
                 if base is None or not isinstance(result,torch.Tensor) or storage(result)!=storage(base):
                     r.failure=r.failure or 'B3_ALIAS_RETURN_BASE_UNPROVEN';r.counts[index,2].add_(1)
                 else:
+                    from .effect_changes import observe
+                    observe(r,_site,context['private'].view_as(result),result,'completed_writer_vs_stale_base')
                     if getattr(r,'acceptance_trace',None) is not None:
                         with _disable_current_modes():
                             # The writer ran exactly once. Its completed private

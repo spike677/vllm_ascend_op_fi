@@ -80,6 +80,26 @@ class RoleTrialTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r['exit_code'],4);self.assertNotIn('enable',b.calls)
 
 class PositionTests(unittest.TestCase):
+    def test_kv_uses_complete_read_and_restore_ledger_not_equal_call_counts(self):
+        proof=dict(site='key',request_id='request',generation='g',bytes=16,
+            consumer_reads=3,boundary='ACTUAL_ENGINE_BEFORE_FREE',before_sha256='a'*64,restored_sha256='a'*64)
+        status=dict(targets=[dict(name='key',applied=4,consumed=3,failed=0,effect=[dict(changed_elements=1)])],
+            requests=['request'],kv_restore_proofs=[dict(proof) for _ in range(4)],kv_proof_records_total=4,kv_proof_records_dropped=0)
+        def review(s,kind='kv'):
+            return position_results([dict(rank=0,ok=True,value=s)],(0,),kind=kind,recovery_proven=True)[0]
+        self.assertEqual(review(status)['binding_progress'],'validated')
+        self.assertEqual(review(status,'transient')['reason'],'READ_NOT_CONFIRMED')
+        for field,value in [('consumer_reads',0),('restored_sha256','b'*64),('request_id','foreign'),('generation','other'),('boundary','guessed')]:
+            bad=copy.deepcopy(status);bad['kv_restore_proofs'][0][field]=value
+            self.assertEqual(review(bad)['reason'],'READ_NOT_CONFIRMED',field)
+        for change in ('missing','dropped','unread','empty_effect'):
+            bad=copy.deepcopy(status)
+            if change=='missing':bad['kv_restore_proofs'].pop()
+            if change=='dropped':bad['kv_proof_records_dropped']=1
+            if change=='unread':bad['targets'][0]['consumed']=0
+            if change=='empty_effect':bad['targets'][0]['effect']=[]
+            self.assertNotEqual(review(bad)['binding_progress'],'validated',change)
+
     def test_vocab_nonowner_is_explicit_not_fake_write_or_fake_change(self):
         status=dict(targets=[dict(name='head',applied=0,consumed=1,failed=0,effect=[])],
                     vocabulary_guards={'head':'TARGET_VOCAB_ROWS_OWNED_BY_OTHER_RANK'})

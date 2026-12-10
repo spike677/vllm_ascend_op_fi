@@ -70,6 +70,13 @@ class VisionMode(TorchDispatchMode):
                 except ValueError as error:
                     r.failure=r.failure or str(error);r.counts[index,2].add_(1)
                     return func(*args,**kwargs)
+            if getattr(r,'effect_changes',None) is not None:
+                from .effect_changes import observe
+                for name,value in changes.items():
+                    if value is not None and value.shape==values[name].shape:
+                        # FP32 comparison preserves both operands' values across
+                        # BF16 -> FP16 conversion; the real call is unchanged.
+                        observe(r,self.site,values[name].float(),value.float(),name+'_operand_values')
             call_args,call_kwargs=substitute(func,args,kwargs,changes)
         result=func(*call_args,**call_kwargs).to(x.dtype)
         with _disable_current_modes():

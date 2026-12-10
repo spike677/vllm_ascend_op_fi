@@ -6,6 +6,24 @@ import time
 from .b3_inject_proof import by_rank, ProofRejected
 
 
+def kv_ledger_read_proven(status,site,applied,consumed):
+    # Prefill writes cache but can read its direct K argument; later decode
+    # reads that cache. Equal write/read counts are not the KV contract.
+    proofs=status.get('kv_restore_proofs',[])
+    rows=[p for p in proofs if p.get('site')==site]
+    requests=set(status.get('requests',[]))
+    return (applied>0 and consumed>0 and not status.get('kv_proof_records_dropped',0)
+        and status.get('kv_proof_records_total')==len(proofs)
+        and len(rows)==applied and bool(requests)
+        and {p.get('request_id') for p in rows}==requests
+        and all(p.get('boundary')=='ACTUAL_ENGINE_BEFORE_FREE'
+            and p.get('generation') and p.get('bytes',0)>0
+            and p.get('consumer_reads',0)>0
+            and isinstance(p.get('before_sha256'),str) and len(p['before_sha256'])==64
+            and p['before_sha256']==p.get('restored_sha256') for p in rows)
+        and all(len({p['generation'] for p in rows if p['request_id']==rid})==1 for rid in requests))
+
+
 def position_results(statuses,members,*,kind,recovery_proven):
     rows=[]
     for rank,status in by_rank(statuses,members).items():
@@ -16,7 +34,8 @@ def position_results(statuses,members,*,kind,recovery_proven):
             effects=target.get('effect') or []
             changed=any(e.get('changed_elements',0)>0 for e in effects)
             nonowner=(kind=='weight' and status.get('vocabulary_guards',{}).get(site)=='TARGET_VOCAB_ROWS_OWNED_BY_OTHER_RANK' and a==0)
-            hit=a>0 or nonowner;read=c>0 and f==0 and (kind=='weight' or a==c)
+            hit=a>0 or nonowner
+            read=c>0 and f==0 and (kv_ledger_read_proven(status,site,a,c) if kind=='kv' else kind=='weight' or a==c)
             reason=('ENTRY_NOT_REACHED' if not hit else 'RUNTIME_FAILURE' if f else
                     'READ_NOT_CONFIRMED' if not read else 'VALUE_CHANGE_NOT_OBSERVED' if not changed and not nonowner else
                     'RECOVERY_NOT_PROVEN' if not recovery_proven else None)

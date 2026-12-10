@@ -92,6 +92,9 @@ def reduce(runtime,value,original):
                 if native_event is not None:trace.fail(native_event,str(error))
                 r.failure=r.failure or str(error);r.counts[0,2].add_(1);refused=True
                 operand=value.clone()
+    if not refused and r.recipe['route']=='entry':
+        from .effect_changes import observe
+        observe(r,'@tp',value,operand,'send_buffer')
     native_proof=None
     if refused or r.recipe['route']=='entry':result=original(operand)
     elif trace is None:result=r.hccl_native.run(operand,original)

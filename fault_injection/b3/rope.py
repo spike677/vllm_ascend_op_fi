@@ -113,6 +113,8 @@ class RopeMode(TorchDispatchMode):
                 except ValueError as error:
                     self.r.failure=self.r.failure or str(error);self.r.counts[index,2].add_(1)
                     return func(*args,**kwargs)
+            from .effect_changes import observe
+            observe(self.r,self.site,cos,replacement,'cos_sin_operand')
             actual_args,actual_kwargs = substitute(func,args,kwargs,{'cos_sin':replacement})
         result = func(*actual_args,**actual_kwargs)
         with _disable_current_modes():

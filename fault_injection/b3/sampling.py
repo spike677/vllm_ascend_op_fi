@@ -39,6 +39,8 @@ class NoiseMode(TorchDispatchMode):
                 except ValueError as error:
                     r.failure=r.failure or str(error);r.counts[0,2].add_(1)
                     return func(*args,**kwargs)
+        from .effect_changes import observe
+        observe(r,r.targets[0] if getattr(r,'effect_changes',None) is not None else '@sampling',q,changed,'noise_operand')
         output=func(self.probs,changed,*args[2:],**kwargs)
         with _disable_current_modes():
             if events:

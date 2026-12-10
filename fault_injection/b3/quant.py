@@ -78,6 +78,8 @@ class QuantMode(TorchDispatchMode):
                             native_event,allowed=native_trace.prepare(self.r,self.site,self.source,residual)
                             if not allowed:return func(*args,**kwargs)
                         saved=self.source.clone();pairs=owned_copy(self.r.native,self.source,residual)
+                        from .effect_changes import observe
+                        observe(self.r,self.site,saved,self.source,'native_input_region')
                         self.native_applied=True
                         if native_event is not None:native_trace.applied(self.r,native_event,self.source)
             result=func(*args,**kwargs)
