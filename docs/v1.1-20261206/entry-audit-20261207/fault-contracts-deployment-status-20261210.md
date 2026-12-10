@@ -6,7 +6,7 @@
 
 | 部署 | 原机理满足变体 | 满足的通用原语 | 效果代理变体 | 其中本候选实机通过 |
 |---|---:|---:|---:|---:|
-| 原环境原镜像 | 0 | 2 | 18 | 6 |
+| 原环境原镜像 | 3 | 7 | 18 | 10 |
 | 原环境新镜像 | 0 | 0 | 18 | 0 |
 | 新环境 | 0 | 0 | 0 | 0 |
 
@@ -20,9 +20,9 @@
 | 6 | cos/sin 读取错误行 | 效果代理 | 效果代理 | 未验证 |
 | 7 | MLP 部分 token 行贡献丢失 | 效果代理 | 效果代理 | 未验证 |
 | 8 | 有效激活行被 padding/零行替换 | 未验证 | 未验证 | 未验证 |
-| 9 | 重量化饱和 | 未验证 | 未验证 | 未验证 |
+| 9 | 重量化饱和 | 限定范围满足 | 未验证 | 未验证 |
 | 10 | 批共享 scale 导致分辨率拥挤 | 效果代理 | 效果代理 | 未验证 |
-| 11 | 激活重量化错误 | 未验证 | 未验证 | 未验证 |
+| 11 | 激活重量化错误 | 限定范围满足 | 未验证 | 未验证 |
 | 12 | 原始描述缺失，历史仅有 logits 错误/列替换线索 | 效果代理 | 效果代理 | 未验证 |
 | 13 | router 量化噪声改变路由 | 未验证 | 未验证 | 未验证 |
 | 14 | 旋转后 K cache 精度损失 | 未验证 | 未验证 | 未验证 |
@@ -42,7 +42,7 @@
 | 28 | attention softmax 分母重放错误 | 效果代理 | 效果代理 | 不适用 |
 | 29 | 特定硬件条件下的缺陷 | 不适用 | 不适用 | 不适用 |
 | 30 | 归一化方差计算错误 | 效果代理 | 效果代理 | 未验证 |
-| 31 | 重量化路径或 scale 传递错误 | 未验证 | 未验证 | 未验证 |
+| 31 | 重量化路径或 scale 传递错误 | 未验证 / 限定范围满足 | 未验证 | 未验证 |
 | 32 | 卷积输入/计算精度错误 | 未验证 | 未验证 | 未验证 |
 | 33 | paged decode 累加故障 | 未验证 | 未验证 | 不适用 |
 | 34 | 图融合相关错误的有限精度代理 | 未验证 | 未验证 | 未验证 |
@@ -60,11 +60,11 @@
 |---|---|---|---|---|
 | activation.bitflip_exponent | decoder.generic_activation | 限定范围满足 | 未验证 | 未验证 |
 | activation.bitflip_sign | decoder.generic_activation | 限定范围满足 | 未验证 | 未验证 |
-| activation.inf | decoder.generic_activation | 未验证 | 未验证 | 未验证 |
-| activation.nan | decoder.generic_activation | 未验证 | 未验证 | 未验证 |
-| activation.precision | decoder.generic_activation | 未验证 | 未验证 | 未验证 |
-| activation.random | decoder.generic_activation | 未验证 | 未验证 | 未验证 |
-| activation.zero | decoder.generic_activation | 未验证 | 未验证 | 未验证 |
+| activation.inf | decoder.generic_activation | 限定范围满足 | 未验证 | 未验证 |
+| activation.nan | decoder.generic_activation | 限定范围满足 | 未验证 | 未验证 |
+| activation.precision | decoder.generic_activation | 限定范围满足 | 未验证 | 未验证 |
+| activation.random | decoder.generic_activation | 限定范围满足 | 未验证 | 未验证 |
+| activation.zero | decoder.generic_activation | 限定范围满足 | 未验证 | 未验证 |
 | kv.bitflip_exponent | attention.new_key_all_layers | 未验证 | 未验证 | 未验证 |
 | kv.bitflip_sign | attention.new_key_all_layers | 未验证 | 未验证 | 未验证 |
 | kv.nan | attention.new_key_all_layers | 未验证 | 未验证 | 未验证 |

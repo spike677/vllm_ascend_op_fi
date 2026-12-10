@@ -249,14 +249,14 @@
     },
     "w09": {
       "state": {
-        "status": "ITEM_RUNNING",
+        "status": "PASSED",
         "started_at": "2026-12-10T08:07:15.681341+00:00",
         "container": "dcat-daily-w09",
         "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
         "candidate": "p3-core-r3-20261210",
         "profile": "026",
-        "window_closed": false,
-        "isolation_removed": false,
+        "window_closed": true,
+        "isolation_removed": true,
         "max_window_seconds": 7200,
         "fault_active": false,
         "completed": [
@@ -265,7 +265,14 @@
           "activation.precision",
           "activation.nan",
           "activation.inf",
-          "projection.input_attenuation"
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
         ],
         "failed_items": [],
         "cards": [
@@ -289,25 +296,18 @@
           "quant.rounding_bias",
           "quant.batch_scale_crowding"
         ],
-        "remaining_names": [
-          "quant.scale_overestimate",
-          "quant.activation_requant",
-          "quant.saturation",
-          "quant.requant_path",
-          "quant.scale_transfer_corruption",
-          "quant.rounding_bias",
-          "quant.batch_scale_crowding"
-        ],
-        "heartbeat": "2026-12-10T08:47:24.498590+00:00",
-        "elapsed_seconds": 2408.817294501001,
+        "remaining_names": [],
+        "heartbeat": "2026-12-10T09:18:26.845733+00:00",
+        "elapsed_seconds": 4271.164413528997,
         "available_names": 56,
         "step1_seconds": 277.11112310300814,
-        "phase": "restored",
-        "item": "quant.scale_overestimate",
+        "phase": "R1_COMPLETE",
+        "item": "quant.batch_scale_crowding",
         "role_trials_completed": 2,
         "injection_attempted": true,
         "clean_failed": false,
-        "case": 15
+        "case": 15,
+        "ended_at": "2026-12-10T09:18:26.845703+00:00"
       },
       "items": [
         {
@@ -363,8 +363,150 @@
           "audit_zero": true,
           "delta_nll": 7.077882248908132,
           "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.scale_overestimate",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 14.89896895363912,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.activation_requant",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 13.958440950986864,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.saturation",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 9.683118080212163,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.requant_path",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 8.73035569319656,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.scale_transfer_corruption",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 7.077882248908132,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.rounding_bias",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 14.451257962733358,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.batch_scale_crowding",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 10.351623618805801,
+          "measurement": "RESTORED"
         }
       ],
+      "independent_review_pending": false,
+      "independent_review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+      "independent_status": "REVIEWED_WITH_TEARDOWN_FAILURES",
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w09-originals.tar.gz",
+        "sha256": "353cdaa2ac607d590dda2bedb12f0dc6b6468f499e55d6d3cbd096ce4753d277",
+        "files": 4973
+      }
+    },
+    "w12": {
+      "state": {
+        "status": "STARTING",
+        "started_at": "2026-12-10T09:22:08.642081+00:00",
+        "container": "dcat-daily-w12",
+        "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+        "candidate": "p3-core-r3-20261210",
+        "profile": "qwen4",
+        "window_closed": false,
+        "isolation_removed": false,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": true,
+        "group": "r1",
+        "planned_names": [
+          "activation.swiglu_precision",
+          "mlp.contribution_loss",
+          "norm.output_gain",
+          "projection.nonfinite",
+          "norm.variance_over",
+          "norm.variance_under",
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent",
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "remaining_names": [
+          "activation.swiglu_precision",
+          "mlp.contribution_loss",
+          "norm.output_gain",
+          "projection.nonfinite",
+          "norm.variance_over",
+          "norm.variance_under",
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent",
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "heartbeat": "2026-12-10T09:22:39.185573+00:00",
+        "elapsed_seconds": 30.54352681399905
+      },
+      "items": [],
       "independent_review_pending": true,
       "independent_review_sha256": null,
       "independent_status": null,
@@ -372,5 +514,5 @@
     }
   },
   "qualification_granted": false,
-  "updated_at": "2026-12-10T16:46:42.316624+08:00"
+  "updated_at": "2026-12-10T17:21:53.282881+08:00"
 }

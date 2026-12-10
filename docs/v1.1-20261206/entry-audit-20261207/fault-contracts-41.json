@@ -44,6 +44,11 @@
       "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
       "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
       "pointer": ""
+    },
+    {
+      "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+      "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+      "pointer": ""
     }
   ],
   "contracts": [
@@ -1589,7 +1594,7 @@
           "deployments": {
             "original_026": {
               "conformance": "效果代理",
-              "execution": "未验证",
+              "execution": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -1600,6 +1605,11 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/projection.input_attenuation"
                 }
               ],
               "reason": "当前全输出置零和输入衰减分别标范围扩大、效果代理；不称 MoE 容量故障"
@@ -1655,7 +1665,7 @@
               "fault_category": "input_gain",
               "execution": {
                 "entry_hint": "visible_operator",
-                "actual_path_status": "unknown",
+                "actual_path_status": "observed_pending_F1_component_join",
                 "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
               },
               "deployment": {
@@ -1666,7 +1676,7 @@
                 "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
               },
               "conformance": "效果代理",
-              "execution_validation": "未验证",
+              "execution_validation": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -1677,6 +1687,11 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/projection.input_attenuation"
                 }
               ]
             },
@@ -2241,8 +2256,8 @@
           },
           "deployments": {
             "original_026": {
-              "conformance": "未验证",
-              "execution": "未验证",
+              "conformance": "限定范围满足",
+              "execution": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -2253,9 +2268,14 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.saturation"
                 }
               ],
-              "reason": "本固定候选尚缺该变体的实机闭环和四项契约核对。"
+              "reason": "原环境本次 TP2/text 量化线性角色及固定请求；不扩展至共享多消费者或其他量化格式"
             },
             "original_new_image": {
               "conformance": "未验证",
@@ -2308,7 +2328,7 @@
               "fault_category": "saturation",
               "execution": {
                 "entry_hint": "visible_operator",
-                "actual_path_status": "unknown",
+                "actual_path_status": "observed_pending_F1_component_join",
                 "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
               },
               "deployment": {
@@ -2318,8 +2338,8 @@
                 "tp": 2,
                 "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
               },
-              "conformance": "未验证",
-              "execution_validation": "未验证",
+              "conformance": "限定范围满足",
+              "execution_validation": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -2330,6 +2350,11 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.saturation"
                 }
               ]
             },
@@ -2418,7 +2443,7 @@
       ],
       "deployments": {
         "original_026": {
-          "conformance": "未验证",
+          "conformance": "限定范围满足",
           "reason": "逐变体查看；混合状态不合并成原机理通过。",
           "variant_names": [
             "quant.saturation"
@@ -2571,7 +2596,7 @@
           "deployments": {
             "original_026": {
               "conformance": "效果代理",
-              "execution": "未验证",
+              "execution": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -2582,6 +2607,11 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.batch_scale_crowding"
                 }
               ],
               "reason": "按最新决定标为批共享效果代理；旧表 mechanism_equivalent 未证明原故障的共享对象、有效批边界和消费范围逐项一致。后续须以逐调用证据复审，不能仅凭批量统计升级。"
@@ -2637,7 +2667,7 @@
               "fault_category": "batch",
               "execution": {
                 "entry_hint": "visible_operator",
-                "actual_path_status": "unknown",
+                "actual_path_status": "observed_pending_F1_component_join",
                 "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
               },
               "deployment": {
@@ -2648,7 +2678,7 @@
                 "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
               },
               "conformance": "效果代理",
-              "execution_validation": "未验证",
+              "execution_validation": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -2659,6 +2689,11 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.batch_scale_crowding"
                 }
               ]
             },
@@ -2774,7 +2809,7 @@
           "deployments": {
             "original_026": {
               "conformance": "效果代理",
-              "execution": "未验证",
+              "execution": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -2785,6 +2820,11 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.scale_overestimate"
                 }
               ],
               "reason": "batch_scale 与单路 scale_over 分开，后者不证明批共享"
@@ -2840,7 +2880,7 @@
               "fault_category": "scale_over",
               "execution": {
                 "entry_hint": "visible_operator",
-                "actual_path_status": "unknown",
+                "actual_path_status": "observed_pending_F1_component_join",
                 "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
               },
               "deployment": {
@@ -2851,7 +2891,7 @@
                 "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
               },
               "conformance": "效果代理",
-              "execution_validation": "未验证",
+              "execution_validation": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -2862,6 +2902,11 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.scale_overestimate"
                 }
               ]
             },
@@ -3119,8 +3164,8 @@
           },
           "deployments": {
             "original_026": {
-              "conformance": "未验证",
-              "execution": "未验证",
+              "conformance": "限定范围满足",
+              "execution": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -3131,9 +3176,14 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.activation_requant"
                 }
               ],
-              "reason": "本固定候选尚缺该变体的实机闭环和四项契约核对。"
+              "reason": "本次命名重量化变体与 text/TP2 范围；不宣称任何量化噪声都等价"
             },
             "original_new_image": {
               "conformance": "未验证",
@@ -3186,7 +3236,7 @@
               "fault_category": "requant",
               "execution": {
                 "entry_hint": "visible_operator",
-                "actual_path_status": "unknown",
+                "actual_path_status": "observed_pending_F1_component_join",
                 "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
               },
               "deployment": {
@@ -3196,8 +3246,8 @@
                 "tp": 2,
                 "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
               },
-              "conformance": "未验证",
-              "execution_validation": "未验证",
+              "conformance": "限定范围满足",
+              "execution_validation": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -3208,6 +3258,11 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.activation_requant"
                 }
               ]
             },
@@ -3296,7 +3351,7 @@
       ],
       "deployments": {
         "original_026": {
-          "conformance": "未验证",
+          "conformance": "限定范围满足",
           "reason": "逐变体查看；混合状态不合并成原机理通过。",
           "variant_names": [
             "quant.activation_requant"
@@ -11068,8 +11123,8 @@
           },
           "deployments": {
             "original_026": {
-              "conformance": "未验证",
-              "execution": "未验证",
+              "conformance": "限定范围满足",
+              "execution": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -11080,9 +11135,14 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.scale_transfer_corruption"
                 }
               ],
-              "reason": "本固定候选尚缺该变体的实机闭环和四项契约核对。"
+              "reason": "仅第31行 scale 传递变体，未补齐历史原文根因和其他变体"
             },
             "original_new_image": {
               "conformance": "未验证",
@@ -11135,7 +11195,7 @@
               "fault_category": "scale_transfer",
               "execution": {
                 "entry_hint": "visible_operator",
-                "actual_path_status": "unknown",
+                "actual_path_status": "observed_pending_F1_component_join",
                 "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
               },
               "deployment": {
@@ -11145,8 +11205,8 @@
                 "tp": 2,
                 "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
               },
-              "conformance": "未验证",
-              "execution_validation": "未验证",
+              "conformance": "限定范围满足",
+              "execution_validation": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -11157,6 +11217,11 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.scale_transfer_corruption"
                 }
               ]
             },
@@ -11272,7 +11337,7 @@
           "deployments": {
             "original_026": {
               "conformance": "未验证",
-              "execution": "未验证",
+              "execution": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -11283,9 +11348,14 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.requant_path"
                 }
               ],
-              "reason": "本固定候选尚缺该变体的实机闭环和四项契约核对。"
+              "reason": "实机执行通过；原故障的对象、时机、读取者范围仍待逐项语义复核，不能按旧入口等级自动升级。"
             },
             "original_new_image": {
               "conformance": "未验证",
@@ -11338,7 +11408,7 @@
               "fault_category": "requant_output",
               "execution": {
                 "entry_hint": "visible_operator",
-                "actual_path_status": "unknown",
+                "actual_path_status": "observed_pending_F1_component_join",
                 "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
               },
               "deployment": {
@@ -11349,7 +11419,7 @@
                 "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
               },
               "conformance": "未验证",
-              "execution_validation": "未验证",
+              "execution_validation": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -11360,6 +11430,11 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.requant_path"
                 }
               ]
             },
@@ -12495,7 +12570,7 @@
           "deployments": {
             "original_026": {
               "conformance": "效果代理",
-              "execution": "未验证",
+              "execution": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -12506,6 +12581,11 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.rounding_bias"
                 }
               ],
               "reason": "原文要求固定输入及配套 scale 的舍入差；当前 floor 同时把 scale 乘 64，因而是尺度变化加 floor 的组合效果，不能把效果全归于舍入。数学保持不变。"
@@ -12561,7 +12641,7 @@
               "fault_category": "floor",
               "execution": {
                 "entry_hint": "visible_operator",
-                "actual_path_status": "unknown",
+                "actual_path_status": "observed_pending_F1_component_join",
                 "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
               },
               "deployment": {
@@ -12572,7 +12652,7 @@
                 "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
               },
               "conformance": "效果代理",
-              "execution_validation": "未验证",
+              "execution_validation": "实机复核通过",
               "evidence": [
                 {
                   "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
@@ -12583,6 +12663,11 @@
                   "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
                   "sha256": "8c2784ae1cc8242e18ef69eaa3d5cc4e73fc153a536a301841df3bef905a00f1",
                   "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.rounding_bias"
                 }
               ]
             },
@@ -14920,16 +15005,21 @@
       ],
       "deployments": {
         "original_026": {
-          "conformance": "未验证",
-          "execution": "未验证",
+          "conformance": "限定范围满足",
+          "execution": "实机复核通过",
           "evidence": [
             {
               "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
               "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
               "pointer": "/contracts/2"
+            },
+            {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.inf"
             }
           ],
-          "reason": "本固定候选尚缺该变体的实机闭环和四项契约核对。"
+          "reason": "固定原语、固定语义角色与本次请求范围；真实消费、逐位恢复及双 rank 审计通过，不扩展到其他目标或部署。"
         },
         "original_new_image": {
           "conformance": "未验证",
@@ -14972,7 +15062,7 @@
           "fault_category": "inf",
           "execution": {
             "entry_hint": "site_adapter",
-            "actual_path_status": "unknown",
+            "actual_path_status": "observed_pending_F1_component_join",
             "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
           },
           "deployment": {
@@ -14982,13 +15072,18 @@
             "tp": 2,
             "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
           },
-          "conformance": "未验证",
-          "execution_validation": "未验证",
+          "conformance": "限定范围满足",
+          "execution_validation": "实机复核通过",
           "evidence": [
             {
               "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
               "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
               "pointer": "/contracts/2"
+            },
+            {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.inf"
             }
           ]
         },
@@ -15121,16 +15216,21 @@
       ],
       "deployments": {
         "original_026": {
-          "conformance": "未验证",
-          "execution": "未验证",
+          "conformance": "限定范围满足",
+          "execution": "实机复核通过",
           "evidence": [
             {
               "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
               "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
               "pointer": "/contracts/3"
+            },
+            {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.nan"
             }
           ],
-          "reason": "本固定候选尚缺该变体的实机闭环和四项契约核对。"
+          "reason": "固定原语、固定语义角色与本次请求范围；真实消费、逐位恢复及双 rank 审计通过，不扩展到其他目标或部署。"
         },
         "original_new_image": {
           "conformance": "未验证",
@@ -15173,7 +15273,7 @@
           "fault_category": "nan",
           "execution": {
             "entry_hint": "site_adapter",
-            "actual_path_status": "unknown",
+            "actual_path_status": "observed_pending_F1_component_join",
             "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
           },
           "deployment": {
@@ -15183,13 +15283,18 @@
             "tp": 2,
             "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
           },
-          "conformance": "未验证",
-          "execution_validation": "未验证",
+          "conformance": "限定范围满足",
+          "execution_validation": "实机复核通过",
           "evidence": [
             {
               "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
               "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
               "pointer": "/contracts/3"
+            },
+            {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.nan"
             }
           ]
         },
@@ -15322,16 +15427,21 @@
       ],
       "deployments": {
         "original_026": {
-          "conformance": "未验证",
-          "execution": "未验证",
+          "conformance": "限定范围满足",
+          "execution": "实机复核通过",
           "evidence": [
             {
               "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
               "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
               "pointer": "/contracts/4"
+            },
+            {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.precision"
             }
           ],
-          "reason": "本固定候选尚缺该变体的实机闭环和四项契约核对。"
+          "reason": "固定原语、固定语义角色与本次请求范围；真实消费、逐位恢复及双 rank 审计通过，不扩展到其他目标或部署。"
         },
         "original_new_image": {
           "conformance": "未验证",
@@ -15374,7 +15484,7 @@
           "fault_category": "precision",
           "execution": {
             "entry_hint": "site_adapter",
-            "actual_path_status": "unknown",
+            "actual_path_status": "observed_pending_F1_component_join",
             "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
           },
           "deployment": {
@@ -15384,13 +15494,18 @@
             "tp": 2,
             "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
           },
-          "conformance": "未验证",
-          "execution_validation": "未验证",
+          "conformance": "限定范围满足",
+          "execution_validation": "实机复核通过",
           "evidence": [
             {
               "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
               "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
               "pointer": "/contracts/4"
+            },
+            {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.precision"
             }
           ]
         },
@@ -15523,16 +15638,21 @@
       ],
       "deployments": {
         "original_026": {
-          "conformance": "未验证",
-          "execution": "未验证",
+          "conformance": "限定范围满足",
+          "execution": "实机复核通过",
           "evidence": [
             {
               "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
               "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
               "pointer": "/contracts/5"
+            },
+            {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.random"
             }
           ],
-          "reason": "本固定候选尚缺该变体的实机闭环和四项契约核对。"
+          "reason": "固定原语、固定语义角色与本次请求范围；真实消费、逐位恢复及双 rank 审计通过，不扩展到其他目标或部署。"
         },
         "original_new_image": {
           "conformance": "未验证",
@@ -15575,7 +15695,7 @@
           "fault_category": "random",
           "execution": {
             "entry_hint": "site_adapter",
-            "actual_path_status": "unknown",
+            "actual_path_status": "observed_pending_F1_component_join",
             "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
           },
           "deployment": {
@@ -15585,13 +15705,18 @@
             "tp": 2,
             "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
           },
-          "conformance": "未验证",
-          "execution_validation": "未验证",
+          "conformance": "限定范围满足",
+          "execution_validation": "实机复核通过",
           "evidence": [
             {
               "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
               "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
               "pointer": "/contracts/5"
+            },
+            {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.random"
             }
           ]
         },
@@ -15724,16 +15849,21 @@
       ],
       "deployments": {
         "original_026": {
-          "conformance": "未验证",
-          "execution": "未验证",
+          "conformance": "限定范围满足",
+          "execution": "实机复核通过",
           "evidence": [
             {
               "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
               "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
               "pointer": "/contracts/6"
+            },
+            {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.zero"
             }
           ],
-          "reason": "本固定候选尚缺该变体的实机闭环和四项契约核对。"
+          "reason": "固定原语、固定语义角色与本次请求范围；真实消费、逐位恢复及双 rank 审计通过，不扩展到其他目标或部署。"
         },
         "original_new_image": {
           "conformance": "未验证",
@@ -15776,7 +15906,7 @@
           "fault_category": "zero",
           "execution": {
             "entry_hint": "site_adapter",
-            "actual_path_status": "unknown",
+            "actual_path_status": "observed_pending_F1_component_join",
             "reason": "实际调用证据与 F1 声明关联；不从基类声明推断命中"
           },
           "deployment": {
@@ -15786,13 +15916,18 @@
             "tp": 2,
             "additional_framework_configuration": "unknown until F1: EP, graph, prefix cache, speculative mode"
           },
-          "conformance": "未验证",
-          "execution_validation": "未验证",
+          "conformance": "限定范围满足",
+          "execution_validation": "实机复核通过",
           "evidence": [
             {
               "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
               "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
               "pointer": "/contracts/6"
+            },
+            {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.zero"
             }
           ]
         },
@@ -18530,19 +18665,23 @@
     "original_026": {
       "library_variant_states": {
         "满足": 0,
-        "限定范围满足": 0,
+        "限定范围满足": 3,
         "效果代理": 18,
-        "未验证": 29,
+        "未验证": 26,
         "不适用": 0
       },
       "generic_states": {
         "满足": 0,
-        "限定范围满足": 2,
+        "限定范围满足": 7,
         "效果代理": 0,
-        "未验证": 18,
+        "未验证": 13,
         "不适用": 0
       },
-      "library_rows_with_original_contract_pass": [],
+      "library_rows_with_original_contract_pass": [
+        9,
+        11,
+        31
+      ],
       "library_rows_with_proxy": [
         3,
         6,
@@ -18559,10 +18698,10 @@
         39,
         41
       ],
-      "generalization_original_contract_variants": 0,
-      "generalization_generic_primitives": 2,
+      "generalization_original_contract_variants": 3,
+      "generalization_generic_primitives": 7,
       "fidelity_proxy_variants": 18,
-      "live_passed_proxy_variants": 6
+      "live_passed_proxy_variants": 10
     },
     "original_new_image": {
       "library_variant_states": {

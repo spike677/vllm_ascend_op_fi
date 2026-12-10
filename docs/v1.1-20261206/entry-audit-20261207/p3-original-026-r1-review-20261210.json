@@ -1,0 +1,1184 @@
+{
+  "status": "R1_21_ITEMS_INDEPENDENTLY_PASSED",
+  "candidate": "p3-core-r3-20261210",
+  "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+  "profile": "026",
+  "passed": 21,
+  "items": {
+    "activation.swiglu_precision": {
+      "window": "w06",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 64,
+            "applied": 7616,
+            "consumed": 7616,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 64,
+            "applied": 7616,
+            "consumed": 7616,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": false,
+            "different_choices": [
+              9
+            ]
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 6.0930186710029375,
+        "clean_seconds": 2.412119921995327,
+        "delta_nll": 0.0005960461746936248,
+        "ppl_ratio": 1.000596223845513,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a"
+    },
+    "mlp.contribution_loss": {
+      "window": "w06",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 64,
+            "applied": 7872,
+            "consumed": 7872,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 64,
+            "applied": 7872,
+            "consumed": 7872,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 5.89359482000873,
+        "clean_seconds": 2.4206313969916664,
+        "delta_nll": 8.251659075983396,
+        "ppl_ratio": 3833.981414261556,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a"
+    },
+    "norm.output_gain": {
+      "window": "w06",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 128,
+            "applied": 15744,
+            "consumed": 15744,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 128,
+            "applied": 15744,
+            "consumed": 15744,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 6.387496818002546,
+        "clean_seconds": 2.6425976650061784,
+        "delta_nll": 14.742809119210852,
+        "ppl_ratio": 2527671.596116616,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a"
+    },
+    "projection.nonfinite": {
+      "window": "w06",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 123,
+            "consumed": 123,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 123,
+            "consumed": 123,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 5.454796361998888,
+        "clean_seconds": 2.1600946890102932,
+        "delta_nll": null,
+        "ppl_ratio": null,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a"
+    },
+    "norm.variance_over": {
+      "window": "w06",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 128,
+            "applied": 15744,
+            "consumed": 15744,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 128,
+            "applied": 15744,
+            "consumed": 15744,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 6.115505926994956,
+        "clean_seconds": 2.6319719690072816,
+        "delta_nll": 16.54698710934117,
+        "ppl_ratio": 15355543.537988402,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a"
+    },
+    "norm.variance_under": {
+      "window": "w06",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 128,
+            "applied": 15744,
+            "consumed": 15744,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 128,
+            "applied": 15744,
+            "consumed": 15744,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 6.464015842997469,
+        "clean_seconds": 2.7999267490085913,
+        "delta_nll": 15.758857810700333,
+        "ppl_ratio": 6982082.695669266,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a"
+    },
+    "activation.bitflip_sign": {
+      "window": "w06",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 30464,
+            "consumed": 30464,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 30464,
+            "consumed": 30464,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": false,
+            "different_choices": [
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 7.878325375000713,
+        "clean_seconds": 3.0168007989996113,
+        "delta_nll": -5.4691803583104784e-05,
+        "ppl_ratio": 0.9999453096919864,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a"
+    },
+    "activation.bitflip_exponent": {
+      "window": "w06",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 7.967423875001259,
+        "clean_seconds": 2.809387451998191,
+        "delta_nll": null,
+        "ppl_ratio": null,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a"
+    },
+    "activation.zero": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 7.80609825400461,
+        "clean_seconds": 3.1243306060059695,
+        "delta_nll": 12.400777813724346,
+        "ppl_ratio": 242990.54539453748,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    },
+    "activation.random": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 8.504583122004988,
+        "clean_seconds": 3.202336419999483,
+        "delta_nll": 14.618469495326131,
+        "ppl_ratio": 2232135.9169632564,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    },
+    "activation.precision": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 8.32981742999982,
+        "clean_seconds": 3.2251427529990906,
+        "delta_nll": 14.161847805096196,
+        "ppl_ratio": 1413879.3621822656,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    },
+    "activation.nan": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 7.992342298995936,
+        "clean_seconds": 2.874526416999288,
+        "delta_nll": null,
+        "ppl_ratio": null,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    },
+    "activation.inf": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 31488,
+            "consumed": 31488,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 7.7280396790010855,
+        "clean_seconds": 2.799913487993763,
+        "delta_nll": null,
+        "ppl_ratio": null,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    },
+    "projection.input_attenuation": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 23616,
+            "consumed": 23616,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 23616,
+            "consumed": 23616,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 8.217455418998725,
+        "clean_seconds": 2.9783437440055422,
+        "delta_nll": 7.077882248908132,
+        "ppl_ratio": 1185.455358944388,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    },
+    "quant.scale_overestimate": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 23616,
+            "consumed": 23616,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 23616,
+            "consumed": 23616,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 7.919194112997502,
+        "clean_seconds": 3.0302063100098167,
+        "delta_nll": 14.89896895363912,
+        "ppl_ratio": 2954881.0483278236,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    },
+    "quant.activation_requant": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 23616,
+            "consumed": 23616,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 23616,
+            "consumed": 23616,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 9.005926919999183,
+        "clean_seconds": 3.3826862499990966,
+        "delta_nll": 13.958440950986864,
+        "ppl_ratio": 1153649.4968166896,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    },
+    "quant.saturation": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 23424,
+            "consumed": 23424,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 23424,
+            "consumed": 23424,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": false,
+            "different_choices": [
+              1
+            ]
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 9.68168499499734,
+        "clean_seconds": 3.527358588995412,
+        "delta_nll": 9.683118080212163,
+        "ppl_ratio": 16044.44688492527,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    },
+    "quant.requant_path": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 23616,
+            "consumed": 23616,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 23616,
+            "consumed": 23616,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 8.574042274995008,
+        "clean_seconds": 2.96877298700565,
+        "delta_nll": 8.73035569319656,
+        "ppl_ratio": 6187.928723954788,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    },
+    "quant.scale_transfer_corruption": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 23616,
+            "consumed": 23616,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 23616,
+            "consumed": 23616,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 8.0037814140087,
+        "clean_seconds": 2.8888036650023423,
+        "delta_nll": 7.077882248908132,
+        "ppl_ratio": 1185.455358944388,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    },
+    "quant.rounding_bias": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 23616,
+            "consumed": 23616,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 23616,
+            "consumed": 23616,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          },
+          "fault": {
+            "equal": true,
+            "different_choices": []
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              7,
+              9
+            ]
+          }
+        },
+        "inject_seconds": 9.401573657989502,
+        "clean_seconds": 3.509285036008805,
+        "delta_nll": 14.451257962733358,
+        "ppl_ratio": 1888433.0379963524,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    },
+    "quant.batch_scale_crowding": {
+      "window": "w09",
+      "result": {
+        "status": "INDEPENDENTLY_PASSED",
+        "cases": 16,
+        "same_instance_bitwise_restored": true,
+        "audit_zero": true,
+        "answer_changed": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 4224,
+            "consumed": 4224,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 4224,
+            "consumed": 4224,
+            "failed": 0
+          }
+        ],
+        "consumer_verification": "HIT_AND_CONSUMER_PROVEN",
+        "unrecognized_reader_targets": [],
+        "cross_image_c22": {
+          "baseline": {
+            "equal": false,
+            "different_choices": [
+              0,
+              8,
+              11,
+              12
+            ]
+          },
+          "fault": {
+            "equal": false,
+            "different_choices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "restored": {
+            "equal": false,
+            "different_choices": [
+              0,
+              8,
+              11,
+              12
+            ]
+          }
+        },
+        "inject_seconds": 14.118936961996951,
+        "clean_seconds": 4.607913475003443,
+        "delta_nll": 10.351623618805801,
+        "ppl_ratio": 31307.833563391017,
+        "measurement_status": "RESTORED"
+      },
+      "review_sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+    }
+  },
+  "window_statuses": {
+    "w06": "PARTIAL_INTERRUPTED_NOT_WINDOW_PASS",
+    "w09": "REVIEWED_WITH_TEARDOWN_FAILURES"
+  },
+  "teardown_note": "w09: initially isolated external ATK container was deleted externally; docker start returned No such container. Task service exited 0, card lock free, isolation removed. No external container recreated.",
+  "all_roles_complete": false,
+  "dual_image_complete": false,
+  "qualification_granted": false
+}
