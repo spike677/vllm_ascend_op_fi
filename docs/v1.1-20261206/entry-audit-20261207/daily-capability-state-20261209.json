@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T01:54:53.346260+00:00",
+  "updated_at": "2026-12-10T02:17:28.346104+00:00",
   "generated_by": "tools/generate_daily_progress.py",
   "authority_sha256": "8562708889b8230a4085440b0ace93754ef848557c644816a52e326f4061735c",
   "P3_addendum_sha256": "eaacfa32a25aa2ff48c62970f231ed707ae1bfb82aca0200baecf42c40a8cc73",
@@ -23,7 +23,7 @@
     "window_closed": false,
     "isolation_removed": false,
     "max_window_seconds": 7200,
-    "fault_active": false,
+    "fault_active": true,
     "completed": [
       "activation.swiglu_precision",
       "mlp.contribution_loss",
@@ -35,22 +35,28 @@
       "activation.bitflip_exponent",
       "activation.zero",
       "activation.random",
-      "activation.precision"
+      "activation.precision",
+      "activation.nan",
+      "activation.inf",
+      "projection.input_attenuation",
+      "quant.scale_overestimate",
+      "quant.activation_requant",
+      "quant.saturation"
     ],
     "failed_items": [],
     "cards": [
       2,
       5
     ],
-    "heartbeat": "2026-12-10T01:55:34.379025+00:00",
-    "elapsed_seconds": 2191.4506110189977,
+    "heartbeat": "2026-12-10T02:18:09.764385+00:00",
+    "elapsed_seconds": 3546.8359821269987,
     "available_names": 55,
     "step1_seconds": 307.68576985200343,
-    "item": "activation.nan",
-    "phase": "baseline",
-    "injection_attempted": false,
+    "item": "quant.requant_path",
+    "phase": "fault",
+    "injection_attempted": true,
     "clean_failed": false,
-    "case": 15
+    "case": 13
   },
   "per_item": [
     {
@@ -195,6 +201,84 @@
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 7.618906549003441,
       "clean_seconds": 2.9061452339956304
+    },
+    {
+      "window": "w01",
+      "name": "activation.nan",
+      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4",
+      "inject_seconds": 7.226007732009748,
+      "clean_seconds": 2.5129732620116556
+    },
+    {
+      "window": "w01",
+      "name": "activation.inf",
+      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4",
+      "inject_seconds": 7.021853714992176,
+      "clean_seconds": 2.533019697992131
+    },
+    {
+      "window": "w01",
+      "name": "projection.input_attenuation",
+      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4",
+      "inject_seconds": 7.832116399993538,
+      "clean_seconds": 2.6264587459882023
+    },
+    {
+      "window": "w01",
+      "name": "quant.scale_overestimate",
+      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4",
+      "inject_seconds": 7.225830465002218,
+      "clean_seconds": 2.6435805649962276
+    },
+    {
+      "window": "w01",
+      "name": "quant.activation_requant",
+      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4",
+      "inject_seconds": 8.49321796600998,
+      "clean_seconds": 2.9896730429900344
+    },
+    {
+      "window": "w01",
+      "name": "quant.saturation",
+      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4",
+      "inject_seconds": 8.943486357995425,
+      "clean_seconds": 3.115359110990539
     }
   ],
   "tests": {

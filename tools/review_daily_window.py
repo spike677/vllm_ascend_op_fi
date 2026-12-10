@@ -69,6 +69,10 @@ def review(root):
         path=root/name;assert path.resolve().is_relative_to(root.resolve()),'MANIFEST_PATH_ESCAPE'
         assert sha(path)==digest,'ORIGINAL_SHA:'+name
     originals=read(root/'c22-originals.json')
+    historical=read(root/'c22-original-manifests-review.json')
+    assert {k:v['sha256'] for k,v in historical.items()}=={
+        'a06':'6bf19fabcdbff0cbd33787ed6ad5708672c26de02968b00e9f79dd0ab8679907',
+        'a19':'5802adea0279e1501c5df1f6b533f4e96d6daa2677422ec4879a41ab6d0c8c3d'},'C22_REFERENCE_IDENTITY'
     planned=set(state.get('planned_names',NAMES));remaining=set(state.get('remaining_names',[]))
     assert planned<=set(NAMES) and set(originals)==planned==set(state['completed'])|set(state['failed_items'])|remaining,'NAME_COVERAGE'
     assert not remaining&(set(state['completed'])|set(state['failed_items'])),'COMPLETED_STILL_PENDING'

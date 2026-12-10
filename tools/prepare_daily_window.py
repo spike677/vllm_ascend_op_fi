@@ -52,6 +52,15 @@ candidate=pathlib.Path('/home/dcat-q38-full-20261201/daily-r1-20261209/candidate
     code+='measurement='+repr(measurement)+'\n'
     code+='''for name,expected in measurement.items():assert hashlib.sha256((controller/name).read_bytes()).hexdigest()==expected
 (controller/'measurement-manifest.json').write_text(json.dumps(measurement,sort_keys=True,indent=2)+'\\n')
+if measurement:
+ import sys,importlib.util
+ sys.path.insert(0,str(candidate/'source'))
+ for filename in ('b3_effect_batch.py','b3_effect_policy.py','b3_effect.py'):
+  qualified='dcatpfi_tools.'+('p2_measure' if filename=='b3_effect.py' else pathlib.Path(filename).stem)
+  spec=importlib.util.spec_from_file_location(qualified,controller/filename)
+  module=importlib.util.module_from_spec(spec);sys.modules[qualified]=module;spec.loader.exec_module(module)
+ assert len(module.QUESTIONS)==4
+ (controller/'measurement-host-preflight.json').write_text(json.dumps(dict(status='PASSED',files=measurement,gpu_used=False))+'\\n')
 '''
     code+='overlay='+repr(overlay)+'\n'
     code+='''p=base/'overlay-026.json'
