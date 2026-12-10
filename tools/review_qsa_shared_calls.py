@@ -100,6 +100,7 @@ def main():
             for m in modules if m['path'].endswith(('.self_attn.o_proj','.self_attn.qkv_proj','.self_attn.indexer.index_qk_proj'))]
         inventory.append(dict(rank=rank['rank'],projections=projections))
     result=dict(schema='p3.shared-quant-observed-calls.v1',raw_manifest_sha256=sha(a.root/'SHA256SUMS.json'),
+        reviewer_sha256=sha(Path(__file__)),
         original_review_status=original['status'],ranks=[correlate(events[r],r) for r in (0,1)],
         inventory_source_sha256=sha(a.root/'survey-before.json'),projection_inventory=inventory,
         qualification_granted=False,injection_allowed=False,
