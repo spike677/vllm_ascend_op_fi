@@ -38,7 +38,10 @@ def request_join(result, endpoint):
 
 
 async def scored_run(validation, phase, plan, control, references):
-    # No fixed-prefix replay or NLL threshold in the recovery path.
+    # Each preceding result has already returned its complete per-worker hashes.
+    # Release only measurement tensors before a fresh independent request; retain
+    # observation records and injection proof/state. Keep the 32 MiB worker cap.
+    await control.set_measurement(True)
     return await validation._run(phase,plan,control)
 
 

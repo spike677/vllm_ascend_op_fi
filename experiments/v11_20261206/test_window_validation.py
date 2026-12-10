@@ -57,6 +57,28 @@ class WindowValidationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(b.calls.count('warmup'),1)
         self.assertEqual([b.calls.count('baseline-'+str(i)) for i in (1,2,3)],[1,1,1])
 
+    async def test_b8_observations_release_measurement_only_between_requests(self):
+        b=WindowBackend();original_rpc=b.rpc;original_run=b._run
+        b.retained=0;b.completed_hashes=[]
+        async def rpc(action,payload):
+            if action=='measurement':b.retained=0
+            return await original_rpc(action,payload)
+        async def run(phase,plan,control):
+            # A B8 round fits; two retained rounds do not. The production cap
+            # remains unchanged and no missing/full-logits check is bypassed.
+            if b.retained:raise ValueError('B3_MEASUREMENT_32MIB_BUDGET')
+            b.retained=1
+            value=await original_run(phase,plan,control)
+            b.completed_hashes.append(value['output_sha256'])
+            return value
+        b.rpc=rpc;b._run=run;c=b.control()
+        r=await c.command('enable',dict(name='n0',owner='b8'))
+        self.assertEqual(r['exit_code'],0,r)
+        envelope=r['verification']['calibration']
+        self.assertEqual([x['output_sha256'] for x in envelope['baselines']],b.completed_hashes[1:4])
+        self.assertEqual((await c.command('clean',{}))['exit_code'],0)
+        self.assertEqual(len(b.completed_hashes),6)
+
     async def test_deterministic_stays_bitwise(self):
         b=WindowBackend();b.noisy=False;c=b.control()
         self.assertEqual((await c.command('enable',dict(name='n0',owner='o')))['exit_code'],0)
