@@ -68,8 +68,8 @@ def state_for(variant, dep, live, policy, generic=False, row=None):
     if dep == 'new_model_new_image':
         if row in policy['new_model_fia_not_applicable_rows']:
             status.update(conformance='不适用', reason='新环境没有对应 FIA 结构；按本轮决定，不将输出代理冒充原对象。')
-        elif name in policy.get('new_model_not_applicable_names',[]):
-            status.update(conformance='不适用',reason=policy['new_model_scope_evidence']['reason'])
+        elif name in policy.get('new_model_binding_gap_names',[]):
+            status.update(current_binding='不适用',reason=policy['new_model_scope_evidence']['reason'])
             status['evidence'].append(policy['new_model_scope_evidence'])
         return status
     if variant.get('static_conformance') == '效果代理':

@@ -46,7 +46,7 @@ P3 双镜像继续，跑完先汇报；之后插入 F1/F2，再实施下面的�
 
 逐调用补核：`p3-shared-quant-call-review-20261210.json` 从封存三通道原件重建全部关联。两个 rank 各 40 个 DQ，每个都恰好关联同层 QKV/indexer 两个 QMM，校验实际 layer 参数、frame、存储和视图、生产/读取顺序；不是依赖 40:80 比例。仍缺实际 scalar options 与注入后的生命周期证明，版本计数为 null，不授予注入资格。
 
-同一 inventory 双 rank 各 10 个 o_proj 权重均为 BF16，另 20 个 QKV/indexer 投影为 INT8。当前 7 个权重命名变体契约严格绑定 attention.output_projection 的 INT8/scale，故本候选在新环境列不适用；允许其他 W8A8 线性层的契约才可另行改绑，不静默扩张当前对象。
+同一 inventory 双 rank 各 10 个 o_proj 权重均为 BF16，另 20 个 QKV/indexer 投影为 INT8。当前 7 个权重配方绑定 attention.output_projection 的 INT8/scale，因此当前绑定不能直接启用。但库行 2/21 的原契约是选定参数及全部读取者，并未限定 o_proj；此前把实现位置当成契约限制的判断已更正。契约适配列未验证，F1/F4 后审查其他 INT8 投影，必须明确新绑定、全部读取者和恢复，不自动授予资格。
 
 进一步源码审查：第 37 行 floor 同时 scale×64，标为组合效果代理；第 9、11、31(scale_transfer) 已补四项语义核对，但要等本候选对应实机结果通过后，生成器才标限定范围满足。第 31 行输出重量化仍单独审查，不合并时机。
 

@@ -52,5 +52,14 @@ class ContractsTest(unittest.TestCase):
         self.assertEqual(units['original_026']['component']['status'],'unknown')
         self.assertEqual(units['original_026']['object']['implementation_scope'],'actual role')
 
+    def test_binding_gap_is_not_contract_inapplicability(self):
+        v=dict(public_name='weight.requant_bias',contract_evidence=[])
+        live={d:{} for d in DEPLOYMENTS}
+        policy=dict(new_model_fia_not_applicable_rows=[],new_model_binding_gap_names=[v['public_name']],
+            new_model_scope_evidence={'reason':'current binding only'})
+        result=state_for(v,'new_model_new_image',live,policy,row=2)
+        self.assertEqual(result['conformance'],'未验证')
+        self.assertEqual(result['current_binding'],'不适用')
+
 
 if __name__=='__main__':unittest.main()

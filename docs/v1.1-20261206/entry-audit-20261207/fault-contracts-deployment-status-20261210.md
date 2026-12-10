@@ -13,7 +13,7 @@
 | 库行 | 原文对象 | 原环境原镜像 | 原环境新镜像 | 新环境 |
 |---|---|---|---|---|
 | 1 | rope_scaling 配置错误 | 不适用 | 不适用 | 不适用 |
-| 2 | 持久权重重量化或参数扰动 | 未验证 | 未验证 | 不适用 |
+| 2 | 持久权重重量化或参数扰动 | 未验证 | 未验证 | 未验证 |
 | 3 | SwiGLU/gate 数值精度分歧 | 效果代理 | 效果代理 | 未验证 |
 | 4 | 离线量化校准数据分布不匹配 | 不适用 | 不适用 | 不适用 |
 | 5 | 所需 RoPE 形态缺失 | 不适用 | 不适用 | 不适用 |
@@ -32,7 +32,7 @@
 | 18 | API 数值缩放错误 | 效果代理 | 效果代理 | 未验证 |
 | 19 | 矩阵乘累加精度或顺序错误 | 未验证 | 未验证 | 未验证 |
 | 20 | 输入缓冲区错用；历史也列视觉操作数精度变体 | 效果代理 / 未验证 | 效果代理 / 未验证 | 未验证 |
-| 21 | 权重 scale 持久损坏 | 未验证 | 未验证 | 不适用 |
+| 21 | 权重 scale 持久损坏 | 未验证 | 未验证 | 未验证 |
 | 22 | 位置编码读取错误行 | 未验证 | 未验证 | 未验证 |
 | 23 | 矩阵乘内部溢出导致非有限输出 | 效果代理 | 效果代理 | 未验证 |
 | 24 | 采样指数噪声偏差 | 未验证 | 未验证 | 未验证 |
@@ -74,7 +74,7 @@
 | logits.inf | decoder.logits | 未验证 | 未验证 | 未验证 |
 | logits.nan | decoder.logits | 未验证 | 未验证 | 未验证 |
 | logits.random | decoder.logits | 未验证 | 未验证 | 未验证 |
-| weight.bitflip_sign | attention.output_projection | 未验证 | 未验证 | 不适用 |
-| weight.precision | attention.output_projection | 未验证 | 未验证 | 不适用 |
-| weight.random | attention.output_projection | 未验证 | 未验证 | 不适用 |
-| weight.zero | attention.output_projection | 未验证 | 未验证 | 不适用 |
+| weight.bitflip_sign | attention.output_projection | 未验证 | 未验证 | 未验证 |
+| weight.precision | attention.output_projection | 未验证 | 未验证 | 未验证 |
+| weight.random | attention.output_projection | 未验证 | 未验证 | 未验证 |
+| weight.zero | attention.output_projection | 未验证 | 未验证 | 未验证 |

@@ -137,7 +137,18 @@
       "scope": "仅第31行 scale 传递变体，未补齐历史原文根因和其他变体"
     }
   },
-  "new_model_not_applicable_names": [
+  "new_model_scope_evidence": {
+    "path": "docs/v1.1-20261206/entry-audit-20261207/p3-shared-quant-call-review-20261210.json",
+    "sha256": "e987f44833c38597cdd3974269039830b3e977e64cb37a0d71cd1e95f1c636ed",
+    "reason": "当前配方固定 attention.output_projection 的 INT8/scale，但现场双 rank 各10个 o_proj 为BF16，当前绑定不能直接启用。库行2/21契约是选定参数及全部读取者，未限定 o_proj；经F1/F4核清方案、布局、读取者和恢复后，可审查其他INT8投影的绑定。契约适配保持未验证，不把当前绑定失败扩大成整项不适用。"
+  },
+  "framework_fact_decision": {
+    "attachment": "4dffe4f0-5500-43bc-a8fd-ed4ff077e3b0",
+    "sha256": "51090b986bf2a1ba55ae039a1562cde80f8c6419efcb8a3f98d7b3da57b360af",
+    "sequence": "P3 dual-image -> report -> F1/F2 -> shared quant+F4 -> other adaptations and F3",
+    "facts_not_qualification": true
+  },
+  "new_model_binding_gap_names": [
     "weight.requant_bias",
     "weight.sign_corruption",
     "weight.scale_corruption",
@@ -146,15 +157,5 @@
     "weight.random",
     "weight.precision"
   ],
-  "new_model_scope_evidence": {
-    "path": "docs/v1.1-20261206/entry-audit-20261207/p3-shared-quant-call-review-20261210.json",
-    "sha256": "e987f44833c38597cdd3974269039830b3e977e64cb37a0d71cd1e95f1c636ed",
-    "reason": "本候选现有权重契约固定 attention.output_projection 的 INT8/scale；现场双 rank 各10个 o_proj 全为BF16无对应量化表示。20个其他INT8投影不能静默代替该对象。"
-  },
-  "framework_fact_decision": {
-    "attachment": "4dffe4f0-5500-43bc-a8fd-ed4ff077e3b0",
-    "sha256": "51090b986bf2a1ba55ae039a1562cde80f8c6419efcb8a3f98d7b3da57b360af",
-    "sequence": "P3 dual-image -> report -> F1/F2 -> shared quant+F4 -> other adaptations and F3",
-    "facts_not_qualification": true
-  }
+  "scope_correction": "修正先前把 current_implementations.logical_scope 当作原始契约限制的判断；当前配方身份不变，不自动授予替代投影资格。"
 }
