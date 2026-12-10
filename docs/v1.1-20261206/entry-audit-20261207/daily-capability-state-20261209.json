@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-10T05:23:40.982905+00:00",
+  "updated_at": "2026-12-10T05:57:06.046549+00:00",
   "generated_by": "tools/generate_daily_progress.py",
   "authority_sha256": "8562708889b8230a4085440b0ace93754ef848557c644816a52e326f4061735c",
   "P3_addendum_sha256": "eaacfa32a25aa2ff48c62970f231ed707ae1bfb82aca0200baecf42c40a8cc73",
   "phase": "P2",
-  "status": "DEVICE_WINDOW_CLOSED",
+  "status": "DEVICE_WINDOW_RUNNING",
   "candidate": {
     "name": "p3-components-r3-20261210",
     "source_byte_check_root": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\contracts-candidates\\p3-components-r3-20261210\\source",
@@ -15,37 +15,18 @@
     "local_product_drift": []
   },
   "window": {
-    "status": "COMPLETED_WITH_ITEM_FAILURES",
-    "started_at": "2026-12-10T03:53:58.229232+00:00",
-    "container": "dcat-daily-w03",
+    "status": "ITEM_RUNNING",
+    "started_at": "2026-12-10T05:50:37.083856+00:00",
+    "container": "dcat-daily-w04",
     "source_manifest_sha256": "136c20ebaf2768c34f814677c61aecba52bf4c472debd9e291d6fbc4402973e0",
     "candidate": "p3-components-r3-20261210",
     "profile": "026",
-    "window_closed": true,
-    "isolation_removed": true,
+    "window_closed": false,
+    "isolation_removed": false,
     "max_window_seconds": 7200,
-    "fault_active": false,
-    "completed": [
-      "mlp.contribution_loss",
-      "activation.bitflip_sign",
-      "activation.zero",
-      "activation.random",
-      "activation.precision",
-      "projection.input_attenuation",
-      "quant.scale_overestimate",
-      "quant.activation_requant",
-      "quant.saturation",
-      "quant.requant_path",
-      "quant.scale_transfer_corruption",
-      "quant.rounding_bias",
-      "quant.batch_scale_crowding"
-    ],
-    "failed_items": [
-      "projection.nonfinite",
-      "activation.bitflip_exponent",
-      "activation.nan",
-      "activation.inf"
-    ],
+    "fault_active": true,
+    "completed": [],
+    "failed_items": [],
     "cards": [
       2,
       5
@@ -53,35 +34,26 @@
     "measure_validation4": true,
     "group": "r1",
     "planned_names": [
-      "mlp.contribution_loss",
       "projection.nonfinite",
-      "activation.bitflip_sign",
       "activation.bitflip_exponent",
-      "activation.zero",
-      "activation.random",
-      "activation.precision",
       "activation.nan",
-      "activation.inf",
-      "projection.input_attenuation",
-      "quant.scale_overestimate",
-      "quant.activation_requant",
-      "quant.saturation",
-      "quant.requant_path",
-      "quant.scale_transfer_corruption",
-      "quant.rounding_bias",
-      "quant.batch_scale_crowding"
+      "activation.inf"
     ],
-    "remaining_names": [],
-    "heartbeat": "2026-12-10T05:19:23.321675+00:00",
-    "elapsed_seconds": 5125.092466736998,
+    "remaining_names": [
+      "projection.nonfinite",
+      "activation.bitflip_exponent",
+      "activation.nan",
+      "activation.inf"
+    ],
+    "heartbeat": "2026-12-10T05:57:51.451821+00:00",
+    "elapsed_seconds": 434.36799719899136,
     "available_names": 56,
-    "step1_seconds": 274.2382516099897,
-    "item": "quant.batch_scale_crowding",
-    "phase": "R1_COMPLETE",
+    "step1_seconds": 300.1853413039935,
+    "item": "projection.nonfinite",
+    "phase": "fault",
     "injection_attempted": true,
     "clean_failed": false,
-    "case": 15,
-    "ended_at": "2026-12-10T05:19:23.321649+00:00"
+    "case": 15
   },
   "per_item": [
     {
@@ -4185,8 +4157,8 @@
     },
     {
       "id": "P2",
-      "status": "REVIEW_WINDOW",
-      "windows_started": 3
+      "status": "RUNNING",
+      "windows_started": 4
     },
     {
       "id": "P3",
@@ -4200,7 +4172,7 @@
       "product_integrated": false,
       "device_confirmation": false,
       "effective_plan": "p3-qwen4-prerequisites-20261210.md",
-      "effective_plan_sha256": "ab8ed49d98e277a14f6439a0f79435706f6af0f34b8279aa49c201e175821015",
+      "effective_plan_sha256": "b110f9192880f5458a031f4ba8999c9569a1d0bb83b6311694e14c218a362072",
       "legacy_attribute_prototype_is_current_rule": false,
       "quant_qsa_classification": "INJECTION_TOOL_ADAPTATION_GAPS_NOT_MISSING_FRAMEWORK_COMPUTATION",
       "sequence": [
