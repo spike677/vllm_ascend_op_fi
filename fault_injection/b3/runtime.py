@@ -122,7 +122,7 @@ class Consumption(TorchDispatchMode):
 
 
 class Runtime:
-    def __init__(self, worker, *, exchange=None, group=None, mode='daily', native_config=None, native_factory=None, readonly=False, contract_store=None):
+    def __init__(self, worker, *, exchange=None, group=None, mode='daily', native_config=None, native_factory=None, readonly=False, contract_store=None, role_candidates=None, role_facts=None, role_capture=None):
         started = time.monotonic()
         self.readonly = readonly
         self.worker = worker
@@ -189,7 +189,12 @@ class Runtime:
         self.sequence = 0
         self.in_step = False
         self.modules = dict(self.model.named_modules())
-        resolver = SemanticTargets(self.model, self.modules, self.runner)
+        if role_capture is not None:
+            require(role_facts is None and role_capture['rank']==self.rank,'P3_ROLE_CAPTURE_RANK_OR_DUPLICATE_INPUT')
+            from .role_observations import candidate_facts
+            role_facts=candidate_facts(role_capture['events'],complete=role_capture['complete'],rank=self.rank)
+        resolver = SemanticTargets(self.model, self.modules, self.runner, candidates=role_candidates, facts=role_facts)
+        self.role_resolver = resolver
         from . import mla_admission
         mla_initial = mla_admission.selected(resolver)
         self.target_cache, self.catalogue, self.dispatch_hooks = {}, {}, []
@@ -312,7 +317,8 @@ class Runtime:
                     from .native import validate_residual_sources
                     validate_residual_sources(self)
                 self.target_cache[name] = pairs
-                self.catalogue[name] = dict(self._describe(name, pairs), applicability=applicability)
+                self.catalogue[name] = dict(self._describe(name, pairs), applicability=applicability,
+                    role_bindings=resolver.binding_reports.get(definition['scope'],[]))
                 if definition['scope'] in resolver.exclusions:
                     self.catalogue[name]['excluded_targets']=resolver.exclusions[definition['scope']]
                 if opaque_discovery_error is not None and definition['kind'] in ('transient','quant','input','matmul','attention','alias','rope'):
@@ -912,6 +918,31 @@ class Runtime:
                     hccl_state=hccl['state'],hccl_buffer_bytes=hccl['buffer_bytes'],hccl_library_sha256=hccl['library_sha256'],
                     pending=len(self.pending)+prepared_pending(self), recovery_required=(self.quarantined or hccl['state']!=0 or hccl['buffer_bytes']!=0))
 
+    def role_bindings(self, name):
+        self._identity_current()
+        from .model_profile import module_metadata
+        from .role_binding import path_value
+        from .stack import binding_observation
+        definition,digest=recipe(name)
+        pairs=self.target_cache.get(name,[])
+        rows=[]
+        for site,module in pairs:
+            if not site.startswith('@'):
+                require(path_value(self.model,site) is module,'P3_ROLE_LIVE_OBJECT_CHANGED')
+            rows.append(dict(site=site, object_identity=id(module),metadata=module_metadata(site,module),
+                function_objects={key:id(inspect.getattr_static(module,key,None)) for key in ('forward','forward_oot','_forward_method')},
+                forward=binding_observation(module,'forward'),
+                forward_oot=binding_observation(module,'forward_oot'),
+                active_forward=binding_observation(module,'_forward_method')))
+        rules={p:hashlib.sha256(Path(__file__).with_name(p).read_bytes()).hexdigest()
+               for p in ('role_binding.py','role_profiles.py','role_observations.py','model_roles.py')}
+        value=dict(rank=self.rank,boot_id=self.boot_id,role=definition['scope'],recipe_sha256=digest,
+                   mode=self.mode,targets=rows,rules=rules,
+                   candidates=self.role_resolver.binding.user,facts=self.role_resolver.binding.facts,
+                   reports=self.role_resolver.binding_reports.get(definition['scope'],[]))
+        value['identity_sha256']=hashlib.sha256(json.dumps(value,sort_keys=True).encode()).hexdigest()
+        return value
+
     def status(self):
         counts = self.counts.cpu().tolist() if hasattr(self, 'counts') else []
         from .execution_policy import summary as path_summary
@@ -926,6 +957,7 @@ class Runtime:
                     execution_paths=path_summary(self),
                     quant_components=describe_quant_components(self),
                     consumer_failure_diagnostics=self.consumer_failure_diagnostics,
+                    consumer_operations=list(self.consumer_operations),
                     request_count=self.request_count,frame_count=self.frame_count,
                     count_basis='scheduled_frame',mode=self.mode,measurement=self.measurement,
                     acceptance_trace=self.acceptance_trace.summary() if self.acceptance_trace else None,

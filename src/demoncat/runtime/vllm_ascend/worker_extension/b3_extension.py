@@ -11,7 +11,10 @@ class B3Extension:
             mode=os.environ.get('DCAT_B3_MODE','daily')
             if mode=='acceptance' and os.environ.get('DCAT_B3_ACCEPTANCE_AUTHORITY')!='evidence-only':
                 raise ValueError('B3_ACCEPTANCE_AUTHORITY_REQUIRED')
-            self._b3_candidate=Runtime(self,mode=mode)
+            from fault_injection.b3.role_binding import startup_candidates
+            from fault_injection.b3.role_observations import startup_observations
+            self._b3_candidate=Runtime(self,mode=mode,role_candidates=startup_candidates(os.environ),
+                role_capture=startup_observations(os.environ,getattr(self,'rank',None)))
         return self._b3_candidate
 
     def demoncat_b3_page(self,action,payload):
@@ -50,6 +53,9 @@ class B3Extension:
                 else:value=runtime.clean(payload['owner'],payload['generation'])
             elif action=='quarantine':
                 runtime.quarantined=True;runtime.failure=runtime.failure or payload['reason'];value=runtime.audit()
+            elif action=='role_bindings':
+                if set(payload)!={'name'}:raise ValueError('B3_ROLE_BINDINGS_PAYLOAD')
+                value=runtime.role_bindings(payload['name'])
             elif action=='status':value=runtime.status()
             elif action=='audit':value=runtime.audit()
             elif action=='evidence':value=runtime.evidence(payload.get('request_id'))

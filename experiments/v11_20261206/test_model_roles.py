@@ -54,11 +54,15 @@ def oracle():
 
 
 class ModelRolesTests(unittest.TestCase):
-    def test_resolver_ast_unchanged_from_frozen_c22(self):
+    def test_native_geometry_unchanged_and_resolver_uses_only_common_binder(self):
         _,nodes=oracle();import fault_injection.b3.model_roles as module
         new=ast.parse(Path(module.__file__).read_text())
-        actual=[n for n in new.body if isinstance(n,(ast.FunctionDef,ast.ClassDef))]
-        self.assertEqual([ast.dump(n) for n in nodes],[ast.dump(n) for n in actual])
+        expected=next(n for n in nodes if n.name=='native_projection_width')
+        actual=next(n for n in new.body if isinstance(n,ast.FunctionDef) and n.name==expected.name)
+        self.assertEqual(ast.dump(expected),ast.dump(actual))
+        cls=next(n for n in new.body if isinstance(n,ast.ClassDef))
+        resolve=next(n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name=='resolve')
+        self.assertEqual(ast.unparse(resolve.body[0]),'return self.binding.resolve(role)')
 
     def test_every_public_and_internal_recipe_per_rank_target_matches_c22(self):
         old,_=oracle()
@@ -97,7 +101,9 @@ class ModelRolesTests(unittest.TestCase):
         self.assertNotEqual(r['status'],'RESOLVED')
         layer=model.language_model.model.layers[0];del layer.mlp.act_fn;layer.mlp.experts=Unit()
         r=resolve_record(resolver,*recipe('b3.row3.activation_precision'))
-        self.assertEqual(r['status'],'NEEDS_ADAPTATION')
+        self.assertEqual(r['status'],'RESOLVED')
+        self.assertEqual(len(r['targets']),7)
+        self.assertTrue(any(x.get('reason')=='B3_MOE_ACTIVATION_ADAPTER_REQUIRED' for x in resolver.binding_reports['decoder.swiglu_output']))
 
     def test_profile_uses_actual_structure_and_preserves_unknown_groups(self):
         model,runner=model_fixture();resolver=SemanticTargets(model,runner=runner)
