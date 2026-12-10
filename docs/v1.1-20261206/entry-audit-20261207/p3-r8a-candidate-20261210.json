@@ -1,0 +1,56 @@
+{
+  "candidate": "p3-core-r8a-20261210",
+  "published": false,
+  "frozen": false,
+  "files": 543,
+  "source_manifest_sha256": "fa6763eba69dffdf74b739797f5ecce6711dd7ee5843069d53c549c1d21dbf4b",
+  "wheel_sha256": "026a270a764f853d96d9e8fc859dce226ac987ff2065dedeba66461a28872128",
+  "archive_sha256": "f16323cb36b13818268b71087f402ba2b5b3a3c4b49720ad119070329530a5e4",
+  "source_commit": "9882cfda",
+  "criteria_version": "PLAN-v1.1",
+  "cpu": {
+    "status": "PASSED",
+    "tests": 883,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "skip_reasons": [
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image"
+    ],
+    "seconds": 19.28100000001723,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  "installed_images": {
+    "026": {
+      "receipt_sha256": "7f0fd9066b1db706855776f914e2598935f5f92b37f28ba94e6efb07d08a367a",
+      "base_tests": 17,
+      "p3_tests": 64,
+      "status": "PASSED",
+      "source_imports": {}
+    },
+    "qwen4": {
+      "receipt_sha256": "dee4c9ac4f96db6cb6668d7959e9041d3d4ff19c129464eb08171a265c2b63ad",
+      "base_tests": 17,
+      "p3_tests": 64,
+      "status": "PASSED",
+      "source_imports": {}
+    }
+  },
+  "npu_status": "w23 requested; no pass claimed",
+  "qualification_granted": false,
+  "changes": [
+    "Per-round measurement buffer reset after complete hash retrieval; preserve 32MiB cap and prior observations"
+  ],
+  "limits": [
+    "Only eager",
+    "No QSA state reset adapter or active MTP reset adapter yet",
+    "Cache dtype limited to auto/BF16/FP16; C8 static scales excluded by rejection",
+    "CPU N=4/noncontiguous-worker checks are not TP4 NPU evidence",
+    "No Native use on new CANN until compatibility validated"
+  ],
+  "predecessor": "p3-core-r8-20261210"
+}

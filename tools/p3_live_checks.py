@@ -106,19 +106,37 @@ def run(w,m,q,registry,names,first,save,root,reference_path):
         if entry['public_name'] in names:
             representatives.setdefault(role,(internal,entry['public_name']))
         else:pending.setdefault(role,[]).append(entry['public_name'])
-    if 'quant.batch_scale_crowding' in names:fixed_batch_warmup(w,m,q,root)
-    baseline=q.generate(root/'p3-role-trials','baseline',first)
+    config=json.loads((Path(root)/'validation.json').read_bytes())
+    calibrated=all(p.get('recovery_check')=='engineering_observed_clean' for p in config['profiles'].values())
+    if not calibrated and 'quant.batch_scale_crowding' in names:fixed_batch_warmup(w,m,q,root)
+    baseline=None if calibrated else q.generate(root/'p3-role-trials','baseline',first)
     results=[]
     for role,(internal,public) in representatives.items():
         save('P3_ROLE_TRIAL',phase='role_trial',item=public)
         reply=role_request(w,m,internal,role,'p3-role-'+str(len(results)))
         w.save('p3-role-trials/'+internal+'.json',reply)
         if reply.get('exit_code')!=0:failure_snapshot(w,m,'p3-role-trials/'+internal+'-after-refusal')
-        assert not reply.get('recovery_required'),'P3_ROLE_RECOVERY_REQUIRED'
+        if reply.get('recovery_required'):
+            from p3_instance_recovery import rebuild_after_trial
+            recovery=rebuild_after_trial(w,m,reply,internal,observed[internal],w.restart_for_recovery)
+            assert recovery['recovered'],'P3_ROLE_INSTANCE_RECOVERY_FAILED'
+            # Preserve the failed role receipt. Rebuild proves service recovery,
+            # not that the original in-process recovery passed.
+            w.save('p3-role-trials/'+internal+'-audit.json',m.rpc('audit'))
+            results.append(dict(role=role,public_name=public,code=reply.get('code'),
+                exit_code=reply['exit_code'],original_recovery_required=True,
+                recovery_mode='SERVICE_REBUILD',recovery_receipt=internal+'-recovery/result.json',
+                injection_verification=reply.get('inject',{}).get('verification',{}).get('status'),
+                positions=reply.get('positions',[])))
+            w.save('p3-role-trials/summary.json',dict(results=results,remaining_roles=pending,qualification_granted=False))
+            continue
         audits=m.rpc('audit');zero(audits)
         w.save('p3-role-trials/'+internal+'-audit.json',audits)
-        restored=q.generate(root/'p3-role-trials',internal+'-restored',first)
-        assert baseline==restored,'P3_ROLE_OUTPUT_NOT_RESTORED'
+        if not calibrated:
+            restored=q.generate(root/'p3-role-trials',internal+'-restored',first)
+            assert baseline==restored,'P3_ROLE_OUTPUT_NOT_RESTORED'
+        elif reply.get('exit_code')==0:
+            assert reply['cleanup']['health_check']['passed'] and reply['recovery_proven'],'P3_ROLE_ENGINEERING_RECOVERY_REQUIRED'
         if reply.get('exit_code')==0:
             cached=w.request('/b3/control',dict(action='trial_role',payload=dict(name=internal,role=role,owner='p3-role-cache')),timeout=180)
             w.save('p3-role-trials/'+internal+'-cache.json',cached)
@@ -126,8 +144,11 @@ def run(w,m,q,registry,names,first,save,root,reference_path):
         definition,_=recipe(internal)
         physical=physical_recovery(reply,definition['kind'])
         results.append(dict(role=role,public_name=public,code=reply.get('code'),exit_code=reply.get('exit_code'),physical_recovery=physical,
-            positions=reply.get('positions',[]),output_bitwise_restored=True,all_rank_audit_zero=True))
+            positions=reply.get('positions',[]),output_bitwise_restored=(reply.get('cleanup',{}).get('health_check',{}).get('bitwise_proven') if calibrated else True),
+            recovery_method=reply.get('cleanup',{}).get('health_check',{}).get('method','bitwise' if not calibrated else None),all_rank_audit_zero=True))
     w.save('p3-role-trials/summary.json',dict(results=results,
         remaining_roles={r:n for r,n in pending.items() if r not in representatives},
         remaining_reason='Needs its request profile and physical restoration evidence; not validated by R1',qualification_granted=False))
-    save('P3_ROLE_CHECKS_COMPLETE',phase='R1_PENDING',role_trials_completed=len(results))
+    save('P3_ROLE_CHECKS_COMPLETE',phase='R1_PENDING',role_trials_completed=len(results),
+        role_validated_count=sum(r['exit_code']==0 for r in results),
+        role_rebuilt_count=sum(r.get('recovery_mode')=='SERVICE_REBUILD' for r in results))

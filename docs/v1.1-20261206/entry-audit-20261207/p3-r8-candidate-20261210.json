@@ -1,0 +1,59 @@
+{
+  "candidate": "p3-core-r8-20261210",
+  "published": false,
+  "frozen": false,
+  "files": 543,
+  "source_manifest_sha256": "f448effc381d2576eb3861f8926263192087922f7707638f0971ecc618c33f28",
+  "wheel_sha256": "cf1fd49178ba97d140f522df3a1a5084f0606e18f5b683a6390b5fe837aeaa03",
+  "archive_sha256": "74266b65af039877243426d648ab6f67aa5ae5962307ef8a5a6726a75d788500",
+  "source_commit": "deea506e",
+  "criteria_version": "PLAN-v1.1",
+  "cpu": {
+    "status": "PASSED",
+    "tests": 882,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "skip_reasons": [
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image"
+    ],
+    "seconds": 20.29700000002049,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  "installed_images": {
+    "026": {
+      "receipt_sha256": "ed9d62c3717141a8dcd4abb68513667db02a4345584aa341f39a651ec0ebe71b",
+      "base_tests": 17,
+      "p3_tests": 63,
+      "status": "PASSED",
+      "source_imports": {}
+    },
+    "qwen4": {
+      "receipt_sha256": "ba687778a5fff7e4ff85fe0812f6367d103bd19cc67f61bfa54a2b9c322f4386",
+      "base_tests": 17,
+      "p3_tests": 63,
+      "status": "PASSED",
+      "source_imports": {}
+    }
+  },
+  "npu_status": "w22 new-image Batch running; no pass claimed",
+  "qualification_granted": false,
+  "changes": [
+    "Three independent clean rounds are observations; no min/max NLL acceptance gate",
+    "All-worker pre-arm binding and cleanup receipts",
+    "Reviewed Qwen paged KV + GDN cache views: two-phase prepare/commit reset, actual pool coverage and exact zero check",
+    "Prefix reset and encoder invalidation before new-request check",
+    "One cause-evidenced retry and one whole-instance rebuild recovery protocol"
+  ],
+  "limits": [
+    "Only eager",
+    "No QSA state reset adapter or active MTP reset adapter yet",
+    "Cache dtype limited to auto/BF16/FP16; C8 static scales excluded by rejection",
+    "CPU N=4/noncontiguous-worker checks are not TP4 NPU evidence",
+    "No Native use on new CANN until compatibility validated"
+  ]
+}

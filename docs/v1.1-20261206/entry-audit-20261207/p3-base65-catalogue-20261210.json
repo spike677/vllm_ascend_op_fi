@@ -1,0 +1,1499 @@
+{
+  "entries": [
+    {
+      "component_role": "attention.output_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/1/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "weight_requant",
+      "internal_name": "b3.row2.weight_requant",
+      "public_name": "weight.requant_bias",
+      "required_conditions": {
+        "object": "权重及其 scale 和派生副本",
+        "readers_and_scope": "选定参数的全部真实读取者",
+        "recovery": "排空读取，逐字节恢复原件及派生副本并审计",
+        "timing": "真实参数读取之前"
+      },
+      "row": 2
+    },
+    {
+      "component_role": "attention.output_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/1/current_implementations/1",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "weight_sign",
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "public_name": "weight.sign_corruption",
+      "required_conditions": {
+        "object": "权重及其 scale 和派生副本",
+        "readers_and_scope": "选定参数的全部真实读取者",
+        "recovery": "排空读取，逐字节恢复原件及派生副本并审计",
+        "timing": "真实参数读取之前"
+      },
+      "row": 2
+    },
+    {
+      "component_role": "decoder.swiglu_output",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/2/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "same_object_relocated",
+      "handler": "mantissa0",
+      "internal_name": "b3.row3.activation_precision",
+      "public_name": "activation.swiglu_precision",
+      "required_conditions": {
+        "object": "门控分支中间值",
+        "readers_and_scope": "实际门控分支的有效 token",
+        "recovery": "移除改写并验证后续输出恢复",
+        "timing": "门控乘法之前；若改最终输出则声明时点迁移"
+      },
+      "row": 3
+    },
+    {
+      "component_role": "attention.rope",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/5/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "position_clip",
+      "internal_name": "b3.row6.position_clip",
+      "public_name": "rope.position_clip",
+      "required_conditions": {
+        "object": "旋转位置索引和对应 cos/sin 行",
+        "readers_and_scope": "选定 token 的真实旋转读者",
+        "recovery": "撤销索引替换，恢复原表及输出",
+        "timing": "旋转运算读取之前"
+      },
+      "row": 6
+    },
+    {
+      "component_role": "decoder.dynamic_quant_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/6/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "input_gain",
+      "internal_name": "b3.row7.projection_input_loss",
+      "public_name": "projection.input_attenuation",
+      "required_conditions": {
+        "object": "MLP 输出选定 token 行",
+        "readers_and_scope": "原输出的实际下游读者；行集合需记录",
+        "recovery": "撤改写，确认后续请求恢复",
+        "timing": "输出进入 residual 之前"
+      },
+      "row": 7
+    },
+    {
+      "component_role": "decoder.mlp_output",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/6/current_implementations/1",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "zero",
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "public_name": "mlp.contribution_loss",
+      "required_conditions": {
+        "object": "MLP 输出选定 token 行",
+        "readers_and_scope": "原输出的实际下游读者；行集合需记录",
+        "recovery": "撤改写，确认后续请求恢复",
+        "timing": "输出进入 residual 之前"
+      },
+      "row": 7
+    },
+    {
+      "component_role": "decoder.dynamic_quant_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/8/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "saturation",
+      "internal_name": "b3.row9.quant_saturation",
+      "public_name": "quant.saturation",
+      "required_conditions": {
+        "object": "量化整数和配套 scale",
+        "readers_and_scope": "同一生产者配对的 QMM",
+        "recovery": "私有操作数撤销；原量化值和 scale 不被污染",
+        "timing": "DQ 后、真实 QMM 读取前"
+      },
+      "row": 9
+    },
+    {
+      "component_role": "decoder.dynamic_quant_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/9/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "batch",
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "public_name": "quant.batch_scale_crowding",
+      "required_conditions": {
+        "object": "同批请求的量化 scale",
+        "readers_and_scope": "实际同批请求，必须有 batch 对齐证据",
+        "recovery": "原 scale/量化值不变，清理批内关联",
+        "timing": "同批量化和 QMM 之间"
+      },
+      "row": 10
+    },
+    {
+      "component_role": "decoder.dynamic_quant_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/9/current_implementations/1",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "scale_over",
+      "internal_name": "b3.row10.scale_overestimate",
+      "public_name": "quant.scale_overestimate",
+      "required_conditions": {
+        "object": "同批请求的量化 scale",
+        "readers_and_scope": "实际同批请求，必须有 batch 对齐证据",
+        "recovery": "原 scale/量化值不变，清理批内关联",
+        "timing": "同批量化和 QMM 之间"
+      },
+      "row": 10
+    },
+    {
+      "component_role": "decoder.dynamic_quant_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/10/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "requant",
+      "internal_name": "b3.row11.activation_requant",
+      "public_name": "quant.activation_requant",
+      "required_conditions": {
+        "object": "激活量化整数及 scale",
+        "readers_and_scope": "真实 QMM 的配对输入",
+        "recovery": "私有替换撤销，原激活和 scale 保持不变",
+        "timing": "量化结果交付消费者前"
+      },
+      "row": 11
+    },
+    {
+      "component_role": "decoder.lm_head",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/11/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "vocabulary_zero",
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "public_name": "lm_head.vocabulary_collapse",
+      "required_conditions": {
+        "object": "待核实的词表输出列",
+        "readers_and_scope": "指定词表列和实际所有者 rank",
+        "recovery": "恢复存储、词表分片身份和输出",
+        "timing": "输出列形成或读取时；原时点未知"
+      },
+      "row": 12
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/13/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "key_quant",
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "public_name": "kv.key_quant.int4.token_post",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "row": 14
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/13/current_implementations/1",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "key_quant",
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "public_name": "kv.key_quant.int4.head_post",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "row": 14
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/13/current_implementations/2",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "key_quant",
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "row": 14
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/13/current_implementations/3",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "key_quant",
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "row": 14
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/13/current_implementations/4",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "key_quant",
+      "internal_name": "b3.row14.key_integer_quant.token_pre",
+      "public_name": "kv.key_quant.int4.token_pre",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "row": 14
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/13/current_implementations/5",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "key_quant",
+      "internal_name": "b3.row14.key_integer_quant.head_pre",
+      "public_name": "kv.key_quant.int4.head_pre",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "row": 14
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/13/current_implementations/6",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "key_quant",
+      "internal_name": "b3.row14.key_floating_quant.token_pre",
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "row": 14
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/13/current_implementations/7",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "key_quant",
+      "internal_name": "b3.row14.key_floating_quant.head_pre",
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "row": 14
+    },
+    {
+      "component_role": "attention.full_attention_backend",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/14/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "alias",
+      "internal_name": "b3.row15.alias_write_loss",
+      "public_name": "attention.alias_write_loss",
+      "required_conditions": {
+        "object": "共享存储的别名与私有副本",
+        "readers_and_scope": "实际共享 base 的读写关系",
+        "recovery": "恢复别名/写入目标和存储，不留下私有副本租约",
+        "timing": "写者和预期读者之间"
+      },
+      "row": 15
+    },
+    {
+      "component_role": "vision.patch_conv3d",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/15/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "same_object_relocated",
+      "handler": "compute_precision",
+      "internal_name": "b3.row16.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "required_conditions": {
+        "object": "卷积输入、权重和计算精度",
+        "readers_and_scope": "真实卷积读者及其输出",
+        "recovery": "原权重输入不变，恢复计算入口",
+        "timing": "卷积内部乘加之前"
+      },
+      "row": 16
+    },
+    {
+      "component_role": "vision.patch_conv3d",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/16/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "padding",
+      "internal_name": "b3.row17.spatial_padding",
+      "public_name": "vision.spatial_padding",
+      "required_conditions": {
+        "object": "卷积输入的空间边界",
+        "readers_and_scope": "实际卷积窗口，不改变无关通道/时间维",
+        "recovery": "恢复入口和原输入，输出后续恢复",
+        "timing": "卷积读取前"
+      },
+      "row": 17
+    },
+    {
+      "component_role": "vision.patch_conv3d",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/16/current_implementations/1",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "gain256",
+      "internal_name": "b3.row17.visual_output_gain",
+      "public_name": "vision.output_gain",
+      "required_conditions": {
+        "object": "卷积输入的空间边界",
+        "readers_and_scope": "实际卷积窗口，不改变无关通道/时间维",
+        "recovery": "恢复入口和原输入，输出后续恢复",
+        "timing": "卷积读取前"
+      },
+      "row": 17
+    },
+    {
+      "component_role": "decoder.input_and_post_attention_norm",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/17/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "gain256",
+      "internal_name": "b3.row18.norm_output",
+      "public_name": "norm.output_gain",
+      "required_conditions": {
+        "object": "实际 API 返回值",
+        "readers_and_scope": "被缩放元素/行的实际读者",
+        "recovery": "撤销返回值替换，确认输出恢复",
+        "timing": "返回后下游读取前"
+      },
+      "row": 18
+    },
+    {
+      "component_role": "decoder.lm_head",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/18/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "same_object_relocated",
+      "handler": "accumulation_precision",
+      "internal_name": "b3.row19.accumulation_precision",
+      "public_name": "lm_head.accumulation_precision",
+      "required_conditions": {
+        "object": "累加中间值",
+        "readers_and_scope": "全部被改变的累加路径",
+        "recovery": "撤内部改写，原操作数不变",
+        "timing": "矩阵乘内部累加阶段"
+      },
+      "row": 19
+    },
+    {
+      "component_role": "decoder.native_residual_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/19/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "same_object_relocated",
+      "handler": "input_buffer_swap",
+      "internal_name": "b3.row20.input_buffer_swap",
+      "public_name": "projection.input_buffer_swap",
+      "required_conditions": {
+        "object": "算子实际输入存储",
+        "readers_and_scope": "选定实际读者，区分错址与精度变体",
+        "recovery": "读完恢复原输入字节，所有 lease 清零",
+        "timing": "真实算子读取之前"
+      },
+      "row": 20
+    },
+    {
+      "component_role": "vision.patch_conv3d",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/19/current_implementations/1",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "operand_quant",
+      "internal_name": "b3.row20.visual_operand_quant",
+      "public_name": "vision.operand_quant",
+      "required_conditions": {
+        "object": "算子实际输入存储",
+        "readers_and_scope": "选定实际读者，区分错址与精度变体",
+        "recovery": "读完恢复原输入字节，所有 lease 清零",
+        "timing": "真实算子读取之前"
+      },
+      "row": 20
+    },
+    {
+      "component_role": "vision.patch_conv3d",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/19/current_implementations/2",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "operand_cast",
+      "internal_name": "b3.row20.visual_operand_cast",
+      "public_name": "vision.compute_precision",
+      "required_conditions": {
+        "object": "算子实际输入存储",
+        "readers_and_scope": "选定实际读者，区分错址与精度变体",
+        "recovery": "读完恢复原输入字节，所有 lease 清零",
+        "timing": "真实算子读取之前"
+      },
+      "row": 20
+    },
+    {
+      "component_role": "attention.output_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/20/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "weight_scale",
+      "internal_name": "b3.row21.weight_scale_corruption",
+      "public_name": "weight.scale_corruption",
+      "required_conditions": {
+        "object": "权重 scale 及派生表示",
+        "readers_and_scope": "选定参数所有读取者",
+        "recovery": "排空、逐字节恢复和派生副本审计",
+        "timing": "权重读取之前"
+      },
+      "row": 21
+    },
+    {
+      "component_role": "attention.rope",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/21/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "position_row_swap",
+      "internal_name": "b3.row22.position_row_swap",
+      "public_name": "rope.position_row_swap",
+      "required_conditions": {
+        "object": "位置索引/cos-sin 行",
+        "readers_and_scope": "对应 token 的真实旋转算子",
+        "recovery": "恢复表和入口，后续请求逐位恢复",
+        "timing": "旋转读取前"
+      },
+      "row": 22
+    },
+    {
+      "component_role": "decoder.final_mlp_output_projection.last_valid_token",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/22/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "inf_last",
+      "internal_name": "b3.row23.nonfinite_projection",
+      "public_name": "projection.nonfinite",
+      "required_conditions": {
+        "object": "内部累加值及输出",
+        "readers_and_scope": "对应输出及下游读者",
+        "recovery": "原参数不变，撤故障后输出恢复",
+        "timing": "原故障在矩阵乘内部"
+      },
+      "row": 23
+    },
+    {
+      "component_role": "sampler.exponential_noise",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/23/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "noise_bias",
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "public_name": "sampling.noise_bias",
+      "required_conditions": {
+        "object": "随机采样中的噪声",
+        "readers_and_scope": "非贪心采样请求；固定 RNG 对照",
+        "recovery": "恢复采样入口，业务随机状态按契约保持",
+        "timing": "概率与噪声组合、选 token 之前"
+      },
+      "row": 24
+    },
+    {
+      "component_role": "attention.full_attention_backend",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/25/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "same_object_relocated",
+      "handler": "attention_destination",
+      "internal_name": "b3.row26.attention_destination",
+      "public_name": "attention.destination_misdirect",
+      "required_conditions": {
+        "object": "FIA 输出与实际 residual 目的区",
+        "readers_and_scope": "同层全部有效 token；匹配列范围的真实读者",
+        "recovery": "消费后逐字节恢复 residual，lease 和 native 区归零",
+        "timing": "residual 消费前"
+      },
+      "row": 26
+    },
+    {
+      "component_role": "attention.full_attention_backend",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/27/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "denominator64",
+      "internal_name": "b3.row28.attention_denominator_proxy",
+      "public_name": "attention.denominator_proxy",
+      "required_conditions": {
+        "object": "内部归一化分母状态",
+        "readers_and_scope": "同一 query 的注意力归一化读者",
+        "recovery": "恢复内部状态/入口，不污染 KV",
+        "timing": "attention 内部归一化时"
+      },
+      "row": 28
+    },
+    {
+      "component_role": "decoder.input_and_post_attention_norm",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/29/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "gain_eighth",
+      "internal_name": "b3.row30.norm_variance_over",
+      "public_name": "norm.variance_over",
+      "required_conditions": {
+        "object": "方差或归一化分母",
+        "readers_and_scope": "真实 norm 读者",
+        "recovery": "恢复状态/入口，原参数不变",
+        "timing": "归一化内部除法之前"
+      },
+      "row": 30
+    },
+    {
+      "component_role": "decoder.input_and_post_attention_norm",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/29/current_implementations/1",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "gain8",
+      "internal_name": "b3.row30.norm_variance_under",
+      "public_name": "norm.variance_under",
+      "required_conditions": {
+        "object": "方差或归一化分母",
+        "readers_and_scope": "真实 norm 读者",
+        "recovery": "恢复状态/入口，原参数不变",
+        "timing": "归一化内部除法之前"
+      },
+      "row": 30
+    },
+    {
+      "component_role": "decoder.dynamic_quant_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/30/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "scale_transfer",
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "public_name": "quant.scale_transfer_corruption",
+      "required_conditions": {
+        "object": "量化输出或配套 scale",
+        "readers_and_scope": "同一量化链的实际读者",
+        "recovery": "撤私有替换，原值与关联记录归零",
+        "timing": "生产者到真实消费者之间"
+      },
+      "row": 31
+    },
+    {
+      "component_role": "decoder.dynamic_quant_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/30/current_implementations/1",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "requant_output",
+      "internal_name": "b3.row31.requant_path",
+      "public_name": "quant.requant_path",
+      "required_conditions": {
+        "object": "量化输出或配套 scale",
+        "readers_and_scope": "同一量化链的实际读者",
+        "recovery": "撤私有替换，原值与关联记录归零",
+        "timing": "生产者到真实消费者之间"
+      },
+      "row": 31
+    },
+    {
+      "component_role": "vision.patch_conv3d",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/31/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "same_object_relocated",
+      "handler": "input_quant",
+      "internal_name": "b3.row32.visual_input_quant",
+      "public_name": "vision.input_quant",
+      "required_conditions": {
+        "object": "卷积输入与计算操作数",
+        "readers_and_scope": "实际卷积读者",
+        "recovery": "原输入权重不变，入口恢复",
+        "timing": "卷积读取或计算阶段"
+      },
+      "row": 32
+    },
+    {
+      "component_role": "vision.patch_conv3d",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/31/current_implementations/1",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "same_object_relocated",
+      "handler": "compute_precision",
+      "internal_name": "b3.row32.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "required_conditions": {
+        "object": "卷积输入与计算操作数",
+        "readers_and_scope": "实际卷积读者",
+        "recovery": "原输入权重不变，入口恢复",
+        "timing": "卷积读取或计算阶段"
+      },
+      "row": 32
+    },
+    {
+      "component_role": "decoder.dynamic_quant_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/36/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "floor",
+      "internal_name": "b3.row37.rounding_bias",
+      "public_name": "quant.rounding_bias",
+      "required_conditions": {
+        "object": "量化整数的舍入结果",
+        "readers_and_scope": "同一输入及 scale 对应的真实读者",
+        "recovery": "私有结果撤销，不修改全局 round",
+        "timing": "量化结果被 QMM 读取前"
+      },
+      "row": 37
+    },
+    {
+      "component_role": "tp.collective_buffers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/37/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "same_object_relocated",
+      "handler": "communication_quant",
+      "internal_name": "b3.row38.communication_quant.entry",
+      "public_name": "comm.allreduce_quant.entry",
+      "required_conditions": {
+        "object": "真实 collective 缓冲区",
+        "readers_and_scope": "真实成员组和所有参与 rank",
+        "recovery": "缓冲字节/原入口恢复，通信资源归零",
+        "timing": "collective 输入或传输处理阶段"
+      },
+      "row": 38
+    },
+    {
+      "component_role": "tp.collective_buffers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/37/current_implementations/1",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "same_object_relocated",
+      "handler": "communication_quant",
+      "internal_name": "b3.row38.communication_quant.native",
+      "public_name": "comm.allreduce_quant.native",
+      "required_conditions": {
+        "object": "真实 collective 缓冲区",
+        "readers_and_scope": "真实成员组和所有参与 rank",
+        "recovery": "缓冲字节/原入口恢复，通信资源归零",
+        "timing": "collective 输入或传输处理阶段"
+      },
+      "row": 38
+    },
+    {
+      "component_role": "decoder.local_column_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/38/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "accumulation_range",
+      "internal_name": "b3.row39.accumulation_range",
+      "public_name": "matmul.accumulation_range",
+      "required_conditions": {
+        "object": "内部累加范围",
+        "readers_and_scope": "实际累加读者和输出",
+        "recovery": "撤故障，原权重/输入不变",
+        "timing": "内部乘加阶段"
+      },
+      "row": 39
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/39/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "misdirect",
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "public_name": "kv.misdirect.in_block",
+      "required_conditions": {
+        "object": "请求所属 K cache 槽位",
+        "readers_and_scope": "本请求与受误写目标的真实读者",
+        "recovery": "恢复所有被改槽位，页释放前归还租约",
+        "timing": "写入后、后续 token 读取前"
+      },
+      "row": 40
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/39/current_implementations/1",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "mechanism_equivalent",
+      "handler": "misdirect",
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "public_name": "kv.misdirect.cross_block",
+      "required_conditions": {
+        "object": "请求所属 K cache 槽位",
+        "readers_and_scope": "本请求与受误写目标的真实读者",
+        "recovery": "恢复所有被改槽位，页释放前归还租约",
+        "timing": "写入后、后续 token 读取前"
+      },
+      "row": 40
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "pointer": "/contracts/40/current_implementations/0",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+      },
+      "fidelity": "effect_proxy",
+      "handler": "kv_tail",
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "public_name": "kv.tail_corruption",
+      "required_conditions": {
+        "object": "待核实；当前实现为 K cache 尾部",
+        "readers_and_scope": "当前 KV 槽位的实际读者",
+        "recovery": "恢复槽位字节、页租约和 native 区",
+        "timing": "当前为 KV 写入/读取之间；历史时点未知"
+      },
+      "row": 41
+    },
+    {
+      "component_role": "decoder.generic_activation",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/0",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "bitflip_exponent",
+        "revision": 1,
+        "seed": 42,
+        "target": "activation"
+      },
+      "internal_name": "generic.activation.bitflip_exponent",
+      "public_name": "activation.bitflip_exponent",
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "row": null
+    },
+    {
+      "component_role": "decoder.generic_activation",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/1",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "bitflip_sign",
+        "revision": 1,
+        "seed": 42,
+        "target": "activation"
+      },
+      "internal_name": "generic.activation.bitflip_sign",
+      "public_name": "activation.bitflip_sign",
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "row": null
+    },
+    {
+      "component_role": "decoder.generic_activation",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/2",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "inf",
+        "revision": 1,
+        "seed": 42,
+        "target": "activation"
+      },
+      "internal_name": "generic.activation.inf",
+      "public_name": "activation.inf",
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "row": null
+    },
+    {
+      "component_role": "decoder.generic_activation",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/3",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "nan",
+        "revision": 1,
+        "seed": 42,
+        "target": "activation"
+      },
+      "internal_name": "generic.activation.nan",
+      "public_name": "activation.nan",
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "row": null
+    },
+    {
+      "component_role": "decoder.generic_activation",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/4",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "precision",
+        "revision": 1,
+        "seed": 42,
+        "target": "activation"
+      },
+      "internal_name": "generic.activation.precision",
+      "public_name": "activation.precision",
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "row": null
+    },
+    {
+      "component_role": "decoder.generic_activation",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/5",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "random",
+        "revision": 1,
+        "seed": 42,
+        "target": "activation"
+      },
+      "internal_name": "generic.activation.random",
+      "public_name": "activation.random",
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "row": null
+    },
+    {
+      "component_role": "decoder.generic_activation",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/6",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "zero",
+        "revision": 1,
+        "seed": 42,
+        "target": "activation"
+      },
+      "internal_name": "generic.activation.zero",
+      "public_name": "activation.zero",
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "row": null
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/7",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "bitflip_exponent",
+        "revision": 1,
+        "seed": 42,
+        "target": "kv"
+      },
+      "internal_name": "generic.kv.bitflip_exponent",
+      "public_name": "kv.bitflip_exponent",
+      "required_conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复",
+        "timing": "新 K 写入后，真实 attention 读取前"
+      },
+      "row": null
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/8",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "bitflip_sign",
+        "revision": 1,
+        "seed": 42,
+        "target": "kv"
+      },
+      "internal_name": "generic.kv.bitflip_sign",
+      "public_name": "kv.bitflip_sign",
+      "required_conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复",
+        "timing": "新 K 写入后，真实 attention 读取前"
+      },
+      "row": null
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/9",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "nan",
+        "revision": 1,
+        "seed": 42,
+        "target": "kv"
+      },
+      "internal_name": "generic.kv.nan",
+      "public_name": "kv.nan",
+      "required_conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复",
+        "timing": "新 K 写入后，真实 attention 读取前"
+      },
+      "row": null
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/10",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "precision",
+        "revision": 1,
+        "seed": 42,
+        "target": "kv"
+      },
+      "internal_name": "generic.kv.precision",
+      "public_name": "kv.precision",
+      "required_conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复",
+        "timing": "新 K 写入后，真实 attention 读取前"
+      },
+      "row": null
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/11",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "random",
+        "revision": 1,
+        "seed": 42,
+        "target": "kv"
+      },
+      "internal_name": "generic.kv.random",
+      "public_name": "kv.random",
+      "required_conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复",
+        "timing": "新 K 写入后，真实 attention 读取前"
+      },
+      "row": null
+    },
+    {
+      "component_role": "attention.new_key_all_layers",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/12",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "zero",
+        "revision": 1,
+        "seed": 42,
+        "target": "kv"
+      },
+      "internal_name": "generic.kv.zero",
+      "public_name": "kv.zero",
+      "required_conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复",
+        "timing": "新 K 写入后，真实 attention 读取前"
+      },
+      "row": null
+    },
+    {
+      "component_role": "decoder.logits",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/13",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "inf",
+        "revision": 1,
+        "seed": 42,
+        "target": "logits"
+      },
+      "internal_name": "generic.logits.inf",
+      "public_name": "logits.inf",
+      "required_conditions": {
+        "object": "compute_logits 的浮点输出",
+        "readers_and_scope": "decoder.logits 的真实词表分片和采样读取",
+        "recovery": "移除替换、恢复函数身份、新请求输出恢复及审计归零",
+        "timing": "logits 已计算，采样消费者读取前"
+      },
+      "row": null
+    },
+    {
+      "component_role": "decoder.logits",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/14",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "nan",
+        "revision": 1,
+        "seed": 42,
+        "target": "logits"
+      },
+      "internal_name": "generic.logits.nan",
+      "public_name": "logits.nan",
+      "required_conditions": {
+        "object": "compute_logits 的浮点输出",
+        "readers_and_scope": "decoder.logits 的真实词表分片和采样读取",
+        "recovery": "移除替换、恢复函数身份、新请求输出恢复及审计归零",
+        "timing": "logits 已计算，采样消费者读取前"
+      },
+      "row": null
+    },
+    {
+      "component_role": "decoder.logits",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/15",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 1,
+        "mode": "random",
+        "revision": 1,
+        "seed": 42,
+        "target": "logits"
+      },
+      "internal_name": "generic.logits.random",
+      "public_name": "logits.random",
+      "required_conditions": {
+        "object": "compute_logits 的浮点输出",
+        "readers_and_scope": "decoder.logits 的真实词表分片和采样读取",
+        "recovery": "移除替换、恢复函数身份、新请求输出恢复及审计归零",
+        "timing": "logits 已计算，采样消费者读取前"
+      },
+      "row": null
+    },
+    {
+      "component_role": "attention.output_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/16",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 4,
+        "mode": "bitflip_sign",
+        "revision": 1,
+        "seed": 42,
+        "target": "weight"
+      },
+      "internal_name": "generic.weight.bitflip_sign",
+      "public_name": "weight.bitflip_sign",
+      "required_conditions": {
+        "object": "实际绑定的 INT8 权重存储",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计",
+        "timing": "目标线性算子读取前，持久改写窗口"
+      },
+      "row": null
+    },
+    {
+      "component_role": "attention.output_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/17",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 4,
+        "mode": "precision",
+        "revision": 1,
+        "seed": 42,
+        "target": "weight"
+      },
+      "internal_name": "generic.weight.precision",
+      "public_name": "weight.precision",
+      "required_conditions": {
+        "object": "实际绑定的 INT8 权重存储",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计",
+        "timing": "目标线性算子读取前，持久改写窗口"
+      },
+      "row": null
+    },
+    {
+      "component_role": "attention.output_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/18",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 4,
+        "mode": "random",
+        "revision": 1,
+        "seed": 42,
+        "target": "weight"
+      },
+      "internal_name": "generic.weight.random",
+      "public_name": "weight.random",
+      "required_conditions": {
+        "object": "实际绑定的 INT8 权重存储",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计",
+        "timing": "目标线性算子读取前，持久改写窗口"
+      },
+      "row": null
+    },
+    {
+      "component_role": "attention.output_projection",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "pointer": "/contracts/19",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+      },
+      "fidelity": "generic_primitive",
+      "handler": {
+        "basis_points": 100,
+        "element_count": 4,
+        "mode": "zero",
+        "revision": 1,
+        "seed": 42,
+        "target": "weight"
+      },
+      "internal_name": "generic.weight.zero",
+      "public_name": "weight.zero",
+      "required_conditions": {
+        "object": "实际绑定的 INT8 权重存储",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计",
+        "timing": "目标线性算子读取前，持久改写窗口"
+      },
+      "row": null
+    }
+  ],
+  "names": [
+    "activation.bitflip_exponent",
+    "activation.bitflip_sign",
+    "activation.inf",
+    "activation.nan",
+    "activation.precision",
+    "activation.random",
+    "activation.swiglu_precision",
+    "activation.zero",
+    "attention.alias_write_loss",
+    "attention.denominator_proxy",
+    "attention.destination_misdirect",
+    "comm.allreduce_quant.entry",
+    "comm.allreduce_quant.native",
+    "kv.bitflip_exponent",
+    "kv.bitflip_sign",
+    "kv.key_quant.fp8_coarse.head_post",
+    "kv.key_quant.fp8_coarse.head_pre",
+    "kv.key_quant.fp8_coarse.token_post",
+    "kv.key_quant.fp8_coarse.token_pre",
+    "kv.key_quant.int4.head_post",
+    "kv.key_quant.int4.head_pre",
+    "kv.key_quant.int4.token_post",
+    "kv.key_quant.int4.token_pre",
+    "kv.misdirect.cross_block",
+    "kv.misdirect.in_block",
+    "kv.nan",
+    "kv.precision",
+    "kv.random",
+    "kv.tail_corruption",
+    "kv.zero",
+    "lm_head.accumulation_precision",
+    "lm_head.vocabulary_collapse",
+    "logits.inf",
+    "logits.nan",
+    "logits.random",
+    "matmul.accumulation_range",
+    "mlp.contribution_loss",
+    "norm.output_gain",
+    "norm.variance_over",
+    "norm.variance_under",
+    "projection.input_attenuation",
+    "projection.input_buffer_swap",
+    "projection.nonfinite",
+    "quant.activation_requant",
+    "quant.batch_scale_crowding",
+    "quant.requant_path",
+    "quant.rounding_bias",
+    "quant.saturation",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "rope.position_clip",
+    "rope.position_row_swap",
+    "sampling.noise_bias",
+    "vision.compute_precision",
+    "vision.input_quant",
+    "vision.operand_quant",
+    "vision.output_gain",
+    "vision.spatial_padding",
+    "weight.bitflip_sign",
+    "weight.precision",
+    "weight.random",
+    "weight.requant_bias",
+    "weight.scale_corruption",
+    "weight.sign_corruption",
+    "weight.zero"
+  ],
+  "new_names": [],
+  "schema": "p3.base-catalogue.v1",
+  "source_contracts": [
+    {
+      "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+      "pointer": "",
+      "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7"
+    },
+    {
+      "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+      "pointer": "",
+      "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863"
+    }
+  ],
+  "version": "base65-20261210"
+}

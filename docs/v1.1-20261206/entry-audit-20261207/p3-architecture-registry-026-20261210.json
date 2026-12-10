@@ -6237,6 +6237,76 @@
   "unresolved_registrations": [],
   "patches": [
     {
+      "path": "vllm_ascend/_310p/sample/rejection_sampler.py",
+      "sha256": "2111b79e85700994b880fff914da0186f36b46486306cf90f89168432bf94eaf",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.sample.rejection_sampler.sample_recovered_tokens",
+          "replacement": "fn",
+          "line": 37,
+          "conditions": [],
+          "activation": [
+            "_bind_sample_recovered_tokens"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.sample.rejection_sampler.sample_recovered_tokens",
+          "replacement": "original",
+          "line": 41,
+          "conditions": [],
+          "activation": [
+            "_bind_sample_recovered_tokens"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/lora/utils.py",
+      "sha256": "d4bd589d25c7bc612ae7815cd211261c0b8ef4f8c58d0e286c9012696e7f92f6",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.lora.utils._all_lora_classes",
+          "replacement": "(*ascend_classes, *existing_classes)",
+          "line": 119,
+          "conditions": [],
+          "activation": [
+            "refresh_all_lora_classes"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/model_executor/offloader/prefetch.py",
+      "sha256": "5341d1db035fa903f027034d8753e3f6d6bc8b8e28520140baf41578ede63645",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.model_executor.offloader.prefetch._ModuleOffloader",
+          "replacement": "_ModuleOffloader",
+          "line": 110,
+          "conditions": [],
+          "activation": [
+            "AscendPrefetchOffloader",
+            "wrap_modules"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.model_executor.offloader.prefetch._ModuleOffloader",
+          "replacement": "original_module_offloader",
+          "line": 114,
+          "conditions": [],
+          "activation": [
+            "AscendPrefetchOffloader",
+            "wrap_modules"
+          ]
+        }
+      ]
+    },
+    {
       "path": "vllm_ascend/patch/platform/patch_async_scheduler.py",
       "sha256": "3e379f3c06cab1b5b264e02f8f7385f0be7460820e3f80011c266e7285391874",
       "declarations": [
@@ -8338,6 +8408,122 @@
       ]
     },
     {
+      "path": "vllm_ascend/platform.py",
+      "sha256": "86379a07869b8d15f1623dd2bb0f64f8880107d89a7e4614f00703da88021877",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.envs.VLLM_USE_BREAKABLE_CUDAGRAPH",
+          "replacement": "False",
+          "line": 60,
+          "conditions": [],
+          "activation": []
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/spec_decode/llm_base_proposer.py",
+      "sha256": "e3e1ff579e67f845f155c983294ae5546e6ee76ba330098d7867e870c3f9f6e4",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.num_tokens",
+          "replacement": "input_batch_size",
+          "line": 1480,
+          "conditions": [],
+          "activation": [
+            "AscendSpecDecodeBaseProposer",
+            "_run_merged_draft"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.num_accept_tokens",
+          "replacement": "batch_size",
+          "line": 1481,
+          "conditions": [],
+          "activation": [
+            "AscendSpecDecodeBaseProposer",
+            "_run_merged_draft"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/spec_decode/step3p5.py",
+      "sha256": "26de3c165c4d2cda5f066703f66fa584ba6f5bd2c350ea2823f69e5e1b23bb62",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.num_tokens",
+          "replacement": "input_batch_size",
+          "line": 624,
+          "conditions": [],
+          "activation": [
+            "AscendStep3p5MTPProposer",
+            "_run_window_draft_steps"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.num_accept_tokens",
+          "replacement": "batch_size",
+          "line": 625,
+          "conditions": [],
+          "activation": [
+            "AscendStep3p5MTPProposer",
+            "_run_window_draft_steps"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/spec_decode/utils.py",
+      "sha256": "f2b33edd54c35eb44cef435cf59d9bf0245baf480e95d1e25435400cf8103d60",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.distributed.parallel_state._TP_STATE_PATCHED",
+          "replacement": "True",
+          "line": 208,
+          "conditions": [],
+          "activation": [
+            "patch_tensor_parallel_group"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.distributed.parallel_state._TP",
+          "replacement": "tp_group",
+          "line": 209,
+          "conditions": [],
+          "activation": [
+            "patch_tensor_parallel_group"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.distributed.parallel_state._TP_STATE_PATCHED",
+          "replacement": "False",
+          "line": 213,
+          "conditions": [],
+          "activation": [
+            "patch_tensor_parallel_group"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.distributed.parallel_state._TP",
+          "replacement": "old_tp_group",
+          "line": 214,
+          "conditions": [],
+          "activation": [
+            "patch_tensor_parallel_group"
+          ]
+        }
+      ]
+    },
+    {
       "path": "vllm_ascend/utils.py",
       "sha256": "d56362aa59a94a25010dc967572e394f46735407ae73d51b09f9948eb89d830c",
       "declarations": [
@@ -8612,6 +8798,18 @@
           ]
         },
         {
+          "kind": "custom_op_subscript_override",
+          "target": "GateLinear",
+          "replacement": "vllm_ascend.ops.fused_moe.gate_linear.AscendGateLinear",
+          "line": 745,
+          "conditions": [
+            "vllm_config is not None and vllm_config.model_config.is_deepseek_mla"
+          ],
+          "activation": [
+            "register_ascend_customop"
+          ]
+        },
+        {
           "kind": "custom_op_conditional_override",
           "target": "SiluAndMul",
           "replacement": "vllm_ascend._310p.ops.activation.AscendSiluAndMul310",
@@ -8744,6 +8942,291 @@
           ]
         }
       ]
+    },
+    {
+      "path": "vllm_ascend/worker/model_runner_v1.py",
+      "sha256": "4699af75ac8b4b55283d55190365e93d13820a05888bfa65aea8746deabc4d3a",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm._aiter_ops.rocm_aiter_ops.is_fusion_moe_shared_experts_enabled",
+          "replacement": "mock_true",
+          "line": 3621,
+          "conditions": [
+            "self.ascend_config.mix_placement"
+          ],
+          "activation": [
+            "NPUModelRunner",
+            "load_model"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm._aiter_ops.rocm_aiter_ops.is_fused_moe_enabled",
+          "replacement": "mock_true",
+          "line": 3622,
+          "conditions": [
+            "self.ascend_config.mix_placement"
+          ],
+          "activation": [
+            "NPUModelRunner",
+            "load_model"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.model_executor.model_loader.default_loader.DefaultModelLoader._init_ep_weight_filter",
+          "replacement": "mock_pass",
+          "line": 3629,
+          "conditions": [
+            "with DeviceMemoryProfiler() as m:",
+            "self.eplb_enable"
+          ],
+          "activation": [
+            "NPUModelRunner",
+            "load_model"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.encoder_cudagraph.EncoderCudaGraphManager",
+          "replacement": "vllm_ascend.worker.encoder_acl_graph.EncoderAclGraphManager",
+          "line": 5140,
+          "conditions": [],
+          "activation": [
+            "_replace_gpu_model_runner_function_wrapper"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.encoder_cudagraph.EncoderCudaGraphManager",
+          "replacement": "_encoder_mgr_orig",
+          "line": 5149,
+          "conditions": [],
+          "activation": [
+            "_replace_gpu_model_runner_function_wrapper"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/aclgraph_utils.py",
+      "sha256": "d28b3cced1eed3aabf4288a63a102f71d9d405f39c9b478c207c75c0b86e594f",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.capturing",
+          "replacement": "True",
+          "line": 170,
+          "conditions": [
+            "torch.npu.is_current_stream_capturing()"
+          ],
+          "activation": [
+            "ModelWithContext",
+            "forward"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.is_draft_model",
+          "replacement": "True",
+          "line": 172,
+          "conditions": [
+            "self.is_draft_model"
+          ],
+          "activation": [
+            "ModelWithContext",
+            "forward"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.is_draft_model_prefill",
+          "replacement": "True",
+          "line": 174,
+          "conditions": [
+            "self.is_draft_model_prefill"
+          ],
+          "activation": [
+            "ModelWithContext",
+            "forward"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/attn_utils.py",
+      "sha256": "fffa43a60c47192fee266ab6a87ad0b0bed5cb2d00f64eeb7d231e2b2a5ceca7",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.spec_decode.speculator.build_attn_metadata",
+          "replacement": "build_attn_metadata",
+          "line": 520,
+          "conditions": [
+            "imports/try body succeeds"
+          ],
+          "activation": [
+            "build_attn_metadata_wrapper"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.spec_decode.speculator.build_attn_metadata",
+          "replacement": "original_func",
+          "line": 523,
+          "conditions": [],
+          "activation": [
+            "build_attn_metadata_wrapper"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/model_runner.py",
+      "sha256": "a93cac5eacd304e8f0173395e2f8fa523b75b80b21a33406a8cc2131cba65d91",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.model_runner.ModelCudaGraphManager",
+          "replacement": "factory",
+          "line": 524,
+          "conditions": [
+            "imports/try body succeeds"
+          ],
+          "activation": [
+            "graph_manager_wrapper"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.model_runner.ModelCudaGraphManager",
+          "replacement": "original_graph_manager",
+          "line": 527,
+          "conditions": [],
+          "activation": [
+            "graph_manager_wrapper"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/spec_decode/autoregressive/speculator.py",
+      "sha256": "7fb1f4185211a22d8e93738cd88b825fad111cd50fac84156918adc6d93bb572",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.spec_decode.speculator.build_attn_metadata",
+          "replacement": "build_attn_metadata",
+          "line": 61,
+          "conditions": [
+            "imports/try body succeeds"
+          ],
+          "activation": [
+            "build_draft_attn_metadata_factory"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.spec_decode.speculator.build_attn_metadata",
+          "replacement": "raw",
+          "line": 64,
+          "conditions": [],
+          "activation": [
+            "build_draft_attn_metadata_factory"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/spec_decode/dflash/aclgraph.py",
+      "sha256": "af4fc214dddf7e0fb8499731c75448f88f473e024fd7e38edda4e814cb79fb72",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.is_draft_model",
+          "replacement": "True",
+          "line": 106,
+          "conditions": [
+            "with set_forward_context(self.speculator.model_state.attn_metadata, self.vllm_config, num_tokens=num_tokens, cudagraph_runtime_mode=desc.cg_mode, num_tokens_across_dp=num_tokens_across_dp, batch_descriptor=None, slot_mapping=None):"
+          ],
+          "activation": [
+            "DFlashAclGraphManager",
+            "run_fullgraph"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.is_draft_model_prefill",
+          "replacement": "False",
+          "line": 108,
+          "conditions": [
+            "with set_forward_context(self.speculator.model_state.attn_metadata, self.vllm_config, num_tokens=num_tokens, cudagraph_runtime_mode=desc.cg_mode, num_tokens_across_dp=num_tokens_across_dp, batch_descriptor=None, slot_mapping=None):"
+          ],
+          "activation": [
+            "DFlashAclGraphManager",
+            "run_fullgraph"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/spec_decode/eagle/aclgraph.py",
+      "sha256": "32a971b81ecad6f94df63d1db78bf764d7e458f2695fbe286cf7342faef1406a",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.is_draft_model",
+          "replacement": "True",
+          "line": 159,
+          "conditions": [
+            "with set_forward_context(self.speculator.model_state.attn_metadata, self.vllm_config, num_tokens=num_tokens, cudagraph_runtime_mode=desc.cg_mode, num_tokens_across_dp=num_tokens_across_dp, batch_descriptor=None, slot_mapping=None):"
+          ],
+          "activation": [
+            "EagleAclGraphManager",
+            "run_fullgraph"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.is_draft_model_prefill",
+          "replacement": "self.is_draft_model_prefill",
+          "line": 162,
+          "conditions": [
+            "with set_forward_context(self.speculator.model_state.attn_metadata, self.vllm_config, num_tokens=num_tokens, cudagraph_runtime_mode=desc.cg_mode, num_tokens_across_dp=num_tokens_across_dp, batch_descriptor=None, slot_mapping=None):"
+          ],
+          "activation": [
+            "EagleAclGraphManager",
+            "run_fullgraph"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/utils.py",
+      "sha256": "7a057cc85d906b889e43b2b299a525196ce678291a27e409704748640f63a33a",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.distributed.device_communicators.cuda_communicator.CudaCommunicator",
+          "replacement": "vllm_ascend.distributed.device_communicators.npu_communicator.NPUCommunicator",
+          "line": 37,
+          "conditions": [],
+          "activation": [
+            "communicator_switch"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.distributed.device_communicators.cuda_communicator.CudaCommunicator",
+          "replacement": "CudaCommunicator",
+          "line": 43,
+          "conditions": [],
+          "activation": [
+            "communicator_switch"
+          ]
+        }
+      ]
     }
   ],
   "patch_scope": "Declared replacements and conditions; callable activation and conditional precedence require component review.",
@@ -8751,8 +9234,8 @@
     "upstream": 362,
     "ascend_registration_calls": 10,
     "final": 366,
-    "patch_files": 56,
-    "patch_declarations": 237
+    "patch_files": 71,
+    "patch_declarations": 272
   },
   "source_only": true,
   "devices": false,

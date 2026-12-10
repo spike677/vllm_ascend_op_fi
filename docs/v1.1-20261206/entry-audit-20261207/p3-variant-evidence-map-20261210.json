@@ -1,0 +1,2447 @@
+{
+  "schema": "p3.variant-evidence-map.v1.1",
+  "base_catalogue": {
+    "path": "docs/v1.1-20261206/entry-audit-20261207/p3-base65-catalogue-20261210.json",
+    "sha256": "1505882537e8bb4d8a1e2de44d0f850159ae081b89d47825a6ae584d9c49a369",
+    "pointer": ""
+  },
+  "entries": [
+    {
+      "row": 2,
+      "public_name": "weight.requant_bias",
+      "internal_name": "b3.row2.weight_requant",
+      "component_role": "attention.output_projection",
+      "handler": "weight_requant",
+      "required_conditions": {
+        "object": "权重及其 scale 和派生副本",
+        "timing": "真实参数读取之前",
+        "readers_and_scope": "选定参数的全部真实读取者",
+        "recovery": "排空读取，逐字节恢复原件及派生副本并审计"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/1/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 2,
+      "public_name": "weight.sign_corruption",
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "component_role": "attention.output_projection",
+      "handler": "weight_sign",
+      "required_conditions": {
+        "object": "权重及其 scale 和派生副本",
+        "timing": "真实参数读取之前",
+        "readers_and_scope": "选定参数的全部真实读取者",
+        "recovery": "排空读取，逐字节恢复原件及派生副本并审计"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/1/current_implementations/1"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 3,
+      "public_name": "activation.swiglu_precision",
+      "internal_name": "b3.row3.activation_precision",
+      "component_role": "decoder.swiglu_output",
+      "handler": "mantissa0",
+      "required_conditions": {
+        "object": "门控分支中间值",
+        "timing": "门控乘法之前；若改最终输出则声明时点迁移",
+        "readers_and_scope": "实际门控分支的有效 token",
+        "recovery": "移除改写并验证后续输出恢复"
+      },
+      "fidelity": "same_object_relocated",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/2/current_implementations/0"
+      },
+      "recipe_observations": [
+        {
+          "window": "w06",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 0.0005960461746936248,
+          "ppl_ratio": 1.000596223845513,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+            "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+            "pointer": "/daily/results/activation.swiglu_precision"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 0.0005960461746936248,
+          "ppl_ratio": 1.000596223845513,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/activation.swiglu_precision"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 6,
+      "public_name": "rope.position_clip",
+      "internal_name": "b3.row6.position_clip",
+      "component_role": "attention.rope",
+      "handler": "position_clip",
+      "required_conditions": {
+        "object": "旋转位置索引和对应 cos/sin 行",
+        "timing": "旋转运算读取之前",
+        "readers_and_scope": "选定 token 的真实旋转读者",
+        "recovery": "撤销索引替换，恢复原表及输出"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/5/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 7,
+      "public_name": "projection.input_attenuation",
+      "internal_name": "b3.row7.projection_input_loss",
+      "component_role": "decoder.dynamic_quant_projection",
+      "handler": "input_gain",
+      "required_conditions": {
+        "object": "MLP 输出选定 token 行",
+        "timing": "输出进入 residual 之前",
+        "readers_and_scope": "原输出的实际下游读者；行集合需记录",
+        "recovery": "撤改写，确认后续请求恢复"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/6/current_implementations/0"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 7.077882248908132,
+          "ppl_ratio": 1185.455358944388,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/projection.input_attenuation"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 7.077882248908132,
+          "ppl_ratio": 1185.455358944388,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/projection.input_attenuation"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 7,
+      "public_name": "mlp.contribution_loss",
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "component_role": "decoder.mlp_output",
+      "handler": "zero",
+      "required_conditions": {
+        "object": "MLP 输出选定 token 行",
+        "timing": "输出进入 residual 之前",
+        "readers_and_scope": "原输出的实际下游读者；行集合需记录",
+        "recovery": "撤改写，确认后续请求恢复"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/6/current_implementations/1"
+      },
+      "recipe_observations": [
+        {
+          "window": "w06",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 8.251659075983396,
+          "ppl_ratio": 3833.981414261556,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+            "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+            "pointer": "/daily/results/mlp.contribution_loss"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 8.251659075983396,
+          "ppl_ratio": 3833.981414261556,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/mlp.contribution_loss"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 9,
+      "public_name": "quant.saturation",
+      "internal_name": "b3.row9.quant_saturation",
+      "component_role": "decoder.dynamic_quant_projection",
+      "handler": "saturation",
+      "required_conditions": {
+        "object": "量化整数和配套 scale",
+        "timing": "DQ 后、真实 QMM 读取前",
+        "readers_and_scope": "同一生产者配对的 QMM",
+        "recovery": "私有操作数撤销；原量化值和 scale 不被污染"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/8/current_implementations/0"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 9.683118080212163,
+          "ppl_ratio": 16044.44688492527,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/quant.saturation"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 9.683118080212163,
+          "ppl_ratio": 16044.44688492527,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/quant.saturation"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 10,
+      "public_name": "quant.batch_scale_crowding",
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "component_role": "decoder.dynamic_quant_projection",
+      "handler": "batch",
+      "required_conditions": {
+        "object": "同批请求的量化 scale",
+        "timing": "同批量化和 QMM 之间",
+        "readers_and_scope": "实际同批请求，必须有 batch 对齐证据",
+        "recovery": "原 scale/量化值不变，清理批内关联"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/9/current_implementations/0"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 10.351623618805801,
+          "ppl_ratio": 31307.833563391017,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/quant.batch_scale_crowding"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 10.351623618805801,
+          "ppl_ratio": 31307.833563391017,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/quant.batch_scale_crowding"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 10,
+      "public_name": "quant.scale_overestimate",
+      "internal_name": "b3.row10.scale_overestimate",
+      "component_role": "decoder.dynamic_quant_projection",
+      "handler": "scale_over",
+      "required_conditions": {
+        "object": "同批请求的量化 scale",
+        "timing": "同批量化和 QMM 之间",
+        "readers_and_scope": "实际同批请求，必须有 batch 对齐证据",
+        "recovery": "原 scale/量化值不变，清理批内关联"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/9/current_implementations/1"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 14.89896895363912,
+          "ppl_ratio": 2954881.0483278236,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/quant.scale_overestimate"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 14.89896895363912,
+          "ppl_ratio": 2954881.0483278236,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/quant.scale_overestimate"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 11,
+      "public_name": "quant.activation_requant",
+      "internal_name": "b3.row11.activation_requant",
+      "component_role": "decoder.dynamic_quant_projection",
+      "handler": "requant",
+      "required_conditions": {
+        "object": "激活量化整数及 scale",
+        "timing": "量化结果交付消费者前",
+        "readers_and_scope": "真实 QMM 的配对输入",
+        "recovery": "私有替换撤销，原激活和 scale 保持不变"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/10/current_implementations/0"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 13.958440950986864,
+          "ppl_ratio": 1153649.4968166896,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/quant.activation_requant"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 13.958440950986864,
+          "ppl_ratio": 1153649.4968166896,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/quant.activation_requant"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 12,
+      "public_name": "lm_head.vocabulary_collapse",
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "component_role": "decoder.lm_head",
+      "handler": "vocabulary_zero",
+      "required_conditions": {
+        "object": "待核实的词表输出列",
+        "timing": "输出列形成或读取时；原时点未知",
+        "readers_and_scope": "指定词表列和实际所有者 rank",
+        "recovery": "恢复存储、词表分片身份和输出"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/11/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.int4.token_post",
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "component_role": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "timing": "位置变换后写入、后续 attention 读取前",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/13/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.int4.head_post",
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "component_role": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "timing": "位置变换后写入、后续 attention 读取前",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/13/current_implementations/1"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "component_role": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "timing": "位置变换后写入、后续 attention 读取前",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/13/current_implementations/2"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "component_role": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "timing": "位置变换后写入、后续 attention 读取前",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/13/current_implementations/3"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.int4.token_pre",
+      "internal_name": "b3.row14.key_integer_quant.token_pre",
+      "component_role": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "timing": "位置变换后写入、后续 attention 读取前",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/13/current_implementations/4"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.int4.head_pre",
+      "internal_name": "b3.row14.key_integer_quant.head_pre",
+      "component_role": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "timing": "位置变换后写入、后续 attention 读取前",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/13/current_implementations/5"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "internal_name": "b3.row14.key_floating_quant.token_pre",
+      "component_role": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "timing": "位置变换后写入、后续 attention 读取前",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/13/current_implementations/6"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "internal_name": "b3.row14.key_floating_quant.head_pre",
+      "component_role": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "required_conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "timing": "位置变换后写入、后续 attention 读取前",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/13/current_implementations/7"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 15,
+      "public_name": "attention.alias_write_loss",
+      "internal_name": "b3.row15.alias_write_loss",
+      "component_role": "attention.full_attention_backend",
+      "handler": "alias",
+      "required_conditions": {
+        "object": "共享存储的别名与私有副本",
+        "timing": "写者和预期读者之间",
+        "readers_and_scope": "实际共享 base 的读写关系",
+        "recovery": "恢复别名/写入目标和存储，不留下私有副本租约"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/14/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 16,
+      "public_name": "vision.compute_precision",
+      "internal_name": "b3.row16.visual_compute_precision",
+      "component_role": "vision.patch_conv3d",
+      "handler": "compute_precision",
+      "required_conditions": {
+        "object": "卷积输入、权重和计算精度",
+        "timing": "卷积内部乘加之前",
+        "readers_and_scope": "真实卷积读者及其输出",
+        "recovery": "原权重输入不变，恢复计算入口"
+      },
+      "fidelity": "same_object_relocated",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/15/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 17,
+      "public_name": "vision.spatial_padding",
+      "internal_name": "b3.row17.spatial_padding",
+      "component_role": "vision.patch_conv3d",
+      "handler": "padding",
+      "required_conditions": {
+        "object": "卷积输入的空间边界",
+        "timing": "卷积读取前",
+        "readers_and_scope": "实际卷积窗口，不改变无关通道/时间维",
+        "recovery": "恢复入口和原输入，输出后续恢复"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/16/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 17,
+      "public_name": "vision.output_gain",
+      "internal_name": "b3.row17.visual_output_gain",
+      "component_role": "vision.patch_conv3d",
+      "handler": "gain256",
+      "required_conditions": {
+        "object": "卷积输入的空间边界",
+        "timing": "卷积读取前",
+        "readers_and_scope": "实际卷积窗口，不改变无关通道/时间维",
+        "recovery": "恢复入口和原输入，输出后续恢复"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/16/current_implementations/1"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 18,
+      "public_name": "norm.output_gain",
+      "internal_name": "b3.row18.norm_output",
+      "component_role": "decoder.input_and_post_attention_norm",
+      "handler": "gain256",
+      "required_conditions": {
+        "object": "实际 API 返回值",
+        "timing": "返回后下游读取前",
+        "readers_and_scope": "被缩放元素/行的实际读者",
+        "recovery": "撤销返回值替换，确认输出恢复"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/17/current_implementations/0"
+      },
+      "recipe_observations": [
+        {
+          "window": "w06",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 14.742809119210852,
+          "ppl_ratio": 2527671.596116616,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+            "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+            "pointer": "/daily/results/norm.output_gain"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 14.742809119210852,
+          "ppl_ratio": 2527671.596116616,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/norm.output_gain"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 19,
+      "public_name": "lm_head.accumulation_precision",
+      "internal_name": "b3.row19.accumulation_precision",
+      "component_role": "decoder.lm_head",
+      "handler": "accumulation_precision",
+      "required_conditions": {
+        "object": "累加中间值",
+        "timing": "矩阵乘内部累加阶段",
+        "readers_and_scope": "全部被改变的累加路径",
+        "recovery": "撤内部改写，原操作数不变"
+      },
+      "fidelity": "same_object_relocated",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/18/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 20,
+      "public_name": "projection.input_buffer_swap",
+      "internal_name": "b3.row20.input_buffer_swap",
+      "component_role": "decoder.native_residual_projection",
+      "handler": "input_buffer_swap",
+      "required_conditions": {
+        "object": "算子实际输入存储",
+        "timing": "真实算子读取之前",
+        "readers_and_scope": "选定实际读者，区分错址与精度变体",
+        "recovery": "读完恢复原输入字节，所有 lease 清零"
+      },
+      "fidelity": "same_object_relocated",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/19/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 20,
+      "public_name": "vision.operand_quant",
+      "internal_name": "b3.row20.visual_operand_quant",
+      "component_role": "vision.patch_conv3d",
+      "handler": "operand_quant",
+      "required_conditions": {
+        "object": "算子实际输入存储",
+        "timing": "真实算子读取之前",
+        "readers_and_scope": "选定实际读者，区分错址与精度变体",
+        "recovery": "读完恢复原输入字节，所有 lease 清零"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/19/current_implementations/1"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 20,
+      "public_name": "vision.compute_precision",
+      "internal_name": "b3.row20.visual_operand_cast",
+      "component_role": "vision.patch_conv3d",
+      "handler": "operand_cast",
+      "required_conditions": {
+        "object": "算子实际输入存储",
+        "timing": "真实算子读取之前",
+        "readers_and_scope": "选定实际读者，区分错址与精度变体",
+        "recovery": "读完恢复原输入字节，所有 lease 清零"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/19/current_implementations/2"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 21,
+      "public_name": "weight.scale_corruption",
+      "internal_name": "b3.row21.weight_scale_corruption",
+      "component_role": "attention.output_projection",
+      "handler": "weight_scale",
+      "required_conditions": {
+        "object": "权重 scale 及派生表示",
+        "timing": "权重读取之前",
+        "readers_and_scope": "选定参数所有读取者",
+        "recovery": "排空、逐字节恢复和派生副本审计"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/20/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 22,
+      "public_name": "rope.position_row_swap",
+      "internal_name": "b3.row22.position_row_swap",
+      "component_role": "attention.rope",
+      "handler": "position_row_swap",
+      "required_conditions": {
+        "object": "位置索引/cos-sin 行",
+        "timing": "旋转读取前",
+        "readers_and_scope": "对应 token 的真实旋转算子",
+        "recovery": "恢复表和入口，后续请求逐位恢复"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/21/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 23,
+      "public_name": "projection.nonfinite",
+      "internal_name": "b3.row23.nonfinite_projection",
+      "component_role": "decoder.final_mlp_output_projection.last_valid_token",
+      "handler": "inf_last",
+      "required_conditions": {
+        "object": "内部累加值及输出",
+        "timing": "原故障在矩阵乘内部",
+        "readers_and_scope": "对应输出及下游读者",
+        "recovery": "原参数不变，撤故障后输出恢复"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/22/current_implementations/0"
+      },
+      "recipe_observations": [
+        {
+          "window": "w06",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": null,
+          "ppl_ratio": null,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+            "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+            "pointer": "/daily/results/projection.nonfinite"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": null,
+          "ppl_ratio": null,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/projection.nonfinite"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 24,
+      "public_name": "sampling.noise_bias",
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "component_role": "sampler.exponential_noise",
+      "handler": "noise_bias",
+      "required_conditions": {
+        "object": "随机采样中的噪声",
+        "timing": "概率与噪声组合、选 token 之前",
+        "readers_and_scope": "非贪心采样请求；固定 RNG 对照",
+        "recovery": "恢复采样入口，业务随机状态按契约保持"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/23/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 26,
+      "public_name": "attention.destination_misdirect",
+      "internal_name": "b3.row26.attention_destination",
+      "component_role": "attention.full_attention_backend",
+      "handler": "attention_destination",
+      "required_conditions": {
+        "object": "FIA 输出与实际 residual 目的区",
+        "timing": "residual 消费前",
+        "readers_and_scope": "同层全部有效 token；匹配列范围的真实读者",
+        "recovery": "消费后逐字节恢复 residual，lease 和 native 区归零"
+      },
+      "fidelity": "same_object_relocated",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/25/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 28,
+      "public_name": "attention.denominator_proxy",
+      "internal_name": "b3.row28.attention_denominator_proxy",
+      "component_role": "attention.full_attention_backend",
+      "handler": "denominator64",
+      "required_conditions": {
+        "object": "内部归一化分母状态",
+        "timing": "attention 内部归一化时",
+        "readers_and_scope": "同一 query 的注意力归一化读者",
+        "recovery": "恢复内部状态/入口，不污染 KV"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/27/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 30,
+      "public_name": "norm.variance_over",
+      "internal_name": "b3.row30.norm_variance_over",
+      "component_role": "decoder.input_and_post_attention_norm",
+      "handler": "gain_eighth",
+      "required_conditions": {
+        "object": "方差或归一化分母",
+        "timing": "归一化内部除法之前",
+        "readers_and_scope": "真实 norm 读者",
+        "recovery": "恢复状态/入口，原参数不变"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/29/current_implementations/0"
+      },
+      "recipe_observations": [
+        {
+          "window": "w06",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 16.54698710934117,
+          "ppl_ratio": 15355543.537988402,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+            "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+            "pointer": "/daily/results/norm.variance_over"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 16.54698710934117,
+          "ppl_ratio": 15355543.537988402,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/norm.variance_over"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 30,
+      "public_name": "norm.variance_under",
+      "internal_name": "b3.row30.norm_variance_under",
+      "component_role": "decoder.input_and_post_attention_norm",
+      "handler": "gain8",
+      "required_conditions": {
+        "object": "方差或归一化分母",
+        "timing": "归一化内部除法之前",
+        "readers_and_scope": "真实 norm 读者",
+        "recovery": "恢复状态/入口，原参数不变"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/29/current_implementations/1"
+      },
+      "recipe_observations": [
+        {
+          "window": "w06",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 15.758857810700333,
+          "ppl_ratio": 6982082.695669266,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+            "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+            "pointer": "/daily/results/norm.variance_under"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 15.758857810700333,
+          "ppl_ratio": 6982082.695669266,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/norm.variance_under"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 31,
+      "public_name": "quant.scale_transfer_corruption",
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "component_role": "decoder.dynamic_quant_projection",
+      "handler": "scale_transfer",
+      "required_conditions": {
+        "object": "量化输出或配套 scale",
+        "timing": "生产者到真实消费者之间",
+        "readers_and_scope": "同一量化链的实际读者",
+        "recovery": "撤私有替换，原值与关联记录归零"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/30/current_implementations/0"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 7.077882248908132,
+          "ppl_ratio": 1185.455358944388,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/quant.scale_transfer_corruption"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 7.077882248908132,
+          "ppl_ratio": 1185.455358944388,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/quant.scale_transfer_corruption"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 31,
+      "public_name": "quant.requant_path",
+      "internal_name": "b3.row31.requant_path",
+      "component_role": "decoder.dynamic_quant_projection",
+      "handler": "requant_output",
+      "required_conditions": {
+        "object": "量化输出或配套 scale",
+        "timing": "生产者到真实消费者之间",
+        "readers_and_scope": "同一量化链的实际读者",
+        "recovery": "撤私有替换，原值与关联记录归零"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/30/current_implementations/1"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 8.73035569319656,
+          "ppl_ratio": 6187.928723954788,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/quant.requant_path"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 8.73035569319656,
+          "ppl_ratio": 6187.928723954788,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/quant.requant_path"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 32,
+      "public_name": "vision.input_quant",
+      "internal_name": "b3.row32.visual_input_quant",
+      "component_role": "vision.patch_conv3d",
+      "handler": "input_quant",
+      "required_conditions": {
+        "object": "卷积输入与计算操作数",
+        "timing": "卷积读取或计算阶段",
+        "readers_and_scope": "实际卷积读者",
+        "recovery": "原输入权重不变，入口恢复"
+      },
+      "fidelity": "same_object_relocated",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/31/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 32,
+      "public_name": "vision.compute_precision",
+      "internal_name": "b3.row32.visual_compute_precision",
+      "component_role": "vision.patch_conv3d",
+      "handler": "compute_precision",
+      "required_conditions": {
+        "object": "卷积输入与计算操作数",
+        "timing": "卷积读取或计算阶段",
+        "readers_and_scope": "实际卷积读者",
+        "recovery": "原输入权重不变，入口恢复"
+      },
+      "fidelity": "same_object_relocated",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/31/current_implementations/1"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 37,
+      "public_name": "quant.rounding_bias",
+      "internal_name": "b3.row37.rounding_bias",
+      "component_role": "decoder.dynamic_quant_projection",
+      "handler": "floor",
+      "required_conditions": {
+        "object": "量化整数的舍入结果",
+        "timing": "量化结果被 QMM 读取前",
+        "readers_and_scope": "同一输入及 scale 对应的真实读者",
+        "recovery": "私有结果撤销，不修改全局 round"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/36/current_implementations/0"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 14.451257962733358,
+          "ppl_ratio": 1888433.0379963524,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/quant.rounding_bias"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 14.451257962733358,
+          "ppl_ratio": 1888433.0379963524,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/quant.rounding_bias"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 38,
+      "public_name": "comm.allreduce_quant.entry",
+      "internal_name": "b3.row38.communication_quant.entry",
+      "component_role": "tp.collective_buffers",
+      "handler": "communication_quant",
+      "required_conditions": {
+        "object": "真实 collective 缓冲区",
+        "timing": "collective 输入或传输处理阶段",
+        "readers_and_scope": "真实成员组和所有参与 rank",
+        "recovery": "缓冲字节/原入口恢复，通信资源归零"
+      },
+      "fidelity": "same_object_relocated",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/37/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 38,
+      "public_name": "comm.allreduce_quant.native",
+      "internal_name": "b3.row38.communication_quant.native",
+      "component_role": "tp.collective_buffers",
+      "handler": "communication_quant",
+      "required_conditions": {
+        "object": "真实 collective 缓冲区",
+        "timing": "collective 输入或传输处理阶段",
+        "readers_and_scope": "真实成员组和所有参与 rank",
+        "recovery": "缓冲字节/原入口恢复，通信资源归零"
+      },
+      "fidelity": "same_object_relocated",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/37/current_implementations/1"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 39,
+      "public_name": "matmul.accumulation_range",
+      "internal_name": "b3.row39.accumulation_range",
+      "component_role": "decoder.local_column_projection",
+      "handler": "accumulation_range",
+      "required_conditions": {
+        "object": "内部累加范围",
+        "timing": "内部乘加阶段",
+        "readers_and_scope": "实际累加读者和输出",
+        "recovery": "撤故障，原权重/输入不变"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/38/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 40,
+      "public_name": "kv.misdirect.in_block",
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "component_role": "attention.new_key_all_layers",
+      "handler": "misdirect",
+      "required_conditions": {
+        "object": "请求所属 K cache 槽位",
+        "timing": "写入后、后续 token 读取前",
+        "readers_and_scope": "本请求与受误写目标的真实读者",
+        "recovery": "恢复所有被改槽位，页释放前归还租约"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/39/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 40,
+      "public_name": "kv.misdirect.cross_block",
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "component_role": "attention.new_key_all_layers",
+      "handler": "misdirect",
+      "required_conditions": {
+        "object": "请求所属 K cache 槽位",
+        "timing": "写入后、后续 token 读取前",
+        "readers_and_scope": "本请求与受误写目标的真实读者",
+        "recovery": "恢复所有被改槽位，页释放前归还租约"
+      },
+      "fidelity": "mechanism_equivalent",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/39/current_implementations/1"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": 41,
+      "public_name": "kv.tail_corruption",
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "component_role": "attention.new_key_all_layers",
+      "handler": "kv_tail",
+      "required_conditions": {
+        "object": "待核实；当前实现为 K cache 尾部",
+        "timing": "当前为 KV 写入/读取之间；历史时点未知",
+        "readers_and_scope": "当前 KV 槽位的实际读者",
+        "recovery": "恢复槽位字节、页租约和 native 区"
+      },
+      "fidelity": "effect_proxy",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+        "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+        "pointer": "/contracts/40/current_implementations/0"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "activation.bitflip_exponent",
+      "internal_name": "generic.activation.bitflip_exponent",
+      "component_role": "decoder.generic_activation",
+      "handler": {
+        "target": "activation",
+        "mode": "bitflip_exponent",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/0"
+      },
+      "recipe_observations": [
+        {
+          "window": "w06",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": null,
+          "ppl_ratio": null,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+            "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+            "pointer": "/daily/results/activation.bitflip_exponent"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": null,
+          "ppl_ratio": null,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/activation.bitflip_exponent"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "activation.bitflip_sign",
+      "internal_name": "generic.activation.bitflip_sign",
+      "component_role": "decoder.generic_activation",
+      "handler": {
+        "target": "activation",
+        "mode": "bitflip_sign",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/1"
+      },
+      "recipe_observations": [
+        {
+          "window": "w06",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": -5.4691803583104784e-05,
+          "ppl_ratio": 0.9999453096919864,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+            "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+            "pointer": "/daily/results/activation.bitflip_sign"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": -5.4691803583104784e-05,
+          "ppl_ratio": 0.9999453096919864,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/activation.bitflip_sign"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "activation.inf",
+      "internal_name": "generic.activation.inf",
+      "component_role": "decoder.generic_activation",
+      "handler": {
+        "target": "activation",
+        "mode": "inf",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/2"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": null,
+          "ppl_ratio": null,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/activation.inf"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": null,
+          "ppl_ratio": null,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/activation.inf"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "activation.nan",
+      "internal_name": "generic.activation.nan",
+      "component_role": "decoder.generic_activation",
+      "handler": {
+        "target": "activation",
+        "mode": "nan",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/3"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": null,
+          "ppl_ratio": null,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/activation.nan"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": null,
+          "ppl_ratio": null,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/activation.nan"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "activation.precision",
+      "internal_name": "generic.activation.precision",
+      "component_role": "decoder.generic_activation",
+      "handler": {
+        "target": "activation",
+        "mode": "precision",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/4"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 14.161847805096196,
+          "ppl_ratio": 1413879.3621822656,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/activation.precision"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 14.161847805096196,
+          "ppl_ratio": 1413879.3621822656,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/activation.precision"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "activation.random",
+      "internal_name": "generic.activation.random",
+      "component_role": "decoder.generic_activation",
+      "handler": {
+        "target": "activation",
+        "mode": "random",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/5"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 14.618469495326131,
+          "ppl_ratio": 2232135.9169632564,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/activation.random"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 14.618469495326131,
+          "ppl_ratio": 2232135.9169632564,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/activation.random"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "activation.zero",
+      "internal_name": "generic.activation.zero",
+      "component_role": "decoder.generic_activation",
+      "handler": {
+        "target": "activation",
+        "mode": "zero",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "固定语义角色输出激活",
+        "timing": "输出已计算，后续消费者读取前返回私有替换",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/6"
+      },
+      "recipe_observations": [
+        {
+          "window": "w09",
+          "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 12.400777813724346,
+          "ppl_ratio": 242990.54539453748,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+            "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+            "pointer": "/daily/results/activation.zero"
+          }
+        },
+        {
+          "window": "w21",
+          "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+          "deployment": "026",
+          "test": "named_recipe_daily_cycle",
+          "same_granularity": true,
+          "result": "INDEPENDENTLY_PASSED",
+          "injection_result": "HIT_AND_CONSUMER_PROVEN",
+          "answer_changed": true,
+          "delta_nll": 12.400777813724346,
+          "ppl_ratio": 242990.54539453748,
+          "recovery_method": "CLEAN_ROLLBACK",
+          "criteria_version": "historical_candidate_criteria_preserved",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+            "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+            "pointer": "/daily/results/activation.zero"
+          }
+        }
+      ],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "kv.bitflip_exponent",
+      "internal_name": "generic.kv.bitflip_exponent",
+      "component_role": "attention.new_key_all_layers",
+      "handler": {
+        "target": "kv",
+        "mode": "bitflip_exponent",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "timing": "新 K 写入后，真实 attention 读取前",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/7"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "kv.bitflip_sign",
+      "internal_name": "generic.kv.bitflip_sign",
+      "component_role": "attention.new_key_all_layers",
+      "handler": {
+        "target": "kv",
+        "mode": "bitflip_sign",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "timing": "新 K 写入后，真实 attention 读取前",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/8"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "kv.nan",
+      "internal_name": "generic.kv.nan",
+      "component_role": "attention.new_key_all_layers",
+      "handler": {
+        "target": "kv",
+        "mode": "nan",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "timing": "新 K 写入后，真实 attention 读取前",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/9"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "kv.precision",
+      "internal_name": "generic.kv.precision",
+      "component_role": "attention.new_key_all_layers",
+      "handler": {
+        "target": "kv",
+        "mode": "precision",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "timing": "新 K 写入后，真实 attention 读取前",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/10"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "kv.random",
+      "internal_name": "generic.kv.random",
+      "component_role": "attention.new_key_all_layers",
+      "handler": {
+        "target": "kv",
+        "mode": "random",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "timing": "新 K 写入后，真实 attention 读取前",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/11"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "kv.zero",
+      "internal_name": "generic.kv.zero",
+      "component_role": "attention.new_key_all_layers",
+      "handler": {
+        "target": "kv",
+        "mode": "zero",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "timing": "新 K 写入后，真实 attention 读取前",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/12"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "logits.inf",
+      "internal_name": "generic.logits.inf",
+      "component_role": "decoder.logits",
+      "handler": {
+        "target": "logits",
+        "mode": "inf",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "compute_logits 的浮点输出",
+        "timing": "logits 已计算，采样消费者读取前",
+        "readers_and_scope": "decoder.logits 的真实词表分片和采样读取",
+        "recovery": "移除替换、恢复函数身份、新请求输出恢复及审计归零"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/13"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "logits.nan",
+      "internal_name": "generic.logits.nan",
+      "component_role": "decoder.logits",
+      "handler": {
+        "target": "logits",
+        "mode": "nan",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "compute_logits 的浮点输出",
+        "timing": "logits 已计算，采样消费者读取前",
+        "readers_and_scope": "decoder.logits 的真实词表分片和采样读取",
+        "recovery": "移除替换、恢复函数身份、新请求输出恢复及审计归零"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/14"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "logits.random",
+      "internal_name": "generic.logits.random",
+      "component_role": "decoder.logits",
+      "handler": {
+        "target": "logits",
+        "mode": "random",
+        "basis_points": 100,
+        "element_count": 1,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "compute_logits 的浮点输出",
+        "timing": "logits 已计算，采样消费者读取前",
+        "readers_and_scope": "decoder.logits 的真实词表分片和采样读取",
+        "recovery": "移除替换、恢复函数身份、新请求输出恢复及审计归零"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/15"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "weight.bitflip_sign",
+      "internal_name": "generic.weight.bitflip_sign",
+      "component_role": "attention.output_projection",
+      "handler": {
+        "target": "weight",
+        "mode": "bitflip_sign",
+        "basis_points": 100,
+        "element_count": 4,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "实际绑定的 INT8 权重存储",
+        "timing": "目标线性算子读取前，持久改写窗口",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/16"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "weight.precision",
+      "internal_name": "generic.weight.precision",
+      "component_role": "attention.output_projection",
+      "handler": {
+        "target": "weight",
+        "mode": "precision",
+        "basis_points": 100,
+        "element_count": 4,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "实际绑定的 INT8 权重存储",
+        "timing": "目标线性算子读取前，持久改写窗口",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/17"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "weight.random",
+      "internal_name": "generic.weight.random",
+      "component_role": "attention.output_projection",
+      "handler": {
+        "target": "weight",
+        "mode": "random",
+        "basis_points": 100,
+        "element_count": 4,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "实际绑定的 INT8 权重存储",
+        "timing": "目标线性算子读取前，持久改写窗口",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/18"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    },
+    {
+      "row": null,
+      "public_name": "weight.zero",
+      "internal_name": "generic.weight.zero",
+      "component_role": "attention.output_projection",
+      "handler": {
+        "target": "weight",
+        "mode": "zero",
+        "basis_points": 100,
+        "element_count": 4,
+        "seed": 42,
+        "revision": 1
+      },
+      "required_conditions": {
+        "object": "实际绑定的 INT8 权重存储",
+        "timing": "目标线性算子读取前，持久改写窗口",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计"
+      },
+      "fidelity": "generic_primitive",
+      "contract": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/generic-primitive-contracts-20.source.json",
+        "sha256": "aecbda536dcf99355d34d1dde60b93412ef6e35e16a1d4e6ba396ad303eb8863",
+        "pointer": "/contracts/19"
+      },
+      "recipe_observations": [],
+      "role_trials_promoted": false,
+      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+    }
+  ],
+  "role_trial_policy": "Separate role evidence cannot establish all recipes; no role trial is joined as a named-recipe pass.",
+  "prediction_agreement": null,
+  "prediction_agreement_reason": "No frozen same-granularity M1 prediction yet; M4 must freeze before NPU.",
+  "qualification_granted": false
+}

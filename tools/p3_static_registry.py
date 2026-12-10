@@ -2,6 +2,7 @@
 import ast
 import hashlib
 import json
+import os
 from pathlib import Path
 from prepare_p3_static_sources import SOURCE
 from generate_p3_framework_read_rules import DOC, IMAGES
@@ -134,6 +135,12 @@ def patch_declarations(text, module):
                         rows.append(dict(kind='attribute_assignment', target=name,
                             replacement=qualify(node.value, imports), line=node.lineno,
                             conditions=list(conditions), activation=list(scope)))
+                if (isinstance(target, ast.Subscript) and isinstance(target.value, ast.Name)
+                        and target.value.id == 'REGISTERED_ASCEND_OPS'
+                        and isinstance(target.slice, ast.Constant) and isinstance(target.slice.value, str)):
+                    rows.append(dict(kind='custom_op_subscript_override', target=target.slice.value,
+                        replacement=qualify(node.value, imports), line=node.lineno,
+                        conditions=list(conditions), activation=list(scope)))
                 if isinstance(target, ast.Name) and target.id == 'REGISTERED_ASCEND_OPS' and isinstance(node.value, ast.Dict):
                     for key, value in zip(node.value.keys, node.value.values):
                         if isinstance(key, ast.Constant) and isinstance(key.value, str):
@@ -157,8 +164,13 @@ def patch_declarations(text, module):
     return rows
 
 
+def source_bytes(path):
+    actual=Path('\\\\?\\'+str(path.resolve())) if os.name=='nt' else path
+    return actual.read_bytes()
+
+
 def source_ref(path, root):
-    return dict(path=path.relative_to(root).as_posix(), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    return dict(path=path.relative_to(root).as_posix(), sha256=hashlib.sha256(source_bytes(path)).hexdigest())
 
 
 def module_source(root, name):
@@ -195,10 +207,12 @@ def extract(profile):
                 row[field] = dict(module=module, **(
                     {'class_is_architecture': True} if cls == row['architecture'] else {'class_name': cls}))
     patches = []
-    files = list((root / 'vllm_ascend/patch').rglob('*.py')) + [root / 'vllm_ascend/utils.py']
+    # Ascend model packages also replace upstream globals at import time.
+    # Restricting this scan to patch/ misses Qwen4 QSA, HC and SP wiring.
+    files = list((root / 'vllm_ascend').rglob('*.py'))
     for path in sorted(files):
         module = path.relative_to(root).with_suffix('').as_posix().replace('/', '.')
-        entries = patch_declarations(path.read_text(encoding='utf8'), module)
+        entries = patch_declarations(source_bytes(path).decode('utf8'), module)
         if entries:
             patches.append(dict(**source_ref(path, root), declarations=entries))
     return dict(schema='p3.static-architecture-registry.v1', image_digest=IMAGES[profile],

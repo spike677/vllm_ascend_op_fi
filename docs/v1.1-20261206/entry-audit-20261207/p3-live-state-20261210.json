@@ -1048,14 +1048,14 @@
     },
     "w21": {
       "state": {
-        "status": "ITEM_RUNNING",
+        "status": "PASSED",
         "started_at": "2026-12-10T10:56:36.810558+00:00",
         "container": "dcat-daily-w21",
         "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
         "candidate": "p3-core-r6b-20261210",
         "profile": "026",
-        "window_closed": false,
-        "isolation_removed": false,
+        "window_closed": true,
+        "isolation_removed": true,
         "max_window_seconds": 7200,
         "fault_active": false,
         "completed": [
@@ -1068,7 +1068,18 @@
           "activation.bitflip_sign",
           "activation.bitflip_exponent",
           "activation.zero",
-          "activation.random"
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
         ],
         "failed_items": [],
         "cards": [
@@ -1100,29 +1111,18 @@
           "quant.rounding_bias",
           "quant.batch_scale_crowding"
         ],
-        "remaining_names": [
-          "activation.precision",
-          "activation.nan",
-          "activation.inf",
-          "projection.input_attenuation",
-          "quant.scale_overestimate",
-          "quant.activation_requant",
-          "quant.saturation",
-          "quant.requant_path",
-          "quant.scale_transfer_corruption",
-          "quant.rounding_bias",
-          "quant.batch_scale_crowding"
-        ],
-        "heartbeat": "2026-12-10T11:45:28.498708+00:00",
-        "elapsed_seconds": 2931.688186815998,
+        "remaining_names": [],
+        "heartbeat": "2026-12-10T12:40:08.372291+00:00",
+        "elapsed_seconds": 6211.561754249997,
         "available_names": 56,
         "step1_seconds": 275.68194496800425,
-        "phase": "baseline",
-        "item": "activation.precision",
+        "phase": "R1_COMPLETE",
+        "item": "quant.batch_scale_crowding",
         "role_trials_completed": 6,
-        "injection_attempted": false,
+        "injection_attempted": true,
         "clean_failed": false,
-        "case": 15
+        "case": 15,
+        "ended_at": "2026-12-10T12:40:08.372260+00:00"
       },
       "items": [
         {
@@ -1214,14 +1214,166 @@
           "audit_zero": true,
           "delta_nll": 14.618469495326131,
           "measurement": "RESTORED"
+        },
+        {
+          "name": "activation.precision",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 14.161847805096196,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "activation.nan",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": null,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "activation.inf",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": null,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "projection.input_attenuation",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 7.077882248908132,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.scale_overestimate",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 14.89896895363912,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.activation_requant",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 13.958440950986864,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.saturation",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 9.683118080212163,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.requant_path",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 8.73035569319656,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.scale_transfer_corruption",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 7.077882248908132,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.rounding_bias",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 14.451257962733358,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "quant.batch_scale_crowding",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 10.351623618805801,
+          "measurement": "RESTORED"
         }
       ],
+      "independent_review_pending": false,
+      "independent_review_sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+      "independent_status": "PASSED",
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w21-originals.tar.gz",
+        "sha256": "8c3b86f1d3ec77b4fd3999a1c2ad67e4dd08e20517deff06c1713df627166804",
+        "files": 8036
+      }
+    },
+    "w22": {
+      "state": {
+        "status": "PASSED",
+        "started_at": "2026-12-10T12:41:39.946485+00:00",
+        "container": "dcat-daily-w22",
+        "source_manifest_sha256": "f448effc381d2576eb3861f8926263192087922f7707638f0971ecc618c33f28",
+        "candidate": "p3-core-r8-20261210",
+        "profile": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "r1",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-10T12:48:07.986135+00:00",
+        "elapsed_seconds": 388.03967103600735,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 63,
+        "step1_seconds": 327.6434254670021,
+        "selected_role_names": [
+          "quant.batch_scale_crowding"
+        ],
+        "phase": "R1_COMPLETE",
+        "item": "quant.batch_scale_crowding",
+        "role_trials_completed": 1,
+        "role_validated_count": 0,
+        "role_rebuilt_count": 0,
+        "ended_at": "2026-12-10T12:48:07.986111+00:00"
+      },
+      "items": [],
       "independent_review_pending": true,
       "independent_review_sha256": null,
       "independent_status": null,
-      "archive": null
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w22-originals.tar.gz",
+        "sha256": "caa58e8d7cf008cf04df6f8b247bbcb4890b98dd2e38f8a8d1781ebd19fad0a7",
+        "files": 95
+      }
     }
   },
   "qualification_granted": false,
-  "updated_at": "2026-12-10T19:44:49.390317+08:00"
+  "updated_at": "2026-12-10T20:48:11.290027+08:00"
 }

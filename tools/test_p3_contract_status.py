@@ -28,7 +28,8 @@ class ContractsTest(unittest.TestCase):
         policy=dict(new_model_fia_not_applicable_rows=[26,28,35,33])
         self.assertEqual(state_for(v,'original_026',live,policy,generic=True)['conformance'],'限定范围满足')
         self.assertEqual(state_for(v,'new_model_new_image',live,policy,generic=True)['conformance'],'未验证')
-        self.assertEqual(state_for(v,'new_model_new_image',live,policy,row=33)['conformance'],'不适用')
+        # Historical row-level blanket exclusions do not apply under PLAN-v1.1.
+        self.assertEqual(state_for(v,'new_model_new_image',live,policy,row=33)['conformance'],'未验证')
 
     def test_runtime_pass_alone_is_not_historical_mechanism_proof(self):
         v=dict(public_name='name',static_conformance='未验证',contract_evidence=[])
@@ -59,7 +60,16 @@ class ContractsTest(unittest.TestCase):
             new_model_scope_evidence={'reason':'current binding only'})
         result=state_for(v,'new_model_new_image',live,policy,row=2)
         self.assertEqual(result['conformance'],'未验证')
-        self.assertEqual(result['current_binding'],'不适用')
+        self.assertEqual(result['current_binding'],'未实现')
+
+    def test_absence_is_variant_specific_and_needs_evidence(self):
+        v=dict(public_name='exact.old.fia',contract_evidence=[])
+        live={d:{} for d in DEPLOYMENTS}
+        review=dict(state='不适用',reason='reviewed operator absent',evidence=[{'path':'source-proof'}])
+        policy=dict(new_model_variant_applicability={v['public_name']:review})
+        self.assertEqual(state_for(v,'new_model_new_image',live,policy,row=33)['conformance'],'不适用')
+        v['public_name']='another.variant'
+        self.assertEqual(state_for(v,'new_model_new_image',live,policy,row=33)['conformance'],'未验证')
 
 
 if __name__=='__main__':unittest.main()

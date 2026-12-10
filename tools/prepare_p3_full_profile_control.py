@@ -22,6 +22,7 @@ def main():
     parser.add_argument('--start',action='store_true');parser.add_argument('--measure',action='store_true');parser.add_argument('--names',nargs='+')
     parser.add_argument('--group',choices=['r1','weights','logits','communication','attention'],default='r1')
     parser.add_argument('--candidate',default='p3-core-r3-20261210');args=parser.parse_args()
+    assert args.candidate not in ('p3-core-r7-20261210','p3-core-r7b-20261210'),'WITHDRAWN_RANGE_POLICY_CANDIDATE'
     if args.group=='weights':
         raise ValueError('DAILY_WEIGHT_SNAPSHOT_ENDPOINT_NOT_YET_WIRED: prepare physical recovery proof before opening a window')
     assert args.candidate.replace('-','').isalnum() and args.candidate==args.candidate.lower(),'CANDIDATE_NAME_INVALID'
@@ -48,7 +49,7 @@ def main():
     source=ROOT/'tools/p3_full_profile_control_window.py';compile(source.read_bytes(),str(source),'exec');digest=sha(source)
     measurement={p.name:sha(p) for p in sorted((ROOT/'tools/p2_measurement').glob('*.py'))} if args.measure else {}
     if args.measure:assert set(measurement)=={'b3_effect.py','b3_effect_batch.py','b3_effect_policy.py'}
-    helpers={name:sha(ROOT/'tools'/name) for name in ('daily_group_cases.py','daily_result_policy.py','p3_live_checks.py','p3-target-reference.json','p3_batch_diagnostic.py','p3_role_profiles.py','p3_docker_inventory.py')}
+    helpers={name:sha(ROOT/'tools'/name) for name in ('daily_group_cases.py','daily_result_policy.py','p3_live_checks.py','p3-target-reference.json','p3_batch_diagnostic.py','p3_role_profiles.py','p3_docker_inventory.py','p3_instance_recovery.py')}
     bundle=hashlib.sha256(json.dumps(dict(controller=digest,measurement=measurement,helpers=helpers),sort_keys=True).encode()).hexdigest()
     controller=BASE+'/controller-'+bundle[:12]
     remote('import pathlib; pathlib.Path('+repr(controller)+').mkdir(parents=True,exist_ok=True)')

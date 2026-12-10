@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / 'docs/v1.1-20261206/entry-audit-20261207'
-STATES = ('满足', '限定范围满足', '效果代理', '未验证', '不适用')
+STATES = ('满足', '限定范围满足', '效果代理', '未实现', '未验证', '不适用')
 DEPLOYMENTS = ('original_026', 'original_new_image', 'new_model_new_image')
 AXES = ('object', 'timing', 'readers_and_scope', 'recovery')
 
@@ -66,10 +66,13 @@ def state_for(variant, dep, live, policy, generic=False, row=None):
     status = dict(conformance='未验证', execution='未验证', evidence=refs,
         reason='本固定候选尚缺该变体的实机闭环和四项契约核对。')
     if dep == 'new_model_new_image':
-        if row in policy['new_model_fia_not_applicable_rows']:
-            status.update(conformance='不适用', reason='新环境没有对应 FIA 结构；按本轮决定，不将输出代理冒充原对象。')
+        assessment=policy.get('new_model_variant_applicability',{}).get(name)
+        if assessment:
+            assert assessment['state'] in STATES and assessment.get('evidence'), 'VARIANT_APPLICABILITY_EVIDENCE_REQUIRED'
+            status.update(conformance=assessment['state'],reason=assessment['reason'])
+            status['evidence'].extend(assessment['evidence'])
         elif name in policy.get('new_model_binding_gap_names',[]):
-            status.update(current_binding='不适用',reason=policy['new_model_scope_evidence']['reason'])
+            status.update(current_binding='未实现',reason=policy['new_model_scope_evidence']['reason'])
             status['evidence'].append(policy['new_model_scope_evidence'])
         return status
     if variant.get('static_conformance') == '效果代理':
@@ -184,7 +187,7 @@ def generate():
             states = {v['deployments'][dep]['conformance'] for v in row['variants']}
             conformance = next(iter(states)) if len(states)==1 else '未验证'
             reason = '逐变体查看；混合状态不合并成原机理通过。' if states else '无独立注册实现；配置、工具关联和待开发项分开记录。'
-            if row['row'] in policy['out_of_runtime_scope_rows'] or (dep=='new_model_new_image' and row['row'] in policy['new_model_fia_not_applicable_rows']):
+            if row['row'] in policy['out_of_runtime_scope_rows']:
                 conformance='不适用'; reason='本运行时验证线不具备契约对象；详见适用范围决定，不表示历史故障不存在。'
             row['deployments'][dep] = dict(conformance=conformance, reason=reason,
                 variant_names=[v['public_name'] for v in row['variants']],

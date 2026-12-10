@@ -7608,6 +7608,563 @@
   "unresolved_registrations": [],
   "patches": [
     {
+      "path": "vllm_ascend/_310p/worker/v2/aclgraph.py",
+      "sha256": "b815f510d79590b3e4c986997aacb1b4a4ecabeef8ee875ecc1a40b471478f3c",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.worker.v2.input_batch.AscendInputBatch.make_dummy",
+          "replacement": "make_dummy_mtp",
+          "line": 109,
+          "conditions": [],
+          "activation": [
+            "ModelAclGraphManager310",
+            "capture"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.worker.v2.input_batch.AscendInputBatch.make_dummy",
+          "replacement": "orig_make_dummy",
+          "line": 125,
+          "conditions": [],
+          "activation": [
+            "ModelAclGraphManager310",
+            "capture"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/_310p/worker/v2/sample/dispatch.py",
+      "sha256": "cbe676bc6026309530f573d6e0322c209ef60e6050dc0af0656802393ff77771",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.triton_utils.dispatcher.vars",
+          "replacement": "_kernel_owner_vars",
+          "line": 99,
+          "conditions": [],
+          "activation": [
+            "register_sampling_kernel_overrides"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.triton_utils.triton.next_power_of_2",
+          "replacement": "vllm.utils.math_utils.next_power_of_2",
+          "line": 105,
+          "conditions": [
+            "not HAS_TRITON or not hasattr(triton, 'next_power_of_2')"
+          ],
+          "activation": [
+            "register_sampling_kernel_overrides"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/_310p/worker/v2/spec_decode/aclgraph.py",
+      "sha256": "7afdbd39048e5f06f563f8d0159e2533e89b48076c9d9fc8c2aa2d47714bb22d",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.worker.v2.input_batch.AscendInputBatch.make_dummy",
+          "replacement": "make_dummy_draft_prefill",
+          "line": 134,
+          "conditions": [],
+          "activation": [
+            "AutoRegressiveAclGraphManager310",
+            "capture"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.worker.v2.input_batch.AscendInputBatch.make_dummy",
+          "replacement": "orig_make_dummy",
+          "line": 151,
+          "conditions": [],
+          "activation": [
+            "AutoRegressiveAclGraphManager310",
+            "capture"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/ascend_config.py",
+      "sha256": "7ec1cb893e5da2df13b2108b530d61cb9d76e50bd58bff261a826356d849698d",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.config_utils.config.topk_buffer_size",
+          "replacement": "(1 + num_speculative_tokens) * 2048",
+          "line": 1914,
+          "conditions": [
+            "config.topk_buffer_size == -1"
+          ],
+          "activation": [
+            "SparseKVOffloadConfig",
+            "from_additional_config"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/distributed/expert_transfer/expert_offload_method.py",
+      "sha256": "c6da061d0d5d7e14a6cd2de11962b9b391430aae26ff1a25456bd8904979cb4a",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.moe_comm_method",
+          "replacement": "execution_comm",
+          "line": 54,
+          "conditions": [
+            "imports/try body succeeds"
+          ],
+          "activation": [
+            "ExpertOffloadMoEMethod",
+            "apply"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.moe_comm_method",
+          "replacement": "original_comm",
+          "line": 64,
+          "conditions": [],
+          "activation": [
+            "ExpertOffloadMoEMethod",
+            "apply"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/distributed/parallel_state.py",
+      "sha256": "28e447a2f174075091b7133ddc7f5df717dd074ab29317d4ff6e42c37fbc1878",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.distributed.parallel_state._ETP",
+          "replacement": "init_model_parallel_group([ranks.tolist() for ranks in etp_ranks], get_world_group().local_rank, backend, group_name='etp')",
+          "line": 104,
+          "conditions": [
+            "etp_size != global_tp_size and (vllm_parallel_state._ETP is None or vllm_parallel_state._ETP is vllm_parallel_state.get_tp_group())"
+          ],
+          "activation": [
+            "init_ascend_model_parallel"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.distributed.parallel_state._ENGRAM_DP",
+          "replacement": "init_model_parallel_group([ranks.tolist() for ranks in group_ranks], get_world_group().local_rank, 'gloo' if shared else backend, group_name='edp', use_device_communicator=not shared)",
+          "line": 131,
+          "conditions": [
+            "engram_config is not None and (global_pcp_size > 1 or (engram_config.dp_shared_memory and global_dp_size > 1 and (vllm_parallel_state.get_engram_dp_group() is None)))",
+            "engram_size > 1"
+          ],
+          "activation": [
+            "init_ascend_model_parallel"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/hisparse/host_pool.py",
+      "sha256": "402a6ee7f8f9bf17aea728baf14063663289faeb28a6a0ae67c602408ef3154c",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.hisparse.runtime.allocate_pinned_host_pool",
+          "replacement": "allocate_pinned",
+          "line": 381,
+          "conditions": [],
+          "activation": [
+            "install"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.hisparse.runtime.HiSparseHostPool.allocate",
+          "replacement": "allocate",
+          "line": 407,
+          "conditions": [],
+          "activation": [
+            "install"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/lora/utils.py",
+      "sha256": "02b0b9bf87518126d34df19005d5ba8c72110cd5049d381957500416630958b5",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.lora.utils._all_lora_classes",
+          "replacement": "(*ascend_classes, *existing_classes)",
+          "line": 212,
+          "conditions": [],
+          "activation": [
+            "refresh_all_lora_classes"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/model_executor/offloader/prefetch.py",
+      "sha256": "b5a641d00c4e8cc9b825f35100394f831a30b24ac574d727249edb08723b9de7",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.model_executor.offloader.prefetch._ModuleOffloader",
+          "replacement": "_ModuleOffloader",
+          "line": 167,
+          "conditions": [],
+          "activation": [
+            "AscendPrefetchOffloader",
+            "wrap_modules"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.model_executor.offloader.prefetch._ModuleOffloader",
+          "replacement": "original_module_offloader",
+          "line": 171,
+          "conditions": [],
+          "activation": [
+            "AscendPrefetchOffloader",
+            "wrap_modules"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/models/minimax_m3/minimax_m3_vl.py",
+      "sha256": "a5e42594d3ca014e821898b58292342bafc9eee21bcb653e182a740abdd490b7",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.model_executor.layers.fused_allreduce_gemma_rms_norm.fused_allreduce_gemma_rms_norm",
+          "replacement": "fused_allreduce_gemma_rms_norm",
+          "line": 112,
+          "conditions": [],
+          "activation": [
+            "_install_fused_allreduce_norm_fallback"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/models/qwen4_exp/model.py",
+      "sha256": "4462fb65a5104132b998a2abcbf1dfbe32c344e545fcf085d8da8dcae3c3bc50",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.hyperconnection.grouped_gemma_rmsnorm",
+          "replacement": "vllm_ascend.ops.triton.qwen4_exp.hc.grouped_gemma_rmsnorm",
+          "line": 60,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.hyperconnection.hc_combine",
+          "replacement": "vllm_ascend.ops.triton.qwen4_exp.hc.hc_combine",
+          "line": 61,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.hyperconnection.hc_combine_norm",
+          "replacement": "vllm_ascend.ops.triton.qwen4_exp.hc.hc_combine_norm",
+          "line": 62,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.hyperconnection.hc_gate_mix",
+          "replacement": "vllm_ascend.ops.triton.qwen4_exp.hc.hc_gate_mix",
+          "line": 63,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.hyperconnection.hc_silu",
+          "replacement": "vllm_ascend.ops.triton.qwen4_exp.hc.hc_silu",
+          "line": 64,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.hyperconnection.GatedResidual",
+          "replacement": "AscendTextGatedResidual",
+          "line": 65,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.model.sp_all_gather",
+          "replacement": "vllm_ascend.models.common.ops.sequence_parallel.sp_all_gather",
+          "line": 80,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.model.sp_reduce_scatter",
+          "replacement": "_qwen4_exp_sp_reduce_scatter",
+          "line": 100,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.model.sp_shard",
+          "replacement": "vllm_ascend.models.common.ops.sequence_parallel.sp_shard",
+          "line": 101,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.ple_layer.sp_all_gather",
+          "replacement": "vllm_ascend.models.common.ops.sequence_parallel.sp_all_gather",
+          "line": 102,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.ple_layer.sp_reduce_scatter",
+          "replacement": "vllm_ascend.models.common.ops.sequence_parallel.sp_reduce_scatter",
+          "line": 103,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.ple_layer.sp_shard",
+          "replacement": "vllm_ascend.models.common.ops.sequence_parallel.sp_shard",
+          "line": 104,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.model.Qwen4ExpQSAAttention",
+          "replacement": "AscendQwen4ExpQSAAttention",
+          "line": 105,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.model.GatedResidual",
+          "replacement": "AscendTextGatedResidual",
+          "line": 106,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.model.Qwen4ExpPLELayer",
+          "replacement": "_build_ascend_ple",
+          "line": 118,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.model.Qwen4ExpModel",
+          "replacement": "AscendQwen4ExpModel",
+          "line": 227,
+          "conditions": [],
+          "activation": []
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/models/qwen4_exp/mtp.py",
+      "sha256": "d8820a365280dfed6756dc1d237e0faa625e4f70b59063e58b029c2be8d87577",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.mtp._make_draft_vllm_config",
+          "replacement": "_make_draft_vllm_config",
+          "line": 168,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.mtp.Qwen4ExpMultiTokenPredictor",
+          "replacement": "AscendQwen4ExpMultiTokenPredictor",
+          "line": 245,
+          "conditions": [],
+          "activation": []
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/models/qwen4_exp/ple.py",
+      "sha256": "64e94f32e5429c641167ac7b7f91876da945574bf832aad78feebb96ed8535ac",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.ple_layer.ple_conv",
+          "replacement": "_ple_conv_ascend",
+          "line": 373,
+          "conditions": [],
+          "activation": [
+            "patch_upstream_ple_short_conv"
+          ]
+        },
+        {
+          "kind": "setattr",
+          "target": "vllm.models.qwen4_exp.amd.ple_layer.Qwen4ExpPLELayer",
+          "attribute": "original_attr",
+          "replacement": "original",
+          "line": 378,
+          "conditions": [
+            "not hasattr(Qwen4ExpPLELayer, original_attr)"
+          ],
+          "activation": [
+            "patch_upstream_ple_short_conv"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.ple_layer.Qwen4ExpPLELayer._short_conv",
+          "replacement": "_wrap_ple_short_conv(original)",
+          "line": 379,
+          "conditions": [
+            "not hasattr(Qwen4ExpPLELayer, original_attr)"
+          ],
+          "activation": [
+            "patch_upstream_ple_short_conv"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/models/qwen4_exp/ple_quant.py",
+      "sha256": "3e848e463e4efb98e6d57246a1855af83d1ea8b36422828497db6e53ed1a0307",
+      "declarations": [
+        {
+          "kind": "setattr",
+          "target": "vllm.models.qwen4_exp.common.ngram_embedding.Qwen4ExpPLEEmbeddingMethod",
+          "attribute": "quant_attr",
+          "replacement": "original",
+          "line": 186,
+          "conditions": [
+            "not hasattr(Qwen4ExpPLEEmbeddingMethod, quant_attr)"
+          ],
+          "activation": [
+            "patch_modelslim_ple"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.common.ngram_embedding.Qwen4ExpPLEEmbeddingMethod.from_quant_config",
+          "replacement": "staticmethod(from_quant_config)",
+          "line": 193,
+          "conditions": [
+            "not hasattr(Qwen4ExpPLEEmbeddingMethod, quant_attr)"
+          ],
+          "activation": [
+            "patch_modelslim_ple"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+      "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.qsa_indexer.apply_qsa_rope",
+          "replacement": "apply_qsa_rope",
+          "line": 1228,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.qsa_indexer.QSACompressedKeyCache",
+          "replacement": "AscendQSACompressedKeyCache",
+          "line": 1229,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.qsa.QSAIndexer",
+          "replacement": "AscendQSAIndexer",
+          "line": 1230,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.qsa.Qwen4ExpQSAImpl",
+          "replacement": "AscendQSAImpl",
+          "line": 1231,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.amd.qsa.Qwen4ExpQSABackend",
+          "replacement": "AscendQSABackend",
+          "line": 1232,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.common.qsa_indexer.QSAIndexerBackend.uses_descriptor_cache_view",
+          "replacement": "True",
+          "line": 1238,
+          "conditions": [],
+          "activation": []
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.models.qwen4_exp.common.qsa_indexer.build_qsa_metadata",
+          "replacement": "vllm.models.qwen4_exp.common.qsa_indexer._build_qsa_metadata_torch",
+          "line": 1242,
+          "conditions": [],
+          "activation": []
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/ops/fused_moe/routed_experts.py",
+      "sha256": "b8e1e8b222eca58de3edaa0a5f7f758b2d5bcee29538c096da7fe693f68a3147",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.moe_comm_method",
+          "replacement": "moe_comm_method",
+          "line": 582,
+          "conditions": [],
+          "activation": [
+            "AscendRoutedExperts",
+            "forward_impl"
+          ]
+        }
+      ]
+    },
+    {
       "path": "vllm_ascend/patch/platform/patch_balance_schedule.py",
       "sha256": "538585aedbed5ce1694a1f944a57f60cba9dc447bc9f2e1fe4ffea392ad2684d",
       "declarations": [
@@ -9419,6 +9976,24 @@
       ]
     },
     {
+      "path": "vllm_ascend/platform.py",
+      "sha256": "b538d71dfaf67b80c9c72a6da5e87c2ac997e375afab8a8cb5c63d707b5eae07",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.envs.VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS",
+          "replacement": "3000",
+          "line": 1332,
+          "conditions": [
+            "envs_vllm.VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS < 1836"
+          ],
+          "activation": [
+            "_fix_incompatible_config"
+          ]
+        }
+      ]
+    },
+    {
       "path": "vllm_ascend/utils.py",
       "sha256": "29f3b89bd2d9cabf2191039713e843c092543d4917c4aea21a156d1f05d7dffe",
       "declarations": [
@@ -9723,6 +10298,16 @@
           ]
         },
         {
+          "kind": "custom_op_subscript_override",
+          "target": "KimiK3MultiHeadLatentAttentionWrapper",
+          "replacement": "vllm_ascend.ops.kimi_mla.AscendKimiK3MultiHeadLatentAttention",
+          "line": 1002,
+          "conditions": [],
+          "activation": [
+            "register_ascend_customop"
+          ]
+        },
+        {
           "kind": "custom_op_conditional_override",
           "target": "SiluAndMul",
           "replacement": "vllm_ascend._310p.ops.activation.AscendSiluAndMul310",
@@ -9877,6 +10462,323 @@
           "activation": [
             "register_ascend_customop"
           ]
+        },
+        {
+          "kind": "custom_op_subscript_override",
+          "target": "GatedDeltaNetAttention",
+          "replacement": "vllm_ascend.attention.gdn.AscendGatedDeltaNetAttention",
+          "line": 1050,
+          "conditions": [
+            "not (get_current_hardware_profile().supports(HardwareCapability.COMPATIBILITY_OP_IMPLEMENTATIONS))"
+          ],
+          "activation": [
+            "register_ascend_customop"
+          ]
+        },
+        {
+          "kind": "custom_op_subscript_override",
+          "target": "FusedRMSNormGated",
+          "replacement": "vllm_ascend.ops.fused_rms_norm_gated.AscendFusedRMSNormGated",
+          "line": 1071,
+          "conditions": [],
+          "activation": [
+            "register_ascend_fla_customop"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/aclgraph_utils.py",
+      "sha256": "34749a9bf8a41c3faebba3a34b5b6ade1ad577182776ded786dfff2f6c845927",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.capturing",
+          "replacement": "torch.npu.is_current_stream_capturing() and forward_context.cudagraph_runtime_mode != CUDAGraphMode.PIECEWISE",
+          "line": 261,
+          "conditions": [],
+          "activation": [
+            "ModelWithContext",
+            "forward"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.is_draft_model",
+          "replacement": "True",
+          "line": 266,
+          "conditions": [
+            "self.is_draft_model"
+          ],
+          "activation": [
+            "ModelWithContext",
+            "forward"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.is_draft_model_prefill",
+          "replacement": "True",
+          "line": 268,
+          "conditions": [
+            "self.is_draft_model_prefill"
+          ],
+          "activation": [
+            "ModelWithContext",
+            "forward"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/attn_utils.py",
+      "sha256": "a4065903535329e1765a4d0a80997ff33d5e53c631773eedd03aa547de9223a5",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.spec_decode.speculator.build_attn_metadata",
+          "replacement": "build_attn_metadata",
+          "line": 2213,
+          "conditions": [
+            "imports/try body succeeds"
+          ],
+          "activation": [
+            "build_attn_metadata_wrapper"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.spec_decode.speculator.build_attn_metadata",
+          "replacement": "original_func",
+          "line": 2216,
+          "conditions": [],
+          "activation": [
+            "build_attn_metadata_wrapper"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.spec_decode.speculator.build_attn_metadata",
+          "replacement": "build_attn_metadata",
+          "line": 2252,
+          "conditions": [
+            "imports/try body succeeds"
+          ],
+          "activation": [
+            "build_attn_metadata_factory"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.spec_decode.speculator.build_attn_metadata",
+          "replacement": "raw",
+          "line": 2255,
+          "conditions": [],
+          "activation": [
+            "build_attn_metadata_factory"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/model_runner.py",
+      "sha256": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.model_runner.ModelCudaGraphManager",
+          "replacement": "factory",
+          "line": 1824,
+          "conditions": [
+            "imports/try body succeeds"
+          ],
+          "activation": [
+            "graph_manager_wrapper"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.model_runner.ModelCudaGraphManager",
+          "replacement": "original_graph_manager",
+          "line": 1827,
+          "conditions": [],
+          "activation": [
+            "graph_manager_wrapper"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/spec_decode/dflash/aclgraph.py",
+      "sha256": "67d684f6607266b03328cde26b53854cf612ffbfdd09db52527629aa3e412a00",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.is_draft_model",
+          "replacement": "True",
+          "line": 134,
+          "conditions": [
+            "with set_forward_context(self.speculator.model_state.attn_metadata, self.vllm_config, num_tokens=num_tokens, cudagraph_runtime_mode=desc.cg_mode, num_tokens_across_dp=num_tokens_across_dp, batch_descriptor=None, slot_mapping=None):"
+          ],
+          "activation": [
+            "DFlashAclGraphManager",
+            "_graph_replay"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.is_draft_model_prefill",
+          "replacement": "False",
+          "line": 135,
+          "conditions": [
+            "with set_forward_context(self.speculator.model_state.attn_metadata, self.vllm_config, num_tokens=num_tokens, cudagraph_runtime_mode=desc.cg_mode, num_tokens_across_dp=num_tokens_across_dp, batch_descriptor=None, slot_mapping=None):"
+          ],
+          "activation": [
+            "DFlashAclGraphManager",
+            "_graph_replay"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/spec_decode/dflash/speculator.py",
+      "sha256": "42de3440185e2a773f6148a7842299579d3cd4cfead3c807430adb23ef2e5555",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.spec_decode.dflash.speculator.prepare_dflash_inputs",
+          "replacement": "vllm_ascend.ops.triton.spec_decode.prepare_dflash_inputs.prepare_dflash_inputs_triton",
+          "line": 104,
+          "conditions": [
+            "vllm_version_is('0.34.0')"
+          ],
+          "activation": [
+            "install_ascend_dflash_input_preparation"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu.spec_decode.dflash.speculator.prepare_dflash_inputs",
+          "replacement": "_prepare_dflash_inputs_with_block_stride",
+          "line": 106,
+          "conditions": [
+            "not (vllm_version_is('0.34.0'))"
+          ],
+          "activation": [
+            "install_ascend_dflash_input_preparation"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/spec_decode/target_dependent_ar/aclgraph.py",
+      "sha256": "16e399a5cbae97235d21ff44b71ab54f942e621be664a77ede67e195c3ccde11",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.is_draft_model",
+          "replacement": "True",
+          "line": 232,
+          "conditions": [
+            "with set_current_vllm_config(draft_vllm_config), set_forward_context(attn_metadata, draft_vllm_config, num_tokens=num_tokens, cudagraph_runtime_mode=desc.cg_mode, num_tokens_across_dp=num_tokens_across_dp, batch_descriptor=None, slot_mapping=None):"
+          ],
+          "activation": [
+            "AutoRegressiveAclGraphManager",
+            "_graph_replay"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm_ascend.ascend_forward_context._EXTRA_CTX.is_draft_model_prefill",
+          "replacement": "self.is_draft_model_prefill",
+          "line": 233,
+          "conditions": [
+            "with set_current_vllm_config(draft_vllm_config), set_forward_context(attn_metadata, draft_vllm_config, num_tokens=num_tokens, cudagraph_runtime_mode=desc.cg_mode, num_tokens_across_dp=num_tokens_across_dp, batch_descriptor=None, slot_mapping=None):"
+          ],
+          "activation": [
+            "AutoRegressiveAclGraphManager",
+            "_graph_replay"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/v2/utils.py",
+      "sha256": "636c83e9c91ff7e9d45032d1891760899c098fda527914f2918f379c08df978c",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.compilation.breakable_cudagraph.weak_ref_tensor",
+          "replacement": "vllm_ascend.utils.weak_ref_tensor",
+          "line": 178,
+          "conditions": [
+            "imports/try body succeeds"
+          ],
+          "activation": [
+            "torch_cuda_wrapper"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.compilation.breakable_cudagraph.weak_ref_tensors",
+          "replacement": "vllm_ascend.utils.weak_ref_tensors",
+          "line": 179,
+          "conditions": [
+            "imports/try body succeeds"
+          ],
+          "activation": [
+            "torch_cuda_wrapper"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.distributed.device_communicators.cuda_communicator.CudaCommunicator",
+          "replacement": "vllm_ascend.distributed.device_communicators.npu_communicator.NPUCommunicator",
+          "line": 193,
+          "conditions": [],
+          "activation": [
+            "communicator_switch"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.distributed.device_communicators.cuda_communicator.CudaCommunicator",
+          "replacement": "CudaCommunicator",
+          "line": 199,
+          "conditions": [],
+          "activation": [
+            "communicator_switch"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vllm_ascend/worker/worker.py",
+      "sha256": "2423d20b51821b99096fb814f13cf7d300a6fc81136de316601636b370feda03",
+      "declarations": [
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu_worker.HAS_TRITON",
+          "replacement": "True",
+          "line": 187,
+          "conditions": [
+            "with _GPU_WORKER_TRITON_LOCK:"
+          ],
+          "activation": [
+            "allow_v2_model_runner_without_triton"
+          ]
+        },
+        {
+          "kind": "attribute_assignment",
+          "target": "vllm.v1.worker.gpu_worker.HAS_TRITON",
+          "replacement": "has_triton",
+          "line": 191,
+          "conditions": [
+            "with _GPU_WORKER_TRITON_LOCK:"
+          ],
+          "activation": [
+            "allow_v2_model_runner_without_triton"
+          ]
         }
       ]
     }
@@ -9886,8 +10788,8 @@
     "upstream": 440,
     "ascend_registration_calls": 41,
     "final": 445,
-    "patch_files": 50,
-    "patch_declarations": 207
+    "patch_files": 75,
+    "patch_declarations": 280
   },
   "source_only": true,
   "devices": false,

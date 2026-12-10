@@ -4,7 +4,7 @@ from pathlib import Path
 
 NATIVE_SHA='d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274'
 
-def configure(root,records,registry):
+def configure(root,records,registry,*,window_policy=False):
     from contract_b_sampling_cases import originals as sampling_originals
     from contract_b_vision_originals import originals as vision_originals
     from contract_b_vision_validation import validation_config
@@ -16,6 +16,8 @@ def configure(root,records,registry):
     batch=dict(records['quant.batch_scale_crowding']['requests'][0]);batch.pop('return_token_ids',None)
     profiles=dict(text=dict(endpoint='completion',timeout_seconds=120,request=text),vision=vision,
         b8=dict(endpoint='completion',timeout_seconds=120,request=batch))
+    if window_policy:
+        for profile in profiles.values():profile["recovery_check"]="engineering_observed_clean"
     mapping={}
     for name,entry in registry.items():
         definition,_=recipe(name)

@@ -67,6 +67,26 @@ def roles(root):
         definition,_=recipe(internal)
         assert definition['scope']==entry['role'],'ROLE_SCOPE'
         daily.audit(read(folder/(internal+'-audit.json')))
+        if entry.get('recovery_mode')=='SERVICE_REBUILD':
+            recovery=read(folder/entry['recovery_receipt'])
+            assert recovery['recovered'] and recovery['recovery_mode']=='SERVICE_REBUILD','REBUILD_NOT_PROVEN'
+            assert all(recovery['boot_ids'][k]!=v for k,v in recovery['previous_boot_ids'].items()),'REBUILD_WORKERS_REUSED'
+            events=recovery['events']
+            assert sum(e['action']=='rebuild_instance' for e in events)==1,'REBUILD_BUDGET'
+            check=next(e['receipt'] for e in events if e['action']=='function_check')
+            from dcatpfi_tools.b3_recovery_ladder import complete
+            members=tuple(sorted(int(r) for r in recovery['boot_ids']))
+            assert complete(check,members),'REBUILD_GROUP_OR_FUNCTION_CHECK'
+            recovery_dir=folder/(internal+'-recovery')
+            assert read(recovery_dir/'installed-before.json')==read(recovery_dir/'installed-after.json'),'REBUILD_ARTIFACT_CHANGED'
+            from dcatpfi_tools.b3_window_recovery import assess
+            envelope=reply['inject']['verification']['calibration']
+            checked_output=assess(read(recovery_dir/'fresh.json')['result'],envelope,envelope['identity'],members,phase='restored')
+            assert checked_output==check['output_check'] and checked_output['passed'],'REBUILD_OUTPUT_CHECK'
+            results.append(dict(role=entry['role'],status='IN_PROCESS_RECOVERY_FAILED_SERVICE_REBUILT',
+                recovery_mode='SERVICE_REBUILD',receipt_sha256=sha(path),recovery_receipt_sha256=sha(folder/entry['recovery_receipt']),
+                injection_verification=entry.get('injection_verification')))
+            continue
         if reply['exit_code']!=0:
             assert not reply.get('recovery_required'),'ROLE_REFUSAL_UNRECOVERED'
             results.append(dict(role=entry['role'],status='REFUSED',code=reply.get('code'),receipt_sha256=sha(path)))
@@ -76,13 +96,39 @@ def roles(root):
         assert cached.get('cache_hit') is True and cached['identity_sha256']==reply['identity_sha256'],'ROLE_CACHE_IDENTITY'
         assert cached['positions']==reply['positions'],'ROLE_CACHE_CHANGED'
         inject=reply['inject'];clean=reply['cleanup']
-        assert inject['exit_code']==clean['exit_code']==0 and clean['health_check']['bitwise_proven'],'ROLE_CLEAN_FAILED'
+        assert inject['exit_code']==clean['exit_code']==0 and clean['health_check']['passed'],'ROLE_CLEAN_FAILED'
         proof=clean['verification']
-        assert proof['baseline']['output_sha256']==proof['restored']['output_sha256'],'ROLE_OUTPUT_HASH_NOT_RESTORED'
-        assert daily.flatten(proof['baseline']['output'])==daily.flatten(proof['restored']['output']),'ROLE_LOGITS_NOT_RESTORED'
+        envelope=proof.get('calibration')
+        if envelope is not None:
+            from dcatpfi_tools.b3_window_recovery import calibrate,assess
+            from dcatpfi_tools.b3_window_validation import identity
+            from dcatpfi_tools.b3_validation_requests import ValidationRequests
+            plan=ValidationRequests(root/'validation.json',sha(root/'validation.json'),None).plan(internal)
+            control=types.SimpleNamespace(members=(0,1),catalogue=read(root/'bootstrap.json')['ranks'])
+            expected_identity=identity(plan,control)
+            rebuilt=calibrate(envelope['warmup'],envelope['baselines'],expected_identity,(0,1))
+            assert rebuilt==envelope and envelope==inject['verification']['calibration'],'ROLE_CALIBRATION_REPLAY'
+            assert proof['baseline']==envelope['baselines'][0],'ROLE_BASELINE_REFERENCE'
+            output_check=assess(proof['restored'],envelope,expected_identity,(0,1),phase='restored')
+            assert output_check==clean['health_check'] and output_check['passed'],'ROLE_OUTPUT_CHECK_FAILED'
+            if envelope.get('criteria_version')=='PLAN-v1.1':
+                state_receipt=clean.get('state_recovery',{})
+                assert state_receipt.get('mode')=='STATE_RESET' and state_receipt.get('prefix_cache_reset') is True,'ROLE_STATE_RECOVERY_MISSING'
+                workers=state_receipt.get('workers',[])
+                assert sorted(r['rank'] for r in workers)==list(control.members),'ROLE_STATE_WORKER_COVERAGE'
+                for r in workers:
+                    v=r.get('value',{});ev=v.get('evidence',{})
+                    assert r.get('ok') is True and v.get('request_state_resolved') is True,'ROLE_STATE_RESET_FAILED'
+                    assert ev.get('all_views_zero_verified') is True and ev.get('old_snapshot_written') is False,'ROLE_STATE_RESET_EVIDENCE'
+                    assert ev.get('layers') and ev.get('sources'),'ROLE_STATE_RESET_COVERAGE'
+
+        else:
+            assert clean['health_check']['bitwise_proven'],'ROLE_BITWISE_UNPROVEN'
+            assert proof['baseline']['output_sha256']==proof['restored']['output_sha256'],'ROLE_OUTPUT_HASH_NOT_RESTORED'
+            assert daily.flatten(proof['baseline']['output'])==daily.flatten(proof['restored']['output']),'ROLE_LOGITS_NOT_RESTORED'
         daily.audit(proof['audit']['ranks'])
         physical=physical_recovery(reply,definition['kind'])
-        results.append(dict(role=entry['role'],status='PASSED',positions=count,physical=physical,receipt_sha256=sha(path)))
+        results.append(dict(role=entry['role'],status='PASSED',positions=count,physical=physical,recovery_method=clean['health_check']['method'],receipt_sha256=sha(path)))
     return dict(results=results,remaining_roles=summary['remaining_roles'],qualification_granted=False)
 
 
@@ -111,9 +157,12 @@ def main():
     result=dict(window=a.window,source_manifest_sha256=daily.MANIFEST,roles=roles(root),qualification_granted=False)
     if not state.get('role_only'):result['daily']=daily.review(root,allow_interrupted=True)
     else:
-        assert state['status']=='PASSED' and not state['fault_active'] and not state.get('recovery_required')
+        assert state['status'] in ('PASSED','COMPLETED_WITH_ROLE_FAILURES') and not state['fault_active'] and not state.get('recovery_required')
         daily.audit(read(root/'audit-final.json'))
         result['teardown_failures']=[r for r in read(root/'restoration.json') if r['exit_code']!=0]
+        result['role_executed_count']=len(result['roles']['results'])
+        result['role_passed_count']=sum(r['status']=='PASSED' for r in result['roles']['results'])
+        result['status']='PASSED' if result['role_passed_count']==result['role_executed_count'] and not result['teardown_failures'] else 'COMPLETED_WITH_ROLE_FAILURES'
     (folder/'independent-review.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(dict(window=a.window,role_results=[(r['role'],r['status']) for r in result['roles']['results']],
         daily_passed=result.get('daily',{}).get('passed'),daily_failed=result.get('daily',{}).get('failed'))))

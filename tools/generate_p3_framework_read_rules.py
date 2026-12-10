@@ -39,14 +39,14 @@ def generate(profile):
                     conditions=conditions, source_evidence=refs(*terms), implemented=False)
 
     rules = [
-        rule('module_inventory', 'after_complete_load_and_patches_before_capture',
+        rule('module_inventory', 'after_complete_load_and_patches_before_arm',
              ['actual class and MRO', 'all actual parent edges', 'config architecture',
               'postprocessed parameter objects and purposes', 'packed_modules_mapping'],
              'complete runner.load_model return',
              ['Attribute purpose established by reviewed architecture source is authoritative; class alone does not distinguish attention/MLP roles.',
               'packed_modules_mapping describes packing only.', 'Deduplicate within each semantic event, retain every parent edge; reused storage in later steps is a new event.'],
              'load_model', 'process_weights_after_loading'),
-        rule('linear_quantization', 'after_complete_load_and_patches_before_capture',
+        rule('linear_quantization', 'after_complete_load_and_patches_before_arm',
              ['module.quant_method', 'selected implementation object', 'actual parameters, dtype, stride and storage format'],
              'selected quant_method.apply or its producer, one active boundary per event',
              ['Do not infer a selected method from quantized output observations.',
@@ -117,7 +117,7 @@ def generate(profile):
         inventory_api=dict(format_model_inspection=True, collect_layer_backends=profile != '026',
             fallback='Read actual module, quant_method and backend objects directly when summary API is absent.'),
         lifecycle=['load and patches complete', 'module/parameter binding', 'cache allocation complete',
-                   'cache binding', 'install selected boundaries before graph capture', 'read current step metadata'],
+                   'cache binding', 'bind all participating workers before arm (eager only)', 'read current step metadata'],
         verification=['correct instance and phase', 'actual intended consumer', 'affected range',
                       'injection count', 'duration', 'standard recovery proof'],
         rules=rules, qualification_granted=False)

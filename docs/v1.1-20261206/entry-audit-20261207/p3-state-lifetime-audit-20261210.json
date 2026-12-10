@@ -1,0 +1,208 @@
+{
+  "schema": "p3.state-lifetime-source-review.v1",
+  "criteria_version": "PLAN-v1.1",
+  "rows": [
+    {
+      "image": "026",
+      "state": "prefix_blocks",
+      "finding": "Reset clears hash lookup and block hashes only after all blocks except the null block are free. It does not erase tensor bytes.",
+      "old_content_possible": true,
+      "required": "Drain requests; require reset returned True; verify state-specific initialization/write-before-read separately.",
+      "references": [
+        {
+          "path": "vllm/v1/core/block_pool.py",
+          "sha256": "202a13cb129174849d798019aaedc04c59775ec2a4b9dfcc7c1e3c563a43a661",
+          "lines": [
+            761
+          ],
+          "needle": "def reset_prefix_cache"
+        },
+        {
+          "path": "vllm/v1/core/sched/scheduler.py",
+          "sha256": "2ed2a550b6558b2495eda845a97ae38bcf0225027b9e25fbf00fc3880c1d3941",
+          "lines": [
+            2326
+          ],
+          "needle": "def reset_prefix_cache"
+        }
+      ],
+      "review": "SOURCE_CONFIRMED_NOT_COMPLETE_STATE_RESET"
+    },
+    {
+      "image": "026",
+      "state": "paged_KV",
+      "finding": "The attention write path uses current slot_mapping before attention reads; prefix-hit and continuing requests intentionally read older slots. Invalidating prefix lookup is necessary after polluted requests.",
+      "old_content_possible": true,
+      "required": "Completed request ownership and slot validity; new-request write-before-read, not zeroing unrelated live pages.",
+      "references": [
+        {
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "lines": [
+            1553
+          ],
+          "needle": "def reshape_and_cache"
+        }
+      ],
+      "review": "WRITE_PATH_LOCATED_LIFETIME_JOIN_PENDING"
+    },
+    {
+      "image": "026",
+      "state": "GDN_recurrence",
+      "finding": "Prefill context length zero selects cleared/gathered-zero initial SSM state; context length >0 preserves old state. This is per-new-request initialization, not a global reset.",
+      "old_content_possible": true,
+      "required": "Verify context length is zero after prefix invalidation; separately verify convolution state and enabled speculative/MTP branches.",
+      "references": [
+        {
+          "path": "vllm_ascend/ops/gdn.py",
+          "sha256": "4e0663d014503b49ce68e36b95a4dd728e33671983d4d8788db0dbfb9cea64f6",
+          "lines": [
+            35,
+            403
+          ],
+          "needle": "clear_ssm_states"
+        },
+        {
+          "path": "vllm_ascend/ops/gdn_attn_builder.py",
+          "sha256": "8693637198ea572dbf5a1c14b5d220c512bb0483c8beaeaf5c73f8653ba5544f",
+          "lines": [
+            916
+          ],
+          "needle": "has_initial_state = context_lens_tensor > 0"
+        },
+        {
+          "path": "vllm_ascend/ops/triton/fla/utils.py",
+          "sha256": "4dfc30c479f8a740a965174a4f56706c4c3a95362dd77d2e708cdbaf1c9873d4",
+          "lines": [
+            78
+          ],
+          "needle": "def _clear_ssm_states_kernel"
+        }
+      ],
+      "review": "SSM_SOURCE_CONFIRMED_CONV_AND_MTP_PENDING"
+    },
+    {
+      "image": "026",
+      "state": "QSA_indexer_and_compressor",
+      "finding": "No Qwen4 QSA implementation in this installed image source inventory.",
+      "review": "ABSENT_IN_THIS_STACK_ONLY",
+      "not_applicable_to": "QSA-specific variants only"
+    },
+    {
+      "image": "qwen4",
+      "state": "prefix_blocks",
+      "finding": "Reset clears hash lookup and block hashes only after all blocks except the null block are free. It does not erase tensor bytes.",
+      "old_content_possible": true,
+      "required": "Drain requests; require reset returned True; verify state-specific initialization/write-before-read separately.",
+      "references": [
+        {
+          "path": "vllm/v1/core/block_pool.py",
+          "sha256": "6ce9df56a0b90c9859a32820b2097528ff1c1aca1c371b0142886933c1413872",
+          "lines": [
+            861
+          ],
+          "needle": "def reset_prefix_cache"
+        },
+        {
+          "path": "vllm/v1/core/sched/scheduler.py",
+          "sha256": "0f75e0e91ea22af8a79e80af4d187630c043509bdcd7b18098f4ec10e6b10c47",
+          "lines": [
+            3375
+          ],
+          "needle": "def reset_prefix_cache"
+        }
+      ],
+      "review": "SOURCE_CONFIRMED_NOT_COMPLETE_STATE_RESET"
+    },
+    {
+      "image": "qwen4",
+      "state": "paged_KV",
+      "finding": "The attention write path uses current slot_mapping before attention reads; prefix-hit and continuing requests intentionally read older slots. Invalidating prefix lookup is necessary after polluted requests.",
+      "old_content_possible": true,
+      "required": "Completed request ownership and slot validity; new-request write-before-read, not zeroing unrelated live pages.",
+      "references": [
+        {
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "lines": [
+            1304
+          ],
+          "needle": "def reshape_and_cache"
+        }
+      ],
+      "review": "WRITE_PATH_LOCATED_LIFETIME_JOIN_PENDING"
+    },
+    {
+      "image": "qwen4",
+      "state": "GDN_recurrence",
+      "finding": "Prefill context length zero selects cleared/gathered-zero initial SSM state; context length >0 preserves old state. This is per-new-request initialization, not a global reset.",
+      "old_content_possible": true,
+      "required": "Verify context length is zero after prefix invalidation; separately verify convolution state and enabled speculative/MTP branches.",
+      "references": [
+        {
+          "path": "vllm_ascend/attention/gdn.py",
+          "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+          "lines": [
+            57,
+            1282
+          ],
+          "needle": "clear_ssm_states"
+        },
+        {
+          "path": "vllm_ascend/attention/gdn_attn_builder.py",
+          "sha256": "6fa5b6590ad4fe78142296756c2bdfe74b169a318aa909b87340e9c9bc9e7f56",
+          "lines": [
+            1596
+          ],
+          "needle": "has_initial_state = context_lens_tensor > 0"
+        },
+        {
+          "path": "vllm_ascend/ops/triton/fla/utils.py",
+          "sha256": "4dfc30c479f8a740a965174a4f56706c4c3a95362dd77d2e708cdbaf1c9873d4",
+          "lines": [
+            78
+          ],
+          "needle": "def _clear_ssm_states_kernel"
+        },
+        {
+          "path": "vllm_ascend/ops/triton/mamba/state_index.py",
+          "sha256": "03debd381d4101279fff9f9cf8216ccc2b92666e2246427519a0f57fea8d7d66",
+          "lines": [
+            40
+          ],
+          "needle": "mask=mask & has_initial_state"
+        }
+      ],
+      "review": "SSM_SOURCE_CONFIRMED_CONV_AND_MTP_PENDING"
+    },
+    {
+      "image": "qwen4",
+      "state": "QSA_indexer_and_compressor",
+      "finding": "Main KV, raw indexer keys/rope positions, compressed cache and compressor state are distinct bound objects. Main-cache reset alone does not establish coverage.",
+      "old_content_possible": true,
+      "required": "Follow each storage owner, block table and compressor partial-group initialization before approving in-place reset.",
+      "references": [
+        {
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "lines": [
+            665
+          ],
+          "needle": "raw_key_cache = self.raw_key_cache.key_cache"
+        },
+        {
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "lines": [
+            274
+          ],
+          "needle": "compressor_state_cache: torch.Tensor"
+        }
+      ],
+      "review": "STATE_OWNERS_LOCATED_COMPLETE_RESET_UNPROVEN"
+    }
+  ],
+  "allows_in_place_reset": false,
+  "qualification_granted": false,
+  "next": "Complete lifetime and convolution/MTP joins; no runtime reset success inferred from an API name. Unknown state requires whole-instance rebuild."
+}

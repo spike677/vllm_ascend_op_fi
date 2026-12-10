@@ -30,6 +30,14 @@ class StaticRegistryTests(unittest.TestCase):
         self.assertEqual([r['target'] for r in rows], ['vllm.model.Layer.forward'] * 2)
         self.assertEqual(rows[1]['conditions'], ['not (is_310p())'])
 
+    def test_conditional_custom_op_subscript_retains_activation(self):
+        text="def register():\n if special:\n  REGISTERED_ASCEND_OPS['GateLinear']=SpecialGate"
+        rows=patch_declarations(text,'ops')
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]['target'],'GateLinear')
+        self.assertEqual(rows[0]['conditions'],['special'])
+        self.assertEqual(rows[0]['activation'],['register'])
+
     def test_self_assignments_are_not_global_patches(self):
         self.assertFalse(patch_declarations('class Model:\n def __init__(self):\n  self.model=Other()', 'model'))
 

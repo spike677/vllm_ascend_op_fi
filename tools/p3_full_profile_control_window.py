@@ -86,6 +86,7 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
     assert require_revision and len(manifest)==64 and set(manifest)<=set("0123456789abcdef"),"CANDIDATE_ARGUMENT_INVALID"
     CANDIDATE=BASE/(revision+"-daily-install-r3")/"candidate";SHA=manifest
     assert profile in ("qwen4","026")
+    assert revision not in ('p3-core-r7-20261210','p3-core-r7b-20261210'),'WITHDRAWN_RANGE_POLICY_CANDIDATE'
     assert group in ('r1','weights','logits','communication','attention'),'DAILY_PROFILE_NOT_WIRED'
     if profile=="026":IMAGE="sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702"
     import fcntl
@@ -259,6 +260,34 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
             save('RECOVERY_REQUIRED',recovery_required=True)
             raise RuntimeError('SHARED_RECOVERY_STOP:'+failure['first_error']) from first
         write(folder/'first-error.json',failure)
+    def restart_for_recovery(folder,stop_only=False):
+        nonlocal process
+        target=root/folder;target.mkdir(parents=True,exist_ok=True)
+        old=json.loads((root/'installed-identity.json').read_bytes())
+        write(target/'installed-before.json',old)
+        stopped_result=command(['docker','stop','-t','30',name],str(target.relative_to(root)/'stop.txt'),60)
+        assert stopped_result.returncode==0,'REBUILD_OLD_INSTANCE_STOP_FAILED'
+        if process is not None:process.wait(timeout=30)
+        if stop_only:return dict(paused=True)
+        assert shutil.disk_usage('/home').free>=10*1024**3,'HOME_FREE_BELOW_10_GIB'
+        assert 7200-(time.monotonic()-start)>=900,'REBUILD_WINDOW_BUDGET_EXHAUSTED'
+        save('REBUILDING_INSTANCE',phase='state_recovery',fault_active=False)
+        with (root/'server.log').open('a') as log:
+            process=subprocess.Popen(['docker','start','-a',name],stdout=log,stderr=subprocess.STDOUT)
+        for _ in range(150):
+            assert process.poll() is None,'REBUILT_SERVER_EXITED'
+            try:
+                with urllib.request.urlopen('http://127.0.0.1:%s/health'%PORT,timeout=5) as response:
+                    if response.status==200:break
+            except (OSError,TimeoutError):pass
+            save();time.sleep(5)
+        else:raise RuntimeError('REBUILT_SERVER_START_TIMEOUT')
+        new=json.loads((root/'installed-identity.json').read_bytes())
+        write(target/'installed-after.json',new)
+        assert old==new,'REBUILD_INSTALLED_OR_MODEL_IDENTITY_CHANGED'
+        return dict(old_instance_stopped=True,all_groups_recreated=True,
+            source_manifest_sha256=SHA,model_artifact_manifest_sha256=new['model_artifact_manifest_sha256'])
+    w.restart_for_recovery=restart_for_recovery
     try:
         guard=open('/tmp/dcat-b3-cards-2-5.lock','w');fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
         assert shutil.disk_usage('/home').free>=10*1024**3,'HOME_FREE_BELOW_10_GIB'
@@ -282,7 +311,7 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
         validation=dict(schema='dcat.inject-validation.v1',profiles=profiles,
             recipes={selected[n]:'b8' if records[n]['batch'] else 'text' for n in names})
         import p3_role_profiles
-        validation_sha=p3_role_profiles.configure(root,all_records,REGISTRY['recipes'])
+        validation_sha=p3_role_profiles.configure(root,all_records,REGISTRY['recipes'],window_policy=True)
         native=BASE/'b2-screenshot-r2-20261205/release/native/libdcat_postwrite.so'
         assert digest(native)==p3_role_profiles.NATIVE_SHA,'NATIVE_ARTIFACT_CHANGED'
         save(role_only=True,planned_names=[],remaining_names=[])
@@ -337,10 +366,8 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
             for row in startup['ranks']:
                 policy=row['value']['execution_paths']['tp_startup']
                 assert policy and policy['enable_dbo'] is False and policy['context_count']==0,'TP_DBO_STARTUP_UNPROVEN'
-            q.generate(root/'startup','warmup',first)
-            a=q.generate(root/'startup','baseline',first)
-            b=q.generate(root/'startup','repeat',first)
-            assert a==b,'V2_BASELINE_NONDETERMINISTIC'
+            save(output_recovery_policy='PLAN-v1.1: one warmup + three independent clean observations; no NLL interval',
+                 output_calibration='performed by installed host before first injection; no extra cold-start requests')
             catalogue=control('list');w.save('catalogue-daily.json',catalogue)
             public=[]
             for internal,definition in REGISTRY['recipes'].items():
@@ -355,10 +382,8 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
             w.save('daily-catalogue-report.json',summary)
             save('DAILY_CATALOGUE_READY',available_names=len(summary['available_public_names']),step1_seconds=time.monotonic()-start)
             import p3_live_checks
-            import p3_batch_diagnostic
-            diagnostic=p3_batch_diagnostic.run(w,m,q,all_records,save,root,warmup=True,baseline_only=True,text_between=first)
-            remaining=[v['public_name'] for v in REGISTRY['recipes'].values() if v['public_name']!='quant.batch_scale_crowding']
-            save(batch_control=diagnostic,batch_injection_deferred='w20 full-profile recovery unproven; diagnose without injection',selected_role_names=remaining)
+            remaining=list(requested_names) if requested_names else list(dict.fromkeys(v['public_name'] for v in REGISTRY['recipes'].values()))
+            save(selected_role_names=remaining,role_only=True)
             p3_live_checks.run(w,m,q,REGISTRY['recipes'],remaining,first,save,root,helper_dir/'p3-target-reference.json')
             names=()
             durations=[]
@@ -375,7 +400,10 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
                 save(remaining_names=list(names[index+1:]))
             audit=m.rpc('audit');zero(audit);w.save('audit-final.json',audit)
             w.save('readiness.json',w.request('/b3/readiness'))
-            save('WINDOW_BUDGET_CHECKPOINT' if state['remaining_names'] else 'PASSED' if not state['failed_items'] else 'COMPLETED_WITH_ITEM_FAILURES',phase='R1_CHECKPOINT' if state['remaining_names'] else 'R1_COMPLETE')
+            role_summary=json.loads((root/'p3-role-trials/summary.json').read_bytes())
+            refused=[r['public_name'] for r in role_summary['results'] if r['exit_code']!=0]
+            save('WINDOW_BUDGET_CHECKPOINT' if state['remaining_names'] else 'COMPLETED_WITH_ROLE_FAILURES' if refused else 'PASSED' if not state['failed_items'] else 'COMPLETED_WITH_ITEM_FAILURES',
+                 phase='R1_CHECKPOINT' if state['remaining_names'] else 'ROLE_CHECKS_COMPLETE',role_failed_names=refused)
     except BaseException as error:
         phase=state.get('phase',state['status'])
         save('FAILED',first_error=type(error).__name__+':'+str(error))

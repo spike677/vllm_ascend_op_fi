@@ -14,7 +14,7 @@
     "module/parameter binding",
     "cache allocation complete",
     "cache binding",
-    "install selected boundaries before graph capture",
+    "bind all participating workers before arm (eager only)",
     "read current step metadata"
   ],
   "verification": [
@@ -28,7 +28,7 @@
   "rules": [
     {
       "component": "module_inventory",
-      "stage": "after_complete_load_and_patches_before_capture",
+      "stage": "after_complete_load_and_patches_before_arm",
       "actual_fields": [
         "actual class and MRO",
         "all actual parent edges",
@@ -234,7 +234,7 @@
     },
     {
       "component": "linear_quantization",
-      "stage": "after_complete_load_and_patches_before_capture",
+      "stage": "after_complete_load_and_patches_before_arm",
       "actual_fields": [
         "module.quant_method",
         "selected implementation object",
