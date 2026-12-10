@@ -42,10 +42,12 @@ def parse(argv):
     parser.add_argument('--row',type=int)
     parser.add_argument('--layers')
     parser.add_argument('--module-glob')
+    parser.add_argument('--measure',action='store_true')
     values=parser.parse_args(words)
     if values.verb in ('show','inject','clean') and not values.name:parser.error('此命令需要机制名')
     if values.row is not None and values.verb!='list':parser.error("--row 只用于 list")
     if (values.layers or values.module_glob) and values.verb != 'inject':parser.error('目标筛选只用于 inject')
+    if values.measure and values.verb!='inject':parser.error('--measure 只用于 inject；对应 clean 自动补恢复测量')
     return values
 
 
@@ -86,12 +88,37 @@ def render(values,result):
         if warnings:lines.append('警告：源码身份未验证；'+', '.join(warnings))
     if result['exit_code']==0 and values.verb in ('inject','query','clean') and rows and len(rows)!=2:
         lines.append('警告：当前 TP 组合未验证')
+    measured=result.get('measurement',{})
+    if values.verb in ('inject','query'):
+        effects=[e for r in result.get('measurement_targets',rows) for t in r.get('value',{}).get('targets',[]) for e in (t.get('effect') or [])]
+        if effects:
+            maxima=[e['max_abs_diff_finite'] for e in effects if e.get('max_abs_diff_finite') is not None]
+            lines.append('张量变化（各 rank 逐次累计）：'+str(sum(e['changed_elements'] for e in effects))+' 个元素；最大有限差 '+str(max(maxima) if maxima else None)+
+                '；NaN/Inf '+str(sum(e.get('after_nonfinite',0) for e in effects)))
+    if 'delta_nll' in measured:
+        lines.append('效果：ΔNLL='+str(measured['delta_nll'])+'；PPL 比值='+str(measured['ppl_ratio']))
+        changed=measured.get('answer_changes')
+        if changed is not None:
+            questions={r['question'] for r in changed}
+            different={r['question'] for r in changed if r['changed']}
+            lines.append('原4题回答变化：'+str(len(different))+'/'+str(len(questions))+
+                ('（每题两份，按 choice index 对齐）' if len(changed)>len(questions) else ''))
+    if 'restored_delta_nll' in measured:
+        lines.append('恢复后 ΔNLL='+str(measured['restored_delta_nll'])+
+            ('；在已观测正常波动范围内' if measured['status']=='RECOVERY_WITHIN_OBSERVED_RANGE' else
+             '；超出已观测正常波动范围' if measured['status']=='RECOVERY_OUTSIDE_OBSERVED_RANGE' else '；逐位恢复已核对'))
     return lines
 
 
 def _render(values,result):
     code=result['exit_code'];name=values.name or 'B.3'
     if code:
+        if result.get('code')=='B3_OPTIONAL_BASELINE_FAILED':
+            return [f'[未开启] {name}','基线测量失败：'+str(result['measurement']['reason']),'未执行注入，请查看测量详情']
+        if result.get('injection_completed'):
+            return [f'[注入已完成，测量未完成] {name}',str(result.get('measurement',{}).get('reason',result.get('code'))),'请执行 clean，随后查看测量详情']
+        if result.get('clean_completed'):
+            return [f'[清除已完成，测量恢复未证实] {name}',str(result.get('measurement',{}).get('reason',result.get('code'))),'检查恢复后指标和测量详情']
         return [f'[未完成] {name}',str(result.get('code','部分 rank 拒绝，请查看详情')),
                 '服务已隔离，需要重启专用实例' if result.get('recovery_required') else
                 '已恢复，可以继续服务' if result.get('recovery_proven') else
@@ -139,6 +166,7 @@ def _render(values,result):
 def main(argv=None):
     values=parse(sys.argv[1:] if argv is None else argv)
     base=os.environ.get('DCAT_B3_URL','http://127.0.0.1:18949')
+    root=Path(os.environ.get('DCAT_B3_OPERATIONS',str(Path.home()/'.local/state/dcatpfi-b3/operations')))
     try:
         if values.row is not None:row_filter('row'+str(values.row))
         routed=argparse.Namespace(**vars(values))
@@ -146,12 +174,13 @@ def main(argv=None):
     except ValueError as error:
         result=dict(exit_code=4,code=str(error),state_unchanged=True)
     else:
-        try:result=execute(routed,lambda action,payload:call(base,action,payload))
+        try:
+            from .b3_optional_measure import run
+            result=run(values,routed,lambda action,payload:call(base,action,payload),execute,base,root)
         except Exception as error:result=dict(exit_code=5,code=str(error),control_transport_error=True)
         result['public_name']=values.name
         result['source_metadata']=PUBLIC.get(values.name)
         if values.verb=='list':result['public_catalogue']={n:e for n,e in PUBLIC.items() if values.row is None or values.row in e['source_rows']}
-    root=Path(os.environ.get('DCAT_B3_OPERATIONS',str(Path.home()/'.local/state/dcatpfi-b3/operations')))
     root.mkdir(parents=True,exist_ok=True)
     path=root/(datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S')+'-'+values.verb+'-'+uuid.uuid4().hex+'.json')
     path.write_text(json.dumps(dict(command=vars(values),**result),ensure_ascii=False,indent=2)+'\n',encoding='utf8')

@@ -67,6 +67,12 @@ class VerifiedControl(Control):
         raise ProofRejected('M2_FRAME_BUDGET_EXCEEDED')
 
     async def command(self, action, payload=None):
+        if action=='inspect' and self.mode=='daily':
+            result=await super().command(action,payload)
+            if result.get('exit_code')==0:
+                try:result['recovery_check']=self.validation.plan((payload or {})['name']).get('recovery_check','bitwise')
+                except (ValueError,KeyError):result['measurement_policy_unavailable']=True
+            return result
         if action == 'clean' and self.mode == 'daily' and self.recovery_context is not None:
             return await self.verified_clean(payload or {})
         if action != 'enable' or self.mode != 'daily':

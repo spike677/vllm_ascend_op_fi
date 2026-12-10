@@ -31,6 +31,7 @@ def main(argv=None):
         if action in ('show','enable','disable'):q.add_argument('mechanism')
         if action=='enable':
             q.add_argument('--layers');q.add_argument('--module-glob')
+            q.add_argument('--measure',action='store_true')
         if action=='status':q.add_argument('mechanism',nargs='?')
         if action=='list':
             q.add_argument('--all',action='store_true');q.add_argument('--class',dest='row_class')
@@ -52,6 +53,7 @@ def main(argv=None):
         filters=['--row',str(row)]
     for attr,flag in (('layers','--layers'),('module_glob','--module-glob')):
         if getattr(a,attr,None) is not None:filters.extend([flag,getattr(a,attr)])
+    if getattr(a,'measure',False):filters.append('--measure')
     return cli_main([verb]+([name] if name else [])+filters)
 
 
