@@ -13,6 +13,17 @@ def actual_members(rows):
     return members
 
 
+def audit_members(rows,members):
+    assert members and len(set(members))==len(members),'P3_AUDIT_MEMBERS_INVALID'
+    assert sorted(r['rank'] for r in rows)==sorted(members),'P3_AUDIT_MEMBER_MISSING'
+    for row in rows:
+        assert row.get('ok') is True,'P3_AUDIT_RPC'
+        value=row['value'].get('audit',row['value'])
+        assert value['owner'] is None and value['recovery_required'] is False,'P3_AUDIT_OWNER'
+        for key in ('active_hooks','kv_leases','method_pins','snapshots','native_regions','hccl_state','hccl_buffer_bytes','pending'):
+            assert type(value[key]) is int and value[key]==0,'P3_AUDIT_PENDING:'+key
+
+
 def failure_snapshot(w,m,label):
     """Read-only diagnostics; never replace the first error or retry control."""
     if m is None:return
@@ -55,10 +66,10 @@ def fixed_batch_warmup(w,m,q,root):
     audits=m.rpc('audit');w.save(label+'-audit.json',audits);zero(audits)
 
 
-def physical_recovery(reply,kind):
+def physical_recovery(reply,kind,members=(0,1)):
     if kind not in ('weight','kv') or reply.get('exit_code')!=0:return dict(required=kind in ('weight','kv'),checked=False)
     ranks=reply['cleanup']['ranks']
-    assert sorted(r['rank'] for r in ranks)==[0,1],'P3_PHYSICAL_RECOVERY_RANKS'
+    assert sorted(r['rank'] for r in ranks)==sorted(members),'P3_PHYSICAL_RECOVERY_RANKS'
     result=[]
     for row in ranks:
         value=row['value'];final=value['final']
@@ -126,24 +137,35 @@ def run(w,m,q,registry,names,first,save,root,reference_path,*,per_variant=False)
     for _,(internal,public) in representatives.items():
         definition,_=recipe(internal);role=definition['scope']
         save('P3_ROLE_TRIAL',phase='role_trial',item=public)
+        # A prior case may have rebuilt the complete instance. Bind this case
+        # to the current boot, preserving the initial census separately.
+        current_bootstrap=w.request('/b3/control',dict(action='list',payload={}),timeout=180)
+        current_group=m.rpc('group',{})
+        assert actual_members(current_group)==members,'P3_TRIAL_GROUP_CHANGED'
+        w.save('p3-role-trials/'+internal+'-workers.json',current_group)
+        current_bindings={'results':m.rpc('role_bindings',dict(name=internal))}
+        assert sorted(r['rank'] for r in current_bindings['results'])==sorted(members),'P3_TRIAL_BINDING_WORKERS'
+        w.save('p3-role-trials/'+internal+'-bootstrap.json',current_bootstrap)
+        w.save('p3-role-trials/'+internal+'-bindings.json',current_bindings)
         reply=role_request(w,m,internal,role,'p3-role-'+str(len(results)))
         w.save('p3-role-trials/'+internal+'.json',reply)
         if reply.get('exit_code')!=0:failure_snapshot(w,m,'p3-role-trials/'+internal+'-after-refusal')
         if reply.get('recovery_required'):
             from p3_instance_recovery import rebuild_after_trial
-            recovery=rebuild_after_trial(w,m,reply,internal,observed[internal],w.restart_for_recovery)
+            recovery=rebuild_after_trial(w,m,reply,internal,current_bindings,w.restart_for_recovery)
             assert recovery['recovered'],'P3_ROLE_INSTANCE_RECOVERY_FAILED'
             # Preserve the failed role receipt. Rebuild proves service recovery,
             # not that the original in-process recovery passed.
-            w.save('p3-role-trials/'+internal+'-audit.json',m.rpc('audit'))
-            results.append(dict(role=role,public_name=public,code=reply.get('code'),
+            audits=m.rpc('audit');audit_members(audits,members)
+            w.save('p3-role-trials/'+internal+'-audit.json',audits)
+            results.append(dict(role=role,public_name=public,internal_name=internal,code=reply.get('code'),
                 exit_code=reply['exit_code'],original_recovery_required=True,
                 recovery_mode='SERVICE_REBUILD',recovery_receipt=internal+'-recovery/result.json',
                 injection_verification=reply.get('inject',{}).get('verification',{}).get('status'),
                 positions=reply.get('positions',[])))
             w.save('p3-role-trials/summary.json',dict(results=results,remaining_roles=pending,qualification_granted=False))
             continue
-        audits=m.rpc('audit');zero(audits)
+        audits=m.rpc('audit');audit_members(audits,members)
         w.save('p3-role-trials/'+internal+'-audit.json',audits)
         if not calibrated:
             restored=q.generate(root/'p3-role-trials',internal+'-restored',first)
@@ -155,8 +177,8 @@ def run(w,m,q,registry,names,first,save,root,reference_path,*,per_variant=False)
             w.save('p3-role-trials/'+internal+'-cache.json',cached)
             assert cached.get('cache_hit') is True and cached.get('identity_sha256')==reply.get('identity_sha256'),'P3_ROLE_CACHE_IDENTITY'
         definition,_=recipe(internal)
-        physical=physical_recovery(reply,definition['kind'])
-        results.append(dict(role=role,public_name=public,code=reply.get('code'),exit_code=reply.get('exit_code'),physical_recovery=physical,
+        physical=physical_recovery(reply,definition['kind'],members)
+        results.append(dict(role=role,public_name=public,internal_name=internal,code=reply.get('code'),exit_code=reply.get('exit_code'),physical_recovery=physical,
             positions=reply.get('positions',[]),output_bitwise_restored=(reply.get('cleanup',{}).get('health_check',{}).get('bitwise_proven') if calibrated else True),
             recovery_method=reply.get('cleanup',{}).get('health_check',{}).get('method','bitwise' if not calibrated else None),all_rank_audit_zero=True))
     w.save('p3-role-trials/summary.json',dict(results=results,

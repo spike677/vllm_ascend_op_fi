@@ -1,0 +1,49 @@
+{
+  "schema": "p3.review-tools-regression.v1",
+  "scope": "host evidence tools only; no candidate product changes",
+  "tests": {
+    "command": "python -m unittest test_p3_live_checks test_review_p3_live test_p3_instance_recovery",
+    "passed": 18,
+    "failed": 0,
+    "initial_setup_error": "Product PYTHONPATH absent; fixed import path before successful run"
+  },
+  "source_lifetime": {
+    "rows": 8,
+    "sha_and_line_reference_groups_verified": 28,
+    "report_sha256": "4dbde4df43356b4e2c6a89c487268ea8a0ec10484069e43e242c33548a14ba98"
+  },
+  "tools": {
+    "tools/p3_live_checks.py": "0978343273ef08e26b1b6a0827ac022204feac03107f2af80ce46f254ccfad0a",
+    "tools/review_p3_live.py": "61a4cbca5865d71367885b83b43225dada365793edf509ef5790250ad263e6ef",
+    "tools/test_p3_live_checks.py": "7f45d61b5d0274be6b5c1113872e88ba4f6f6805d6cfbd53425c49cba227f7bf",
+    "tools/test_review_p3_live.py": "e0601cdbff1c612169f66cf80008b6878679d842fc9382f60fd580c37be10644",
+    "tools/p3_instance_recovery.py": "651ebfd7b1b5b9bf61d88aa9c049784bc0022c5d44ee09ba9edeb976f4d2824b",
+    "tools/test_p3_instance_recovery.py": "3c34cdb58405700e08f9fab13d31e02f987793856ed0d8911b65655a3d45f305"
+  },
+  "replays": {
+    "w21": {
+      "review_sha256": "dfb3a3f4e318ef91ea4d2199245ffce4bda49d0cb7f18e7456ff3e9847c6715b",
+      "role_statuses": [
+        "PASSED",
+        "PASSED",
+        "PASSED",
+        "PASSED",
+        "PASSED",
+        "PASSED"
+      ],
+      "daily_passed": 21,
+      "daily_failed": 0,
+      "originals_sha_verified": true
+    },
+    "w24": {
+      "review_sha256": "8b560681ee7933e2371273e572b26d96ef5a6bdf9cde1ce9fa73fb427ece03d4",
+      "role_statuses": [
+        "IN_PROCESS_RECOVERY_FAILED_SERVICE_REBUILT"
+      ],
+      "daily_passed": null,
+      "daily_failed": null,
+      "originals_sha_verified": true
+    }
+  },
+  "qualification_granted": false
+}

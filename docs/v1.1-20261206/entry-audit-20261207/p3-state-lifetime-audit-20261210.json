@@ -44,7 +44,50 @@
           "needle": "def reshape_and_cache"
         }
       ],
-      "review": "WRITE_PATH_LOCATED_LIFETIME_JOIN_PENDING"
+      "review": "SOURCE_REQUEST_POSITION_SLOT_JOIN_CONFIRMED_RUNTIME_OWNERSHIP_REQUIRED",
+      "request_position_join": {
+        "path": "vllm_ascend/worker/model_runner_v1.py",
+        "sha256": "4699af75ac8b4b55283d55190365e93d13820a05888bfa65aea8746deabc4d3a",
+        "locations": [
+          {
+            "needle": "self.input_batch.num_computed_tokens_cpu[req_indices]",
+            "lines": [
+              934,
+              2040
+            ]
+          },
+          {
+            "needle": "out=positions_np",
+            "lines": [
+              936
+            ]
+          }
+        ]
+      },
+      "physical_slot_join": {
+        "path": "vllm/v1/worker/block_table.py",
+        "sha256": "51f2b9f14986cfcf23092c2300e42074427be638614feb1e7c75b7a2d4f86df0",
+        "locations": [
+          {
+            "needle": "def _compute_slot_mapping_kernel(",
+            "lines": [
+              347
+            ]
+          },
+          {
+            "needle": "slot_ids = block_numbers * block_size + slot_offsets",
+            "lines": [
+              407
+            ]
+          }
+        ]
+      },
+      "fresh_request_condition": "New request with zero computed context and no reused prefix writes its scheduled token positions before ordinary attention reads them. Continuing/chunked requests intentionally read earlier slots. Validate current request ownership, slot table and read length; no claim that free-page bytes were cleared.",
+      "excluded_from_this_rule": [
+        "KV sharing consumer requires producer proof",
+        "quantized cache scale and derived buffers",
+        "connector/PCP/DCP branches without current ownership receipts"
+      ]
     },
     {
       "image": "026",
@@ -79,7 +122,27 @@
           "needle": "def _clear_ssm_states_kernel"
         }
       ],
-      "review": "SSM_SOURCE_CONFIRMED_CONV_AND_MTP_PENDING"
+      "review": "SSM_SOURCE_CONFIRMED_CONV_AND_MTP_PENDING",
+      "metadata_rule": {
+        "path": "vllm_ascend/ops/gdn_attn_builder.py",
+        "sha256": "8693637198ea572dbf5a1c14b5d220c512bb0483c8beaeaf5c73f8653ba5544f",
+        "locations": [
+          {
+            "needle": "has_initial_state = context_lens_tensor > 0",
+            "lines": [
+              916
+            ]
+          },
+          {
+            "needle": "initial_state_mode = attn_metadata.has_initial_state",
+            "lines": [
+              395
+            ]
+          }
+        ]
+      },
+      "conv_lifetime": "Prefill passes initial-state flag derived from context length; decode intentionally reads existing conv state. PCP exchanges preceding segment conv state and has additional owners. Treat new-request metadata and conv/SSM storage as separate proof requirements.",
+      "underlying_conv_boundary": "026 custom CANN kernel; new image fla_npu ascendc. Python arguments alone do not prove kernel initialization; explicit reviewed-pool reset is independently required before fresh check."
     },
     {
       "image": "026",
@@ -130,7 +193,87 @@
           "needle": "def reshape_and_cache"
         }
       ],
-      "review": "WRITE_PATH_LOCATED_LIFETIME_JOIN_PENDING"
+      "review": "SOURCE_REQUEST_POSITION_SLOT_JOIN_CONFIRMED_RUNTIME_OWNERSHIP_REQUIRED",
+      "request_position_join": {
+        "path": "vllm/v1/worker/gpu/model_runner.py",
+        "sha256": "50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72",
+        "locations": [
+          {
+            "needle": "def prepare_attn(",
+            "lines": [
+              1701
+            ]
+          },
+          {
+            "needle": "input_batch.idx_mapping,",
+            "lines": [
+              1709,
+              1716,
+              2314,
+              2419,
+              2454,
+              2547
+            ]
+          },
+          {
+            "needle": "input_batch.positions,",
+            "lines": [
+              1718,
+              2128
+            ]
+          }
+        ]
+      },
+      "physical_slot_join": {
+        "path": "vllm/v1/worker/gpu/block_table.py",
+        "sha256": "0524d88631116f8c555afe5c72c5469037a653c89fa0c31c952d0a1b06f5b05c",
+        "locations": [
+          {
+            "needle": "req_state_idx = tl.load(idx_mapping + batch_idx)",
+            "lines": [
+              393
+            ]
+          },
+          {
+            "needle": "is_real_req = req_state_idx >= 0",
+            "lines": [
+              396
+            ]
+          },
+          {
+            "needle": "block_indices = tl.where(mapping_enabled, local_positions // kv_block_size, 0)",
+            "lines": [
+              420
+            ]
+          }
+        ]
+      },
+      "write_before_read": {
+        "path": "vllm_ascend/attention/attention_v1.py",
+        "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+        "locations": [
+          {
+            "needle": "query, key, value, output_padded = self.reshape_and_cache(",
+            "lines": [
+              1481,
+              1573
+            ]
+          },
+          {
+            "needle": "attn_output = self.forward_impl(query, key, value, kv_cache, attn_metadata, output_padded)",
+            "lines": [
+              1493,
+              1582
+            ]
+          }
+        ]
+      },
+      "fresh_request_condition": "New request with zero computed context and no reused prefix writes its scheduled token positions before ordinary attention reads them. Continuing/chunked requests intentionally read earlier slots. Validate current request ownership, slot table and read length; no claim that free-page bytes were cleared.",
+      "excluded_from_this_rule": [
+        "KV sharing consumer requires producer proof",
+        "quantized cache scale and derived buffers",
+        "connector/PCP/DCP branches without current ownership receipts"
+      ]
     },
     {
       "image": "qwen4",
@@ -173,14 +316,58 @@
           "needle": "mask=mask & has_initial_state"
         }
       ],
-      "review": "SSM_SOURCE_CONFIRMED_CONV_AND_MTP_PENDING"
+      "review": "SSM_SOURCE_CONFIRMED_CONV_AND_MTP_PENDING",
+      "metadata_rule": {
+        "path": "vllm_ascend/attention/gdn_attn_builder.py",
+        "sha256": "6fa5b6590ad4fe78142296756c2bdfe74b169a318aa909b87340e9c9bc9e7f56",
+        "locations": [
+          {
+            "needle": "has_initial_state = context_lens_tensor > 0",
+            "lines": [
+              1596
+            ]
+          },
+          {
+            "needle": "initial_state_mode = attn_metadata.has_initial_state",
+            "lines": [
+              619
+            ]
+          }
+        ]
+      },
+      "conv_lifetime": "Prefill passes initial-state flag derived from context length; decode intentionally reads existing conv state. PCP exchanges preceding segment conv state and has additional owners. Treat new-request metadata and conv/SSM storage as separate proof requirements.",
+      "underlying_conv_boundary": "026 custom CANN kernel; new image fla_npu ascendc. Python arguments alone do not prove kernel initialization; explicit reviewed-pool reset is independently required before fresh check.",
+      "fresh_ssm_zero_without_read": {
+        "path": "vllm_ascend/ops/triton/mamba/state_index.py",
+        "sha256": "03debd381d4101279fff9f9cf8216ccc2b92666e2246427519a0f57fea8d7d66",
+        "locations": [
+          {
+            "needle": "mask=mask & has_initial_state",
+            "lines": [
+              40
+            ]
+          },
+          {
+            "needle": "other=0.0",
+            "lines": [
+              41
+            ]
+          },
+          {
+            "needle": "def gather_ssm_states(",
+            "lines": [
+              124
+            ]
+          }
+        ]
+      }
     },
     {
       "image": "qwen4",
       "state": "QSA_indexer_and_compressor",
-      "finding": "Main KV, raw indexer keys/rope positions, compressed cache and compressor state are distinct bound objects. Main-cache reset alone does not establish coverage.",
+      "finding": "Main KV and compressed indexer keys have separate owners. Raw-key ring is the compressor-state storage; optional int64 rotary positions are views of that same raw-cache allocation. Logical state names must not be counted as independent allocations. Main-cache reset alone is incomplete.",
       "old_content_possible": true,
-      "required": "Follow each storage owner, block table and compressor partial-group initialization before approving in-place reset.",
+      "required": "Bind raw key/rotary views, compressed cache and main KV to real storage owners; prove token_to_req, query offsets, logical positions, non-null ring block and valid compressed slots; cover output selection reuse if MTP enabled.",
       "references": [
         {
           "path": "vllm_ascend/models/qwen4_exp/qsa.py",
@@ -199,7 +386,180 @@
           "needle": "compressor_state_cache: torch.Tensor"
         }
       ],
-      "review": "STATE_OWNERS_LOCATED_COMPLETE_RESET_UNPROVEN"
+      "review": "SOURCE_UPDATE_ORDER_CONFIRMED_COMPLETE_RESET_UNIMPLEMENTED",
+      "update_transaction": {
+        "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+        "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+        "locations": [
+          {
+            "needle": "wait_for_kv_layer_from_connector(self.layer_name)",
+            "lines": [
+              1573
+            ]
+          },
+          {
+            "needle": "selected = self.indexer(",
+            "lines": [
+              1641
+            ]
+          },
+          {
+            "needle": "if not can_fuse_main_store:",
+            "lines": [
+              1659
+            ]
+          },
+          {
+            "needle": "impl.forward(",
+            "lines": [
+              1675
+            ]
+          }
+        ]
+      },
+      "transaction_rule": "Connector wait -> indexer update/selection (optionally fused main KV store) -> separate main store if not fused -> attention read -> connector save. PCP gathers rows using source_row_map; main and side metadata must agree on actual token count. Main KV alone does not cover raw keys, rotary positions, compressed keys or compressor partial-group state.",
+      "storage_aliases": {
+        "path": "vllm/models/qwen4_exp/common/qsa_indexer.py",
+        "sha256": "c22cccf9673909554ebe932ab62d4baa2440010fa104fcb933f0db4573950fb4",
+        "locations": [
+          {
+            "needle": "return self.kv_cache[..., : self.key_head_size]",
+            "lines": [
+              845
+            ]
+          },
+          {
+            "needle": "return self.kv_cache[..., self.rope_position_offset :].view(torch.int64)",
+            "lines": [
+              851
+            ]
+          },
+          {
+            "needle": "span = self.compress_ratio + vllm_config.num_speculative_tokens",
+            "lines": [
+              859
+            ]
+          },
+          {
+            "needle": "return CircularBufferManager.layer_config(spec)",
+            "lines": [
+              872
+            ]
+          },
+          {
+            "needle": "return FullAttentionManager.layer_config(spec)",
+            "lines": [
+              888
+            ]
+          }
+        ]
+      },
+      "compression_read_rule": {
+        "path": "vllm_ascend/ops/triton/qwen4_exp/qsa.py",
+        "sha256": "a8aba52e31834360815826bcdf95d004ffd8e3814d7060b1ec44c6891c2fc057",
+        "locations": [
+          {
+            "needle": "chunk_start_position = end_position - (row - query_row_start)",
+            "lines": [
+              188
+            ]
+          },
+          {
+            "needle": "use_raw = position >= chunk_start_position",
+            "lines": [
+              209,
+              994
+            ]
+          },
+          {
+            "needle": "mask=valid_row & ~use_raw & valid_compressor_state_block",
+            "lines": [
+              238
+            ]
+          },
+          {
+            "needle": "Raw rings remain read-only in",
+            "lines": [
+              631
+            ]
+          },
+          {
+            "needle": "COMPRESSOR_STATE_SIZE=compressor_state_cache.shape[1]",
+            "lines": [
+              745,
+              1619
+            ]
+          }
+        ]
+      },
+      "ring_write_rule": {
+        "path": "vllm/models/qwen4_exp/common/qsa_indexer.py",
+        "sha256": "c22cccf9673909554ebe932ab62d4baa2440010fa104fcb933f0db4573950fb4",
+        "locations": [
+          {
+            "needle": "physical_blocks = block_table[safe_requests, 0].long()",
+            "lines": [
+              133
+            ]
+          },
+          {
+            "needle": "valid &= physical_blocks > 0",
+            "lines": [
+              136
+            ]
+          },
+          {
+            "needle": "positions.remainder(",
+            "lines": [
+              108,
+              137
+            ]
+          },
+          {
+            "needle": "rows + compressor_state_size >= request_ends",
+            "lines": [
+              153
+            ]
+          }
+        ]
+      },
+      "compress_before_overwrite": {
+        "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+        "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+        "locations": [
+          {
+            "needle": "raw_key_cache = self.raw_key_cache.key_cache",
+            "lines": [
+              665
+            ]
+          },
+          {
+            "needle": "pooled, first_positions = _compress_qsa_groups",
+            "lines": [
+              732
+            ]
+          },
+          {
+            "needle": "raw_store_args = (raw_key_cache, raw_metadata.slot_mapping, raw_rows)",
+            "lines": [
+              760
+            ]
+          },
+          {
+            "needle": "if self.skip_topk and out is not None:",
+            "lines": [
+              530
+            ]
+          }
+        ]
+      },
+      "new_request_assessment": {
+        "fresh_full_prefill": "Conditional source proof: chunk_start_position=0 and nonnegative logical positions mean every completed compression group reads current raw input, not a previous request ring. Earlier incomplete groups do not emit valid compressed slots. Runtime must prove request-to-position/block-table mapping and fresh context.",
+        "continuation_or_chunked_prefill": "A group spanning the chunk boundary reads old ring positions modulo capacity before overwriting the ring with current chunk tail. These are legitimate prior-request-step reads and require same-request ownership and committed-position proof.",
+        "prefix_reuse": "Prefix invalidation does not itself initialize ring bytes or rotary-position views. Fresh logical context, allocation mapping, compressed-cache valid range and selection consumers remain necessary.",
+        "mtp": "Capacity includes speculative tokens; later skip_topk steps can reuse the step-0 selection buffer. No complete MTP reset is claimed.",
+        "adapter_status": "UNIMPLEMENTED_QSA_COMPLETE_RESET; inspect storage views and pool aliases before writing. Existing floating FullAttention/Mamba reset must not be applied by a name-based guess."
+      }
     }
   ],
   "allows_in_place_reset": false,
@@ -207,8 +567,8 @@
   "next": "Complete remaining lifetime branches; separate reset adapter needs its own all-worker real-device evidence. Source initialization is not a reset receipt.",
   "source_initialization_alone_is_reset_proof": false,
   "separate_reset_adapter": {
-    "candidate": "p3-core-r8a-20261210",
-    "source_commit": "9882cfda",
+    "candidate": "p3-core-r8d-20261210",
+    "source_commit": "717ae5d6",
     "mode": "STATE_RESET",
     "status": "CPU_AND_TWO_IMAGES_PASSED_NPU_PENDING",
     "scope": "FullAttentionSpec/MambaSpec floating cache; eager, exclusive drained instance, no speculative configuration; all pools/views verified before write",
@@ -216,6 +576,7 @@
       "QSA owners not covered",
       "MTP excluded until dedicated source/lifetime review",
       "quantized cache static scale excluded"
-    ]
+    ],
+    "npu_status": "w24 full rebuild proven; w25 externally stopped before injection; r8d in-process reset NPU pending"
   }
 }

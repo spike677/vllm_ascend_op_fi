@@ -1,9 +1,22 @@
 import unittest,json,tempfile,types,sys,io,urllib.error
 from pathlib import Path
 from unittest.mock import patch
-from p3_live_checks import compare_bindings,run,physical_recovery,role_request,fixed_batch_warmup,actual_members
+from p3_live_checks import compare_bindings,run,physical_recovery,role_request,fixed_batch_warmup,actual_members,audit_members
 
 class Checks(unittest.TestCase):
+    def audit(self,members=(0,1)):
+        return [dict(rank=r,ok=True,value=dict(owner=None,recovery_required=False,
+            **{k:0 for k in ('active_hooks','kv_leases','method_pins','snapshots','native_regions','hccl_state','hccl_buffer_bytes','pending')})) for r in members]
+
+    def test_audit_requires_every_noncontiguous_worker_and_zero_pending(self):
+        members=(2,4,6,8);rows=self.audit(members)
+        audit_members(rows,members)
+        with self.assertRaisesRegex(AssertionError,'MEMBER_MISSING'):audit_members(rows[:-1],members)
+        rows[-1]['value']['pending']=1
+        with self.assertRaisesRegex(AssertionError,'PENDING'):audit_members(rows,members)
+        rows=self.audit(members);rows[0]['ok']=False
+        with self.assertRaisesRegex(AssertionError,'RPC'):audit_members(rows,members)
+
     def test_http_error_keeps_raw_body_and_diagnostics(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);(root/'p3-role-trials').mkdir();saved={};calls=[]
@@ -82,10 +95,11 @@ class Checks(unittest.TestCase):
                 calls=[]
                 def request(path,payload,**kwargs):
                     if path=='/collective_rpc':return self.observed()['n']
+                    if payload['action']=='list':return dict(ranks=self.observed()['n']['results'])
                     calls.append(payload['payload']['name']);return dict(exit_code=4,code='REFUSED_BEFORE_ARM',recovery_required=False)
                 def save(name,value):(root/name).write_text(json.dumps(value))
                 w=types.SimpleNamespace(ROOT=root,request=request,save=save)
-                m=types.SimpleNamespace(rpc=lambda *a:[{'rank':r,'ok':True,'value':{'members':[0,1]}} for r in (0,1)] if a[0]=='group' else [])
+                m=types.SimpleNamespace(rpc=lambda *a:[{'rank':r,'ok':True,'value':{'members':[0,1]}} for r in (0,1)] if a[0]=='group' else self.observed()['n']['results'] if a[0]=='role_bindings' else self.audit())
                 run(w,m,None,{'n':{'public_name':'first'},'second':{'public_name':'second'}},['first','second'],{},lambda *a,**kw:None,root,reference,per_variant=per_variant)
                 self.assertEqual(len(calls),expected)
                 summary=json.loads((root/'p3-role-trials/summary.json').read_text())

@@ -1,6 +1,7 @@
-import copy
+import copy,json,tempfile
+from pathlib import Path
 import unittest
-from review_p3_live import review_positions
+from review_p3_live import review_positions,role_receipt,output_effect
 
 class ReviewTests(unittest.TestCase):
     def fixture(self):
@@ -41,5 +42,33 @@ class ReviewTests(unittest.TestCase):
         r,b=self.fixture();r['positions'][0].update(applied=0,guarded_nonowner=True,value_changed=False)
         self.assertEqual(review_positions(r,b,'weight'),2)
         with self.assertRaisesRegex(AssertionError,'INVALID_NONOWNER'):review_positions(r,b,'kv')
+
+    def test_review_requires_actual_four_worker_set(self):
+        r,b=self.fixture();members=(2,4,6,8)
+        template=r['positions'][0]
+        r['positions']=[dict(template,rank=i) for i in members]
+        b['results']=[dict(rank=i,ok=True,value={'targets':[{'site':'x'}]}) for i in members]
+        self.assertEqual(review_positions(r,b,'quant',members),4)
+        b['results'].pop()
+        with self.assertRaisesRegex(AssertionError,'BINDING_RANKS'):review_positions(r,b,'quant',members)
+
+    def test_output_effect_aligns_choices_not_completion_order(self):
+        r={'inject':{'verification':{
+            'baseline':{'output':{'choices':[{'index':0,'text':'a'},{'index':1,'text':'b'}]}},
+            'fault':{'output':{'choices':[{'index':1,'text':'b'},{'index':0,'text':'c'}]},'nonfinite':False}}}}
+        result=output_effect(r)
+        self.assertEqual(result['changed_answers'],1)
+        self.assertIn('NOT_SCORED',result['task_correctness'])
+        r['inject']['verification']['fault']['output']['choices'].append({'index':0,'text':'d'})
+        with self.assertRaisesRegex(AssertionError,'DUPLICATE_CHOICE'):output_effect(r)
+
+    def test_named_receipts_same_role_are_not_ambiguous_or_substituted(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for name in ('under','over'):(root/(name+'.json')).write_text(json.dumps(dict(role='norm',name=name)))
+            path,value=role_receipt(root,dict(role='norm',internal_name='over'))
+            self.assertEqual(value['name'],'over')
+            with self.assertRaisesRegex(AssertionError,'AMBIGUOUS'):role_receipt(root,dict(role='norm'))
+            with self.assertRaisesRegex(AssertionError,'AMBIGUOUS'):role_receipt(root,dict(role='norm',internal_name='missing'))
 
 if __name__=='__main__':unittest.main()
