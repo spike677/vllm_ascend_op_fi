@@ -7,7 +7,7 @@ from p3_batch_diagnostic import run, snapshot
 
 
 class BatchDiagnosticTests(unittest.TestCase):
-    def execute(self, rounds, reply, *, warmup=False):
+    def execute(self, rounds, reply, *, warmup=False, **options):
         saved = {}; calls = []
         def request(*args, **kwargs):
             calls.append(kwargs)
@@ -23,7 +23,7 @@ class BatchDiagnosticTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, patch.dict('sys.modules', {'contract_foundation_window': foundation}):
             try:
                 run(w, m, q, {'quant.batch_scale_crowding': {'requests': [{'prompt': ['p'] * 8}]}},
-                    lambda *a, **kw: None, Path(d), warmup=warmup)
+                    lambda *a, **kw: None, Path(d), warmup=warmup, **options)
             except AssertionError as e:
                 return saved, calls, str(e)
         return saved, calls, None
@@ -58,6 +58,15 @@ class BatchDiagnosticTests(unittest.TestCase):
         self.assertEqual(error, 'TRANSPORT_FAILED')
         self.assertEqual(len(calls), 1)
         self.assertIn('batch-diagnostic/after-trial-evidence.json', saved)
+
+    def test_full_profile_control_never_injects_even_when_baselines_drift(self):
+        for rounds in ([[0],[7],[1],[2],[2]], [[0],[7],[2],[2],[2]]):
+            expected='NO_INJECTION_DRIFT' if rounds[2]!=rounds[3] else 'NO_INJECTION_STABLE'
+            saved,calls,error=self.execute(rounds,AssertionError('MUST_NOT_INJECT'),warmup=True,
+                baseline_only=True,text_between={'prompt':'text'})
+            self.assertIsNone(error);self.assertFalse(calls)
+            self.assertEqual(saved['batch-diagnostic/conclusion.json']['status'],expected)
+            self.assertIn('batch-diagnostic/interleaved-text-audit.json',saved)
 
     def test_rpc_failure_does_not_skip_other_snapshots(self):
         saved = {}

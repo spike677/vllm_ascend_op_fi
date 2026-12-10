@@ -1,0 +1,46 @@
+{
+  "window": "w20",
+  "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+  "status": "RECOVERY_UNPROVEN",
+  "first_failure": "M2_FULL_OUTPUT_NOT_RESTORED",
+  "strict_recovery_preserved": true,
+  "changed_logits_positions": [
+    {
+      "rank": 0,
+      "choice": 1,
+      "steps": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "rank": 1,
+      "choice": 1,
+      "steps": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "restored_logits_finite": true,
+  "all_fault_targets": {
+    "per_rank": 192,
+    "applied": 5,
+    "consumed": 5,
+    "failed": 0
+  },
+  "warmup_runs": 1,
+  "qualification_granted": false,
+  "observed_profile_difference": "w15 was language-model-only; w20 loads vision tower. One warmup is not established sufficient for this profile.",
+  "next": "Compare the identical no-injection B8/text/B8/B8 sequence on full multimodal profile before changing recovery logic.",
+  "evidence": {
+    "p3-role-trials\\b3.row10.batch_scale_crowding.json": "fc8d95fb30c214a9c752763a458eec06489c5d688efda4f8be1c53c8e535a0b2",
+    "p3-role-trials\\b3.row10.batch_scale_crowding-after-refusal-evidence.json": "cc0f2fca800b30a698fcb0540e34a9f1f16e71616d3b6466fd0183dc7339a872",
+    "p3-role-trials\\b8-fixed-warmup-plan.json": "29071a735c83c6d1c440d028331a22741984e09ee953ea46e9b6b84451d301bb",
+    "launch.json": "01b971aac4dfd48c79c5aeb495e56ccacede503a02b81576396783eb2fcfcf97"
+  }
+}

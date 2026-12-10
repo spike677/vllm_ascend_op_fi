@@ -106,7 +106,7 @@ def run(w,m,q,registry,names,first,save,root,reference_path):
         if entry['public_name'] in names:
             representatives.setdefault(role,(internal,entry['public_name']))
         else:pending.setdefault(role,[]).append(entry['public_name'])
-    fixed_batch_warmup(w,m,q,root)
+    if 'quant.batch_scale_crowding' in names:fixed_batch_warmup(w,m,q,root)
     baseline=q.generate(root/'p3-role-trials','baseline',first)
     results=[]
     for role,(internal,public) in representatives.items():

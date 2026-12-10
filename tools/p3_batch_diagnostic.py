@@ -17,19 +17,25 @@ def snapshot(w, rpc, label):
     return results
 
 
-def run(w, m, q, records, save, root, *, warmup=False):
+def run(w, m, q, records, save, root, *, warmup=False, baseline_only=False, text_between=None):
     from contract_foundation_window import zero
-    body = records['quant.batch_scale_crowding']['requests'][0]
+    body = dict(records['quant.batch_scale_crowding']['requests'][0])
+    if baseline_only:body.pop('return_token_ids',None)
     assert isinstance(body['prompt'], list) and len(body['prompt']) == 8
     folder = Path(root) / 'batch-diagnostic'
     folder.mkdir(exist_ok=False)
     zero(m.rpc('audit'))
     w.save('batch-diagnostic/plan.json', dict(warmup_runs=int(warmup), baseline_runs=3,
-        adaptive_retries=False, recovery_check='bitwise', qualification_granted=False))
+        adaptive_retries=False, baseline_only=baseline_only, interleaved_text=text_between is not None,
+        recovery_check='bitwise', qualification_granted=False))
     if warmup:
         save('BATCH_DIAGNOSTIC', phase='fixed_warmup')
         q.generate(folder, 'cold-warmup', body)
         snapshot(w, m.rpc, 'batch-diagnostic/cold-warmup')
+        zero(m.rpc('audit'))
+    if text_between is not None:
+        q.generate(folder, 'interleaved-text', text_between)
+        snapshot(w, m.rpc, 'batch-diagnostic/interleaved-text')
         zero(m.rpc('audit'))
     rounds = []
     for index in range(3):
@@ -43,6 +49,11 @@ def run(w, m, q, records, save, root, *, warmup=False):
         warmup_runs=int(warmup), adaptive_retries=False,
         same_request_choice_index_order=True, injection_attempted=False,
         qualification_granted=False))
+    if baseline_only:
+        result=dict(status='NO_INJECTION_STABLE' if equal else 'NO_INJECTION_DRIFT',
+            injection_attempted=False, previous_failure_overridden=False, qualification_granted=False)
+        w.save('batch-diagnostic/conclusion.json', result)
+        return result
     if not equal:
         raise AssertionError('BATCH_NO_INJECTION_OUTPUT_VARIES')
     save('BATCH_DIAGNOSTIC', phase='standard_role_trial', injection_attempted=True)
