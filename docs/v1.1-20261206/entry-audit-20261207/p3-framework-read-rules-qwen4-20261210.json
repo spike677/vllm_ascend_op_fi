@@ -1,0 +1,426 @@
+{
+  "schema": "p3.framework-read-rules.v1",
+  "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "profile": "qwen4",
+  "status": "SOURCE_RULES_REVIEWED_INSTANCE_INTEGRATION_PENDING",
+  "source_sha_policy": "Identify the reviewed installed version once; not per-call source rederivation.",
+  "inventory_api": {
+    "format_model_inspection": true,
+    "collect_layer_backends": true,
+    "fallback": "Read actual module, quant_method and backend objects directly when summary API is absent."
+  },
+  "lifecycle": [
+    "load and patches complete",
+    "module/parameter binding",
+    "cache allocation complete",
+    "cache binding",
+    "install selected boundaries before graph capture",
+    "read current step metadata"
+  ],
+  "verification": [
+    "correct instance and phase",
+    "actual intended consumer",
+    "standard recovery proof"
+  ],
+  "rules": [
+    {
+      "component": "module_inventory",
+      "stage": "after_complete_load_and_patches_before_capture",
+      "actual_fields": [
+        "actual class and MRO",
+        "all actual parent edges",
+        "config architecture",
+        "postprocessed parameter objects and purposes",
+        "packed_modules_mapping"
+      ],
+      "boundary": "complete runner.load_model return",
+      "conditions": [
+        "Attribute names are hints; class alone does not distinguish attention/MLP roles.",
+        "packed_modules_mapping describes packing only.",
+        "Deduplicate shared object identity, retain every parent edge."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "symbol": "process_weights_after_loading",
+          "line": 664
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+          "symbol": "process_weights_after_loading",
+          "line": 207
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+          "symbol": "process_weights_after_loading",
+          "line": 231
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+          "symbol": "process_weights_after_loading",
+          "line": 355
+        },
+        {
+          "path": "vllm/vllm/model_executor/layers/attention/attention.py",
+          "sha256": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+          "symbol": "process_weights_after_loading",
+          "line": 641
+        },
+        {
+          "path": "vllm/vllm/model_executor/model_loader/utils.py",
+          "sha256": "660d8b438d0ca629d5aaa52063c098dd2bf4f2670e5163e9eec946c0b7f49fd6",
+          "symbol": "process_weights_after_loading",
+          "line": 148
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/worker.py",
+          "sha256": "2423d20b51821b99096fb814f13cf7d300a6fc81136de316601636b370feda03",
+          "symbol": "load_model",
+          "line": 1038
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/v2/model_runner.py",
+          "sha256": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066",
+          "symbol": "load_model",
+          "line": 372
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "linear_quantization",
+      "stage": "after_complete_load_and_patches_before_capture",
+      "actual_fields": [
+        "module.quant_method",
+        "selected implementation object",
+        "actual parameters, dtype, stride and storage format"
+      ],
+      "boundary": "selected quant_method.apply or its producer, one active boundary per event",
+      "conditions": [
+        "Do not infer a selected method from quantized output observations.",
+        "W4 packed integers and FP32 bits in INT64 scale require representation-specific handling.",
+        "PreparedLinearInput.quantized/scale/output_dtype are actual producer outputs; do not quantize them again."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+          "symbol": "process_weights_after_loading",
+          "line": 207
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+          "symbol": "process_weights_after_loading",
+          "line": 231
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+          "symbol": "process_weights_after_loading",
+          "line": 355
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8/w4a8.py",
+          "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+          "symbol": "AscendW4A8DynamicLinearMethod.__init__",
+          "line": 635
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8/w4a8.py",
+          "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+          "symbol": "AscendW4A8DynamicLinearMethod.prepare_input_for_overlap",
+          "line": 672
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8/w4a8.py",
+          "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+          "symbol": "AscendW4A8DynamicLinearMethod.apply",
+          "line": 678
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8/w4a8.py",
+          "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+          "symbol": "AscendW4A8DynamicLinearMethod.process_weights_after_loading",
+          "line": 726
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "symbol": "AscendW8A8DynamicLinearMethod.__init__",
+          "line": 87
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "symbol": "AscendW8A8DynamicLinearMethod.prepare_input_for_overlap",
+          "line": 104
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "symbol": "AscendW8A8DynamicLinearMethod.apply",
+          "line": 114
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "symbol": "AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+          "line": 146
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "ordinary_paged_kv",
+      "stage": "after_cache_allocation_then_each_execution_step",
+      "actual_fields": [
+        "get_attention_context(layer_name): metadata, actual layer, kv_cache, layer_slot_mapping",
+        "actual layer.impl",
+        "actual metadata block table and sequence lengths"
+      ],
+      "boundary": "actual impl.do_kv_cache_update or active fused write entry",
+      "conditions": [
+        "slot_mapping is read from the current step, never inferred from tensor shape.",
+        "A sharing layer can skip writes; do not invent an independent write.",
+        "No metadata means profiling/dummy phase: no injection or consumer pass.",
+        "Bind allocated views only; incomplete allocation stays pending."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "symbol": "process_weights_after_loading",
+          "line": 664
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "symbol": "do_kv_cache_update",
+          "line": 1281
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "symbol": "reshape_and_cache",
+          "line": 1304
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "symbol": "_reshape_and_cache",
+          "line": 1915
+        },
+        {
+          "path": "vllm/vllm/model_executor/layers/attention/attention.py",
+          "sha256": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+          "symbol": "get_attention_context",
+          "line": 753
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "recurrent_gdn_state",
+      "stage": "after_cache_allocation_then_each_execution_step",
+      "actual_fields": [
+        "forward_context.no_compile_layers[layer_name]",
+        "self.kv_cache[0] conv state",
+        "self.kv_cache[1] recurrent state",
+        "metadata.spec_state_indices_tensor",
+        "metadata.non_spec_state_indices_tensor",
+        "metadata.num_actual_tokens"
+      ],
+      "boundary": "active _forward_core state read/write operation",
+      "conditions": [
+        "Recurrent state indices are not paged slot_mapping.",
+        "Resolve speculative/non-speculative and prefill/decode branches from this step.",
+        "Shared cache specification does not make conv and recurrent state the same role."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm-ascend/vllm_ascend/attention/gdn.py",
+          "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+          "symbol": "_forward_core",
+          "line": 718
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "norm",
+      "stage": "after_patches_and_each_call",
+      "actual_fields": [
+        "actual module class",
+        "active forward/forward_oot callable",
+        "actual residual argument"
+      ],
+      "boundary": "one of ordinary Norm, Add+Norm or the actually selected fused entry",
+      "conditions": [
+        "Tensor/tuple return and in-place residual behavior follow the active branch.",
+        "Do not install both outer module and inner fused mutations for one event."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+          "symbol": "forward_oot",
+          "line": 88
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+          "symbol": "forward_oot",
+          "line": 116
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+          "symbol": "forward_oot",
+          "line": 218
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "rope",
+      "stage": "after_patches_and_each_call",
+      "actual_fields": [
+        "active callable",
+        "positions",
+        "cos_sin",
+        "actual q/k operands",
+        "gate branch"
+      ],
+      "boundary": "standalone rotary or selected split_qkv_rmsnorm_mrope entry",
+      "conditions": [
+        "The new stack has additional positions/weight_offset arguments.",
+        "The separate gate-output variant mutates an output buffer; it is not a read operand.",
+        "Shared rotary object requires call association, not repeated mutation per alias."
+      ],
+      "source_evidence": [
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+          "sha256": "695ee59e9c921cbf458933dc043751b80de76674fe19891ba022ca50d448a5cf",
+          "symbol": "triton_split_qkv_rmsnorm_mrope",
+          "line": 597
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "communication",
+      "stage": "after_distributed_initialization_then_each_call",
+      "actual_fields": [
+        "get_tp_group()",
+        "get_ep_group() when present",
+        "group.ranks",
+        "group.rank_in_group",
+        "group.world_size",
+        "group.device_group",
+        "actual communicator"
+      ],
+      "boundary": "the selected collective entry and its actual group",
+      "conditions": [
+        "Do not derive EP membership from TP size.",
+        "Group creation or callable availability alone is not an executed collective."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm/vllm/distributed/parallel_state.py",
+          "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+          "symbol": "GroupCoordinator.__init__",
+          "line": 455
+        },
+        {
+          "path": "vllm/vllm/distributed/parallel_state.py",
+          "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+          "symbol": "GroupCoordinator.all_reduce",
+          "line": 730
+        },
+        {
+          "path": "vllm/vllm/distributed/parallel_state.py",
+          "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+          "symbol": "get_tp_group",
+          "line": 1613
+        },
+        {
+          "path": "vllm/vllm/distributed/parallel_state.py",
+          "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+          "symbol": "get_ep_group",
+          "line": 1710
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/distributed/parallel_state.py",
+          "sha256": "28e447a2f174075091b7133ddc7f5df717dd074ab29317d4ff6e42c37fbc1878",
+          "symbol": "get_mc2_group",
+          "line": 249
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "sampling",
+      "stage": "after_platform_patches_then_each_step",
+      "actual_fields": [
+        "actual runner sampler",
+        "actual active sampling callable",
+        "request seed and position",
+        "temperature and request-row mapping"
+      ],
+      "boundary": "V1 exponential sampling or actual selected V2 implementation",
+      "conditions": [
+        "The new Ascend stack substitutes categorical_sample for the gumbel_sample entry.",
+        "Dispatch name is not enough to claim the exponential-noise mechanism exists.",
+        "Keep V1/V2 adapters and their semantics distinct."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm-ascend/vllm_ascend/ops/triton/sample/categorical_sample.py",
+          "sha256": "bb47a7b5285fe266a3119b254ed53dd6bb0eead44e1d37f991e9b772b30ecf3a",
+          "symbol": "_categorical_sample",
+          "line": 309
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "qsa_cache",
+      "stage": "after_cache_allocation_then_each_step",
+      "actual_fields": [
+        "actual QSAKVCache components",
+        "slot_mapping",
+        "source_row_map",
+        "token_to_req",
+        "logical_positions",
+        "seq_lens"
+      ],
+      "boundary": "actual QSA cache writer/dispatch entry",
+      "conditions": [
+        "Separate main cache, indexer raw cache and compressed cache.",
+        "source_row_map must be preserved when used.",
+        "QSA source presence does not imply the loaded model uses QSA."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm-ascend/vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "symbol": "do_kv_cache_update",
+          "line": 840
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "symbol": "bind_kv_cache",
+          "line": 1510
+        }
+      ],
+      "implemented": false
+    }
+  ],
+  "qualification_granted": false
+}

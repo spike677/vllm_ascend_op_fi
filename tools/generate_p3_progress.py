@@ -33,8 +33,15 @@ def main():
         record['role_only'] = bool(s.get('role_only'))
         if record['role_only'] and s['window_closed']:
             record['raw_controller_phase'] = record['phase']
-            record['phase'] = 'ROLE_WINDOW_COMPLETE'
+            record['phase'] = ('ROLE_WINDOW_COMPLETE' if s['status'] == 'PASSED'
+                               else 'ROLE_WINDOW_STOPPED')
+        if not record['role_only']:
+            record['daily_controller_completed'] = s.get('completed', [])
+            record['daily_controller_failed'] = s.get('failed_items', [])
         review_path = DOC / ('p3-' + name + '-role-review-20261210.json')
+        daily_review_path = DOC / ('p3-' + name + '-independent-review-20261210.json')
+        if daily_review_path.exists():
+            review_path = daily_review_path
         if review_path.exists():
             review = read(review_path)
             assert review['source_manifest_sha256'] == manifest
@@ -43,6 +50,9 @@ def main():
                           passed_positions=sum(r.get('positions', 0) for r in rows
                                                if r['status'] == 'PASSED'),
                           independent_review=reference(review_path))
+            if 'daily' in review:
+                record['daily_independently_reviewed'] = {
+                    n: row['status'] for n, row in review['daily']['results'].items()}
         windows.append(record)
     result = dict(candidate=candidate['candidate'], source_manifest_sha256=manifest,
                   candidate_evidence=reference(candidate_path), windows=windows,

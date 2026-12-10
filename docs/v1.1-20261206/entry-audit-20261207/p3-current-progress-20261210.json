@@ -38,13 +38,15 @@
       "isolation_removed": true,
       "elapsed_seconds": 0.03679644598742016,
       "first_error": "OSError:[Errno 98] Address already in use",
-      "role_only": false
+      "role_only": false,
+      "daily_controller_completed": [],
+      "daily_controller_failed": []
     },
     {
       "window": "w20",
       "profile": "qwen4",
       "status": "FAILED",
-      "phase": "ROLE_WINDOW_COMPLETE",
+      "phase": "ROLE_WINDOW_STOPPED",
       "item": "quant.batch_scale_crowding",
       "window_closed": true,
       "isolation_removed": true,
@@ -57,13 +59,21 @@
       "window": "w21",
       "profile": "026",
       "status": "ITEM_RUNNING",
-      "phase": "effect_baseline",
-      "item": "activation.swiglu_precision",
+      "phase": "baseline",
+      "item": "norm.variance_under",
       "window_closed": false,
       "isolation_removed": false,
-      "elapsed_seconds": 411.55937414099753,
+      "elapsed_seconds": 1506.1955174309987,
       "first_error": null,
-      "role_only": false
+      "role_only": false,
+      "daily_controller_completed": [
+        "activation.swiglu_precision",
+        "mlp.contribution_loss",
+        "norm.output_gain",
+        "projection.nonfinite",
+        "norm.variance_over"
+      ],
+      "daily_controller_failed": []
     }
   ],
   "qualification_granted": false,

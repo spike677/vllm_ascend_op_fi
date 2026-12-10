@@ -1,0 +1,681 @@
+{
+  "schema": "p3.framework-read-rules.v1",
+  "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+  "profile": "026",
+  "status": "SOURCE_RULES_REVIEWED_INSTANCE_INTEGRATION_PENDING",
+  "source_sha_policy": "Identify the reviewed installed version once; not per-call source rederivation.",
+  "inventory_api": {
+    "format_model_inspection": true,
+    "collect_layer_backends": false,
+    "fallback": "Read actual module, quant_method and backend objects directly when summary API is absent."
+  },
+  "lifecycle": [
+    "load and patches complete",
+    "module/parameter binding",
+    "cache allocation complete",
+    "cache binding",
+    "install selected boundaries before graph capture",
+    "read current step metadata"
+  ],
+  "verification": [
+    "correct instance and phase",
+    "actual intended consumer",
+    "standard recovery proof"
+  ],
+  "rules": [
+    {
+      "component": "module_inventory",
+      "stage": "after_complete_load_and_patches_before_capture",
+      "actual_fields": [
+        "actual class and MRO",
+        "all actual parent edges",
+        "config architecture",
+        "postprocessed parameter objects and purposes",
+        "packed_modules_mapping"
+      ],
+      "boundary": "complete runner.load_model return",
+      "conditions": [
+        "Attribute names are hints; class alone does not distinguish attention/MLP roles.",
+        "packed_modules_mapping describes packing only.",
+        "Deduplicate shared object identity, retain every parent edge."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "symbol": "process_weights_after_loading",
+          "line": 846
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "06299d1b0ea185fb1ec23a57fc7239851797a73f01765ef68531033ef26e82ee",
+          "symbol": "process_weights_after_loading",
+          "line": 122
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "06299d1b0ea185fb1ec23a57fc7239851797a73f01765ef68531033ef26e82ee",
+          "symbol": "process_weights_after_loading",
+          "line": 146
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "06299d1b0ea185fb1ec23a57fc7239851797a73f01765ef68531033ef26e82ee",
+          "symbol": "process_weights_after_loading",
+          "line": 292
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/fp8.py",
+          "sha256": "db85ea5a1abf6974564f1059766a22a7d0530bb04b73684d404895408be0c409",
+          "symbol": "process_weights_after_loading",
+          "line": 60
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/fp8.py",
+          "sha256": "db85ea5a1abf6974564f1059766a22a7d0530bb04b73684d404895408be0c409",
+          "symbol": "process_weights_after_loading",
+          "line": 108
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/kv_c8.py",
+          "sha256": "c61dce60c0f78d0d56e8bd95a52ddc00297ef78d9d3ea92aa907004a5b935b37",
+          "symbol": "process_weights_after_loading",
+          "line": 59
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/kv_c8.py",
+          "sha256": "c61dce60c0f78d0d56e8bd95a52ddc00297ef78d9d3ea92aa907004a5b935b37",
+          "symbol": "process_weights_after_loading",
+          "line": 95
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/kv_c8.py",
+          "sha256": "c61dce60c0f78d0d56e8bd95a52ddc00297ef78d9d3ea92aa907004a5b935b37",
+          "symbol": "process_weights_after_loading",
+          "line": 141
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a16.py",
+          "sha256": "4f7aace16056f12dcc5a850a5c086779fca8f4d0501306b0deac57a57d97c97e",
+          "symbol": "process_weights_after_loading",
+          "line": 332
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a16_mxfp4.py",
+          "sha256": "8a91f301cf51afd033ccffbd4824356db778a2ae2abb4c8edc389ae9e53dbb56",
+          "symbol": "process_weights_after_loading",
+          "line": 212
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_flatquant.py",
+          "sha256": "ed36b68fbf2d29551cc72706df5f99b751e969d7921e8f2ea39d5aed945dc28e",
+          "symbol": "process_weights_after_loading",
+          "line": 161
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_laos_dynamic.py",
+          "sha256": "46bfb58976f1cd8db9d6c34d3ec5607d61727aacdf854f5692cf85f1145eb515",
+          "symbol": "process_weights_after_loading",
+          "line": 73
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_mxfp4.py",
+          "sha256": "3071c5ec2e479468da0a10652fe1c12a8938b68f8bff4ac49260328fba362a54",
+          "symbol": "process_weights_after_loading",
+          "line": 106
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_mxfp4.py",
+          "sha256": "3071c5ec2e479468da0a10652fe1c12a8938b68f8bff4ac49260328fba362a54",
+          "symbol": "process_weights_after_loading",
+          "line": 258
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_mxfp4_flatquant.py",
+          "sha256": "eb60bd0b92f1c1cd4e31d89f856887c9a436dce5fa82a270139c3b802307b7da",
+          "symbol": "process_weights_after_loading",
+          "line": 158
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py",
+          "sha256": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+          "symbol": "process_weights_after_loading",
+          "line": 198
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py",
+          "sha256": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+          "symbol": "process_weights_after_loading",
+          "line": 689
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8_mxfp4.py",
+          "sha256": "cc15427efdea449a93e166ebd903b4e3c77bb0eff1a0490cf97284a892bb6eae",
+          "symbol": "process_weights_after_loading",
+          "line": 90
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8_mxfp4.py",
+          "sha256": "cc15427efdea449a93e166ebd903b4e3c77bb0eff1a0490cf97284a892bb6eae",
+          "symbol": "process_weights_after_loading",
+          "line": 253
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a16.py",
+          "sha256": "17d9f837c61e13edad60437ca63524431bb811f8729131d8c2e4c9b92a470423",
+          "symbol": "process_weights_after_loading",
+          "line": 74
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "symbol": "process_weights_after_loading",
+          "line": 126
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "symbol": "process_weights_after_loading",
+          "line": 357
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_mxfp8.py",
+          "sha256": "d8ac8c2b658f4413d1f4be258cc1948aab07aaf64f6a79b09667e86cf1be2d6a",
+          "symbol": "process_weights_after_loading",
+          "line": 108
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_mxfp8.py",
+          "sha256": "d8ac8c2b658f4413d1f4be258cc1948aab07aaf64f6a79b09667e86cf1be2d6a",
+          "symbol": "process_weights_after_loading",
+          "line": 348
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_pdmix.py",
+          "sha256": "a7480f69ac194eab358f483d194cae05ab5c2eeccb85832437fe7cdd1f84c142",
+          "symbol": "process_weights_after_loading",
+          "line": 83
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_static.py",
+          "sha256": "27999b67a9c2c24822fb3057d087550ac0d10a85f0ec19f1e1d3296d3facec92",
+          "symbol": "process_weights_after_loading",
+          "line": 107
+        },
+        {
+          "path": "vllm/vllm/model_executor/layers/attention/attention.py",
+          "sha256": "04fa9a1acb71217c7b9815e193198f6b69f12019c84a8a989b8d7e87544f8bda",
+          "symbol": "process_weights_after_loading",
+          "line": 604
+        },
+        {
+          "path": "vllm/vllm/model_executor/model_loader/utils.py",
+          "sha256": "01b9e0bfc7bd9a0c94251cfb1c01ee733c4f57ce3d8e1df8ee9d2aa4df70e543",
+          "symbol": "process_weights_after_loading",
+          "line": 101
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/worker.py",
+          "sha256": "eb0bb11de6dffecbed135979655cf032cccef3f3ea4fe3b93254933d47e0f8c0",
+          "symbol": "load_model",
+          "line": 723
+        },
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/model_runner_v1.py",
+          "sha256": "4699af75ac8b4b55283d55190365e93d13820a05888bfa65aea8746deabc4d3a",
+          "symbol": "load_model",
+          "line": 3612
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "linear_quantization",
+      "stage": "after_complete_load_and_patches_before_capture",
+      "actual_fields": [
+        "module.quant_method",
+        "selected implementation object",
+        "actual parameters, dtype, stride and storage format"
+      ],
+      "boundary": "selected quant_method.apply or its producer, one active boundary per event",
+      "conditions": [
+        "Do not infer a selected method from quantized output observations.",
+        "W4 packed integers and FP32 bits in INT64 scale require representation-specific handling.",
+        "Original W8A8 may use _chunk_size and weight_1/weight_2 with corresponding scales."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "06299d1b0ea185fb1ec23a57fc7239851797a73f01765ef68531033ef26e82ee",
+          "symbol": "process_weights_after_loading",
+          "line": 122
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "06299d1b0ea185fb1ec23a57fc7239851797a73f01765ef68531033ef26e82ee",
+          "symbol": "process_weights_after_loading",
+          "line": 146
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "06299d1b0ea185fb1ec23a57fc7239851797a73f01765ef68531033ef26e82ee",
+          "symbol": "process_weights_after_loading",
+          "line": 292
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/fp8.py",
+          "sha256": "db85ea5a1abf6974564f1059766a22a7d0530bb04b73684d404895408be0c409",
+          "symbol": "process_weights_after_loading",
+          "line": 60
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/fp8.py",
+          "sha256": "db85ea5a1abf6974564f1059766a22a7d0530bb04b73684d404895408be0c409",
+          "symbol": "process_weights_after_loading",
+          "line": 108
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/kv_c8.py",
+          "sha256": "c61dce60c0f78d0d56e8bd95a52ddc00297ef78d9d3ea92aa907004a5b935b37",
+          "symbol": "process_weights_after_loading",
+          "line": 59
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/kv_c8.py",
+          "sha256": "c61dce60c0f78d0d56e8bd95a52ddc00297ef78d9d3ea92aa907004a5b935b37",
+          "symbol": "process_weights_after_loading",
+          "line": 95
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/kv_c8.py",
+          "sha256": "c61dce60c0f78d0d56e8bd95a52ddc00297ef78d9d3ea92aa907004a5b935b37",
+          "symbol": "process_weights_after_loading",
+          "line": 141
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a16.py",
+          "sha256": "4f7aace16056f12dcc5a850a5c086779fca8f4d0501306b0deac57a57d97c97e",
+          "symbol": "process_weights_after_loading",
+          "line": 332
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a16_mxfp4.py",
+          "sha256": "8a91f301cf51afd033ccffbd4824356db778a2ae2abb4c8edc389ae9e53dbb56",
+          "symbol": "process_weights_after_loading",
+          "line": 212
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_flatquant.py",
+          "sha256": "ed36b68fbf2d29551cc72706df5f99b751e969d7921e8f2ea39d5aed945dc28e",
+          "symbol": "process_weights_after_loading",
+          "line": 161
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_laos_dynamic.py",
+          "sha256": "46bfb58976f1cd8db9d6c34d3ec5607d61727aacdf854f5692cf85f1145eb515",
+          "symbol": "process_weights_after_loading",
+          "line": 73
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_mxfp4.py",
+          "sha256": "3071c5ec2e479468da0a10652fe1c12a8938b68f8bff4ac49260328fba362a54",
+          "symbol": "process_weights_after_loading",
+          "line": 106
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_mxfp4.py",
+          "sha256": "3071c5ec2e479468da0a10652fe1c12a8938b68f8bff4ac49260328fba362a54",
+          "symbol": "process_weights_after_loading",
+          "line": 258
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_mxfp4_flatquant.py",
+          "sha256": "eb60bd0b92f1c1cd4e31d89f856887c9a436dce5fa82a270139c3b802307b7da",
+          "symbol": "process_weights_after_loading",
+          "line": 158
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py",
+          "sha256": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+          "symbol": "process_weights_after_loading",
+          "line": 198
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py",
+          "sha256": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+          "symbol": "process_weights_after_loading",
+          "line": 689
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8_mxfp4.py",
+          "sha256": "cc15427efdea449a93e166ebd903b4e3c77bb0eff1a0490cf97284a892bb6eae",
+          "symbol": "process_weights_after_loading",
+          "line": 90
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8_mxfp4.py",
+          "sha256": "cc15427efdea449a93e166ebd903b4e3c77bb0eff1a0490cf97284a892bb6eae",
+          "symbol": "process_weights_after_loading",
+          "line": 253
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a16.py",
+          "sha256": "17d9f837c61e13edad60437ca63524431bb811f8729131d8c2e4c9b92a470423",
+          "symbol": "process_weights_after_loading",
+          "line": 74
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "symbol": "process_weights_after_loading",
+          "line": 126
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "symbol": "process_weights_after_loading",
+          "line": 357
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_mxfp8.py",
+          "sha256": "d8ac8c2b658f4413d1f4be258cc1948aab07aaf64f6a79b09667e86cf1be2d6a",
+          "symbol": "process_weights_after_loading",
+          "line": 108
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_mxfp8.py",
+          "sha256": "d8ac8c2b658f4413d1f4be258cc1948aab07aaf64f6a79b09667e86cf1be2d6a",
+          "symbol": "process_weights_after_loading",
+          "line": 348
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_pdmix.py",
+          "sha256": "a7480f69ac194eab358f483d194cae05ab5c2eeccb85832437fe7cdd1f84c142",
+          "symbol": "process_weights_after_loading",
+          "line": 83
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_static.py",
+          "sha256": "27999b67a9c2c24822fb3057d087550ac0d10a85f0ec19f1e1d3296d3facec92",
+          "symbol": "process_weights_after_loading",
+          "line": 107
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py",
+          "sha256": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+          "symbol": "AscendW4A8DynamicLinearMethod.__init__",
+          "line": 94
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py",
+          "sha256": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+          "symbol": "AscendW4A8DynamicLinearMethod.apply",
+          "line": 183
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py",
+          "sha256": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+          "symbol": "AscendW4A8DynamicLinearMethod.process_weights_after_loading",
+          "line": 198
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "symbol": "AscendW8A8DynamicLinearMethod.__init__",
+          "line": 57
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "symbol": "AscendW8A8DynamicLinearMethod.apply",
+          "line": 74
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "symbol": "AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+          "line": 126
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "ordinary_paged_kv",
+      "stage": "after_cache_allocation_then_each_execution_step",
+      "actual_fields": [
+        "get_attention_context(layer_name): metadata, actual layer, kv_cache, layer_slot_mapping",
+        "actual layer.impl",
+        "actual metadata block table and sequence lengths"
+      ],
+      "boundary": "actual impl.do_kv_cache_update or active fused write entry",
+      "conditions": [
+        "slot_mapping is read from the current step, never inferred from tensor shape.",
+        "A sharing layer can skip writes; do not invent an independent write.",
+        "No metadata means profiling/dummy phase: no injection or consumer pass.",
+        "Bind allocated views only; incomplete allocation stays pending."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "symbol": "process_weights_after_loading",
+          "line": 846
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "symbol": "do_kv_cache_update",
+          "line": 1531
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "symbol": "reshape_and_cache",
+          "line": 1553
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "symbol": "_reshape_and_cache",
+          "line": 2084
+        },
+        {
+          "path": "vllm/vllm/model_executor/layers/attention/attention.py",
+          "sha256": "04fa9a1acb71217c7b9815e193198f6b69f12019c84a8a989b8d7e87544f8bda",
+          "symbol": "get_attention_context",
+          "line": 731
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "recurrent_gdn_state",
+      "stage": "after_cache_allocation_then_each_execution_step",
+      "actual_fields": [
+        "forward_context.no_compile_layers[layer_name]",
+        "self.kv_cache[0] conv state",
+        "self.kv_cache[1] recurrent state",
+        "metadata.spec_state_indices_tensor",
+        "metadata.non_spec_state_indices_tensor",
+        "metadata.num_actual_tokens"
+      ],
+      "boundary": "active _forward_core state read/write operation",
+      "conditions": [
+        "Recurrent state indices are not paged slot_mapping.",
+        "Resolve speculative/non-speculative and prefill/decode branches from this step.",
+        "Shared cache specification does not make conv and recurrent state the same role."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm-ascend/vllm_ascend/ops/gdn.py",
+          "sha256": "4e0663d014503b49ce68e36b95a4dd728e33671983d4d8788db0dbfb9cea64f6",
+          "symbol": "_forward_core",
+          "line": 149
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "norm",
+      "stage": "after_patches_and_each_call",
+      "actual_fields": [
+        "actual module class",
+        "active forward/forward_oot callable",
+        "actual residual argument"
+      ],
+      "boundary": "one of ordinary Norm, Add+Norm or the actually selected fused entry",
+      "conditions": [
+        "Tensor/tuple return and in-place residual behavior follow the active branch.",
+        "Do not install both outer module and inner fused mutations for one event."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+          "symbol": "forward_oot",
+          "line": 63
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+          "symbol": "forward_oot",
+          "line": 90
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+          "symbol": "forward_oot",
+          "line": 199
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "rope",
+      "stage": "after_patches_and_each_call",
+      "actual_fields": [
+        "active callable",
+        "positions",
+        "cos_sin",
+        "actual q/k operands",
+        "gate branch"
+      ],
+      "boundary": "standalone rotary or selected split_qkv_rmsnorm_mrope entry",
+      "conditions": [
+        "The new stack has additional positions/weight_offset arguments.",
+        "The separate gate-output variant mutates an output buffer; it is not a read operand.",
+        "Shared rotary object requires call association, not repeated mutation per alias."
+      ],
+      "source_evidence": [
+        {
+          "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+          "sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+          "symbol": "triton_split_qkv_rmsnorm_mrope",
+          "line": 282
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "communication",
+      "stage": "after_distributed_initialization_then_each_call",
+      "actual_fields": [
+        "get_tp_group()",
+        "get_ep_group() when present",
+        "group.ranks",
+        "group.rank_in_group",
+        "group.world_size",
+        "group.device_group",
+        "actual communicator"
+      ],
+      "boundary": "the selected collective entry and its actual group",
+      "conditions": [
+        "Do not derive EP membership from TP size.",
+        "Group creation or callable availability alone is not an executed collective."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm/vllm/distributed/parallel_state.py",
+          "sha256": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+          "symbol": "GroupCoordinator.__init__",
+          "line": 387
+        },
+        {
+          "path": "vllm/vllm/distributed/parallel_state.py",
+          "sha256": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+          "symbol": "GroupCoordinator.all_reduce",
+          "line": 641
+        },
+        {
+          "path": "vllm/vllm/distributed/parallel_state.py",
+          "sha256": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+          "symbol": "get_tp_group",
+          "line": 1368
+        },
+        {
+          "path": "vllm/vllm/distributed/parallel_state.py",
+          "sha256": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+          "symbol": "get_ep_group",
+          "line": 1400
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/distributed/parallel_state.py",
+          "sha256": "40199b8d1be13c6665a3a31c4b0b4cfbe1996d0e16a8a8da8d8a5aec6930f4be",
+          "symbol": "get_mc2_group",
+          "line": 141
+        }
+      ],
+      "implemented": false
+    },
+    {
+      "component": "sampling",
+      "stage": "after_platform_patches_then_each_step",
+      "actual_fields": [
+        "actual runner sampler",
+        "actual active sampling callable",
+        "request seed and position",
+        "temperature and request-row mapping"
+      ],
+      "boundary": "V1 exponential sampling or actual selected V2 implementation",
+      "conditions": [
+        "The new Ascend stack substitutes categorical_sample for the gumbel_sample entry.",
+        "Dispatch name is not enough to claim the exponential-noise mechanism exists.",
+        "Keep V1/V2 adapters and their semantics distinct."
+      ],
+      "source_evidence": [
+        {
+          "path": "vllm/vllm/v1/sample/ops/topk_topp_sampler.py",
+          "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+          "symbol": "random_sample",
+          "line": 447
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/sample/sampler.py",
+          "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+          "symbol": "random_sample",
+          "line": 20
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/sample/sampler.py",
+          "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+          "symbol": "AscendSampler.__init__",
+          "line": 74
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/sample/sampler.py",
+          "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+          "symbol": "AscendTopKTopPSampler.__init__",
+          "line": 111
+        },
+        {
+          "path": "vllm-ascend/vllm_ascend/sample/sampler.py",
+          "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+          "symbol": "AscendTopKTopPSampler.forward_native",
+          "line": 122
+        }
+      ],
+      "implemented": false
+    }
+  ],
+  "qualification_granted": false
+}

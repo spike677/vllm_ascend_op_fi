@@ -1058,7 +1058,13 @@
         "isolation_removed": false,
         "max_window_seconds": 7200,
         "fault_active": false,
-        "completed": [],
+        "completed": [
+          "activation.swiglu_precision",
+          "mlp.contribution_loss",
+          "norm.output_gain",
+          "projection.nonfinite",
+          "norm.variance_over"
+        ],
         "failed_items": [],
         "cards": [
           2,
@@ -1090,11 +1096,6 @@
           "quant.batch_scale_crowding"
         ],
         "remaining_names": [
-          "activation.swiglu_precision",
-          "mlp.contribution_loss",
-          "norm.output_gain",
-          "projection.nonfinite",
-          "norm.variance_over",
           "norm.variance_under",
           "activation.bitflip_sign",
           "activation.bitflip_exponent",
@@ -1112,17 +1113,64 @@
           "quant.rounding_bias",
           "quant.batch_scale_crowding"
         ],
-        "heartbeat": "2026-12-10T11:03:28.369898+00:00",
-        "elapsed_seconds": 411.55937414099753,
+        "heartbeat": "2026-12-10T11:21:43.006037+00:00",
+        "elapsed_seconds": 1506.1955174309987,
         "available_names": 56,
         "step1_seconds": 275.68194496800425,
-        "phase": "effect_baseline",
-        "item": "activation.swiglu_precision",
+        "phase": "baseline",
+        "item": "norm.variance_under",
         "role_trials_completed": 6,
         "injection_attempted": false,
-        "clean_failed": false
+        "clean_failed": false,
+        "case": 15
       },
-      "items": [],
+      "items": [
+        {
+          "name": "activation.swiglu_precision",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 0.0005960461746936248,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "mlp.contribution_loss",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 8.251659075983396,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "norm.output_gain",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 14.742809119210852,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "projection.nonfinite",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": null,
+          "measurement": "RESTORED"
+        },
+        {
+          "name": "norm.variance_over",
+          "controller_status": "PASSED",
+          "answer_changed": true,
+          "restored": true,
+          "audit_zero": true,
+          "delta_nll": 16.54698710934117,
+          "measurement": "RESTORED"
+        }
+      ],
       "independent_review_pending": true,
       "independent_review_sha256": null,
       "independent_status": null,
@@ -1130,5 +1178,5 @@
     }
   },
   "qualification_granted": false,
-  "updated_at": "2026-12-10T19:02:46.708846+08:00"
+  "updated_at": "2026-12-10T19:21:03.353875+08:00"
 }
