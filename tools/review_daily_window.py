@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -17,6 +18,27 @@ ZERO=('active_hooks','kv_leases','method_pins','snapshots','native_regions','hcc
 
 def read(path):return json.loads(path.read_bytes())
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def review_measurements(baseline,fault,restored):
+    """Independent fixed-prefix aggregation, including B8 replica identity."""
+    assert len(baseline)==len(fault)==len(restored)>0,'MEASUREMENT_COUNT'
+    identity=lambda r:(r['question'],r.get('replica'),r['position'],r['token_id'],r['prefix_sha256'])
+    assert len({identity(r) for r in baseline})==len(baseline),'MEASUREMENT_DUPLICATE_REFERENCE'
+    for b,f,r in zip(baseline,fault,restored):
+        assert identity(b)==identity(f)==identity(r),'MEASUREMENT_REFERENCE_CHANGED'
+        assert b['rank_scores']==r['rank_scores'],'MEASUREMENT_LOGITS_NOT_RESTORED'
+    def metric(rows):
+        if any(r['score']['status']!='FINITE' for r in rows):
+            return dict(status='UNDEFINED_NONFINITE_LOGITS',nll=None,ppl=None)
+        values=[r['score']['logprob'] for r in rows]
+        assert all(type(v) in (int,float) and math.isfinite(v) for v in values),'FINITE_SCORE_INVALID'
+        nll=-sum(values)/len(values)
+        return dict(status='FINITE',nll=nll,ppl=math.exp(nll) if nll<709 else None)
+    b,f,r=map(metric,(baseline,fault,restored))
+    delta=f['nll']-b['nll'] if f['nll'] is not None and b['nll'] is not None else None
+    return dict(status='RESTORED',baseline=b,fault=f,restored=r,delta_nll=delta,
+        ppl_ratio=math.exp(delta) if delta is not None and delta<709 else None)
 
 
 def audit(rows):
@@ -106,9 +128,8 @@ def review(root):
             inject_seconds=read(folder/'inject.json')['seconds'],clean_seconds=read(folder/'clean.json')['seconds'])
         metric_path=folder/'effect-report.json'
         if metric_path.exists():
-            from dcatpfi_tools.b3_effect import compare
             directory=folder/'effect-validation4'
-            metric=compare(*(read(directory/(stage+'.json')) for stage in ('baseline','fault','restored')))
+            metric=review_measurements(*(read(directory/(stage+'.json')) for stage in ('baseline','fault','restored')))
             saved=read(metric_path)
             for key in ('delta_nll','ppl_ratio','baseline','fault','restored'):assert metric[key]==saved[key],'MEASUREMENT_REPLAY_DIFF'
             result.update(delta_nll=metric['delta_nll'],ppl_ratio=metric['ppl_ratio'],measurement_status=metric['status'])

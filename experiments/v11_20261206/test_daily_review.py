@@ -1,9 +1,21 @@
 import copy
 import unittest
-from tools.review_daily_window import flatten,audit
+from tools.review_daily_window import flatten,audit,review_measurements
 
 
 class DailyReviewTests(unittest.TestCase):
+    def test_measurement_replay_checks_batch_replica_and_nonfinite(self):
+        rows=[dict(question=0,replica=i,position=0,token_id=7,prefix_sha256='a'*64,
+                   rank_scores=[{'rank':0,'sha256':'b'*64},{'rank':1,'sha256':'b'*64}],
+                   score=dict(status='FINITE',logprob=-1.0)) for i in range(2)]
+        fault=copy.deepcopy(rows)
+        for r in fault:r['score']['logprob']=-2.0
+        self.assertEqual(review_measurements(rows,fault,rows)['delta_nll'],1.0)
+        fault[1]['replica']=0
+        with self.assertRaisesRegex(AssertionError,'REFERENCE_CHANGED'):review_measurements(rows,fault,rows)
+        fault=copy.deepcopy(rows);fault[0]['score'].update(status='NONFINITE',logprob=None)
+        self.assertIsNone(review_measurements(rows,fault,rows)['ppl_ratio'])
+
     def output(self):
         return dict(nonfinite=False,choices=[dict(index=i,text=str(i),message=None,finish_reason='length') for i in range(8)],
             logits=[dict(rank=r,requests=[dict(index=[i],steps=[dict(logits_sha256='a'*64,request_row_join=True)]) for i in reversed(range(8))]) for r in (0,1)])

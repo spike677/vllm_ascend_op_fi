@@ -25,6 +25,23 @@ def write(path,value):
     tmp.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n');tmp.replace(path)
 
 
+def load_measurement(directory):
+    """Use the same import order during device-free preflight and execution."""
+    import importlib.util
+    directory=Path(directory)
+    sources=json.loads((directory/'measurement-manifest.json').read_bytes())
+    order=('b3_effect_batch.py','b3_effect_policy.py','b3_effect.py')
+    assert set(sources)==set(order),'MEASUREMENT_TOOL_SET'
+    for filename,expected in sources.items():
+        assert digest(directory/filename)==expected,'MEASUREMENT_TOOL_SHA:'+filename
+    for filename in order:
+        qualified='dcatpfi_tools.'+('p2_measure' if filename=='b3_effect.py' else Path(filename).stem)
+        spec=importlib.util.spec_from_file_location(qualified,directory/filename)
+        module=importlib.util.module_from_spec(spec);sys.modules[qualified]=module;spec.loader.exec_module(module)
+    assert len(module.QUESTIONS)==4
+    return module.Measure,sources
+
+
 def answers(rows):
     return [[(c['index'],c.get('text'),c.get('message')) for c in row['choices']] for row in rows]
 
@@ -111,16 +128,8 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None):
     from contract_foundation_window import zero
     from fault_injection.b3.entry_contract_catalog import REGISTRY
     if with_measure:
-        import importlib.util
         directory=Path(__file__).resolve().parent
-        sources=json.loads((directory/'measurement-manifest.json').read_bytes())
-        for filename,expected in sources.items():
-            path=directory/filename
-            assert digest(path)==expected,'MEASUREMENT_TOOL_SHA:'+filename
-            qualified='dcatpfi_tools.'+('p2_measure' if filename=='b3_effect.py' else path.stem)
-            spec=importlib.util.spec_from_file_location(qualified,path)
-            module=importlib.util.module_from_spec(spec);sys.modules[qualified]=module;spec.loader.exec_module(module)
-        Measure=sys.modules['dcatpfi_tools.p2_measure'].Measure
+        Measure,sources=load_measurement(directory)
         write(root/'measurement-tool-identity.json',dict(files=sources,scope='HOST_ONLY_SCORING_TOOL',worker_candidate_unchanged=True))
     w.ROOT=root;w.CANDIDATE=CANDIDATE;w.PORT=PORT;w.CONTAINER=name;w.START=start;w.STATE=state;w.state=save
     names=tuple(m.NAMES)+tuple(q.NAMES)
