@@ -4,14 +4,14 @@
 
 P1：DEVICE_WINDOW_RUNNING；固定候选 p3-components-r3-20261210。
 CPU：812 项，失败 0，错误 0，跳过 4（服务依赖需镜像内补验）。
-P2：RUNNING；P3 离线规则表已生成，未接入固定候选、未做试注入。
+P2：RUNNING；P3 核心已接入独立开发候选并通过 CPU/双镜像无设备检查，NPU 待验证。
 下一步：Monitor P2 and review originals; continue the authorized sequence
 
 下文 V3/V0 数字保留为历史计划和原件记录，当前执行已由 P1–P4 替代。
 
 生成器：`tools/generate_current_evidence_state.py`。输入SHA见 `current-evidence-index.json`。
 
-这是已归档证据的汇总，不替代原件复审；状态时点：2026-12-10T04:18:21.372249+00:00
+这是已归档证据的汇总，不替代原件复审；状态时点：2026-12-10T05:12:09.957628+00:00
 
 | 口径 | 数量 | 判据 |
 |---|---:|---|

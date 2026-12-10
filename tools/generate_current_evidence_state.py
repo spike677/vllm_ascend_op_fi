@@ -119,6 +119,8 @@ def generate(index, sources):
         phase_reports={phase:dict(evidence=path,report=sources[path])
                        for phase,path in index.get('phase_reports',{}).items()},
         qualification_granted=False)
+    if index.get('p3_core_state'):
+        state['p3_core']=sources[index['p3_core_state']]
     if index.get('daily_plan_state'):
         state['daily_plan']=sources[index['daily_plan_state']]
         state['as_of']=state['daily_plan']['updated_at']
@@ -154,7 +156,7 @@ def markdown(state, progress):
         current=['## 当前 P1–P4', '',
             'P1：'+plan['status']+'；固定候选 '+plan['candidate']['name']+'。',
             f"CPU：{cpu['tests']} 项，失败 {cpu['failures']}，错误 {cpu['errors']}，跳过 {cpu['skipped']}（服务依赖需镜像内补验）。",
-            'P2：'+next(s['status'] for s in plan['steps'] if s['id']=='P2')+'；P3 离线规则表已生成，未接入固定候选、未做试注入。',
+            'P2：'+next(s['status'] for s in plan['steps'] if s['id']=='P2')+('；P3 核心已接入独立开发候选并通过 CPU/双镜像无设备检查，NPU 待验证。' if state.get('p3_core') else '；P3 离线规则表已生成，未接入固定候选、未做试注入。'),
             '下一步：'+plan['next_action'], '',
             '下文 V3/V0 数字保留为历史计划和原件记录，当前执行已由 P1–P4 替代。', '']
         lines[2:2]=current

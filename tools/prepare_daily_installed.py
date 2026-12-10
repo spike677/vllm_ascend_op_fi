@@ -17,6 +17,9 @@ def main(revision,attempt='r1'):
                       'run_installed.py':ROOT/'tools/run_daily_installed.py'})
     elif attempt == 'r3':
         files['daily_image_checks.py']=ROOT/'tools/daily_image_checks.py'
+        if revision.startswith('p3-core-'):
+            files['daily_image_checks.py']=ROOT/'tools/p3_core_image_checks.py'
+            files['base_daily_image_checks.py']=ROOT/'tools/daily_image_checks.py'
     else:
         assert attempt=='r1','UNKNOWN_CHECK_ATTEMPT'
     hashes={n:sha(p) for n,p in files.items()}

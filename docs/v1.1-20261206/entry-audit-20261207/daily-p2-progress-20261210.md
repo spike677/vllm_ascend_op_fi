@@ -1,6 +1,6 @@
 # P2 逐项进度（自动生成）
 
-截至 2026-12-10T04:18:21.372249+00:00。控制器通过与独立复核分开；空缺指标不记为零。
+截至 2026-12-10T05:12:09.957628+00:00。控制器通过与独立复核分开；空缺指标不记为零。
 
 当前窗口：dcat-daily-w03 / 026 / ITEM_RUNNING。下表按完成项列出，尚未完成的项不计通过。
 
@@ -40,6 +40,15 @@
 | w02 | quant.rounding_bias | INDEPENDENTLY_PASSED | True | 9.452/3.570 | 14.451257962733358 | 1888433.0379963524 | RESTORED |
 | w03 | mlp.contribution_loss | CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW | True | 5.791/2.501 | 8.251659075983396 | 3833.981414261556 | RESTORED |
 | w03 | activation.bitflip_sign | CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW | True | 7.794/3.058 | -5.4691803583104784e-05 | 0.9999453096919864 | RESTORED |
+| w03 | activation.zero | CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW | True | 7.996/3.087 | 12.400777813724346 | 242990.54539453748 | RESTORED |
+| w03 | activation.random | CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW | True | 8.623/3.288 | 14.618469495326131 | 2232135.9169632564 | RESTORED |
+| w03 | activation.precision | CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW | True | 8.389/3.236 | 14.161847805096196 | 1413879.3621822656 | RESTORED |
+| w03 | projection.input_attenuation | CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW | True | 8.020/3.036 | 7.077882248908132 | 1185.455358944388 | RESTORED |
+| w03 | quant.scale_overestimate | CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW | True | 8.235/2.990 | 14.89896895363912 | 2954881.0483278236 | RESTORED |
+| w03 | quant.activation_requant | CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW | True | 9.464/3.425 | 13.958440950986864 | 1153649.4968166896 | RESTORED |
+| w03 | quant.saturation | CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW | True | 10.315/3.513 | 9.683118080212163 | 16044.44688492527 | RESTORED |
+| w03 | quant.requant_path | CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW | True | 8.915/3.021 | 8.73035569319656 | 6187.928723954788 | RESTORED |
+| w03 | quant.scale_transfer_corruption | CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW | True | 8.506/2.956 | 7.077882248908132 | 1185.455358944388 | RESTORED |
 
 ## 失败项（不计通过）
 
@@ -57,6 +66,8 @@
 | w02 | quant.batch_scale_crowding | ValueError:B3_EFFECT_ACTUAL_B8_NOT_OBSERVED | 0 | True |
 | w03 | projection.nonfinite | HTTPError:HTTP Error 500: Internal Server Error | 0 | True |
 | w03 | activation.bitflip_exponent | HTTPError:HTTP Error 500: Internal Server Error | 0 | True |
+| w03 | activation.nan | HTTPError:HTTP Error 500: Internal Server Error | 0 | True |
+| w03 | activation.inf | HTTPError:HTTP Error 500: Internal Server Error | 0 | True |
 
 ## 窗口收尾复核
 
