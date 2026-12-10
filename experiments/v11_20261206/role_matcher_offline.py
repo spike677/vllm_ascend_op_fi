@@ -9,8 +9,9 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import os
 
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(os.environ.get('DCAT_P3_FACTS_ROOT',str(Path(__file__).resolve().parents[2])))
 DOCS=ROOT/'docs/v1.1-20261206/entry-audit-20261207'
 
 

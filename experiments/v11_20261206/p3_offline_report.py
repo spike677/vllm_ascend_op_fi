@@ -3,12 +3,13 @@ from collections import Counter
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import role_matcher_offline as legacy
 from p3_role_rules import RuleMatcher, RULES, observe
 
-ROOT = Path(__file__).resolve().parents[2]
-DOCS = ROOT / 'docs/v1.1-20261206/entry-audit-20261207'
+ROOT = Path(os.environ.get('DCAT_P3_FACTS_ROOT',str(Path(__file__).resolve().parents[2])))
+DOCS = Path(__file__).resolve().parents[2] / 'docs/v1.1-20261206/entry-audit-20261207'
 
 
 def sha(path):

@@ -44,6 +44,12 @@ class RoleRulesTests(unittest.TestCase):
         result = matcher.candidates('decoder.mlp_output', [dict(role='decoder.mlp_output', path=root, confidence=1)])
         self.assertEqual(result['candidates'][0]['confirmation'], 'PENDING_BOUNDED_TRIAL')
 
+    def test_discovery_does_not_expand_original_projection_scope(self):
+        modules=[module('model.layers.0.'+name) for name in ('o_proj','gate_up_proj','qkv_proj')]
+        facts={m['path']:{'quant_pairs':1} for m in modules}
+        result=RuleMatcher(dict(modules=modules),facts).candidates('decoder.dynamic_quant_projection')
+        self.assertEqual([c['path'] for c in result['candidates']],['model.layers.0.o_proj','model.layers.0.gate_up_proj'])
+
     def test_quant_pair_requires_same_frame_site_and_tensor(self):
         dq = dict(sequence=1, frame=1, kind='operator', name='npu::npu_dynamic_quant', module_stack=['site'], inputs={}, outputs=[tensor()])
         qm = dict(sequence=2, frame=1, kind='operator', name='npu::npu_quant_matmul', module_stack=['site'], inputs={'x': [tensor()]}, outputs=[])

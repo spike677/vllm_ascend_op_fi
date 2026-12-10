@@ -9,8 +9,8 @@ import sys
 import time
 import urllib.request
 import uuid
-from .b3_registry import NAMES
-from .b3_public_names import internal_name
+from .b3_public_names import PUBLIC,internal_name
+NAMES=frozenset(PUBLIC)
 
 QUESTIONS=('What is 2 + 2? Reply with only the number.',
            'Sort 3, 1, 2 in ascending order. Reply with only the numbers.',

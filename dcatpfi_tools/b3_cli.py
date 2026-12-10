@@ -96,7 +96,9 @@ def render(values,result):
             lines.append('张量变化（各 rank 逐次累计）：'+str(sum(e['changed_elements'] for e in effects))+' 个元素；最大有限差 '+str(max(maxima) if maxima else None)+
                 '；NaN/Inf '+str(sum(e.get('after_nonfinite',0) for e in effects)))
     if 'delta_nll' in measured:
-        lines.append('效果：ΔNLL='+str(measured['delta_nll'])+'；PPL 比值='+str(measured['ppl_ratio']))
+        if measured.get('fault',{}).get('status')=='UNDEFINED_NONFINITE_LOGITS':
+            lines.append('效果：出现非有限 logits，ΔNLL 和 PPL 比值未定义')
+        else:lines.append('效果：ΔNLL='+str(measured['delta_nll'])+'；PPL 比值='+str(measured['ppl_ratio']))
         changed=measured.get('answer_changes')
         if changed is not None:
             questions={r['question'] for r in changed}

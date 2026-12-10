@@ -122,8 +122,7 @@ class RuleMatcher:
                       'quant_column': lambda m: any(t.rsplit('.', 1)[-1] == 'ColumnParallelLinear' for t in m.get('mro', ())) and m['geometry'].get('gather_output') is False,
                       'native_geometry': self._native_geometry}
         select = predicates[family]
-        return [m['path'] for m in self.modules if self._quant(m) and
-                (select(m) if self.compatibility or family != 'quant' else True)]
+        return [m['path'] for m in self.modules if self._quant(m) and select(m)]
 
     def _quant(self, module):
         if self.compatibility:
