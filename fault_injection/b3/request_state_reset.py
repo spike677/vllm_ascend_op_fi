@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 
 SOURCE_HASHES = {'vllm.v1.worker.utils': ['1728dbbac7b8bf70f82679babeecaaef1901711b7244e9a6f61565e7374e125e', 'cdfcaa1dec57a2ce8751bed12aa21cbca10b2131ca66ee2dda86ec1076e7f753'], 'vllm.v1.kv_cache_interface': ['73b5967f23ff2d4526b984cf90c1203e550575e5f329650c8899269b8f78edcf', '93b5400d321a721d2b117ea0eeb528c867588e1bb2fc05b0cfc57eb7a8774e35'], 'vllm_ascend.worker.model_runner_v1': ['4699af75ac8b4b55283d55190365e93d13820a05888bfa65aea8746deabc4d3a'], 'vllm_ascend.worker.v2.model_runner': ['d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066']}  # Populated from the two archived installed-source manifests.
+SOURCE_HASHES['vllm_ascend.core.kv_cache_compat'] = ['a70b4cfce846d8405c037782efbf9cba6f2397d70b41aa0d05897402f7508527']
 
 
 def require(ok, code):
@@ -18,6 +19,8 @@ def require(ok, code):
 
 def verify_sources(runtime):
     modules = ('vllm.v1.worker.utils', 'vllm.v1.kv_cache_interface', type(runtime.runner).__module__)
+    if type(runtime.runner).__module__ == 'vllm_ascend.worker.v2.model_runner':
+        modules += ('vllm_ascend.core.kv_cache_compat',)
     result = {}
     for name in modules:
         module = sys.modules.get(name)
@@ -66,9 +69,20 @@ def prepare(runtime):
             specs = getattr(spec, 'kv_cache_specs', None)
         for name in group.layer_names:
             item = specs[name] if isinstance(specs, dict) else spec
-            require(type(item).__module__ == 'vllm.v1.kv_cache_interface'
-                and type(item).__name__ in ('FullAttentionSpec', 'MambaSpec'),
-                'P3_STATE_SPEC_UNREVIEWED:' + type(item).__name__)
+            key = (type(item).__module__, type(item).__name__)
+            require(key in {('vllm.v1.kv_cache_interface', 'FullAttentionSpec'),
+                ('vllm.v1.kv_cache_interface', 'MambaSpec'),
+                ('vllm_ascend.core.kv_cache_compat', 'FullAttentionSpec'),
+                ('vllm_ascend.core.kv_cache_compat', 'LegacyMambaSpec')},
+                'P3_STATE_SPEC_UNREVIEWED:' + '.'.join(key))
+            require(not getattr(item, 'is_draft', False)
+                and not getattr(item, 'num_speculative_blocks', 0)
+                and not getattr(item, 'num_prefill_checkpoint_blocks', 0)
+                and getattr(item, 'sliding_window', None) is None
+                and getattr(item, 'attention_chunk_size', None) is None
+                and not getattr(item, 'non_causal', False)
+                and not getattr(item, 'non_causal_multi_token_decode', False),
+                'P3_STATE_SPEC_FEATURE_UNREVIEWED')
             require(name in context, 'P3_STATE_FORWARD_CONTEXT_MISSING')
             values = flatten(context[name].kv_cache)
             require(values and all(t.numel() > 0 for t in values), 'P3_STATE_EMPTY_BINDING')

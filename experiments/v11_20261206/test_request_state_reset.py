@@ -69,3 +69,15 @@ class RequestStateResetTests(unittest.TestCase):
             r.runner.kv_cache_config.kv_cache_groups=[group]
             with self.assertRaises(ValueError):prepare(r)
             self.assertTrue(all(t.count_nonzero()>0 for t in r.runner.kv_caches[0]))
+
+    def test_ascend_compat_specs_and_draft_guard(self):
+        for name in ('FullAttentionSpec','LegacyMambaSpec'):
+            r=runtime();g=r.runner.kv_cache_config.kv_cache_groups[0]
+            g.kv_cache_spec=type(name,(),{'__module__':'vllm_ascend.core.kv_cache_compat'})()
+            self.assertEqual(prepare(r)[0],['state'])
+            g.kv_cache_spec.is_draft=True
+            with self.assertRaisesRegex(ValueError,'SPEC_FEATURE_UNREVIEWED'):prepare(r)
+            self.assertTrue(all(t.count_nonzero()>0 for t in r.runner.kv_caches[0]))
+    def test_same_name_foreign_spec_is_not_accepted(self):
+        r=runtime();r.runner.kv_cache_config.kv_cache_groups[0].kv_cache_spec=type('FullAttentionSpec',(),{'__module__':'other_plugin'})()
+        with self.assertRaisesRegex(ValueError,'SPEC_UNREVIEWED'):prepare(r)
