@@ -11,11 +11,13 @@ aten::max aten::min aten::amax aten::amin aten::argmax aten::argmin aten::topk
 aten::sort aten::_softmax aten::softmax aten::_log_softmax aten::multinomial
 aten::native_layer_norm aten::layer_norm aten::rms_norm aten::convolution
 aten::eq aten::ne aten::lt aten::le aten::gt aten::ge aten::isnan aten::isinf
-npu::npu_rms_norm npu::npu_add_rms_norm npu::npu_quant_matmul
+npu::npu_rms_norm npu::npu_quant_matmul
 npu::npu_dynamic_quant npu::npu_swiglu npu::npu_moe_gating_top_k_softmax
 npu::npu_fused_infer_attention_score npu::npu_fused_infer_attention_score_v2
 vllm::all_reduce'''.split())
 
 
-def known(name):
-    return name in READERS
+def known(schema):
+    from .operator_readers import family
+    name = getattr(schema, "name", schema)
+    return name in READERS or family(schema) is not None

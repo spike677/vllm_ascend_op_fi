@@ -114,6 +114,9 @@ class VerifiedControl(Control):
                     owner=self.owner, generation=self.generation, recipe=definition, digest=digest,
                     request_ids=fault['request_ids'], initial=initial['ranks'],
                     allow_unproven=type(self) is VerifiedControl)
+                if type(self) is VerifiedControl:
+                    from .b3_daily_consumer_result import finalize
+                    evidence = finalize(evidence, baseline, fault, self.members)
                 self.recovery_context = dict(plan=plan, baseline=baseline, measurement=previous_measurement)
                 await self.set_measurement(previous_measurement)
                 return dict(exit_code=0, ranks=statuses, service_healthy=True, mode=self.mode,

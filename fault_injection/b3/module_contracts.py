@@ -17,13 +17,14 @@ from .contract_dataflow import DataflowIndex, SchemaRule
 from .entry_contract_catalog import REGISTRY
 from .environment import fingerprint
 from .foundation_binding import current, require, ZERO
+from .operator_readers import RESIDUAL_ADD_NORM
 
 
 # Full schemas, including argument roles, are reviewed here. A similarly named
 # operator or a different overload does not acquire a numeric-reader role.
 RULES = (
     SchemaRule('npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode="pertoken", float dst_type_max=0.) -> (Tensor, Tensor)', 'numeric', ('input',)),
-    SchemaRule('_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)', 'numeric', ('x1','x2','gamma','beta')),
+    *(SchemaRule(schema, 'numeric', RESIDUAL_ADD_NORM.numeric_arguments) for schema in RESIDUAL_ADD_NORM.schemas),
     # _maybe_chunk_residual_impl only reads x.size(0). Its return belongs to
     # residual, so it cannot propagate x's value or prove its consumption.
     SchemaRule('vllm::maybe_chunk_residual(Tensor x, Tensor residual) -> Tensor', 'metadata', ('x',)),

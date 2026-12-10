@@ -83,9 +83,11 @@ def render(values,result):
         for row in rows:
             value=row.get('value',{})
             for warning in value.get('warnings',value.get('environment',{}).get('warnings',[])):
+                if (result.get('verification',{}).get('code')=='DAILY_READER_UNRECOGNIZED_OUTPUT_CHANGED'
+                        and warning.get('code') in ('UNKNOWN_OPERATOR_OBSERVED','CONSUMPTION_UNPROVEN')):continue
                 text=warning.get('code','SOURCE_IDENTITY_UNVALIDATED')+(':'+warning['key'] if warning.get('key') else '')
                 if text not in warnings:warnings.append(text)
-        if warnings:lines.append('警告：源码身份未验证；'+', '.join(warnings))
+        if warnings:lines.append('警告：'+', '.join(warnings))
     if result['exit_code']==0 and values.verb in ('inject','query','clean') and rows and len(rows)!=2:
         lines.append('警告：当前 TP 组合未验证')
     measured=result.get('measurement',{})
@@ -162,7 +164,8 @@ def _render(values,result):
     elapsed=result.get('elapsed_seconds',0)
     return [f'[已完成] {name} · {elapsed:.3f} 秒',
             '已恢复，可以继续服务' if values.verb=='clean' else
-            '已开启，本次命中和消费已证实' if result.get('verification',{}).get('status')=='HIT_AND_CONSUMER_PROVEN' else '已开启，可发送推理请求']
+            '已开启，本次命中和消费已证实' if result.get('verification',{}).get('status')=='HIT_AND_CONSUMER_PROVEN' else
+            '已注入，读取者未识别（警告）' if result.get('verification',{}).get('code')=='DAILY_READER_UNRECOGNIZED_OUTPUT_CHANGED' else '已开启，可发送推理请求']
 
 
 def main(argv=None):
