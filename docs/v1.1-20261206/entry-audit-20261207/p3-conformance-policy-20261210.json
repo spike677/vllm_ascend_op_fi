@@ -150,5 +150,11 @@
     "path": "docs/v1.1-20261206/entry-audit-20261207/p3-shared-quant-call-review-20261210.json",
     "sha256": "e987f44833c38597cdd3974269039830b3e977e64cb37a0d71cd1e95f1c636ed",
     "reason": "本候选现有权重契约固定 attention.output_projection 的 INT8/scale；现场双 rank 各10个 o_proj 全为BF16无对应量化表示。20个其他INT8投影不能静默代替该对象。"
+  },
+  "framework_fact_decision": {
+    "attachment": "4dffe4f0-5500-43bc-a8fd-ed4ff077e3b0",
+    "sha256": "51090b986bf2a1ba55ae039a1562cde80f8c6419efcb8a3f98d7b3da57b360af",
+    "sequence": "P3 dual-image -> report -> F1/F2 -> shared quant+F4 -> other adaptations and F3",
+    "facts_not_qualification": true
   }
 }

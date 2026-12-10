@@ -1,5 +1,5 @@
 import unittest
-from generate_p3_contract_status import state_for, valid_live, summarize, DEPLOYMENTS
+from generate_p3_contract_status import state_for, valid_live, summarize, completion_units, DEPLOYMENTS
 
 
 def passed():
@@ -43,6 +43,14 @@ class ContractsTest(unittest.TestCase):
         live['original_026'][v['public_name']]=dict(passed=True,evidence={},result={'internal_name':'variant_b'})
         state=state_for(v,'original_026',live,dict(new_model_fia_not_applicable_rows=[]))
         self.assertEqual(state['execution'],'未验证')
+
+    def test_runtime_pass_does_not_invent_framework_component(self):
+        v=dict(contract_axes={'object':'reference object'},current_scope='actual role',difference='different timing',
+            deployments={d:dict(conformance='效果代理',execution='实机复核通过',evidence=[]) for d in DEPLOYMENTS})
+        units=completion_units(v,{'deployments':{d:{} for d in DEPLOYMENTS}})
+        self.assertIsNone(units['original_026']['component']['value'])
+        self.assertEqual(units['original_026']['component']['status'],'unknown')
+        self.assertEqual(units['original_026']['object']['implementation_scope'],'actual role')
 
 
 if __name__=='__main__':unittest.main()

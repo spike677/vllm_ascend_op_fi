@@ -108,6 +108,26 @@ def summarize(contracts, generics):
     return result
 
 
+def completion_units(variant, policy):
+    """Framework components stay unknown until instantiated F1 evidence exists."""
+    return {dep:dict(
+        component=dict(status='unknown',value=None,
+            candidate_role_hint=variant.get('current_scope',variant.get('scope')),
+            reason='等待 F1 实例化框架事实；角色名和 recipe 不能代替组件证据'),
+        object=dict(contract_object=variant['contract_axes']['object'],
+            implementation_scope=variant.get('current_scope',variant.get('scope')),
+            difference=variant.get('difference')),
+        fault_category=variant.get('fault_category',variant.get('parameters',{}).get('mode')),
+        execution=dict(entry_hint=variant.get('entry_type','site_adapter'),
+            actual_path_status=('observed_pending_F1_component_join' if variant['deployments'][dep]['execution']=='实机复核通过' else 'unknown'),
+            reason='实际调用证据与 F1 声明关联；不从基类声明推断命中'),
+        deployment=dict(policy['deployments'][dep],
+            additional_framework_configuration='unknown until F1: EP, graph, prefix cache, speculative mode'),
+        conformance=variant['deployments'][dep]['conformance'],
+        execution_validation=variant['deployments'][dep]['execution'],
+        evidence=variant['deployments'][dep]['evidence']) for dep in DEPLOYMENTS}
+
+
 def generate():
     seed_path = DOC/'fault-contracts-41.source.json'
     seed = read(seed_path)
@@ -146,6 +166,7 @@ def generate():
                 proxy = impl['fidelity']=='effect_proxy' or override.get('conformance')=='效果代理'
                 variant = dict(public_name=name, internal_name=impl['internal_name'],
                     ambiguous_public_name=public_counts[name]>1,
+                    fault_category=impl['handler'],entry_type=impl['entry_type'],
                     static_conformance='效果代理' if proxy else '未验证',
                     difference=override.get('reason', impl['difference']),
                     contract_axes=dict(original['equivalence_criteria']),
@@ -156,6 +177,7 @@ def generate():
                     assert reviewed['internal_name']==impl['internal_name'], 'SEMANTIC_VARIANT_MISMATCH'
                     variant['semantic_review']=reviewed
                 variant['deployments'] = {d:state_for(variant,d,live,policy,row=row['row']) for d in DEPLOYMENTS}
+                variant['completion_units']=completion_units(variant,policy)
                 row['variants'].append(variant)
         row['deployments'] = {}
         for dep in DEPLOYMENTS:
@@ -172,6 +194,7 @@ def generate():
     for i, item in enumerate(primitives['contracts']):
         v=dict(item, contract_evidence=[reference(primitive_path, '/contracts/'+str(i))])
         v['deployments']={d:state_for(v,d,live,policy,generic=True) for d in DEPLOYMENTS}
+        v['completion_units']=completion_units(v,policy)
         generic.append(v)
     assert sorted(r['row'] for r in contracts)==list(range(1,42))
     assert len(generic)==20 and len({g['public_name'] for g in generic})==20
@@ -179,6 +202,7 @@ def generate():
     body=dict(schema_version=2, status='DOCUMENTATION_ONLY_NO_RUNTIME_ADMISSION',
         source_manifest_sha256=manifest, conformance_states=list(STATES),
         deployment_definitions=policy['deployments'],
+        completion_unit_dimensions=['component','object','fault_category','execution','deployment','conformance','evidence'],
         counting_policy='按内部实现+公开名计变体；同一公开名的不同内部实现不合并。代理静态标注不等于实机通过，另列已通过代理数。库行覆盖按集合统计，不与通用原语混加。',
         evidence_sources=sources, contracts=contracts, generic_contracts=generic,
         summary=summarize(contracts,generic), qualification_granted=False)
