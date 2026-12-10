@@ -1,0 +1,97 @@
+"""Rebuild P3 role and daily conclusions from closed, hashed window originals."""
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+import review_daily_window as daily
+
+ROOT=Path(__file__).resolve().parents[1]
+read=daily.read
+sha=daily.sha
+
+
+def review_positions(reply,bindings,kind):
+    assert reply['exit_code']==0 and reply['code']=='P3_ROLE_VALIDATED','ROLE_NOT_PASSED'
+    assert reply['recovery_proven'] is True and not reply['recovery_required'],'ROLE_NOT_RECOVERED'
+    rows=reply['positions']
+    actual=[(r['rank'],r['site']) for r in rows]
+    expected=[(r['rank'],t['site']) for r in bindings['results'] for t in r['value']['targets']]
+    assert sorted(r['rank'] for r in bindings['results'])==[0,1],'ROLE_BINDING_RANKS'
+    assert all(r['ok'] for r in bindings['results']),'ROLE_BINDING_RPC'
+    assert actual and len(actual)==len(set(actual)) and sorted(actual)==sorted(expected),'ROLE_TARGET_COVERAGE'
+    for r in rows:
+        assert r['binding_progress']=='validated' and r['reason'] is None and r['recovery_proven'],'ROLE_POSITION'
+        assert type(r['failed']) is int and r['failed']==0,'ROLE_FAILURE'
+        assert r['consumed']>0,'ROLE_NO_READER'
+        if r['guarded_nonowner']:
+            assert kind=='weight' and r['applied']==0,'ROLE_INVALID_NONOWNER'
+        else:
+            assert r['applied']>0 and r['value_changed'],'ROLE_NO_CHANGE'
+            if kind!='weight':assert r['applied']==r['consumed'],'ROLE_CONSUMPTION_COUNT'
+    return len(actual)
+
+
+def roles(root):
+    from fault_injection.b3.recipes import recipe
+    from p3_live_checks import physical_recovery
+    results=[]
+    summary=read(root/'p3-role-trials/summary.json')
+    for entry in summary['results']:
+        folder=root/'p3-role-trials'
+        files=[]
+        for path in folder.glob('*.json'):
+            if path.stem.endswith(('-audit','-cache')):continue
+            value=read(path)
+            if isinstance(value,dict) and value.get('role')==entry['role']:files.append((path,value))
+        assert len(files)==1,'ROLE_RECEIPT_AMBIGUOUS'
+        path,reply=files[0];internal=path.stem
+        definition,_=recipe(internal)
+        assert definition['scope']==entry['role'],'ROLE_SCOPE'
+        daily.audit(read(folder/(internal+'-audit.json')))
+        if reply['exit_code']!=0:
+            assert not reply.get('recovery_required'),'ROLE_REFUSAL_UNRECOVERED'
+            results.append(dict(role=entry['role'],status='REFUSED',code=reply.get('code'),receipt_sha256=sha(path)))
+            continue
+        count=review_positions(reply,read(root/'p3-bindings'/(internal+'.json')),definition['kind'])
+        cached=read(folder/(internal+'-cache.json'))
+        assert cached.get('cache_hit') is True and cached['identity_sha256']==reply['identity_sha256'],'ROLE_CACHE_IDENTITY'
+        assert cached['positions']==reply['positions'],'ROLE_CACHE_CHANGED'
+        inject=reply['inject'];clean=reply['cleanup']
+        assert inject['exit_code']==clean['exit_code']==0 and clean['health_check']['bitwise_proven'],'ROLE_CLEAN_FAILED'
+        proof=clean['verification']
+        assert proof['baseline']['output_sha256']==proof['restored']['output_sha256'],'ROLE_OUTPUT_HASH_NOT_RESTORED'
+        assert daily.flatten(proof['baseline']['output'])==daily.flatten(proof['restored']['output']),'ROLE_LOGITS_NOT_RESTORED'
+        daily.audit(proof['audit']['ranks'])
+        physical=physical_recovery(reply,definition['kind'])
+        results.append(dict(role=entry['role'],status='PASSED',positions=count,physical=physical,receipt_sha256=sha(path)))
+    return dict(results=results,remaining_roles=summary['remaining_roles'],qualification_granted=False)
+
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('window');a=p.parse_args()
+    assert a.window.startswith('w') and a.window[1:].isdigit()
+    folder=ROOT/'.codex-tmp/p3-live-20261210'/a.window;root=folder/'originals'/a.window
+    state=read(root/'state.json');revision=state['candidate']
+    assert revision.replace('-','').isalnum()
+    candidate=ROOT/'.codex-tmp/contracts-candidates'/revision
+    daily.MANIFEST=read(candidate/'prepare.json')['source_manifest_sha256']
+    assert sha(candidate/'source-manifest.json')==daily.MANIFEST
+    for name,h in read(candidate/'source-manifest.json').items():assert sha(candidate/'source'/name)==h,'SOURCE_DRIFT:'+name
+    sys.path[:0]=[str(candidate/'source'),str(candidate/'source/experiments/v11_20261206')]
+    assert state['window_closed'] and state['isolation_removed'] and not state['fault_active']
+    assert state['source_manifest_sha256']==daily.MANIFEST
+    for name,h in read(root/'SHA256SUMS.json').items():
+        path=root/name
+        assert path.resolve().is_relative_to(root.resolve()) and sha(path)==h,'ORIGINAL_SHA:'+name
+    result=dict(window=a.window,source_manifest_sha256=daily.MANIFEST,roles=roles(root),qualification_granted=False)
+    if not state.get('role_only'):result['daily']=daily.review(root)
+    else:
+        daily.audit(read(root/'audit-final.json'))
+        result['teardown_failures']=[r for r in read(root/'restoration.json') if r['exit_code']!=0]
+    (folder/'independent-review.json').write_text(json.dumps(result,indent=2)+'\n')
+    print(json.dumps(dict(window=a.window,role_results=[(r['role'],r['status']) for r in result['roles']['results']],
+        daily_passed=result.get('daily',{}).get('passed'),daily_failed=result.get('daily',{}).get('failed'))))
+
+
+if __name__=='__main__':main()

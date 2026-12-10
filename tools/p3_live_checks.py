@@ -1,0 +1,88 @@
+"""Host-only P3 live binding and bounded role trials for a sealed candidate."""
+import json
+from pathlib import Path
+
+
+def physical_recovery(reply,kind):
+    if kind not in ('weight','kv') or reply.get('exit_code')!=0:return dict(required=kind in ('weight','kv'),checked=False)
+    ranks=reply['cleanup']['ranks']
+    assert sorted(r['rank'] for r in ranks)==[0,1],'P3_PHYSICAL_RECOVERY_RANKS'
+    result=[]
+    for row in ranks:
+        value=row['value'];final=value['final']
+        assert row['ok'] and value['restored'] is True,'P3_PHYSICAL_RECOVERY_FAILED'
+        proofs=value['snapshots'] if kind=='weight' else final['kv_restore_proofs']
+        wrote=any(t['applied']>0 for t in final['targets'])
+        if wrote:assert proofs,'P3_PHYSICAL_PROOFS_MISSING'
+        if kind=='kv':assert final.get('kv_proof_records_dropped')==0,'P3_PHYSICAL_PROOF_TRUNCATED'
+        for proof in proofs:
+            assert proof['bytes']>0 and len(proof['before_sha256'])==64 and proof['before_sha256']==proof['restored_sha256'],'P3_PHYSICAL_BYTES_DIFFER'
+            if kind=='kv':assert proof['consumer_reads']>0 and proof['boundary']=='ACTUAL_ENGINE_BEFORE_FREE','P3_KV_LIFECYCLE_UNPROVEN'
+        result.append(dict(rank=row['rank'],proofs=len(proofs),bytes=sum(p['bytes'] for p in proofs)))
+    return dict(required=True,checked=True,ranks=result)
+
+
+def compare_bindings(reference, observed):
+    rows=[]
+    for old in reference['qwen38']['rows']:
+        for variant in old['variants']:
+            internal=variant['internal_name']
+            matches=[r for r in observed[internal]['results'] if r['rank']==old['rank']]
+            assert len(matches)==1,'P3_BINDING_RANK_MISSING'
+            row=matches[0]; value=row.get('value',{})
+            targets=[t['site'] for t in value.get('targets',[])]
+            previous=variant.get('original_targets',variant.get('targets',[]))
+            rows.append(dict(rank=old['rank'],public_name=old['public_name'],internal_name=internal,
+                expected=previous,actual=targets,targets_equal=targets==previous,
+                rpc_ok=row.get('ok') is True,reason=row.get('error'),
+                live_identity_sha256=value.get('identity_sha256'),
+                comparison_scope='same-process object/function identities retained separately; addresses are not cross-process comparable'))
+    return dict(rows=rows,public_names=len({r['public_name'] for r in rows}),
+        exact_target_rows=sum(r['rpc_ok'] and r['targets_equal'] for r in rows),
+        differing_rows=[r for r in rows if not r['rpc_ok'] or not r['targets_equal']],qualification_granted=False)
+
+
+def run(w,m,q,registry,names,first,save,root,reference_path):
+    from fault_injection.b3.recipes import recipe
+    from contract_foundation_window import zero
+    (Path(root)/'p3-bindings').mkdir(parents=True,exist_ok=False)
+    (Path(root)/'p3-role-trials').mkdir(parents=True,exist_ok=False)
+    observed={}
+    save('P3_BINDING_CHECK',phase='live_binding')
+    for internal in registry:
+        value=w.request('/collective_rpc',dict(method='demoncat_b3',args=['role_bindings',{'name':internal}],timeout=170),timeout=180)
+        assert sorted(r['rank'] for r in value['results'])==[0,1],'P3_BINDING_RANK_SET'
+        observed[internal]=value
+        w.save('p3-bindings/'+internal+'.json',value)
+    reference=json.loads(Path(reference_path).read_bytes())
+    comparison=compare_bindings(reference,observed)
+    w.save('p3-live-target-comparison.json',comparison)
+    representatives={};pending={}
+    for internal,entry in registry.items():
+        definition,_=recipe(internal);role=definition['scope']
+        if entry['public_name'] in names:
+            representatives.setdefault(role,(internal,entry['public_name']))
+        else:pending.setdefault(role,[]).append(entry['public_name'])
+    baseline=q.generate(root/'p3-role-trials','baseline',first)
+    results=[]
+    for role,(internal,public) in representatives.items():
+        save('P3_ROLE_TRIAL',phase='role_trial',item=public)
+        reply=w.request('/b3/control',dict(action='trial_role',payload=dict(name=internal,role=role,owner='p3-role-'+str(len(results)))),timeout=300)
+        w.save('p3-role-trials/'+internal+'.json',reply)
+        assert not reply.get('recovery_required'),'P3_ROLE_RECOVERY_REQUIRED'
+        audits=m.rpc('audit');zero(audits)
+        w.save('p3-role-trials/'+internal+'-audit.json',audits)
+        restored=q.generate(root/'p3-role-trials',internal+'-restored',first)
+        assert baseline==restored,'P3_ROLE_OUTPUT_NOT_RESTORED'
+        if reply.get('exit_code')==0:
+            cached=w.request('/b3/control',dict(action='trial_role',payload=dict(name=internal,role=role,owner='p3-role-cache')),timeout=180)
+            w.save('p3-role-trials/'+internal+'-cache.json',cached)
+            assert cached.get('cache_hit') is True and cached.get('identity_sha256')==reply.get('identity_sha256'),'P3_ROLE_CACHE_IDENTITY'
+        definition,_=recipe(internal)
+        physical=physical_recovery(reply,definition['kind'])
+        results.append(dict(role=role,public_name=public,code=reply.get('code'),exit_code=reply.get('exit_code'),physical_recovery=physical,
+            positions=reply.get('positions',[]),output_bitwise_restored=True,all_rank_audit_zero=True))
+    w.save('p3-role-trials/summary.json',dict(results=results,
+        remaining_roles={r:n for r,n in pending.items() if r not in representatives},
+        remaining_reason='Needs its request profile and physical restoration evidence; not validated by R1',qualification_granted=False))
+    save('P3_ROLE_CHECKS_COMPLETE',phase='R1_PENDING',role_trials_completed=len(results))
