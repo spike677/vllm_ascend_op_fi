@@ -57,18 +57,26 @@ def main():
             cpu_receipt_sha256=sha(candidate/'cpu.json'),installed=installed),
         steps=[dict(id='P1',status='INSTALLATION_VERIFIED' if ready else 'CPU_PASSED_INSTALLATION_FIXTURES_MISSING'),
             dict(id='P2',status='RUNNING' if active else 'REVIEW_WINDOW' if window else 'READY' if ready else 'WAITING_P1',windows_started=len(windows)),
-            dict(id='P3',status='OFFLINE_PROTOTYPE_TESTED',historical_equivalence=p3['equivalence']['status'],
+            dict(id='P3',status='STRUCTURAL_LOOP_AND_BACKEND_ADAPTATION_PENDING',historical_equivalence=p3['equivalence']['status'],
                 public_names=p3['equivalence']['public_names'],rank_recipe_rows=len(p3['equivalence']['rows']),
                 native_missing_declarations=sum(r['missing_live_target_declaration'] for r in p3['equivalence']['rows']),
                 source='p3-offline-rule-candidates-20261209.json',source_sha256=sha(DOCS/'p3-offline-rule-candidates-20261209.json'),
-                product_integrated=False,device_confirmation=False),dict(id='P4',status='PENDING')],
+                product_integrated=False,device_confirmation=False,
+                effective_plan='p3-qwen4-prerequisites-20261210.md',
+                effective_plan_sha256=sha(DOCS/'p3-qwen4-prerequisites-20261210.md'),
+                legacy_attribute_prototype_is_current_rule=False,
+                quant_qsa_classification='INJECTION_TOOL_ADAPTATION_GAPS_NOT_MISSING_FRAMEWORK_COMPUTATION',
+                sequence=['P2','P3-a structural loop and Qwen3.8 parity','P3-b nested observation and dataflow rules',
+                          'Qwen4 readonly observation','classified backend adaptation','Qwen4 daily injection']),dict(id='P4',status='PENDING')],
         next_action='Monitor P2 and review originals; continue the authorized sequence' if window else 'Start authorized P2 window' if ready else 'Run scoped image-dependent checks',
         upload_approval=dict(status='LONG_TERM_AUTHORIZED',authority_file=authorization.name,authority_sha256=sha(authorization),
             offline_fixture_bundle='NOT_UPLOADED_BY_OWNER_REQUEST',scope='Project files and approved P1-P4 windows on 124 /home/dcat-*; until revoked'),
         tags=False,LATEST_changed=False,L3_granted=False)
     assert not drift,drift
     (DOCS/'daily-capability-state-20261209.json').write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    lines=['# P2 逐项进度（自动生成）','','截至 '+state['updated_at']+'。控制器通过与独立复核分开；空缺指标不记为零。','',
+    current='无' if not window else str(window.get('container'))+' / '+str(window.get('profile'))+' / '+str(window.get('status'))
+    lines=['# P2 逐项进度（自动生成）','','截至 '+state['updated_at']+'。控制器通过与独立复核分开；空缺指标不记为零。',
+        '','当前窗口：'+current+'。下表按完成项列出，尚未完成的项不计通过。','',
         '| 窗口 | 名字 | 执行记录 | 回答变化 | inject/clean 秒 | ΔNLL | PPL 比值 | 测量状态 |',
         '|---|---|---|---|---:|---:|---:|---|']
     for row in items:

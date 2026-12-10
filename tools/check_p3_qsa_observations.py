@@ -3,9 +3,11 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import hashlib
 import json
+import os
 
-ROOT = Path(__file__).resolve().parents[1]
-DOCS = ROOT / 'docs/v1.1-20261206/entry-audit-20261207'
+CHECKOUT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get('DCAT_P3_FACTS_ROOT', str(CHECKOUT)))
+DOCS = CHECKOUT / 'docs/v1.1-20261206/entry-audit-20261207'
 
 
 def main():
@@ -49,6 +51,7 @@ def main():
     assert matched and all(f['source_sha256'] == qsa_sha for f in matched)
     identities[qsa_path.relative_to(ROOT).as_posix()] = qsa_sha
     result = dict(schema='dcat.p3.qsa-observation-audit.v1', sources=identities, ranks=rows,
+        audit_tool_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         conclusion='Existing capture does not expose inner quantization/cache operations. Absence in capture is not absence of implementation.',
         dispatch_suspension_cause='INFERENCE_PENDING_NESTED_OBSERVER_TEST_AND_DEVICE_CONFIRMATION',
         shared_function_vs_prequantized_data_vs_fused_output='ADAPTATION_GAP_TO_VERIFY',

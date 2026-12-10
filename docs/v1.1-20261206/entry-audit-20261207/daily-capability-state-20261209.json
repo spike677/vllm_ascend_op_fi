@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T02:17:28.346104+00:00",
+  "updated_at": "2026-12-10T02:31:21.816199+00:00",
   "generated_by": "tools/generate_daily_progress.py",
   "authority_sha256": "8562708889b8230a4085440b0ace93754ef848557c644816a52e326f4061735c",
   "P3_addendum_sha256": "eaacfa32a25aa2ff48c62970f231ed707ae1bfb82aca0200baecf42c40a8cc73",
@@ -14,17 +14,24 @@
     "local_product_drift": []
   },
   "window": {
-    "status": "ITEM_RUNNING",
-    "started_at": "2026-12-10T01:19:02.928456+00:00",
-    "container": "dcat-daily-w01",
+    "status": "STARTING",
+    "started_at": "2026-12-10T02:30:51.149511+00:00",
+    "container": "dcat-daily-w02",
     "source_manifest_sha256": "939dec1d9c596ab7d85bcf66f581cb94b0501609a324e53f46219bbef7e4922b",
     "candidate": "daily-r1-20261209",
-    "profile": "qwen4",
+    "profile": "026",
     "window_closed": false,
     "isolation_removed": false,
     "max_window_seconds": 7200,
-    "fault_active": true,
-    "completed": [
+    "fault_active": false,
+    "completed": [],
+    "failed_items": [],
+    "cards": [
+      2,
+      5
+    ],
+    "measure_validation4": true,
+    "planned_names": [
       "activation.swiglu_precision",
       "mlp.contribution_loss",
       "norm.output_gain",
@@ -41,28 +48,43 @@
       "projection.input_attenuation",
       "quant.scale_overestimate",
       "quant.activation_requant",
-      "quant.saturation"
+      "quant.saturation",
+      "quant.requant_path",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias",
+      "quant.batch_scale_crowding"
     ],
-    "failed_items": [],
-    "cards": [
-      2,
-      5
+    "remaining_names": [
+      "activation.swiglu_precision",
+      "mlp.contribution_loss",
+      "norm.output_gain",
+      "projection.nonfinite",
+      "norm.variance_over",
+      "norm.variance_under",
+      "activation.bitflip_sign",
+      "activation.bitflip_exponent",
+      "activation.zero",
+      "activation.random",
+      "activation.precision",
+      "activation.nan",
+      "activation.inf",
+      "projection.input_attenuation",
+      "quant.scale_overestimate",
+      "quant.activation_requant",
+      "quant.saturation",
+      "quant.requant_path",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias",
+      "quant.batch_scale_crowding"
     ],
-    "heartbeat": "2026-12-10T02:18:09.764385+00:00",
-    "elapsed_seconds": 3546.8359821269987,
-    "available_names": 55,
-    "step1_seconds": 307.68576985200343,
-    "item": "quant.requant_path",
-    "phase": "fault",
-    "injection_attempted": true,
-    "clean_failed": false,
-    "case": 13
+    "heartbeat": "2026-12-10T02:32:06.789910+00:00",
+    "elapsed_seconds": 75.64045690798957
   },
   "per_item": [
     {
       "window": "w01",
       "name": "activation.swiglu_precision",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -70,12 +92,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 5.163472480999189,
-      "clean_seconds": 2.177512211012072
+      "clean_seconds": 2.177512211012072,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "mlp.contribution_loss",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -83,12 +106,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 5.258267101002275,
-      "clean_seconds": 2.063959167993744
+      "clean_seconds": 2.063959167993744,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "norm.output_gain",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -96,12 +120,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 5.658317885012366,
-      "clean_seconds": 2.2425449559959816
+      "clean_seconds": 2.2425449559959816,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "projection.nonfinite",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -109,12 +134,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 4.737232910993043,
-      "clean_seconds": 1.8607803939958103
+      "clean_seconds": 1.8607803939958103,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "norm.variance_over",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -122,12 +148,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 5.412617103997036,
-      "clean_seconds": 2.303530174001935
+      "clean_seconds": 2.303530174001935,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "norm.variance_under",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -135,12 +162,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 5.842444444002467,
-      "clean_seconds": 2.303076885000337
+      "clean_seconds": 2.303076885000337,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "activation.bitflip_sign",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -148,12 +176,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 7.117281682003522,
-      "clean_seconds": 2.666615734997322
+      "clean_seconds": 2.666615734997322,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "activation.bitflip_exponent",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -161,12 +190,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 7.043251932991552,
-      "clean_seconds": 2.458545707995654
+      "clean_seconds": 2.458545707995654,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "activation.zero",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -174,12 +204,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 6.88083195600484,
-      "clean_seconds": 2.837703085009707
+      "clean_seconds": 2.837703085009707,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "activation.random",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -187,12 +218,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 7.4310187849914655,
-      "clean_seconds": 2.7077761289983755
+      "clean_seconds": 2.7077761289983755,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "activation.precision",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -200,12 +232,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 7.618906549003441,
-      "clean_seconds": 2.9061452339956304
+      "clean_seconds": 2.9061452339956304,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "activation.nan",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -213,12 +246,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 7.226007732009748,
-      "clean_seconds": 2.5129732620116556
+      "clean_seconds": 2.5129732620116556,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "activation.inf",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -226,12 +260,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 7.021853714992176,
-      "clean_seconds": 2.533019697992131
+      "clean_seconds": 2.533019697992131,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "projection.input_attenuation",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -239,12 +274,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 7.832116399993538,
-      "clean_seconds": 2.6264587459882023
+      "clean_seconds": 2.6264587459882023,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "quant.scale_overestimate",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -252,12 +288,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 7.225830465002218,
-      "clean_seconds": 2.6435805649962276
+      "clean_seconds": 2.6435805649962276,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "quant.activation_requant",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -265,12 +302,13 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 8.49321796600998,
-      "clean_seconds": 2.9896730429900344
+      "clean_seconds": 2.9896730429900344,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     },
     {
       "window": "w01",
       "name": "quant.saturation",
-      "status": "CONTROLLER_PASSED_PENDING_INDEPENDENT_REVIEW",
+      "status": "INDEPENDENTLY_PASSED",
       "answer_changed": true,
       "restored": true,
       "audit_zero": true,
@@ -278,7 +316,64 @@
       "ppl_ratio": null,
       "measurement_status": "PENDING_VALIDATION4",
       "inject_seconds": 8.943486357995425,
-      "clean_seconds": 3.115359110990539
+      "clean_seconds": 3.115359110990539,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
+    },
+    {
+      "window": "w01",
+      "name": "quant.requant_path",
+      "status": "INDEPENDENTLY_PASSED",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4",
+      "inject_seconds": 7.672604010003852,
+      "clean_seconds": 2.601131178002106,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
+    },
+    {
+      "window": "w01",
+      "name": "quant.scale_transfer_corruption",
+      "status": "INDEPENDENTLY_PASSED",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4",
+      "inject_seconds": 7.231009014998563,
+      "clean_seconds": 2.5407151550025446,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
+    },
+    {
+      "window": "w01",
+      "name": "quant.rounding_bias",
+      "status": "INDEPENDENTLY_PASSED",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4",
+      "inject_seconds": 8.710115862006205,
+      "clean_seconds": 3.1485588579962496,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
+    },
+    {
+      "window": "w01",
+      "name": "quant.batch_scale_crowding",
+      "status": "INDEPENDENTLY_PASSED",
+      "answer_changed": true,
+      "restored": true,
+      "audit_zero": true,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4",
+      "inject_seconds": 12.60506396900746,
+      "clean_seconds": 4.021624596003676,
+      "independent_review_sha256": "77b501cf9ce44007528d964264477b7b0912eabbe10d75467274321e917b8b4d"
     }
   ],
   "tests": {
@@ -350,11 +445,11 @@
     {
       "id": "P2",
       "status": "RUNNING",
-      "windows_started": 1
+      "windows_started": 2
     },
     {
       "id": "P3",
-      "status": "OFFLINE_PROTOTYPE_TESTED",
+      "status": "STRUCTURAL_LOOP_AND_BACKEND_ADAPTATION_PENDING",
       "historical_equivalence": "PASS",
       "public_names": 65,
       "rank_recipe_rows": 134,
@@ -362,7 +457,19 @@
       "source": "p3-offline-rule-candidates-20261209.json",
       "source_sha256": "9f6fa6d3b7c15434a4fe8279cc6e4a545ce5fc24b214d12a54a4452eb99207c0",
       "product_integrated": false,
-      "device_confirmation": false
+      "device_confirmation": false,
+      "effective_plan": "p3-qwen4-prerequisites-20261210.md",
+      "effective_plan_sha256": "c82fb6c4fa2073115679dd71f78790bf09212523ca5fdb771fc1b3f45dfc4019",
+      "legacy_attribute_prototype_is_current_rule": false,
+      "quant_qsa_classification": "INJECTION_TOOL_ADAPTATION_GAPS_NOT_MISSING_FRAMEWORK_COMPUTATION",
+      "sequence": [
+        "P2",
+        "P3-a structural loop and Qwen3.8 parity",
+        "P3-b nested observation and dataflow rules",
+        "Qwen4 readonly observation",
+        "classified backend adaptation",
+        "Qwen4 daily injection"
+      ]
     },
     {
       "id": "P4",

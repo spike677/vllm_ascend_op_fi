@@ -1,0 +1,1870 @@
+{
+  "status": "PASSED",
+  "source_manifest_sha256": "939dec1d9c596ab7d85bcf66f581cb94b0501609a324e53f46219bbef7e4922b",
+  "window": "w01",
+  "profile": "qwen4",
+  "raw_manifest_sha256": "11094912da802512226344a58479d0d54dc830bf256d96b7477e6985ede98db4",
+  "passed": 21,
+  "failed": 0,
+  "results": {
+    "activation.swiglu_precision": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 64,
+          "applied": 5760,
+          "consumed": 5760,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 64,
+          "applied": 5760,
+          "consumed": 5760,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 5.163472480999189,
+      "clean_seconds": 2.177512211012072,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "mlp.contribution_loss": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 64,
+          "applied": 6144,
+          "consumed": 6144,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 64,
+          "applied": 6144,
+          "consumed": 6144,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 5.258267101002275,
+      "clean_seconds": 2.063959167993744,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "norm.output_gain": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 128,
+          "applied": 12288,
+          "consumed": 12288,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 128,
+          "applied": 12288,
+          "consumed": 12288,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 5.658317885012366,
+      "clean_seconds": 2.2425449559959816,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "projection.nonfinite": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 1,
+          "applied": 96,
+          "consumed": 96,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 1,
+          "applied": 96,
+          "consumed": 96,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": true,
+          "different_choices": []
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 4.737232910993043,
+      "clean_seconds": 1.8607803939958103,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "norm.variance_over": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 128,
+          "applied": 12288,
+          "consumed": 12288,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 128,
+          "applied": 12288,
+          "consumed": 12288,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 5.412617103997036,
+      "clean_seconds": 2.303530174001935,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "norm.variance_under": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 128,
+          "applied": 12288,
+          "consumed": 12288,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 128,
+          "applied": 12288,
+          "consumed": 12288,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 5.842444444002467,
+      "clean_seconds": 2.303076885000337,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "activation.bitflip_sign": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24064,
+          "consumed": 24064,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24064,
+          "consumed": 24064,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 7.117281682003522,
+      "clean_seconds": 2.666615734997322,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "activation.bitflip_exponent": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": true,
+          "different_choices": []
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 7.043251932991552,
+      "clean_seconds": 2.458545707995654,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "activation.zero": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": true,
+          "different_choices": []
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 6.88083195600484,
+      "clean_seconds": 2.837703085009707,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "activation.random": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            10,
+            11
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 7.4310187849914655,
+      "clean_seconds": 2.7077761289983755,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "activation.precision": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 7.618906549003441,
+      "clean_seconds": 2.9061452339956304,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "activation.nan": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": true,
+          "different_choices": []
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 7.226007732009748,
+      "clean_seconds": 2.5129732620116556,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "activation.inf": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": true,
+          "different_choices": []
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 7.021853714992176,
+      "clean_seconds": 2.533019697992131,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "projection.input_attenuation": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 192,
+          "applied": 18432,
+          "consumed": 18432,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 192,
+          "applied": 18432,
+          "consumed": 18432,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 7.832116399993538,
+      "clean_seconds": 2.6264587459882023,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "quant.scale_overestimate": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 192,
+          "applied": 18432,
+          "consumed": 18432,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 192,
+          "applied": 18432,
+          "consumed": 18432,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 7.225830465002218,
+      "clean_seconds": 2.6435805649962276,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "quant.activation_requant": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 192,
+          "applied": 18432,
+          "consumed": 18432,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 192,
+          "applied": 18432,
+          "consumed": 18432,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 8.49321796600998,
+      "clean_seconds": 2.9896730429900344,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "quant.saturation": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 192,
+          "applied": 16896,
+          "consumed": 16896,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 192,
+          "applied": 16896,
+          "consumed": 16896,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 8.943486357995425,
+      "clean_seconds": 3.115359110990539,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "quant.requant_path": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 192,
+          "applied": 18432,
+          "consumed": 18432,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 192,
+          "applied": 18432,
+          "consumed": 18432,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 7.672604010003852,
+      "clean_seconds": 2.601131178002106,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "quant.scale_transfer_corruption": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 192,
+          "applied": 18432,
+          "consumed": 18432,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 192,
+          "applied": 18432,
+          "consumed": 18432,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 7.231009014998563,
+      "clean_seconds": 2.5407151550025446,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "quant.rounding_bias": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 192,
+          "applied": 18432,
+          "consumed": 18432,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 192,
+          "applied": 18432,
+          "consumed": 18432,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 8.710115862006205,
+      "clean_seconds": 3.1485588579962496,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    },
+    "quant.batch_scale_crowding": {
+      "status": "INDEPENDENTLY_PASSED",
+      "cases": 16,
+      "same_instance_bitwise_restored": true,
+      "audit_zero": true,
+      "answer_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 192,
+          "applied": 2688,
+          "consumed": 2688,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 192,
+          "applied": 2688,
+          "consumed": 2688,
+          "failed": 0
+        }
+      ],
+      "cross_image_c22": {
+        "baseline": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "fault": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "restored": {
+          "equal": false,
+          "different_choices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      },
+      "inject_seconds": 12.60506396900746,
+      "clean_seconds": 4.021624596003676,
+      "delta_nll": null,
+      "ppl_ratio": null,
+      "measurement_status": "PENDING_VALIDATION4"
+    }
+  },
+  "failures": {},
+  "remaining_names": [],
+  "seconds": 4098.0326094929915,
+  "current_deployment_open_names": 0,
+  "qualification_granted": false
+}
