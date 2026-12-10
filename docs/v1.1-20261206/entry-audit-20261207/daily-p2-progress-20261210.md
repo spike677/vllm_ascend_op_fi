@@ -1,6 +1,6 @@
 # P2 逐项进度（自动生成）
 
-截至 2026-12-10T04:12:45.509426+00:00。控制器通过与独立复核分开；空缺指标不记为零。
+截至 2026-12-10T04:18:21.372249+00:00。控制器通过与独立复核分开；空缺指标不记为零。
 
 当前窗口：dcat-daily-w03 / 026 / ITEM_RUNNING。下表按完成项列出，尚未完成的项不计通过。
 
@@ -56,6 +56,7 @@
 | w02 | activation.inf | AssertionError: | 0 | True |
 | w02 | quant.batch_scale_crowding | ValueError:B3_EFFECT_ACTUAL_B8_NOT_OBSERVED | 0 | True |
 | w03 | projection.nonfinite | HTTPError:HTTP Error 500: Internal Server Error | 0 | True |
+| w03 | activation.bitflip_exponent | HTTPError:HTTP Error 500: Internal Server Error | 0 | True |
 
 ## 窗口收尾复核
 

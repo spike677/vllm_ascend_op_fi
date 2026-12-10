@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T04:12:45.509426+00:00",
+  "updated_at": "2026-12-10T04:18:21.372249+00:00",
   "generated_by": "tools/generate_daily_progress.py",
   "authority_sha256": "8562708889b8230a4085440b0ace93754ef848557c644816a52e326f4061735c",
   "P3_addendum_sha256": "eaacfa32a25aa2ff48c62970f231ed707ae1bfb82aca0200baecf42c40a8cc73",
@@ -24,13 +24,14 @@
     "window_closed": false,
     "isolation_removed": false,
     "max_window_seconds": 7200,
-    "fault_active": true,
+    "fault_active": false,
     "completed": [
       "mlp.contribution_loss",
       "activation.bitflip_sign"
     ],
     "failed_items": [
-      "projection.nonfinite"
+      "projection.nonfinite",
+      "activation.bitflip_exponent"
     ],
     "cards": [
       2,
@@ -58,7 +59,6 @@
       "quant.batch_scale_crowding"
     ],
     "remaining_names": [
-      "activation.bitflip_exponent",
       "activation.zero",
       "activation.random",
       "activation.precision",
@@ -73,12 +73,12 @@
       "quant.rounding_bias",
       "quant.batch_scale_crowding"
     ],
-    "heartbeat": "2026-12-10T04:13:28.918624+00:00",
-    "elapsed_seconds": 1170.6894387479988,
+    "heartbeat": "2026-12-10T04:19:06.435335+00:00",
+    "elapsed_seconds": 1508.2061599449953,
     "available_names": 56,
     "step1_seconds": 274.2382516099897,
-    "item": "activation.bitflip_exponent",
-    "phase": "effect_fault",
+    "item": "activation.zero",
+    "phase": "effect_restored",
     "injection_attempted": true,
     "clean_failed": false,
     "case": 15
@@ -3577,6 +3577,92 @@
         "inject.json": "38b7a30094f8db81f0b167ad84aaebe9b30ba4351610f2855ae4243c2e81ef81",
         "clean.json": "e5cfea6dc9a7ced9567ba0ae448e0866c4a860054f9ae4b86c72612a64992428"
       }
+    },
+    {
+      "window": "w03",
+      "name": "activation.bitflip_exponent",
+      "record": {
+        "name": "activation.bitflip_exponent",
+        "first_error": "HTTPError:HTTP Error 500: Internal Server Error",
+        "phase": "effect_fault",
+        "continued": true,
+        "outer_error": "<HTTPError 500: 'Internal Server Error'>",
+        "recovery_proven": true
+      },
+      "clean_exit": 0,
+      "ranks": [
+        {
+          "rank": 0,
+          "ok": true,
+          "restored": true,
+          "audit": {
+            "rank": 0,
+            "owner": null,
+            "active_hooks": 0,
+            "installed_dispatchers": 449,
+            "installed_kv_dispatchers": 48,
+            "kv_leases": 0,
+            "method_pins": 0,
+            "snapshots": 0,
+            "native_regions": 0,
+            "hccl_state": 0,
+            "hccl_buffer_bytes": 0,
+            "hccl_library_sha256": null,
+            "pending": 0,
+            "recovery_required": false
+          },
+          "first_failure": null,
+          "consumer_sites": 0,
+          "operations": [],
+          "first_target": {
+            "name": "language_model.model.layers.0.input_layernorm",
+            "applied": 111,
+            "consumed": 111,
+            "failed": 0
+          },
+          "target_count": 256,
+          "failed_target_count": 0,
+          "failed_targets": []
+        },
+        {
+          "rank": 1,
+          "ok": true,
+          "restored": true,
+          "audit": {
+            "rank": 1,
+            "owner": null,
+            "active_hooks": 0,
+            "installed_dispatchers": 449,
+            "installed_kv_dispatchers": 48,
+            "kv_leases": 0,
+            "method_pins": 0,
+            "snapshots": 0,
+            "native_regions": 0,
+            "hccl_state": 0,
+            "hccl_buffer_bytes": 0,
+            "hccl_library_sha256": null,
+            "pending": 0,
+            "recovery_required": false
+          },
+          "first_failure": null,
+          "consumer_sites": 0,
+          "operations": [],
+          "first_target": {
+            "name": "language_model.model.layers.0.input_layernorm",
+            "applied": 111,
+            "consumed": 111,
+            "failed": 0
+          },
+          "target_count": 256,
+          "failed_target_count": 0,
+          "failed_targets": []
+        }
+      ],
+      "originals": {
+        "first-error.json": "4507a19ce8d500d77b3c5901332a4c7580a9406999f5076eabf47f7fe114adc9",
+        "inject.json": "8d5d3eaf705dd207d465afa0226959591bb9fbbd3ab8d6eedf682a2de6141906",
+        "clean.json": "cbe1a9989488c221662ba11c6e9b07825335eb16356d2beb2b00c896528d33f1"
+      }
     }
   ],
   "window_reviews": [
@@ -3600,7 +3686,7 @@
     }
   ],
   "P3_parallel_additions": {
-    "generated_at": "2026-12-10T04:12:05.656039+00:00",
+    "generated_at": "2026-12-10T04:18:20.104870+00:00",
     "branch": "codex/blue-v11-p3-20261210",
     "commit": "1a341c96",
     "current_P2_candidate_changed": false,
@@ -3683,7 +3769,17 @@
           "running": false
         }
       },
-      "qualification_granted": false
+      "qualification_granted": false,
+      "next_window_prepared": {
+        "prepared": true,
+        "started": false,
+        "manifest_sha256": "abf45bfe67af032da2ba905188149581abbecc090ba1221eb475108dab03ca4f",
+        "source_files": 33,
+        "home_free_bytes": 55416754176,
+        "read_only": true
+      },
+      "next_window_command": "python tools/prepare_three_channel_window.py --start --number w02",
+      "next_window_gate": "w03 closed and isolation removed; same cards 2/5; 7200 seconds maximum"
     }
   },
   "tests": {
