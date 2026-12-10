@@ -2,7 +2,7 @@
 import importlib.util,json,sys,time,unittest
 from pathlib import Path
 
-TESTS=('test_model_roles','test_p3_role_observations','test_p3_role_trial',
+TESTS=('test_model_roles','test_p3_role_observations','test_p3_role_trial','test_p3_effect_routes',
  'test_p3_role_binding.BindingTests.test_three_sources_same_object_and_no_validation_grant',
  'test_p3_role_binding.BindingTests.test_renamed_norm_is_discovered_and_ambiguous_candidates_not_selected',
  'test_p3_role_binding.BindingTests.test_json_cannot_assert_pass_or_select_foreign_layer_or_wrong_geometry',

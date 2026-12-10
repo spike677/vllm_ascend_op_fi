@@ -1,0 +1,274 @@
+{
+  "status": "SOURCE_REVIEW_INSTANCE_BINDING_PENDING",
+  "definitions": [
+    {
+      "image": "026",
+      "path": "vllm/vllm/distributed/parallel_state.py",
+      "sha256": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+      "symbol": "GroupCoordinator.__init__",
+      "line": 387,
+      "signature": "self, group_ranks: list[list[int]], local_rank: int, torch_distributed_backend: str | Backend, use_device_communicator: bool, use_message_queue_broadcaster: bool=False, group_name: str | None=None"
+    },
+    {
+      "image": "026",
+      "path": "vllm/vllm/distributed/parallel_state.py",
+      "sha256": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+      "symbol": "GroupCoordinator.all_reduce",
+      "line": 641,
+      "signature": "self, input_: torch.Tensor"
+    },
+    {
+      "image": "026",
+      "path": "vllm/vllm/distributed/parallel_state.py",
+      "sha256": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+      "symbol": "get_tp_group",
+      "line": 1368,
+      "signature": ""
+    },
+    {
+      "image": "026",
+      "path": "vllm/vllm/distributed/parallel_state.py",
+      "sha256": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+      "symbol": "get_ep_group",
+      "line": 1400,
+      "signature": ""
+    },
+    {
+      "image": "026",
+      "path": "vllm/vllm/v1/sample/ops/topk_topp_sampler.py",
+      "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+      "symbol": "random_sample",
+      "line": 447,
+      "signature": "probs: torch.Tensor, generators: dict[int, torch.Generator], use_fp64_gumbel: bool=False"
+    },
+    {
+      "image": "026",
+      "path": "vllm-ascend/vllm_ascend/distributed/parallel_state.py",
+      "sha256": "40199b8d1be13c6665a3a31c4b0b4cfbe1996d0e16a8a8da8d8a5aec6930f4be",
+      "symbol": "get_mc2_group",
+      "line": 141,
+      "signature": ""
+    },
+    {
+      "image": "026",
+      "path": "vllm-ascend/vllm_ascend/sample/sampler.py",
+      "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+      "symbol": "random_sample",
+      "line": 20,
+      "signature": "probs: torch.Tensor, generators: dict[int, torch.Generator]"
+    },
+    {
+      "image": "026",
+      "path": "vllm-ascend/vllm_ascend/sample/sampler.py",
+      "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+      "symbol": "AscendSampler.__init__",
+      "line": 74,
+      "signature": "self, logprobs_mode=DEFAULT_LOGPROBS_MODE"
+    },
+    {
+      "image": "026",
+      "path": "vllm-ascend/vllm_ascend/sample/sampler.py",
+      "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+      "symbol": "AscendTopKTopPSampler.__init__",
+      "line": 111,
+      "signature": "self, **kwargs"
+    },
+    {
+      "image": "026",
+      "path": "vllm-ascend/vllm_ascend/sample/sampler.py",
+      "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+      "symbol": "AscendTopKTopPSampler.forward_native",
+      "line": 122,
+      "signature": "self, logits, generators, k, p"
+    },
+    {
+      "image": "026",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py",
+      "sha256": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+      "symbol": "AscendW4A8DynamicLinearMethod.__init__",
+      "line": 94,
+      "signature": "self"
+    },
+    {
+      "image": "026",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py",
+      "sha256": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+      "symbol": "AscendW4A8DynamicLinearMethod.apply",
+      "line": 183,
+      "signature": "self, layer: torch.nn.Module, x: torch.Tensor, bias: torch.Tensor | None=None, tp_rank: int | None=None"
+    },
+    {
+      "image": "026",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py",
+      "sha256": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+      "symbol": "AscendW4A8DynamicLinearMethod.process_weights_after_loading",
+      "line": 198,
+      "signature": "self, layer: torch.nn.Module"
+    },
+    {
+      "image": "026",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+      "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+      "symbol": "AscendW8A8DynamicLinearMethod.__init__",
+      "line": 57,
+      "signature": "self"
+    },
+    {
+      "image": "026",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+      "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+      "symbol": "AscendW8A8DynamicLinearMethod.apply",
+      "line": 74,
+      "signature": "self, layer: torch.nn.Module, x: torch.Tensor, bias: torch.Tensor | None=None, tp_rank: int | None=0"
+    },
+    {
+      "image": "026",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+      "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+      "symbol": "AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+      "line": 126,
+      "signature": "self, layer"
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm/vllm/distributed/parallel_state.py",
+      "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+      "symbol": "GroupCoordinator.__init__",
+      "line": 455,
+      "signature": "self, group_ranks: list[list[int]], local_rank: int, torch_distributed_backend: str | Backend, use_device_communicator: bool, use_message_queue_broadcaster: bool=False, group_name: str | None=None, use_all2all: bool=False"
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm/vllm/distributed/parallel_state.py",
+      "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+      "symbol": "GroupCoordinator.all_reduce",
+      "line": 730,
+      "signature": "self, input_: torch.Tensor"
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm/vllm/distributed/parallel_state.py",
+      "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+      "symbol": "get_tp_group",
+      "line": 1613,
+      "signature": ""
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm/vllm/distributed/parallel_state.py",
+      "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+      "symbol": "get_ep_group",
+      "line": 1710,
+      "signature": ""
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm-ascend/vllm_ascend/distributed/parallel_state.py",
+      "sha256": "28e447a2f174075091b7133ddc7f5df717dd074ab29317d4ff6e42c37fbc1878",
+      "symbol": "get_mc2_group",
+      "line": 249,
+      "signature": ""
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8/w4a8.py",
+      "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+      "symbol": "AscendW4A8DynamicLinearMethod.__init__",
+      "line": 635,
+      "signature": "self"
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8/w4a8.py",
+      "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+      "symbol": "AscendW4A8DynamicLinearMethod.prepare_input_for_overlap",
+      "line": 672,
+      "signature": "self, layer: torch.nn.Module, x: torch.Tensor"
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8/w4a8.py",
+      "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+      "symbol": "AscendW4A8DynamicLinearMethod.apply",
+      "line": 678,
+      "signature": "self, layer: torch.nn.Module, x: torch.Tensor | PreparedLinearInput, bias: torch.Tensor | None=None, tp_rank: int | None=0"
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8/w4a8.py",
+      "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+      "symbol": "AscendW4A8DynamicLinearMethod.process_weights_after_loading",
+      "line": 726,
+      "signature": "self, layer: torch.nn.Module"
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+      "symbol": "AscendW8A8DynamicLinearMethod.__init__",
+      "line": 87,
+      "signature": "self"
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+      "symbol": "AscendW8A8DynamicLinearMethod.prepare_input_for_overlap",
+      "line": 104,
+      "signature": "self, layer: torch.nn.Module, x: torch.Tensor"
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+      "symbol": "AscendW8A8DynamicLinearMethod.apply",
+      "line": 114,
+      "signature": "self, layer: torch.nn.Module, x: torch.Tensor | PreparedLinearInput, bias: torch.Tensor | None=None, tp_rank: int | None=0"
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+      "symbol": "AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+      "line": 146,
+      "signature": "self, layer"
+    },
+    {
+      "image": "qwen4",
+      "path": "vllm-ascend/vllm_ascend/ops/triton/sample/categorical_sample.py",
+      "sha256": "bb47a7b5285fe266a3119b254ed53dd6bb0eead44e1d37f991e9b772b30ecf3a",
+      "symbol": "_categorical_sample",
+      "line": 309,
+      "signature": "logits: torch.Tensor, expanded_idx_mapping: torch.Tensor, temperature: torch.Tensor, seed: torch.Tensor, pos: torch.Tensor, apply_temperature: bool, logits_cache: torch.Tensor | None=None, logits_cache_col: torch.Tensor | None=None, use_fp64: bool=False, *, is_drafting: bool=False"
+    }
+  ],
+  "receipts": {
+    "026-components": {
+      "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "files": {
+        "files": 22,
+        "bytes": 384934
+      },
+      "sha256": {
+        "components.json": "515a51439d1425c2122b45af00fe4888caf57c57e9b1c87e3bdc05350eb86d81",
+        "components.tar.gz": "c4d6339ea51273727a0ec3d3c783eec40b3abb3e67835d39f511e29437dfe070"
+      }
+    },
+    "qwen4-components": {
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "files": {
+        "files": 23,
+        "bytes": 491140
+      },
+      "sha256": {
+        "components.json": "1061ca5a9c12aa8a95f454f04b845a835d8bad92eca8ba8cd47e2fed1053d971",
+        "components.tar.gz": "e51e525f92be1a4dc83ee231819ee4de71e29c12fb4926e383aaaea96f31cc31"
+      }
+    },
+    "qwen4-sampling": {
+      "source.tar.gz": "4480068c25229d25d83c533cfa4adbf97d2c72b003fc28933e046a98bb89cbb4",
+      "manifest.json": "14a31eafaafc2cba4ef3c42b04a9b7f561c5880b65ddf9716ce08f4a371e555e"
+    }
+  },
+  "qualification_granted": false
+}

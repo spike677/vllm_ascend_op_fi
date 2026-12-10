@@ -1,0 +1,524 @@
+{
+  "schema": "p3.framework-facts-source-review.v1",
+  "status": "PARTIAL_SOURCE_RULES_INSTANCE_BINDING_PENDING",
+  "images": {
+    "026": {
+      "inventory_sha256": "89e3c52ce60411ef8b1bcea34767e76873c8731e466d6c036787d618f623d199",
+      "source_files": 28,
+      "interface_occurrences": {
+        "get_attention_context": 14,
+        "collect_layer_backends": 0,
+        "format_model_inspection": 5
+      },
+      "definitions": [
+        {
+          "file": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "function": "process_weights_after_loading",
+          "line": 846,
+          "end_line": 847,
+          "signature": "self, act_dtype: torch.dtype"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "function": "do_kv_cache_update",
+          "line": 1531,
+          "end_line": 1551,
+          "signature": "self, layer: torch.nn.Module, key: torch.Tensor, value: torch.Tensor, kv_cache: list[torch.Tensor], slot_mapping: torch.Tensor"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "function": "reshape_and_cache",
+          "line": 1553,
+          "end_line": 1583,
+          "signature": "self, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: AscendMetadata, output: torch.Tensor"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "function": "_reshape_and_cache",
+          "line": 2084,
+          "end_line": 2119,
+          "signature": "self, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: AscendMetadata, output: torch.Tensor"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/ops/gdn.py",
+          "sha256": "4e0663d014503b49ce68e36b95a4dd728e33671983d4d8788db0dbfb9cea64f6",
+          "function": "_forward_core",
+          "line": 149,
+          "end_line": 457,
+          "signature": "self, mixed_qkv: torch.Tensor, b: torch.Tensor, a: torch.Tensor, core_attn_out: torch.Tensor"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+          "function": "forward_oot",
+          "line": 63,
+          "end_line": 86,
+          "signature": "self, x: torch.Tensor, residual: torch.Tensor | None=None"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+          "function": "forward_oot",
+          "line": 90,
+          "end_line": 109,
+          "signature": "self, x: torch.Tensor, residual: torch.Tensor | None=None"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+          "function": "forward_oot",
+          "line": 199,
+          "end_line": 211,
+          "signature": "self, x, z=None"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "06299d1b0ea185fb1ec23a57fc7239851797a73f01765ef68531033ef26e82ee",
+          "function": "process_weights_after_loading",
+          "line": 122,
+          "end_line": 128,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "06299d1b0ea185fb1ec23a57fc7239851797a73f01765ef68531033ef26e82ee",
+          "function": "process_weights_after_loading",
+          "line": 146,
+          "end_line": 152,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "06299d1b0ea185fb1ec23a57fc7239851797a73f01765ef68531033ef26e82ee",
+          "function": "process_weights_after_loading",
+          "line": 292,
+          "end_line": 298,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/fp8.py",
+          "sha256": "db85ea5a1abf6974564f1059766a22a7d0530bb04b73684d404895408be0c409",
+          "function": "process_weights_after_loading",
+          "line": 60,
+          "end_line": 78,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/fp8.py",
+          "sha256": "db85ea5a1abf6974564f1059766a22a7d0530bb04b73684d404895408be0c409",
+          "function": "process_weights_after_loading",
+          "line": 108,
+          "end_line": 130,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/kv_c8.py",
+          "sha256": "c61dce60c0f78d0d56e8bd95a52ddc00297ef78d9d3ea92aa907004a5b935b37",
+          "function": "process_weights_after_loading",
+          "line": 59,
+          "end_line": 72,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/kv_c8.py",
+          "sha256": "c61dce60c0f78d0d56e8bd95a52ddc00297ef78d9d3ea92aa907004a5b935b37",
+          "function": "process_weights_after_loading",
+          "line": 95,
+          "end_line": 96,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/kv_c8.py",
+          "sha256": "c61dce60c0f78d0d56e8bd95a52ddc00297ef78d9d3ea92aa907004a5b935b37",
+          "function": "process_weights_after_loading",
+          "line": 141,
+          "end_line": 145,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w4a16.py",
+          "sha256": "4f7aace16056f12dcc5a850a5c086779fca8f4d0501306b0deac57a57d97c97e",
+          "function": "process_weights_after_loading",
+          "line": 332,
+          "end_line": 364,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w4a16_mxfp4.py",
+          "sha256": "8a91f301cf51afd033ccffbd4824356db778a2ae2abb4c8edc389ae9e53dbb56",
+          "function": "process_weights_after_loading",
+          "line": 212,
+          "end_line": 232,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_flatquant.py",
+          "sha256": "ed36b68fbf2d29551cc72706df5f99b751e969d7921e8f2ea39d5aed945dc28e",
+          "function": "process_weights_after_loading",
+          "line": 161,
+          "end_line": 171,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_laos_dynamic.py",
+          "sha256": "46bfb58976f1cd8db9d6c34d3ec5607d61727aacdf854f5692cf85f1145eb515",
+          "function": "process_weights_after_loading",
+          "line": 73,
+          "end_line": 76,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_mxfp4.py",
+          "sha256": "3071c5ec2e479468da0a10652fe1c12a8938b68f8bff4ac49260328fba362a54",
+          "function": "process_weights_after_loading",
+          "line": 106,
+          "end_line": 122,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_mxfp4.py",
+          "sha256": "3071c5ec2e479468da0a10652fe1c12a8938b68f8bff4ac49260328fba362a54",
+          "function": "process_weights_after_loading",
+          "line": 258,
+          "end_line": 268,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w4a4_mxfp4_flatquant.py",
+          "sha256": "eb60bd0b92f1c1cd4e31d89f856887c9a436dce5fa82a270139c3b802307b7da",
+          "function": "process_weights_after_loading",
+          "line": 158,
+          "end_line": 180,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py",
+          "sha256": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+          "function": "process_weights_after_loading",
+          "line": 198,
+          "end_line": 233,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py",
+          "sha256": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+          "function": "process_weights_after_loading",
+          "line": 689,
+          "end_line": 693,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w4a8_mxfp4.py",
+          "sha256": "cc15427efdea449a93e166ebd903b4e3c77bb0eff1a0490cf97284a892bb6eae",
+          "function": "process_weights_after_loading",
+          "line": 90,
+          "end_line": 96,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w4a8_mxfp4.py",
+          "sha256": "cc15427efdea449a93e166ebd903b4e3c77bb0eff1a0490cf97284a892bb6eae",
+          "function": "process_weights_after_loading",
+          "line": 253,
+          "end_line": 273,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w8a16.py",
+          "sha256": "17d9f837c61e13edad60437ca63524431bb811f8729131d8c2e4c9b92a470423",
+          "function": "process_weights_after_loading",
+          "line": 74,
+          "end_line": 78,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "function": "process_weights_after_loading",
+          "line": 126,
+          "end_line": 151,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "function": "process_weights_after_loading",
+          "line": 357,
+          "end_line": 409,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_mxfp8.py",
+          "sha256": "d8ac8c2b658f4413d1f4be258cc1948aab07aaf64f6a79b09667e86cf1be2d6a",
+          "function": "process_weights_after_loading",
+          "line": 108,
+          "end_line": 161,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_mxfp8.py",
+          "sha256": "d8ac8c2b658f4413d1f4be258cc1948aab07aaf64f6a79b09667e86cf1be2d6a",
+          "function": "process_weights_after_loading",
+          "line": 348,
+          "end_line": 387,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_pdmix.py",
+          "sha256": "a7480f69ac194eab358f483d194cae05ab5c2eeccb85832437fe7cdd1f84c142",
+          "function": "process_weights_after_loading",
+          "line": 83,
+          "end_line": 86,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/w8a8_static.py",
+          "sha256": "27999b67a9c2c24822fb3057d087550ac0d10a85f0ec19f1e1d3296d3facec92",
+          "function": "process_weights_after_loading",
+          "line": 107,
+          "end_line": 126,
+          "signature": "self, layer"
+        },
+        {
+          "file": "vllm/vllm/model_executor/layers/attention/attention.py",
+          "sha256": "04fa9a1acb71217c7b9815e193198f6b69f12019c84a8a989b8d7e87544f8bda",
+          "function": "get_attention_context",
+          "line": 731,
+          "end_line": 771,
+          "signature": "layer_name: str"
+        },
+        {
+          "file": "vllm/vllm/model_executor/layers/attention/attention.py",
+          "sha256": "04fa9a1acb71217c7b9815e193198f6b69f12019c84a8a989b8d7e87544f8bda",
+          "function": "process_weights_after_loading",
+          "line": 604,
+          "end_line": 616,
+          "signature": "self, act_dtype: torch.dtype"
+        },
+        {
+          "file": "vllm/vllm/model_executor/model_loader/utils.py",
+          "sha256": "01b9e0bfc7bd9a0c94251cfb1c01ee733c4f57ce3d8e1df8ee9d2aa4df70e543",
+          "function": "process_weights_after_loading",
+          "line": 101,
+          "end_line": 148,
+          "signature": "model: nn.Module, model_config: ModelConfig, target_device: torch.device"
+        },
+        {
+          "file": "vllm/vllm/model_inspection.py",
+          "sha256": "f7d535b3d1418a78e080d3ede4dbc7bda6cc70887720afdd9d72e06c5602fe37",
+          "function": "format_model_inspection",
+          "line": 134,
+          "end_line": 136,
+          "signature": "model: nn.Module"
+        }
+      ],
+      "source_manifest": {
+        "vllm-ascend/vllm_ascend/attention/attention_v1.py": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+        "vllm-ascend/vllm_ascend/ops/gdn.py": "4e0663d014503b49ce68e36b95a4dd728e33671983d4d8788db0dbfb9cea64f6",
+        "vllm-ascend/vllm_ascend/ops/layernorm.py": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+        "vllm-ascend/vllm_ascend/quantization/methods/__init__.py": "153d4166e45c3129fc05b21918a5128835f84d884c8445a3a68e5adeeb541dcb",
+        "vllm-ascend/vllm_ascend/quantization/methods/base.py": "06299d1b0ea185fb1ec23a57fc7239851797a73f01765ef68531033ef26e82ee",
+        "vllm-ascend/vllm_ascend/quantization/methods/fp8.py": "db85ea5a1abf6974564f1059766a22a7d0530bb04b73684d404895408be0c409",
+        "vllm-ascend/vllm_ascend/quantization/methods/kv_c8.py": "c61dce60c0f78d0d56e8bd95a52ddc00297ef78d9d3ea92aa907004a5b935b37",
+        "vllm-ascend/vllm_ascend/quantization/methods/registry.py": "65b5cc268362c87d6b0e5cda5cf37ca5d54264ad54c3f2896dda35c8d9410be5",
+        "vllm-ascend/vllm_ascend/quantization/methods/w4a16.py": "4f7aace16056f12dcc5a850a5c086779fca8f4d0501306b0deac57a57d97c97e",
+        "vllm-ascend/vllm_ascend/quantization/methods/w4a16_mxfp4.py": "8a91f301cf51afd033ccffbd4824356db778a2ae2abb4c8edc389ae9e53dbb56",
+        "vllm-ascend/vllm_ascend/quantization/methods/w4a4_flatquant.py": "ed36b68fbf2d29551cc72706df5f99b751e969d7921e8f2ea39d5aed945dc28e",
+        "vllm-ascend/vllm_ascend/quantization/methods/w4a4_laos_dynamic.py": "46bfb58976f1cd8db9d6c34d3ec5607d61727aacdf854f5692cf85f1145eb515",
+        "vllm-ascend/vllm_ascend/quantization/methods/w4a4_mxfp4.py": "3071c5ec2e479468da0a10652fe1c12a8938b68f8bff4ac49260328fba362a54",
+        "vllm-ascend/vllm_ascend/quantization/methods/w4a4_mxfp4_flatquant.py": "eb60bd0b92f1c1cd4e31d89f856887c9a436dce5fa82a270139c3b802307b7da",
+        "vllm-ascend/vllm_ascend/quantization/methods/w4a8.py": "1cda64ddb13a88f2fe86ccdb59b6555864148e3994022631915720114d7fb2e5",
+        "vllm-ascend/vllm_ascend/quantization/methods/w4a8_mxfp4.py": "cc15427efdea449a93e166ebd903b4e3c77bb0eff1a0490cf97284a892bb6eae",
+        "vllm-ascend/vllm_ascend/quantization/methods/w8a16.py": "17d9f837c61e13edad60437ca63524431bb811f8729131d8c2e4c9b92a470423",
+        "vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+        "vllm-ascend/vllm_ascend/quantization/methods/w8a8_mxfp8.py": "d8ac8c2b658f4413d1f4be258cc1948aab07aaf64f6a79b09667e86cf1be2d6a",
+        "vllm-ascend/vllm_ascend/quantization/methods/w8a8_pdmix.py": "a7480f69ac194eab358f483d194cae05ab5c2eeccb85832437fe7cdd1f84c142",
+        "vllm-ascend/vllm_ascend/quantization/methods/w8a8_static.py": "27999b67a9c2c24822fb3057d087550ac0d10a85f0ec19f1e1d3296d3facec92",
+        "vllm-ascend/vllm_ascend/quantization/methods/w8a8fp8_dynamic.py": "59fc97686eaf567e5caf3c25934f21379085e0f91776999694fe29fc559d08c6",
+        "vllm/vllm/model_executor/layers/attention/attention.py": "04fa9a1acb71217c7b9815e193198f6b69f12019c84a8a989b8d7e87544f8bda",
+        "vllm/vllm/model_executor/model_loader/base_loader.py": "a7e925f232ad3eebbee7ab37d3aba724c24465c3078da29489da0438664c6b08",
+        "vllm/vllm/model_executor/model_loader/utils.py": "01b9e0bfc7bd9a0c94251cfb1c01ee733c4f57ce3d8e1df8ee9d2aa4df70e543",
+        "vllm/vllm/model_executor/models/qwen3_5.py": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+        "vllm/vllm/model_inspection.py": "f7d535b3d1418a78e080d3ede4dbc7bda6cc70887720afdd9d72e06c5602fe37",
+        "vllm/vllm/v1/worker/worker_base.py": "7da44338c2645ebf03d23394e452b31a8e3da1011fd1b42fcfcccfe99551b3fe"
+      }
+    },
+    "qwen4": {
+      "inventory_sha256": "39d68686c30d3611586c0b7e62b9d37a5f7286eae536e0f8db4f63b98c4552fc",
+      "source_files": 15,
+      "interface_occurrences": {
+        "get_attention_context": 47,
+        "collect_layer_backends": 3,
+        "format_model_inspection": 5
+      },
+      "definitions": [
+        {
+          "file": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "function": "process_weights_after_loading",
+          "line": 664,
+          "end_line": 665,
+          "signature": "self, act_dtype: torch.dtype"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "function": "do_kv_cache_update",
+          "line": 1281,
+          "end_line": 1302,
+          "signature": "self, layer: torch.nn.Module, key: torch.Tensor, value: torch.Tensor, kv_cache: list[torch.Tensor], slot_mapping: torch.Tensor"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "function": "reshape_and_cache",
+          "line": 1304,
+          "end_line": 1338,
+          "signature": "self, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: AscendMetadata, output: torch.Tensor"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "function": "_reshape_and_cache",
+          "line": 1915,
+          "end_line": 1950,
+          "signature": "self, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: AscendMetadata, output: torch.Tensor"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/attention/gdn.py",
+          "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+          "function": "_forward_core",
+          "line": 718,
+          "end_line": 1367,
+          "signature": "self, mixed_qkv: torch.Tensor, b: torch.Tensor, a: torch.Tensor, core_attn_out: torch.Tensor, z: torch.Tensor | None=None, norm_scatter_out: torch.Tensor | None=None, norm_scatter_idx: torch.Tensor | None=None, norm_scatter_mask: torch.Tensor | None=None"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "function": "do_kv_cache_update",
+          "line": 840,
+          "end_line": 859,
+          "signature": "self, layer: torch.nn.Module, key: torch.Tensor, value: torch.Tensor, kv_cache: QSAKVCache, slot_mapping: torch.Tensor, *, source_row_map: torch.Tensor | None=None"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "function": "bind_kv_cache",
+          "line": 1510,
+          "end_line": 1511,
+          "signature": "self, kv_cache: QSAKVCache"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+          "function": "forward_oot",
+          "line": 88,
+          "end_line": 112,
+          "signature": "self, x: torch.Tensor, residual: torch.Tensor | None=None"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+          "function": "forward_oot",
+          "line": 116,
+          "end_line": 129,
+          "signature": "self, x: torch.Tensor, residual: torch.Tensor | None=None"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+          "function": "forward_oot",
+          "line": 218,
+          "end_line": 261,
+          "signature": "self, x, z=None, out=None"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+          "function": "process_weights_after_loading",
+          "line": 207,
+          "end_line": 213,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+          "function": "process_weights_after_loading",
+          "line": 231,
+          "end_line": 237,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+          "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+          "function": "process_weights_after_loading",
+          "line": 355,
+          "end_line": 361,
+          "signature": "self, layer: torch.nn.Module"
+        },
+        {
+          "file": "vllm/vllm/model_executor/layers/attention/attention.py",
+          "sha256": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+          "function": "get_attention_context",
+          "line": 753,
+          "end_line": 794,
+          "signature": "layer_name: str"
+        },
+        {
+          "file": "vllm/vllm/model_executor/layers/attention/attention.py",
+          "sha256": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+          "function": "process_weights_after_loading",
+          "line": 641,
+          "end_line": 653,
+          "signature": "self"
+        },
+        {
+          "file": "vllm/vllm/model_executor/model_loader/utils.py",
+          "sha256": "660d8b438d0ca629d5aaa52063c098dd2bf4f2670e5163e9eec946c0b7f49fd6",
+          "function": "process_weights_after_loading",
+          "line": 148,
+          "end_line": 220,
+          "signature": "model: nn.Module, model_config: ModelConfig, target_device: torch.device"
+        },
+        {
+          "file": "vllm/vllm/model_inspection.py",
+          "sha256": "3a683dec73fde6bde0cff17630d468d15f22985c21b07ccb6d7d349b881d6df0",
+          "function": "format_model_inspection",
+          "line": 137,
+          "end_line": 139,
+          "signature": "model: nn.Module"
+        },
+        {
+          "file": "vllm/vllm/model_inspection.py",
+          "sha256": "3a683dec73fde6bde0cff17630d468d15f22985c21b07ccb6d7d349b881d6df0",
+          "function": "collect_layer_backends",
+          "line": 220,
+          "end_line": 234,
+          "signature": "model: nn.Module"
+        }
+      ],
+      "source_manifest": {
+        "vllm-ascend/vllm_ascend/attention/attention_v1.py": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+        "vllm-ascend/vllm_ascend/attention/gdn.py": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+        "vllm-ascend/vllm_ascend/models/qwen4_exp/attention_dispatch.py": "ae41a90fb1837993d0393d99c59d0eb2ca44e512b94b767892f92e46de7b39a0",
+        "vllm-ascend/vllm_ascend/models/qwen4_exp/qsa.py": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+        "vllm-ascend/vllm_ascend/models/qwen4_exp/qsa_projection_quant.py": "e80d2bc244c301249a833d18444afa7ac215dbef72340b8a5378a49137eb4622",
+        "vllm-ascend/vllm_ascend/ops/layernorm.py": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+        "vllm-ascend/vllm_ascend/quantization/methods/__init__.py": "2e350a686707b81e241a7dd1acc8d8e1cd265bff5857f59c24a64510af68a33f",
+        "vllm-ascend/vllm_ascend/quantization/methods/base.py": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+        "vllm-ascend/vllm_ascend/quantization/methods/registry.py": "65b5cc268362c87d6b0e5cda5cf37ca5d54264ad54c3f2896dda35c8d9410be5",
+        "vllm/vllm/model_executor/layers/attention/attention.py": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+        "vllm/vllm/model_executor/model_loader/base_loader.py": "3139ad5e6e5b0acdc0e0e789fe9a6198af7832d6f165cba6a160fc62f630e394",
+        "vllm/vllm/model_executor/model_loader/utils.py": "660d8b438d0ca629d5aaa52063c098dd2bf4f2670e5163e9eec946c0b7f49fd6",
+        "vllm/vllm/model_executor/models/qwen3_5.py": "14765a492ffc6cca6236effeb045c7556b22d125d3491a55126d3b3ecb15729f",
+        "vllm/vllm/model_inspection.py": "3a683dec73fde6bde0cff17630d468d15f22985c21b07ccb6d7d349b881d6df0",
+        "vllm/vllm/v1/worker/worker_base.py": "93d692fad4b10639dd680fb1c3a8e9404e5d09faa5aec8ec82d9dca5d89ec7a0"
+      }
+    }
+  },
+  "qualification_granted": false
+}

@@ -1,0 +1,40 @@
+{
+  "candidate": "p3-core-r6b-20261210",
+  "published": false,
+  "frozen": false,
+  "files": 529,
+  "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+  "wheel_sha256": "5c9ac79c609398ff5f1b52e99184bed70fc9f9764c07de9e09d1fe8a0a444b81",
+  "archive_sha256": "69380da7c0ceb3d9cd086c993e469a10ee50de9117779ca6dc631aa4b619a8f5",
+  "source_commit": "f82ed73b",
+  "cpu": {
+    "status": "PASSED",
+    "tests": 852,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4
+  },
+  "npu_verified": false,
+  "qualification_granted": false,
+  "changes": [
+    "Six actual operand effect routes: alias, sampling, RoPE, Native20, communication entry, Conv3d",
+    "KV writer actual operand effect only after successful writer",
+    "KV P3 position proof uses complete actual-before-free ledger, not write/read count equality"
+  ],
+  "preserved": [
+    "fault mathematics",
+    "Native binaries",
+    "restoration code",
+    "runtime.py original CRLF"
+  ],
+  "previous_candidates": {
+    "r5": "no NPU; six routes before KV fix",
+    "r6": "no NPU; normalized runtime newlines; superseded before NPU by r6b"
+  },
+  "pending": [
+    "r6b dual-image role runs",
+    "r6b dual-image R1 daily plus validation4",
+    "OFF/ON/OFF observer comparison",
+    "new model and framework-fact adaptation"
+  ]
+}

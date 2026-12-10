@@ -1,0 +1,230 @@
+{
+  "window": "w16",
+  "source_manifest_sha256": "35c220b3e516c25e7dc9125dc2b3e7044d37287c4b79d3387b1a5b9b8932a47f",
+  "roles": [
+    {
+      "role": "decoder.dynamic_quant_projection",
+      "status": "PASSED",
+      "positions": 384,
+      "physical": {
+        "required": false,
+        "checked": false
+      },
+      "receipt_sha256": "edae57af5e1f557ba8a5ff2ff2f487e4318b5d22bddd3ba5e345632b3f05e078"
+    },
+    {
+      "role": "decoder.lm_head",
+      "status": "PASSED",
+      "positions": 2,
+      "physical": {
+        "required": true,
+        "checked": true,
+        "ranks": [
+          {
+            "rank": 0,
+            "proofs": 1,
+            "bytes": 30720
+          },
+          {
+            "rank": 1,
+            "proofs": 0,
+            "bytes": 0
+          }
+        ]
+      },
+      "receipt_sha256": "5e1184dbdce9659cfe0ba808f311a40f936ad84b7589d32ca2ca335d25a836f2"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "status": "REFUSED",
+      "code": null,
+      "receipt_sha256": "e1e8c1224809c88823610ec0fb3bae3e41e686d46d5dd5d8ab756f219036d9a7",
+      "position_reasons": {},
+      "rank_refusals": [
+        {
+          "rank": 0,
+          "code": "B3_KV_PAGE_BARRIER_REQUIRED"
+        },
+        {
+          "rank": 1,
+          "code": "B3_KV_PAGE_BARRIER_REQUIRED"
+        }
+      ],
+      "recovery_proven": null,
+      "state_unchanged": true
+    },
+    {
+      "role": "attention.full_attention_backend",
+      "status": "REFUSED",
+      "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+      "receipt_sha256": "8842690fc9a1620a0f467def5276ae1e87d430d1bab0c09da9ae1029e0fa2fa5",
+      "position_reasons": {
+        "VALUE_CHANGE_NOT_OBSERVED": 32
+      },
+      "rank_refusals": [],
+      "recovery_proven": true,
+      "state_unchanged": null
+    },
+    {
+      "role": "vision.patch_conv3d",
+      "status": "REFUSED",
+      "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+      "receipt_sha256": "6d102f778fb6b3f0723a6ae23883389b74ba004adf61bd0097914719f93fa325",
+      "position_reasons": {
+        "VALUE_CHANGE_NOT_OBSERVED": 2
+      },
+      "rank_refusals": [],
+      "recovery_proven": true,
+      "state_unchanged": null
+    },
+    {
+      "role": "decoder.input_and_post_attention_norm",
+      "status": "PASSED",
+      "positions": 256,
+      "physical": {
+        "required": false,
+        "checked": false
+      },
+      "receipt_sha256": "7d3dc9f4d6c5c44c4245ca2cbd02fc7220861b1afdc9ca2c3204296595053cf1"
+    },
+    {
+      "role": "attention.output_projection",
+      "status": "PASSED",
+      "positions": 32,
+      "physical": {
+        "required": true,
+        "checked": true,
+        "ranks": [
+          {
+            "rank": 0,
+            "proofs": 16,
+            "bytes": 251658240
+          },
+          {
+            "rank": 1,
+            "proofs": 16,
+            "bytes": 251658240
+          }
+        ]
+      },
+      "receipt_sha256": "c1acd669ff66a735b29ed5d54dcb4bc163947e310339493dd676703dfc82444c"
+    },
+    {
+      "role": "decoder.native_residual_projection",
+      "status": "REFUSED",
+      "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+      "receipt_sha256": "f07ad4b320465dc14e90c2c4b4395f10d306469a514a600d8296d9778cb8b39d",
+      "position_reasons": {
+        "VALUE_CHANGE_NOT_OBSERVED": 352
+      },
+      "rank_refusals": [],
+      "recovery_proven": true,
+      "state_unchanged": null
+    },
+    {
+      "role": "attention.rope",
+      "status": "REFUSED",
+      "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+      "receipt_sha256": "2eb60494d9a29a0e7bf071ab2a72106748780e5f11379c21389236ab603724d4",
+      "position_reasons": {
+        "VALUE_CHANGE_NOT_OBSERVED": 32
+      },
+      "rank_refusals": [],
+      "recovery_proven": true,
+      "state_unchanged": null
+    },
+    {
+      "role": "decoder.final_mlp_output_projection.last_valid_token",
+      "status": "PASSED",
+      "positions": 2,
+      "physical": {
+        "required": false,
+        "checked": false
+      },
+      "receipt_sha256": "613b3c7d5c6c6155a9b69452f323a9433e8c80ee8c825813babf39488d14e5d2"
+    },
+    {
+      "role": "sampler.exponential_noise",
+      "status": "REFUSED",
+      "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+      "receipt_sha256": "d561dba389b3c98457efbd46f813101847128581709e963f3bab7f8c81a186ef",
+      "position_reasons": {
+        "VALUE_CHANGE_NOT_OBSERVED": 2
+      },
+      "rank_refusals": [],
+      "recovery_proven": true,
+      "state_unchanged": null
+    },
+    {
+      "role": "decoder.swiglu_output",
+      "status": "PASSED",
+      "positions": 128,
+      "physical": {
+        "required": false,
+        "checked": false
+      },
+      "receipt_sha256": "4459ebd29b66023fc072ed7bfb46c6906f7dd4532135499bf76b8cdbcdef6772"
+    },
+    {
+      "role": "tp.collective_buffers",
+      "status": "REFUSED",
+      "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+      "receipt_sha256": "7750eb9aeac111f03768555c85f0fb7610a7b4aed45b73dcd1b4d18e262e8e62",
+      "position_reasons": {
+        "VALUE_CHANGE_NOT_OBSERVED": 2
+      },
+      "rank_refusals": [],
+      "recovery_proven": true,
+      "state_unchanged": null
+    },
+    {
+      "role": "decoder.local_column_projection",
+      "status": "REFUSED",
+      "code": "M2_ZERO_HIT:visual.merger.linear_fc1",
+      "receipt_sha256": "77ce692fe27365d253b4726461d45a635940314092720d235afb4bfcc431f12c",
+      "position_reasons": {
+        "ENTRY_NOT_REACHED": 110,
+        "RUNTIME_FAILURE": 128,
+        "null": 224
+      },
+      "rank_refusals": [],
+      "recovery_proven": true,
+      "state_unchanged": false
+    },
+    {
+      "role": "decoder.mlp_output",
+      "status": "PASSED",
+      "positions": 128,
+      "physical": {
+        "required": false,
+        "checked": false
+      },
+      "receipt_sha256": "91d36bdfba2ce6f32f2d5a93438285936fd0971046c05765f4d314ab74b407d6"
+    },
+    {
+      "role": "decoder.generic_activation",
+      "status": "PASSED",
+      "positions": 512,
+      "physical": {
+        "required": false,
+        "checked": false
+      },
+      "receipt_sha256": "e3fdf20128db194ca37fcab1812cf0cdda65fdb5ad181419806cf703eed7ee21"
+    },
+    {
+      "role": "decoder.logits",
+      "status": "PASSED",
+      "positions": 2,
+      "physical": {
+        "required": false,
+        "checked": false
+      },
+      "receipt_sha256": "f2ed54d936af3de61150a239f7bc15baff251ed558315a2a58571ec665c355e2"
+    }
+  ],
+  "passed": 9,
+  "refused": 8,
+  "window_completion_is_not_all_roles_passed": true,
+  "raw_manifest_sha256": "2eb726791df0760d7dcc7e39c53da03bc285183af288b099c50c894a28d76a8c",
+  "qualification_granted": false
+}

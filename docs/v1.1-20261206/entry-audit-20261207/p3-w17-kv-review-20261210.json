@@ -1,0 +1,46 @@
+{
+  "window": "w17",
+  "source_manifest_sha256": "35c220b3e516c25e7dc9125dc2b3e7044d37287c4b79d3387b1a5b9b8932a47f",
+  "role_receipt_sha256": "44118e29e08030973a3c8cbd8597d48ec055d832005a7c17c199779a6a610a6c",
+  "result": "REFUSED",
+  "reason_counts": {
+    "READ_NOT_CONFIRMED": 32
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "targets": 16,
+      "counts": [
+        [
+          4,
+          3,
+          0
+        ]
+      ],
+      "proofs": 64,
+      "proofs_dropped": 0,
+      "all_exact_restore": true,
+      "all_effects_empty": true
+    },
+    {
+      "rank": 1,
+      "targets": 16,
+      "counts": [
+        [
+          4,
+          3,
+          0
+        ]
+      ],
+      "proofs": 64,
+      "proofs_dropped": 0,
+      "all_exact_restore": true,
+      "all_effects_empty": true
+    }
+  ],
+  "recovery_proven": true,
+  "recovery_required": false,
+  "finding": "Prefill writes cache but reads direct K; three decode steps read cache. Equal applied/consumed count rejects valid KV sequence. Daily effect operands are also missing.",
+  "next": "r6: require complete per-site actual-before-free ledger and actual key operand effects; CPU negatives and new NPU run required.",
+  "qualification_granted": false
+}
