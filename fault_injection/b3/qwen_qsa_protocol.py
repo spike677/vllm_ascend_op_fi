@@ -21,7 +21,11 @@ def check(registry,decoder,runner,*,tp_group=None):
     require(list(getattr(text,'layer_types',()))==[getattr(l,'layer_type',None) for l in layers],'LAYER_SET_CHANGED')
     require(not getattr(decoder,'use_sequence_parallel',False),'SEQUENCE_PARALLEL_UNREVIEWED')
     modules=dict(registry.model.named_modules());plans=groups(registry.model,registry)
-    selected=[getattr(l,'self_attn',None) for l in layers if l.layer_type=='full_attention']
+    # The serialized artifact may say full_attention. The reviewed live
+    # constructor accepts only these two normalized QSA labels.
+    qsa_types=('qwen_sparse_attention','indexed_attention')
+    require(all(l.layer_type in ('linear_attention',)+qsa_types for l in layers),'LAYER_KIND_UNREVIEWED')
+    selected=[getattr(l,'self_attn',None) for l in layers if l.layer_type in qsa_types]
     separate=[x for x in selected if getattr(x,'fuse_indexer_projection',None) is False]
     require(bool(selected) and len(plans)==len(separate) and {id(modules[p['parent']]) for p in plans}=={id(x) for x in separate},'PARENT_COHORT_CHANGED')
     if tp_group is None:

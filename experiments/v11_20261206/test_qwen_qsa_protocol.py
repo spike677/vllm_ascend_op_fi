@@ -17,7 +17,7 @@ def fixture():
         return p
     a=make('vllm_ascend.models.qwen4_exp.qsa','AscendQwen4ExpQSAAttention',['forward','_run_qsa']);a.fuse_indexer_projection=False;a.attn_output_gate=True
     a.qkv_proj=projection('QKV');a.indexer=make('vllm_ascend.models.qwen4_exp.qsa','AscendQSAIndexer',['forward','project_qk']);a.indexer.index_qk_proj=projection('Replicated')
-    d=NS(config=NS(model_type='qwen4_exp_text',hidden_size=4,num_hidden_layers=1,layer_types=['full_attention']),layers=[NS(layer_type='full_attention',self_attn=a)],start_layer=0,end_layer=1,use_sequence_parallel=False)
+    d=NS(config=NS(model_type='qwen4_exp_text',hidden_size=4,num_hidden_layers=1,layer_types=['qwen_sparse_attention']),layers=[NS(layer_type='qwen_sparse_attention',self_attn=a)],start_layer=0,end_layer=1,use_sequence_parallel=False)
     r=NS(vllm_config=NS(model_config=NS(enforce_eager=True,dtype=torch.bfloat16),parallel_config=NS(pipeline_parallel_size=1,data_parallel_size=1,prefill_context_parallel_size=1,decode_context_parallel_size=1),speculative_config=None,lora_config=None))
     model=NS(language_model=NS(model=d));model.named_modules=lambda:[('',model),('layer.self_attn',a)]
     reg=NS(rules={'profile':'qwen4'},source=lambda obj:{},model=model,runner=r)
@@ -30,6 +30,18 @@ class Tests(unittest.TestCase):
         reg,d,r,tp,plans,a=fixture()
         with patch('fault_injection.b3.shared_prepared_runtime.groups',return_value=plans):
             self.assertEqual(protocol.check(reg,d,r,tp_group=tp),[a.qkv_proj,a.indexer.index_qk_proj])
+
+    def test_live_normalized_labels_are_used_instead_of_serialized_label(self):
+        for label in ('qwen_sparse_attention','indexed_attention'):
+            reg,d,r,tp,plans,a=fixture()
+            d.config.layer_types=[label];d.layers[0].layer_type=label
+            with patch('fault_injection.b3.shared_prepared_runtime.groups',return_value=plans):
+                self.assertEqual(protocol.check(reg,d,r,tp_group=tp),[a.qkv_proj,a.indexer.index_qk_proj])
+        for label in ('full_attention','unknown_attention'):
+            reg,d,r,tp,plans,a=fixture()
+            d.config.layer_types=[label];d.layers[0].layer_type=label
+            with patch('fault_injection.b3.shared_prepared_runtime.groups',return_value=plans),self.assertRaisesRegex(ValueError,'LAYER_KIND_UNREVIEWED'):
+                protocol.check(reg,d,r,tp_group=tp)
 
     def test_wrong_branch_partial_pair_or_shared_storage_refused(self):
         for case in ('image','eager','pcp','lora','mtp','model','raw_config','layers','sp','plans','fused','gate','indexer','class','tp','rank','gather','chunk','scheme','shared_scheme','weight','scale','storage'):
