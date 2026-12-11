@@ -1,5 +1,5 @@
 """Publish a closed window's independent review into prospective score history."""
-import hashlib,json,shutil,sys
+import datetime,hashlib,json,shutil,sys
 from pathlib import Path
 from collect_v3_observations import collect
 from score_v3_history import summarize
@@ -49,6 +49,7 @@ def main(window):
     progress=read(P/'state.json');record=progress.setdefault(window,{})
     record.update(status='PASSED_INDEPENDENT_REVIEW' if rows and counts['PASSED']==len(rows) else 'INDEPENDENTLY_REVIEWED',
         model=model,profile=image,closed=True,local_isolation_removed=True,elapsed_seconds=state['elapsed_seconds'],counts=counts)
+    progress['updated_at']=datetime.datetime.now(datetime.timezone.utc).isoformat()
     write(P/'state.json',progress);render()
     print(json.dumps(dict(window=window,counts=counts,latest_score=result['latest_reviewed_attempt']['counts'],legacy=legacy)))
 if __name__=='__main__':main(sys.argv[1])

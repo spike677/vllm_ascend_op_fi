@@ -1,19 +1,24 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T20:36:03.594651+00:00",
+  "updated_at": "2026-12-11T21:47:13.365582+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
   "A3": "ATTRIBUTED_EXCEPT_THREE_INCOMPLETE_QWEN4_ORIGINALS",
   "A4": "FROZEN_PROSPECTIVE_V3",
   "A5": {
-    "status": "FIRST_PROSPECTIVE_OBSERVATIONS_REVIEWED",
+    "status": "V2LITE_BOTH_IMAGES_FIRST_AND_LATEST_SCORED",
     "model": "v2lite",
     "image": "026",
     "reviewed_rows": 67,
     "prediction_unchanged": true,
     "first_attempt_and_latest_separate": true,
-    "first_attempt_unresolved": 1
+    "first_attempt_unresolved": 1,
+    "images": [
+      "026",
+      "qwen4"
+    ],
+    "reviewed_rows_per_image": 67
   },
   "B": {
     "status": "IN_PROGRESS",
@@ -45,7 +50,7 @@
   },
   "C2": "DUAL_IMAGE_ATTENTION_AND_ALL_WORKER_PASSED_NEW_IMAGE_BATCH_PASSED_026_BATCH_NOT_CLOSED",
   "C3": "DUAL_IMAGE_PREFIX_PROVEN_FOR_ADMITTED_REPRESENTATIVES",
-  "D": "STARTING_V2LITE_026_NORM",
+  "D": "V2LITE_BOTH_IMAGES_REVIEWED_NATIVE_RETRY_RUNNING_GLM_PENDING",
   "E": {
     "status": "030_POST2_A3_PULL_TIMEOUT_NO_DELETION",
     "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a3-r1",
@@ -582,7 +587,7 @@
     "old_data_touched": false
   },
   "E_030post2_a3": {
-    "status": "PULLING",
+    "status": "PULL_TIMEOUT_NO_DELETION",
     "started_at": "2026-12-11T14:15:36+00:00",
     "deadline_seconds": 7200,
     "controller_pid": 2369725
@@ -1844,7 +1849,7 @@
     "device_verified": true
   },
   "D_native_preparation": {
-    "status": "NO_DEVICE_PASSED_BOTH_IMAGES",
+    "status": "ASYNC_COMPLETION_DEFECT_REPAIR_CPU_PASSED",
     "library_sha256": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17",
     "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/candidates/full-c22/native/libb3_hccl_quant.so",
     "dedicated_window_only": true,
@@ -1930,13 +1935,60 @@
     "prefix_caching": false,
     "controller_sha256": "16d7be63d6b09eb0ebb67f6ab23c81fa8103fb2bbc1399d8b8a80ee0797873a7",
     "source_manifest_sha256": "7f013a6e3a55e85b2d0a7ab79d380791aa3b4baf3eb9dd1917026d4ae9f647f3",
-    "status": "RUNNING",
+    "status": "INDEPENDENTLY_REVIEWED",
     "names": [
       "comm.allreduce_quant.native"
     ],
     "line": "D old image dedicated Native HCCL preload retry",
     "retry_used": 1,
     "rebuild_used": 0,
-    "prior_window": "w81"
+    "prior_window": "w81",
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 222.49271859799046,
+    "counts": {
+      "PASSED": 0,
+      "FAILED": 0,
+      "REFUSED_BEFORE_ARM": 0,
+      "UNRESOLVED": 1
+    },
+    "recovery_proven": false,
+    "native_real_call_completed": true,
+    "first_error": "B3_NATIVE_HCCL_REAL_CALL_UNPROVEN",
+    "secondary_error": "B3_HCCL_NATIVE_STATE_NOT_RELEASED",
+    "container_exited": true,
+    "card_processes_after_exit": 0
+  },
+  "E_026": {
+    "status": "EXISTING_PC_EVIDENCE_REVERIFIED",
+    "receipt": "e-026-pc-recheck.json",
+    "server_operations": 0
+  },
+  "w89": {
+    "prepared": true,
+    "home_free_bytes": 95629139968,
+    "started": true,
+    "controller_pid": 1119324,
+    "window": "w89",
+    "profile": "026",
+    "measure_validation4": false,
+    "group": "variants",
+    "candidate": "p3-core-head-group-20261212",
+    "model": "glm",
+    "prefix_caching": false,
+    "controller_sha256": "16d7be63d6b09eb0ebb67f6ab23c81fa8103fb2bbc1399d8b8a80ee0797873a7",
+    "source_manifest_sha256": "7f013a6e3a55e85b2d0a7ab79d380791aa3b4baf3eb9dd1917026d4ae9f647f3",
+    "status": "RUNNING",
+    "line": "D GLM old image frozen prediction first attempt",
+    "retry_used": 0,
+    "rebuild_used": 0
+  },
+  "D_native_completion_repair": {
+    "status": "CPU_AND_INSTALLED_PASSED",
+    "candidate": "p3-core-hccl-wait-20261212",
+    "source_commit": "5b842034",
+    "cpu_tests": 1159,
+    "cpu_skipped": 4,
+    "device_verified": false
   }
 }

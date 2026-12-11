@@ -1,0 +1,86 @@
+{
+  "window": "w88",
+  "status": "UNRESOLVED_RECOVERY",
+  "logs": [
+    {
+      "file": "hccl-150.jsonl",
+      "sha256": "a1dacef4a93ade02cb7d559d7412382e1a8e1d363cc41ae9be8b93d6a86cc02f",
+      "events": 911,
+      "active_events": [
+        {
+          "pid": 150,
+          "order": 909,
+          "symbol": "HcclAllReduce",
+          "phase": "quantized_before_real_hccl",
+          "send": "0x12c1c2f09a00",
+          "count": 88064,
+          "state": 2,
+          "result": 0
+        },
+        {
+          "pid": 150,
+          "order": 909,
+          "symbol": "HcclAllReduce",
+          "phase": "entry",
+          "send": "0x12c1c2f09a00",
+          "count": 88064,
+          "state": 2,
+          "result": 0
+        },
+        {
+          "pid": 150,
+          "order": 909,
+          "symbol": "HcclAllReduce",
+          "phase": "real_completed",
+          "send": "0x12c1c2f09a00",
+          "count": 88064,
+          "state": 2,
+          "result": 0
+        }
+      ]
+    },
+    {
+      "file": "hccl-151.jsonl",
+      "sha256": "a5bd8ddaf2243820f485835289e3c2dd87e5f22ce4af0719ed5125652ee1ffe8",
+      "events": 911,
+      "active_events": [
+        {
+          "pid": 151,
+          "order": 909,
+          "symbol": "HcclAllReduce",
+          "phase": "quantized_before_real_hccl",
+          "send": "0x12c1c2f09a00",
+          "count": 88064,
+          "state": 2,
+          "result": 0
+        },
+        {
+          "pid": 151,
+          "order": 909,
+          "symbol": "HcclAllReduce",
+          "phase": "entry",
+          "send": "0x12c1c2f09a00",
+          "count": 88064,
+          "state": 2,
+          "result": 0
+        },
+        {
+          "pid": 151,
+          "order": 909,
+          "symbol": "HcclAllReduce",
+          "phase": "real_completed",
+          "send": "0x12c1c2f09a00",
+          "count": 88064,
+          "state": 2,
+          "result": 0
+        }
+      ]
+    }
+  ],
+  "diagnosis": "Host task completed after Python wrapper checked state; finally attempted disarm while state 2. Real call completion is not a clean/audit proof.",
+  "first_error": "B3_NATIVE_HCCL_REAL_CALL_UNPROVEN",
+  "secondary_error": "B3_HCCL_NATIVE_STATE_NOT_RELEASED",
+  "repair_commit": "5b842034",
+  "repair": "Bounded 30s wait for native state 3, no replay, no disarm or operand release while pending; preserve first exception.",
+  "qualification_granted": false
+}
