@@ -8,6 +8,9 @@ def reset(runtime,payload):
         if key in qsa_state_reset.QSA_OWNERS.values():
             qsa_owner=True
             break
+    if not qsa_owner and any((type(o).__module__,type(o).__name__)==
+            ('vllm_ascend.attention.mla_v1','AscendMLAAttention') for o in context.values()):
+        return mla_state_reset.reset(runtime,payload,profile='030')
     adapter=qsa_state_reset if qsa_owner else request_state_reset
     if not qsa_owner and any((type(o).__module__,type(o).__name__)==
             ('vllm.model_executor.layers.attention.mla_attention','MLAAttention')

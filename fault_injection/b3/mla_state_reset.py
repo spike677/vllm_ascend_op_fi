@@ -11,18 +11,29 @@ import sys
 from .request_state_reset import require, verify_sources as base_sources
 from .mla_component_reader import source_proof, exact, dense_layer
 
-def verify_sources(runtime):
-    result=base_sources(runtime);result.update(source_proof(runtime));return result
+def verify_sources(runtime,profile="026"):
+    result=base_sources(runtime);result.update(source_proof(runtime,profile));return result
 
-def review_mla(owner,spec,cfg):
+def review_mla(owner,spec,cfg,profile="026"):
     import torch
     require(exact(spec,'vllm_ascend.core.kv_cache_interface','AscendMLAAttentionSpec'),
             'P3_MLA_SPEC_CLASS')
-    dense_layer(owner)
+    dense_layer(owner,profile)
     p=cfg.parallel_config
     require(p.prefill_context_parallel_size==p.decode_context_parallel_size==1,'P3_MLA_CP_RESET_UNREVIEWED')
+    require(profile in ("026","030"),"P3_MLA_RESET_PROFILE")
+    if profile=="030":
+        require(spec.tokens_per_state==1 and spec.model_version is None
+                and not spec.cache_sparse_sfa_turboquant and not spec.cache_sparse_sfa_hif8
+                and not spec.indexes_kv_by_block_stride and spec.cache_role is None
+                and spec.num_heads==1 and spec.state_content_bytes is None
+                and getattr(spec.kv_quant_mode,"name",None)=="NONE",
+                "P3_MLA_NEW_CACHE_FEATURE_UNREVIEWED")
+        require(spec.kv_lora_rank==owner.kv_lora_rank and spec.qk_rope_head_dim==owner.qk_rope_head_dim,
+                "P3_MLA_NEW_SPEC_OWNER_GEOMETRY")
+    ratio=spec.compress_ratio if profile=="026" else spec.tokens_per_state
     require(spec.scale_dim==0 and not spec.cache_sparse_sfa_c8 and not spec.store_on_host
-            and spec.compress_ratio==1 and spec.num_kv_heads==1,'P3_MLA_CACHE_FEATURE_UNREVIEWED')
+            and ratio==1 and spec.num_kv_heads==1,'P3_MLA_CACHE_FEATURE_UNREVIEWED')
     require(isinstance(owner.kv_cache,(tuple,list)) and len(owner.kv_cache)==2,'P3_MLA_CACHE_PAIR')
     key,rope=owner.kv_cache
     require(all(isinstance(t,torch.Tensor) and t.ndim==4 and t.dtype==spec.dtype
@@ -41,7 +52,7 @@ def flatten(value):
     return [t for child in value for t in flatten(child)]
 
 
-def prepare(runtime):
+def prepare(runtime,profile="026"):
     import torch
     runner = runtime.runner
     require(runtime.owner is None and not runtime.in_step, 'P3_STATE_INJECTOR_OR_STEP_ACTIVE')
@@ -73,7 +84,7 @@ def prepare(runtime):
             key = (type(item).__module__, type(item).__name__)
             if key == ('vllm_ascend.core.kv_cache_interface', 'AscendMLAAttentionSpec'):
                 require(name in context, 'P3_STATE_FORWARD_CONTEXT_MISSING')
-                review_mla(context[name],item,cfg)
+                review_mla(context[name],item,cfg,profile)
             require(key in {('vllm_ascend.core.kv_cache_interface', 'AscendMLAAttentionSpec'),
                 ('vllm.v1.kv_cache_interface', 'FullAttentionSpec'),
                 ('vllm.v1.kv_cache_interface', 'MambaSpec'),
@@ -106,15 +117,15 @@ def prepare(runtime):
     return names, bound
 
 
-def reset(runtime, payload):
+def reset(runtime, payload, *, profile="026"):
     import torch
     require(set(payload) in ({'boot_ids', 'prefix_reset_confirmed', 'phase'},
                             {'boot_ids', 'prefix_reset_confirmed', 'phase', 'tokens'})
         and payload['prefix_reset_confirmed'] is True
         and set(payload['boot_ids']) == {str(r) for r in runtime.group.members}
         and payload['boot_ids'][str(runtime.rank)] == runtime.boot_id, 'P3_STATE_RESET_IDENTITY')
-    sources = verify_sources(runtime)
-    names, views = prepare(runtime)
+    sources = verify_sources(runtime,profile)
+    names, views = prepare(runtime,profile)
     identity = tuple((id(t), t.data_ptr(), tuple(t.shape), tuple(t.stride())) for t in views)
     if payload['phase'] == 'prepare':
         import uuid
