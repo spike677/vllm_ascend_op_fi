@@ -1,8 +1,8 @@
 """Compile completed semantic joins into per-role runtime declarations.
 
-Only identical condition proofs across every named variant of a role can be
-shared. The prediction and live registry consume these same facts. No trial
-or qualification result is created by this build step.
+Identical variant proofs may be shared. Different proofs stay under exact
+variant keys, selected before live preflight; role binding alone grants no
+variant. No trial or qualification result is created by this build step.
 """
 import hashlib
 import json
@@ -20,7 +20,7 @@ def augment(image, roles, declarations):
     review_paths=[folder/name for name in ('glm-norm-semantic-review-v3.json','glm-mlp-semantic-review-v3.json',
                                          'glm-activation-semantic-review-v3.json','glm-kv-semantic-review-v3.json',
                                          'glm-head-semantic-review-v3.json','glm-attention-semantic-review-v3.json',
-                                         'glm-sampling-semantic-review-v3.json')]
+                                         'glm-sampling-semantic-review-v3.json','glm-native-kv-semantic-review-v3.json')]
     review_paths=[p for p in review_paths if p.exists()]
     if not review_paths:return {}
     contracts={r['id']:r for r in json.loads((folder/'boundary-contracts-v3.json').read_bytes())['contracts']}
@@ -36,7 +36,7 @@ def augment(image, roles, declarations):
     # merely against hashes asserted by a review document.
     for relative,expected in graph['source_files'].items():
         assert hashlib.sha256((SOURCE/image/relative).read_bytes()).hexdigest()==expected
-    groups={};sources={};variants={}
+    groups={};sources={}
     packets=[]
     for review_path in review_paths:
         data=json.loads(review_path.read_bytes());selected_specs=list(specs)
@@ -71,9 +71,9 @@ def augment(image, roles, declarations):
             runtime_requirements=[],source_review_sha256=hashlib.sha256(review_path.read_bytes()).hexdigest(),
             binding_scope=review['selection'],qualification_granted=False)
         if review.get('runtime_requirement'):
-            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling')
+            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling','glm_native_vtail')
             proof['runtime_requirements']=[review['runtime_requirement']]
-        if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.full_attention_backend'):
+        if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.full_attention_backend') or review.get('runtime_requirement')=='glm_native_vtail':
             components={b['component'] for b in review['boundaries'].values()}
             proof['protocols']=[s for s in selected_specs if s['image']==image and s['component'] in components]
             if role in ('decoder.mlp_output','decoder.swiglu_output'):
@@ -92,13 +92,26 @@ def augment(image, roles, declarations):
                 for name in names:
                     ref=evidence(tree,name)
                     roles[role]['implementations'][name]=dict(family='mlp' if name.endswith('MLP') else 'attention',**ref)
-        previous=groups.setdefault((model,role),proof)
-        assert previous==proof,'V3_VARIANTS_REQUIRE_DIFFERENT_ROLE_PROOFS'
-        variants.setdefault((model,role),[]).append(contract['id'])
+        variants=groups.setdefault((model,role),{})
+        assert contract['id'] not in variants,'V3_DUPLICATE_VARIANT_REVIEW'
+        variants[contract['id']]=proof
         for ref in review['source_evidence']:
             sources[ref['path']]=ref['sha256']
-    for (model,role),proof in groups.items():
-        proof['reviewed_internal_names']=sorted(variants[(model,role)])
+    for (model,role),variants in groups.items():
+        proof=next(iter(variants.values()))
+        if all(p==proof for p in variants.values()):
+            proof=dict(proof,reviewed_internal_names=sorted(variants))
+        else:
+            # Binding checks only common requirements. Full conditions and
+            # variant-specific requirements are selected by exact name at
+            # preflight; no union of positive conditions is permitted.
+            refs={json.dumps(r,sort_keys=True):r for p in variants.values() for r in p['source_evidence']}
+            protocols={json.dumps(r,sort_keys=True):r for p in variants.values() for r in p.get('protocols',roles[role]['protocols'])}
+            common=set.intersection(*(set(p['runtime_requirements']) for p in variants.values()))
+            proof=dict(source_evidence=list(refs.values()),runtime_requirements=sorted(common),
+                binding_scope=proof['binding_scope'],qualification_granted=False,
+                reviewed_internal_names=sorted(variants),protocols=list(protocols.values()),
+                variant_wiring={n:dict(p,reviewed_internal_names=[n]) for n,p in sorted(variants.items())})
         current=declarations.setdefault(model,{})
         assert role not in current,'V3_OVERWRITE_EXISTING_REVIEW'
         current[role]=proof

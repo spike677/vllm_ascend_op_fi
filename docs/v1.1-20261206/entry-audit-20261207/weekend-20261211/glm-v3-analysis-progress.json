@@ -1,6 +1,6 @@
 {
   "status": "INCOMPLETE_NOT_FROZEN",
-  "updated_at": "2026-12-11T12:56:23.317930+00:00",
+  "updated_at": "2026-12-11T13:03:27.311104+00:00",
   "models": {
     "GLM-4-9B-0414": {
       "images": {
@@ -85,15 +85,17 @@
             ],
             "sampling": [
               "b3.row24.sampling_noise_bias"
+            ],
+            "native-kv": [
+              "b3.row41.kv_tail_corruption"
             ]
           },
           "pending_analysis": [
             "b3.row23.nonfinite_projection",
             "b3.row38.communication_quant.entry",
-            "b3.row38.communication_quant.native",
-            "b3.row41.kv_tail_corruption"
+            "b3.row38.communication_quant.native"
           ],
-          "compiled_variants": 63
+          "compiled_variants": 64
         },
         "qwen4": {
           "total_variants": 67,
@@ -174,15 +176,17 @@
             "attention": [
               "b3.row15.alias_write_loss",
               "b3.row28.attention_denominator_proxy"
+            ],
+            "native-kv": [
+              "b3.row41.kv_tail_corruption"
             ]
           },
           "pending_analysis": [
             "b3.row23.nonfinite_projection",
             "b3.row38.communication_quant.entry",
-            "b3.row38.communication_quant.native",
-            "b3.row41.kv_tail_corruption"
+            "b3.row38.communication_quant.native"
           ],
-          "compiled_variants": 63
+          "compiled_variants": 64
         }
       }
     }
@@ -195,7 +199,8 @@
     "glm-kv-semantic-review-v3.json": "81a366a44b290d39fb4c2d12e7d877c4840e95ab9d783389b00ac715bb52ec62",
     "glm-head-semantic-review-v3.json": "a095cd66ad346604c5cdc3491d8b407f011b18629470e3c3f2db4c96a2a424bf",
     "glm-attention-semantic-review-v3.json": "e3ad4cf810110c1f463420bfbfa8632927146e970c867f989af36e57906cf3a8",
-    "glm-sampling-semantic-review-v3.json": "fc317942f6fb553c3c31ab39851d89719b4baf6403a795b6c49c5c35a1f8c396"
+    "glm-sampling-semantic-review-v3.json": "fc317942f6fb553c3c31ab39851d89719b4baf6403a795b6c49c5c35a1f8c396",
+    "glm-native-kv-semantic-review-v3.json": "889e473a601c4deb1a64eaab1c49e3c1191fc3f05a6855488a3e1d2684f72dad"
   },
   "incomplete_is_not_unknown_or_closed": true,
   "qualification_granted": false
