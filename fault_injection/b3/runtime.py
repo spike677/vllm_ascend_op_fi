@@ -202,7 +202,12 @@ class Runtime:
             require(role_facts is None and role_capture['rank']==self.rank,'P3_ROLE_CAPTURE_RANK_OR_DUPLICATE_INPUT')
             from .role_observations import candidate_facts
             role_facts=candidate_facts(role_capture['events'],complete=role_capture['complete'],rank=self.rank)
-        resolver = SemanticTargets(self.model, self.modules, self.runner, candidates=role_candidates, facts=role_facts)
+        from .component_registry import ComponentRegistry
+        import os
+        self.component_registry = (ComponentRegistry(os.environ.get('DCAT_IMAGE_DIGEST'),model=self.model)
+                                   if self.model_device.type == 'npu' else None)
+        resolver = SemanticTargets(self.model, self.modules, self.runner, candidates=role_candidates,
+                                   facts=role_facts, registry=self.component_registry)
         self.role_resolver = resolver
         from . import mla_admission
         mla_initial = mla_admission.selected(resolver)
@@ -950,7 +955,8 @@ class Runtime:
                 forward_oot=binding_observation(module,'forward_oot'),
                 active_forward=binding_observation(module,'_forward_method')))
         rules={p:hashlib.sha256(Path(__file__).with_name(p).read_bytes()).hexdigest()
-               for p in ('role_binding.py','role_profiles.py','role_observations.py','model_roles.py')}
+               for p in ('role_binding.py','role_profiles.py','role_observations.py','model_roles.py',
+                         'component_registry.py','component_rules.py')}
         value=dict(rank=self.rank,boot_id=self.boot_id,role=definition['scope'],recipe_sha256=digest,
                    mode=self.mode,targets=rows,rules=rules,
                    candidates=self.role_resolver.binding.user,facts=self.role_resolver.binding.facts,

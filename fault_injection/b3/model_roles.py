@@ -16,7 +16,7 @@ class SemanticTargets:
     KV backend/layout support remains a separate provider admission check.
     Resolution alone never grants a new model's implementation qualification.
     """
-    def __init__(self, model, modules=None, runner=None, *, candidates=None, facts=None, profiles=None):
+    def __init__(self, model, modules=None, runner=None, *, candidates=None, facts=None, profiles=None, registry=None):
         self.model = model
         self.runner = runner
         self.modules = modules if modules is not None else dict(model.named_modules())
@@ -28,7 +28,7 @@ class SemanticTargets:
         if not self.layers:
             raise ValueError('B3_DECODER_ADAPTER_REQUIRED')
         from .role_binding import RoleBinder
-        self.binding=RoleBinder(self,candidates=candidates,facts=facts,profiles=profiles)
+        self.binding=RoleBinder(self,candidates=candidates,facts=facts,profiles=profiles,registry=registry)
         self.binding_reports=self.binding.reports
 
     def named(self, modules):

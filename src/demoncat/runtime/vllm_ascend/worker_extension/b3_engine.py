@@ -44,15 +44,8 @@ def install():
             if len(members)!=2 and not contract_mode:
                 engine._b3_engine_barrier=False
                 return original(engine,*args,**kwargs)
-            selected=[];layers=[];sizes={}
-            for i,group in enumerate(engine.scheduler.kv_cache_config.kv_cache_groups):
-                spec=group.kv_cache_spec
-                specs=list(spec.kv_cache_specs.values()) if type(spec).__name__=='UniformTypeKVCacheSpecs' else [spec]
-                if specs and all(type(s).__name__=='FullAttentionSpec' for s in specs):
-                    if len({s.block_size for s in specs})!=1:raise ValueError('B3_KV_GROUP_BLOCK_SIZE_MISMATCH')
-                    selected.append(i);layers.extend(group.layer_names);sizes[i]=specs[0].block_size
-            if len(selected)!=1:raise ValueError('B3_KV_SINGLE_FULL_ATTENTION_GROUP_REQUIRED')
-            gid=selected[0]
+            from .b3_kv_framework import full_attention_group,verify_sources
+            gid,layers,allocation_size=full_attention_group(engine.scheduler.kv_cache_config.kv_cache_groups)
             def notify(action,payload):
                 if action=='after_free':
                     return engine.model_executor.collective_rpc('demoncat_v11_kv_release',timeout=120,
@@ -60,7 +53,7 @@ def install():
                 count=barrier.step_counts[payload['request_id']] if action=='before_execute' else 0
                 request=engine.scheduler.requests.get(payload['request_id'])
                 end=request.num_computed_tokens if request is not None else 0
-                enriched=dict(payload,full_attention_layers=layers,group_id=gid,allocation_block_size=sizes[gid],
+                enriched=dict(payload,full_attention_layers=layers,group_id=gid,allocation_block_size=allocation_size,
                               token_start=end-count,token_count=count)
                 if contract_mode:
                     return engine.model_executor.collective_rpc('demoncat_v11_kv_release',timeout=120,
@@ -70,7 +63,8 @@ def install():
             if contract_mode:
                 from .v11_kv_release import ContractBarrier
                 barrier_class=ContractBarrier
-            barrier=barrier_class(engine,notify=notify,world_size=len(members),group_ids=tuple(selected))
+            source_options={} if contract_mode else dict(source_check=verify_sources)
+            barrier=barrier_class(engine,notify=notify,world_size=len(members),group_ids=(gid,),**source_options)
             barrier.members=members;barrier.install();engine._b3_engine_barrier=barrier
         return original(engine,*args,**kwargs)
     step._b3_engine_barrier=True

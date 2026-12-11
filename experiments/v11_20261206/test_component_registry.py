@@ -1,0 +1,106 @@
+"""M2 semantic selection, source identity and non-authorizing binding tests."""
+import copy
+import hashlib
+import inspect
+from pathlib import Path
+import types
+import unittest
+from fault_injection.b3.component_registry import ComponentRegistry, qualified
+from fault_injection.b3.component_rules import REGISTRY
+from fault_injection.b3.model_roles import SemanticTargets
+from test_model_roles import model_fixture
+
+
+class ReviewedNorm:
+    def forward(self, x):
+        return x
+
+
+def fixture(cls=ReviewedNorm):
+    path=Path(inspect.getsourcefile(cls))
+    digest=hashlib.sha256(path.read_bytes()).hexdigest()
+    role=dict(selector=('layers',('input_layernorm',)),
+              implementations={qualified(cls):dict(sha256=digest)},
+              protocols=[dict(component='Norm.residual_branches')],
+              binding_phase='after_load',qualification='UNVERIFIED_BINDING')
+    data=dict(input_sha256={},images={'cpu-fixture':dict(sources={path.name:digest},roles={'norm':role})})
+    return ComponentRegistry('cpu-fixture',registry=data)
+
+
+class RegistryTests(unittest.TestCase):
+    def test_compiled_protocols_preserve_evidence_and_no_qualification(self):
+        self.assertEqual(len(REGISTRY['images']),2)
+        self.assertEqual(sum(len(v['protocols']) for v in REGISTRY['images'].values()),27)
+        for image in REGISTRY['images'].values():
+            self.assertEqual(len(image['roles']),17)
+            for rule in image['roles'].values():
+                self.assertFalse(rule['qualification_granted'])
+                self.assertTrue(rule['selector'])
+                for protocol in rule['protocols']:
+                    for field in ('boundary','conditions','returns','producer','consumers','recovery','source_evidence'):
+                        self.assertTrue(protocol[field],field)
+
+    def test_bind_actual_object_without_executing_forward(self):
+        result=fixture().bind('norm',ReviewedNorm())
+        self.assertEqual(result['type'],qualified(ReviewedNorm))
+        self.assertFalse(result['qualification_granted'])
+        self.assertEqual(result['protocols'],['Norm.residual_branches'])
+
+    def test_unknown_image_role_and_same_named_foreign_class_refused(self):
+        with self.assertRaisesRegex(ValueError,'STACK_ADAPTER'):
+            ComponentRegistry('unknown').role('norm')
+        with self.assertRaisesRegex(ValueError,'ROLE_ADAPTER'):
+            fixture().role('unknown')
+        alien=type('ReviewedNorm',(),{'__module__':'foreign_plugin'})()
+        with self.assertRaisesRegex(ValueError,'CLASS_ADAPTER'):
+            fixture().bind('norm',alien)
+
+    def test_changed_source_refused(self):
+        r=fixture();r.rules['roles']['norm']['implementations'][qualified(ReviewedNorm)]['sha256']='0'*64
+        with self.assertRaisesRegex(ValueError,'IMPLEMENTATION_UNREVIEWED'):
+            r.bind('norm',ReviewedNorm())
+
+    def test_first_role_resolution_preserves_role_after_model_identity_check(self):
+        r=fixture();r.model=ReviewedNorm()
+        r.rules['model_types']={qualified(ReviewedNorm):dict(sha256=next(iter(r.rules['sources'].values())))}
+        self.assertEqual(r.role('norm')['protocols'][0]['component'],'Norm.residual_branches')
+        self.assertTrue(r.model_checked)
+        self.assertEqual(r.bind('norm',ReviewedNorm())['role'],'norm')
+
+    def test_instance_wrapper_and_wrong_self_refused(self):
+        obj=ReviewedNorm()
+        obj.forward=lambda x:x
+        with self.assertRaisesRegex(ValueError,'BINDING_CHANGED'):
+            fixture().bind('norm',obj)
+        obj.forward=ReviewedNorm().forward
+        with self.assertRaisesRegex(ValueError,'BINDING_CHANGED'):
+            fixture().bind('norm',obj)
+
+    def test_runtime_binder_uses_static_selector_and_deduplicates_aliases(self):
+        model,runner=model_fixture();layer=model.language_model.model.layers[0]
+        layer.post_attention_layernorm=layer.input_layernorm
+        calls=[]
+        class Rules:
+            def role(self,role):
+                return dict(selector=('layers',('input_layernorm','post_attention_layernorm')))
+            def bind(self,role,obj):
+                calls.append(obj)
+                return dict(source_review='M1_SOURCE_RULE_BOUND')
+        resolver=SemanticTargets(model,runner=runner,registry=Rules())
+        pairs=resolver.resolve('decoder.input_and_post_attention_norm')
+        self.assertEqual(len({id(obj) for _,obj in pairs}),len(pairs))
+        self.assertTrue(all(row['source_review']=='M1_SOURCE_RULE_BOUND'
+                            for row in resolver.binding_reports['decoder.input_and_post_attention_norm']))
+
+    def test_structural_observation_cannot_replace_static_missing_slot(self):
+        model,runner=model_fixture();layer=model.language_model.model.layers[0]
+        layer.renamed=layer.input_layernorm;del layer.input_layernorm
+        class Rules:
+            def role(self,role):return dict(selector=('layers',('input_layernorm',)))
+            def bind(self,role,obj):return dict(source_review='M1_SOURCE_RULE_BOUND')
+        resolver=SemanticTargets(model,runner=runner,registry=Rules())
+        pairs=resolver.resolve('decoder.input_and_post_attention_norm')
+        self.assertNotIn(id(layer.renamed),[id(obj) for _,obj in pairs])
+
+
+if __name__=='__main__':unittest.main()

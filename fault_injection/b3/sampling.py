@@ -8,6 +8,11 @@ SOURCE_SHA=SOURCES['sampling.exponential']
 
 
 def validate(runtime):
+    sampler_type=type(runtime.runner.sampler)
+    if (sampler_type.__module__,sampler_type.__name__)==('vllm.v1.worker.gpu.sample.sampler','Sampler'):
+        # This reviewed V2 path creates categorical uniform noise inside the
+        # Triton kernel. Logit/seed changes are not exponential-noise operands.
+        raise ValueError('B3_V2_SAMPLER_NO_PYTHON_NOISE_OPERAND')
     import vllm_ascend.sample.sampler as module
     if (type(runtime.runner.sampler).__name__!='AscendSampler' or
             type(runtime.runner.sampler).__module__!=module.__name__ or

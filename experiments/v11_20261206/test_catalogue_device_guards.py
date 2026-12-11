@@ -94,6 +94,9 @@ class CatalogueDeviceGuardTests(unittest.TestCase):
         selected = {k:v for k,v in RECIPES.items()
                     if v['handler']=='vocabulary_zero' or k=='b3.row18.norm_output'}
         with contextlib.ExitStack() as ctx:
+            # This fixture isolates downstream provider failures. M2 software
+            # and component identity has its own real registry rejection tests.
+            ctx.enter_context(mock.patch('fault_injection.b3.component_registry.ComponentRegistry', return_value=None))
             # Only the initial device tag is simulated. All tensor storage is CPU.
             ctx.enter_context(mock.patch.object(runner.model, 'parameters', return_value=iter([
                 types.SimpleNamespace(device=types.SimpleNamespace(type=device))])))

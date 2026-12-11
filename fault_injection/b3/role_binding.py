@@ -34,9 +34,10 @@ def user_candidates(value):
 
 
 class RoleBinder:
-    def __init__(self, resolver, *, candidates=None, facts=None, profiles=None):
+    def __init__(self, resolver, *, candidates=None, facts=None, profiles=None, registry=None):
         self.r=resolver;self.user=user_candidates(candidates);self.facts=facts or {}
         self.profiles=PROFILES if profiles is None else profiles
+        self.registry=registry
         self.reports={}
 
     def _roots(self, kind):
@@ -67,6 +68,9 @@ class RoleBinder:
         return []
 
     def resolve(self, role):
+        if self.registry is not None:
+            rule=self.registry.role(role)
+            self.profiles={**self.profiles,role:rule['selector']}
         if role not in self.profiles:raise ValueError('B3_UNKNOWN_SEMANTIC_ROLE')
         r=self.r;kind,slots=self.profiles[role];candidates=[];missing=[]
         def add(anchor,slot,path,obj,source,reason):
@@ -90,7 +94,7 @@ class RoleBinder:
             # Geometry plus reviewed operator class, restricted to this actual
             # parent. Renamed norm/activation attributes can be discovered.
             direct=[(p,m) for p,m in r.modules.items() if p and p.rpartition('.')[0]==anchor]
-            if kind in ('layers','last_four') and ('norm' in role or role=='decoder.generic_activation'):
+            if self.registry is None and kind in ('layers','last_four') and ('norm' in role or role=='decoder.generic_activation'):
                 norm_slots=[s for s in slots if 'norm' in s]
                 known=[path_value(root,s) for s in norm_slots]
                 structural=[(p,m) for p,m in direct if lineage(m)&STRUCTURAL_TYPES['norm']
@@ -106,7 +110,7 @@ class RoleBinder:
                 for p,m in structural:
                     for slot,obj in zip(norm_slots,known):
                         if m is obj:add(anchor,slot,p,m,'structural_rule','rank-one weight and reviewed operator class')
-            if kind=='activation':
+            if self.registry is None and kind=='activation':
                 for p,m in direct:
                     if lineage(m)&STRUCTURAL_TYPES['activation']:
                         add(anchor,'act_fn',p,m,'structural_rule','reviewed pointwise activation operator class')
@@ -117,7 +121,7 @@ class RoleBinder:
                 fact=self.facts.get(path,{})
                 # Read-only dataflow facts nominate candidates; they cannot
                 # grant consumption, support or a recovery verdict.
-                observed=(fact.get('quantized_dtype')=='torch.int8' and fact.get('scale_present') is True
+                observed=(self.registry is None and fact.get('quantized_dtype')=='torch.int8' and fact.get('scale_present') is True
                           and (fact.get('same_frame_exact_view_to_matmul') is True or fact.get('matrix_reader_candidate') is True))
                 if not (reviewed or observed):continue
                 if kind=='quant' and path.rsplit('.',1)[-1] not in slots and not observed:continue
@@ -157,12 +161,16 @@ class RoleBinder:
             actual=path_value(r.runner,path.removeprefix('@runner.')) if path.startswith('@runner.') else path_value(r.model,path)
             if actual is not obj:raise ValueError('B3_ROLE_LIVE_OBJECT_CHANGED')
             self._guard(kind,role,slot,path,obj)
+            component=self.registry.bind(role,obj) if self.registry is not None else None
             identity=inspect.getattr_static(obj,'forward',None)
             record=dict(site=path,anchor=anchor,slot=slot,binding_progress='bound' if callable(identity) else 'candidate',
                 sources=sorted({c['source'] for c in rows}),reasons=sorted({c['reason'] for c in rows}),
                 type=type(obj).__module__+'.'+type(obj).__qualname__,source_review='unreviewed',
                 validated=False,qualification_granted=False)
             reports.append(record)
+            if component is not None:
+                record['component_binding']=component
+                record['source_review']=component['source_review']
             key=path if role=='attention.rope' else id(obj)
             if key not in seen:seen.add(key);result.append((path,obj))
         self.reports[role]=reports+[dict(x,binding_progress=x.get('binding_progress','observed')) for x in missing]
