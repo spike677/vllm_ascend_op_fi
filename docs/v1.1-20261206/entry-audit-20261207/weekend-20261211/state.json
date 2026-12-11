@@ -1,13 +1,13 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T22:38:21.699845+00:00",
+  "updated_at": "2026-12-11T22:46:47.926369+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
   "A3": "ATTRIBUTED_EXCEPT_THREE_INCOMPLETE_QWEN4_ORIGINALS",
   "A4": "FROZEN_PROSPECTIVE_V3",
   "A5": {
-    "status": "V2LITE_AND_GLM_BOTH_IMAGES_FIRST_AND_LATEST_SCORED",
+    "status": "FOUR_LIVE_COMBINATIONS_SCORED_FIRST_AND_LATEST",
     "model": "v2lite",
     "image": "026",
     "reviewed_rows": 67,
@@ -18,7 +18,11 @@
       "026",
       "qwen4"
     ],
-    "reviewed_rows_per_image": 67
+    "reviewed_rows_per_image": 67,
+    "models": [
+      "v2lite",
+      "glm"
+    ]
   },
   "B": {
     "status": "IN_PROGRESS",
@@ -50,13 +54,12 @@
   },
   "C2": "DUAL_IMAGE_ATTENTION_AND_ALL_WORKER_PASSED_NEW_IMAGE_BATCH_PASSED_026_BATCH_NOT_CLOSED",
   "C3": "DUAL_IMAGE_PREFIX_PROVEN_FOR_ADMITTED_REPRESENTATIVES",
-  "D": "GLM_BOTH_IMAGES_ALL_67_OBSERVED_NATIVE_REPAIRS_IN_PROGRESS",
+  "D": "BOTH_MODELS_BOTH_IMAGES_67_VARIANTS_OBSERVED_SCORED_WITH_REMAINING_FAILURES",
   "E": {
-    "status": "030_POST2_A3_PULL_TIMEOUT_NO_DELETION",
-    "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a3-r1",
-    "pid": 2369725,
-    "existing_data_deleted": false,
-    "reason": "Registry layer retries reached 7200-second bound; no image extracted"
+    "status": "A3_EXACT_DIGEST_MIRROR_RETRY_RUNNING",
+    "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a3-r2",
+    "pid": 1585584,
+    "existing_data_deleted": false
   },
   "reservation": {
     "pid": 1153272,
@@ -2148,7 +2151,7 @@
     }
   },
   "w96": {
-    "status": "RUNNING",
+    "status": "PASSED_INDEPENDENT_REVIEW",
     "model": "glm",
     "profile": "qwen4",
     "controller_pid": 1509140,
@@ -2156,6 +2159,35 @@
     "names": [
       "comm.allreduce_quant.native"
     ],
-    "purpose": "Native preload exact standalone configuration; actual send-buffer effect measured"
+    "purpose": "Native preload exact standalone configuration; actual send-buffer effect measured",
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 279.206600962003,
+    "counts": {
+      "PASSED": 1,
+      "FAILED": 0,
+      "REFUSED_BEFORE_ARM": 0,
+      "UNRESOLVED": 0
+    }
+  },
+  "w97": {
+    "status": "PASSED_INDEPENDENT_REVIEW",
+    "model": "glm",
+    "profile": "026",
+    "candidate": "p3-core-native-slot-r2-20261212",
+    "names": [
+      "comm.allreduce_quant.native"
+    ],
+    "purpose": "Dedicated exact preload and Native numerical-effect proof",
+    "controller_pid": 1555156,
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 215.57344421898597,
+    "counts": {
+      "PASSED": 1,
+      "FAILED": 0,
+      "REFUSED_BEFORE_ARM": 0,
+      "UNRESOLVED": 0
+    }
   }
 }

@@ -698,16 +698,16 @@
     "total": 67,
     "counts": {
       "decided": 66,
-      "matched": 48,
+      "matched": 49,
       "observed": 67,
-      "PASSED": 16,
+      "PASSED": 17,
       "FAILED": 5,
       "PREDICTED_OPEN_BUT_VALIDATION_FAILED": 5,
-      "REFUSED_BEFORE_ARM": 45,
-      "PREDICTED_OPEN_BUT_REFUSED": 13,
-      "UNRESOLVED": 1
+      "UNRESOLVED": 1,
+      "REFUSED_BEFORE_ARM": 44,
+      "PREDICTED_OPEN_BUT_REFUSED": 12
     },
-    "same_granularity_agreement": 0.7272727272727273,
+    "same_granularity_agreement": 0.7424242424242424,
     "decision_coverage": 0.9850746268656716,
     "observed_coverage": 1.0,
     "rows": [
@@ -815,11 +815,11 @@
         "internal_name": "b3.row38.communication_quant.native",
         "public_name": "comm.allreduce_quant.native",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "REFUSED_BEFORE_ARM",
-        "agreement": false,
-        "difference": "PREDICTED_OPEN_BUT_REFUSED",
-        "cause": "environment_difference",
-        "receipt_sha256": "f92b35654de819a56681554a2d8fd750d551f9ede9b11c7482b482d6966dfeb8"
+        "outcome": "PASSED",
+        "agreement": true,
+        "difference": null,
+        "cause": null,
+        "receipt_sha256": "e700a9052d8d5c3a64ab21fa03c0fc511d8017c0332a21df5aada7aaa1b8b62f"
       },
       {
         "internal_name": "b3.row12.vocabulary_collapse",
@@ -2225,6 +2225,26 @@
         "cause": "environment_difference",
         "code": "B3_NOT_APPLICABLE:[\"B3_HCCL_LIBRARY_SHA_REQUIRED\", \"B3_HCCL_LIBRARY_SHA_REQUIRED\"]",
         "attribution": "Mixed-variant queue does not preload Native HCCL library; exact dedicated library deployment required. No compatibility claim from missing-library refusal."
+      },
+      {
+        "internal_name": "b3.row38.communication_quant.native",
+        "model": "glm",
+        "image": "qwen4",
+        "model_config_sha256": "98794d8150da03ca7baec63208584810d01caf43427e376071c00e770f4b4fa7",
+        "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "status": "PASSED",
+        "reviewed": true,
+        "receipt_sha256": "e700a9052d8d5c3a64ab21fa03c0fc511d8017c0332a21df5aada7aaa1b8b62f",
+        "review_sha256": "88069a2d1e06db5331293d9d860c954347f11154fd45f5ce2d22ab0ce1d9cb39",
+        "source_manifest_sha256": "b27693c1e36f794e1fef1dbde47a8e9a0d6f753109355d9b244dd9f80b89002a",
+        "window": "w96",
+        "window_started_at": "2026-12-11T22:36:47.474201+00:00",
+        "all_workers_proven": true,
+        "injection_proven": true,
+        "recovery_proven": true,
+        "unchanged_before_arm": false,
+        "cause": "not_yet_attributed",
+        "code": null
       }
     ],
     "b3.row39.accumulation_range": [
@@ -2908,6 +2928,7 @@
   "input_sha256": {
     "docs\\v1.1-20261206\\entry-audit-20261207\\composition-predictions-v3-20261212\\glm-qwen4.json": "41c285e2b48165c8a9d6edc4a3f15bb6e4ee9431096301b1cadb48856ac23202",
     "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w91-v3-observations.json": "284f353c0325e62f1cabf84a0152ce791449af62439ec5d97d207a5564b08827",
-    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w94-v3-observations.json": "d1ba20cc3d46aed91bfaba039e3fbed4364d71c18dd284de18662b3c63bec56b"
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w94-v3-observations.json": "d1ba20cc3d46aed91bfaba039e3fbed4364d71c18dd284de18662b3c63bec56b",
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w96-v3-observations.json": "22fae243811aa3f8c9e9962a518cb371647ea84f35a7fdbb3fa465636328c426"
   }
 }

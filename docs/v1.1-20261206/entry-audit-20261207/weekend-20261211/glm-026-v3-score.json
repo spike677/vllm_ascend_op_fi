@@ -55,7 +55,7 @@
         "outcome": "FAILED",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
-        "cause": "not_yet_attributed",
+        "cause": "adapter_defect",
         "receipt_sha256": "b2bde0a04bd44ab7bc50ec2f74066a8f88a1230fc22fce11e8a48e6027c917cb"
       },
       {
@@ -85,7 +85,7 @@
         "outcome": "FAILED",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
-        "cause": "not_yet_attributed",
+        "cause": "adapter_defect",
         "receipt_sha256": "487ea67a4b0c992eea8a8f10e4de0d470a1db37786232a82ef7e4eb13360a79c"
       },
       {
@@ -225,7 +225,7 @@
         "outcome": "FAILED",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
-        "cause": "not_yet_attributed",
+        "cause": "adapter_defect",
         "receipt_sha256": "a66ba0efbb4f087917afaf267a5ef7e876fa7f3867676b0db4d03bea6eb4b37d"
       },
       {
@@ -698,16 +698,16 @@
     "total": 67,
     "counts": {
       "decided": 66,
-      "matched": 60,
+      "matched": 61,
       "observed": 67,
-      "PASSED": 29,
+      "PASSED": 30,
       "FAILED": 4,
       "PREDICTED_OPEN_BUT_VALIDATION_FAILED": 4,
-      "REFUSED_BEFORE_ARM": 33,
-      "PREDICTED_OPEN_BUT_REFUSED": 2,
-      "UNRESOLVED": 1
+      "UNRESOLVED": 1,
+      "REFUSED_BEFORE_ARM": 32,
+      "PREDICTED_OPEN_BUT_REFUSED": 1
     },
-    "same_granularity_agreement": 0.9090909090909091,
+    "same_granularity_agreement": 0.9242424242424242,
     "decision_coverage": 0.9850746268656716,
     "observed_coverage": 1.0,
     "rows": [
@@ -748,7 +748,7 @@
         "outcome": "FAILED",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
-        "cause": "not_yet_attributed",
+        "cause": "adapter_defect",
         "receipt_sha256": "b2bde0a04bd44ab7bc50ec2f74066a8f88a1230fc22fce11e8a48e6027c917cb"
       },
       {
@@ -778,7 +778,7 @@
         "outcome": "FAILED",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
-        "cause": "not_yet_attributed",
+        "cause": "adapter_defect",
         "receipt_sha256": "487ea67a4b0c992eea8a8f10e4de0d470a1db37786232a82ef7e4eb13360a79c"
       },
       {
@@ -815,11 +815,11 @@
         "internal_name": "b3.row38.communication_quant.native",
         "public_name": "comm.allreduce_quant.native",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "REFUSED_BEFORE_ARM",
-        "agreement": false,
-        "difference": "PREDICTED_OPEN_BUT_REFUSED",
-        "cause": "environment_difference",
-        "receipt_sha256": "168b1e64ad242a8f730f9f25e137e9bc348ff5369573e38a10c8614851d4b27f"
+        "outcome": "PASSED",
+        "agreement": true,
+        "difference": null,
+        "cause": null,
+        "receipt_sha256": "7792e16b77439ec593f232fc36beff3a8133d354144132243dc576af24de1642"
       },
       {
         "internal_name": "b3.row12.vocabulary_collapse",
@@ -918,7 +918,7 @@
         "outcome": "FAILED",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
-        "cause": "not_yet_attributed",
+        "cause": "adapter_defect",
         "receipt_sha256": "a66ba0efbb4f087917afaf267a5ef7e876fa7f3867676b0db4d03bea6eb4b37d"
       },
       {
@@ -2371,6 +2371,26 @@
         "cause": "environment_difference",
         "code": "B3_NOT_APPLICABLE:[\"B3_HCCL_LIBRARY_SHA_REQUIRED\", \"B3_HCCL_LIBRARY_SHA_REQUIRED\"]",
         "attribution": "Mixed-variant queue does not preload Native HCCL library; exact dedicated library deployment required. No compatibility claim from missing-library refusal."
+      },
+      {
+        "internal_name": "b3.row38.communication_quant.native",
+        "model": "glm",
+        "image": "026",
+        "model_config_sha256": "98794d8150da03ca7baec63208584810d01caf43427e376071c00e770f4b4fa7",
+        "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+        "status": "PASSED",
+        "reviewed": true,
+        "receipt_sha256": "7792e16b77439ec593f232fc36beff3a8133d354144132243dc576af24de1642",
+        "review_sha256": "ff8b012248244fe3784575ffd2875d074f80d0a06a01cde7ddc1a440f33d65de",
+        "source_manifest_sha256": "b27693c1e36f794e1fef1dbde47a8e9a0d6f753109355d9b244dd9f80b89002a",
+        "window": "w97",
+        "window_started_at": "2026-12-11T22:42:43.333194+00:00",
+        "all_workers_proven": true,
+        "injection_proven": true,
+        "recovery_proven": true,
+        "unchanged_before_arm": false,
+        "cause": "not_yet_attributed",
+        "code": null
       }
     ],
     "b3.row39.accumulation_range": [
@@ -2435,8 +2455,9 @@
         "injection_proven": false,
         "recovery_proven": false,
         "unchanged_before_arm": false,
-        "cause": "not_yet_attributed",
-        "code": "P3_ROLE_NOT_FULLY_VALIDATED"
+        "cause": "adapter_defect",
+        "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+        "attribution": "Both ranks have 40 sites with applied=4, consumed=3, failed=0 and restoration proved, but no value-change observation. Current kv_misdirect.call and misdirect_trace record separate write/ownership evidence and do not feed EffectChanges. Missing numeric measurement integration remains a failed P3 validation, not proof the fault had no effect."
       }
     ],
     "b3.row41.kv_tail_corruption": [
@@ -2716,8 +2737,9 @@
         "injection_proven": false,
         "recovery_proven": false,
         "unchanged_before_arm": false,
-        "cause": "not_yet_attributed",
-        "code": "P3_ROLE_NOT_FULLY_VALIDATED"
+        "cause": "adapter_defect",
+        "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+        "attribution": "w89 Norm positions lack numeric-consumer proof on the old-image GEMM source; downstream simultaneous NaN/zero sites also lack an additional value change. w92 repaired the source pin for its explicitly rerun 11 items only; it does not qualify these two unrerun variants."
       }
     ],
     "generic.activation.precision": [
@@ -2824,8 +2846,9 @@
         "injection_proven": false,
         "recovery_proven": false,
         "unchanged_before_arm": false,
-        "cause": "not_yet_attributed",
-        "code": "P3_ROLE_NOT_FULLY_VALIDATED"
+        "cause": "adapter_defect",
+        "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+        "attribution": "w89 Norm positions lack numeric-consumer proof on the old-image GEMM source; downstream simultaneous NaN/zero sites also lack an additional value change. w92 repaired the source pin for its explicitly rerun 11 items only; it does not qualify these two unrerun variants."
       }
     ],
     "generic.kv.bitflip_exponent": [
@@ -3119,8 +3142,9 @@
   "qualification_granted": false,
   "input_sha256": {
     "docs\\v1.1-20261206\\entry-audit-20261207\\composition-predictions-v3-20261212\\glm-026.json": "4719d87d06f2acd02130fe156b8b08daee5cad7455f4fc3d792c245ec8c533ad",
-    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w89-v3-observations.json": "313a48cf2b1274c804385c3e40827d8dada7c1d0e724852d043aa21a2de360c3",
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w89-v3-observations.json": "c98396f3787aee8ac343ee0552b57cc0765f6babb145c7bb85e86d27263efb99",
     "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w92-v3-observations.json": "ca20d507ba9612a8491e2b73b167ef16a4dc475f58d94880d64838c1495b9922",
-    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w95-v3-observations.json": "ea075f7bf24d659a4d8496dcaf0d92b25cc6b61063296ffc087789d5762a795e"
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w95-v3-observations.json": "ea075f7bf24d659a4d8496dcaf0d92b25cc6b61063296ffc087789d5762a795e",
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w97-v3-observations.json": "4dabc6aefbc506b6b6def85a5960ce087a79e9425c2900e1b1636737ce1dfd9c"
   }
 }
