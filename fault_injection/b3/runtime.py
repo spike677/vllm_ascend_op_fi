@@ -100,12 +100,16 @@ class Consumption(TorchDispatchMode):
                 from .consumer_aliases import consumed
                 consumed(r,p,func._schema.name)
             name = func._schema.name
-            if 'quant_matmul' in name or name in ('aten::linear', 'aten::mm', 'aten::addmm'):
-                for p in used.intersection(r.weight_pointers):
+            weight_reads=used if 'quant_matmul' in name or name in ('aten::linear', 'aten::mm', 'aten::addmm') else set()
+            if name=='vllm::unquantized_gemm':
+                from .reviewed_component_readers import weight_arguments
+                weight_reads={pointer(t) for t in tensors(weight_arguments(r,func._schema,args,kwargs))}
+            if weight_reads:
+                for p in weight_reads.intersection(r.weight_pointers):
                     r.counts[r.weight_pointers[p], 1].add_(1)
                 if getattr(r,'acceptance_trace',None) is not None:
                     from .weight_trace import consumed
-                    for p in used.intersection(r.weight_trace_readers):consumed(r,p,name)
+                    for p in weight_reads.intersection(r.weight_trace_readers):consumed(r,p,name)
             if kv_read_operator(name):
                 arguments = {field.name: value for field, value in zip(func._schema.arguments, args)}
                 arguments.update(kwargs)
