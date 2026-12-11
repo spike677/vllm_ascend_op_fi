@@ -17,7 +17,7 @@ def select(model,image_profile,names):
             raise ValueError('QWEN4_M3_EXPLICIT_TEXT_SCOPE_REQUIRED')
     if model in ('v2lite','glm'):
         plan=json.loads(Path(__file__).with_name('p3-crossarchitecture-v3-plan.json').read_bytes())['models'][model][image_profile]
-        if not names or not set(names)<=set(plan['trial_names']):
+        if not names or not set(names)<=set(plan['evaluation_names']):
             raise ValueError('CROSSARCH_FROZEN_PREDICTION_TRIAL_NAMES_REQUIRED')
     return MODELS[model][0]
 
