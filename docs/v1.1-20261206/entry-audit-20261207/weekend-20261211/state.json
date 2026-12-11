@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T19:41:02.755092+00:00",
+  "updated_at": "2026-12-11T19:44:12.893162+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -1298,7 +1298,7 @@
     ],
     "refused": [
       "attention.destination_misdirect",
-      "attention.denominator_replay"
+      "attention.denominator_proxy"
     ],
     "recovery": "independent review proven",
     "fix_commit": "62984cf4",
@@ -1333,12 +1333,16 @@
     }
   },
   "w74": {
-    "status": "RUNNING",
+    "status": "PASSED_INDEPENDENT_REVIEW",
     "profile": "qwen4",
     "model": "qwen38",
     "line": "C2 new-image batch KV initial",
     "candidate": "p3-core-c2-newimage-r2-20261212",
-    "source_manifest_sha256": "9002490b677fcfdd061b3e2876ceaa1452b6792fee450411e9f274401307b2a3"
+    "source_manifest_sha256": "9002490b677fcfdd061b3e2876ceaa1452b6792fee450411e9f274401307b2a3",
+    "restoration_proofs_per_rank": 512,
+    "restored_bytes_per_rank": 4358144,
+    "positions": 32,
+    "answer_changes": 6
   },
   "C2_attention_candidate": {
     "candidate": "p3-core-attention-effects-20261212",

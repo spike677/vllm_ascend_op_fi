@@ -95,6 +95,18 @@ def role_receipt(folder,entry):
     return files[0]
 
 
+def review_state_reset(clean,members):
+    receipt=clean.get('state_recovery',{})
+    assert receipt.get('mode')=='STATE_RESET' and receipt.get('prefix_cache_reset') is True,'ROLE_STATE_RECOVERY_MISSING'
+    rows=receipt.get('workers',[])
+    assert sorted(r['rank'] for r in rows)==sorted(members),'ROLE_STATE_WORKER_COVERAGE'
+    for row in rows:
+        value=row.get('value',{});evidence=value.get('evidence',{})
+        assert row.get('ok') is True and value.get('request_state_resolved') is True,'ROLE_STATE_RESET_FAILED'
+        assert evidence.get('all_views_zero_verified') is True and evidence.get('old_snapshot_written') is False,'ROLE_STATE_RESET_EVIDENCE'
+        assert evidence.get('layers') and evidence.get('sources'),'ROLE_STATE_RESET_COVERAGE'
+
+
 def review_cleanup(root,internal,reply,members,bootstrap_path,kind):
     from p3_live_checks import audit_members,physical_recovery
     inject=reply['inject'];clean=reply['cleanup']
@@ -114,20 +126,16 @@ def review_cleanup(root,internal,reply,members,bootstrap_path,kind):
         output_check=assess(proof['restored'],envelope,expected_identity,members,phase='restored')
         assert output_check==clean['health_check'] and output_check['passed'],'ROLE_OUTPUT_CHECK_FAILED'
         if envelope.get('criteria_version')=='PLAN-v1.1':
-            state_receipt=clean.get('state_recovery',{})
-            assert state_receipt.get('mode')=='STATE_RESET' and state_receipt.get('prefix_cache_reset') is True,'ROLE_STATE_RECOVERY_MISSING'
-            workers=state_receipt.get('workers',[])
-            assert sorted(r['rank'] for r in workers)==list(control.members),'ROLE_STATE_WORKER_COVERAGE'
-            for r in workers:
-                v=r.get('value',{});ev=v.get('evidence',{})
-                assert r.get('ok') is True and v.get('request_state_resolved') is True,'ROLE_STATE_RESET_FAILED'
-                assert ev.get('all_views_zero_verified') is True and ev.get('old_snapshot_written') is False,'ROLE_STATE_RESET_EVIDENCE'
-                assert ev.get('layers') and ev.get('sources'),'ROLE_STATE_RESET_COVERAGE'
+            review_state_reset(clean,members)
 
     else:
         assert clean['health_check']['bitwise_proven'],'ROLE_BITWISE_UNPROVEN'
         assert proof['baseline']['output_sha256']==proof['restored']['output_sha256'],'ROLE_OUTPUT_HASH_NOT_RESTORED'
         assert daily.flatten(proof['baseline']['output'])==daily.flatten(proof['restored']['output']),'ROLE_LOGITS_NOT_RESTORED'
+    if read(root/'state.json').get('prefix_caching',False):
+        launch=(root/'launch.sh').read_text().split()
+        assert '--enable-prefix-caching' in launch and '--no-enable-prefix-caching' not in launch,'ROLE_PREFIX_LAUNCH_MISMATCH'
+        review_state_reset(clean,members)
     audit_members(proof['audit']['ranks'],members)
     physical=physical_recovery(reply,kind,members)
     return physical

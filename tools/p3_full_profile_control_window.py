@@ -76,7 +76,7 @@ def verify_cycle(stages,query,audits,group='r1',name=None,verification=None,*,me
         targets(query,verification or dict(status='HIT_AND_CONSUMER_PROVEN'))
     else:
         from daily_group_cases import check_counts
-        check_counts(group,name,query,stages['fault'])
+        check_counts(group,name,query,stages['fault'],members=members)
     assert sorted(r['rank'] for r in audits)==sorted(members),'AUDIT_RANK_SET'
 
 

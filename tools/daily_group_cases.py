@@ -39,8 +39,9 @@ def originals(group):
     return records
 
 
-def check_counts(group, name, query, fault):
-    assert sorted(r['rank'] for r in query['ranks']) == [0, 1], 'DAILY_GROUP_RANKS'
+def check_counts(group, name, query, fault, *, members=(0, 1)):
+    assert members and len(set(members))==len(members), 'DAILY_GROUP_MEMBERS'
+    assert sorted(r['rank'] for r in query['ranks']) == sorted(members), 'DAILY_GROUP_RANKS'
     if group.startswith('kv_'):
         module = importlib.import_module(GROUPS[group][0])
         module.check_counts(query, fault)
