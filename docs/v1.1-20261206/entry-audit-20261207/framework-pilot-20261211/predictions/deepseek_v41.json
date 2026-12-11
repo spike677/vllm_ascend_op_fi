@@ -1,0 +1,2721 @@
+{
+  "schema": "dcat.component-support-prediction.v2",
+  "implementation": "vllm_ascend.models.deepseek_v41.vl_model:AscendDeepseekV41ForCausalLM",
+  "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "variants": [
+    {
+      "row": 2,
+      "public_name": "weight.requant_bias",
+      "internal_name": "b3.row2.weight_requant",
+      "component_role": "attention.output_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "权重及其 scale 和派生副本",
+        "readers_and_scope": "选定参数的全部真实读取者",
+        "recovery": "排空读取，逐字节恢复原件及派生副本并审计",
+        "timing": "真实参数读取之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 2,
+      "public_name": "weight.sign_corruption",
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "component_role": "attention.output_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "权重及其 scale 和派生副本",
+        "readers_and_scope": "选定参数的全部真实读取者",
+        "recovery": "排空读取，逐字节恢复原件及派生副本并审计",
+        "timing": "真实参数读取之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 3,
+      "public_name": "activation.swiglu_precision",
+      "internal_name": "b3.row3.activation_precision",
+      "component_role": "decoder.swiglu_output",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.activation.AscendSiluAndMul",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "ade25ace4722c1ae01c684fc914135c2ef6bbd901958afa5e83614d86e30271d"
+        }
+      ],
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "object": "门控分支中间值",
+        "readers_and_scope": "实际门控分支的有效 token",
+        "recovery": "移除改写并验证后续输出恢复",
+        "timing": "门控乘法之前；若改最终输出则声明时点迁移"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 6,
+      "public_name": "rope.position_clip",
+      "internal_name": "b3.row6.position_clip",
+      "component_role": "attention.rope",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "旋转位置索引和对应 cos/sin 行",
+        "readers_and_scope": "选定 token 的真实旋转读者",
+        "recovery": "撤销索引替换，恢复原表及输出",
+        "timing": "旋转运算读取之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 7,
+      "public_name": "projection.input_attenuation",
+      "internal_name": "b3.row7.projection_input_loss",
+      "component_role": "decoder.dynamic_quant_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "MLP 输出选定 token 行",
+        "readers_and_scope": "原输出的实际下游读者；行集合需记录",
+        "recovery": "撤改写，确认后续请求恢复",
+        "timing": "输出进入 residual 之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 7,
+      "public_name": "mlp.contribution_loss",
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "component_role": "decoder.mlp_output",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "MLP 输出选定 token 行",
+        "readers_and_scope": "原输出的实际下游读者；行集合需记录",
+        "recovery": "撤改写，确认后续请求恢复",
+        "timing": "输出进入 residual 之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 9,
+      "public_name": "quant.saturation",
+      "internal_name": "b3.row9.quant_saturation",
+      "component_role": "decoder.dynamic_quant_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "量化整数和配套 scale",
+        "readers_and_scope": "同一生产者配对的 QMM",
+        "recovery": "私有操作数撤销；原量化值和 scale 不被污染",
+        "timing": "DQ 后、真实 QMM 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 10,
+      "public_name": "quant.batch_scale_crowding",
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "component_role": "decoder.dynamic_quant_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "同批请求的量化 scale",
+        "readers_and_scope": "实际同批请求，必须有 batch 对齐证据",
+        "recovery": "原 scale/量化值不变，清理批内关联",
+        "timing": "同批量化和 QMM 之间"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 10,
+      "public_name": "quant.scale_overestimate",
+      "internal_name": "b3.row10.scale_overestimate",
+      "component_role": "decoder.dynamic_quant_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "同批请求的量化 scale",
+        "readers_and_scope": "实际同批请求，必须有 batch 对齐证据",
+        "recovery": "原 scale/量化值不变，清理批内关联",
+        "timing": "同批量化和 QMM 之间"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 11,
+      "public_name": "quant.activation_requant",
+      "internal_name": "b3.row11.activation_requant",
+      "component_role": "decoder.dynamic_quant_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "激活量化整数及 scale",
+        "readers_and_scope": "真实 QMM 的配对输入",
+        "recovery": "私有替换撤销，原激活和 scale 保持不变",
+        "timing": "量化结果交付消费者前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 12,
+      "public_name": "lm_head.vocabulary_collapse",
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "component_role": "decoder.lm_head",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.vocab_parallel_embedding.AscendParallelLMHead",
+          "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+          "sha256": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+        }
+      ],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "待核实的词表输出列",
+        "readers_and_scope": "指定词表列和实际所有者 rank",
+        "recovery": "恢复存储、词表分片身份和输出",
+        "timing": "输出列形成或读取时；原时点未知"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.int4.token_post",
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.int4.head_post",
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.int4.token_pre",
+      "internal_name": "b3.row14.key_integer_quant.token_pre",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.int4.head_pre",
+      "internal_name": "b3.row14.key_integer_quant.head_pre",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "internal_name": "b3.row14.key_floating_quant.token_pre",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 14,
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "internal_name": "b3.row14.key_floating_quant.head_pre",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "新写入 K 槽位和 scale",
+        "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+        "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+        "timing": "位置变换后写入、后续 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 15,
+      "public_name": "attention.alias_write_loss",
+      "internal_name": "b3.row15.alias_write_loss",
+      "component_role": "attention.full_attention_backend",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "共享存储的别名与私有副本",
+        "readers_and_scope": "实际共享 base 的读写关系",
+        "recovery": "恢复别名/写入目标和存储，不留下私有副本租约",
+        "timing": "写者和预期读者之间"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 16,
+      "public_name": "vision.compute_precision",
+      "internal_name": "b3.row16.visual_compute_precision",
+      "component_role": "vision.patch_conv3d",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "object": "卷积输入、权重和计算精度",
+        "readers_and_scope": "真实卷积读者及其输出",
+        "recovery": "原权重输入不变，恢复计算入口",
+        "timing": "卷积内部乘加之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 17,
+      "public_name": "vision.spatial_padding",
+      "internal_name": "b3.row17.spatial_padding",
+      "component_role": "vision.patch_conv3d",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "卷积输入的空间边界",
+        "readers_and_scope": "实际卷积窗口，不改变无关通道/时间维",
+        "recovery": "恢复入口和原输入，输出后续恢复",
+        "timing": "卷积读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 17,
+      "public_name": "vision.output_gain",
+      "internal_name": "b3.row17.visual_output_gain",
+      "component_role": "vision.patch_conv3d",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "卷积输入的空间边界",
+        "readers_and_scope": "实际卷积窗口，不改变无关通道/时间维",
+        "recovery": "恢复入口和原输入，输出后续恢复",
+        "timing": "卷积读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 18,
+      "public_name": "norm.output_gain",
+      "internal_name": "b3.row18.norm_output",
+      "component_role": "decoder.input_and_post_attention_norm",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "实际 API 返回值",
+        "readers_and_scope": "被缩放元素/行的实际读者",
+        "recovery": "撤销返回值替换，确认输出恢复",
+        "timing": "返回后下游读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 19,
+      "public_name": "lm_head.accumulation_precision",
+      "internal_name": "b3.row19.accumulation_precision",
+      "component_role": "decoder.lm_head",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.vocab_parallel_embedding.AscendParallelLMHead",
+          "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+          "sha256": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+        }
+      ],
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "object": "累加中间值",
+        "readers_and_scope": "全部被改变的累加路径",
+        "recovery": "撤内部改写，原操作数不变",
+        "timing": "矩阵乘内部累加阶段"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 20,
+      "public_name": "projection.input_buffer_swap",
+      "internal_name": "b3.row20.input_buffer_swap",
+      "component_role": "decoder.native_residual_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "object": "算子实际输入存储",
+        "readers_and_scope": "选定实际读者，区分错址与精度变体",
+        "recovery": "读完恢复原输入字节，所有 lease 清零",
+        "timing": "真实算子读取之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 20,
+      "public_name": "vision.operand_quant",
+      "internal_name": "b3.row20.visual_operand_quant",
+      "component_role": "vision.patch_conv3d",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "算子实际输入存储",
+        "readers_and_scope": "选定实际读者，区分错址与精度变体",
+        "recovery": "读完恢复原输入字节，所有 lease 清零",
+        "timing": "真实算子读取之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 20,
+      "public_name": "vision.compute_precision",
+      "internal_name": "b3.row20.visual_operand_cast",
+      "component_role": "vision.patch_conv3d",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "算子实际输入存储",
+        "readers_and_scope": "选定实际读者，区分错址与精度变体",
+        "recovery": "读完恢复原输入字节，所有 lease 清零",
+        "timing": "真实算子读取之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 21,
+      "public_name": "weight.scale_corruption",
+      "internal_name": "b3.row21.weight_scale_corruption",
+      "component_role": "attention.output_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "权重 scale 及派生表示",
+        "readers_and_scope": "选定参数所有读取者",
+        "recovery": "排空、逐字节恢复和派生副本审计",
+        "timing": "权重读取之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 22,
+      "public_name": "rope.position_row_swap",
+      "internal_name": "b3.row22.position_row_swap",
+      "component_role": "attention.rope",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "位置索引/cos-sin 行",
+        "readers_and_scope": "对应 token 的真实旋转算子",
+        "recovery": "恢复表和入口，后续请求逐位恢复",
+        "timing": "旋转读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 23,
+      "public_name": "projection.nonfinite",
+      "internal_name": "b3.row23.nonfinite_projection",
+      "component_role": "decoder.final_mlp_output_projection.last_valid_token",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "内部累加值及输出",
+        "readers_and_scope": "对应输出及下游读者",
+        "recovery": "原参数不变，撤故障后输出恢复",
+        "timing": "原故障在矩阵乘内部"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 24,
+      "public_name": "sampling.noise_bias",
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "component_role": "sampler.exponential_noise",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "随机采样中的噪声",
+        "readers_and_scope": "非贪心采样请求；固定 RNG 对照",
+        "recovery": "恢复采样入口，业务随机状态按契约保持",
+        "timing": "概率与噪声组合、选 token 之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 26,
+      "public_name": "attention.destination_misdirect",
+      "internal_name": "b3.row26.attention_destination",
+      "component_role": "attention.full_attention_backend",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "object": "FIA 输出与实际 residual 目的区",
+        "readers_and_scope": "同层全部有效 token；匹配列范围的真实读者",
+        "recovery": "消费后逐字节恢复 residual，lease 和 native 区归零",
+        "timing": "residual 消费前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 28,
+      "public_name": "attention.denominator_proxy",
+      "internal_name": "b3.row28.attention_denominator_proxy",
+      "component_role": "attention.full_attention_backend",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "内部归一化分母状态",
+        "readers_and_scope": "同一 query 的注意力归一化读者",
+        "recovery": "恢复内部状态/入口，不污染 KV",
+        "timing": "attention 内部归一化时"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 30,
+      "public_name": "norm.variance_over",
+      "internal_name": "b3.row30.norm_variance_over",
+      "component_role": "decoder.input_and_post_attention_norm",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "方差或归一化分母",
+        "readers_and_scope": "真实 norm 读者",
+        "recovery": "恢复状态/入口，原参数不变",
+        "timing": "归一化内部除法之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 30,
+      "public_name": "norm.variance_under",
+      "internal_name": "b3.row30.norm_variance_under",
+      "component_role": "decoder.input_and_post_attention_norm",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "方差或归一化分母",
+        "readers_and_scope": "真实 norm 读者",
+        "recovery": "恢复状态/入口，原参数不变",
+        "timing": "归一化内部除法之前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 31,
+      "public_name": "quant.scale_transfer_corruption",
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "component_role": "decoder.dynamic_quant_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "量化输出或配套 scale",
+        "readers_and_scope": "同一量化链的实际读者",
+        "recovery": "撤私有替换，原值与关联记录归零",
+        "timing": "生产者到真实消费者之间"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 31,
+      "public_name": "quant.requant_path",
+      "internal_name": "b3.row31.requant_path",
+      "component_role": "decoder.dynamic_quant_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "量化输出或配套 scale",
+        "readers_and_scope": "同一量化链的实际读者",
+        "recovery": "撤私有替换，原值与关联记录归零",
+        "timing": "生产者到真实消费者之间"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 32,
+      "public_name": "vision.input_quant",
+      "internal_name": "b3.row32.visual_input_quant",
+      "component_role": "vision.patch_conv3d",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "object": "卷积输入与计算操作数",
+        "readers_and_scope": "实际卷积读者",
+        "recovery": "原输入权重不变，入口恢复",
+        "timing": "卷积读取或计算阶段"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 32,
+      "public_name": "vision.compute_precision",
+      "internal_name": "b3.row32.visual_compute_precision",
+      "component_role": "vision.patch_conv3d",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "object": "卷积输入与计算操作数",
+        "readers_and_scope": "实际卷积读者",
+        "recovery": "原输入权重不变，入口恢复",
+        "timing": "卷积读取或计算阶段"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 37,
+      "public_name": "quant.rounding_bias",
+      "internal_name": "b3.row37.rounding_bias",
+      "component_role": "decoder.dynamic_quant_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "量化整数的舍入结果",
+        "readers_and_scope": "同一输入及 scale 对应的真实读者",
+        "recovery": "私有结果撤销，不修改全局 round",
+        "timing": "量化结果被 QMM 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 38,
+      "public_name": "comm.allreduce_quant.entry",
+      "internal_name": "b3.row38.communication_quant.entry",
+      "component_role": "tp.collective_buffers",
+      "prediction": "COMPONENT_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "object": "真实 collective 缓冲区",
+        "readers_and_scope": "真实成员组和所有参与 rank",
+        "recovery": "缓冲字节/原入口恢复，通信资源归零",
+        "timing": "collective 输入或传输处理阶段"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 38,
+      "public_name": "comm.allreduce_quant.native",
+      "internal_name": "b3.row38.communication_quant.native",
+      "component_role": "tp.collective_buffers",
+      "prediction": "COMPONENT_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "object": "真实 collective 缓冲区",
+        "readers_and_scope": "真实成员组和所有参与 rank",
+        "recovery": "缓冲字节/原入口恢复，通信资源归零",
+        "timing": "collective 输入或传输处理阶段"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 39,
+      "public_name": "matmul.accumulation_range",
+      "internal_name": "b3.row39.accumulation_range",
+      "component_role": "decoder.local_column_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "内部累加范围",
+        "readers_and_scope": "实际累加读者和输出",
+        "recovery": "撤故障，原权重/输入不变",
+        "timing": "内部乘加阶段"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 40,
+      "public_name": "kv.misdirect.in_block",
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "请求所属 K cache 槽位",
+        "readers_and_scope": "本请求与受误写目标的真实读者",
+        "recovery": "恢复所有被改槽位，页释放前归还租约",
+        "timing": "写入后、后续 token 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 40,
+      "public_name": "kv.misdirect.cross_block",
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "object": "请求所属 K cache 槽位",
+        "readers_and_scope": "本请求与受误写目标的真实读者",
+        "recovery": "恢复所有被改槽位，页释放前归还租约",
+        "timing": "写入后、后续 token 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": 41,
+      "public_name": "kv.tail_corruption",
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "object": "待核实；当前实现为 K cache 尾部",
+        "readers_and_scope": "当前 KV 槽位的实际读者",
+        "recovery": "恢复槽位字节、页租约和 native 区",
+        "timing": "当前为 KV 写入/读取之间；历史时点未知"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "activation.bitflip_exponent",
+      "internal_name": "generic.activation.bitflip_exponent",
+      "component_role": "decoder.generic_activation",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "activation.bitflip_sign",
+      "internal_name": "generic.activation.bitflip_sign",
+      "component_role": "decoder.generic_activation",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "activation.inf",
+      "internal_name": "generic.activation.inf",
+      "component_role": "decoder.generic_activation",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "activation.nan",
+      "internal_name": "generic.activation.nan",
+      "component_role": "decoder.generic_activation",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "activation.precision",
+      "internal_name": "generic.activation.precision",
+      "component_role": "decoder.generic_activation",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "activation.random",
+      "internal_name": "generic.activation.random",
+      "component_role": "decoder.generic_activation",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "activation.zero",
+      "internal_name": "generic.activation.zero",
+      "component_role": "decoder.generic_activation",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "固定语义角色输出激活",
+        "readers_and_scope": "decoder.generic_activation 的绑定模块与真实后续读者",
+        "recovery": "移除替换和 hook；新请求输出恢复、双 rank 审计归零",
+        "timing": "输出已计算，后续消费者读取前返回私有替换"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "kv.bitflip_exponent",
+      "internal_name": "generic.kv.bitflip_exponent",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复",
+        "timing": "新 K 写入后，真实 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "kv.bitflip_sign",
+      "internal_name": "generic.kv.bitflip_sign",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复",
+        "timing": "新 K 写入后，真实 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "kv.nan",
+      "internal_name": "generic.kv.nan",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复",
+        "timing": "新 K 写入后，真实 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "kv.precision",
+      "internal_name": "generic.kv.precision",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复",
+        "timing": "新 K 写入后，真实 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "kv.random",
+      "internal_name": "generic.kv.random",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复",
+        "timing": "新 K 写入后，真实 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "kv.zero",
+      "internal_name": "generic.kv.zero",
+      "component_role": "attention.new_key_all_layers",
+      "prediction": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED",
+      "matched_components": [],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "本请求新写入的 K cache 区域",
+        "readers_and_scope": "attention.new_key_all_layers；实际 KV head/有效槽位，不含历史缓存",
+        "recovery": "标准区域恢复及字节校验、租约清零、后续请求恢复",
+        "timing": "新 K 写入后，真实 attention 读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "logits.inf",
+      "internal_name": "generic.logits.inf",
+      "component_role": "decoder.logits",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.vocab_parallel_embedding.AscendParallelLMHead",
+          "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+          "sha256": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "compute_logits 的浮点输出",
+        "readers_and_scope": "decoder.logits 的真实词表分片和采样读取",
+        "recovery": "移除替换、恢复函数身份、新请求输出恢复及审计归零",
+        "timing": "logits 已计算，采样消费者读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "logits.nan",
+      "internal_name": "generic.logits.nan",
+      "component_role": "decoder.logits",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.vocab_parallel_embedding.AscendParallelLMHead",
+          "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+          "sha256": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "compute_logits 的浮点输出",
+        "readers_and_scope": "decoder.logits 的真实词表分片和采样读取",
+        "recovery": "移除替换、恢复函数身份、新请求输出恢复及审计归零",
+        "timing": "logits 已计算，采样消费者读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "logits.random",
+      "internal_name": "generic.logits.random",
+      "component_role": "decoder.logits",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.vocab_parallel_embedding.AscendParallelLMHead",
+          "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+          "sha256": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "compute_logits 的浮点输出",
+        "readers_and_scope": "decoder.logits 的真实词表分片和采样读取",
+        "recovery": "移除替换、恢复函数身份、新请求输出恢复及审计归零",
+        "timing": "logits 已计算，采样消费者读取前"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "weight.bitflip_sign",
+      "internal_name": "generic.weight.bitflip_sign",
+      "component_role": "attention.output_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "实际绑定的 INT8 权重存储",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计",
+        "timing": "目标线性算子读取前，持久改写窗口"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "weight.precision",
+      "internal_name": "generic.weight.precision",
+      "component_role": "attention.output_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "实际绑定的 INT8 权重存储",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计",
+        "timing": "目标线性算子读取前，持久改写窗口"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "weight.random",
+      "internal_name": "generic.weight.random",
+      "component_role": "attention.output_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "实际绑定的 INT8 权重存储",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计",
+        "timing": "目标线性算子读取前，持久改写窗口"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    },
+    {
+      "row": null,
+      "public_name": "weight.zero",
+      "internal_name": "generic.weight.zero",
+      "component_role": "attention.output_projection",
+      "prediction": "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED",
+      "matched_components": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "object": "实际绑定的 INT8 权重存储",
+        "readers_and_scope": "attention.output_projection 的真实消费者；固定分片和选点",
+        "recovery": "排空读取、逐字节恢复原权重、撤销绑定并核验审计",
+        "timing": "目标线性算子读取前，持久改写窗口"
+      },
+      "qualification_granted": false,
+      "missing_proof": [
+        "Selected configuration and patch activation",
+        "Semantic role and unique injection boundary",
+        "Representation, actual consumer join and lifecycle",
+        "All-worker binding and recovery"
+      ]
+    }
+  ],
+  "counts": {
+    "COMPONENT_CANDIDATE_ROLE_AND_BOUNDARY_REVIEW_REQUIRED": 34,
+    "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED": 31,
+    "COMPONENT_ADAPTER_REQUIRED": 2
+  },
+  "counts_unit": "contract_association",
+  "contract_associations": 67,
+  "unique_public_names": 65,
+  "name_associations": {
+    "activation.bitflip_exponent": [
+      {
+        "row": null,
+        "internal_name": "generic.activation.bitflip_exponent",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "activation.bitflip_sign": [
+      {
+        "row": null,
+        "internal_name": "generic.activation.bitflip_sign",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "activation.inf": [
+      {
+        "row": null,
+        "internal_name": "generic.activation.inf",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "activation.nan": [
+      {
+        "row": null,
+        "internal_name": "generic.activation.nan",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "activation.precision": [
+      {
+        "row": null,
+        "internal_name": "generic.activation.precision",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "activation.random": [
+      {
+        "row": null,
+        "internal_name": "generic.activation.random",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "activation.swiglu_precision": [
+      {
+        "row": 3,
+        "internal_name": "b3.row3.activation_precision",
+        "fidelity": "same_object_relocated"
+      }
+    ],
+    "activation.zero": [
+      {
+        "row": null,
+        "internal_name": "generic.activation.zero",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "attention.alias_write_loss": [
+      {
+        "row": 15,
+        "internal_name": "b3.row15.alias_write_loss",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "attention.denominator_proxy": [
+      {
+        "row": 28,
+        "internal_name": "b3.row28.attention_denominator_proxy",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "attention.destination_misdirect": [
+      {
+        "row": 26,
+        "internal_name": "b3.row26.attention_destination",
+        "fidelity": "same_object_relocated"
+      }
+    ],
+    "comm.allreduce_quant.entry": [
+      {
+        "row": 38,
+        "internal_name": "b3.row38.communication_quant.entry",
+        "fidelity": "same_object_relocated"
+      }
+    ],
+    "comm.allreduce_quant.native": [
+      {
+        "row": 38,
+        "internal_name": "b3.row38.communication_quant.native",
+        "fidelity": "same_object_relocated"
+      }
+    ],
+    "kv.bitflip_exponent": [
+      {
+        "row": null,
+        "internal_name": "generic.kv.bitflip_exponent",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "kv.bitflip_sign": [
+      {
+        "row": null,
+        "internal_name": "generic.kv.bitflip_sign",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "kv.key_quant.fp8_coarse.head_post": [
+      {
+        "row": 14,
+        "internal_name": "b3.row14.key_floating_quant.head_post",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "kv.key_quant.fp8_coarse.head_pre": [
+      {
+        "row": 14,
+        "internal_name": "b3.row14.key_floating_quant.head_pre",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "kv.key_quant.fp8_coarse.token_post": [
+      {
+        "row": 14,
+        "internal_name": "b3.row14.key_floating_quant.token_post",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "kv.key_quant.fp8_coarse.token_pre": [
+      {
+        "row": 14,
+        "internal_name": "b3.row14.key_floating_quant.token_pre",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "kv.key_quant.int4.head_post": [
+      {
+        "row": 14,
+        "internal_name": "b3.row14.key_integer_quant.head_post",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "kv.key_quant.int4.head_pre": [
+      {
+        "row": 14,
+        "internal_name": "b3.row14.key_integer_quant.head_pre",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "kv.key_quant.int4.token_post": [
+      {
+        "row": 14,
+        "internal_name": "b3.row14.key_integer_quant.token_post",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "kv.key_quant.int4.token_pre": [
+      {
+        "row": 14,
+        "internal_name": "b3.row14.key_integer_quant.token_pre",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "kv.misdirect.cross_block": [
+      {
+        "row": 40,
+        "internal_name": "b3.row40.kv_misdirect.cross_block",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "kv.misdirect.in_block": [
+      {
+        "row": 40,
+        "internal_name": "b3.row40.kv_misdirect.in_block",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "kv.nan": [
+      {
+        "row": null,
+        "internal_name": "generic.kv.nan",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "kv.precision": [
+      {
+        "row": null,
+        "internal_name": "generic.kv.precision",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "kv.random": [
+      {
+        "row": null,
+        "internal_name": "generic.kv.random",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "kv.tail_corruption": [
+      {
+        "row": 41,
+        "internal_name": "b3.row41.kv_tail_corruption",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "kv.zero": [
+      {
+        "row": null,
+        "internal_name": "generic.kv.zero",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "lm_head.accumulation_precision": [
+      {
+        "row": 19,
+        "internal_name": "b3.row19.accumulation_precision",
+        "fidelity": "same_object_relocated"
+      }
+    ],
+    "lm_head.vocabulary_collapse": [
+      {
+        "row": 12,
+        "internal_name": "b3.row12.vocabulary_collapse",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "logits.inf": [
+      {
+        "row": null,
+        "internal_name": "generic.logits.inf",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "logits.nan": [
+      {
+        "row": null,
+        "internal_name": "generic.logits.nan",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "logits.random": [
+      {
+        "row": null,
+        "internal_name": "generic.logits.random",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "matmul.accumulation_range": [
+      {
+        "row": 39,
+        "internal_name": "b3.row39.accumulation_range",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "mlp.contribution_loss": [
+      {
+        "row": 7,
+        "internal_name": "b3.row7.mlp_contribution_loss",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "norm.output_gain": [
+      {
+        "row": 18,
+        "internal_name": "b3.row18.norm_output",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "norm.variance_over": [
+      {
+        "row": 30,
+        "internal_name": "b3.row30.norm_variance_over",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "norm.variance_under": [
+      {
+        "row": 30,
+        "internal_name": "b3.row30.norm_variance_under",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "projection.input_attenuation": [
+      {
+        "row": 7,
+        "internal_name": "b3.row7.projection_input_loss",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "projection.input_buffer_swap": [
+      {
+        "row": 20,
+        "internal_name": "b3.row20.input_buffer_swap",
+        "fidelity": "same_object_relocated"
+      }
+    ],
+    "projection.nonfinite": [
+      {
+        "row": 23,
+        "internal_name": "b3.row23.nonfinite_projection",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "quant.activation_requant": [
+      {
+        "row": 11,
+        "internal_name": "b3.row11.activation_requant",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "quant.batch_scale_crowding": [
+      {
+        "row": 10,
+        "internal_name": "b3.row10.batch_scale_crowding",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "quant.requant_path": [
+      {
+        "row": 31,
+        "internal_name": "b3.row31.requant_path",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "quant.rounding_bias": [
+      {
+        "row": 37,
+        "internal_name": "b3.row37.rounding_bias",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "quant.saturation": [
+      {
+        "row": 9,
+        "internal_name": "b3.row9.quant_saturation",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "quant.scale_overestimate": [
+      {
+        "row": 10,
+        "internal_name": "b3.row10.scale_overestimate",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "quant.scale_transfer_corruption": [
+      {
+        "row": 31,
+        "internal_name": "b3.row31.scale_transfer_corruption",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "rope.position_clip": [
+      {
+        "row": 6,
+        "internal_name": "b3.row6.position_clip",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "rope.position_row_swap": [
+      {
+        "row": 22,
+        "internal_name": "b3.row22.position_row_swap",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "sampling.noise_bias": [
+      {
+        "row": 24,
+        "internal_name": "b3.row24.sampling_noise_bias",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "vision.compute_precision": [
+      {
+        "row": 16,
+        "internal_name": "b3.row16.visual_compute_precision",
+        "fidelity": "same_object_relocated"
+      },
+      {
+        "row": 20,
+        "internal_name": "b3.row20.visual_operand_cast",
+        "fidelity": "effect_proxy"
+      },
+      {
+        "row": 32,
+        "internal_name": "b3.row32.visual_compute_precision",
+        "fidelity": "same_object_relocated"
+      }
+    ],
+    "vision.input_quant": [
+      {
+        "row": 32,
+        "internal_name": "b3.row32.visual_input_quant",
+        "fidelity": "same_object_relocated"
+      }
+    ],
+    "vision.operand_quant": [
+      {
+        "row": 20,
+        "internal_name": "b3.row20.visual_operand_quant",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "vision.output_gain": [
+      {
+        "row": 17,
+        "internal_name": "b3.row17.visual_output_gain",
+        "fidelity": "effect_proxy"
+      }
+    ],
+    "vision.spatial_padding": [
+      {
+        "row": 17,
+        "internal_name": "b3.row17.spatial_padding",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "weight.bitflip_sign": [
+      {
+        "row": null,
+        "internal_name": "generic.weight.bitflip_sign",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "weight.precision": [
+      {
+        "row": null,
+        "internal_name": "generic.weight.precision",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "weight.random": [
+      {
+        "row": null,
+        "internal_name": "generic.weight.random",
+        "fidelity": "generic_primitive"
+      }
+    ],
+    "weight.requant_bias": [
+      {
+        "row": 2,
+        "internal_name": "b3.row2.weight_requant",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "weight.scale_corruption": [
+      {
+        "row": 21,
+        "internal_name": "b3.row21.weight_scale_corruption",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "weight.sign_corruption": [
+      {
+        "row": 2,
+        "internal_name": "b3.row2.weight_bit_corruption",
+        "fidelity": "mechanism_equivalent"
+      }
+    ],
+    "weight.zero": [
+      {
+        "row": null,
+        "internal_name": "generic.weight.zero",
+        "fidelity": "generic_primitive"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "row": 1,
+      "variants": [],
+      "status": "NO_NAMED_RECIPE_NOT_PROOF_OF_ABSENCE"
+    },
+    {
+      "row": 2,
+      "variants": [
+        "weight.requant_bias",
+        "weight.sign_corruption"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 3,
+      "variants": [
+        "activation.swiglu_precision"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 4,
+      "variants": [],
+      "status": "NO_NAMED_RECIPE_NOT_PROOF_OF_ABSENCE"
+    },
+    {
+      "row": 5,
+      "variants": [],
+      "status": "NO_NAMED_RECIPE_NOT_PROOF_OF_ABSENCE"
+    },
+    {
+      "row": 6,
+      "variants": [
+        "rope.position_clip"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 7,
+      "variants": [
+        "projection.input_attenuation",
+        "mlp.contribution_loss"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 8,
+      "variants": [],
+      "status": "NO_NAMED_RECIPE_NOT_PROOF_OF_ABSENCE"
+    },
+    {
+      "row": 9,
+      "variants": [
+        "quant.saturation"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 10,
+      "variants": [
+        "quant.batch_scale_crowding",
+        "quant.scale_overestimate"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 11,
+      "variants": [
+        "quant.activation_requant"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 12,
+      "variants": [
+        "lm_head.vocabulary_collapse"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 13,
+      "variants": [],
+      "status": "NO_NAMED_RECIPE_NOT_PROOF_OF_ABSENCE"
+    },
+    {
+      "row": 14,
+      "variants": [
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.fp8_coarse.head_pre"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 15,
+      "variants": [
+        "attention.alias_write_loss"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 16,
+      "variants": [
+        "vision.compute_precision"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 17,
+      "variants": [
+        "vision.spatial_padding",
+        "vision.output_gain"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 18,
+      "variants": [
+        "norm.output_gain"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 19,
+      "variants": [
+        "lm_head.accumulation_precision"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 20,
+      "variants": [
+        "projection.input_buffer_swap",
+        "vision.operand_quant",
+        "vision.compute_precision"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 21,
+      "variants": [
+        "weight.scale_corruption"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 22,
+      "variants": [
+        "rope.position_row_swap"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 23,
+      "variants": [
+        "projection.nonfinite"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 24,
+      "variants": [
+        "sampling.noise_bias"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 25,
+      "variants": [],
+      "status": "NO_NAMED_RECIPE_NOT_PROOF_OF_ABSENCE"
+    },
+    {
+      "row": 26,
+      "variants": [
+        "attention.destination_misdirect"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 27,
+      "variants": [],
+      "status": "NO_NAMED_RECIPE_NOT_PROOF_OF_ABSENCE"
+    },
+    {
+      "row": 28,
+      "variants": [
+        "attention.denominator_proxy"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 29,
+      "variants": [],
+      "status": "NO_NAMED_RECIPE_NOT_PROOF_OF_ABSENCE"
+    },
+    {
+      "row": 30,
+      "variants": [
+        "norm.variance_over",
+        "norm.variance_under"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 31,
+      "variants": [
+        "quant.scale_transfer_corruption",
+        "quant.requant_path"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 32,
+      "variants": [
+        "vision.input_quant",
+        "vision.compute_precision"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 33,
+      "variants": [],
+      "status": "NO_NAMED_RECIPE_NOT_PROOF_OF_ABSENCE"
+    },
+    {
+      "row": 34,
+      "variants": [],
+      "status": "NO_NAMED_RECIPE_NOT_PROOF_OF_ABSENCE"
+    },
+    {
+      "row": 35,
+      "variants": [],
+      "status": "NO_NAMED_RECIPE_NOT_PROOF_OF_ABSENCE"
+    },
+    {
+      "row": 36,
+      "variants": [],
+      "status": "NO_NAMED_RECIPE_NOT_PROOF_OF_ABSENCE"
+    },
+    {
+      "row": 37,
+      "variants": [
+        "quant.rounding_bias"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 38,
+      "variants": [
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 39,
+      "variants": [
+        "matmul.accumulation_range"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 40,
+      "variants": [
+        "kv.misdirect.in_block",
+        "kv.misdirect.cross_block"
+      ],
+      "status": "SEE_VARIANTS"
+    },
+    {
+      "row": 41,
+      "variants": [
+        "kv.tail_corruption"
+      ],
+      "status": "SEE_VARIANTS"
+    }
+  ],
+  "qualification_granted": false,
+  "source_only": true,
+  "scope": "Candidate discovery only; graph class presence does not establish semantic-role compatibility.",
+  "inputs": {
+    "graph_sha256": "0f77bb991a8bc4444acdbcd4c64820c0a081cee49a8fcdab3711435740c2729d",
+    "catalogue_sha256": "1505882537e8bb4d8a1e2de44d0f850159ae081b89d47825a6ae584d9c49a369",
+    "component_registry_sha256": "639ff683f61ccd7948cc62d890998b6d84ca2af6dad6447e0ee137dc31b56ce5"
+  }
+}

@@ -1,0 +1,1541 @@
+{
+  "schema": "dcat.developer-framework-profile.v1",
+  "id": "qwen4",
+  "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "source_manifest_sha256": "c545971569d20c62f3ae64c2ffbaf71760065b50a533676c0d2373bd8aaf99d8",
+  "source_archive_sha256": "fc49e8890af47d1c05752c8f1602a56dfa10e21e860dd720c8ce3e9cc46cd905",
+  "interface_rules": {
+    "schema": "p3.framework-read-rules.v1",
+    "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "profile": "qwen4",
+    "status": "SOURCE_RULES_REVIEWED_INSTANCE_INTEGRATION_PENDING",
+    "source_sha_policy": "Identify the reviewed installed version once; not per-call source rederivation.",
+    "inventory_api": {
+      "format_model_inspection": true,
+      "collect_layer_backends": true,
+      "fallback": "Read actual module, quant_method and backend objects directly when summary API is absent."
+    },
+    "lifecycle": [
+      "load and patches complete",
+      "module/parameter binding",
+      "cache allocation complete",
+      "cache binding",
+      "bind all participating workers before arm (eager only)",
+      "read current step metadata"
+    ],
+    "verification": [
+      "correct instance and phase",
+      "actual intended consumer",
+      "affected range",
+      "injection count",
+      "duration",
+      "standard recovery proof"
+    ],
+    "rules": [
+      {
+        "component": "module_inventory",
+        "stage": "after_complete_load_and_patches_before_arm",
+        "actual_fields": [
+          "actual class and MRO",
+          "all actual parent edges",
+          "config architecture",
+          "postprocessed parameter objects and purposes",
+          "packed_modules_mapping"
+        ],
+        "boundary": "complete runner.load_model return",
+        "conditions": [
+          "Attribute purpose established by reviewed architecture source is authoritative; class alone does not distinguish attention/MLP roles.",
+          "packed_modules_mapping describes packing only.",
+          "Deduplicate within each semantic event, retain every parent edge; reused storage in later steps is a new event."
+        ],
+        "source_evidence": [
+          {
+            "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+            "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+            "symbol": "process_weights_after_loading",
+            "line": 664
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+            "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+            "symbol": "process_weights_after_loading",
+            "line": 207
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+            "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+            "symbol": "process_weights_after_loading",
+            "line": 231
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+            "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+            "symbol": "process_weights_after_loading",
+            "line": 355
+          },
+          {
+            "path": "vllm/vllm/model_executor/layers/attention/attention.py",
+            "sha256": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+            "symbol": "process_weights_after_loading",
+            "line": 641
+          },
+          {
+            "path": "vllm/vllm/model_executor/model_loader/utils.py",
+            "sha256": "660d8b438d0ca629d5aaa52063c098dd2bf4f2670e5163e9eec946c0b7f49fd6",
+            "symbol": "process_weights_after_loading",
+            "line": 148
+          },
+          {
+            "path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/worker.py",
+            "sha256": "2423d20b51821b99096fb814f13cf7d300a6fc81136de316601636b370feda03",
+            "symbol": "load_model",
+            "line": 1038
+          },
+          {
+            "path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/v2/model_runner.py",
+            "sha256": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066",
+            "symbol": "load_model",
+            "line": 372
+          }
+        ],
+        "implemented": false
+      },
+      {
+        "component": "linear_quantization",
+        "stage": "after_complete_load_and_patches_before_arm",
+        "actual_fields": [
+          "module.quant_method",
+          "selected implementation object",
+          "actual parameters, dtype, stride and storage format"
+        ],
+        "boundary": "selected quant_method.apply or its producer, one active boundary per event",
+        "conditions": [
+          "Do not infer a selected method from quantized output observations.",
+          "W4 packed integers and FP32 bits in INT64 scale require representation-specific handling.",
+          "PreparedLinearInput.quantized/scale/output_dtype are actual producer outputs; do not quantize them again."
+        ],
+        "source_evidence": [
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+            "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+            "symbol": "process_weights_after_loading",
+            "line": 207
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+            "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+            "symbol": "process_weights_after_loading",
+            "line": 231
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/base.py",
+            "sha256": "c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78",
+            "symbol": "process_weights_after_loading",
+            "line": 355
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8/w4a8.py",
+            "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+            "symbol": "AscendW4A8DynamicLinearMethod.__init__",
+            "line": 635
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8/w4a8.py",
+            "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+            "symbol": "AscendW4A8DynamicLinearMethod.prepare_input_for_overlap",
+            "line": 672
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8/w4a8.py",
+            "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+            "symbol": "AscendW4A8DynamicLinearMethod.apply",
+            "line": 678
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/w4a8/w4a8.py",
+            "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+            "symbol": "AscendW4A8DynamicLinearMethod.process_weights_after_loading",
+            "line": 726
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+            "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+            "symbol": "AscendW8A8DynamicLinearMethod.__init__",
+            "line": 87
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+            "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+            "symbol": "AscendW8A8DynamicLinearMethod.prepare_input_for_overlap",
+            "line": 104
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+            "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+            "symbol": "AscendW8A8DynamicLinearMethod.apply",
+            "line": 114
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+            "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+            "symbol": "AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+            "line": 146
+          }
+        ],
+        "implemented": false
+      },
+      {
+        "component": "ordinary_paged_kv",
+        "stage": "after_cache_allocation_then_each_execution_step",
+        "actual_fields": [
+          "get_attention_context(layer_name): metadata, actual layer, kv_cache, layer_slot_mapping",
+          "actual layer.impl",
+          "actual metadata block table and sequence lengths"
+        ],
+        "boundary": "actual impl.do_kv_cache_update or active fused write entry",
+        "conditions": [
+          "slot_mapping is read from the current step, never inferred from tensor shape.",
+          "A sharing layer can skip writes; do not invent an independent write.",
+          "No metadata means profiling/dummy phase: no injection or consumer pass.",
+          "Bind allocated views only; incomplete allocation stays pending."
+        ],
+        "source_evidence": [
+          {
+            "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+            "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+            "symbol": "process_weights_after_loading",
+            "line": 664
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+            "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+            "symbol": "do_kv_cache_update",
+            "line": 1281
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+            "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+            "symbol": "reshape_and_cache",
+            "line": 1304
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/attention/attention_v1.py",
+            "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+            "symbol": "_reshape_and_cache",
+            "line": 1915
+          },
+          {
+            "path": "vllm/vllm/model_executor/layers/attention/attention.py",
+            "sha256": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+            "symbol": "get_attention_context",
+            "line": 753
+          }
+        ],
+        "implemented": false
+      },
+      {
+        "component": "recurrent_gdn_state",
+        "stage": "after_cache_allocation_then_each_execution_step",
+        "actual_fields": [
+          "forward_context.no_compile_layers[layer_name]",
+          "self.kv_cache[0] conv state",
+          "self.kv_cache[1] recurrent state",
+          "metadata.spec_state_indices_tensor",
+          "metadata.non_spec_state_indices_tensor",
+          "metadata.num_actual_tokens"
+        ],
+        "boundary": "active _forward_core state read/write operation",
+        "conditions": [
+          "Recurrent state indices are not paged slot_mapping.",
+          "Resolve speculative/non-speculative and prefill/decode branches from this step.",
+          "Shared cache specification does not make conv and recurrent state the same role."
+        ],
+        "source_evidence": [
+          {
+            "path": "vllm-ascend/vllm_ascend/attention/gdn.py",
+            "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+            "symbol": "_forward_core",
+            "line": 718
+          }
+        ],
+        "implemented": false
+      },
+      {
+        "component": "norm",
+        "stage": "after_patches_and_each_call",
+        "actual_fields": [
+          "actual module class",
+          "active forward/forward_oot callable",
+          "actual residual argument"
+        ],
+        "boundary": "one of ordinary Norm, Add+Norm or the actually selected fused entry",
+        "conditions": [
+          "Tensor/tuple return and in-place residual behavior follow the active branch.",
+          "Do not install both outer module and inner fused mutations for one event."
+        ],
+        "source_evidence": [
+          {
+            "path": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+            "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+            "symbol": "forward_oot",
+            "line": 88
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+            "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+            "symbol": "forward_oot",
+            "line": 116
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/ops/layernorm.py",
+            "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+            "symbol": "forward_oot",
+            "line": 218
+          }
+        ],
+        "implemented": false
+      },
+      {
+        "component": "rope",
+        "stage": "after_patches_and_each_call",
+        "actual_fields": [
+          "active callable",
+          "positions",
+          "cos_sin",
+          "actual q/k operands",
+          "gate branch"
+        ],
+        "boundary": "standalone rotary or selected split_qkv_rmsnorm_mrope entry",
+        "conditions": [
+          "The new stack has additional positions/weight_offset arguments.",
+          "The separate gate-output variant mutates an output buffer; it is not a read operand.",
+          "Shared rotary object requires call association, not repeated mutation per alias."
+        ],
+        "source_evidence": [
+          {
+            "path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+            "sha256": "695ee59e9c921cbf458933dc043751b80de76674fe19891ba022ca50d448a5cf",
+            "symbol": "triton_split_qkv_rmsnorm_mrope",
+            "line": 597
+          }
+        ],
+        "implemented": false
+      },
+      {
+        "component": "communication",
+        "stage": "after_distributed_initialization_then_each_call",
+        "actual_fields": [
+          "get_tp_group()",
+          "get_ep_group() when present",
+          "group.ranks",
+          "group.rank_in_group",
+          "group.world_size",
+          "group.device_group",
+          "actual communicator"
+        ],
+        "boundary": "the selected collective entry and its actual group",
+        "conditions": [
+          "Do not derive EP membership from TP size.",
+          "Group creation or callable availability alone is not an executed collective."
+        ],
+        "source_evidence": [
+          {
+            "path": "vllm/vllm/distributed/parallel_state.py",
+            "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+            "symbol": "GroupCoordinator.__init__",
+            "line": 455
+          },
+          {
+            "path": "vllm/vllm/distributed/parallel_state.py",
+            "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+            "symbol": "GroupCoordinator.all_reduce",
+            "line": 730
+          },
+          {
+            "path": "vllm/vllm/distributed/parallel_state.py",
+            "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+            "symbol": "get_tp_group",
+            "line": 1613
+          },
+          {
+            "path": "vllm/vllm/distributed/parallel_state.py",
+            "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+            "symbol": "get_ep_group",
+            "line": 1710
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/distributed/parallel_state.py",
+            "sha256": "28e447a2f174075091b7133ddc7f5df717dd074ab29317d4ff6e42c37fbc1878",
+            "symbol": "get_mc2_group",
+            "line": 249
+          }
+        ],
+        "implemented": false
+      },
+      {
+        "component": "sampling",
+        "stage": "after_platform_patches_then_each_step",
+        "actual_fields": [
+          "actual runner sampler",
+          "actual active sampling callable",
+          "request seed and position",
+          "temperature and request-row mapping"
+        ],
+        "boundary": "V1 exponential sampling or actual selected V2 implementation",
+        "conditions": [
+          "The new Ascend stack substitutes categorical_sample for the gumbel_sample entry.",
+          "Dispatch name is not enough to claim the exponential-noise mechanism exists.",
+          "Keep V1/V2 adapters and their semantics distinct."
+        ],
+        "source_evidence": [
+          {
+            "path": "vllm-ascend/vllm_ascend/ops/triton/sample/categorical_sample.py",
+            "sha256": "bb47a7b5285fe266a3119b254ed53dd6bb0eead44e1d37f991e9b772b30ecf3a",
+            "symbol": "_categorical_sample",
+            "line": 309
+          }
+        ],
+        "implemented": false
+      },
+      {
+        "component": "qsa_cache",
+        "stage": "after_cache_allocation_then_each_step",
+        "actual_fields": [
+          "actual QSAKVCache components",
+          "slot_mapping",
+          "source_row_map",
+          "token_to_req",
+          "logical_positions",
+          "seq_lens"
+        ],
+        "boundary": "actual QSA cache writer/dispatch entry",
+        "conditions": [
+          "Separate main cache, indexer raw cache and compressed cache.",
+          "source_row_map must be preserved when used.",
+          "QSA source presence does not imply the loaded model uses QSA."
+        ],
+        "source_evidence": [
+          {
+            "path": "vllm-ascend/vllm_ascend/models/qwen4_exp/qsa.py",
+            "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+            "symbol": "do_kv_cache_update",
+            "line": 840
+          },
+          {
+            "path": "vllm-ascend/vllm_ascend/models/qwen4_exp/qsa.py",
+            "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+            "symbol": "bind_kv_cache",
+            "line": 1510
+          }
+        ],
+        "implemented": false
+      }
+    ],
+    "qualification_granted": false
+  },
+  "component_protocols": {
+    "GDN.recurrence": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "active _forward_core conv/SSM update and core_attn_out assignment",
+      "component": "GDN.recurrence",
+      "conditions": [
+        "metadata prefix selects actual layer",
+        "speculative and non-speculative token/state indices are separate",
+        "prefill initial-state flag differs from continuation/decode; PCP exchanges preceding conv state"
+      ],
+      "consumers": [
+        "convolution and gated delta recurrence",
+        "output projection",
+        "next step recurrent/conv reads"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "mixed QKV and a/b gates; conv cache [0], SSM cache [1]",
+      "recovery": "Cover both conv and SSM storage and enabled speculative/checkpoint branches. See state-lifetime audit for opaque kernel limits and reviewed pool reset scope.",
+      "returns": "core writes core_attn_out in place; outer forward returns projected output",
+      "runtime_qualification": false,
+      "semantics": "Recursive state faults are not paged-KV slot faults. Decode reads prior state; new-request initial-state masking must be proven from metadata.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                718
+              ],
+              "needle": "def _forward_core("
+            },
+            {
+              "lines": [
+                761
+              ],
+              "needle": "self_kv_cache = self.kv_cache"
+            },
+            {
+              "lines": [
+                762
+              ],
+              "needle": "ssm_state = self_kv_cache[1]"
+            },
+            {
+              "lines": [
+                1344,
+                1365
+              ],
+              "needle": "core_attn_out[:num_actual_tokens]"
+            }
+          ],
+          "path": "vllm_ascend/attention/gdn.py",
+          "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40"
+        }
+      ]
+    },
+    "KV.group_layout": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "KVCacheGroup.kv_cache_specs and runner.kv_caches",
+      "component": "KV.group_layout",
+      "conditions": [
+        "no speculative configuration; eager",
+        "device-resident default-role groups only",
+        "FullAttentionSpec or MambaSpec; actual group layer set matches mapping"
+      ],
+      "consumers": [
+        "attention slot-mapped reads/writes",
+        "GDN convolution and SSM views"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "init_kv_cache allocates pools and binds layer views",
+      "recovery": "Drain; invalidate prefix; all workers prepare view identities; verify pool ownership and no parameter alias; clear and verify every reviewed view. Unreviewed host/indexer pools require rebuild.",
+      "returns": "layer names map to exact spec; static_forward_context layer cache exposes live tensor views",
+      "runtime_qualification": false,
+      "semantics": "The new group has no kv_cache_spec singular field; adapting the legacy UniformType path alone is insufficient.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                682
+              ],
+              "needle": "class KVCacheGroup:"
+            },
+            {
+              "lines": [
+                688
+              ],
+              "needle": "kv_cache_specs: dict"
+            },
+            {
+              "lines": [
+                729
+              ],
+              "needle": "def layer_names"
+            }
+          ],
+          "path": "vllm/v1/kv_cache_interface.py",
+          "sha256": "93b5400d321a721d2b117ea0eeb528c867588e1bb2fc05b0cfc57eb7a8774e35"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                863
+              ],
+              "needle": "kv_caches_dict = init_kv_cache("
+            },
+            {
+              "lines": [
+                880
+              ],
+              "needle": "self.kv_caches = ["
+            }
+          ],
+          "path": "vllm/v1/worker/gpu/model_runner.py",
+          "sha256": "50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72"
+        }
+      ]
+    },
+    "KV.paged_attention": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "AscendAttentionBackendImpl cache writer followed by forward_impl",
+      "component": "KV.paged_attention",
+      "conditions": [
+        "real step metadata; no dummy/profile pass",
+        "current request positions and block tables; prefix and continuing requests retain prior context",
+        "KV-sharing consumer may omit its own writer; PCP/DCP have separate row ownership"
+      ],
+      "consumers": [
+        "same-step attention kernel",
+        "subsequent steps of the same request or explicitly reused prefix"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "projected K/V plus framework slot_mapping",
+      "recovery": "Drain affected requests; exact rollback only within owned byte lifetime, otherwise approved state reset and a fresh request. Prefix reset alone clears lookup, not storage.",
+      "returns": "attention writes caller output; cache writer updates selected physical slots",
+      "runtime_qualification": false,
+      "semantics": "Change the actual writer/operand once, not a tensor inferred by shape. Missed write needs expected-versus-retained state and real-reader proof.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                1304
+              ],
+              "needle": "def reshape_and_cache("
+            },
+            {
+              "lines": [
+                340,
+                359,
+                363,
+                1322,
+                1355,
+                1373,
+                1377,
+                1932
+              ],
+              "needle": "attn_metadata.slot_mapping"
+            },
+            {
+              "lines": [
+                1382
+              ],
+              "needle": "def forward_impl("
+            }
+          ],
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e"
+        }
+      ]
+    },
+    "MoE.router_dispatch_combine": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "Qwen4ExpSparseMoeBlock -> Qwen3NextSparseMoeBlock -> Ascend MoERunner/routed experts",
+      "component": "MoE.router_dispatch_combine",
+      "conditions": [
+        "router_logits argument may be hidden_states with an internal gate, not scores",
+        "selected router computes topk weights/IDs; quant_method and comm method choose actual dispatch",
+        "MC2, all-gather, all-to-all and fused shared-expert paths differ; SP can move reduction"
+      ],
+      "consumers": [
+        "dispatched expert GEMMs",
+        "combine using routing metadata",
+        "shared/routed combine and TP/SP reduction"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "internal gate scores -> router topk weights and IDs -> token dispatcher",
+      "recovery": "Request-scoped routing buffers and pending communication must settle; restore persistent expert parameters and derived copies. Do not infer cleanup from output shape.",
+      "returns": "routed output plus optional shared contribution, reshaped to original token rows",
+      "runtime_qualification": false,
+      "semantics": "Router score noise must precede the selected router. Dropping an MLP output is only a contribution-loss proxy. Public 8 needs same-step dispatch/combine row-to-request evidence.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                164
+              ],
+              "needle": "class Qwen4ExpSparseMoeBlock(Qwen3NextSparseMoeBlock)"
+            }
+          ],
+          "path": "vllm/models/qwen4_exp/amd/model.py",
+          "sha256": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                283
+              ],
+              "needle": "hidden_states=hidden_states, router_logits=hidden_states"
+            }
+          ],
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                578
+              ],
+              "needle": "def _compute_router_logits("
+            },
+            {
+              "lines": [
+                347
+              ],
+              "needle": "def _combine_shared_and_routed_output("
+            }
+          ],
+          "path": "vllm_ascend/ops/fused_moe/fused_moe.py",
+          "sha256": "a8201b73c54908c183b2647f70b0b7dc53bab3d84341f6a3b5a5a80f7e2c4666"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                520
+              ],
+              "needle": "topk_weights, topk_ids = self.router._select_experts("
+            }
+          ],
+          "path": "vllm_ascend/ops/fused_moe/routed_experts.py",
+          "sha256": "b8e1e8b222eca58de3edaa0a5f7f758b2d5bcee29538c096da7fe693f68a3147"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                258
+              ],
+              "needle": "torch_npu.npu_moe_distribute_dispatch_v2"
+            },
+            {
+              "lines": [
+                363
+              ],
+              "needle": "torch_npu.npu_moe_distribute_combine_v2"
+            }
+          ],
+          "path": "vllm_ascend/ops/fused_moe/token_dispatcher.py",
+          "sha256": "56fbb77ac5994cfe92cef6fc843a806dde53f85fccdb4e7525f3242c47f84ff7"
+        }
+      ]
+    },
+    "Norm.hyperconnection": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "AscendTextGatedResidual.mix / combine_and_mix",
+      "component": "Norm.hyperconnection",
+      "conditions": [
+        "_textgr_enabled selects Ascend vs upstream",
+        "prepared gamma and down/up weights; use_combine selects injection output",
+        "actual hardware/NZ eligibility selects stock CANN vs decomposed path"
+      ],
+      "consumers": [
+        "attention or MoE block input",
+        "delayed next hyperconnection combine",
+        "final mixer produces sample_hidden_states"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "multi-stream hidden states and previous block output/injection",
+      "recovery": "Per-step temporary tensors discarded; gamma, prepared NZ and packed derived weights restored together if changed. Delayed combine state must complete before cleanup.",
+      "returns": "(hidden_states, mixed block input, injection weights or None)",
+      "runtime_qualification": false,
+      "semantics": "Not an ordinary one-output RMSNorm. Existing input_layernorm/post_attention_layernorm role cannot silently stand for this fused normalization/mixing entry.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                243
+              ],
+              "needle": "def mix(self,"
+            },
+            {
+              "lines": [
+                261
+              ],
+              "needle": "torch.ops.cann_ops_transformer.text_gated_residual("
+            },
+            {
+              "lines": [
+                275
+              ],
+              "needle": "def combine_and_mix("
+            }
+          ],
+          "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+          "sha256": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                265
+              ],
+              "needle": "self.attn_hyper_connection = GatedResidual("
+            },
+            {
+              "lines": [
+                269
+              ],
+              "needle": "self.mlp_hyper_connection = GatedResidual("
+            },
+            {
+              "lines": [
+                582
+              ],
+              "needle": "sample_hidden_states, _ = final_mixer.combine_and_mix("
+            }
+          ],
+          "path": "vllm/models/qwen4_exp/amd/model.py",
+          "sha256": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e"
+        }
+      ]
+    },
+    "Norm.residual_branches": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "actual forward_oot selected by Ascend custom-op dispatch",
+      "component": "Norm.residual_branches",
+      "conditions": [
+        "residual is None vs present",
+        "ordinary RMSNorm vs Gemma (weight offset 1)",
+        "bias/custom fused path is a separate branch"
+      ],
+      "consumers": [
+        "decoder consumes normalized activation and forwards updated residual separately"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "npu_rms_norm / DeviceOperator.npu_gemma_rms_norm / npu_add_rms_norm or bias operator",
+      "recovery": "Private outputs discarded after consumption; any in-place residual mutation requires ownership-aware exact rollback.",
+      "returns": "no residual: Tensor; residual branch: (normalized tensor, updated residual)",
+      "runtime_qualification": false,
+      "semantics": "Output scaling is an output proxy; changing normalization variance requires the matching branch semantics. Do not modify tuple/residual as one tensor.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                88,
+                116,
+                218
+              ],
+              "needle": "def forward_oot("
+            },
+            {
+              "lines": [
+                95,
+                123
+              ],
+              "needle": "if residual is not None:"
+            },
+            {
+              "lines": [
+                106,
+                125
+              ],
+              "needle": "return x, residual"
+            }
+          ],
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ]
+    },
+    "QSA.indexer_ring": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "_update_and_compress -> compression kernel -> ring store -> selector",
+      "component": "QSA.indexer_ring",
+      "conditions": [
+        "logical positions, request mapping and compressed slots valid",
+        "raw ring doubles as compressor state; rotary positions may share its allocation",
+        "PCP source row map and MTP selection reuse require separate owners"
+      ],
+      "consumers": [
+        "compression reads older ring positions before overwrite",
+        "indexer selection reads compressed keys",
+        "QSA attention consumes selected groups and main KV"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "current projected keys plus previous same-request partial group",
+      "recovery": "See state-lifetime audit: current FullAttention/Mamba reset is not a QSA reset adapter. Preserve exact view/storage and request-block ownership evidence.",
+      "returns": "compressed normalized keys, updated raw ring, selected group indices",
+      "runtime_qualification": false,
+      "semantics": "Fresh zero-context chunk uses current inputs; cross-chunk group intentionally reads the ring. State names do not imply different allocations.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                617
+              ],
+              "needle": "def _update_and_compress("
+            },
+            {
+              "lines": [
+                665
+              ],
+              "needle": "raw_key_cache = self.raw_key_cache.key_cache"
+            }
+          ],
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                209,
+                994
+              ],
+              "needle": "use_raw = position >= chunk_start_position"
+            },
+            {
+              "lines": [
+                238
+              ],
+              "needle": "mask=valid_row & ~use_raw & valid_compressor_state_block"
+            }
+          ],
+          "path": "vllm_ascend/ops/triton/qwen4_exp/qsa.py",
+          "sha256": "a8aba52e31834360815826bcdf95d004ffd8e3814d7060b1ec44c6891c2fc057"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                845
+              ],
+              "needle": "return self.kv_cache[..., : self.key_head_size]"
+            },
+            {
+              "lines": [
+                851
+              ],
+              "needle": "return self.kv_cache[..., self.rope_position_offset :].view(torch.int64)"
+            }
+          ],
+          "path": "vllm/models/qwen4_exp/common/qsa_indexer.py",
+          "sha256": "c22cccf9673909554ebe932ab62d4baa2440010fa104fcb933f0db4573950fb4"
+        }
+      ]
+    },
+    "QSA.shared_DQ": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "_qsa_shared_dynamic_quant_with_output",
+      "component": "QSA.shared_DQ",
+      "conditions": [
+        "fuse_indexer_projection selects fused projection (different branch)",
+        "separate projections: prepare_qsa_dynamic_quant produces one shared packet",
+        "use_fused_qsa_prepare selects two downstream preparation routes"
+      ],
+      "consumers": [
+        "qkv_proj.quant_method.apply",
+        "indexer.index_qk_proj.quant_method.apply directly or via _run_qsa -> indexer with prepared_input"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "prepare_qsa_dynamic_quant(layer.qkv_proj, hidden_states)",
+      "recovery": "Packet lifetime ends after both projections, then request-state reset covers main/indexer/compressor caches; current reset adapter does not support QSA.",
+      "returns": "writes output and gate, returns None",
+      "runtime_qualification": false,
+      "semantics": "Modify producer once for all shared readers; single-consumer variant uses a separate packet. Fused-projection branch is reviewed independently.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                1688
+              ],
+              "needle": "def _qsa_shared_dynamic_quant_with_output"
+            },
+            {
+              "lines": [
+                1698
+              ],
+              "needle": "if layer.fuse_indexer_projection:"
+            },
+            {
+              "lines": [
+                1711
+              ],
+              "needle": "prepared = prepare_qsa_dynamic_quant"
+            },
+            {
+              "lines": [
+                1725
+              ],
+              "needle": "index_projection = index_qk_proj.quant_method.apply"
+            },
+            {
+              "lines": [
+                554
+              ],
+              "needle": "projection_input = hidden_states if prepared_input is None else prepared_input"
+            }
+          ],
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f"
+        }
+      ]
+    },
+    "Qwen3.8.effective_wiring": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "Qwen3NextAttention.forward and GDN base replacements",
+      "component": "Qwen3.8.effective_wiring",
+      "conditions": [
+        "STANDARD_WORKER_PATCHES hardware capability",
+        "config.layer_types selects full attention versus GDN; model_type chooses fused QKV/RMSNorm/mRoPE",
+        "Qwen3.8 dense MLP is not Qwen4 routed MoE"
+      ],
+      "consumers": [
+        "active full-attention implementation or GDN recurrent update",
+        "attention output projection and decoder residual/MLP"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "quantized qkv or GDN projections",
+      "recovery": "Paged and GDN states require separate lifetime proofs; enabled speculative branches cannot be inferred from main-model paths.",
+      "returns": "attention output plus caller-defined residual state",
+      "runtime_qualification": false,
+      "semantics": "Class definition alone is insufficient: the worker import replaces functions before model use.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                398
+              ],
+              "needle": "Qwen3NextAttention.forward ="
+            },
+            {
+              "lines": [
+                426
+              ],
+              "needle": "_GDN_PATCH_TARGET._forward_core ="
+            }
+          ],
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                43
+              ],
+              "needle": "import vllm_ascend.patch.worker.patch_qwen3_5"
+            }
+          ],
+          "path": "vllm_ascend/patch/worker/__init__.py",
+          "sha256": "912228dfcfc13df1031de37c06b5e2373ba9bf89a9a0f84a3bd7530e6956162f"
+        }
+      ]
+    },
+    "Qwen4.effective_wiring": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "Ascend model package -> .model -> upstream constructor globals",
+      "component": "Qwen4.effective_wiring",
+      "conditions": [
+        "layer_types selects GDN or attention",
+        "indexer_n_heads present selects QSA; absent selects Qwen3NextAttention",
+        "PLE layer ids, PCP and SP change owners/groups",
+        "MTP export resolves .mtp instead of .model"
+      ],
+      "consumers": [
+        "Ascend QSA",
+        "AscendTextGatedResidual for attention and MLP",
+        "Qwen4ExpSparseMoeBlock",
+        "PCP-specific PLE when PCP>1"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "upstream decoder constructor and config",
+      "recovery": "All actual TP/EP/PCP groups and state owners must be enumerated; no supported/NA claim from architecture label alone.",
+      "returns": "upstream model outputs; Ascend replaces device-specific entries",
+      "runtime_qualification": false,
+      "semantics": "Norm roles must include HC fused entries; linear-only target assumptions do not cover routed experts or all QSA projections.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                16
+              ],
+              "needle": "def __getattr__"
+            },
+            {
+              "lines": [
+                19
+              ],
+              "needle": "module ="
+            }
+          ],
+          "path": "vllm_ascend/models/qwen4_exp/__init__.py",
+          "sha256": "b5ce4102079908d600dafc87bf3640bc84061f62fdddea62421bc31f62df5db9"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                105
+              ],
+              "needle": "upstream_model.Qwen4ExpQSAAttention ="
+            },
+            {
+              "lines": [
+                106
+              ],
+              "needle": "upstream_model.GatedResidual ="
+            },
+            {
+              "lines": [
+                118
+              ],
+              "needle": "upstream_model.Qwen4ExpPLELayer ="
+            }
+          ],
+          "path": "vllm_ascend/models/qwen4_exp/model.py",
+          "sha256": "4462fb65a5104132b998a2abcbf1dfbe32c344e545fcf085d8da8dcae3c3bc50"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                220
+              ],
+              "needle": "if layer_type == \"linear_attention\":"
+            },
+            {
+              "lines": [
+                229
+              ],
+              "needle": "use_qsa ="
+            },
+            {
+              "lines": [
+                251
+              ],
+              "needle": "self.mlp = Qwen4ExpSparseMoeBlock"
+            }
+          ],
+          "path": "vllm/models/qwen4_exp/amd/model.py",
+          "sha256": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e"
+        }
+      ]
+    },
+    "RoPE.standalone_and_fused": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "selected forward_oot or patched split_qkv_rmsnorm_mrope callable",
+      "component": "RoPE.standalone_and_fused",
+      "conditions": [
+        "actual Qwen attention branch and positions",
+        "standalone MRoPE versus fused QKV/RMSNorm; gate output is separate",
+        "offsets rejected; new key=None returns (query,None); output dtype and draft/SP branches are explicit conditions"
+      ],
+      "consumers": [
+        "attention query",
+        "new K cache writer",
+        "gate branch where emitted"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "projection, position IDs, rotary cache and norm weights",
+      "recovery": "Discard private rotary inputs/outputs after consumer; mutated persistent rotary cache requires exact restoration, and polluted downstream state requires reset.",
+      "returns": "standalone returns query/key (key may be None); fused path follows selected output-buffer/tuple ABI",
+      "runtime_qualification": false,
+      "semantics": "Changing position input differs from mutating rotated K. Shared callable aliases must be deduplicated per event; cached function references must be bound.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                325,
+                420,
+                464,
+                704,
+                780
+              ],
+              "needle": "def forward_oot("
+            },
+            {
+              "lines": [
+                367
+              ],
+              "needle": "return query, None"
+            }
+          ],
+          "path": "vllm_ascend/ops/rotary_embedding.py",
+          "sha256": "054adc3c7be19fb4b2bfa1bab392e18cd56cda8f4bb698857888074a041bdc4c"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                398
+              ],
+              "needle": "Qwen3NextAttention.forward ="
+            }
+          ],
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0"
+        }
+      ]
+    },
+    "W8A8_DYNAMIC.linear": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "AscendW8A8DynamicLinearMethod.apply",
+      "component": "W8A8_DYNAMIC.linear",
+      "conditions": [
+        "selected method, actual Tensor versus PreparedLinearInput",
+        "INT8 path and output dtype; singleton dimension squeeze/unsqueeze"
+      ],
+      "consumers": [
+        "npu_quant_matmul reads quantized pair plus postprocessed weight and scale"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "Tensor input: npu_dynamic_quant; prepared input: existing quantized/scale/output_dtype",
+      "recovery": "Preserve input packet identity/lifetime; discard private faulty packet; restore persistent weight and derived scale.",
+      "returns": "floating output tensor",
+      "runtime_qualification": false,
+      "semantics": "Prepared input must not be quantized again; wrap direct apply as well as module forward.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                104
+              ],
+              "needle": "def prepare_input_for_overlap"
+            },
+            {
+              "lines": [
+                121
+              ],
+              "needle": "if isinstance(x, PreparedLinearInput)"
+            },
+            {
+              "lines": [
+                146,
+                284
+              ],
+              "needle": "def process_weights_after_loading"
+            }
+          ],
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01"
+        }
+      ]
+    },
+    "communication.TP_collective": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "GroupCoordinator -> actual device communicator -> process group collective",
+      "component": "communication.TP_collective",
+      "conditions": [
+        "world_size=1 bypass is not a collective hit",
+        "RowParallel output reduction vs ColumnParallel optional gather",
+        "actual TP/EP/PCP/SP membership and selected backend; new quantized AR is conditional"
+      ],
+      "consumers": [
+        "distributed collective peers",
+        "caller residual/projection or subsequent expert combine"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "local projection/expert contribution and explicit group",
+      "recovery": "All actual members must agree on entry and completion; settle async work before restoring bytes; unresolved collective requires instance/group recovery.",
+      "returns": "collective output tensor; base all_reduce mutates its input",
+      "runtime_qualification": false,
+      "semantics": "Entry-buffer quantization and native HCCL interception are different variants. TP group does not establish EP routing or native-call coverage.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                730
+              ],
+              "needle": "def all_reduce(self,"
+            },
+            {
+              "lines": [
+                757,
+                769
+              ],
+              "needle": "self.device_communicator.all_reduce(input_)"
+            }
+          ],
+          "path": "vllm/distributed/parallel_state.py",
+          "sha256": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                254
+              ],
+              "needle": "dist.all_reduce(input_, group=self.device_group)"
+            }
+          ],
+          "path": "vllm/distributed/device_communicators/base_device_communicator.py",
+          "sha256": "396ed5e6bedf9ded2b5737923708ff6bee84e9a5fa5aa625e2ef279b3085a7d8"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                1888
+              ],
+              "needle": "output = tensor_model_parallel_all_reduce(output_parallel)"
+            },
+            {
+              "lines": [
+                637
+              ],
+              "needle": "if self.gather_output and self.tp_size > 1:"
+            }
+          ],
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0"
+        }
+      ]
+    },
+    "logits.vocabulary_shards": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "LogitsProcessor.forward / _apply_head / _get_logits",
+      "component": "logits.vocabulary_shards",
+      "conditions": [
+        "logits_as_input bypasses lm_head",
+        "head_dtype can select F.linear instead of quant_method.apply",
+        "skip_gather yields local shard; gather can return None on non-destination workers",
+        "org_vocab_size removes padded rows"
+      ],
+      "consumers": [
+        "TP gather/all_gather when requested",
+        "soft cap/scale",
+        "sampler or distributed argmax shortcut"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "lm_head quant_method.apply or explicit dtype projection",
+      "recovery": "Restore changed weight rows and derived copies exactly; discard private logits after downstream sampling. Enumerate actual TP and PP owners.",
+      "returns": "full logits, local shard, or None according to branch",
+      "runtime_qualification": false,
+      "semantics": "Recipe target must distinguish sharded weights from gathered logits; non-owner/no-output workers still confirm no mutation.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                136
+              ],
+              "needle": "def _apply_head("
+            },
+            {
+              "lines": [
+                189
+              ],
+              "needle": "if skip_gather:"
+            },
+            {
+              "lines": [
+                194
+              ],
+              "needle": "self._gather_logits(logits)"
+            },
+            {
+              "lines": [
+                198
+              ],
+              "needle": "logits = logits[..., : self.org_vocab_size]"
+            }
+          ],
+          "path": "vllm/model_executor/layers/logits_processor.py",
+          "sha256": "e1fac869aef80f6c398b92d61444186d1921740dab7df41b95a260b08b4c25d2"
+        }
+      ]
+    },
+    "sampling.V2": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "registered gumbel_sample override -> categorical_sample",
+      "component": "sampling.V2",
+      "conditions": [
+        "kernel override registry selects NPU categorical implementation",
+        "normal sample uses apply_temperature=False and is_drafting=False",
+        "drafting, bias, cache and row mapping are distinct branches"
+      ],
+      "consumers": [
+        "categorical main kernel",
+        "sampler logprob calculation and sampled_token_ids"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "processed_logits with penalties, temperature and top-k/top-p plus seed, position and expanded request mapping",
+      "recovery": "Private logits/noise buffers end after sampling. Draft cache source/row mapping explicitly rejected by this NPU implementation; enabled MTP needs separate state proof.",
+      "returns": "sampled token tensor; SamplerOutput reshapes to request rows",
+      "runtime_qualification": false,
+      "semantics": "Do not intercept obsolete V1 random_sample in V2. Binding must confirm the cached imported callable and override identity.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                123
+              ],
+              "needle": "vllm.v1.worker.gpu.sample.gumbel.gumbel_sample"
+            }
+          ],
+          "path": "vllm_ascend/triton_kernel_overrides.py",
+          "sha256": "1c7f4f935a1883dcee9b806c00f3e4bf31a9617e67d4e82b2f06a54cf2d40c3e"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                422
+              ],
+              "needle": "def _categorical_sample_main("
+            },
+            {
+              "lines": [
+                440
+              ],
+              "needle": "if logits_cache_row_mapping is not None:"
+            },
+            {
+              "lines": [
+                442
+              ],
+              "needle": "if logits_cache_source is not None:"
+            }
+          ],
+          "path": "vllm_ascend/ops/triton/sample/categorical_sample.py",
+          "sha256": "bb47a7b5285fe266a3119b254ed53dd6bb0eead44e1d37f991e9b772b30ecf3a"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                347
+              ],
+              "needle": "sampled = gumbel_sample("
+            },
+            {
+              "lines": [
+                214
+              ],
+              "needle": "sampled_token_ids=sampled.view"
+            }
+          ],
+          "path": "vllm/v1/worker/gpu/sample/sampler.py",
+          "sha256": "984b334c4d996550481d9bae4d9ccd57b3c208ad3fe1579d9c9f794e0be58b40"
+        }
+      ]
+    },
+    "vision.patch_conv3d": {
+      "binding": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+      "boundary": "AscendConv3dLayer.forward_oot -> inherited _forward_conv -> F.conv3d",
+      "component": "vision.patch_conv3d",
+      "conditions": [
+        "actual vision tower loaded and patch input present",
+        "kernel/stride/layout from real layer; padding and dtype are branch inputs"
+      ],
+      "consumers": [
+        "vision patch embedding reshape and downstream vision transformer"
+      ],
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "producer": "vision patch input and convolution weights/bias",
+      "recovery": "Restore changed weight/input bytes within lifetime; discard private outputs; clean encoder/request caches if polluted.",
+      "returns": "convolution output tensor",
+      "runtime_qualification": false,
+      "semantics": "The installed implementation calls F.conv3d despite its BatchMatMul comment; intercept the actual forward_oot/consumer path, not a class-name assumption.",
+      "source_evidence": [
+        {
+          "locations": [
+            {
+              "lines": [
+                23
+              ],
+              "needle": "class AscendConv3dLayer"
+            },
+            {
+              "lines": [
+                26
+              ],
+              "needle": "return self._forward_conv(x)"
+            }
+          ],
+          "path": "vllm_ascend/ops/conv.py",
+          "sha256": "a68d3a61e13880cb94988c29cf2702b19dc08c09f3fa89aeb1c82da7f0af9365"
+        },
+        {
+          "locations": [
+            {
+              "lines": [
+                184
+              ],
+              "needle": "x = F.conv3d("
+            }
+          ],
+          "path": "vllm/model_executor/layers/conv.py",
+          "sha256": "2def9222052fd0734467e531a61b6c2996ca87693bc9b352caad0f349b2bb159"
+        }
+      ]
+    }
+  },
+  "oot_protocol": {
+    "status": "REVIEWED_CLASS_NAME_OOT_PROTOCOL",
+    "base_classes": [
+      "vllm.model_executor.custom_op.PluggableLayer",
+      "vllm.model_executor.custom_op.CustomOp"
+    ],
+    "checks": [
+      {
+        "class_name": "PluggableLayer",
+        "methods": {
+          "__new__": "654370aeec7fe91792404b00251deb9c24acd4a7de452a535ed6b8b63759dcfa",
+          "register_oot": "10917f5fa01b368821d440052b7eee9b666d721374dc0258f82bb05762435692"
+        },
+        "compatible": true
+      },
+      {
+        "class_name": "CustomOp",
+        "methods": {
+          "__new__": "c6b33d39826e8d3adf9ad4e3153fc2e47e0452cb8ed4eb96c900fbd4d0cbbd1e",
+          "register_oot": "405fb0b42e9b4dfb5dc6acb44545894bfd07562f7f83941c18ef0d0825717d92"
+        },
+        "compatible": true
+      }
+    ],
+    "path": "vllm/model_executor/custom_op.py",
+    "sha256": "6a73aaf4cc3252120024ac267e098465ad0a5c7d8c2475d0c0bf5f5cd86c180c",
+    "activation_proven": false
+  },
+  "stack_versions": {
+    "vllm": {
+      "value": null,
+      "status": "NOT_JOINED_IN_THIS_PILOT"
+    },
+    "vllm_ascend_commit": {
+      "value": null,
+      "status": "NOT_JOINED_IN_THIS_PILOT"
+    },
+    "torch": {
+      "value": null,
+      "status": "NOT_JOINED_IN_THIS_PILOT"
+    },
+    "torch_npu": {
+      "value": null,
+      "status": "NOT_JOINED_IN_THIS_PILOT"
+    },
+    "cann_toolkit": {
+      "value": null,
+      "status": "NOT_JOINED_IN_THIS_PILOT"
+    },
+    "cann_ops": {
+      "value": null,
+      "status": "NOT_JOINED_IN_THIS_PILOT"
+    },
+    "driver": {
+      "value": null,
+      "status": "NOT_JOINED_IN_THIS_PILOT"
+    },
+    "firmware": {
+      "value": null,
+      "status": "NOT_JOINED_IN_THIS_PILOT"
+    },
+    "hardware": {
+      "value": null,
+      "status": "NOT_JOINED_IN_THIS_PILOT"
+    }
+  },
+  "status": "DEVELOPMENT_SOURCE_PROFILE",
+  "executable": false,
+  "qualification_granted": false
+}

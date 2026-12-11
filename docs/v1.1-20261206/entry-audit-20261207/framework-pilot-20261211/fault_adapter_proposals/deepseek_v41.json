@@ -1,0 +1,310 @@
+{
+  "schema": "dcat.fault-adapter-proposals.v1",
+  "model_profile": "deepseek_v41",
+  "components": [
+    {
+      "id": "csa",
+      "role": "source-shared sparse attention",
+      "representation": "SWA original cache plus compressed cache, block tables and sparse indices",
+      "producer": "source-layer writer and selector",
+      "consumers": [
+        "npu_sparse_flash_mla or packed-cache backend.qsmla"
+      ],
+      "conditions": [
+        "layer role and source-layer topology",
+        "PCP implementation choice",
+        "hardware packed-cache backend",
+        "eager only"
+      ],
+      "scope": "shared source cache across role-defined consumer layers",
+      "lifecycle": "cache ownership spans multiple layers and requests",
+      "recovery": "all affected readers and cache planes must drain before restore/reset",
+      "adapter_status": "ATTENTION_ADAPTER_REQUIRED",
+      "open_requirements": [
+        "target config/TP/EP/PCP absent",
+        "CP factory subscript is unresolved in automatic graph",
+        "kernel internal tensors cannot be inferred from Python",
+        "existing FIA/QSA adapter cannot be reused by shape"
+      ],
+      "fault_candidates": [
+        "attention.denominator_proxy"
+      ],
+      "call_checks": [],
+      "semantic_author": "Codex source review; not runtime inference",
+      "qualification_granted": false,
+      "evidence": [
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.model.DeepseekV41Attention.__init__",
+          "path": "vllm_ascend/models/deepseek_v41/model.py",
+          "sha256": "03ccbeee48d0f7e9f4e6b5668d0d1d0588b568c2e70be851677f5f6140f67ee3",
+          "start_line": 901,
+          "end_line": 984,
+          "excerpt_sha256": "ee953feb1a70f97d985d30b59bc037e2c6eb4f0dd1251dad5ee64e3f0ebaf789"
+        },
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.model.build_layer_plan",
+          "path": "vllm_ascend/models/deepseek_v41/model.py",
+          "sha256": "03ccbeee48d0f7e9f4e6b5668d0d1d0588b568c2e70be851677f5f6140f67ee3",
+          "start_line": 615,
+          "end_line": 670,
+          "excerpt_sha256": "69ff1a6b32502b0e95be93f19b2fa4cda2838b304b01e5b292906915c1bd5848"
+        },
+        {
+          "symbol": "vllm_ascend.attention.context_parallel.dsa_v41_cp.get_v41_cp_classes",
+          "path": "vllm_ascend/attention/context_parallel/dsa_v41_cp.py",
+          "sha256": "493a6499a2c3435c9a9f62a9ace276212b08c9a8cabc4287657e01daffa0ce11",
+          "start_line": 40,
+          "end_line": 46,
+          "excerpt_sha256": "b521386c9c96aa8a29501d08e1ac1bcf03c1114415d992ea4cfff85cdda6a3c6"
+        },
+        {
+          "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._forward_attention",
+          "path": "vllm_ascend/attention/dsa_v41.py",
+          "sha256": "fb55a1ca5b9e04623b4bafd7f05ebfb67e569fe3bcd1b021b93e4f518801e38c",
+          "start_line": 728,
+          "end_line": 806,
+          "excerpt_sha256": "c4ad8629896e4cdd3038e39ca3b69659f3a42c88000aafdd388be092956a2907"
+        }
+      ],
+      "automatic_graph_join": [
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.model.DeepseekV41Attention.__init__",
+          "status": "CLASS_REACHED"
+        },
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.model.build_layer_plan",
+          "status": "SOURCE_REVIEW_ADDITION"
+        },
+        {
+          "symbol": "vllm_ascend.attention.context_parallel.dsa_v41_cp.get_v41_cp_classes",
+          "status": "SOURCE_REVIEW_ADDITION"
+        },
+        {
+          "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._forward_attention",
+          "status": "SOURCE_REVIEW_ADDITION"
+        }
+      ],
+      "profile_id": "deepseek_v41"
+    },
+    {
+      "id": "compressed_kv",
+      "role": "compressed cache and C2 ring",
+      "representation": "ratio-2 FP32 ring/projections and BF16 pooled output; ratio-1 differs",
+      "producer": "wkv/wgate, compressor_from_projected, norm",
+      "consumers": [
+        "indexer.update_keys",
+        "rotary then long KV write"
+      ],
+      "conditions": [
+        "ratio 1 vs 2",
+        "is_kv_source",
+        "packed cache backend vs scatter_cache_sk"
+      ],
+      "scope": "long KV, index-key cache and compressor state are separate carriers",
+      "lifecycle": "ring state and shared persistent cache",
+      "recovery": "restore/reset every affected plane using real source and request generations",
+      "adapter_status": "CACHE_PLANE_ADAPTER_REQUIRED",
+      "open_requirements": [
+        "current row14/40 assumes a different layout",
+        "actual ring and cache lifetime proof"
+      ],
+      "fault_candidates": [
+        "kv.key_quant.int4.token_post",
+        "kv.misdirect.in_block"
+      ],
+      "call_checks": [
+        {
+          "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._write_compressed_caches",
+          "callee": "attn.indexer.update_keys",
+          "positional_contains": [
+            "latent"
+          ]
+        },
+        {
+          "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._write_compressed_caches",
+          "callee": "scatter_cache_sk",
+          "positional_contains": [
+            "long_slots"
+          ]
+        }
+      ],
+      "semantic_author": "Codex source review; not runtime inference",
+      "qualification_granted": false,
+      "evidence": [
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.compressor.DeepseekV41Compressor.__init__",
+          "path": "vllm_ascend/models/deepseek_v41/compressor.py",
+          "sha256": "517e1b5ee8c95017cc7c41f9981f6d43ef9634a7c78f7a7944296302cd333d6c",
+          "start_line": 20,
+          "end_line": 51,
+          "excerpt_sha256": "8238321150121cd86474af95e1a2d719fff0f9ccd3fd5d259ee0832cd55d1a01"
+        },
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.compressor.DeepseekV41Compressor.pool_projected",
+          "path": "vllm_ascend/models/deepseek_v41/compressor.py",
+          "sha256": "517e1b5ee8c95017cc7c41f9981f6d43ef9634a7c78f7a7944296302cd333d6c",
+          "start_line": 59,
+          "end_line": 76,
+          "excerpt_sha256": "1e29b26a97484c624efdcf7e61201bf366f9177de33d60a07de9ea305c5d6313"
+        },
+        {
+          "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._compress_and_write_caches",
+          "path": "vllm_ascend/attention/dsa_v41.py",
+          "sha256": "fb55a1ca5b9e04623b4bafd7f05ebfb67e569fe3bcd1b021b93e4f518801e38c",
+          "start_line": 616,
+          "end_line": 650,
+          "excerpt_sha256": "d67ca8b6ef0e058cbc0d832ec99ca588d945d5766fbb668976786643e6e9f438"
+        },
+        {
+          "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._write_compressed_caches",
+          "path": "vllm_ascend/attention/dsa_v41.py",
+          "sha256": "fb55a1ca5b9e04623b4bafd7f05ebfb67e569fe3bcd1b021b93e4f518801e38c",
+          "start_line": 652,
+          "end_line": 682,
+          "excerpt_sha256": "511288063c580618f1542547b87e880a4fe15ae5ecbc327fe081141e9cafa90f"
+        }
+      ],
+      "automatic_graph_join": [
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.compressor.DeepseekV41Compressor.__init__",
+          "status": "CLASS_REACHED"
+        },
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.compressor.DeepseekV41Compressor.pool_projected",
+          "status": "CLASS_REACHED"
+        },
+        {
+          "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._compress_and_write_caches",
+          "status": "SOURCE_REVIEW_ADDITION"
+        },
+        {
+          "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._write_compressed_caches",
+          "status": "SOURCE_REVIEW_ADDITION"
+        }
+      ],
+      "profile_id": "deepseek_v41"
+    },
+    {
+      "id": "indexer",
+      "role": "sparse candidate and top-k selection",
+      "representation": "query/scale, cached index keys, INT32 candidate/top-k buffers; packed variants separate",
+      "producer": "source indexer select_projected",
+      "consumers": [
+        "shared.topk_indices readers",
+        "sparse attention"
+      ],
+      "conditions": [
+        "is_index_source",
+        "uses_candidate_filter",
+        "packed backend",
+        "actual quantization path"
+      ],
+      "scope": "selection buffers and index keys, not routing expert logits",
+      "lifecycle": "shared stable buffers with valid token bounds",
+      "recovery": "invalidate/reset dirty buffers and cache ownership before subsequent readers",
+      "adapter_status": "INDEXER_ADAPTER_REQUIRED",
+      "open_requirements": [
+        "no automatic mapping to router fault13",
+        "selected runtime source metadata"
+      ],
+      "fault_candidates": [],
+      "call_checks": [],
+      "semantic_author": "Codex source review; not runtime inference",
+      "qualification_granted": false,
+      "evidence": [
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.indexer.DeepseekV41Indexer",
+          "path": "vllm_ascend/models/deepseek_v41/indexer.py",
+          "sha256": "040e677da176898ea6f1b197907c9ced54b67318f5a6b478d7fc8e6668e63d57",
+          "start_line": 43,
+          "end_line": 377,
+          "excerpt_sha256": "6ce4e9260303199392486d547e1e6a954c4d75e6e4cdc9e4ae14a964117b8ecf"
+        },
+        {
+          "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._select_sparse_indices",
+          "path": "vllm_ascend/attention/dsa_v41.py",
+          "sha256": "fb55a1ca5b9e04623b4bafd7f05ebfb67e569fe3bcd1b021b93e4f518801e38c",
+          "start_line": 684,
+          "end_line": 726,
+          "excerpt_sha256": "d01b0110672e69c5a397d088e5c10099c5b47aadd724f718c2a8f7912a17dc40"
+        }
+      ],
+      "automatic_graph_join": [
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.indexer.DeepseekV41Indexer",
+          "status": "CLASS_REACHED"
+        },
+        {
+          "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._select_sparse_indices",
+          "status": "SOURCE_REVIEW_ADDITION"
+        }
+      ],
+      "profile_id": "deepseek_v41"
+    },
+    {
+      "id": "moe_router",
+      "role": "expert routing",
+      "representation": "external gate produces FP32 router logits; internal-router branch passes hidden_states instead",
+      "producer": "self.gate or internal MoE router",
+      "consumers": [
+        "self.experts router/dispatch"
+      ],
+      "conditions": [
+        "self.experts.is_internal_router",
+        "hash layer vs score routing",
+        "EP group and sequence parallel"
+      ],
+      "scope": "fault13 requires actual score before selector; fault8 still needs combine-row ownership proof",
+      "lifecycle": "current MoE invocation and collective scope",
+      "recovery": "remove wrapper and drain affected group; do not overwrite unrelated shared state",
+      "adapter_status": "BRANCH_SPECIFIC_ROUTER_ADAPTER_REQUIRED",
+      "open_requirements": [
+        "config num_hash_layers",
+        "actual selector and dispatch/combine join",
+        "hidden_states in internal-router branch must not be treated as router logits"
+      ],
+      "fault_candidates": [
+        "row13.router_quantization_noise"
+      ],
+      "call_checks": [
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.model.DeepseekV41MoE.forward",
+          "callee": "self.experts"
+        }
+      ],
+      "semantic_author": "Codex source review; not runtime inference",
+      "qualification_granted": false,
+      "evidence": [
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.model.DeepseekV41MoE.__init__",
+          "path": "vllm_ascend/models/deepseek_v41/model.py",
+          "sha256": "03ccbeee48d0f7e9f4e6b5668d0d1d0588b568c2e70be851677f5f6140f67ee3",
+          "start_line": 230,
+          "end_line": 342,
+          "excerpt_sha256": "102ab3896fd7a158037c86a99deea2fddb3caa839a6cdb9bd8c9fbd576d0d582"
+        },
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.model.DeepseekV41MoE.forward",
+          "path": "vllm_ascend/models/deepseek_v41/model.py",
+          "sha256": "03ccbeee48d0f7e9f4e6b5668d0d1d0588b568c2e70be851677f5f6140f67ee3",
+          "start_line": 344,
+          "end_line": 395,
+          "excerpt_sha256": "c46de90c6f923fed37d60bf1d77f21a8e57fca94e92590b54b064576d3af5b02"
+        }
+      ],
+      "automatic_graph_join": [
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.model.DeepseekV41MoE.__init__",
+          "status": "CLASS_REACHED"
+        },
+        {
+          "symbol": "vllm_ascend.models.deepseek_v41.model.DeepseekV41MoE.forward",
+          "status": "CLASS_REACHED"
+        }
+      ],
+      "profile_id": "deepseek_v41"
+    }
+  ],
+  "executable": false,
+  "qualification_granted": false
+}

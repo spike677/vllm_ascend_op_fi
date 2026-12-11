@@ -1,0 +1,220 @@
+{
+  "schema": "dcat.fault-adapter-proposals.v1",
+  "model_profile": "qwen38",
+  "components": [
+    {
+      "id": "dynamic_quant",
+      "role": "activation quantization",
+      "representation": "act_quant_type-selected quantized activation plus per-token scale; INT8 requires actual method check",
+      "producer": "npu_dynamic_quant(x)",
+      "consumers": [
+        "one QMM, or both chunk QMMs consuming the same activation/scale"
+      ],
+      "conditions": [
+        "_chunk_size > 0 selects two QMMs",
+        "actual method and weight/scale layout must match"
+      ],
+      "scope": "producer-wide mutation covers every chunk; per-consumer mutation needs private operands",
+      "lifecycle": "activation pair is call-local; weight chunk copies persist after load",
+      "recovery": "discard private activation; persistent changes restore original and every derived chunk",
+      "adapter_status": "EXISTING_ADAPTER_REUSE_REVIEW",
+      "open_requirements": [
+        "graph does not resolve quant_config factory to actual quant_method",
+        "final candidate Worker binding"
+      ],
+      "fault_candidates": [
+        "quant.scale_overestimate",
+        "quant.activation_requant",
+        "quant.saturation"
+      ],
+      "call_checks": [
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "callee": "torch_npu.npu_quant_matmul",
+          "positional_contains": [
+            "quantized_x"
+          ]
+        }
+      ],
+      "semantic_author": "Codex source review; not runtime inference",
+      "qualification_granted": false,
+      "evidence": [
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "path": "vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "start_line": 74,
+          "end_line": 124,
+          "excerpt_sha256": "cdbf51c7f9892a1b92960cc1d39f1d37f916574cebcf2906b87bccda7aa8b4cc"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+          "path": "vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "start_line": 126,
+          "end_line": 151,
+          "excerpt_sha256": "a404f7fca601baa71f34ca52c6c6eb1813f11c5f95bdd63ab667cc6dc3e152a8"
+        }
+      ],
+      "automatic_graph_join": [
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "status": "SOURCE_REVIEW_ADDITION"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+          "status": "SOURCE_REVIEW_ADDITION"
+        }
+      ],
+      "profile_id": "qwen38"
+    },
+    {
+      "id": "norm",
+      "role": "normalization and residual",
+      "representation": "Tensor without residual; normalized Tensor plus updated residual with residual",
+      "producer": "npu_rms_norm / npu_add_rms_norm branch",
+      "consumers": [
+        "decoder activation consumer",
+        "separate residual continuation"
+      ],
+      "conditions": [
+        "residual None vs present",
+        "actual CustomOp selected forward"
+      ],
+      "scope": "selected normalized result, not whole tuple",
+      "lifecycle": "per-forward result; residual may be updated",
+      "recovery": "private output discarded; in-place residual requires ownership-aware restore",
+      "adapter_status": "EXISTING_ADAPTER_REUSE_REVIEW",
+      "open_requirements": [
+        "same role does not qualify every norm fault"
+      ],
+      "fault_candidates": [
+        "norm.output_gain",
+        "norm.variance_under"
+      ],
+      "call_checks": [],
+      "semantic_author": "Codex source review; not runtime inference",
+      "qualification_granted": false,
+      "evidence": [
+        {
+          "symbol": "vllm_ascend.ops.layernorm.AscendRMSNorm.forward_oot",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+          "start_line": 63,
+          "end_line": 86,
+          "excerpt_sha256": "811eb888354b3cf2dc68b9a780162270e360677d165f37c42d08e8aa238a0354"
+        }
+      ],
+      "automatic_graph_join": [
+        {
+          "symbol": "vllm_ascend.ops.layernorm.AscendRMSNorm.forward_oot",
+          "status": "CLASS_REACHED"
+        }
+      ],
+      "profile_id": "qwen38"
+    },
+    {
+      "id": "paged_kv",
+      "role": "paged full attention",
+      "representation": "projected K/V and framework-owned paged cache",
+      "producer": "writer using actual slot_mapping",
+      "consumers": [
+        "current attention",
+        "later tokens or explicitly reused prefix"
+      ],
+      "conditions": [
+        "real metadata",
+        "request and allocation generation"
+      ],
+      "scope": "owned physical slots only",
+      "lifecycle": "request/cache lifetime, not a temporary activation",
+      "recovery": "drain; restore within owned lifetime or approved reset/rebuild; fresh request after cleanup",
+      "adapter_status": "EXISTING_ADAPTER_REUSE_REVIEW",
+      "open_requirements": [
+        "metadata branches and actual cache binding"
+      ],
+      "fault_candidates": [
+        "kv.key_quant.int4.token_post",
+        "kv.misdirect.in_block"
+      ],
+      "call_checks": [],
+      "semantic_author": "Codex source review; not runtime inference",
+      "qualification_granted": false,
+      "evidence": [
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.reshape_and_cache",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1553,
+          "end_line": 1583,
+          "excerpt_sha256": "f04d1b79924426030d6f7bd1cfb028f9a020d839c968f16fe4b3bb635c5f927d"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_impl",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1585,
+          "end_line": 1606,
+          "excerpt_sha256": "746454ff6bac45fd56a906e912db446bc06a4e9e0c74f7d8cc881d8f266f90bc"
+        }
+      ],
+      "automatic_graph_join": [
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.reshape_and_cache",
+          "status": "SOURCE_REVIEW_ADDITION"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_impl",
+          "status": "SOURCE_REVIEW_ADDITION"
+        }
+      ],
+      "profile_id": "qwen38"
+    },
+    {
+      "id": "gdn",
+      "role": "recurrent convolution and delta state",
+      "representation": "conv state plus SSM state; different from paged KV",
+      "producer": "mixed QKV/a/b and state update",
+      "consumers": [
+        "recurrence",
+        "output projection",
+        "later recurrent step"
+      ],
+      "conditions": [
+        "prefill/decode/speculative branches",
+        "actual state indices"
+      ],
+      "scope": "both recurrent state carriers if persistent corruption is requested",
+      "lifecycle": "multi-step state",
+      "recovery": "cover conv/SSM and enabled checkpoints; use reviewed reset lifetime",
+      "adapter_status": "STATE_ADAPTER_REQUIRED",
+      "open_requirements": [
+        "paged-KV adapter cannot be substituted",
+        "kernel-internal state effects require exposed boundary"
+      ],
+      "fault_candidates": [],
+      "call_checks": [],
+      "semantic_author": "Codex source review; not runtime inference",
+      "qualification_granted": false,
+      "evidence": [
+        {
+          "symbol": "vllm_ascend.ops.gdn.AscendGatedDeltaNetAttention._forward_core",
+          "path": "vllm_ascend/ops/gdn.py",
+          "sha256": "4e0663d014503b49ce68e36b95a4dd728e33671983d4d8788db0dbfb9cea64f6",
+          "start_line": 149,
+          "end_line": 457,
+          "excerpt_sha256": "8fb18862af4641ed4acc3c5134116a86e1641344b75e25b1497cc871ef3aa6bd"
+        }
+      ],
+      "automatic_graph_join": [
+        {
+          "symbol": "vllm_ascend.ops.gdn.AscendGatedDeltaNetAttention._forward_core",
+          "status": "CLASS_REACHED"
+        }
+      ],
+      "profile_id": "qwen38"
+    }
+  ],
+  "executable": false,
+  "qualification_granted": false
+}

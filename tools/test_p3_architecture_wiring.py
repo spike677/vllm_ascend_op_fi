@@ -1,5 +1,5 @@
 import unittest
-from p3_architecture_wiring import selected_wiring
+from p3_architecture_wiring_m1 import selected_wiring
 
 class WiringTests(unittest.TestCase):
     def test_same_layers_do_not_imply_same_attention_or_norm(self):

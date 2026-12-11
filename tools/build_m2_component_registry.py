@@ -81,11 +81,16 @@ def compile_rules(product):
                      'vllm/model_executor/layers/rotary_embedding/base.py',
                      'vllm/model_executor/layers/linear.py', 'vllm/model_executor/layers/layernorm.py',
                      'vllm/model_executor/layers/vocab_parallel_embedding.py',
+                     'vllm/v1/sample/sampler.py',
                      'vllm/model_executor/layers/activation.py'):
             if (SOURCE / image / path).is_file():
                 sources[path] = sha(SOURCE / image / path)
         types = {}
-        for family, (module, names) in TYPES.items():
+        effective_types = dict(TYPES)
+        if image == '026':
+            # qwen3_next imports Qwen2MoeMLP as Qwen3NextMLP in this image.
+            effective_types['mlp'] = ('vllm.model_executor.models.qwen2_moe', ('Qwen2MoeMLP',))
+        for family, (module, names) in effective_types.items():
             path = module.replace('.', '/') + '.py'
             source = SOURCE / image / path
             if not source.exists():

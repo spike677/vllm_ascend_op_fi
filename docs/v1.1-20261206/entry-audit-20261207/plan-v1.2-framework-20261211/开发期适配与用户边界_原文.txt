@@ -1,0 +1,555 @@
+我认为你这次提出了一个很重要的产品设计方向，而且我基本赞同：
+
+Architecture 解析、组件分析、注入点识别，原则上应该是 DemonCAT 开发团队在开发和发布适配包时完成的工作，而不是用户每次使用工具时重新执行的工作。
+
+你拿到 DemonCAT 后，不应该还需要：
+- 检查模型源码；
+- 研究 vLLM 注册表；
+- 分析 vLLM-Ascend 的 Patch；
+- 识别量化方法；
+- 找 KV 写入位置；
+- 手工确认 41 条故障的注入点。
+这些是工具本身应该解决的问题。
+
+我建议调整此前的 v1.2 方向：不要把通用静态解析器做成一个要求用户使用时执行的主要功能，而是把它定位为 DemonCAT 开发阶段的适配开发工具。
+
+下面详细说明。
+一、为什么单纯静态分析效果不好？是否应该引入大模型？
+我的判断是：应该引入大模型，但不能让大模型直接负责运行时注入。
+
+目前静态分析存在三个不同层次的问题。
+1. AST 能找到代码，但不一定理解代码的含义
+例如：
+q, scale = dynamic_quant(x)result = quant_method.apply(    layer,    q,    scale)
+
+
+
+普通 AST 能识别：
+- 调用了 dynamic_quant；
+- 产生了两个变量；
+- 调用了 apply；
+- 两个变量被传入 apply。
+但是，它不一定知道：
+- 这里的 scale 是激活 Scale 还是权重 Scale；
+- q 是否是 INT8；
+- 这个结果是否被其他投影共享；
+- apply 是不是实际矩阵乘入口；
+- 这个调用属于主 QKV 还是 Indexer；
+- 修改这个 Scale 是否符合 quant.scale_overestimate 的定义。
+这些属于代码语义问题。
+2. 调用关系可能跨多个文件
+例如：
+Qwen4 Model
+    |
+    v
+QSA Attention
+    |
+    v
+prepare_qsa_dynamic_quant
+    |
+    v
+PreparedLinearInput
+    |
+    +---- Main QKV
+    |
+    +---- Indexer
+    |
+    v
+Quant Method
+    |
+    v
+NPU Quant Matmul
+
+
+真正的关系可能分散在：
+- 模型构造文件；
+- QSA 文件；
+- 量化方法文件；
+- Ascend Patch；
+- Runner；
+- C++ 算子注册；
+- CANN 算子实现。
+单纯扫描某个文件，无法建立完整的数据流。
+3. 动态分支和设备实现不容易静态还原
+例如：
+if use_fused_qsa:    return fused_qsa(...)if use_separate_indexer:    return separate_indexer(...)
+
+
+
+静态分析可以找到两个分支，但不能只根据代码就断言本次部署一定执行哪个分支。
+
+另外，如果 Python 调用了一个 C++ 融合算子，而内部又调用设备 Kernel，Python AST 不可能直接得到所有内部 Tensor。
+
+二、应该采用什么方案？AST + 大模型 + 源码验证
+我建议建立一个三层分析系统。
+DemonCAT 智能源码适配分析器
+第一层：确定性静态分析
+程序负责
+- Architecture 注册表
+- 类继承与 MRO
+- import 和 Patch
+- 函数调用关系
+- 输入输出和变量传递
+- 配置条件与分支
+- 源码 SHA、行号
+
+
+第二层：大模型语义分析
+AI 负责
+- 识别组件实际角色
+- 理解数据语义
+- 分析 Producer / Consumer
+- 识别共享数据和别名
+- 将源码映射到故障原语
+- 解释特殊执行分支
+
+
+第三层：规则验证与人工审核
+工程系统负责
+- 检查源码证据
+- 检查调用关系完整性
+- 检查故障语义符合程度
+- 检查注入入口
+- 生成正式组件适配协议
+
+
+最终产物：静态适配包
+
+机器可执行 JSON、适配器代码、版本依赖、源码证据、验收测试。
+
+
+大模型具体应该负责什么？
+以你们的 41 条故障为例。
+
+假设要分析：
+
+quant.scale_overestimate
+
+给大模型的不是整个仓库，而是：
+1. 故障契约；
+2. 已解析的模型构造代码；
+3. 相关 forward；
+4. 量化方法实现；
+5. DQ 和 QMM 的调用关系；
+6. 相关数据结构定义。
+要求它回答：
+问题	期望结果
+目标对象	激活侧 scale
+生产者	Dynamic Quantization
+消费者	一个或多个 QMM
+修改时机	对应 QMM 读取前
+数据表示	INT8 + Scale
+共享情况	是否多个消费者
+可用入口	DQ 结果或消费者参数
+故障范围	单消费者或全部消费者
+证据	源码文件、行号、调用关系
+
+然后程序检查它提供的源码依据是否真实存在。
+
+大模型负责理解和提出映射，程序负责验证映射，正式适配器负责执行映射。
+
+不能让大模型仅凭代码片段就决定修改某个 Tensor。
+
+另外，遇到 C++ 或 CANN 内部的融合计算，如果没有相应源码或接口，大模型也不能凭空推导出内部可注入点。必须明确标记为未知、需要设备级接口或效果代理。
+
+三、整个静态分析，哪些是我们开发时完成的，哪些是用户使用时完成的？
+这是我认为本次最应该明确的产品边界。
+
+大部分静态分析应该在 DemonCAT 开发和发布阶段完成。用户使用时主要做环境识别、配置匹配和自动绑定。
+
+建议这样划分：
+工作	DemonCAT 开发阶段	用户使用阶段
+vLLM Architecture 全量解析	完成	不需要重新解析
+vLLM 模型实现定位	完成	自动选择对应适配包
+vLLM-Ascend 注册和 Patch 分析	完成	不需要人工检查
+模型层结构分析	完成	读取模型配置匹配
+组件角色识别	完成	自动绑定实际对象
+量化方法和权重布局分析	完成	读取实际参数
+KV 写入和读取分析	完成	取得本次缓存及槽位
+算子调用链分析	完成	使用已支持入口
+41 条故障与组件匹配	完成	用户选择故障
+组件适配器开发	完成	自动调用
+版本兼容性开发	完成	自动匹配版本
+实际模型对象绑定	不提前固定对象	自动完成
+当前请求和 Token	不提前固定	自动读取
+当前 KV 槽位	不提前固定	自动读取
+所有 Rank/Worker 控制	提供机制和协议	自动执行
+
+这里的“开发阶段完成”不意味着一次写死所有未来模型。
+
+它的含义是：
+对正式声明支持的模型和软件栈组合，DemonCAT 团队提前完成适配、测试、打包和发布。
+
+用户如果使用一个尚未收录的模型，应该得到明确的“不支持”或“需要新增适配包”，而不是要求用户自己研究源码。
+
+四、Architecture 解析应该是开发时完成，还是用户使用时完成？
+Architecture 的实现解析应该由我们开发时完成。用户只需要提供模型路径或模型标识，工具自动识别。
+
+这里有一个非常重要的区别。
+开发阶段：建立 Architecture Catalog
+假设我们完成了以下模型：
+Architecture	实现类	已完成组件
+Qwen3.8	Qwen3Next	Linear、GDN、Attention、Norm、KV
+Qwen4	Qwen4Exp	QSA、GDN、MoE、HC、KV
+DeepSeek V4.1	DeepSeekV4	MoE、CSA、KV、Indexer
+GLM-5.1	GLM5	MoE、MTP、Attention
+MiniMax M3.1	MiniMax	对应模型组件
+Kimi K3	Kimi	对应模型组件
+
+这张表由开发团队维护。
+
+每个 Architecture 的源码解析、组件关系、故障适配范围和验收结果，都应当提前准备。
+用户使用阶段：只匹配 Catalog
+例如用户启动：
+demoncat serve \
+    --model /models/deepseek-v4 \
+    --fault quant.scale_overestimate
+
+
+DemonCAT 自动执行：
+读取模型 config.json
+        |
+        v
+识别 Architecture
+        |
+        v
+查询 Architecture Catalog
+        |
+        v
+找到已审核的模型适配包
+        |
+        v
+检查当前 vLLM / Ascend / CANN Profile
+        |
+        v
+确认组件支持情况
+        |
+        v
+加载模型并自动绑定
+        |
+        v
+执行故障
+
+
+用户不应该看到：
+请先分析 DeepSeek 的 qkv_proj
+请先找到它的 KV Writer
+请先确认量化方法
+请先运行静态分析工具
+
+
+这些都应该由我们提前完成。
+什么时候用户仍需要提供配置？
+只需要提供影响实际实现选择的配置，例如：
+- 模型路径；
+- TP/EP 配置；
+- 量化配置；
+- eager 执行模式；
+- Prefix Cache 是否启用；
+- MTP 是否启用。
+这些是部署条件，不是要求用户做源码分析。
+
+五、我建议将适配包分成三个层次
+这里是整个产品设计的关键。
+
+不能只做一个包含所有模型信息的大 JSON，也不能每个模型生成一套完整的 41 条故障代码。
+
+建议分成三个相互独立的包。
+1. Framework Profile：框架版本适配包
+负责描述软件栈的实现接口。
+
+例如：
+framework_profiles/
+    vllm_026_ascend_x/
+    vllm_030_ascend_y/
+    vllm_032_ascend_z/
+
+
+每个 Profile 包含：
+- vLLM API；
+- vLLM-Ascend Patch；
+- Runner 接口；
+- Quantization 接口；
+- Attention 接口；
+- KV Manager 接口；
+- TorchNPU/CANN 相关算子入口；
+- 源码 SHA；
+- 兼容性和测试记录。
+这是按软件栈版本管理的。
+2. Model Profile：模型适配包
+负责描述具体 Architecture 使用了哪些组件。
+
+例如：
+model_profiles/
+    qwen38/
+    qwen4/
+    deepseek_v4/
+    glm5/
+    minimax/
+    kimi/
+
+
+一个模型 Profile 记录：
+- Architecture；
+- 实际模型实现；
+- 层结构；
+- 组件组合；
+- 特殊调用关系；
+- 量化方案；
+- KV 类型；
+- 特殊状态；
+- 故障支持范围。
+这是按模型实现管理的。
+3. Fault Adapter：故障适配器
+负责将故障原语绑定到框架组件。
+
+例如：
+fault_adapters/
+    linear/
+    quantization/
+    norm/
+    attention/
+    kv/
+    rope/
+    moe/
+    sampling/
+    communication/
+
+
+同一个 quantization 适配器，可以被多个模型 Profile 复用。
+
+模型 Profile 不需要复制一份量化故障代码。
+最终产品结构
+Fault Contracts
+
+41 条故障定义及其原语
+
+Framework Profile
+
+vLLM / Ascend / CANN 版本
+
+
+Model Profile
+
+Qwen / DeepSeek / GLM 等
+
+
+
+
+Fault Adapter Registry
+
+根据故障契约和模型实际组件选择适配器
+
+
+Runtime Binding
+
+自动绑定实际实例、Tensor、KV、Rank 和 Worker
+
+
+这样就不会出现：
+- 每个模型都复制 41 条故障；
+- 每个 vLLM 版本都复制全部故障；
+- 用户每次使用都重新扫描源码。
+
+六、直接找组件图、找注入点，能不能完成？
+可以，但我建议不要把“组件图”当作最终交付。
+
+组件图是中间产物，最终需要的是经过审核的注入契约和可执行适配器。
+
+例如，静态分析发现：
+Producer: dynamic_quant
+    |
+    v
+Tensor: INT8
+Scale: FP32
+    |
+    +---- Consumer A: QKV
+    |
+    +---- Consumer B: Indexer
+
+
+大模型可以解释：
+- 这是共享量化输入；
+- 影响两个投影；
+- 修改生产者会影响两个消费者；
+- 修改单个消费者需要独立数据；
+- 原有的一对一适配不成立。
+随后我们生成正式适配协议：
+{
+  "component": "shared_dynamic_quant",
+  "producer": "dynamic_quant",
+  "consumers": [
+    "main_qkv",
+    "indexer"
+  ],
+  "fault_scope": "shared_input",
+  "supported_operations": [
+    "scale_corruption",
+    "activation_requant",
+    "saturation"
+  ],
+  "binding_phase": "after_model_load",
+  "runtime_data": [
+    "quantized_tensor",
+    "activation_scale"
+  ],
+  "qualification": "source_reviewed_runtime_pending"
+}
+
+
+这只是示意结构，正式 Schema 还需要增加实际方法标识、参数映射、版本范围、源码证据、生命周期和恢复规则。
+
+组件图回答模型怎样计算；注入协议回答我们怎样安全地修改它。
+
+后者才是需要交付给运行时的内容。
+
+七、当前 v1.2 方案应该怎样调整？
+我建议修改三个地方。
+当前 v1.2 设计	建议调整
+开发通用静态解析器，用户侧也可能运行	静态解析主要作为开发工具，用户侧不重新进行源码语义分析
+用户启动模型后再大量识别组件	开发阶段生成 Model Profile，用户启动时只匹配和绑定
+根据模型组件生成注入候选	进一步生成经过审核的 Fault Adapter Profile
+每个模型需要运行时解析角色	角色在开发阶段确定，运行时确认实际对象
+版本支持由用户环境动态推导	开发阶段发布 Framework Profile，用户侧自动检查兼容性
+未知模型尝试动态猜测注入点	未知模型进入适配开发流程，不允许未经审核直接注入
+
+新的里程碑建议
+v1.2 调整后的开发路线
+1. M2-A：Framework Analyzer
+   开发阶段
+   解析 vLLM、vLLM-Ascend、TorchNPU、CANN 的实际版本源码，形成 Framework Profile。
+2. M2-B：Architecture Analyzer
+   开发阶段
+   自动发现 Architecture、解析注册、Patch、继承和模型调用关系。
+3. M2-C：AI Component Analysis
+   开发阶段
+   使用大模型分析组件语义、生产者、消费者和故障映射；生成审核后的 Model Profile。
+4. M2-D：Fault Adapter Generation
+   开发阶段
+   将 41 条故障契约与通用组件适配器连接，生成可执行适配规则。
+5. M2-E：Runtime Integration
+   需要实机
+   将已审核的 Profile 接入 P3，自动绑定实际实例，验证原有 Qwen3.8 能力不回退。
+6. M3：Qwen4 适配
+   需要实机
+   验证 QSA、GDN、MoE、共享量化、KV 和其他特殊组件。
+7. M4：跨模型适配包
+   后续扩展
+   DeepSeek、GLM、MiniMax、Kimi 等模型由开发团队提前分析、审核和发布 Profile。
+
+这里我特别建议：M2-A 到 M2-D 应尽量在 CPU 和源码环境完成。M2-E 才进入有限 NPU 验证。
+
+八、用户拿到工具后，最终应该是什么体验？
+我认为最终使用方式应该接近这样：
+demoncat inspect --model /models/deepseek-v4
+
+
+输出：
+Architecture: DeepSeekV4ForCausalLM
+Model Profile: deepseek_v4_v1
+Framework Profile: vllm_030_ascend_y
+Status: SUPPORTED
+
+Components:
+  Linear: Supported
+  Quantization: Supported
+  Attention: Supported
+  Compressed KV: Supported
+  MoE: Supported
+  Router: Supported
+  Sampling: Supported
+
+Fault Compatibility:
+  Supported: 32
+  Restricted: 6
+  Proxy: 3
+  Unsupported: 0
+
+Runtime:
+  Eager: Supported
+  TP: 8
+  EP: 4
+
+
+然后：
+demoncat inject \
+    --model /models/deepseek-v4 \
+    --fault quant.scale_overestimate
+
+
+工具自动：
+1. 识别 Architecture；
+2. 匹配 Model Profile；
+3. 匹配 Framework Profile；
+4. 检查故障是否适用；
+5. 加载模型并绑定；
+6. 确认全部相关 Worker；
+7. 执行故障；
+8. 记录消费者和影响；
+9. 停止注入并恢复。
+用户不需要阅读源码，也不需要手动生成 JSON。
+
+如果某个模型没有对应 Profile：
+UNSUPPORTED_MODEL_PROFILE
+
+Architecture: UnknownModelForCausalLM
+
+Reason:
+No reviewed Model Profile exists.
+
+No fault injection was performed.
+
+
+这样才是一个真正可交付的产品。
+
+九、我建议下一步先做一个小规模验证，不要马上开发整个 AI Analyzer
+为了避免再一次投入大量代码却没有证明通用化收益，建议先做三个模型的对照：
+模型	目的
+Qwen3.8	现有已支持基线
+Qwen4	已有源码分析，但特殊组件较多
+DeepSeek V4.1	全新架构，检验真正的泛化能力
+
+让同一个静态分析系统处理三者：
+1. 自动发现 Architecture；
+2. 找到模型实现；
+3. 提取组件图；
+4. 大模型分析故障语义；
+5. 生成 Model Profile；
+6. 对照人工已知源码和现有证据。
+先不启动 DeepSeek 的 NPU 推理。
+这次试验需要回答四个问题
+- Qwen3.8 原有人工分析结果，能否自动重建？
+- Qwen4 的 QSA、GDN、HC 能否自动发现？
+- DeepSeek 的 CSA、Indexer、压缩 KV、MoE 能否识别？
+- 大模型能否正确解释这些组件与 41 条故障之间的关系？
+如果这三种模型都能形成可审核的 Profile，就证明这套分析工具值得继续投入。
+
+如果失败，也能准确知道是 AST 无法解析、调用图不完整、语义识别错误，还是底层 Kernel 缺少接口。
+
+最终建议
+我建议正式修改 v1.2 的核心目标：
+
+DemonCAT 的静态分析器是开发工具，不是要求最终用户使用的检查工具。
+
+开发团队负责：
+- 分析框架版本；
+- 发现 Architecture；
+- 解析模型代码；
+- 建立组件图；
+- 用大模型理解语义；
+- 匹配 41 条故障；
+- 开发、审核和发布 Model Profile 与 Framework Profile。
+用户负责：
+- 提供模型路径和部署参数；
+- 选择故障；
+- 启动工具；
+- 查看适配结果和执行报告。
+运行时负责：
+- 匹配已经发布的适配包；
+- 获取实际模型对象；
+- 绑定动态 Tensor 和状态；
+- 完成全 Rank/Worker 控制；
+- 注入、审计和恢复。
+你真正希望建立的不是一个让用户自行分析模型的静态分析工具，而是一个由 DemonCAT 开发团队提前完成模型和框架适配、用户拿到后可以直接使用的故障注入产品。
+
+我认为这才应该成为 v1.2 的产品架构方向。

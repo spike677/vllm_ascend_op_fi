@@ -1,5 +1,5 @@
 import unittest
-from p3_version_support import predict
+from p3_version_support_m1 import predict
 
 class PredictionTests(unittest.TestCase):
     def test_new_sampler_is_adapter_gap_not_absent_model(self):

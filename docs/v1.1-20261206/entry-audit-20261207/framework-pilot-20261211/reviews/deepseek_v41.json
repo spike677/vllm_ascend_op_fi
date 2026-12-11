@@ -1,0 +1,96 @@
+{
+  "status": "SOURCE_CHECKS_PASSED",
+  "checks": [
+    {
+      "component": "csa",
+      "symbol": "vllm_ascend.models.deepseek_v41.model.DeepseekV41Attention.__init__",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "csa",
+      "symbol": "vllm_ascend.models.deepseek_v41.model.build_layer_plan",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "csa",
+      "symbol": "vllm_ascend.attention.context_parallel.dsa_v41_cp.get_v41_cp_classes",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "csa",
+      "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._forward_attention",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "compressed_kv",
+      "symbol": "vllm_ascend.models.deepseek_v41.compressor.DeepseekV41Compressor.__init__",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "compressed_kv",
+      "symbol": "vllm_ascend.models.deepseek_v41.compressor.DeepseekV41Compressor.pool_projected",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "compressed_kv",
+      "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._compress_and_write_caches",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "compressed_kv",
+      "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._write_compressed_caches",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "compressed_kv",
+      "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._write_compressed_caches",
+      "callee": "attn.indexer.update_keys",
+      "lines": [
+        661
+      ],
+      "status": "SYNTACTIC_CALL_VERIFIED"
+    },
+    {
+      "component": "compressed_kv",
+      "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._write_compressed_caches",
+      "callee": "scatter_cache_sk",
+      "lines": [
+        678
+      ],
+      "status": "SYNTACTIC_CALL_VERIFIED"
+    },
+    {
+      "component": "indexer",
+      "symbol": "vllm_ascend.models.deepseek_v41.indexer.DeepseekV41Indexer",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "indexer",
+      "symbol": "vllm_ascend.attention.dsa_v41.AscendDSAV41Impl._select_sparse_indices",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "moe_router",
+      "symbol": "vllm_ascend.models.deepseek_v41.model.DeepseekV41MoE.__init__",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "moe_router",
+      "symbol": "vllm_ascend.models.deepseek_v41.model.DeepseekV41MoE.forward",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "moe_router",
+      "symbol": "vllm_ascend.models.deepseek_v41.model.DeepseekV41MoE.forward",
+      "callee": "self.experts",
+      "lines": [
+        361
+      ],
+      "status": "SYNTACTIC_CALL_VERIFIED"
+    }
+  ],
+  "semantic_correctness": "REQUIRES_ENGINEERING_REVIEW",
+  "runtime_validation": "NOT_RUN",
+  "executable": false,
+  "qualification_granted": false
+}

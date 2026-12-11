@@ -1,0 +1,50 @@
+{
+  "status": "SOURCE_CHECKS_PASSED",
+  "checks": [
+    {
+      "component": "dynamic_quant",
+      "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "dynamic_quant",
+      "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "dynamic_quant",
+      "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+      "callee": "torch_npu.npu_quant_matmul",
+      "lines": [
+        114,
+        94,
+        102
+      ],
+      "status": "SYNTACTIC_CALL_VERIFIED"
+    },
+    {
+      "component": "norm",
+      "symbol": "vllm_ascend.ops.layernorm.AscendRMSNorm.forward_oot",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "paged_kv",
+      "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.reshape_and_cache",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "paged_kv",
+      "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_impl",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "gdn",
+      "symbol": "vllm_ascend.ops.gdn.AscendGatedDeltaNetAttention._forward_core",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    }
+  ],
+  "semantic_correctness": "REQUIRES_ENGINEERING_REVIEW",
+  "runtime_validation": "NOT_RUN",
+  "executable": false,
+  "qualification_granted": false
+}

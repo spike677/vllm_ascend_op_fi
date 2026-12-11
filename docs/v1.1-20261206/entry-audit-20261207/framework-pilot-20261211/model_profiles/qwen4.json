@@ -1,0 +1,367 @@
+{
+  "schema": "dcat.developer-model-profile.v1",
+  "id": "qwen4",
+  "architecture": "Qwen4MoeForConditionalGeneration",
+  "implementation": "vllm_ascend.models.qwen4_exp:AscendQwen4ExpForConditionalGeneration",
+  "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "framework_profile": "qwen4",
+  "registration": {
+    "architecture": "Qwen4MoeForConditionalGeneration",
+    "implementation": "vllm_ascend.models.qwen4_exp:AscendQwen4ExpForConditionalGeneration",
+    "conditions": [],
+    "activation": [
+      "register_model"
+    ],
+    "line": 17,
+    "path": "vllm_ascend/models/__init__.py",
+    "sha256": "584b51b9bd67340fa30d5181cc1e751195fe6c4e46edcf3bbdc5e58708613ebf",
+    "origin": "ascend",
+    "resolution": {
+      "symbol": "vllm_ascend.models.qwen4_exp.model.AscendQwen4ExpForConditionalGeneration",
+      "module": "vllm_ascend.models.qwen4_exp.model",
+      "local_name": "AscendQwen4ExpForConditionalGeneration",
+      "kind": "ClassDef",
+      "status": "RESOLVED_SOURCE",
+      "path": "vllm_ascend/models/qwen4_exp/model.py",
+      "sha256": "4462fb65a5104132b998a2abcbf1dfbe32c344e545fcf085d8da8dcae3c3bc50",
+      "line": 278,
+      "end_line": 307,
+      "lazy_exports": [
+        {
+          "path": "vllm_ascend/models/qwen4_exp/__init__.py",
+          "sha256": "b5ce4102079908d600dafc87bf3640bc84061f62fdddea62421bc31f62df5db9",
+          "symbol": "vllm_ascend.models.qwen4_exp.AscendQwen4ExpForConditionalGeneration",
+          "target": "vllm_ascend.models.qwen4_exp.model.AscendQwen4ExpForConditionalGeneration"
+        }
+      ]
+    }
+  },
+  "config_status": "CONFIG_SUPPLIED_BRANCHES_UNBOUND",
+  "config_inputs": [
+    {
+      "path": ".codex-tmp/p3-deployment-inputs-20261210/new_model/config.json",
+      "sha256": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba"
+    }
+  ],
+  "graph_sha256": "d4b06cd1e4051742da980c6ded1946d8ace19f33fd7cc0f060adb0c65a9d3a87",
+  "graph_path": "qwen4/graphs/e6a6929fdaa6fdf9bd2b.json",
+  "components": [
+    {
+      "id": "shared_dq",
+      "role": "shared QSA activation quantization",
+      "representation": "PreparedLinearInput(quantized, scale, output_dtype); INT8 and MXFP8 are separate representations",
+      "producer": "prepare_input_for_overlap / npu_dynamic_quant",
+      "consumers": [
+        "main QKV quant_method.apply",
+        "Indexer projection directly or via prepared_input prefix view"
+      ],
+      "conditions": [
+        "can_reuse_qsa_dynamic_quant exact method/layout predicates",
+        "fuse_indexer_projection selects a distinct widened projection path",
+        "fused prepare vs separate prepare",
+        "real rows may slice both quantized and scale"
+      ],
+      "scope": "shared producer affects both consumers; single-consumer variant must use independent data",
+      "lifecycle": "one opaque eager transaction; prefix slices may alias the same data",
+      "recovery": "finish all actual consumers before releasing temporary data; no persistent snapshot rollback across later writes",
+      "adapter_status": "MULTI_CONSUMER_ADAPTER_REQUIRED",
+      "open_requirements": [
+        "current PreparedInputLedger single-consumer proof is insufficient",
+        "module-level custom-op dispatch not fully joined by graph",
+        "selected quant method and consumer count require runtime binding",
+        "MXFP8 scale is not assumed to be ordinary FP32 per-token scale"
+      ],
+      "fault_candidates": [
+        "quant.scale_overestimate",
+        "quant.activation_requant",
+        "quant.saturation"
+      ],
+      "call_checks": [
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa._qsa_shared_dynamic_quant_with_output",
+          "callee": "layer.qkv_proj.quant_method.apply",
+          "positional_contains": [
+            "prepared"
+          ]
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa._qsa_shared_dynamic_quant_with_output",
+          "callee": "index_qk_proj.quant_method.apply",
+          "positional_contains": [
+            "prepared"
+          ]
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "callee": "torch_npu.npu_quant_matmul",
+          "positional_contains": [
+            "quantized_x"
+          ]
+        }
+      ],
+      "semantic_author": "Codex source review; not runtime inference",
+      "qualification_granted": false,
+      "evidence": [
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa._qsa_shared_dynamic_quant_with_output",
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 1688,
+          "end_line": 1748,
+          "excerpt_sha256": "4b42d96896ac5d246ade57b4726645b1b64da8bbca5d8a18ee1d48579b74aa83"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa.AscendQSAIndexer.forward",
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 504,
+          "end_line": 589,
+          "excerpt_sha256": "1090dad9b3f448a52e68e42c552832814a7ad209b5d9e5b0f9c7e923f33adbc3"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa_projection_quant.can_reuse_qsa_dynamic_quant",
+          "path": "vllm_ascend/models/qwen4_exp/qsa_projection_quant.py",
+          "sha256": "e80d2bc244c301249a833d18444afa7ac215dbef72340b8a5378a49137eb4622",
+          "start_line": 15,
+          "end_line": 45,
+          "excerpt_sha256": "f023c6b270e942f696eec5cf671ff5a08de5526682809786d0b2c821acc8c50a"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa_projection_quant.prepare_qsa_dynamic_quant",
+          "path": "vllm_ascend/models/qwen4_exp/qsa_projection_quant.py",
+          "sha256": "e80d2bc244c301249a833d18444afa7ac215dbef72340b8a5378a49137eb4622",
+          "start_line": 112,
+          "end_line": 116,
+          "excerpt_sha256": "3d75fc7da5063fe0860fff3b66e122b39412da9168d632ca157e7db4bd5eb935"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa_projection_quant.qsa_dynamic_quant_prefix",
+          "path": "vllm_ascend/models/qwen4_exp/qsa_projection_quant.py",
+          "sha256": "e80d2bc244c301249a833d18444afa7ac215dbef72340b8a5378a49137eb4622",
+          "start_line": 119,
+          "end_line": 121,
+          "excerpt_sha256": "96bee4bd485d6c227205b14849a87f75c715569e9b03bc1c2ef7037b0369f9ca"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.prepared_linear_input.PreparedLinearInput",
+          "path": "vllm_ascend/quantization/prepared_linear_input.py",
+          "sha256": "1f70a1aacdfd6c5627b22628355333646c5cefb8f62dcda28c88d8759996610e",
+          "start_line": 25,
+          "end_line": 30,
+          "excerpt_sha256": "33175f451dfefb80b84819ed003fdcd0648604e046ef2d9d1f95f106dadea6ee"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.prepare_input_for_overlap",
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "start_line": 104,
+          "end_line": 112,
+          "excerpt_sha256": "9af7e0724508dd61f587dfe023eadeeba49e99a0775d76d69e31a3f65d6abb12"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "start_line": 114,
+          "end_line": 144,
+          "excerpt_sha256": "4b91f9ea821e0f78a0bca4bacbdc760cba72007d8f7e7bd8ee3b9c068edbf8e1"
+        }
+      ],
+      "automatic_graph_join": [
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa._qsa_shared_dynamic_quant_with_output",
+          "status": "SOURCE_REVIEW_ADDITION"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa.AscendQSAIndexer.forward",
+          "status": "CLASS_REACHED"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa_projection_quant.can_reuse_qsa_dynamic_quant",
+          "status": "SOURCE_REVIEW_ADDITION"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa_projection_quant.prepare_qsa_dynamic_quant",
+          "status": "SOURCE_REVIEW_ADDITION"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa_projection_quant.qsa_dynamic_quant_prefix",
+          "status": "SOURCE_REVIEW_ADDITION"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.prepared_linear_input.PreparedLinearInput",
+          "status": "CLASS_REACHED"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.prepare_input_for_overlap",
+          "status": "SOURCE_REVIEW_ADDITION"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "status": "SOURCE_REVIEW_ADDITION"
+        }
+      ]
+    },
+    {
+      "id": "qsa_cache",
+      "role": "QSA main and indexer cache",
+      "representation": "main projected K/V plus raw/compressed indexer keys and selected token indices",
+      "producer": "projection and indexer _update_and_compress",
+      "consumers": [
+        "sparse selection",
+        "attention dispatch"
+      ],
+      "conditions": [
+        "metadata actual token range",
+        "PCP ownership",
+        "skip_topk reuse",
+        "projection fusion branch"
+      ],
+      "scope": "separate cache planes; no inferred equivalence to ordinary full-attention KV",
+      "lifecycle": "request, compressed group and cache-plane lifetimes",
+      "recovery": "cover affected state planes and shared readers before reuse; actual restore/reset protocol still required",
+      "adapter_status": "CACHE_PLANE_ADAPTER_REQUIRED",
+      "open_requirements": [
+        "slot and request join",
+        "producer/consumer lifetime proof",
+        "backend activation"
+      ],
+      "fault_candidates": [
+        "kv.key_quant.int4.token_post",
+        "kv.misdirect.in_block"
+      ],
+      "call_checks": [],
+      "semantic_author": "Codex source review; not runtime inference",
+      "qualification_granted": false,
+      "evidence": [
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa.AscendQwen4ExpQSAAttention._run_qsa",
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 1546,
+          "end_line": 1685,
+          "excerpt_sha256": "aad8b808c721f47be6c173a2045ef57ee658be7b659d38630b9222599a204210"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa.AscendQSAIndexer.forward",
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 504,
+          "end_line": 589,
+          "excerpt_sha256": "1090dad9b3f448a52e68e42c552832814a7ad209b5d9e5b0f9c7e923f33adbc3"
+        }
+      ],
+      "automatic_graph_join": [
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa.AscendQwen4ExpQSAAttention._run_qsa",
+          "status": "CLASS_REACHED"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa.AscendQSAIndexer.forward",
+          "status": "CLASS_REACHED"
+        }
+      ]
+    },
+    {
+      "id": "gdn",
+      "role": "recurrent GDN",
+      "representation": "convolution and recurrent state; not ordinary paged KV",
+      "producer": "GDN core",
+      "consumers": [
+        "next recurrent step",
+        "output projection"
+      ],
+      "conditions": [
+        "selected GDN layer type",
+        "speculative and PCP branches"
+      ],
+      "scope": "explicit recurrent state scope",
+      "lifecycle": "multi-step state",
+      "recovery": "reuse state reset only after source and enabled branches match",
+      "adapter_status": "STATE_ADAPTER_REQUIRED",
+      "open_requirements": [
+        "new-stack state layout and ownership binding"
+      ],
+      "fault_candidates": [],
+      "call_checks": [],
+      "semantic_author": "Codex source review; not runtime inference",
+      "qualification_granted": false,
+      "evidence": [
+        {
+          "symbol": "vllm_ascend.attention.gdn.AscendGatedDeltaNetAttention._forward_core",
+          "path": "vllm_ascend/attention/gdn.py",
+          "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+          "start_line": 718,
+          "end_line": 1367,
+          "excerpt_sha256": "7a633d99319a2a5b5a26be8f25cc9949ed193faaf7e7636e068bc184292dfd28"
+        }
+      ],
+      "automatic_graph_join": [
+        {
+          "symbol": "vllm_ascend.attention.gdn.AscendGatedDeltaNetAttention._forward_core",
+          "status": "CLASS_REACHED"
+        }
+      ]
+    },
+    {
+      "id": "hc",
+      "role": "HyperConnection residual mixing",
+      "representation": "expanded residual channels, mixed value and injection weights",
+      "producer": "CANN text_gated_residual or decomposed NZ path",
+      "consumers": [
+        "block input",
+        "residual combine"
+      ],
+      "conditions": [
+        "_textgr_enabled",
+        "prepared weights",
+        "_can_mix_textgr_nz"
+      ],
+      "scope": "residual mixing contract, not automatically RMSNorm variance",
+      "lifecycle": "call outputs plus prepared persistent weights",
+      "recovery": "restore changed weights and derived NZ copies; treat private outputs separately",
+      "adapter_status": "SEMANTIC_ADAPTER_REQUIRED",
+      "open_requirements": [
+        "CANN internal operands unavailable to Python hook",
+        "do not substitute output gain as original mechanism"
+      ],
+      "fault_candidates": [],
+      "call_checks": [],
+      "semantic_author": "Codex source review; not runtime inference",
+      "qualification_granted": false,
+      "evidence": [
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.hc_fused.AscendTextGatedResidual.mix",
+          "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+          "sha256": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24",
+          "start_line": 243,
+          "end_line": 273,
+          "excerpt_sha256": "4fa0d91cf8ab32e552c2f3786568f14af7ad76812bed4f4db4954ea0d7d34c5c"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.hc_fused.AscendTextGatedResidual.combine",
+          "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+          "sha256": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24",
+          "start_line": 292,
+          "end_line": 295,
+          "excerpt_sha256": "51f9b80ef6553af1ffd6a34bde21d6aec60020c99930db801cdb05660a199199"
+        }
+      ],
+      "automatic_graph_join": [
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.hc_fused.AscendTextGatedResidual.mix",
+          "status": "CLASS_REACHED"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.hc_fused.AscendTextGatedResidual.combine",
+          "status": "CLASS_REACHED"
+        }
+      ]
+    }
+  ],
+  "status": "AI_SOURCE_PROPOSAL_PENDING_ENGINEERING_REVIEW",
+  "executable": false,
+  "qualification_granted": false,
+  "supported_faults": [],
+  "use": "developer review only; not runtime registry input"
+}

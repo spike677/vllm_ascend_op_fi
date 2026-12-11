@@ -1,0 +1,101 @@
+{
+  "status": "SOURCE_CHECKS_PASSED",
+  "checks": [
+    {
+      "component": "shared_dq",
+      "symbol": "vllm_ascend.models.qwen4_exp.qsa._qsa_shared_dynamic_quant_with_output",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "shared_dq",
+      "symbol": "vllm_ascend.models.qwen4_exp.qsa.AscendQSAIndexer.forward",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "shared_dq",
+      "symbol": "vllm_ascend.models.qwen4_exp.qsa_projection_quant.can_reuse_qsa_dynamic_quant",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "shared_dq",
+      "symbol": "vllm_ascend.models.qwen4_exp.qsa_projection_quant.prepare_qsa_dynamic_quant",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "shared_dq",
+      "symbol": "vllm_ascend.models.qwen4_exp.qsa_projection_quant.qsa_dynamic_quant_prefix",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "shared_dq",
+      "symbol": "vllm_ascend.quantization.prepared_linear_input.PreparedLinearInput",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "shared_dq",
+      "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.prepare_input_for_overlap",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "shared_dq",
+      "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "shared_dq",
+      "symbol": "vllm_ascend.models.qwen4_exp.qsa._qsa_shared_dynamic_quant_with_output",
+      "callee": "layer.qkv_proj.quant_method.apply",
+      "lines": [
+        1714
+      ],
+      "status": "SYNTACTIC_CALL_VERIFIED"
+    },
+    {
+      "component": "shared_dq",
+      "symbol": "vllm_ascend.models.qwen4_exp.qsa._qsa_shared_dynamic_quant_with_output",
+      "callee": "index_qk_proj.quant_method.apply",
+      "lines": [
+        1725
+      ],
+      "status": "SYNTACTIC_CALL_VERIFIED"
+    },
+    {
+      "component": "shared_dq",
+      "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+      "callee": "torch_npu.npu_quant_matmul",
+      "lines": [
+        134
+      ],
+      "status": "SYNTACTIC_CALL_VERIFIED"
+    },
+    {
+      "component": "qsa_cache",
+      "symbol": "vllm_ascend.models.qwen4_exp.qsa.AscendQwen4ExpQSAAttention._run_qsa",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "qsa_cache",
+      "symbol": "vllm_ascend.models.qwen4_exp.qsa.AscendQSAIndexer.forward",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "gdn",
+      "symbol": "vllm_ascend.attention.gdn.AscendGatedDeltaNetAttention._forward_core",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "hc",
+      "symbol": "vllm_ascend.models.qwen4_exp.hc_fused.AscendTextGatedResidual.mix",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    },
+    {
+      "component": "hc",
+      "symbol": "vllm_ascend.models.qwen4_exp.hc_fused.AscendTextGatedResidual.combine",
+      "status": "SOURCE_REFERENCE_VERIFIED"
+    }
+  ],
+  "semantic_correctness": "REQUIRES_ENGINEERING_REVIEW",
+  "runtime_validation": "NOT_RUN",
+  "executable": false,
+  "qualification_granted": false
+}
