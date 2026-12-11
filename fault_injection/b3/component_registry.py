@@ -68,6 +68,9 @@ class ComponentRegistry:
                 elif requirement=='mla_decoder_norm':
                     from .mla_norm_protocol import check
                     check(self,decoder,self.runner)
+                elif requirement=='qwen_standard_projections':
+                    from .qwen_projection_protocol import check
+                    check(self,decoder,self.runner,name)
                 elif requirement=='qwen_dense_decoder':
                     from .qwen_dense_protocol import check
                     check(self,decoder,self.runner,activation=name=='decoder.swiglu_output')
@@ -109,6 +112,9 @@ class ComponentRegistry:
             check(self,self.runner,pairs[0][1])
         if 'mla_local_projections' in rule.get('model_wiring',{}).get('runtime_requirements',[]):
             from .mla_local_protocol import targets
+            targets(self,definition,pairs)
+        if 'qwen_standard_projections' in rule.get('model_wiring',{}).get('runtime_requirements',[]):
+            from .qwen_projection_protocol import targets
             targets(self,definition,pairs)
         model_refs=[]
         if self.model is not None:model_refs=[self.source(type(self.model))]
