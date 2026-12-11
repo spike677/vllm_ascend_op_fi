@@ -4,7 +4,11 @@ from pathlib import Path
 
 NATIVE_SHA='d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274'
 
-def configure_kv_window(args,shell,names):
+def configure_kv_window(args,shell,names,*,model='qwen38'):
+    # MLA has no ordinary full-attention page group. Its frozen KV negatives
+    # must still reach admission, but cannot install the full-attention-only
+    # engine barrier merely because those negative names are in the queue.
+    if model=='v2lite':return args,shell
     if names is None or any(name.startswith('kv.') for name in names):
         args=list(args)+['--no-async-scheduling']
         shell=shell.replace('export DCAT_B3_AUTHORITY=', 'export DCAT_B3_KV_ENGINE=1\nexport DCAT_B3_AUTHORITY=')

@@ -238,8 +238,12 @@ def main():
             path=root/'p3-role-trials'/(internal+'.json')
             if not path.exists():continue
             reply=read(path);role=recipe(internal)[0]['scope']
-            if reply.get('exit_code')==0:
-                partial['results'].append(dict(role=role,internal_name=internal,public_name=entry['public_name']))
+            prearm=(reply.get('exit_code')==4 and reply.get('state_unchanged') is True
+                    and not reply.get('recovery_required')
+                    and (root/'p3-role-trials'/(internal+'-audit.json')).exists())
+            if reply.get('exit_code')==0 or prearm:
+                partial['results'].append(dict(role=role,internal_name=internal,public_name=entry['public_name'],
+                    exit_code=reply.get('exit_code'),code=reply.get('code')))
             else:unfinished.append(dict(internal_name=internal,public_name=entry['public_name'],
                 exit_code=reply.get('exit_code'),code=reply.get('code'),
                 recovery_required=reply.get('recovery_required'),receipt_sha256=sha(path),status='NOT_PASSED'))
@@ -252,7 +256,7 @@ def main():
     if interrupted:
         result.update(status='INTERRUPTED_PARTIAL_EVIDENCE',first_error=state.get('first_error'),
             role_executed_count=len(result['roles']['results'])+len(unfinished),
-            role_passed_count=len(result['roles']['results']),not_passed=unfinished,
+            role_passed_count=sum(r['status']=='PASSED' for r in result['roles']['results']),not_passed=unfinished,
             final_service_recovery_proven=False,remaining_execution_required=True)
     elif not state.get('role_only'):result['daily']=daily.review(root,allow_interrupted=True)
     else:

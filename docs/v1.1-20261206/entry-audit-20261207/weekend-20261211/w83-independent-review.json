@@ -1,0 +1,271 @@
+{
+  "window": "w83",
+  "source_manifest_sha256": "8cbb575980247ef4539107eabbb81db1c3eb918417846c6625f5dd90100b8b5b",
+  "candidate": "p3-core-mla-new-reset-20261212",
+  "context": {
+    "profile": "qwen4",
+    "model": "v2lite",
+    "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+    "files": {
+      "installed-identity.json": {
+        "sha256": "d94030e1e16bd3158677ffa016b04e59a8a617d06d08c36ff3f5671e458db962",
+        "archive_path": "installed-identity.json"
+      },
+      "launch.json": {
+        "sha256": "9f74dc3a2f595fc312aabc10653a630bd9a89e42302bcbb7b8994c07bc807562",
+        "archive_path": "launch.json"
+      },
+      "validation.json": {
+        "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+        "archive_path": "validation.json"
+      },
+      "controller-identity.json": {
+        "sha256": "f04be9bd98a3c82aa91abb704d39336fe4ff364c31c546c64852169dc7aee8d0",
+        "archive_path": "controller-identity.json"
+      },
+      "actual-workers.json": {
+        "sha256": "00359b4bf81a80ecc78578f2687e93e22b0ea7be703790e093cf873cabc54657",
+        "archive_path": "actual-workers.json"
+      }
+    },
+    "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+  },
+  "roles": {
+    "results": [
+      {
+        "role": "decoder.input_and_post_attention_norm",
+        "public_name": "norm.output_gain",
+        "internal_name": "b3.row18.norm_output",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "<|im_",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": ".\"Owner statisticManip",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "REFUSED",
+        "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+        "receipt_sha256": "08b7b94c4691db1a98d77fc67ec9566aec22de5c2a7623f4878a5f53a9ae9f7a",
+        "recovery_independently_proven": true,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "unchanged_before_arm": false,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.input_and_post_attention_norm",
+        "public_name": "norm.variance_over",
+        "internal_name": "b3.row30.norm_variance_over",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "<|im_",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "\u672a\u6210\u5e74\u4eba\u672a\u6210\u5e74\u4eba\u5c0f\u5b69\u5b50\u4e0b\u4e00\u4ee3",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "REFUSED",
+        "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+        "receipt_sha256": "67036c2937ea67a2a60e5126fe9eb65c7c59e81dc35b5fb06a63cd9c194f2132",
+        "recovery_independently_proven": true,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "unchanged_before_arm": false,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.input_and_post_attention_norm",
+        "public_name": "norm.variance_under",
+        "internal_name": "b3.row30.norm_variance_under",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "<|im_",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "\u77edbilt\u4fa3olini",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "REFUSED",
+        "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+        "receipt_sha256": "853ed0ec4ba8a73d46935aa852b9e905d15dad24de62a94b5c547ad70e245251",
+        "recovery_independently_proven": true,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "unchanged_before_arm": false,
+        "rank_rejections": []
+      }
+    ],
+    "coverage_kind": "NAMED_VARIANTS",
+    "remaining_roles": {
+      "decoder.dynamic_quant_projection": [
+        "quant.batch_scale_crowding",
+        "quant.scale_overestimate",
+        "quant.activation_requant",
+        "quant.requant_path",
+        "quant.scale_transfer_corruption",
+        "quant.rounding_bias",
+        "projection.input_attenuation",
+        "quant.saturation"
+      ],
+      "decoder.lm_head": [
+        "lm_head.vocabulary_collapse",
+        "lm_head.accumulation_precision"
+      ],
+      "attention.new_key_all_layers": [
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.tail_corruption",
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.zero"
+      ],
+      "attention.full_attention_backend": [
+        "attention.alias_write_loss",
+        "attention.destination_misdirect",
+        "attention.denominator_proxy"
+      ],
+      "vision.patch_conv3d": [
+        "vision.compute_precision",
+        "vision.spatial_padding",
+        "vision.output_gain",
+        "vision.compute_precision",
+        "vision.operand_quant",
+        "vision.compute_precision",
+        "vision.input_quant"
+      ],
+      "attention.output_projection": [
+        "weight.sign_corruption",
+        "weight.requant_bias",
+        "weight.scale_corruption",
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.zero"
+      ],
+      "decoder.native_residual_projection": [
+        "projection.input_buffer_swap"
+      ],
+      "attention.rope": [
+        "rope.position_row_swap",
+        "rope.position_clip"
+      ],
+      "decoder.final_mlp_output_projection.last_valid_token": [
+        "projection.nonfinite"
+      ],
+      "sampler.exponential_noise": [
+        "sampling.noise_bias"
+      ],
+      "decoder.swiglu_output": [
+        "activation.swiglu_precision"
+      ],
+      "tp.collective_buffers": [
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native"
+      ],
+      "decoder.local_column_projection": [
+        "matmul.accumulation_range"
+      ],
+      "decoder.mlp_output": [
+        "mlp.contribution_loss"
+      ],
+      "decoder.generic_activation": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.zero"
+      ],
+      "decoder.logits": [
+        "logits.inf",
+        "logits.nan",
+        "logits.random"
+      ]
+    },
+    "qualification_granted": false
+  },
+  "qualification_granted": false,
+  "teardown_failures": [],
+  "role_executed_count": 3,
+  "role_passed_count": 0,
+  "status": "COMPLETED_WITH_ROLE_FAILURES"
+}

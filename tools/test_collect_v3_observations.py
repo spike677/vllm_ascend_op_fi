@@ -14,7 +14,7 @@ class Tests(unittest.TestCase):
         import tempfile,json,hashlib
         from pathlib import Path
         from collect_v3_observations import collect,sha
-        for failure in (None,'prediction','receipt','rank'):
+        for failure in (None,'prediction','receipt','rank','unfinished'):
             with self.subTest(failure=failure),tempfile.TemporaryDirectory() as tmp:
                 base=Path(tmp);root=base/'window';root.mkdir();folder=root/'p3-role-trials';folder.mkdir()
                 def save(path,value):path.write_text(json.dumps(value),encoding='utf-8')
@@ -28,10 +28,15 @@ class Tests(unittest.TestCase):
                 if failure=='rank':audit.pop()
                 save(folder/'row-audit.json',audit);save(folder/'row.json',{'sample':'original'})
                 review=base/'review.json';save(review,dict(window='test',source_manifest_sha256='source',roles={'results':[dict(internal_name='row',status='PASSED',receipt_sha256=sha(folder/'row.json'))]}))
+                if failure=='unfinished':
+                    save(folder/'row.json',dict(exit_code=5,code='ENGINE_STOPPED',recovery_required=True))
+                    save(review,dict(window='test',source_manifest_sha256='source',roles={'results':[]},not_passed=[dict(internal_name='row',status='NOT_PASSED',exit_code=5,code='ENGINE_STOPPED',receipt_sha256=sha(folder/'row.json'))]))
                 save(root/'SHA256SUMS.json',{str(p.relative_to(root)):sha(p) for p in root.rglob('*.json')})
                 if failure=='prediction':save(prediction,{'changed':True})
                 if failure=='receipt':save(folder/'row.json',{'tampered':True})
-                if failure:
+                if failure=='unfinished':
+                    rows=collect(root,review,prediction);self.assertEqual(rows[0]['status'],'UNRESOLVED');self.assertFalse(rows[0]['all_workers_proven']);self.assertFalse(rows[0]['recovery_proven'])
+                elif failure:
                     with self.assertRaises((AssertionError,KeyError)):collect(root,review,prediction)
                 else:
                     rows=collect(root,review,prediction);self.assertEqual(len(rows),1);self.assertEqual(rows[0]['status'],'PASSED');self.assertTrue(rows[0]['all_workers_proven'])

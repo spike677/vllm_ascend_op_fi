@@ -6,520 +6,523 @@
     "total": 67,
     "counts": {
       "UNKNOWN": 59,
-      "NOT_OBSERVED": 64,
+      "UNRESOLVED": 1,
+      "observed": 67,
+      "PASSED": 8,
+      "FAILED": 2,
+      "REFUSED_BEFORE_ARM": 56,
       "EXPECTED_OPEN": 8,
-      "PASSED": 3,
-      "observed": 3,
-      "decided": 3,
-      "matched": 3
+      "decided": 8,
+      "matched": 3,
+      "PREDICTED_OPEN_BUT_NOT_VALIDATED": 5
     },
-    "same_granularity_agreement": 1.0,
-    "decision_coverage": 0.04477611940298507,
-    "observed_coverage": 0.04477611940298507,
+    "same_granularity_agreement": 0.375,
+    "decision_coverage": 0.11940298507462686,
+    "observed_coverage": 1.0,
     "rows": [
       {
         "internal_name": "b3.row7.mlp_contribution_loss",
         "public_name": "mlp.contribution_loss",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "UNRESOLVED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "2d6f332389957f1a7223aaa4e5d9db73e54a2ae9dff378e11ba54cb4c83a0cf4"
       },
       {
         "internal_name": "generic.activation.bitflip_exponent",
         "public_name": "activation.bitflip_exponent",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "PASSED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "aa022c171ad4ea54c7a9f7ce79b52167317f42376b9fcc2c7f520138f8234505"
       },
       {
         "internal_name": "generic.activation.bitflip_sign",
         "public_name": "activation.bitflip_sign",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "PASSED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "0f65c9ea2326ed4d5b4a4304a407aa6ae9a9a4d60a490ade165213c2ba7feb2b"
       },
       {
         "internal_name": "generic.activation.inf",
         "public_name": "activation.inf",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "PASSED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "fb402a1e5939ceaaf68ddab5a39b0104be831ce77135694e91650110e9ccc5af"
       },
       {
         "internal_name": "generic.activation.nan",
         "public_name": "activation.nan",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "FAILED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "fca6fe148e59346509283c9fd331c0999155b89537253d282c3399f032004034"
       },
       {
         "internal_name": "generic.activation.precision",
         "public_name": "activation.precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "PASSED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "0618841516519c6177efab6c1a7ab6533cb1b2bc7703e2c35b97f892dccd0fec"
       },
       {
         "internal_name": "generic.activation.random",
         "public_name": "activation.random",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "PASSED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "f3067f0e178cb8b9fe67e2a5650ae9884b7d623e6f6fa4f0c43fb9cefc3abf2a"
       },
       {
         "internal_name": "generic.activation.zero",
         "public_name": "activation.zero",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "FAILED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "a690b6aeac4de65d24e9228c8fc8bf00b724014c41720644491be3b193bc7bdd"
       },
       {
         "internal_name": "b3.row38.communication_quant.entry",
         "public_name": "comm.allreduce_quant.entry",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "8c0a857e325ccaeb8e69e9a6d28355d502f87af09b28d6cb51446c7b421c1256"
       },
       {
         "internal_name": "b3.row38.communication_quant.native",
         "public_name": "comm.allreduce_quant.native",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "89ad214ffb8926aeb1626a36485114a2161d1f56331068ec3311af9a9f02a336"
       },
       {
         "internal_name": "b3.row12.vocabulary_collapse",
         "public_name": "lm_head.vocabulary_collapse",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "NOT_OBSERVED",
-        "agreement": null,
-        "difference": null,
-        "receipt_sha256": null
+        "outcome": "REFUSED_BEFORE_ARM",
+        "agreement": false,
+        "difference": "PREDICTED_OPEN_BUT_NOT_VALIDATED",
+        "receipt_sha256": "5958088e8a78a3f61c581b1c26dfe29292af1138629270c956e8e855f886742e"
       },
       {
         "internal_name": "b3.row19.accumulation_precision",
         "public_name": "lm_head.accumulation_precision",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "NOT_OBSERVED",
-        "agreement": null,
-        "difference": null,
-        "receipt_sha256": null
+        "outcome": "REFUSED_BEFORE_ARM",
+        "agreement": false,
+        "difference": "PREDICTED_OPEN_BUT_NOT_VALIDATED",
+        "receipt_sha256": "d7213ec578837276197afd946fa732af1d5bcf75c70828f4715ab8b89e9ebf05"
       },
       {
         "internal_name": "generic.logits.inf",
         "public_name": "logits.inf",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "NOT_OBSERVED",
-        "agreement": null,
-        "difference": null,
-        "receipt_sha256": null
+        "outcome": "REFUSED_BEFORE_ARM",
+        "agreement": false,
+        "difference": "PREDICTED_OPEN_BUT_NOT_VALIDATED",
+        "receipt_sha256": "80507e9394f1fecdea9bbf8d96d3533bbb3ae3077cf040a9f870cf8c534f83d8"
       },
       {
         "internal_name": "generic.logits.nan",
         "public_name": "logits.nan",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "NOT_OBSERVED",
-        "agreement": null,
-        "difference": null,
-        "receipt_sha256": null
+        "outcome": "REFUSED_BEFORE_ARM",
+        "agreement": false,
+        "difference": "PREDICTED_OPEN_BUT_NOT_VALIDATED",
+        "receipt_sha256": "03c971ac25fd937b91c9a1a958dd5e74153bbfbaad37340e11e352fb79db49b3"
       },
       {
         "internal_name": "generic.logits.random",
         "public_name": "logits.random",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "NOT_OBSERVED",
-        "agreement": null,
-        "difference": null,
-        "receipt_sha256": null
+        "outcome": "REFUSED_BEFORE_ARM",
+        "agreement": false,
+        "difference": "PREDICTED_OPEN_BUT_NOT_VALIDATED",
+        "receipt_sha256": "3b9065cd0170fdbd602c00789682359ef338bbb8ba5e768346e9b1cdc6e0920e"
       },
       {
         "internal_name": "b3.row3.activation_precision",
         "public_name": "activation.swiglu_precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "cbaa2c1868220968ef96f59570a7e9a8094dad7dce665f3161ad5d4d3b0c6b88"
       },
       {
         "internal_name": "b3.row7.projection_input_loss",
         "public_name": "projection.input_attenuation",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "0d54b1695541f37fa96e37d481b31756a9fb5422a0f12dc6d42eaf66db3a089b"
       },
       {
         "internal_name": "b3.row9.quant_saturation",
         "public_name": "quant.saturation",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "970250a655f21628076fa4a5d8b9eaaa6d216c6bbeefb9d3afc1299ec02e1652"
       },
       {
         "internal_name": "b3.row10.batch_scale_crowding",
         "public_name": "quant.batch_scale_crowding",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "0ec049cdd9092c3e7ba581f93ac2ab9aa3bb3e60ccc25d62004eed66ccacd9e4"
       },
       {
         "internal_name": "b3.row10.scale_overestimate",
         "public_name": "quant.scale_overestimate",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "daeac807a9953077f47a371c70ca6860d6b387e9e129410df5125cd5de7ed1ce"
       },
       {
         "internal_name": "b3.row11.activation_requant",
         "public_name": "quant.activation_requant",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "8d1884d4c3b7def046f3658488e051cd015b534cf982e9486f4a4c9c8e87c869"
       },
       {
         "internal_name": "b3.row31.scale_transfer_corruption",
         "public_name": "quant.scale_transfer_corruption",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "34fec93a8c0cb349142d9e96a9af8a353efa4f366b7c7f79f654527367db085e"
       },
       {
         "internal_name": "b3.row31.requant_path",
         "public_name": "quant.requant_path",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "bad364a9c9000fc6a96f769dc7e5db33b99f777049abed4da39176fb8a03261f"
       },
       {
         "internal_name": "b3.row37.rounding_bias",
         "public_name": "quant.rounding_bias",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "94ed9af6487ddf587aa3d4aa2480add7f373c637118096b15410966e8ee3c4f8"
       },
       {
         "internal_name": "b3.row39.accumulation_range",
         "public_name": "matmul.accumulation_range",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "3b24819cff9754bcfe3f8219142c9f37c81438ae639104271909167a14e79224"
       },
       {
         "internal_name": "b3.row6.position_clip",
         "public_name": "rope.position_clip",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "9d4fc602a82135ddaa62ec23b1a2571217c4ff2b2c8b2b6cb02b68bd1178e919"
       },
       {
         "internal_name": "b3.row14.key_integer_quant.token_post",
         "public_name": "kv.key_quant.int4.token_post",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "4a3272fa629690984b2856ce007a9cafcca752b1733cda9d5175596f9953c530"
       },
       {
         "internal_name": "b3.row14.key_integer_quant.head_post",
         "public_name": "kv.key_quant.int4.head_post",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "384ba8c270c9fa57c114c8b6a30fc61f2d7b8110ef602e03e52a4ed1f618bd07"
       },
       {
         "internal_name": "b3.row14.key_floating_quant.token_post",
         "public_name": "kv.key_quant.fp8_coarse.token_post",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "b4d9cb76758abf4f585a204bc907b079bf55ebadb2928f93a217369ec53599f5"
       },
       {
         "internal_name": "b3.row14.key_floating_quant.head_post",
         "public_name": "kv.key_quant.fp8_coarse.head_post",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "1ff289e6a48301e7728a242ff403b44ef4118b50e1814d67dc669b949d4a4a47"
       },
       {
         "internal_name": "b3.row14.key_integer_quant.token_pre",
         "public_name": "kv.key_quant.int4.token_pre",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "940cbc76fbd8587008a1681b86511e8ff93eae8fd7938d8819d227064e1c3e0c"
       },
       {
         "internal_name": "b3.row14.key_integer_quant.head_pre",
         "public_name": "kv.key_quant.int4.head_pre",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "ab17a34541f5db3e32d21fe449eb494c98b1c199510d1addd39584188346391c"
       },
       {
         "internal_name": "b3.row14.key_floating_quant.token_pre",
         "public_name": "kv.key_quant.fp8_coarse.token_pre",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "18512283cb052633b38169e83e4c6f9db72d13d96718426c9613e9a5769a9a76"
       },
       {
         "internal_name": "b3.row14.key_floating_quant.head_pre",
         "public_name": "kv.key_quant.fp8_coarse.head_pre",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "f34551e1c8c081b399178e109b6ab50d3d27112960e7994ee4ac4809bb6194a0"
       },
       {
         "internal_name": "b3.row15.alias_write_loss",
         "public_name": "attention.alias_write_loss",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "4bf5b2597c55bd327da42cd5ed6b07a1dc8818025f063ea0432adb7ebcbc7398"
       },
       {
         "internal_name": "b3.row16.visual_compute_precision",
         "public_name": "vision.compute_precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "25994f5bed7f4a633576aa84672cde504d4ef943b6d7483a5e2dc19930c2ffdb"
       },
       {
         "internal_name": "b3.row17.spatial_padding",
         "public_name": "vision.spatial_padding",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "4e03a1c567cdbb9c58f64c0b176111306f7d94590fe9044c282fd0d561fed94c"
       },
       {
         "internal_name": "b3.row17.visual_output_gain",
         "public_name": "vision.output_gain",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "518744406d5d727258bb752e5854a807241a0a23af4246f6697ebe1443bef24b"
       },
       {
         "internal_name": "b3.row20.input_buffer_swap",
         "public_name": "projection.input_buffer_swap",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "9f0ef5d7a29793d183b8b8d5e85fb5d68206da9c1b7a60a8ab27976327739ee4"
       },
       {
         "internal_name": "b3.row20.visual_operand_quant",
         "public_name": "vision.operand_quant",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "1b8b0c8b2060845c93961eac56065bf2bad3326eec224745736a66dfba0f61ff"
       },
       {
         "internal_name": "b3.row20.visual_operand_cast",
         "public_name": "vision.compute_precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "7d72cdffb388fdb5ba1c2b43736d4707f65fed4d78f32dff9a644e886740c603"
       },
       {
         "internal_name": "b3.row22.position_row_swap",
         "public_name": "rope.position_row_swap",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "788b8498e8a46c55e0d0c95ef0ee5290b40b8f83ddb4c5045f22c66f474af885"
       },
       {
         "internal_name": "b3.row23.nonfinite_projection",
         "public_name": "projection.nonfinite",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "c3ae8b2949d528995db4d8b63ec72e3a6c6a41a48523ff89f33a9e5699ce053c"
       },
       {
         "internal_name": "b3.row26.attention_destination",
         "public_name": "attention.destination_misdirect",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "f99b94031c3b718598273c48511339a7505130ef445955195c50d1d8fd769334"
       },
       {
         "internal_name": "b3.row28.attention_denominator_proxy",
         "public_name": "attention.denominator_proxy",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "b5360b7fdfb394aa1960a07f3472cfc8c1d67c48b34c3f5526131a5adf665fd4"
       },
       {
         "internal_name": "b3.row32.visual_input_quant",
         "public_name": "vision.input_quant",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "363710b136260a1a6114987e927c61b54c20b9450c67a3e7d38d256a1235d4f7"
       },
       {
         "internal_name": "b3.row32.visual_compute_precision",
         "public_name": "vision.compute_precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "1531af3b4a9be63fcabd7a1a54d212743e070ef2328384a1509fd8fce6480aec"
       },
       {
         "internal_name": "b3.row40.kv_misdirect.in_block",
         "public_name": "kv.misdirect.in_block",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "01c4c1dba483f08949e05c1aceddc8f5d6145597397fe667045053af897525bc"
       },
       {
         "internal_name": "b3.row40.kv_misdirect.cross_block",
         "public_name": "kv.misdirect.cross_block",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "ceccca59043bd8469b7f4a5ba04d9a7049b244f2b01a5a9c5082c5c4c4c15b5a"
       },
       {
         "internal_name": "b3.row41.kv_tail_corruption",
         "public_name": "kv.tail_corruption",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "b79cd0efa900bd39ae3fb1ac28f4c0d72f716185b148bf9cad874fd5fd86fe1e"
       },
       {
         "internal_name": "generic.kv.bitflip_exponent",
         "public_name": "kv.bitflip_exponent",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "3873572d551b7e77d34bf2bc0cdaf1f4e87bfdd5811019723eb8f621352a7818"
       },
       {
         "internal_name": "generic.kv.bitflip_sign",
         "public_name": "kv.bitflip_sign",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "40504e35ce55f0467402cb167f287617d85d54ab191c58b91f28ec3c90d86519"
       },
       {
         "internal_name": "generic.kv.nan",
         "public_name": "kv.nan",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "a2b92f5ac2b77bf5d3fd2b918f0df09bac5ad53d026d9c8053e85693cdc2bbee"
       },
       {
         "internal_name": "generic.kv.precision",
         "public_name": "kv.precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "5aca715a8302d03c60568f9feb9ee86c74daa7b1489cc6c7231410cceb29639c"
       },
       {
         "internal_name": "generic.kv.random",
         "public_name": "kv.random",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "05abf8044baa7bf7318f3d5f64d3274c7bf51be2793cbb09d614961d05ea5a9d"
       },
       {
         "internal_name": "generic.kv.zero",
         "public_name": "kv.zero",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "cf49f696bb19d7d34292de31e01ac395085439d7284de2df1420b962be3e5aa7"
       },
       {
         "internal_name": "b3.row18.norm_output",
@@ -552,73 +555,73 @@
         "internal_name": "b3.row24.sampling_noise_bias",
         "public_name": "sampling.noise_bias",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "2cd4c4a596ececb16ecdfde4bee6d38759cfcc8e8bd81f55e3f92cc583ac508a"
       },
       {
         "internal_name": "b3.row2.weight_requant",
         "public_name": "weight.requant_bias",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "bcae27e276c6cee6866169081af085792302710c2b436dc008479036762cab1b"
       },
       {
         "internal_name": "b3.row2.weight_bit_corruption",
         "public_name": "weight.sign_corruption",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "b512e4362d3db7820cadb9aa8c72275c6a8dc21d0b770f79ef163d37a284bbf7"
       },
       {
         "internal_name": "b3.row21.weight_scale_corruption",
         "public_name": "weight.scale_corruption",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "0d026cca08eee64bb658ad9a96a5e583b4b3286eceb1ad96d5cc8240544cfad1"
       },
       {
         "internal_name": "generic.weight.bitflip_sign",
         "public_name": "weight.bitflip_sign",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "dc876a2bac2be185900c5f814350ca7d67af08617fa100d9d1b18c0dc995a4e0"
       },
       {
         "internal_name": "generic.weight.precision",
         "public_name": "weight.precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "986115f9eb7190d1604df556d79d7832e61a9ea5ca44cf362f04e17da0e2eaf2"
       },
       {
         "internal_name": "generic.weight.random",
         "public_name": "weight.random",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "1684a27250dcea7dc3ec18cc318ce99e1a8b368fd5c6ad38bd03019576013e74"
       },
       {
         "internal_name": "generic.weight.zero",
         "public_name": "weight.zero",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "3d0f3bc877798361823102c20e1dce38ac83b742e2b3dcb29875aabecb7ca0e5"
       }
     ]
   },
@@ -626,520 +629,522 @@
     "total": 67,
     "counts": {
       "UNKNOWN": 59,
-      "NOT_OBSERVED": 64,
+      "PASSED": 9,
+      "observed": 67,
+      "FAILED": 2,
+      "REFUSED_BEFORE_ARM": 56,
       "EXPECTED_OPEN": 8,
-      "PASSED": 3,
-      "observed": 3,
-      "decided": 3,
-      "matched": 3
+      "decided": 8,
+      "matched": 3,
+      "PREDICTED_OPEN_BUT_NOT_VALIDATED": 5
     },
-    "same_granularity_agreement": 1.0,
-    "decision_coverage": 0.04477611940298507,
-    "observed_coverage": 0.04477611940298507,
+    "same_granularity_agreement": 0.375,
+    "decision_coverage": 0.11940298507462686,
+    "observed_coverage": 1.0,
     "rows": [
       {
         "internal_name": "b3.row7.mlp_contribution_loss",
         "public_name": "mlp.contribution_loss",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "PASSED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "b8d47b325e17d3ef3a9609631e3669291327e1c6fcce6261465bc208bac12b27"
       },
       {
         "internal_name": "generic.activation.bitflip_exponent",
         "public_name": "activation.bitflip_exponent",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "PASSED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "aa022c171ad4ea54c7a9f7ce79b52167317f42376b9fcc2c7f520138f8234505"
       },
       {
         "internal_name": "generic.activation.bitflip_sign",
         "public_name": "activation.bitflip_sign",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "PASSED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "0f65c9ea2326ed4d5b4a4304a407aa6ae9a9a4d60a490ade165213c2ba7feb2b"
       },
       {
         "internal_name": "generic.activation.inf",
         "public_name": "activation.inf",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "PASSED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "fb402a1e5939ceaaf68ddab5a39b0104be831ce77135694e91650110e9ccc5af"
       },
       {
         "internal_name": "generic.activation.nan",
         "public_name": "activation.nan",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "FAILED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "fca6fe148e59346509283c9fd331c0999155b89537253d282c3399f032004034"
       },
       {
         "internal_name": "generic.activation.precision",
         "public_name": "activation.precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "PASSED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "0618841516519c6177efab6c1a7ab6533cb1b2bc7703e2c35b97f892dccd0fec"
       },
       {
         "internal_name": "generic.activation.random",
         "public_name": "activation.random",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "PASSED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "f3067f0e178cb8b9fe67e2a5650ae9884b7d623e6f6fa4f0c43fb9cefc3abf2a"
       },
       {
         "internal_name": "generic.activation.zero",
         "public_name": "activation.zero",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "FAILED",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "a690b6aeac4de65d24e9228c8fc8bf00b724014c41720644491be3b193bc7bdd"
       },
       {
         "internal_name": "b3.row38.communication_quant.entry",
         "public_name": "comm.allreduce_quant.entry",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "8c0a857e325ccaeb8e69e9a6d28355d502f87af09b28d6cb51446c7b421c1256"
       },
       {
         "internal_name": "b3.row38.communication_quant.native",
         "public_name": "comm.allreduce_quant.native",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "89ad214ffb8926aeb1626a36485114a2161d1f56331068ec3311af9a9f02a336"
       },
       {
         "internal_name": "b3.row12.vocabulary_collapse",
         "public_name": "lm_head.vocabulary_collapse",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "NOT_OBSERVED",
-        "agreement": null,
-        "difference": null,
-        "receipt_sha256": null
+        "outcome": "REFUSED_BEFORE_ARM",
+        "agreement": false,
+        "difference": "PREDICTED_OPEN_BUT_NOT_VALIDATED",
+        "receipt_sha256": "5958088e8a78a3f61c581b1c26dfe29292af1138629270c956e8e855f886742e"
       },
       {
         "internal_name": "b3.row19.accumulation_precision",
         "public_name": "lm_head.accumulation_precision",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "NOT_OBSERVED",
-        "agreement": null,
-        "difference": null,
-        "receipt_sha256": null
+        "outcome": "REFUSED_BEFORE_ARM",
+        "agreement": false,
+        "difference": "PREDICTED_OPEN_BUT_NOT_VALIDATED",
+        "receipt_sha256": "d7213ec578837276197afd946fa732af1d5bcf75c70828f4715ab8b89e9ebf05"
       },
       {
         "internal_name": "generic.logits.inf",
         "public_name": "logits.inf",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "NOT_OBSERVED",
-        "agreement": null,
-        "difference": null,
-        "receipt_sha256": null
+        "outcome": "REFUSED_BEFORE_ARM",
+        "agreement": false,
+        "difference": "PREDICTED_OPEN_BUT_NOT_VALIDATED",
+        "receipt_sha256": "80507e9394f1fecdea9bbf8d96d3533bbb3ae3077cf040a9f870cf8c534f83d8"
       },
       {
         "internal_name": "generic.logits.nan",
         "public_name": "logits.nan",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "NOT_OBSERVED",
-        "agreement": null,
-        "difference": null,
-        "receipt_sha256": null
+        "outcome": "REFUSED_BEFORE_ARM",
+        "agreement": false,
+        "difference": "PREDICTED_OPEN_BUT_NOT_VALIDATED",
+        "receipt_sha256": "03c971ac25fd937b91c9a1a958dd5e74153bbfbaad37340e11e352fb79db49b3"
       },
       {
         "internal_name": "generic.logits.random",
         "public_name": "logits.random",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "NOT_OBSERVED",
-        "agreement": null,
-        "difference": null,
-        "receipt_sha256": null
+        "outcome": "REFUSED_BEFORE_ARM",
+        "agreement": false,
+        "difference": "PREDICTED_OPEN_BUT_NOT_VALIDATED",
+        "receipt_sha256": "3b9065cd0170fdbd602c00789682359ef338bbb8ba5e768346e9b1cdc6e0920e"
       },
       {
         "internal_name": "b3.row3.activation_precision",
         "public_name": "activation.swiglu_precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "cbaa2c1868220968ef96f59570a7e9a8094dad7dce665f3161ad5d4d3b0c6b88"
       },
       {
         "internal_name": "b3.row7.projection_input_loss",
         "public_name": "projection.input_attenuation",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "0d54b1695541f37fa96e37d481b31756a9fb5422a0f12dc6d42eaf66db3a089b"
       },
       {
         "internal_name": "b3.row9.quant_saturation",
         "public_name": "quant.saturation",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "970250a655f21628076fa4a5d8b9eaaa6d216c6bbeefb9d3afc1299ec02e1652"
       },
       {
         "internal_name": "b3.row10.batch_scale_crowding",
         "public_name": "quant.batch_scale_crowding",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "0ec049cdd9092c3e7ba581f93ac2ab9aa3bb3e60ccc25d62004eed66ccacd9e4"
       },
       {
         "internal_name": "b3.row10.scale_overestimate",
         "public_name": "quant.scale_overestimate",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "daeac807a9953077f47a371c70ca6860d6b387e9e129410df5125cd5de7ed1ce"
       },
       {
         "internal_name": "b3.row11.activation_requant",
         "public_name": "quant.activation_requant",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "8d1884d4c3b7def046f3658488e051cd015b534cf982e9486f4a4c9c8e87c869"
       },
       {
         "internal_name": "b3.row31.scale_transfer_corruption",
         "public_name": "quant.scale_transfer_corruption",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "34fec93a8c0cb349142d9e96a9af8a353efa4f366b7c7f79f654527367db085e"
       },
       {
         "internal_name": "b3.row31.requant_path",
         "public_name": "quant.requant_path",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "bad364a9c9000fc6a96f769dc7e5db33b99f777049abed4da39176fb8a03261f"
       },
       {
         "internal_name": "b3.row37.rounding_bias",
         "public_name": "quant.rounding_bias",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "94ed9af6487ddf587aa3d4aa2480add7f373c637118096b15410966e8ee3c4f8"
       },
       {
         "internal_name": "b3.row39.accumulation_range",
         "public_name": "matmul.accumulation_range",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "3b24819cff9754bcfe3f8219142c9f37c81438ae639104271909167a14e79224"
       },
       {
         "internal_name": "b3.row6.position_clip",
         "public_name": "rope.position_clip",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "9d4fc602a82135ddaa62ec23b1a2571217c4ff2b2c8b2b6cb02b68bd1178e919"
       },
       {
         "internal_name": "b3.row14.key_integer_quant.token_post",
         "public_name": "kv.key_quant.int4.token_post",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "4a3272fa629690984b2856ce007a9cafcca752b1733cda9d5175596f9953c530"
       },
       {
         "internal_name": "b3.row14.key_integer_quant.head_post",
         "public_name": "kv.key_quant.int4.head_post",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "384ba8c270c9fa57c114c8b6a30fc61f2d7b8110ef602e03e52a4ed1f618bd07"
       },
       {
         "internal_name": "b3.row14.key_floating_quant.token_post",
         "public_name": "kv.key_quant.fp8_coarse.token_post",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "b4d9cb76758abf4f585a204bc907b079bf55ebadb2928f93a217369ec53599f5"
       },
       {
         "internal_name": "b3.row14.key_floating_quant.head_post",
         "public_name": "kv.key_quant.fp8_coarse.head_post",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "1ff289e6a48301e7728a242ff403b44ef4118b50e1814d67dc669b949d4a4a47"
       },
       {
         "internal_name": "b3.row14.key_integer_quant.token_pre",
         "public_name": "kv.key_quant.int4.token_pre",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "940cbc76fbd8587008a1681b86511e8ff93eae8fd7938d8819d227064e1c3e0c"
       },
       {
         "internal_name": "b3.row14.key_integer_quant.head_pre",
         "public_name": "kv.key_quant.int4.head_pre",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "ab17a34541f5db3e32d21fe449eb494c98b1c199510d1addd39584188346391c"
       },
       {
         "internal_name": "b3.row14.key_floating_quant.token_pre",
         "public_name": "kv.key_quant.fp8_coarse.token_pre",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "18512283cb052633b38169e83e4c6f9db72d13d96718426c9613e9a5769a9a76"
       },
       {
         "internal_name": "b3.row14.key_floating_quant.head_pre",
         "public_name": "kv.key_quant.fp8_coarse.head_pre",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "f34551e1c8c081b399178e109b6ab50d3d27112960e7994ee4ac4809bb6194a0"
       },
       {
         "internal_name": "b3.row15.alias_write_loss",
         "public_name": "attention.alias_write_loss",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "4bf5b2597c55bd327da42cd5ed6b07a1dc8818025f063ea0432adb7ebcbc7398"
       },
       {
         "internal_name": "b3.row16.visual_compute_precision",
         "public_name": "vision.compute_precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "25994f5bed7f4a633576aa84672cde504d4ef943b6d7483a5e2dc19930c2ffdb"
       },
       {
         "internal_name": "b3.row17.spatial_padding",
         "public_name": "vision.spatial_padding",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "4e03a1c567cdbb9c58f64c0b176111306f7d94590fe9044c282fd0d561fed94c"
       },
       {
         "internal_name": "b3.row17.visual_output_gain",
         "public_name": "vision.output_gain",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "518744406d5d727258bb752e5854a807241a0a23af4246f6697ebe1443bef24b"
       },
       {
         "internal_name": "b3.row20.input_buffer_swap",
         "public_name": "projection.input_buffer_swap",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "9f0ef5d7a29793d183b8b8d5e85fb5d68206da9c1b7a60a8ab27976327739ee4"
       },
       {
         "internal_name": "b3.row20.visual_operand_quant",
         "public_name": "vision.operand_quant",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "1b8b0c8b2060845c93961eac56065bf2bad3326eec224745736a66dfba0f61ff"
       },
       {
         "internal_name": "b3.row20.visual_operand_cast",
         "public_name": "vision.compute_precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "7d72cdffb388fdb5ba1c2b43736d4707f65fed4d78f32dff9a644e886740c603"
       },
       {
         "internal_name": "b3.row22.position_row_swap",
         "public_name": "rope.position_row_swap",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "788b8498e8a46c55e0d0c95ef0ee5290b40b8f83ddb4c5045f22c66f474af885"
       },
       {
         "internal_name": "b3.row23.nonfinite_projection",
         "public_name": "projection.nonfinite",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "c3ae8b2949d528995db4d8b63ec72e3a6c6a41a48523ff89f33a9e5699ce053c"
       },
       {
         "internal_name": "b3.row26.attention_destination",
         "public_name": "attention.destination_misdirect",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "f99b94031c3b718598273c48511339a7505130ef445955195c50d1d8fd769334"
       },
       {
         "internal_name": "b3.row28.attention_denominator_proxy",
         "public_name": "attention.denominator_proxy",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "b5360b7fdfb394aa1960a07f3472cfc8c1d67c48b34c3f5526131a5adf665fd4"
       },
       {
         "internal_name": "b3.row32.visual_input_quant",
         "public_name": "vision.input_quant",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "363710b136260a1a6114987e927c61b54c20b9450c67a3e7d38d256a1235d4f7"
       },
       {
         "internal_name": "b3.row32.visual_compute_precision",
         "public_name": "vision.compute_precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "1531af3b4a9be63fcabd7a1a54d212743e070ef2328384a1509fd8fce6480aec"
       },
       {
         "internal_name": "b3.row40.kv_misdirect.in_block",
         "public_name": "kv.misdirect.in_block",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "01c4c1dba483f08949e05c1aceddc8f5d6145597397fe667045053af897525bc"
       },
       {
         "internal_name": "b3.row40.kv_misdirect.cross_block",
         "public_name": "kv.misdirect.cross_block",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "ceccca59043bd8469b7f4a5ba04d9a7049b244f2b01a5a9c5082c5c4c4c15b5a"
       },
       {
         "internal_name": "b3.row41.kv_tail_corruption",
         "public_name": "kv.tail_corruption",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "b79cd0efa900bd39ae3fb1ac28f4c0d72f716185b148bf9cad874fd5fd86fe1e"
       },
       {
         "internal_name": "generic.kv.bitflip_exponent",
         "public_name": "kv.bitflip_exponent",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "3873572d551b7e77d34bf2bc0cdaf1f4e87bfdd5811019723eb8f621352a7818"
       },
       {
         "internal_name": "generic.kv.bitflip_sign",
         "public_name": "kv.bitflip_sign",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "40504e35ce55f0467402cb167f287617d85d54ab191c58b91f28ec3c90d86519"
       },
       {
         "internal_name": "generic.kv.nan",
         "public_name": "kv.nan",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "a2b92f5ac2b77bf5d3fd2b918f0df09bac5ad53d026d9c8053e85693cdc2bbee"
       },
       {
         "internal_name": "generic.kv.precision",
         "public_name": "kv.precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "5aca715a8302d03c60568f9feb9ee86c74daa7b1489cc6c7231410cceb29639c"
       },
       {
         "internal_name": "generic.kv.random",
         "public_name": "kv.random",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "05abf8044baa7bf7318f3d5f64d3274c7bf51be2793cbb09d614961d05ea5a9d"
       },
       {
         "internal_name": "generic.kv.zero",
         "public_name": "kv.zero",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "cf49f696bb19d7d34292de31e01ac395085439d7284de2df1420b962be3e5aa7"
       },
       {
         "internal_name": "b3.row18.norm_output",
@@ -1172,73 +1177,73 @@
         "internal_name": "b3.row24.sampling_noise_bias",
         "public_name": "sampling.noise_bias",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "2cd4c4a596ececb16ecdfde4bee6d38759cfcc8e8bd81f55e3f92cc583ac508a"
       },
       {
         "internal_name": "b3.row2.weight_requant",
         "public_name": "weight.requant_bias",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "bcae27e276c6cee6866169081af085792302710c2b436dc008479036762cab1b"
       },
       {
         "internal_name": "b3.row2.weight_bit_corruption",
         "public_name": "weight.sign_corruption",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "b512e4362d3db7820cadb9aa8c72275c6a8dc21d0b770f79ef163d37a284bbf7"
       },
       {
         "internal_name": "b3.row21.weight_scale_corruption",
         "public_name": "weight.scale_corruption",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "0d026cca08eee64bb658ad9a96a5e583b4b3286eceb1ad96d5cc8240544cfad1"
       },
       {
         "internal_name": "generic.weight.bitflip_sign",
         "public_name": "weight.bitflip_sign",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "dc876a2bac2be185900c5f814350ca7d67af08617fa100d9d1b18c0dc995a4e0"
       },
       {
         "internal_name": "generic.weight.precision",
         "public_name": "weight.precision",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "986115f9eb7190d1604df556d79d7832e61a9ea5ca44cf362f04e17da0e2eaf2"
       },
       {
         "internal_name": "generic.weight.random",
         "public_name": "weight.random",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "1684a27250dcea7dc3ec18cc318ce99e1a8b368fd5c6ad38bd03019576013e74"
       },
       {
         "internal_name": "generic.weight.zero",
         "public_name": "weight.zero",
         "prediction": "UNKNOWN",
-        "outcome": "NOT_OBSERVED",
+        "outcome": "REFUSED_BEFORE_ARM",
         "agreement": null,
         "difference": null,
-        "receipt_sha256": null
+        "receipt_sha256": "3d0f3bc877798361823102c20e1dce38ac83b742e2b3dcb29875aabecb7ca0e5"
       }
     ]
   },
@@ -1247,6 +1252,8 @@
   "input_sha256": {
     "docs\\v1.1-20261206\\entry-audit-20261207\\composition-predictions-v3-20261212\\v2lite-026.json": "027497f50a7b40eb9feb8cd8474106d4a70d192deb4f360fc6fe8401fe0c4c2f",
     "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w80-v3-observations.json": "db919ff9a626e536ad3c1215e019379217f62d3bd50a70d22c99dc2c790fd3e0",
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w81-v3-observations.json": "f7238089c3c8572fc34a5cedfe422199e2f29a111a876547025f72e72c3aec55",
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w82-v3-observations.json": "ad4655bbf132440d1b854e3d0e35bb87dca675660dc96f671c7965174715d05b",
     "docs\\v1.1-20261206\\entry-audit-20261207\\composition-predictions-v2-20261211\\v2lite-026-0e7af7f018d981a6f254.json": "47826f57e7c2ef55e9921147d86bbc4a9cd12a50bd8caf399356caff1879dd64"
   }
 }

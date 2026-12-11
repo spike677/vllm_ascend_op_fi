@@ -47,6 +47,17 @@ def collect(root,review_path,prediction_path):
             all_workers_proven=True,injection_proven=status=='PASSED',recovery_proven=status=='PASSED',
             unchanged_before_arm=item.get('unchanged_before_arm') is True,
             cause='not_yet_attributed',code=item.get('code')))
+    for item in review.get('not_passed',[]):
+        internal=item['internal_name'];assert internal in expected,'UNPREDICTED_ROW'
+        receipt=root/'p3-role-trials'/(internal+'.json');raw=read(receipt)
+        assert sha(receipt)==item['receipt_sha256'],'REVIEW_RECEIPT_CHANGED'
+        assert item['status']=='NOT_PASSED' and raw.get('exit_code')==item['exit_code']!=0 and raw.get('code')==item.get('code'),'UNFINISHED_RECEIPT_CHANGED'
+        observations.append(dict(internal_name=internal,model=prediction['model'],image=prediction['image'],
+            model_config_sha256=model['config_sha256'],image_digest=images[0],status='UNRESOLVED',reviewed=True,
+            receipt_sha256=item['receipt_sha256'],review_sha256=sha(review_path),
+            source_manifest_sha256=state['source_manifest_sha256'],window=review['window'],window_started_at=state['started_at'],
+            all_workers_proven=False,injection_proven=False,recovery_proven=False,unchanged_before_arm=False,
+            cause='not_yet_attributed',code=item.get('code'),window_first_error=review.get('first_error')))
     assert len({x['internal_name'] for x in observations})==len(observations),'DUPLICATE_REVIEW_ROW'
     return observations
 

@@ -6,6 +6,15 @@ from p3_role_profiles import verify_long_prompt,merge_provenance,configure_kv_wi
 
 
 class LongPromptTests(unittest.TestCase):
+    def test_mla_negative_kv_names_do_not_install_full_attention_barrier(self):
+        args=['--enforce-eager'];shell='export DCAT_B3_AUTHORITY=dedicated-candidate\n'
+        names=['kv.key_quant.int4.token_post','mlp.contribution_loss']
+        self.assertEqual(configure_kv_window(args,shell,names,model='v2lite'),(args,shell))
+        actual,script=configure_kv_window(args,shell,names,model='glm')
+        self.assertIn('--no-async-scheduling',actual)
+        self.assertIn('DCAT_B3_KV_ENGINE=1',script)
+        self.assertEqual(names,['kv.key_quant.int4.token_post','mlp.contribution_loss'])
+
     def test_kv_uses_reviewed_synchronous_step_and_other_windows_unchanged(self):
         args=['--enforce-eager'];shell='export DCAT_B3_AUTHORITY=dedicated-candidate\n'
         for names in (None,['kv.key_quant.int4.token_post']):

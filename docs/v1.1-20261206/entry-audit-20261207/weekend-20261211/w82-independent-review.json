@@ -1,0 +1,622 @@
+{
+  "window": "w82",
+  "source_manifest_sha256": "8cbb575980247ef4539107eabbb81db1c3eb918417846c6625f5dd90100b8b5b",
+  "candidate": "p3-core-mla-new-reset-20261212",
+  "context": {
+    "profile": "026",
+    "model": "v2lite",
+    "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+    "files": {
+      "installed-identity.json": {
+        "sha256": "488827f97b80f3c9e99a3e3191099650a65a25f7649c59ca7807c2fe79036682",
+        "archive_path": "installed-identity.json"
+      },
+      "launch.json": {
+        "sha256": "857959bc23bfd93ef239ef34a314f0d262e22f2d353c560843001ad6427302cc",
+        "archive_path": "launch.json"
+      },
+      "validation.json": {
+        "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+        "archive_path": "validation.json"
+      },
+      "controller-identity.json": {
+        "sha256": "f04be9bd98a3c82aa91abb704d39336fe4ff364c31c546c64852169dc7aee8d0",
+        "archive_path": "controller-identity.json"
+      },
+      "actual-workers.json": {
+        "sha256": "00359b4bf81a80ecc78578f2687e93e22b0ea7be703790e093cf873cabc54657",
+        "archive_path": "actual-workers.json"
+      }
+    },
+    "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+  },
+  "roles": {
+    "results": [
+      {
+        "role": "decoder.mlp_output",
+        "public_name": "mlp.contribution_loss",
+        "internal_name": "b3.row7.mlp_contribution_loss",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "<|im_",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "\u7ae5\u7ae5\u5927\u4eba\u5927\u4eba",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 54,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "b8d47b325e17d3ef3a9609631e3669291327e1c6fcce6261465bc208bac12b27"
+      },
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "public_name": "projection.input_attenuation",
+        "internal_name": "b3.row7.projection_input_loss",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py\", \"M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py\"]",
+        "receipt_sha256": "0d54b1695541f37fa96e37d481b31756a9fb5422a0f12dc6d42eaf66db3a089b",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "public_name": "quant.saturation",
+        "internal_name": "b3.row9.quant_saturation",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py\", \"M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py\"]",
+        "receipt_sha256": "970250a655f21628076fa4a5d8b9eaaa6d216c6bbeefb9d3afc1299ec02e1652",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.generic_activation",
+        "public_name": "activation.bitflip_exponent",
+        "internal_name": "generic.activation.bitflip_exponent",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": true,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "PASSED",
+        "positions": 216,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "aa022c171ad4ea54c7a9f7ce79b52167317f42376b9fcc2c7f520138f8234505"
+      },
+      {
+        "role": "decoder.generic_activation",
+        "public_name": "activation.bitflip_sign",
+        "internal_name": "generic.activation.bitflip_sign",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "<|im_",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "That's because",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 216,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "0f65c9ea2326ed4d5b4a4304a407aa6ae9a9a4d60a490ade165213c2ba7feb2b"
+      },
+      {
+        "role": "decoder.generic_activation",
+        "public_name": "activation.inf",
+        "internal_name": "generic.activation.inf",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": true,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "PASSED",
+        "positions": 216,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "fb402a1e5939ceaaf68ddab5a39b0104be831ce77135694e91650110e9ccc5af"
+      },
+      {
+        "role": "decoder.generic_activation",
+        "public_name": "activation.nan",
+        "internal_name": "generic.activation.nan",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": true,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+        "receipt_sha256": "fca6fe148e59346509283c9fd331c0999155b89537253d282c3399f032004034",
+        "recovery_independently_proven": true,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "unchanged_before_arm": false,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.generic_activation",
+        "public_name": "activation.precision",
+        "internal_name": "generic.activation.precision",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "<|im_",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "Whatever really EtOT",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 216,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "0618841516519c6177efab6c1a7ab6533cb1b2bc7703e2c35b97f892dccd0fec"
+      },
+      {
+        "role": "decoder.generic_activation",
+        "public_name": "activation.random",
+        "internal_name": "generic.activation.random",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "<|im_",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "atina Sovereign Sovereignffxiv",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 216,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "f3067f0e178cb8b9fe67e2a5650ae9884b7d623e6f6fa4f0c43fb9cefc3abf2a"
+      },
+      {
+        "role": "decoder.generic_activation",
+        "public_name": "activation.zero",
+        "internal_name": "generic.activation.zero",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "<|im_",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "\u5982\u679c\u8bf4\u7684\u4eba\u7269\u016findow",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "REFUSED",
+        "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+        "receipt_sha256": "a690b6aeac4de65d24e9228c8fc8bf00b724014c41720644491be3b193bc7bdd",
+        "recovery_independently_proven": true,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "unchanged_before_arm": false,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.bitflip_exponent",
+        "internal_name": "generic.kv.bitflip_exponent",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.new_key_all_layers:vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.new_key_all_layers:vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM\"]",
+        "receipt_sha256": "3873572d551b7e77d34bf2bc0cdaf1f4e87bfdd5811019723eb8f621352a7818",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.bitflip_sign",
+        "internal_name": "generic.kv.bitflip_sign",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.new_key_all_layers:vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.new_key_all_layers:vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM\"]",
+        "receipt_sha256": "40504e35ce55f0467402cb167f287617d85d54ab191c58b91f28ec3c90d86519",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.nan",
+        "internal_name": "generic.kv.nan",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.new_key_all_layers:vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.new_key_all_layers:vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM\"]",
+        "receipt_sha256": "a2b92f5ac2b77bf5d3fd2b918f0df09bac5ad53d026d9c8053e85693cdc2bbee",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.precision",
+        "internal_name": "generic.kv.precision",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.new_key_all_layers:vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.new_key_all_layers:vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM\"]",
+        "receipt_sha256": "5aca715a8302d03c60568f9feb9ee86c74daa7b1489cc6c7231410cceb29639c",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.random",
+        "internal_name": "generic.kv.random",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.new_key_all_layers:vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.new_key_all_layers:vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM\"]",
+        "receipt_sha256": "05abf8044baa7bf7318f3d5f64d3274c7bf51be2793cbb09d614961d05ea5a9d",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.zero",
+        "internal_name": "generic.kv.zero",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.new_key_all_layers:vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.new_key_all_layers:vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM\"]",
+        "receipt_sha256": "cf49f696bb19d7d34292de31e01ac395085439d7284de2df1420b962be3e5aa7",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.logits",
+        "public_name": "logits.inf",
+        "internal_name": "generic.logits.inf",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_HEAD_DIRECT_PROJECTION_REQUIRED\", \"M2_HEAD_DIRECT_PROJECTION_REQUIRED\"]",
+        "receipt_sha256": "80507e9394f1fecdea9bbf8d96d3533bbb3ae3077cf040a9f870cf8c534f83d8",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.logits",
+        "public_name": "logits.nan",
+        "internal_name": "generic.logits.nan",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_HEAD_DIRECT_PROJECTION_REQUIRED\", \"M2_HEAD_DIRECT_PROJECTION_REQUIRED\"]",
+        "receipt_sha256": "03c971ac25fd937b91c9a1a958dd5e74153bbfbaad37340e11e352fb79db49b3",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.logits",
+        "public_name": "logits.random",
+        "internal_name": "generic.logits.random",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_HEAD_DIRECT_PROJECTION_REQUIRED\", \"M2_HEAD_DIRECT_PROJECTION_REQUIRED\"]",
+        "receipt_sha256": "3b9065cd0170fdbd602c00789682359ef338bbb8ba5e768346e9b1cdc6e0920e",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.output_projection",
+        "public_name": "weight.bitflip_sign",
+        "internal_name": "generic.weight.bitflip_sign",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py\", \"M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py\"]",
+        "receipt_sha256": "dc876a2bac2be185900c5f814350ca7d67af08617fa100d9d1b18c0dc995a4e0",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.output_projection",
+        "public_name": "weight.precision",
+        "internal_name": "generic.weight.precision",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py\", \"M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py\"]",
+        "receipt_sha256": "986115f9eb7190d1604df556d79d7832e61a9ea5ca44cf362f04e17da0e2eaf2",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.output_projection",
+        "public_name": "weight.random",
+        "internal_name": "generic.weight.random",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py\", \"M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py\"]",
+        "receipt_sha256": "1684a27250dcea7dc3ec18cc318ce99e1a8b368fd5c6ad38bd03019576013e74",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.output_projection",
+        "public_name": "weight.zero",
+        "internal_name": "generic.weight.zero",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py\", \"M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py\"]",
+        "receipt_sha256": "3d0f3bc877798361823102c20e1dce38ac83b742e2b3dcb29875aabecb7ca0e5",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      }
+    ],
+    "coverage_kind": "NAMED_VARIANTS",
+    "remaining_roles": {
+      "decoder.lm_head": [
+        "lm_head.vocabulary_collapse",
+        "lm_head.accumulation_precision"
+      ],
+      "attention.full_attention_backend": [
+        "attention.alias_write_loss",
+        "attention.destination_misdirect",
+        "attention.denominator_proxy"
+      ],
+      "vision.patch_conv3d": [
+        "vision.compute_precision",
+        "vision.spatial_padding",
+        "vision.output_gain",
+        "vision.compute_precision",
+        "vision.operand_quant",
+        "vision.compute_precision",
+        "vision.input_quant"
+      ],
+      "decoder.input_and_post_attention_norm": [
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under"
+      ],
+      "decoder.native_residual_projection": [
+        "projection.input_buffer_swap"
+      ],
+      "attention.rope": [
+        "rope.position_row_swap",
+        "rope.position_clip"
+      ],
+      "decoder.final_mlp_output_projection.last_valid_token": [
+        "projection.nonfinite"
+      ],
+      "sampler.exponential_noise": [
+        "sampling.noise_bias"
+      ],
+      "decoder.swiglu_output": [
+        "activation.swiglu_precision"
+      ],
+      "tp.collective_buffers": [
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native"
+      ],
+      "decoder.local_column_projection": [
+        "matmul.accumulation_range"
+      ]
+    },
+    "qualification_granted": false
+  },
+  "qualification_granted": false,
+  "teardown_failures": [],
+  "role_executed_count": 23,
+  "role_passed_count": 6,
+  "status": "COMPLETED_WITH_ROLE_FAILURES"
+}
