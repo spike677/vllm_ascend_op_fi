@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-11T10:02:27.837312+00:00",
+  "as_of": "2026-12-11T18:51:00+08:00",
   "plan": "v1.4",
   "v2_commit": "8e1b267c0",
   "count_rule": "Unique public names; all associated rows must satisfy static gate. effect_proxy separately counted; all other statically confirmable names count as limited pending runtime. Missing proof counts as pending, not unsupported.",
@@ -340,7 +340,7 @@
         "S0": "SOURCE_REVIEWED_WITH_GAPS",
         "S1": "SHARED_PACKAGE_CHECKED_MODEL_BIND_PENDING",
         "S2": "NO_NATIVE_COMBINATION_CLAIM",
-        "S3": "NOT_RUN"
+        "S3": "w55_FAILED_REBUILT; w56_MLA_FIX_RUNNING"
       },
       "prediction_file_sha256": "47826f57e7c2ef55e9921147d86bbc4a9cd12a50bd8caf399356caff1879dd64",
       "counts": {
@@ -436,6 +436,11 @@
         "producer_consumer",
         "sharing",
         "unique_boundary"
+      ],
+      "actual_review": "p3-w55-independent-review-20261211.json",
+      "actual_gaps": [
+        "MLA input numeric reader not recorded in w55",
+        "AscendMLAAttentionSpec reset unreviewed in w55"
       ]
     },
     {
@@ -546,7 +551,10 @@
       ]
     }
   ],
-  "home_snapshot": "2026-12-11T09:55:14.659312+00:00",
-  "home_free_bytes": 108389269504,
-  "new_images_pulled": false
+  "home_snapshot": "2026-12-11T10:48:20.844408+00:00",
+  "home_free_bytes": 107700367360,
+  "new_images_pulled": false,
+  "source_archive_receipt": "v0.26.0rc1-7265a3a08bba-r4-pc.json",
+  "framework_s1_s2_receipt": "v0.26.0rc1-7265a3a08bba-checks-r1.json",
+  "s2_scope": "postwrite only; no blanket Native qualification"
 }

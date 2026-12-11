@@ -1,0 +1,67 @@
+{
+  "schema": "dcat.framework-no-device.v1",
+  "devices_used": false,
+  "s1": {
+    "torch": {
+      "status": "PASSED",
+      "exit_code": 0,
+      "file": "torch.json",
+      "sha256": "dc9c6577b4f9e24a2e01d960402aff1e230ff4bd70fd0f0128883465dfb46511"
+    },
+    "torch_npu": {
+      "status": "PASSED",
+      "exit_code": 0,
+      "file": "torch_npu.json",
+      "sha256": "e7e97851a666392989943e7c7a08e34b1a62b2ab10af62d5bf3f6374819b0e9b"
+    },
+    "transformers": {
+      "status": "PASSED",
+      "exit_code": 0,
+      "file": "transformers.json",
+      "sha256": "1c256f544a2cc4a2a7349fcdd6e163fa7d9566cef001a7681bfb991488bd25c4"
+    },
+    "vllm": {
+      "status": "PASSED",
+      "exit_code": 0,
+      "file": "vllm.json",
+      "sha256": "4946ba934ee50d346a3e50fe94c1b996257f38f2a95085da59755161d6bffc4c"
+    },
+    "vllm_ascend": {
+      "status": "PASSED",
+      "exit_code": 0,
+      "file": "vllm_ascend.json",
+      "sha256": "32868b341ecc840fff63752709715a9ece7a49c1b00b470f4140976b0e81f128"
+    },
+    "plugins": {
+      "status": "PASSED",
+      "exit_code": 0,
+      "file": "plugins.json",
+      "sha256": "db56fbd51e5fd2a2c8a3ddc6ee4ea2ef81129923e36bcfebcf49c62134734ea1"
+    }
+  },
+  "s2": {
+    "status": "PASSED",
+    "scope": "postwrite only",
+    "sdk": "/usr/local/Ascend/cann-9.1.0",
+    "library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+    "symbols": [
+      "dcat_pw_open_stream_v2",
+      "dcat_pw_copy_region_v2",
+      "dcat_pw_restore",
+      "dcat_pw_release"
+    ],
+    "npu_calls": 0
+  },
+  "qualification_granted": false,
+  "environment": {
+    "PYTHONPATH": "/work:/usr/local/Ascend/ascend-toolkit/latest/python/site-packages:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe:/usr/local/Ascend/cann-9.1.0/python/site-packages:/usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe:",
+    "LD_LIBRARY_PATH": "/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/cann-9.1.0/lib64:/usr/local/Ascend/cann-9.1.0/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.1.0/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/tests/atbopstest:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64/plugin:/usr/local/Ascend/ascend-toolkit/latest/lib64:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/opskernel:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/nnengine:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/python3.12.13/lib:",
+    "VLLM_PLUGINS": null,
+    "TORCH_DEVICE_BACKEND_AUTOLOAD": null
+  },
+  "status": "PASSED",
+  "image_id": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+  "repo_digest": "sha256:7265a3a08bba26b9376a4d577015ac8d459675fb3c1eec89aef6d9a19ac219d9",
+  "pc_directory": "D:\\CodexArchives\\framework-images\\v0.26.0rc1-7265a3a08bba\\checks-r1",
+  "transfer_sha256": "ddb09a01ead22a72f9714b260c1174cc13c00e3ae0f63d6829a000c842519086"
+}

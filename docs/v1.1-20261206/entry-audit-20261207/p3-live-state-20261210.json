@@ -4338,9 +4338,177 @@
       "independent_review_sha256": null,
       "independent_status": null,
       "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w53-originals.tar.gz",
+        "sha256": "00aa73d288f865b9f84c9215f71f50a4a97c85bf08f1511f9cf14719493972e6",
+        "files": 22
+      }
+    },
+    "w54": {
+      "state": {
+        "status": "PASSED",
+        "started_at": "2026-12-11T10:22:23.229384+00:00",
+        "container": "dcat-daily-w54",
+        "source_manifest_sha256": "b8744d5b66ad14484b7c440f13e278b54f802e1b69b99d4a594f2c9fe2b51457",
+        "candidate": "p3-core-scope1-r3-20261211",
+        "profile": "026",
+        "model": "qwen38",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T10:28:54.508539+00:00",
+        "elapsed_seconds": 391.2791781279957,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 64,
+        "step1_seconds": 298.6886423609976,
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "selected_role_names": [
+          "rope.position_row_swap",
+          "sampling.noise_bias"
+        ],
+        "item": "sampling.noise_bias",
+        "role_trials_completed": 2,
+        "role_validated_count": 2,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [],
+        "ended_at": "2026-12-11T10:28:54.508518+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row22.position_row_swap",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row24.sampling_noise_bias",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w54-originals.tar.gz",
+        "sha256": "f63ac504b556ce78ab50fdbd66fc3018123fdba17c2559c04a97e2adbeba0225",
+        "files": 104
+      }
+    },
+    "w55": {
+      "state": {
+        "status": "COMPLETED_WITH_ROLE_FAILURES",
+        "started_at": "2026-12-11T10:30:41.757654+00:00",
+        "container": "dcat-daily-w55",
+        "source_manifest_sha256": "b8744d5b66ad14484b7c440f13e278b54f802e1b69b99d4a594f2c9fe2b51457",
+        "candidate": "p3-core-scope1-r3-20261211",
+        "profile": "026",
+        "model": "v2lite",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T10:37:14.192088+00:00",
+        "elapsed_seconds": 392.4344551069953,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 9,
+        "step1_seconds": 248.42742334501236,
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "selected_role_names": [
+          "norm.output_gain"
+        ],
+        "item": "norm.output_gain",
+        "role_trials_completed": 1,
+        "role_validated_count": 0,
+        "role_rebuilt_count": 1,
+        "role_failed_names": [
+          "norm.output_gain"
+        ],
+        "ended_at": "2026-12-11T10:37:14.192063+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row18.norm_output",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "exit_code": 5,
+          "recovery_proven": false
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w55-originals.tar.gz",
+        "sha256": "3157cf487678cb8bdc597c5ab7c66ffdcbd1a7814efad7995a174ef1cedad69d",
+        "files": 110
+      }
+    },
+    "w56": {
+      "state": {
+        "status": "STARTING",
+        "started_at": "2026-12-11T10:49:18.456212+00:00",
+        "container": "dcat-daily-w56",
+        "source_manifest_sha256": "9c523910e378701730f48302416bc532a91020d53799cd304824dc0c196e0da5",
+        "candidate": "p3-core-mla-r1-20261211",
+        "profile": "026",
+        "model": "v2lite",
+        "window_closed": false,
+        "isolation_removed": false,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T10:50:34.499939+00:00",
+        "elapsed_seconds": 76.04377610300435,
+        "role_only": true
+      },
+      "items": [],
+      "raw_role_receipts": [],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
       "archive": null
     }
   },
   "qualification_granted": false,
-  "updated_at": "2026-12-11T18:16:16.458238+08:00"
+  "updated_at": "2026-12-11T18:49:48.358176+08:00"
 }
