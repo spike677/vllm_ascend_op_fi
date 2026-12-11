@@ -60,3 +60,53 @@ class WeightTraceTests(unittest.TestCase):
         weight_trace.restored(r)
         self.assertTrue(r.acceptance_trace.summary()['complete'])
         self.assertTrue(torch.equal(before,head.weight))
+
+    def test_scale_companion_needs_restore_but_not_a_fabricated_qmm_read(self):
+        from test_weights import AscendW8A8DynamicLinearMethod
+        import types
+        head=module();head.weight_scale=torch.tensor([1.,2.,3.,4.],dtype=torch.bfloat16);head.weight_scale_fp32=head.weight_scale.float()
+        head.quant_method=types.SimpleNamespace(quant_method=AscendW8A8DynamicLinearMethod())
+        r=prepare(head,'weight_scale');r.weight_metadata=weights.prepare_metadata(r,[('lm_head',head)])
+        weights.activate(r,[('lm_head',head)])
+        # Only the actual primary scale is an operand of the unchunked QMM.
+        weight_trace.consumed(r,head.weight_scale.untyped_storage().data_ptr(),'npu::npu_quant_matmul')
+        for snapshot in r.snapshots:snapshot.restore()
+        weight_trace.restored(r)
+        self.assertTrue(r.acceptance_trace.summary()['complete'])
+
+    def test_scale_bundle_companion_and_primary_fail_independently(self):
+        from test_weights import AscendW8A8DynamicLinearMethod
+        import types
+        for failure in (None,'missing_reader','derived_restore','primary_restore'):
+            with self.subTest(failure=failure):
+                head=module();head.weight_scale=torch.tensor([1.,2.,3.,4.],dtype=torch.bfloat16);head.weight_scale_fp32=head.weight_scale.float()
+                head.quant_method=types.SimpleNamespace(quant_method=AscendW8A8DynamicLinearMethod())
+                r=prepare(head,'weight_scale');r.weight_metadata=weights.prepare_metadata(r,[('lm_head',head)])
+                weights.activate(r,[('lm_head',head)])
+                if failure!='missing_reader':weight_trace.consumed(r,head.weight_scale.untyped_storage().data_ptr(),'npu::npu_quant_matmul')
+                for snapshot in r.snapshots:snapshot.restore()
+                if failure=='derived_restore':head.weight_scale_fp32.add_(1)
+                if failure=='primary_restore':head.weight_scale.add_(1)
+                weight_trace.restored(r)
+                doc=r.acceptance_trace.document();self.assertEqual(doc['complete'],failure is None)
+                self.assertEqual(doc['count_basis'],'owned_parameter_bundle');self.assertEqual(len(doc['events']),1)
+                row=doc['events'][0];self.assertFalse(row['companion']['numeric_reader']);self.assertTrue(row['companion']['applied'])
+                self.assertEqual(row['counts']['applied'],1);self.assertEqual(r.counts[0,0].item(),2)
+                if failure is None:
+                    self.assertEqual(row['readers'],['npu::npu_quant_matmul']);self.assertTrue(row['companion']['restored'])
+                else:self.assertEqual(row['counts']['failed'],1)
+
+    def test_scale_companion_reference_mismatch_is_before_either_write(self):
+        from test_weights import AscendW8A8DynamicLinearMethod
+        import types
+        head=module();head.weight_scale=torch.tensor([1.,2.,3.,4.],dtype=torch.bfloat16);head.weight_scale_fp32=head.weight_scale.float()
+        head.quant_method=types.SimpleNamespace(quant_method=AscendW8A8DynamicLinearMethod())
+        r=prepare(head,'weight_scale');r.weight_metadata=weights.prepare_metadata(r,[('lm_head',head)])
+        primary=head.weight_scale.clone();derived=head.weight_scale_fp32.clone();original=weight_trace.reference
+        def reference(runtime,site,target):
+            result=original(runtime,site,target)
+            return result+1 if target is head.weight_scale_fp32 else result
+        with mock.patch.object(weight_trace,'reference',side_effect=reference),self.assertRaisesRegex(ValueError,'COMPANION_REFERENCE'):
+            weights.activate(r,[('lm_head',head)])
+        self.assertTrue(torch.equal(primary,head.weight_scale));self.assertTrue(torch.equal(derived,head.weight_scale_fp32))
+        self.assertEqual(r.acceptance_trace.summary()['counts']['applied'],0)

@@ -115,4 +115,5 @@ def activate(runtime, pairs):
         target.copy_(replacement)
         runtime.counts[index, 0].add_(1)
         if getattr(runtime,'acceptance_trace',None) is not None:
-            runtime.acceptance_trace.applied(runtime.weight_trace_regions[ordinal][0])
+            from .weight_trace import applied
+            applied(runtime,ordinal)

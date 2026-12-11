@@ -25,15 +25,44 @@ def prepare(runtime, plan):
     trace=runtime.acceptance_trace
     runtime.weight_trace_regions=[];runtime.weight_trace_readers={}
     if trace is None:return
-    trace.count_basis='owned_parameter_region'
+    bundle=runtime.recipe['handler']=='weight_scale'
+    trace.count_basis='owned_parameter_bundle' if bundle else 'owned_parameter_region'
+    primary_events={}
     for site,reason in runtime.vocabulary_guards.items():
         trace.begin(site=site,frame=0,request_ids=['@control/enable'],eligible=False,reason=reason)
     for index,target,replacement,_ in plan:
         site=runtime.targets[index]
+        if bundle and target is runtime.weight_metadata[site]['derived']:
+            if site not in primary_events:raise ValueError('B3_SCALE_COMPANION_ORDER')
+            event=primary_events[site];row=trace.events[event]
+            before,after,oracle=map(tensor_record,(target,replacement,reference(runtime,site,target)))
+            row['companion']=dict(name='weight_scale_fp32',numeric_reader=False,original=before,replacement=after,reference=oracle,applied=False,restored=False)
+            if signature(after)!=signature(oracle):
+                trace.fail(event,'COMPANION_REFERENCE_MISMATCH');raise ValueError('B3_TRACE_COMPANION_REFERENCE_MISMATCH')
+            runtime.weight_trace_regions.append((event,target))
+            continue
         event=trace.begin(site=site,frame=0,request_ids=['@control/enable'],eligible=True)
         trace.prepare(event,target,replacement,reference(runtime,site,target))
+        if bundle:
+            if target is not runtime.weight_metadata[site]['scale'] or site in primary_events:raise ValueError('B3_SCALE_PRIMARY_IDENTITY')
+            primary_events[site]=event
         runtime.weight_trace_regions.append((event,target))
         runtime.weight_trace_readers.setdefault(target.untyped_storage().data_ptr(),[]).append(event)
+
+
+def signature(record):
+    return record['shape'],record['dtype'],record['logical_sha256']
+
+
+def applied(runtime,ordinal):
+    trace=runtime.acceptance_trace;event,target=runtime.weight_trace_regions[ordinal]
+    row=trace.events[event];site=row['site']
+    if runtime.recipe['handler']=='weight_scale' and target is runtime.weight_metadata[site]['derived']:
+        companion=row['companion'];actual=tensor_record(target)
+        if not row['counts']['applied'] or companion['applied'] or signature(actual)!=signature(companion['replacement']):
+            trace.fail(event,'COMPANION_APPLY_MISMATCH');raise ValueError('B3_TRACE_COMPANION_APPLY_MISMATCH')
+        companion.update(applied=True,actual=actual)
+    else:trace.applied(event)
 
 
 def consumed(runtime,pointer,reader):
@@ -55,8 +84,21 @@ def restored(runtime):
     """Called only after standard snapshot restoration has succeeded."""
     trace=runtime.acceptance_trace
     if trace is None:return
+    seen=set()
     for event,target in runtime.weight_trace_regions:
+        if event in seen:continue
+        seen.add(event)
         row=trace.events[event]
+        if runtime.recipe['handler']=='weight_scale':
+            companion=row.get('companion');derived=runtime.weight_metadata[row['site']]['derived']
+            if companion is None:
+                trace.fail(event,'COMPANION_PROOF_MISSING');continue
+            after=tensor_record(derived);companion['recovery']=dict(boundary='STANDARD_SNAPSHOT_RESTORE_AFTER_DRAIN',**after)
+            if signature(after)!=signature(companion['original']):
+                trace.fail(event,'COMPANION_RESTORE_MISMATCH');runtime.failure=runtime.failure or 'B3_TRACE_COMPANION_RESTORE_MISMATCH';continue
+            companion['restored']=True
+            if not companion['applied']:
+                trace.fail(event,'COMPANION_WRITE_NOT_COMPLETED');continue
         if not row['counts']['applied']:continue
         if not row['counts']['consumed']:
             trace.fail(event,'REAL_PARAMETER_CONSUMER_NOT_OBSERVED')
