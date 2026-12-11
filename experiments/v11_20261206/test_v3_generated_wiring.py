@@ -22,7 +22,7 @@ class Tests(unittest.TestCase):
 
     def test_glm_other_roles_are_not_promoted_by_model_presence(self):
         for image in REGISTRY['images'].values():
-            self.assertEqual(set(image['model_role_wiring'][MODEL]),{ROLE,'decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation'})
+            self.assertEqual(set(image['model_role_wiring'][MODEL]),{ROLE,'decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.new_key_all_layers'})
             wiring=image['model_role_wiring'][MODEL][ROLE]
             self.assertEqual(wiring['binding_scope'],['layers',['input_layernorm','post_attention_layernorm']])
             self.assertTrue(any(r['path'].endswith('/glm4.py') for r in wiring['source_evidence']))
@@ -39,6 +39,13 @@ class Tests(unittest.TestCase):
             impl=image['roles'][role]['implementations']
             self.assertIn('vllm.model_executor.models.glm4.Glm4Attention',impl)
             self.assertIn('vllm.model_executor.models.llama.LlamaMLP',impl)
+
+    def test_kv_review_does_not_promote_pre_rope_or_native(self):
+        for image in REGISTRY['images'].values():
+            wiring=image['model_role_wiring'][MODEL]['attention.new_key_all_layers']
+            self.assertEqual(len(wiring['reviewed_internal_names']),12)
+            self.assertFalse(any(n.endswith('_pre') or 'row41' in n for n in wiring['reviewed_internal_names']))
+            self.assertEqual(wiring['runtime_requirements'],['glm_causal_full_attention'])
 
     def test_variant_review_is_exact_and_precedes_composition(self):
         from unittest.mock import patch

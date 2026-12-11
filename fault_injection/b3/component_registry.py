@@ -48,6 +48,9 @@ class ComponentRegistry:
                     head=getattr(language,'lm_head',None)
                     if head is None or type(head).__name__=='PPMissingLayer':
                         raise UnreviewedPath('M2_LM_HEAD_NOT_ON_THIS_STAGE')
+                elif requirement=='glm_causal_full_attention':
+                    from .paged_kv_protocol import check
+                    check(self,decoder)
                 elif requirement in ('dense_unquantized_glm_mlp','dense_unquantized_glm_mlp_helper'):
                     from .dense_mlp_protocol import check
                     check(self,decoder,helper=requirement.endswith('_helper'))
