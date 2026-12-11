@@ -250,6 +250,8 @@ class Runtime:
         # One initialization RPC resolves every pilot role. An unsupported
         # recipe cannot prevent unrelated, supported roles from bootstrapping.
         for name, definition in RECIPES.items():
+            # Composition and shared-input gates use the exact reviewed variant.
+            definition = dict(definition, name=name)
             self.stack_adapter.current_recipe = name
             pairs = []
             try:
