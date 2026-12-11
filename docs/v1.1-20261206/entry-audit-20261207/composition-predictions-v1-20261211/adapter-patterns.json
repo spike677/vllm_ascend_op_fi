@@ -1,0 +1,69 @@
+{
+  "quant": {
+    "declared_patterns": [
+      "dq_qmm_one_to_one",
+      "prepared_input_one_to_one",
+      "shared_dq_full_and_prefix"
+    ],
+    "evidence": [
+      {
+        "path": "fault_injection/b3/quant.py",
+        "sha256": "62b7fcf2db734ffa0db1c6fdf9144ca3911d8b52802f8eecb45cf1c237e732cc"
+      },
+      {
+        "path": "fault_injection/b3/prepared_runtime.py",
+        "sha256": "21ddfc21b3a818fff30fc23e74b2f2817fb5eea8231ca2bd389ee2a84f9d0339"
+      },
+      {
+        "path": "fault_injection/b3/shared_prepared_runtime.py",
+        "sha256": "1a284b3e3b3f7155fbff19354e4f1bd0ea5d4ca324b49f1e3d4c5e195b682ca0"
+      }
+    ],
+    "status": "IMPLEMENTED_PATTERN; DEPLOYMENT_ROLE_TRIAL_REQUIRED"
+  },
+  "norm": {
+    "declared_patterns": [
+      "plain_norm",
+      "add_norm"
+    ],
+    "evidence": [
+      {
+        "path": "fault_injection/b3/runtime.py",
+        "sha256": "17548e178f93c56a3b70787303b293299c5d367ebd9a0a4af988e594a3c7fdaf"
+      },
+      {
+        "path": "fault_injection/b3/primitives.py",
+        "sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae"
+      }
+    ],
+    "status": "IMPLEMENTED_PATTERN; DEPLOYMENT_ROLE_TRIAL_REQUIRED"
+  },
+  "logits": {
+    "declared_patterns": [
+      "lm_head_to_sampler"
+    ],
+    "evidence": [
+      {
+        "path": "fault_injection/b3/runtime.py",
+        "sha256": "17548e178f93c56a3b70787303b293299c5d367ebd9a0a4af988e594a3c7fdaf"
+      }
+    ],
+    "status": "IMPLEMENTED_PATTERN; DEPLOYMENT_ROLE_TRIAL_REQUIRED"
+  },
+  "paged_kv": {
+    "declared_patterns": [
+      "slot_mapping_paged_full_attention"
+    ],
+    "evidence": [
+      {
+        "path": "fault_injection/b3/kv_slot_access.py",
+        "sha256": "cf2eb590765ccd99b258546ca4ab22c9ab29ba838f4c7e16ad735d315712dd30"
+      },
+      {
+        "path": "fault_injection/b3/kv_reader_fragment.py",
+        "sha256": "58c8e3c4bce17f4d3a99c53b071d80c841c648d2b5f048ddcc5165b3a7858394"
+      }
+    ],
+    "status": "IMPLEMENTED_PATTERN; DEPLOYMENT_ROLE_TRIAL_REQUIRED"
+  }
+}
