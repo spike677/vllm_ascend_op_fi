@@ -346,13 +346,15 @@ export DCAT_MODEL_ARTIFACT_MANIFEST_SHA256=$(python -P -c 'import json; print(js
 cd /tmp
 exec python -P -m dcatpfi_tools.b3_serve "$@"
 '''
+        if model in ('v2lite','glm'):
+            shell=shell.replace('cd /tmp\n', 'python -P /helpers/p3_model_tokenizer.py /model /evidence\nexport DCAT_B3_VALIDATION_SHA256=$(sha256sum /evidence/validation.json | cut -d\' \' -f1)\ncd /tmp\n')
         if profile=='026':shell=shell.replace('VLLM_USE_V2_MODEL_RUNNER=1','VLLM_USE_V2_MODEL_RUNNER=0')
         args=configure_args(args,model)
         args,shell=p3_role_profiles.configure_kv_window(args,shell,requested_names)
         (root/'launch.sh').write_text(shell)
         launch=['docker','run','--runtime','runc','--name',name,'--label','owner=demoncat','--label','dcat.task=daily-20261209','--network','host','--cpus','16','--memory','256g','--shm-size','8g']
         for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):launch+=['--device','/dev/'+dev]
-        for mount in [str(root)+':/evidence',str(CANDIDATE)+':/candidate:ro',str(BASE/'b2-screenshot-r2-20261205/release/wheels')+':/base:ro',
+        for mount in [str(root)+':/evidence',str(helper_dir)+':/helpers:ro',str(CANDIDATE)+':/candidate:ro',str(BASE/'b2-screenshot-r2-20261205/release/wheels')+':/base:ro',
             str(native.parent)+':/native:ro',model_path+':/model:ro','/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro',
             '/usr/local/dcmi:/usr/local/dcmi:ro','/usr/local/sbin/npu-smi:/usr/local/bin/npu-smi:ro','/dev/null:/etc/ld.so.preload:ro']:
             launch+=['-v',mount]

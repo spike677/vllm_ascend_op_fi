@@ -133,7 +133,7 @@ def review_cleanup(root,internal,reply,members,bootstrap_path,kind):
         assert proof['baseline']['output_sha256']==proof['restored']['output_sha256'],'ROLE_OUTPUT_HASH_NOT_RESTORED'
         assert daily.flatten(proof['baseline']['output'])==daily.flatten(proof['restored']['output']),'ROLE_LOGITS_NOT_RESTORED'
     if read(root/'state.json').get('prefix_caching',False):
-        launch=(root/'launch.sh').read_text().split()
+        launch=read(root/'launch.json')
         assert '--enable-prefix-caching' in launch and '--no-enable-prefix-caching' not in launch,'ROLE_PREFIX_LAUNCH_MISMATCH'
         review_state_reset(clean,members)
     audit_members(proof['audit']['ranks'],members)
