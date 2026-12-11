@@ -1,6 +1,7 @@
 """Acceptance-only new-slot writer, real reader and before-free evidence."""
 import torch
 from .acceptance_trace import tensor_record
+from .kv_slot_access import read
 
 
 def prepare(runtime,site,cache,slots,notice,producer,replacement,reference):
@@ -8,7 +9,7 @@ def prepare(runtime,site,cache,slots,notice,producer,replacement,reference):
     if trace is None:return None
     trace.count_basis='owned_new_slot_write'
     index=torch.tensor(slots,dtype=torch.int64,device=cache.device)
-    original=cache.view(-1,*cache.shape[-2:]).index_select(0,index)
+    original=read(cache,index)
     count=len(slots)
     changed=replacement[:count].reshape_as(original)
     oracle=reference[:count].reshape_as(original)
@@ -25,7 +26,7 @@ def written(runtime,event,cache,slots):
     if event is None:return
     trace=runtime.acceptance_trace
     index=torch.tensor(slots,dtype=torch.int64,device=cache.device)
-    actual=tensor_record(cache.view(-1,*cache.shape[-2:]).index_select(0,index))
+    actual=tensor_record(read(cache,index))
     row=trace.events[event];row['actual_write']=actual
     # A real write has occurred, even if the writer produced unexpected bytes.
     trace.applied(event)
@@ -52,7 +53,7 @@ def restored(runtime,rid):
     for key in [key for key in runtime.kv_trace_events if key[1]==rid]:
         for event,cache,index in runtime.kv_trace_events[key]:
             if not runtime.acceptance_trace.events[event]['counts']['applied']:continue
-            value=cache.view(-1,*cache.shape[-2:]).index_select(0,index)
+            value=read(cache,index)
             try:runtime.acceptance_trace.restored(event,value,boundary='ACTUAL_ENGINE_BEFORE_FREE')
             except ValueError as error:
                 runtime.acceptance_trace.fail(event,str(error))

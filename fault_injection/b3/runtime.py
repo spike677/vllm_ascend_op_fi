@@ -676,6 +676,7 @@ class Runtime:
         self.vocabulary_guards = {}
         self.skipped_multi_request_frames = self.skipped_batch_frames = 0
         self.kv_ledger = None  # Never attribute an earlier owner's KV proofs to this cycle.
+        self.kv_layouts = {}
         try:
             if definition['kind'] in ('transient', 'logits', 'quant', 'input', 'rope', 'matmul', 'attention', 'sampling', 'vision', 'alias', 'communication'):
                 pass  # Dispatchers were installed once; owner/indices activate them.
@@ -698,11 +699,15 @@ class Runtime:
     def _activate_kv(self, pairs):
         require(not self.kv_ledger or not self.kv_ledger.entries, 'B3_KV_LIVE_LEASES')
         self.kv_ledger = SlotLedger(1 << 30,proof_limit=8192 if self.mode=='acceptance' else 256)
+        self.kv_layouts = {}
         for name,module in pairs:
             impl = module.impl
             t = impl.key_cache
-            require(isinstance(t,torch.Tensor) and t.dtype==torch.bfloat16 and t.ndim==4 and t.is_contiguous(),
+            require(isinstance(t,torch.Tensor) and t.dtype==torch.bfloat16 and t.ndim==4,
                     'B3_KV_WARMUP_CONTIGUOUS_BFLOAT16_REQUIRED')
+            if not t.is_contiguous():
+                from .kv_slot_access import bind_strided
+                self.kv_layouts[name] = bind_strided(self,module)
             require(getattr(impl,'kv_sharing_target_layer_name',None) is None, 'B3_KV_SHARED_CACHE_UNSUPPORTED')
             if t.device.type == 'npu':
                 import torch_npu
@@ -989,6 +994,7 @@ class Runtime:
                     skipped_no_destination=getattr(self, 'skipped_no_destination', 0),
                     snapshot_bytes=sum(s.size for s in self.snapshots)+(self.kv_ledger.bytes if self.kv_ledger else 0),
                     kv_peak_snapshot_bytes=self.kv_ledger.peak_bytes if self.kv_ledger else 0,
+                    kv_layouts=getattr(self,'kv_layouts',{}),
                     kv_restore_proofs=self.kv_ledger.proofs if self.kv_ledger else [],
                     kv_proof_records_total=self.kv_ledger.proof_records_total if self.kv_ledger else 0,
                     kv_proof_records_dropped=self.kv_ledger.proof_records_dropped if self.kv_ledger else 0,

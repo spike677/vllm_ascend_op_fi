@@ -28,11 +28,13 @@ class SlotLedger:
     def capture(self, site, cache, slot_ids, notice, validation):
         import torch
         rid, generation = notice['request_id'], notice['request_generation']
-        if cache.ndim != 4 or not cache.is_contiguous() or cache.dtype != torch.bfloat16:
-            raise ValueError('B3_KV_CONTIGUOUS_BFLOAT16_4D_REQUIRED')
+        from .kv_slot_access import validate, read
+        validate(cache)
         if not slot_ids or len(set(slot_ids)) != len(slot_ids) or min(slot_ids) < 0 or max(slot_ids) >= cache.shape[0]*cache.shape[1]:
             raise ValueError('B3_KV_SLOT_BOUNDS')
         allocation = notice['allocation_block_size']
+        if type(allocation) is not int or allocation <= 0 or allocation % cache.shape[1]:
+            raise ValueError('B3_KV_ALLOCATION_KERNEL_BLOCK_RATIO')
         owned = {page for group, page in notice['pages'] if group == notice['group_id']}
         if any(slot//allocation not in owned for slot in slot_ids):
             raise ValueError('B3_KV_SLOT_NOT_OWNED')
@@ -46,8 +48,7 @@ class SlotLedger:
         if self.bytes + size > self.budget:
             raise ValueError('B3_KV_NEW_SLOT_BUDGET')
         index = torch.tensor(slot_ids, dtype=torch.int64, device=cache.device)
-        flat = cache.view(-1, cache.shape[2], cache.shape[3])
-        saved = flat.index_select(0, index)
+        saved = read(cache, index)
         if entry is None:
             entry = dict(cache=cache, identity=self.identity(cache), generation=generation,
                          slots=set(), writes=[], saved_slot_ids=[], read_count=torch.zeros((),dtype=torch.int64,device=cache.device))
@@ -92,11 +93,13 @@ class SlotLedger:
 
     def release(self, notice):
         import torch
+        from .kv_slot_access import read, write, validate
         rid = notice['request_id']
         selected = [(key,e) for key,e in self.entries.items() if key[1] == rid]
         owned = {page for group,page in notice['pages'] if group == notice['group_id']}
         # Prevalidate the entire request before writing any restoration bytes.
         for key,e in selected:
+            validate(e['cache'])
             if e['generation'] != notice['request_generation'] or e['identity'] != self.identity(e['cache']):
                 raise RuntimeError('B3_KV_FREE_GENERATION_OR_STORAGE_CHANGED')
             if any(slot//notice['allocation_block_size'] not in owned for slot in e['slots']):
@@ -107,10 +110,9 @@ class SlotLedger:
                 raise RuntimeError('B3_KV_REAL_CACHE_CONSUMER_MISSING')
         proofs = []
         for key,e in selected:
-            flat=e['cache'].view(-1,e['cache'].shape[2],e['cache'].shape[3])
             for index,saved,valid,size in e['writes']:
-                flat.index_copy_(0,index,saved)
-                restored=flat.index_select(0,index)
+                write(e['cache'],index,saved)
+                restored=read(e['cache'],index)
                 # Integer views compare NaN payloads and signed zeros exactly.
                 if not torch.equal(saved.view(torch.int16),restored.view(torch.int16)):
                     raise RuntimeError('B3_KV_NEW_SLOT_BYTES_NOT_RESTORED')
