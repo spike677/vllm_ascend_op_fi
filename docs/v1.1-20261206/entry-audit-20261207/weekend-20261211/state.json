@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T12:24:09.726741+00:00",
+  "updated_at": "2026-12-11T12:54:25.832134+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "IN_PROGRESS",
@@ -16,8 +16,12 @@
   "C3": "PENDING",
   "D": "WAIT_A4",
   "E": {
-    "status": "026_COMPLETED_NEXT_WAIT_IDLE",
-    "next": "0.30.post2 A2/A3"
+    "status": "030_POST2_A2_PULLING",
+    "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a2-r2",
+    "pid": 1816157,
+    "existing_data_deleted": false,
+    "first_attempt": "FAILED_BEFORE_DOWNLOAD_OLD_DOCKER_PLATFORM_FLAG",
+    "retry_count": 1
   },
   "reservation": {
     "pid": 1153272,
@@ -70,14 +74,27 @@
   "A2_progress": {
     "glm_norm_variants": 3,
     "glm_negative_variants": 30,
-    "glm_incomplete_variants": 25,
+    "glm_incomplete_variants": 2,
     "images": 2,
     "frozen": false,
     "glm_mlp_variants": 2,
     "mlp_runtime_commit": "5535ff24d",
     "variant_gate_commit": "ac747d038",
     "variant_gate_cpu": 19,
-    "glm_activation_variants": 7
+    "glm_activation_variants": 7,
+    "glm_kv_variants": 12,
+    "kv_runtime_commit": "bdbc420f0",
+    "kv_cpu": 44,
+    "glm_head_variants": 5,
+    "latest_targeted_cpu": 48,
+    "glm_attention_variants": 2,
+    "glm_sampling_v1_variants": 1,
+    "glm_negative_counts": {
+      "026": 33,
+      "qwen4": 34
+    },
+    "attention_runtime_commit": "df5aee1ee",
+    "sampling_runtime_commit": "34a01f582"
   },
   "matmul_fix": {
     "commit": "64aa01553",

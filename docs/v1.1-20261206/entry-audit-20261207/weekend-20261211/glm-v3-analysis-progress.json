@@ -1,89 +1,201 @@
 {
   "status": "INCOMPLETE_NOT_FROZEN",
+  "updated_at": "2026-12-11T12:54:25.612795+00:00",
   "models": {
     "GLM-4-9B-0414": {
-      "images": 2,
-      "total_variants": 67,
-      "compiled_by_group": {
-        "negative": [
-          "b3.row10.batch_scale_crowding",
-          "b3.row10.scale_overestimate",
-          "b3.row11.activation_requant",
-          "b3.row14.key_floating_quant.head_pre",
-          "b3.row14.key_floating_quant.token_pre",
-          "b3.row14.key_integer_quant.head_pre",
-          "b3.row14.key_integer_quant.token_pre",
-          "b3.row16.visual_compute_precision",
-          "b3.row17.spatial_padding",
-          "b3.row17.visual_output_gain",
-          "b3.row2.weight_bit_corruption",
-          "b3.row2.weight_requant",
-          "b3.row20.input_buffer_swap",
-          "b3.row20.visual_operand_cast",
-          "b3.row20.visual_operand_quant",
-          "b3.row21.weight_scale_corruption",
-          "b3.row22.position_row_swap",
-          "b3.row31.requant_path",
-          "b3.row31.scale_transfer_corruption",
-          "b3.row32.visual_compute_precision",
-          "b3.row32.visual_input_quant",
-          "b3.row37.rounding_bias",
-          "b3.row39.accumulation_range",
-          "b3.row6.position_clip",
-          "b3.row7.projection_input_loss",
-          "b3.row9.quant_saturation",
-          "generic.weight.bitflip_sign",
-          "generic.weight.precision",
-          "generic.weight.random",
-          "generic.weight.zero"
-        ],
-        "norm": [
-          "b3.row18.norm_output",
-          "b3.row30.norm_variance_over",
-          "b3.row30.norm_variance_under"
-        ],
-        "mlp": [
-          "b3.row3.activation_precision",
-          "b3.row7.mlp_contribution_loss"
-        ],
-        "activation": [
-          "generic.activation.bitflip_exponent",
-          "generic.activation.bitflip_sign",
-          "generic.activation.inf",
-          "generic.activation.nan",
-          "generic.activation.precision",
-          "generic.activation.random",
-          "generic.activation.zero"
-        ]
-      },
-      "pending_analysis": [
-        "b3.row12.vocabulary_collapse",
-        "b3.row14.key_floating_quant.head_post",
-        "b3.row14.key_floating_quant.token_post",
-        "b3.row14.key_integer_quant.head_post",
-        "b3.row14.key_integer_quant.token_post",
-        "b3.row15.alias_write_loss",
-        "b3.row19.accumulation_precision",
-        "b3.row23.nonfinite_projection",
-        "b3.row24.sampling_noise_bias",
-        "b3.row26.attention_destination",
-        "b3.row28.attention_denominator_proxy",
-        "b3.row38.communication_quant.entry",
-        "b3.row38.communication_quant.native",
-        "b3.row40.kv_misdirect.cross_block",
-        "b3.row40.kv_misdirect.in_block",
-        "b3.row41.kv_tail_corruption",
-        "generic.kv.bitflip_exponent",
-        "generic.kv.bitflip_sign",
-        "generic.kv.nan",
-        "generic.kv.precision",
-        "generic.kv.random",
-        "generic.kv.zero",
-        "generic.logits.inf",
-        "generic.logits.nan",
-        "generic.logits.random"
-      ]
+      "images": {
+        "026": {
+          "total_variants": 67,
+          "compiled_by_group": {
+            "negative": [
+              "b3.row10.batch_scale_crowding",
+              "b3.row10.scale_overestimate",
+              "b3.row11.activation_requant",
+              "b3.row14.key_floating_quant.head_pre",
+              "b3.row14.key_floating_quant.token_pre",
+              "b3.row14.key_integer_quant.head_pre",
+              "b3.row14.key_integer_quant.token_pre",
+              "b3.row16.visual_compute_precision",
+              "b3.row17.spatial_padding",
+              "b3.row17.visual_output_gain",
+              "b3.row2.weight_bit_corruption",
+              "b3.row2.weight_requant",
+              "b3.row20.input_buffer_swap",
+              "b3.row20.visual_operand_cast",
+              "b3.row20.visual_operand_quant",
+              "b3.row21.weight_scale_corruption",
+              "b3.row22.position_row_swap",
+              "b3.row26.attention_destination",
+              "b3.row31.requant_path",
+              "b3.row31.scale_transfer_corruption",
+              "b3.row32.visual_compute_precision",
+              "b3.row32.visual_input_quant",
+              "b3.row37.rounding_bias",
+              "b3.row38.communication_quant.entry",
+              "b3.row38.communication_quant.native",
+              "b3.row39.accumulation_range",
+              "b3.row6.position_clip",
+              "b3.row7.projection_input_loss",
+              "b3.row9.quant_saturation",
+              "generic.weight.bitflip_sign",
+              "generic.weight.precision",
+              "generic.weight.random",
+              "generic.weight.zero"
+            ],
+            "norm": [
+              "b3.row18.norm_output",
+              "b3.row30.norm_variance_over",
+              "b3.row30.norm_variance_under"
+            ],
+            "mlp": [
+              "b3.row3.activation_precision",
+              "b3.row7.mlp_contribution_loss"
+            ],
+            "activation": [
+              "generic.activation.bitflip_exponent",
+              "generic.activation.bitflip_sign",
+              "generic.activation.inf",
+              "generic.activation.nan",
+              "generic.activation.precision",
+              "generic.activation.random",
+              "generic.activation.zero"
+            ],
+            "kv": [
+              "b3.row14.key_floating_quant.head_post",
+              "b3.row14.key_floating_quant.token_post",
+              "b3.row14.key_integer_quant.head_post",
+              "b3.row14.key_integer_quant.token_post",
+              "b3.row40.kv_misdirect.cross_block",
+              "b3.row40.kv_misdirect.in_block",
+              "generic.kv.bitflip_exponent",
+              "generic.kv.bitflip_sign",
+              "generic.kv.nan",
+              "generic.kv.precision",
+              "generic.kv.random",
+              "generic.kv.zero"
+            ],
+            "head": [
+              "b3.row12.vocabulary_collapse",
+              "b3.row19.accumulation_precision",
+              "generic.logits.inf",
+              "generic.logits.nan",
+              "generic.logits.random"
+            ],
+            "attention": [
+              "b3.row15.alias_write_loss",
+              "b3.row28.attention_denominator_proxy"
+            ],
+            "sampling": [
+              "b3.row24.sampling_noise_bias"
+            ]
+          },
+          "pending_analysis": [
+            "b3.row23.nonfinite_projection",
+            "b3.row41.kv_tail_corruption"
+          ],
+          "compiled_variants": 65
+        },
+        "qwen4": {
+          "total_variants": 67,
+          "compiled_by_group": {
+            "negative": [
+              "b3.row10.batch_scale_crowding",
+              "b3.row10.scale_overestimate",
+              "b3.row11.activation_requant",
+              "b3.row14.key_floating_quant.head_pre",
+              "b3.row14.key_floating_quant.token_pre",
+              "b3.row14.key_integer_quant.head_pre",
+              "b3.row14.key_integer_quant.token_pre",
+              "b3.row16.visual_compute_precision",
+              "b3.row17.spatial_padding",
+              "b3.row17.visual_output_gain",
+              "b3.row2.weight_bit_corruption",
+              "b3.row2.weight_requant",
+              "b3.row20.input_buffer_swap",
+              "b3.row20.visual_operand_cast",
+              "b3.row20.visual_operand_quant",
+              "b3.row21.weight_scale_corruption",
+              "b3.row22.position_row_swap",
+              "b3.row24.sampling_noise_bias",
+              "b3.row26.attention_destination",
+              "b3.row31.requant_path",
+              "b3.row31.scale_transfer_corruption",
+              "b3.row32.visual_compute_precision",
+              "b3.row32.visual_input_quant",
+              "b3.row37.rounding_bias",
+              "b3.row38.communication_quant.entry",
+              "b3.row38.communication_quant.native",
+              "b3.row39.accumulation_range",
+              "b3.row6.position_clip",
+              "b3.row7.projection_input_loss",
+              "b3.row9.quant_saturation",
+              "generic.weight.bitflip_sign",
+              "generic.weight.precision",
+              "generic.weight.random",
+              "generic.weight.zero"
+            ],
+            "norm": [
+              "b3.row18.norm_output",
+              "b3.row30.norm_variance_over",
+              "b3.row30.norm_variance_under"
+            ],
+            "mlp": [
+              "b3.row3.activation_precision",
+              "b3.row7.mlp_contribution_loss"
+            ],
+            "activation": [
+              "generic.activation.bitflip_exponent",
+              "generic.activation.bitflip_sign",
+              "generic.activation.inf",
+              "generic.activation.nan",
+              "generic.activation.precision",
+              "generic.activation.random",
+              "generic.activation.zero"
+            ],
+            "kv": [
+              "b3.row14.key_floating_quant.head_post",
+              "b3.row14.key_floating_quant.token_post",
+              "b3.row14.key_integer_quant.head_post",
+              "b3.row14.key_integer_quant.token_post",
+              "b3.row40.kv_misdirect.cross_block",
+              "b3.row40.kv_misdirect.in_block",
+              "generic.kv.bitflip_exponent",
+              "generic.kv.bitflip_sign",
+              "generic.kv.nan",
+              "generic.kv.precision",
+              "generic.kv.random",
+              "generic.kv.zero"
+            ],
+            "head": [
+              "b3.row12.vocabulary_collapse",
+              "b3.row19.accumulation_precision",
+              "generic.logits.inf",
+              "generic.logits.nan",
+              "generic.logits.random"
+            ],
+            "attention": [
+              "b3.row15.alias_write_loss",
+              "b3.row28.attention_denominator_proxy"
+            ]
+          },
+          "pending_analysis": [
+            "b3.row23.nonfinite_projection",
+            "b3.row41.kv_tail_corruption"
+          ],
+          "compiled_variants": 65
+        }
+      }
     }
+  },
+  "input_sha256": {
+    "glm-negative-semantic-review-v3.json": "f0d45915d93ce8faa76a216478f408634ef4f411fd9e2f87fa62a0bcaecd7406",
+    "glm-norm-semantic-review-v3.json": "0a07f1d0911b43bf7f9d83245db3e4c9b2c452ab3142b84cc1624299c6014704",
+    "glm-mlp-semantic-review-v3.json": "8ba49955fd5a45724a98b3389c20ca6eef5c3595da0c4a6399e000ecf33d0a6a",
+    "glm-activation-semantic-review-v3.json": "c70765652df2ea52a0d5b96423c3cdefc41c817e5091741422c1712a2f2822e7",
+    "glm-kv-semantic-review-v3.json": "81a366a44b290d39fb4c2d12e7d877c4840e95ab9d783389b00ac715bb52ec62",
+    "glm-head-semantic-review-v3.json": "a095cd66ad346604c5cdc3491d8b407f011b18629470e3c3f2db4c96a2a424bf",
+    "glm-attention-semantic-review-v3.json": "e3ad4cf810110c1f463420bfbfa8632927146e970c867f989af36e57906cf3a8",
+    "glm-sampling-semantic-review-v3.json": "fc317942f6fb553c3c31ab39851d89719b4baf6403a795b6c49c5c35a1f8c396"
   },
   "incomplete_is_not_unknown_or_closed": true,
   "qualification_granted": false

@@ -26,7 +26,7 @@ def main(product):
     cfg=json.loads(cfgpath.read_bytes());headers=json.loads(headerpath.read_bytes())
     assert cfg['architectures']==['Glm4ForCausalLM'] and not cfg.get('quantization_config')
     assert set(headers['dtypes'])=={'BF16'} and headers['read_only'] is True
-    paths=[product/'fault_injection/b3'/n for n in ('weights.py','quant.py','role_binding.py','role_profiles.py','rope.py')]
+    paths=[product/'fault_injection/b3'/n for n in ('weights.py','quant.py','role_binding.py','role_profiles.py','rope.py','sampling.py','composition_gate.py','row26.py')]
     # These exact guards, not a model-name heuristic, make the exclusions decisive.
     assert 'weight.dtype == torch.int8' in paths[0].read_text()
     assert "type(scheme).__name__!='AscendW8A8DynamicLinearMethod'" in paths[1].read_text()
@@ -63,6 +63,20 @@ def main(product):
             elif role=='attention.rope' or (kind=='kv' and definition.get('scale_source')=='pre'):
                 state='ADAPTER_MISSING';reason='GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer.'
                 fact='Glm4Attention calls rotary_emb(positions,q,k), is_neox_style=False. rope.validate requires the reviewed rope.attention source, and RopeMode intercepts triton_split_qkv_rmsnorm_mrope; no GLM path is implemented.'
+            elif role=='sampler.exponential_noise' and image=='qwen4':
+                assert 'B3_V2_SAMPLER_NO_PYTHON_NOISE_OPERAND' in (product/'fault_injection/b3/sampling.py').read_text()
+                state='ADAPTER_MISSING';reason='The reviewed new-image V2 sampler creates categorical noise inside its kernel; the current Python exponential-noise provider explicitly rejects it.'
+                fact='sampling.validate rejects vllm.v1.worker.gpu.sample.sampler.Sampler before install. Changing logits or seed is not an equivalent exponential-noise boundary.'
+            elif contract['id']=='b3.row26.attention_destination':
+                code=(product/'fault_injection/b3/row26.py').read_text()
+                assert 'RESIDUAL_COLUMNS=5120' in code and cfg['hidden_size']==4096
+                state='ADAPTER_MISSING';reason='Current Native destination mapping fixes residual width at 5120; GLM residual width is 4096. C3 must replace the fixed geometry before this role can run.'
+                fact='row26.prepare requires residual.shape[1] == RESIDUAL_COLUMNS (5120), while this model configuration declares hidden_size=4096. Native ABI availability does not remove that explicit rejection.'
+            elif role=='tp.collective_buffers':
+                from fault_injection.b3.composition_gate import patterns_for_role
+                assert patterns_for_role(role)==[dict(adapter='missing',pattern='ROLE_COMPOSITION_ADAPTER_REQUIRED')]
+                state='ADAPTER_MISSING';reason='Communication implementations exist, but their all-worker-control and data-group composition is not connected to the shared prediction/runtime gate yet; batch C2 must add that connection.'
+                fact='patterns_for_role(tp.collective_buffers) returns the undeclared missing adapter. This is a current composition wiring gap, not an absence of TP communication in GLM.'
             if state is None:continue
             review=dict(contract=contract['id'],graph_sha256=digest(graph),specifications_sha256=digest(specs),
                 implementation=graph['root'],image_digest=graph['image_digest'],context_sha256=digest(context),

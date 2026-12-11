@@ -17,7 +17,8 @@ def main(root):
         if result.code:raise
     start=time.monotonic();report=json.loads((root/'no-device.json').read_bytes())
     selected=list(TESTS)
-    for module in ('test_matmul_sample','test_matmul_transport','test_composition_prediction','test_v3_generated_wiring'):
+    for module in ('test_matmul_sample','test_matmul_transport','test_composition_prediction','test_v3_generated_wiring',
+                   'test_dense_mlp_protocol','test_paged_kv_protocol','test_head_protocol','test_sampling_protocol'):
         if (root/'source/experiments/v11_20261206'/ (module+'.py')).is_file():selected.append(module)
     suite=unittest.defaultTestLoader.loadTestsFromNames(selected);result=unittest.TextTestRunner(verbosity=2).run(suite)
     report['p3_core']=dict(tests=result.testsRun,failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped),

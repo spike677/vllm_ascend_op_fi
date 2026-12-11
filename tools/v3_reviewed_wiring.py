@@ -18,7 +18,9 @@ DOC=ROOT/'docs/v1.1-20261206/entry-audit-20261207'
 def augment(image, roles, declarations):
     folder=DOC/'weekend-20261211'
     review_paths=[folder/name for name in ('glm-norm-semantic-review-v3.json','glm-mlp-semantic-review-v3.json',
-                                         'glm-activation-semantic-review-v3.json')]
+                                         'glm-activation-semantic-review-v3.json','glm-kv-semantic-review-v3.json',
+                                         'glm-head-semantic-review-v3.json','glm-attention-semantic-review-v3.json',
+                                         'glm-sampling-semantic-review-v3.json')]
     review_paths=[p for p in review_paths if p.exists()]
     if not review_paths:return {}
     contracts={r['id']:r for r in json.loads((folder/'boundary-contracts-v3.json').read_bytes())['contracts']}
@@ -38,16 +40,28 @@ def augment(image, roles, declarations):
     packets=[]
     for review_path in review_paths:
         data=json.loads(review_path.read_bytes());selected_specs=list(specs)
+        selected_graph=graph
+        if data.get('graph_archive'):
+            assert Path(data['graph_archive']).name==data['graph_archive']
+            assert Path(data['graph_receipt']).name==data['graph_receipt']
+            extra_archive=folder/data['graph_archive']
+            extra_receipt=json.loads((folder/data['graph_receipt']).read_bytes())
+            assert hashlib.sha256(extra_archive.read_bytes()).hexdigest()==extra_receipt['archive_sha256']
+            with zipfile.ZipFile(extra_archive) as z:extra_raw=z.read(image+'.json')
+            assert hashlib.sha256(extra_raw).hexdigest()==extra_receipt['graphs'][image]['sha256']
+            selected_graph=json.loads(extra_raw)
+            for relative,expected in selected_graph['source_files'].items():
+                assert hashlib.sha256((SOURCE/image/relative).read_bytes()).hexdigest()==expected
         if data.get('specification_supplement'):
             extra=json.loads((folder/data['specification_supplement']).read_bytes())
             from framework_analysis.composition_v3 import digest
             assert extra['base_sha256']==digest(specs),'V3_SUPPLEMENT_BASE_CHANGED'
             selected_specs+=extra['entries']
-        packets.extend((review_path,selected_specs,p) for p in data['results'])
-    for review_path,selected_specs,packet in packets:
+        packets.extend((review_path,selected_specs,selected_graph,p) for p in data['results'])
+    for review_path,selected_specs,selected_graph,packet in packets:
         if packet['image']!=image:continue
         review=packet['review'];contract=contracts[packet['internal_name']]
-        facts=compile_facts(contract,graph,selected_specs,review)
+        facts=compile_facts(contract,selected_graph,selected_specs,review)
         assert facts==packet['facts'],'V3_COMPILED_FACTS_DRIFT'
         assert all(p['state']=='MATCHED' for p in facts['conditions'].values()),'V3_ROLE_NOT_COMPOSABLE'
         role=contract['role'];assert role in roles
@@ -56,10 +70,13 @@ def augment(image, roles, declarations):
         proof=dict(conditions=facts['conditions'],source_evidence=review['source_evidence'],
             runtime_requirements=[],source_review_sha256=hashlib.sha256(review_path.read_bytes()).hexdigest(),
             binding_scope=review['selection'],qualification_granted=False)
-        if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation'):
+        if review.get('runtime_requirement'):
+            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling')
+            proof['runtime_requirements']=[review['runtime_requirement']]
+        if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.full_attention_backend'):
             components={b['component'] for b in review['boundaries'].values()}
             proof['protocols']=[s for s in selected_specs if s['image']==image and s['component'] in components]
-            if role!='decoder.generic_activation':
+            if role in ('decoder.mlp_output','decoder.swiglu_output'):
                 proof['runtime_requirements']=['dense_unquantized_glm_mlp_helper' if image=='qwen4' else 'dense_unquantized_glm_mlp']
             for spec in proof['protocols']:
                 for ref in spec['source_evidence']:
