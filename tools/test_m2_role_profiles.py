@@ -6,6 +6,21 @@ from p3_role_profiles import verify_long_prompt,merge_provenance,configure_kv_wi
 
 
 class LongPromptTests(unittest.TestCase):
+    def test_native_preload_is_dedicated_sha_checked_and_after_install(self):
+        from p3_role_profiles import configure_native_collective,HCCL_SHA
+        shell='unset LD_PRELOAD\npip install wheel\nexec python -P -m dcatpfi_tools.b3_serve "$@"\n'
+        library=Path.cwd()/'native/libb3_hccl_quant.so'
+        name='comm.allreduce_quant.native'
+        out,mounts=configure_native_collective(shell,[name],library,HCCL_SHA)
+        self.assertLess(out.index('pip install'),out.index('export LD_PRELOAD'))
+        self.assertIn(':ro',mounts[0]);self.assertIn(HCCL_SHA,out)
+        for names in (None,[],['norm.output_gain'],[name,'norm.output_gain']):
+            self.assertEqual(configure_native_collective(shell,names,library,None),(shell,[]))
+        with self.assertRaisesRegex(AssertionError,'HCCL_ARTIFACT_CHANGED'):
+            configure_native_collective(shell,[name],library,'0'*64)
+        with self.assertRaisesRegex(AssertionError,'HCCL_SERVICE_ENTRY_REQUIRED'):
+            configure_native_collective('wrong entry',[name],library,HCCL_SHA)
+
     def test_mla_negative_kv_names_do_not_install_full_attention_barrier(self):
         args=['--enforce-eager'];shell='export DCAT_B3_AUTHORITY=dedicated-candidate\n'
         names=['kv.key_quant.int4.token_post','mlp.contribution_loss']

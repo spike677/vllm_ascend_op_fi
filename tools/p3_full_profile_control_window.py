@@ -351,6 +351,9 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
         if profile=='026':shell=shell.replace('VLLM_USE_V2_MODEL_RUNNER=1','VLLM_USE_V2_MODEL_RUNNER=0')
         args=configure_args(args,model)
         args,shell=p3_role_profiles.configure_kv_window(args,shell,requested_names,model=model)
+        hccl=BASE/p3_role_profiles.HCCL_RELATIVE
+        shell,hccl_mounts=p3_role_profiles.configure_native_collective(shell,requested_names,hccl,
+            digest(hccl) if requested_names==['comm.allreduce_quant.native'] else None)
         (root/'launch.sh').write_text(shell)
         launch=['docker','run','--runtime','runc','--name',name,'--label','owner=demoncat','--label','dcat.task=daily-20261209','--network','host','--cpus','16','--memory','256g','--shm-size','8g']
         for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):launch+=['--device','/dev/'+dev]
@@ -358,6 +361,7 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
             str(native.parent)+':/native:ro',model_path+':/model:ro','/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro',
             '/usr/local/dcmi:/usr/local/dcmi:ro','/usr/local/sbin/npu-smi:/usr/local/bin/npu-smi:ro','/dev/null:/etc/ld.so.preload:ro']:
             launch+=['-v',mount]
+        for mount in hccl_mounts:launch+=['-v',mount]
         if profile=='026':
             for mount in json.loads((BASE/'daily-20261209/overlay-026.json').read_bytes()):launch+=['-v',mount]
         launch+=['--entrypoint','bash',IMAGE,'/evidence/launch.sh']+args;w.save('launch.json',launch)

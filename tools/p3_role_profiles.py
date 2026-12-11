@@ -72,3 +72,19 @@ def verify_long_prompt(root,request):
     assert type(count) is int and 4096<count and count+body['max_tokens']<=8192,'ROPE_CLIP_THRESHOLD_OR_CONTEXT_NOT_MET'
     assert len(reply['tokens'])==count,'ROPE_TOKENIZE_COUNT_MISMATCH'
     assert reply['tokens']==body['prompt'],'ROPE_TOKENIZER_IDENTITY_DRIFT'
+
+
+HCCL_SHA = '379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17'
+HCCL_RELATIVE = 'b3-pilot-minimal-r1-20261205/candidates/full-c22/native/libb3_hccl_quant.so'
+
+def configure_native_collective(shell,selected_names,library,actual_sha):
+    """Preload only in a dedicated Native trial; all mixed/ordinary queues unchanged."""
+    if selected_names != ['comm.allreduce_quant.native']:return shell,[]
+    assert actual_sha==HCCL_SHA,'HCCL_ARTIFACT_CHANGED'
+    library=Path(library)
+    assert library.is_absolute() and library.name=='libb3_hccl_quant.so','HCCL_LIBRARY_PATH'
+    marker='exec python -P -m dcatpfi_tools.b3_serve "$@"'
+    assert shell.count(marker)==1,'HCCL_SERVICE_ENTRY_REQUIRED'
+    exports=('export DCAT_B3_HCCL_LIBRARY=/native-hccl/libb3_hccl_quant.so DCAT_B3_HCCL_SHA256='+HCCL_SHA+'\n'
+             'export LD_PRELOAD=/native-hccl/libb3_hccl_quant.so DCAT_B3_HCCL_AUDIT_DIR=/evidence DCAT_B3_HCCL_ENTRY_AUDIT=1\n')
+    return shell.replace(marker,exports+marker),[str(library.parent)+':/native-hccl:ro']
