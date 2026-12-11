@@ -1,0 +1,62 @@
+{
+  "status": "PASSED",
+  "mode": "STATE_RESET",
+  "same_worker_boots": true,
+  "ranks": [
+    {
+      "rank": 0,
+      "boot_id": "73e39fb382274c3b94ecaf5716e1d053",
+      "views": 101,
+      "logical_bytes": 35190636544,
+      "qsa_layers": 10,
+      "gdn_layers": 30,
+      "all_views_zero_verified": true,
+      "old_snapshot_written": false,
+      "sources": {
+        "vllm.v1.worker.utils": "cdfcaa1dec57a2ce8751bed12aa21cbca10b2131ca66ee2dda86ec1076e7f753",
+        "vllm.v1.kv_cache_interface": "93b5400d321a721d2b117ea0eeb528c867588e1bb2fc05b0cfc57eb7a8774e35",
+        "vllm_ascend.worker.v2.model_runner": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066",
+        "vllm_ascend.core.kv_cache_compat": "a70b4cfce846d8405c037782efbf9cba6f2397d70b41aa0d05897402f7508527",
+        "vllm.models.qwen4_exp.common.qsa_indexer": "c22cccf9673909554ebe932ab62d4baa2440010fa104fcb933f0db4573950fb4",
+        "vllm_ascend.models.qwen4_exp.qsa": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f"
+      }
+    },
+    {
+      "rank": 1,
+      "boot_id": "9ce6bf287a0b4237bcc2a0804175210f",
+      "views": 101,
+      "logical_bytes": 35190636544,
+      "qsa_layers": 10,
+      "gdn_layers": 30,
+      "all_views_zero_verified": true,
+      "old_snapshot_written": false,
+      "sources": {
+        "vllm.v1.worker.utils": "cdfcaa1dec57a2ce8751bed12aa21cbca10b2131ca66ee2dda86ec1076e7f753",
+        "vllm.v1.kv_cache_interface": "93b5400d321a721d2b117ea0eeb528c867588e1bb2fc05b0cfc57eb7a8774e35",
+        "vllm_ascend.worker.v2.model_runner": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066",
+        "vllm_ascend.core.kv_cache_compat": "a70b4cfce846d8405c037782efbf9cba6f2397d70b41aa0d05897402f7508527",
+        "vllm.models.qwen4_exp.common.qsa_indexer": "c22cccf9673909554ebe932ab62d4baa2440010fa104fcb933f0db4573950fb4",
+        "vllm_ascend.models.qwen4_exp.qsa": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f"
+      }
+    }
+  ],
+  "health": {
+    "criteria_version": "PLAN-v1.1",
+    "method": "observed_fluctuation_function_check",
+    "passed": true,
+    "bitwise_proven": false,
+    "request_success": true,
+    "output_finite": true,
+    "fresh_request": true,
+    "calibration_sha256": "a6a0784c136a2f1ce7c0fe936ac06eed93ac04f3efabfc47e65a6f7ed5e2b3b1",
+    "output_changed": true,
+    "internal_recovery_claimed": false,
+    "interpretation": "Output check only; all-worker cleanup and polluted-state evidence remain required."
+  },
+  "qualification_granted": false,
+  "files": {
+    "b3.row9.quant_saturation.json": "33ac8a350b384ba836039cc94b8318bbe11d6d8d6847f798c8d78df72b7f5197",
+    "b3.row9.quant_saturation-bootstrap.json": "f6a68633e616e1924706cb611ac2f1d92c01a4eba5b74d9a36cc7921977ec3d3",
+    "actual-workers.json": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad"
+  }
+}

@@ -34,3 +34,7 @@
 ## 磁盘
 
 `docker-inventory.json` 记录 DockerRootDir=/home/docker-system，09:55 UTC 可用 108389269504 字节。只是一刻的快照，下载前重新查询。当前优先实机窗口，不满足“没有运行或即将启动窗口”的下载条件。
+
+## 官方 registry 元数据核验
+
+四个 tag 的 ARM64 manifest digest 已直接核验，详见 `official-image-metadata-20261211.json`。0.26 A2 的 digest 和 image ID 与 124 现有镜像完全一致，可复用现有镜像，无需重拉；0.26 A3 和 0.30 post2 A2/A3 尚未下载。此检查只下载 manifest/config，未下载镜像层。压缩层分别约 6.72/6.71/8.82/8.81 GB，不能当作解压所需空间；实际 pull 前仍检查解压、提取物、10 GiB 窗口预留和 5 GiB 余量。

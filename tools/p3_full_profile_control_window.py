@@ -400,7 +400,7 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
                 import p3_isolated_trials
                 p3_isolated_trials.run(w,m,REGISTRY['recipes'],remaining,save,root,helper_dir/'p3-isolated-plan.json')
             else:
-                p3_live_checks.run(w,m,q,REGISTRY['recipes'],remaining,first,save,root,helper_dir/'p3-target-reference.json',per_variant=group=='variants')
+                p3_live_checks.run(w,m,q,REGISTRY['recipes'],remaining,first,save,root,helper_dir/'p3-target-reference.json',per_variant=group=='variants',model=model)
             names=()
             durations=[]
             for index,public in enumerate(names):

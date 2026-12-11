@@ -4236,15 +4236,15 @@
     },
     "w52": {
       "state": {
-        "status": "STARTING",
+        "status": "PASSED",
         "started_at": "2026-12-11T09:58:55.742028+00:00",
         "container": "dcat-daily-w52",
         "source_manifest_sha256": "9a6c1890646e8126e67f85d470b9a571fe72a7b1463d5954a367a53cceb3a253",
         "candidate": "p3-core-qsa-reset-r1-20261211",
         "profile": "qwen4",
         "model": "qwen4",
-        "window_closed": false,
-        "isolation_removed": false,
+        "window_closed": true,
+        "isolation_removed": true,
         "max_window_seconds": 7200,
         "fault_active": false,
         "completed": [],
@@ -4257,9 +4257,80 @@
         "group": "roles",
         "planned_names": [],
         "remaining_names": [],
-        "heartbeat": "2026-12-11T10:02:01.660006+00:00",
-        "elapsed_seconds": 185.91801791999023,
-        "role_only": true
+        "heartbeat": "2026-12-11T10:09:34.309630+00:00",
+        "elapsed_seconds": 638.5676249209791,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 21,
+        "step1_seconds": 486.47597886499716,
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "selected_role_names": [
+          "quant.saturation"
+        ],
+        "item": "quant.saturation",
+        "role_trials_completed": 1,
+        "role_validated_count": 1,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [],
+        "ended_at": "2026-12-11T10:09:34.309600+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row9.quant_saturation",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w52-originals.tar.gz",
+        "sha256": "4d160881fb5ddf19549bb6de4b36baf91e36cbf898461e8a93e532c68e38dab9",
+        "files": 99
+      }
+    },
+    "w53": {
+      "state": {
+        "status": "FAILED",
+        "started_at": "2026-12-11T10:11:31.764470+00:00",
+        "container": "dcat-daily-w53",
+        "source_manifest_sha256": "b8744d5b66ad14484b7c440f13e278b54f802e1b69b99d4a594f2c9fe2b51457",
+        "candidate": "p3-core-scope1-r3-20261211",
+        "profile": "026",
+        "model": "qwen38",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T10:16:41.075799+00:00",
+        "elapsed_seconds": 309.3113483309862,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 64,
+        "step1_seconds": 308.7356296129874,
+        "phase": "cold_start_warmup",
+        "selected_role_names": [
+          "rope.position_row_swap",
+          "sampling.noise_bias"
+        ],
+        "first_error": "URLError:<urlopen error [Errno 111] Connection refused>",
+        "ended_at": "2026-12-11T10:16:41.075772+00:00"
       },
       "items": [],
       "raw_role_receipts": [],
@@ -4271,5 +4342,5 @@
     }
   },
   "qualification_granted": false,
-  "updated_at": "2026-12-11T18:01:15.508611+08:00"
+  "updated_at": "2026-12-11T18:16:16.458238+08:00"
 }

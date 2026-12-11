@@ -11,7 +11,8 @@ import urllib.request
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('tag', choices=('v0.32.0rc1', 'qwen4-35b-a3b'))
+    parser.add_argument('tag', choices=('v0.32.0rc1', 'qwen4-35b-a3b',
+        'v0.26.0rc1', 'v0.26.0rc1-a3', 'v0.30.0.post2', 'v0.30.0.post2-a3'))
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)

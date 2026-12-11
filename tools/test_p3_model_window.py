@@ -4,6 +4,13 @@ import tempfile
 from unittest.mock import patch
 
 class ModelWindowTests(unittest.TestCase):
+    def test_v2lite_is_bound_to_frozen_trial_scope(self):
+        for image in ('026','qwen4'):
+            self.assertEqual(select('v2lite',image,['norm.output_gain']),'/home/haoran/models/DeepSeek-V2-Lite-W8A8')
+            for names in (None,['vision.compute_precision'],['unreviewed.name']):
+                with self.assertRaisesRegex(ValueError,'FROZEN_PREDICTION'):select('v2lite',image,names)
+        args=['--limit-mm-per-prompt','{"image":1}','--tensor-parallel-size','2']
+        self.assertEqual(configure_args(args,'v2lite'),['--tensor-parallel-size','2'])
     def test_cold_start_is_one_bounded_non_injection_request(self):
         calls=[]
         def rpc(action,payload):calls.append(action);return [{'rank':0,'ok':True,'value':{'members':[0]}}]

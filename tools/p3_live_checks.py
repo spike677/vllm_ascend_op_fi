@@ -106,7 +106,7 @@ def compare_bindings(reference, observed):
         differing_rows=[r for r in rows if not r['rpc_ok'] or not r['targets_equal']],qualification_granted=False)
 
 
-def run(w,m,q,registry,names,first,save,root,reference_path,*,per_variant=False):
+def run(w,m,q,registry,names,first,save,root,reference_path,*,per_variant=False,model='qwen38'):
     from fault_injection.b3.recipes import recipe
     from contract_foundation_window import zero
     (Path(root)/'p3-bindings').mkdir(parents=True,exist_ok=False)
@@ -122,7 +122,11 @@ def run(w,m,q,registry,names,first,save,root,reference_path,*,per_variant=False)
         observed[internal]=value
         w.save('p3-bindings/'+internal+'.json',value)
     reference=json.loads(Path(reference_path).read_bytes())
-    comparison=compare_bindings(reference,observed)
+    comparison=(compare_bindings(reference,observed) if model=='qwen38' else
+        dict(status='NOT_COMPARABLE_DIFFERENT_MODEL',model=model,reference_model='qwen38',
+             public_names=len({v['public_name'] for v in registry.values()}),
+             exact_target_rows=None,differing_rows=[],qualification_granted=False,
+             reason='No cross-model target-name equality score; use frozen model predictions and live bindings.'))
     w.save('p3-live-target-comparison.json',comparison)
     representatives={};pending={}
     for internal,entry in registry.items():
