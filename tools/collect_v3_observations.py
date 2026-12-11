@@ -22,6 +22,8 @@ def collect(root,review_path,prediction_path):
     for name,digest in read(root/'SHA256SUMS.json').items():
         path=(root/name).resolve()
         assert path.is_relative_to(root.resolve()) and sha(path)==digest,'ORIGINAL_CHANGED:'+name
+    images=[v for v in read(root/'launch.json') if isinstance(v,str) and v.startswith('sha256:') and len(v)==71]
+    assert len(images)==1,'EXACT_LAUNCH_IMAGE_REQUIRED'
     model=read(root/'model-selection.json')
     assert prediction['status']=='FROZEN_PROSPECTIVE_V3','PREDICTION_NOT_FROZEN'
     assert state['model']==model['model']==prediction['model'] and state['profile']==prediction['image'],'ENVIRONMENT_JOIN'
@@ -38,7 +40,7 @@ def collect(root,review_path,prediction_path):
         audit_members(read(folder/(internal+'-audit.json')),members)
         status=outcome(item)
         observations.append(dict(internal_name=internal,model=prediction['model'],image=prediction['image'],
-            model_config_sha256=model['config_sha256'],status=status,reviewed=True,
+            model_config_sha256=model['config_sha256'],image_digest=images[0],status=status,reviewed=True,
             receipt_sha256=item['receipt_sha256'],review_sha256=sha(review_path),
             source_manifest_sha256=state['source_manifest_sha256'],window=review['window'],
             window_started_at=state['started_at'],
