@@ -1490,7 +1490,9 @@
       "wheel_sha256": "bfacf3b2b4516269e433e1c7b3f26cfcfcd9657a0e688cc9c47241e0a7d2ac2e",
       "archive_sha256": "d09559b33347a74b1057c83d7f0f59b44e5bfda44135e54b8ed28ec237a299d3"
     },
-    "old_image_device_verified": true
+    "old_image_device_verified": true,
+    "new_image_state_reset_proven": true,
+    "new_image_injection_passed": true
   },
   "w79": {
     "status": "PARTIAL_PASS_INDEPENDENT_REVIEW",
@@ -1746,7 +1748,7 @@
     "elapsed_seconds": 367.329885463987
   },
   "w85": {
-    "status": "RUNNING",
+    "status": "INDEPENDENTLY_REVIEWED",
     "model": "v2lite",
     "profile": "qwen4",
     "candidate": "p3-core-v2-bindings-r2-20261212",
@@ -1817,7 +1819,15 @@
     ],
     "line": "D V2-Lite new image remaining initial",
     "retry_used": 0,
-    "rebuild_used": 0
+    "rebuild_used": 0,
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 531.3524944969977,
+    "counts": {
+      "PASSED": 9,
+      "REFUSED_BEFORE_ARM": 38,
+      "FAILED": 17
+    }
   },
   "D_moe_reader": {
     "status": "CPU_AND_INSTALLED_PASSED",
@@ -1825,6 +1835,64 @@
     "candidate": "p3-core-moe-reader-20261212",
     "cpu_tests": 1151,
     "cpu_skipped": 4,
+    "device_verified": true
+  },
+  "D_native_preparation": {
+    "status": "NO_DEVICE_PASSED_BOTH_IMAGES",
+    "library_sha256": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17",
+    "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/candidates/full-c22/native/libb3_hccl_quant.so",
+    "dedicated_window_only": true,
+    "actual_hccl_verified": false,
+    "no_existing_data_changed": true
+  },
+  "w86": {
+    "status": "PASSED_INDEPENDENT_REVIEW",
+    "model": "v2lite",
+    "profile": "qwen4",
+    "candidate": "p3-core-moe-reader-20261212",
+    "controller_pid": 965170,
+    "names": [
+      "norm.output_gain",
+      "norm.variance_over",
+      "norm.variance_under"
+    ],
+    "line": "D new image Norm precise MoE consumer repair",
+    "retry_used": 1,
+    "rebuild_used": 0,
+    "prior_window": "w83",
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 297.9403817639977
+  },
+  "D_head_group_repair": {
+    "status": "CPU_AND_INSTALLED_PASSED",
+    "candidate": "p3-core-head-group-20261212",
+    "source_commit": "4cefd1b9",
+    "cpu_tests": 1152,
+    "cpu_skipped": 4,
     "device_verified": false
+  },
+  "w87": {
+    "status": "RUNNING",
+    "model": "v2lite",
+    "profile": "qwen4",
+    "candidate": "p3-core-head-group-20261212",
+    "controller_pid": 1016958,
+    "names": [
+      "activation.bitflip_exponent",
+      "activation.bitflip_sign",
+      "activation.inf",
+      "activation.precision",
+      "activation.random",
+      "lm_head.vocabulary_collapse",
+      "lm_head.accumulation_precision",
+      "logits.inf",
+      "logits.nan",
+      "logits.random"
+    ],
+    "line": "D new image MoE activation consumer and standard TP head repairs",
+    "retry_used": 1,
+    "rebuild_used": 0,
+    "prior_window": "w85"
   }
 }
