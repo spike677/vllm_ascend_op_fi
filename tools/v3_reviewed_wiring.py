@@ -21,10 +21,10 @@ def augment(image, roles, declarations):
                                          'glm-activation-semantic-review-v3.json','glm-kv-semantic-review-v3.json',
                                          'glm-head-semantic-review-v3.json','glm-attention-semantic-review-v3.json',
                                          'glm-sampling-semantic-review-v3.json','glm-native-kv-semantic-review-v3.json',
-                                         'glm-last-projection-semantic-review-v3.json',
+                                         'glm-last-projection-semantic-review-v3.json','glm-collective-semantic-review-v3.json',
                                          'v2lite-head-semantic-review-v3.json','v2lite-norm-semantic-review-v3.json',
                                          'v2lite-weight-semantic-review-v3.json','v2lite-sampling-semantic-review-v3.json',
-                                         'v2lite-activation-semantic-review-v3.json')]
+                                         'v2lite-activation-semantic-review-v3.json','v2lite-collective-semantic-review-v3.json')]
     review_paths=[p for p in review_paths if p.exists()]
     if not review_paths:return {}
     contracts={r['id']:r for r in json.loads((folder/'boundary-contracts-v3.json').read_bytes())['contracts']}

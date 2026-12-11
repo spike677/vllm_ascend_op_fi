@@ -27,6 +27,7 @@ TYPES = {
 }
 # These are the reviewed architecture roles, not suffix-based class inference.
 ROLES = {
+    'tp.collective_buffers': ((), ('communication.TP_collective',)),
     'decoder.mlp_output': (('mlp',), ('Qwen3.8.effective_wiring',)),
     'decoder.generic_activation': (('norm', 'mlp', 'attention', 'gdn'), ('Norm.residual_branches', 'Qwen3.8.effective_wiring', 'GDN.recurrence')),
     'decoder.input_and_post_attention_norm': (('norm',), ('Norm.residual_branches',)),
@@ -78,6 +79,7 @@ def compile_rules(product):
                         if isinstance(node,ast.ClassDef):
                             model_types[module+'.'+node.name]=dict(path=ref['path'],sha256=ref['sha256'],line=node.lineno)
         for path in ('vllm/model_executor/custom_op.py', 'vllm/model_executor/layers/rotary_embedding.py',
+                     'vllm_ascend/distributed/device_communicators/npu_communicator.py',
                      'vllm/model_executor/layers/rotary_embedding/base.py',
                      'vllm/model_executor/layers/linear.py', 'vllm/model_executor/layers/layernorm.py',
                      'vllm/model_executor/layers/vocab_parallel_embedding.py',
@@ -112,7 +114,7 @@ def compile_rules(product):
             selected = [protocols[c] for c in components if c in protocols]
             assert selected, (image, role)
             roles[role] = dict(component_type=list(families), role=role,
-                selector=selectors[role],
+                selector=None if role=='tp.collective_buffers' else selectors[role],
                 implementations={k: v for k, v in types.items() if v['family'] in families},
                 protocols=selected, binding_phase='after_load_and_patches_before_arm',
                 qualification='UNVERIFIED_BINDING', qualification_granted=False)
