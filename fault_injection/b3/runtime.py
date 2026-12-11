@@ -336,7 +336,7 @@ class Runtime:
                     from .native import validate_residual_sources
                     validate_residual_sources(self)
                 composition=None
-                if self.component_registry is not None and definition['kind']!='communication':
+                if self.component_registry is not None:
                     composition=self.component_registry.preflight(definition,pairs)
                     if not composition['eligible_for_role_trial']:
                         raise ValueError('COMPOSITION_PREREQUISITES_MISSING:'+str(composition['missing']))

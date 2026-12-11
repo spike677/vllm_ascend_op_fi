@@ -36,10 +36,11 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(len(REGISTRY['images']),2)
         self.assertEqual(sum(len(v['protocols']) for v in REGISTRY['images'].values()),27)
         for image in REGISTRY['images'].values():
-            self.assertEqual(len(image['roles']),17)
+            self.assertEqual(len(image['roles']),18)
             for rule in image['roles'].values():
                 self.assertFalse(rule['qualification_granted'])
-                self.assertTrue(rule['selector'])
+                if rule['role']=='tp.collective_buffers':self.assertIsNone(rule['selector'])
+                else:self.assertTrue(rule['selector'])
                 for protocol in rule['protocols']:
                     for field in ('boundary','conditions','returns','producer','consumers','recovery','source_evidence'):
                         self.assertTrue(protocol[field],field)

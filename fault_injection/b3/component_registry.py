@@ -94,6 +94,10 @@ class ComponentRegistry:
         reviewed=rule.get('model_wiring',{}).get('reviewed_internal_names')
         if reviewed is not None and definition.get('name') not in reviewed:
             raise UnreviewedPath('M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:'+str(definition.get('name')))
+        if role=='tp.collective_buffers':
+            if len(pairs)!=1 or pairs[0][0]!='@tp':raise UnreviewedPath('M2_TP_TARGET_CHANGED')
+            from .collective_protocol import check
+            check(self,self.runner,pairs[0][1])
         model_refs=[]
         if self.model is not None:model_refs=[self.source(type(self.model))]
         sharing=True

@@ -8,6 +8,7 @@ import re
 CONDITIONS=('component_protocol','producer_consumer','sharing','unique_boundary','lifecycle_recovery')
 
 PATTERNS={
+ 'tp.collective_buffers':('communication',('actual_tp_all_reduce_buffer',)),
  'decoder.input_and_post_attention_norm':('norm',('plain_norm','add_norm')),
  'decoder.input_and_post_attention_norm.last_four_comparison':('norm',('plain_norm','add_norm')),
  'decoder.logits':('logits',('lm_head_to_sampler',)),
