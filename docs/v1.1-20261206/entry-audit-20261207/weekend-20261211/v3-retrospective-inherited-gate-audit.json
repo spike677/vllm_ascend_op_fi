@@ -5,7 +5,7 @@
   "prospective_scoring": false,
   "note": "Inherited static trial gates are not final enable decisions. Blanket M1 references cannot substitute for five v3 semantic proofs; live guards correctly refused the recorded unsupported boundaries.",
   "product_files": {
-    "fault_injection/b3/component_rules.py": "6796bdc02642f4b46f6eb0f77e6ef977b43346433fc353158f7af438eb11286f",
+    "fault_injection/b3/component_rules.py": "49da4adf5a87e5711abba6c364212ba0d7d458806fc00e3da3205ee1f0676518",
     "fault_injection/b3/composition_gate.py": "71c3f0a1989ea7a0e3447e9bacecf6f888c2165f60848f6d264eb15626f6ee2b",
     "fault_injection/b3/composition_prediction.py": "566e85aba18a40a6c12b4a8688675561a58bd79f5271e7675cc1a6c736849cac"
   },
@@ -29,27 +29,32 @@
     "026/qwen38": {
       "named_observations": 78,
       "OBSERVED_OPEN": 76,
-      "V3_SOURCE_JOIN": 70,
+      "V3_SOURCE_JOIN": 74,
       "inherited_gate_contradictions": 2,
-      "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 8,
+      "v3_calibration_complete": 74,
+      "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 4,
       "OBSERVED_CLOSED_BEFORE_WRITE": 2
     },
     "qwen4/qwen38": {
       "named_observations": 17,
       "OBSERVED_OPEN": 16,
-      "V3_SOURCE_JOIN": 12,
+      "V3_SOURCE_JOIN": 14,
       "inherited_gate_contradictions": 1,
-      "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 5,
-      "OBSERVED_CLOSED_BEFORE_WRITE": 1
+      "v3_calibration_complete": 15,
+      "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 3,
+      "OBSERVED_CLOSED_BEFORE_WRITE": 1,
+      "V3_SOURCE_NEGATIVE": 1
     },
     "qwen4/qwen4": {
       "named_observations": 15,
       "INCOMPLETE_OBSERVATION": 3,
       "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 8,
       "inherited_gate_contradictions": 6,
+      "v3_calibration_complete": 11,
       "OBSERVED_OPEN": 6,
       "V3_SOURCE_JOIN": 7,
-      "OBSERVED_CLOSED_BEFORE_WRITE": 6
+      "OBSERVED_CLOSED_BEFORE_WRITE": 6,
+      "V3_SOURCE_NEGATIVE": 6
     }
   },
   "observations": [
@@ -76,6 +81,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -102,6 +108,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -128,6 +135,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -154,6 +162,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -180,6 +189,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -206,6 +216,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -232,6 +243,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -258,6 +270,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -284,6 +297,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -310,6 +324,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -336,6 +351,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -362,6 +378,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -388,6 +405,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -414,6 +432,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -440,6 +459,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -466,6 +486,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -492,6 +513,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -518,6 +540,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -544,6 +567,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -570,6 +594,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -596,6 +621,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -622,6 +648,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -648,6 +675,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -674,6 +702,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -700,6 +729,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -726,6 +756,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -752,6 +783,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -778,6 +810,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -804,6 +837,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -830,6 +864,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -856,6 +891,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -882,6 +918,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -908,6 +945,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -934,6 +972,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -960,6 +999,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -986,6 +1026,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1012,6 +1053,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1038,6 +1080,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1064,6 +1107,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1090,6 +1134,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1116,6 +1161,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1142,6 +1188,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1168,6 +1215,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1194,6 +1242,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1220,6 +1269,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1240,13 +1290,14 @@
         "receipt_sha256": "ebae7e0b613a98f7d05a5f550882795980288707aae1e3b74109a445afc31ea8"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -1266,13 +1317,14 @@
         "receipt_sha256": "cffab81fe3f068d0331c04c930ae807f1e2761a9141b2a99154d84fe6d1171fc"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -1298,6 +1350,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1324,6 +1377,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1350,6 +1404,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
       "v3_calibration_complete": false,
       "qualification_granted": false
     },
@@ -1376,6 +1431,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1402,6 +1458,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1429,7 +1486,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "c96d302a9f73719e219f342a6082b551b974b25342044e4422c6467e49478e75",
+        "sha256": "946bb4f1050942908e7ec67042ddd6780b2c13db542d008d5c38fb38bc20ef7d",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -1460,7 +1517,8 @@
           }
         ]
       },
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_NEGATIVE",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -1486,6 +1544,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1512,6 +1571,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1538,6 +1598,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
       "v3_calibration_complete": false,
       "qualification_granted": false
     },
@@ -1564,6 +1625,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1590,6 +1652,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1616,6 +1679,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1642,6 +1706,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1668,6 +1733,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1694,6 +1760,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1714,13 +1781,14 @@
         "receipt_sha256": "644dd5303d3e564a0e7a3bbc03ccc551823079124dfcbc6aa44a4a9f4988ae01"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -1740,13 +1808,14 @@
         "receipt_sha256": "22a76422b1fe8d914b40955b5a4b33c5aba4bdd33a7529797acea5f54cc3e0d3"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -1772,6 +1841,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1798,6 +1868,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1824,6 +1895,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
       "v3_calibration_complete": false,
       "qualification_granted": false
     },
@@ -1850,6 +1922,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1876,6 +1949,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1902,6 +1976,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1928,6 +2003,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1954,6 +2030,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -1980,6 +2057,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
       "v3_calibration_complete": false,
       "qualification_granted": false
     },
@@ -2006,6 +2084,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2032,6 +2111,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2058,6 +2138,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2084,6 +2165,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
       "v3_calibration_complete": false,
       "qualification_granted": false
     },
@@ -2110,6 +2192,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2136,6 +2219,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2162,6 +2246,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2182,13 +2267,14 @@
         "receipt_sha256": "e3d86da612c902959f60de8d3431fc3dd71ad0b266eb3f4f672e131e08d84e02"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -2208,13 +2294,14 @@
         "receipt_sha256": "2273d1d9468de60d25b73703895d3765b22409bc555fb7f1c50ca3d24fa9497e"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -2240,6 +2327,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2266,6 +2354,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2292,6 +2381,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
       "v3_calibration_complete": false,
       "qualification_granted": false
     },
@@ -2318,6 +2408,7 @@
       "contradiction": true,
       "attribution": "ADAPTER_DEFECT_SHARED_ROTARY_OBJECT_VS_DISTINCT_PARENT",
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2344,6 +2435,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2370,6 +2462,7 @@
       "contradiction": true,
       "attribution": "ADAPTER_DEFECT_SAMPLER_ROUTED_THROUGH_HEAD_GUARD",
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2396,6 +2489,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2422,6 +2516,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2448,6 +2543,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
       "v3_calibration_complete": false,
       "qualification_granted": false
     },
@@ -2474,6 +2570,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2500,6 +2597,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2526,6 +2624,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2552,6 +2651,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
       "v3_calibration_complete": false,
       "qualification_granted": false
     },
@@ -2578,6 +2678,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2604,6 +2705,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2630,6 +2732,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": false,
       "qualification_granted": false
     },
@@ -2657,7 +2760,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "c96d302a9f73719e219f342a6082b551b974b25342044e4422c6467e49478e75",
+        "sha256": "946bb4f1050942908e7ec67042ddd6780b2c13db542d008d5c38fb38bc20ef7d",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2688,7 +2791,8 @@
           }
         ]
       },
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_NEGATIVE",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -2714,6 +2818,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -2740,6 +2845,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": false,
       "qualification_granted": false
     },
@@ -2767,7 +2873,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "c96d302a9f73719e219f342a6082b551b974b25342044e4422c6467e49478e75",
+        "sha256": "946bb4f1050942908e7ec67042ddd6780b2c13db542d008d5c38fb38bc20ef7d",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2798,7 +2904,8 @@
           }
         ]
       },
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_NEGATIVE",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -2825,7 +2932,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "c96d302a9f73719e219f342a6082b551b974b25342044e4422c6467e49478e75",
+        "sha256": "946bb4f1050942908e7ec67042ddd6780b2c13db542d008d5c38fb38bc20ef7d",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2856,7 +2963,8 @@
           }
         ]
       },
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_NEGATIVE",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -2883,7 +2991,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "c96d302a9f73719e219f342a6082b551b974b25342044e4422c6467e49478e75",
+        "sha256": "946bb4f1050942908e7ec67042ddd6780b2c13db542d008d5c38fb38bc20ef7d",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2914,7 +3022,8 @@
           }
         ]
       },
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_NEGATIVE",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -2941,7 +3050,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "c96d302a9f73719e219f342a6082b551b974b25342044e4422c6467e49478e75",
+        "sha256": "946bb4f1050942908e7ec67042ddd6780b2c13db542d008d5c38fb38bc20ef7d",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2972,7 +3081,8 @@
           }
         ]
       },
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_NEGATIVE",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -2999,7 +3109,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "c96d302a9f73719e219f342a6082b551b974b25342044e4422c6467e49478e75",
+        "sha256": "946bb4f1050942908e7ec67042ddd6780b2c13db542d008d5c38fb38bc20ef7d",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -3030,7 +3140,8 @@
           }
         ]
       },
-      "v3_calibration_complete": false,
+      "semantic_review": "V3_SOURCE_NEGATIVE",
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -3056,6 +3167,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -3082,6 +3194,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -3108,6 +3221,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     },
@@ -3134,6 +3248,7 @@
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
       "qualification_granted": false
     }

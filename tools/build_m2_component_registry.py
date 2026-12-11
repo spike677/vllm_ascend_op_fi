@@ -144,7 +144,10 @@ def main(destination, report_name='m2-registry-build-20261211.json'):
                 indexes[model][role]=proof_indexes[key]
         shared.append((digest,indexes))
     suffix='\n'
-    suffix+='_WIRING_PROOFS = '+pprint.pformat(proofs,width=120,sort_dicts=True)+'\n'
+    # Keep one literal per proof: deeply indented repeated citations otherwise
+    # make the generated module exceed normal repository/source limits.
+    # This changes formatting only; Python container types and values remain exact.
+    suffix+='_WIRING_PROOFS = [\n'+',\n'.join(repr(p) for p in proofs)+'\n]\n'
     for digest,indexes in shared:
         suffix+=f'_WIRING_INDEX = '+pprint.pformat(indexes,width=120,sort_dicts=True)+'\n'
         suffix+=f'REGISTRY["images"][{digest!r}]["model_role_wiring"] = {{model: {{role: _WIRING_PROOFS[index] for role,index in roles.items()}} for model,roles in _WIRING_INDEX.items()}}\n'

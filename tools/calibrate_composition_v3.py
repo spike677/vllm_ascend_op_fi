@@ -11,6 +11,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
 DOC=ROOT/'docs/v1.1-20261206/entry-audit-20261207'
@@ -41,6 +42,13 @@ def attribute(row,correction):
     return 'REQUIRES_SOURCE_ATTRIBUTION'
 
 
+def semantic_result(quality, actual, correction):
+    if correction is not None:
+        closed=correction['prediction']['state']=='EXPECTED_CLOSED'
+        return 'V3_SOURCE_NEGATIVE' if closed else 'V3_SOURCE_CORRECTION',closed and actual=='OBSERVED_CLOSED_BEFORE_WRITE'
+    return quality,quality=='V3_SOURCE_JOIN' and actual!='INCOMPLETE_OBSERVATION'
+
+
 def main(product):
     product=Path(product);sys.path.insert(0,str(product))
     from fault_injection.b3.composition_gate import from_protocols,patterns_for_role,ADAPTERS
@@ -50,10 +58,24 @@ def main(product):
     correction_path=OUT/'qwen-calibration-negative-semantic-review-v3.json'
     corrections={}
     if correction_path.exists():
-        for r in json.loads(correction_path.read_bytes())['results']:
-            for ref in r['context']['evidence']:
-                assert sha(Path(ref['path']))==ref['sha256'],'CALIBRATION_CONTEXT_DRIFT'
-            corrections[r['model'],r['image'],r['internal_name']]=r
+        from framework_analysis.composition_v3 import compile_prediction
+        from fault_injection.b3.composition_prediction import predict
+        from prepare_p3_static_sources import SOURCE
+        data=json.loads(correction_path.read_bytes());meta=data['archive']
+        assert Path(meta['path']).name==meta['path']
+        archive=OUT/meta['path'];assert sha(archive)==meta['sha256'],'CALIBRATION_ARCHIVE_DRIFT'
+        specs=json.loads((DOC/'p3-component-specs-20261210.json').read_bytes())['entries']
+        definitions={c['id']:c for c in json.loads((OUT/'boundary-contracts-v3.json').read_bytes())['contracts']}
+        with zipfile.ZipFile(archive) as z:
+            for r in data['results']:
+                raw=z.read(r['model']+'.json');assert hashlib.sha256(raw).hexdigest()==meta['graphs'][r['model']]
+                graph=json.loads(raw)
+                for relative,expected in graph['source_files'].items():assert sha(SOURCE/r['image']/relative)==expected,'CALIBRATION_SOURCE_DRIFT'
+                for ref in r['context']['evidence']:
+                    assert sha(Path(ref['path']))==ref['sha256'],'CALIBRATION_CONTEXT_DRIFT'
+                rebuilt=compile_prediction(definitions[r['internal_name']],graph,specs,r['review'],ADAPTERS,predict,r['context'])
+                assert rebuilt==r['prediction'],'CALIBRATION_PREDICTION_DRIFT'
+                corrections[r['model'],r['image'],r['internal_name']]=r
     contracts={r['internal_name']:r for r in json.loads((OUT/'boundary-contracts-v3.json').read_bytes())['contracts']}
     by_public={}
     for c in contracts.values():by_public.setdefault(c['public_name'],[]).append(c['internal_name'])
@@ -100,6 +122,7 @@ def main(product):
             actual=observation(row)
             contradiction=predicted=='TRIAL_ELIGIBLE' and actual=='OBSERVED_CLOSED_BEFORE_WRITE'
             correction=corrections.get((model,image,name))
+            semantic,complete=semantic_result(quality,actual,correction)
             rows.append(dict(window=data['window'],image=image,model=model,internal_name=name,public_name=row.get('public_name'),
                 role=role,source_manifest_sha256=data.get('source_manifest_sha256'),
                 test_kind=test_kind,represents_only_this_named_variant=True,
@@ -110,13 +133,15 @@ def main(product):
                 reviewed_correction=dict(path=correction_path.name,sha256=sha(correction_path),
                     prediction=correction['prediction']['state'],confidence=correction['prediction']['confidence'],
                     reasons=correction['prediction']['reasons']) if correction else None,
-                v3_calibration_complete=False if quality!='V3_SOURCE_JOIN' else actual!='INCOMPLETE_OBSERVATION',
+                semantic_review=semantic,v3_calibration_complete=complete,
                 qualification_granted=False))
     summary={}
     for row in rows:
         key=row['image']+'/'+row['model'];s=summary.setdefault(key,Counter())
         s['named_observations']+=1;s[row['observed']]+=1;s[row['proof_quality']]+=1
         s['inherited_gate_contradictions']+=int(row['contradiction'])
+        s['v3_calibration_complete']+=int(row['v3_calibration_complete'])
+        if row['semantic_review']!=row['proof_quality']:s[row['semantic_review']]+=1
     result=dict(schema='dcat.v3.retrospective-gate-audit.v1',status='CALIBRATION_IN_PROGRESS',
         prospective_accuracy=None,prospective_scoring=False,
         note='Inherited static trial gates are not final enable decisions. Blanket M1 references cannot substitute for five v3 semantic proofs; live guards correctly refused the recorded unsupported boundaries.',

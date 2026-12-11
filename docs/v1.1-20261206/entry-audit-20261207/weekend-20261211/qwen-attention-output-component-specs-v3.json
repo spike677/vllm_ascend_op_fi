@@ -1,0 +1,1327 @@
+{
+  "entries": [
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "component": "QwenDense.attention_output.alias",
+      "boundary": "caller-owned Attention output base/view -> actual backend writer -> gated projection consumer",
+      "producer": "Caller allocates output; backend writes a view and Attention returns the flattened original allocation",
+      "consumers": [
+        "parent sigmoid-gate multiplication and o_proj consume returned attention output"
+      ],
+      "binding": "complete dense decoder with layer_scale/SP disabled; exact full-attention target set, actual backend and effective callables",
+      "recovery": "Remove the owned wrapper/private output after the actual consumer; never replay the writer and never write the private output back into the original base. Drain and reset contaminated full-attention/GDN request state or rebuild.",
+      "conditions": [
+        "alias: one real natural base/view chain, writer once, returned result aliases original base",
+        "denominator proxy: fresh B1 causal TND prefill, no block table; divide last output row by 64"
+      ],
+      "semantics": "Alias reproduces loss of writeback; denominator64 is an output effect proxy, not an internal denominator replay",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 114,
+          "end_line": 197,
+          "excerpt_sha256": "ab3da8a84a4abc88bcf08a25c3e33ecfdc43e6ec2611960ef5dd9cfbf626cf2e"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextDecoderLayer.forward",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+          "start_line": 492,
+          "end_line": 570,
+          "excerpt_sha256": "f09d496963c57f8ebfe3ababfab0c8cb8b0ba4002ac74b6e28cfc5534686cdd6"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextModel.forward",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+          "start_line": 648,
+          "end_line": 714,
+          "excerpt_sha256": "c77dbde8913c5ce3147a2fdec4a6fe5ff60971510309a29c95d9665753094d21"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen2_moe.Qwen2MoeMLP.__init__",
+          "path": "vllm/model_executor/models/qwen2_moe.py",
+          "sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd",
+          "start_line": 76,
+          "end_line": 110,
+          "excerpt_sha256": "453ef1f9d899e72fcae0d8cbed609fc8a94aef66e4bd13b6afc55ffed6418267"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen2_moe.Qwen2MoeMLP.forward",
+          "path": "vllm/model_executor/models/qwen2_moe.py",
+          "sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd",
+          "start_line": 112,
+          "end_line": 120,
+          "excerpt_sha256": "889971f50ba71848baae513016f898391b6cacee7251f0798e84342df25f8eee"
+        },
+        {
+          "symbol": "vllm_ascend.ops.activation.AscendSiluAndMul.forward_oot",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "6e3153aa1500b3a6d03cd813f51a21ae9ba549c46df2363bc4db871c805a8b8e",
+          "start_line": 93,
+          "end_line": 95,
+          "excerpt_sha256": "4656a3d17e84866603449bae17695a339e22622ab011b8b61d8fe2e4d643c6ce"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 399,
+          "end_line": 557,
+          "excerpt_sha256": "39e3b946cb8eafb605d874a101082a373a088cf225b91ef39850506026983713"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5Model",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 210,
+          "end_line": 278,
+          "excerpt_sha256": "495161636d97608cff652cc32f38e611962d235b77739d54e7144f934b754247"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 408,
+          "end_line": 437,
+          "excerpt_sha256": "3856e97576d363ddd79e27030e3471efa5637c420e2126f0312657a360bde458"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5.AscendQwen3NextAttention.forward",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127",
+          "start_line": 66,
+          "end_line": 114,
+          "excerpt_sha256": "abd95970a5f2ce5fc2be3e15f97185584c8a7515c580b9fc6b05bb7656f4efd6"
+        },
+        {
+          "symbol": "vllm_ascend.ops.gdn.AscendGatedDeltaNetAttention.forward",
+          "path": "vllm_ascend/ops/gdn.py",
+          "sha256": "4e0663d014503b49ce68e36b95a4dd728e33671983d4d8788db0dbfb9cea64f6",
+          "start_line": 67,
+          "end_line": 147,
+          "excerpt_sha256": "1589a92310668e4596746e404a785d59261f8879383fe717ffb82c16ead7af2e"
+        },
+        {
+          "symbol": "vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope.triton_split_qkv_rmsnorm_mrope",
+          "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+          "sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+          "start_line": 282,
+          "end_line": 366,
+          "excerpt_sha256": "a75f1f46ec88e69504c594b7e793e93fc2ca79bf7b6a3d9d982018498052df7c"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention.__init__",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+          "start_line": 232,
+          "end_line": 331,
+          "excerpt_sha256": "a9614bd2aa2448210179477a86e4c5ead676e68f17f068fa32c61db15aed3e40"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.do_kv_cache_update",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1531,
+          "end_line": 1551,
+          "excerpt_sha256": "0f0c889b06a4b90f82e2caed13a8e5dd9eb22c4e98feb7352485c10c65fc033b"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.reshape_and_cache",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1553,
+          "end_line": 1583,
+          "excerpt_sha256": "f04d1b79924426030d6f7bd1cfb028f9a020d839c968f16fe4b3bb635c5f927d"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1608,
+          "end_line": 1672,
+          "excerpt_sha256": "524b722dbe896fd2070a86cd270a239f882f7e6b9d2366b02a82183f820ff44e"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_impl",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1585,
+          "end_line": 1606,
+          "excerpt_sha256": "746454ff6bac45fd56a906e912db446bc06a4e9e0c74f7d8cc881d8f266f90bc"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl._get_fia_params",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1212,
+          "end_line": 1270,
+          "excerpt_sha256": "1b028099a61c042993fc7ccaebbfcb63c25d695a8f638098ce9fc48b574c8bb6"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_fused_infer_attention",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1272,
+          "end_line": 1403,
+          "excerpt_sha256": "dee927485feddd489b5b41b5a1113491872fb0fb0194393652bcb4d838555603"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_paged_attention",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1486,
+          "end_line": 1505,
+          "excerpt_sha256": "404a1834ef3bbaa5cf91025d8f190a749b515b4fc1a94501ac4988f7504a5285"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.attention.attention.Attention.forward",
+          "path": "vllm/model_executor/layers/attention/attention.py",
+          "sha256": "04fa9a1acb71217c7b9815e193198f6b69f12019c84a8a989b8d7e87544f8bda",
+          "start_line": 488,
+          "end_line": 582,
+          "excerpt_sha256": "213499b2acb41ace136869b8ab673d4495504190be1af62e14e281d0f8621e36"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.attention.attention.unified_attention_with_output",
+          "path": "vllm/model_executor/layers/attention/attention.py",
+          "sha256": "04fa9a1acb71217c7b9815e193198f6b69f12019c84a8a989b8d7e87544f8bda",
+          "start_line": 818,
+          "end_line": 845,
+          "excerpt_sha256": "a908d594f8f9b66b2707c6fa9f27b57ce5db50e6d7f845fd63d9377c62fea621"
+        },
+        {
+          "symbol": "vllm_ascend.attention.utils.using_paged_attention",
+          "path": "vllm_ascend/attention/utils.py",
+          "sha256": "d75af6df78f5e68079f9696a58779cefa364df7049c5de00ca6f225b24d7ce26",
+          "start_line": 170,
+          "end_line": 186,
+          "excerpt_sha256": "0416b6d4debe82accc25f90dae646a53023da90eb6f59fe7d0e65bdafa5d583c"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "component": "QwenDense.attention_output.native_attention",
+      "boundary": "same-layer FIA output -> Native copy into post-attention residual -> real add-RMSNorm",
+      "producer": "Actual FIA output retained with request IDs, model step and actual token rows",
+      "consumers": [
+        "post-attention add-RMSNorm consumes the temporarily replaced residual prefix"
+      ],
+      "binding": "complete dense decoder with layer_scale/SP disabled; exact full-attention target set, actual backend and effective callables",
+      "recovery": "Lease the complete contiguous residual, copy same-layer/same-step FIA output into its prefix, call real add-RMSNorm once, prove no legal in-place output aliases the residual, then restore exact bytes and release Native leases. Drain and reset contaminated full-attention/GDN request state or rebuild.",
+      "conditions": [
+        "current row26 implementation requires source width 3072 and residual width 5120; reject any different actual geometry",
+        "one request, matching actual rows and separate source/residual storage",
+        "Native library trusted SHA/ABI and bounded lease budget"
+      ],
+      "semantics": "FIA-prefix residual destination proxy, not natural attention-to-residual computation",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 114,
+          "end_line": 197,
+          "excerpt_sha256": "ab3da8a84a4abc88bcf08a25c3e33ecfdc43e6ec2611960ef5dd9cfbf626cf2e"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextDecoderLayer.forward",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+          "start_line": 492,
+          "end_line": 570,
+          "excerpt_sha256": "f09d496963c57f8ebfe3ababfab0c8cb8b0ba4002ac74b6e28cfc5534686cdd6"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextModel.forward",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+          "start_line": 648,
+          "end_line": 714,
+          "excerpt_sha256": "c77dbde8913c5ce3147a2fdec4a6fe5ff60971510309a29c95d9665753094d21"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen2_moe.Qwen2MoeMLP.__init__",
+          "path": "vllm/model_executor/models/qwen2_moe.py",
+          "sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd",
+          "start_line": 76,
+          "end_line": 110,
+          "excerpt_sha256": "453ef1f9d899e72fcae0d8cbed609fc8a94aef66e4bd13b6afc55ffed6418267"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen2_moe.Qwen2MoeMLP.forward",
+          "path": "vllm/model_executor/models/qwen2_moe.py",
+          "sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd",
+          "start_line": 112,
+          "end_line": 120,
+          "excerpt_sha256": "889971f50ba71848baae513016f898391b6cacee7251f0798e84342df25f8eee"
+        },
+        {
+          "symbol": "vllm_ascend.ops.activation.AscendSiluAndMul.forward_oot",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "6e3153aa1500b3a6d03cd813f51a21ae9ba549c46df2363bc4db871c805a8b8e",
+          "start_line": 93,
+          "end_line": 95,
+          "excerpt_sha256": "4656a3d17e84866603449bae17695a339e22622ab011b8b61d8fe2e4d643c6ce"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 399,
+          "end_line": 557,
+          "excerpt_sha256": "39e3b946cb8eafb605d874a101082a373a088cf225b91ef39850506026983713"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5Model",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 210,
+          "end_line": 278,
+          "excerpt_sha256": "495161636d97608cff652cc32f38e611962d235b77739d54e7144f934b754247"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 408,
+          "end_line": 437,
+          "excerpt_sha256": "3856e97576d363ddd79e27030e3471efa5637c420e2126f0312657a360bde458"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5.AscendQwen3NextAttention.forward",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127",
+          "start_line": 66,
+          "end_line": 114,
+          "excerpt_sha256": "abd95970a5f2ce5fc2be3e15f97185584c8a7515c580b9fc6b05bb7656f4efd6"
+        },
+        {
+          "symbol": "vllm_ascend.ops.gdn.AscendGatedDeltaNetAttention.forward",
+          "path": "vllm_ascend/ops/gdn.py",
+          "sha256": "4e0663d014503b49ce68e36b95a4dd728e33671983d4d8788db0dbfb9cea64f6",
+          "start_line": 67,
+          "end_line": 147,
+          "excerpt_sha256": "1589a92310668e4596746e404a785d59261f8879383fe717ffb82c16ead7af2e"
+        },
+        {
+          "symbol": "vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope.triton_split_qkv_rmsnorm_mrope",
+          "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+          "sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+          "start_line": 282,
+          "end_line": 366,
+          "excerpt_sha256": "a75f1f46ec88e69504c594b7e793e93fc2ca79bf7b6a3d9d982018498052df7c"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention.__init__",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+          "start_line": 232,
+          "end_line": 331,
+          "excerpt_sha256": "a9614bd2aa2448210179477a86e4c5ead676e68f17f068fa32c61db15aed3e40"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.do_kv_cache_update",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1531,
+          "end_line": 1551,
+          "excerpt_sha256": "0f0c889b06a4b90f82e2caed13a8e5dd9eb22c4e98feb7352485c10c65fc033b"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.reshape_and_cache",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1553,
+          "end_line": 1583,
+          "excerpt_sha256": "f04d1b79924426030d6f7bd1cfb028f9a020d839c968f16fe4b3bb635c5f927d"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1608,
+          "end_line": 1672,
+          "excerpt_sha256": "524b722dbe896fd2070a86cd270a239f882f7e6b9d2366b02a82183f820ff44e"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_impl",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1585,
+          "end_line": 1606,
+          "excerpt_sha256": "746454ff6bac45fd56a906e912db446bc06a4e9e0c74f7d8cc881d8f266f90bc"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl._get_fia_params",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1212,
+          "end_line": 1270,
+          "excerpt_sha256": "1b028099a61c042993fc7ccaebbfcb63c25d695a8f638098ce9fc48b574c8bb6"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_fused_infer_attention",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1272,
+          "end_line": 1403,
+          "excerpt_sha256": "dee927485feddd489b5b41b5a1113491872fb0fb0194393652bcb4d838555603"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_paged_attention",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1486,
+          "end_line": 1505,
+          "excerpt_sha256": "404a1834ef3bbaa5cf91025d8f190a749b515b4fc1a94501ac4988f7504a5285"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.attention.attention.Attention.forward",
+          "path": "vllm/model_executor/layers/attention/attention.py",
+          "sha256": "04fa9a1acb71217c7b9815e193198f6b69f12019c84a8a989b8d7e87544f8bda",
+          "start_line": 488,
+          "end_line": 582,
+          "excerpt_sha256": "213499b2acb41ace136869b8ab673d4495504190be1af62e14e281d0f8621e36"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.attention.attention.unified_attention_with_output",
+          "path": "vllm/model_executor/layers/attention/attention.py",
+          "sha256": "04fa9a1acb71217c7b9815e193198f6b69f12019c84a8a989b8d7e87544f8bda",
+          "start_line": 818,
+          "end_line": 845,
+          "excerpt_sha256": "a908d594f8f9b66b2707c6fa9f27b57ce5db50e6d7f845fd63d9377c62fea621"
+        },
+        {
+          "symbol": "vllm_ascend.attention.utils.using_paged_attention",
+          "path": "vllm_ascend/attention/utils.py",
+          "sha256": "d75af6df78f5e68079f9696a58779cefa364df7049c5de00ca6f225b24d7ce26",
+          "start_line": 170,
+          "end_line": 186,
+          "excerpt_sha256": "0416b6d4debe82accc25f90dae646a53023da90eb6f59fe7d0e65bdafa5d583c"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "component": "QwenDense.attention_output.attention",
+      "boundary": "caller-owned Attention output base/view -> actual backend writer -> gated projection consumer",
+      "producer": "Caller allocates output; backend writes a view and Attention returns the flattened original allocation",
+      "consumers": [
+        "parent sigmoid-gate multiplication and o_proj consume returned attention output"
+      ],
+      "binding": "complete dense decoder with layer_scale/SP disabled; exact full-attention target set, actual backend and effective callables",
+      "recovery": "Remove the owned wrapper/private output after the actual consumer; never replay the writer and never write the private output back into the original base. Drain and reset contaminated full-attention/GDN request state or rebuild.",
+      "conditions": [
+        "alias: one real natural base/view chain, writer once, returned result aliases original base",
+        "denominator proxy: fresh B1 causal TND prefill, no block table; divide last output row by 64"
+      ],
+      "semantics": "Alias reproduces loss of writeback; denominator64 is an output effect proxy, not an internal denominator replay",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 114,
+          "end_line": 197,
+          "excerpt_sha256": "ab3da8a84a4abc88bcf08a25c3e33ecfdc43e6ec2611960ef5dd9cfbf626cf2e"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextDecoderLayer.forward",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+          "start_line": 492,
+          "end_line": 570,
+          "excerpt_sha256": "f09d496963c57f8ebfe3ababfab0c8cb8b0ba4002ac74b6e28cfc5534686cdd6"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextModel.forward",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+          "start_line": 648,
+          "end_line": 714,
+          "excerpt_sha256": "c77dbde8913c5ce3147a2fdec4a6fe5ff60971510309a29c95d9665753094d21"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen2_moe.Qwen2MoeMLP.__init__",
+          "path": "vllm/model_executor/models/qwen2_moe.py",
+          "sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd",
+          "start_line": 76,
+          "end_line": 110,
+          "excerpt_sha256": "453ef1f9d899e72fcae0d8cbed609fc8a94aef66e4bd13b6afc55ffed6418267"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen2_moe.Qwen2MoeMLP.forward",
+          "path": "vllm/model_executor/models/qwen2_moe.py",
+          "sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd",
+          "start_line": 112,
+          "end_line": 120,
+          "excerpt_sha256": "889971f50ba71848baae513016f898391b6cacee7251f0798e84342df25f8eee"
+        },
+        {
+          "symbol": "vllm_ascend.ops.activation.AscendSiluAndMul.forward_oot",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "6e3153aa1500b3a6d03cd813f51a21ae9ba549c46df2363bc4db871c805a8b8e",
+          "start_line": 93,
+          "end_line": 95,
+          "excerpt_sha256": "4656a3d17e84866603449bae17695a339e22622ab011b8b61d8fe2e4d643c6ce"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 399,
+          "end_line": 557,
+          "excerpt_sha256": "39e3b946cb8eafb605d874a101082a373a088cf225b91ef39850506026983713"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5Model",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 210,
+          "end_line": 278,
+          "excerpt_sha256": "495161636d97608cff652cc32f38e611962d235b77739d54e7144f934b754247"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 408,
+          "end_line": 437,
+          "excerpt_sha256": "3856e97576d363ddd79e27030e3471efa5637c420e2126f0312657a360bde458"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5.AscendQwen3NextAttention.forward",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127",
+          "start_line": 66,
+          "end_line": 114,
+          "excerpt_sha256": "abd95970a5f2ce5fc2be3e15f97185584c8a7515c580b9fc6b05bb7656f4efd6"
+        },
+        {
+          "symbol": "vllm_ascend.ops.gdn.AscendGatedDeltaNetAttention.forward",
+          "path": "vllm_ascend/ops/gdn.py",
+          "sha256": "4e0663d014503b49ce68e36b95a4dd728e33671983d4d8788db0dbfb9cea64f6",
+          "start_line": 67,
+          "end_line": 147,
+          "excerpt_sha256": "1589a92310668e4596746e404a785d59261f8879383fe717ffb82c16ead7af2e"
+        },
+        {
+          "symbol": "vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope.triton_split_qkv_rmsnorm_mrope",
+          "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+          "sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+          "start_line": 282,
+          "end_line": 366,
+          "excerpt_sha256": "a75f1f46ec88e69504c594b7e793e93fc2ca79bf7b6a3d9d982018498052df7c"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention.__init__",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+          "start_line": 232,
+          "end_line": 331,
+          "excerpt_sha256": "a9614bd2aa2448210179477a86e4c5ead676e68f17f068fa32c61db15aed3e40"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.do_kv_cache_update",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1531,
+          "end_line": 1551,
+          "excerpt_sha256": "0f0c889b06a4b90f82e2caed13a8e5dd9eb22c4e98feb7352485c10c65fc033b"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.reshape_and_cache",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1553,
+          "end_line": 1583,
+          "excerpt_sha256": "f04d1b79924426030d6f7bd1cfb028f9a020d839c968f16fe4b3bb635c5f927d"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1608,
+          "end_line": 1672,
+          "excerpt_sha256": "524b722dbe896fd2070a86cd270a239f882f7e6b9d2366b02a82183f820ff44e"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_impl",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1585,
+          "end_line": 1606,
+          "excerpt_sha256": "746454ff6bac45fd56a906e912db446bc06a4e9e0c74f7d8cc881d8f266f90bc"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl._get_fia_params",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1212,
+          "end_line": 1270,
+          "excerpt_sha256": "1b028099a61c042993fc7ccaebbfcb63c25d695a8f638098ce9fc48b574c8bb6"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_fused_infer_attention",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1272,
+          "end_line": 1403,
+          "excerpt_sha256": "dee927485feddd489b5b41b5a1113491872fb0fb0194393652bcb4d838555603"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_paged_attention",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 1486,
+          "end_line": 1505,
+          "excerpt_sha256": "404a1834ef3bbaa5cf91025d8f190a749b515b4fc1a94501ac4988f7504a5285"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.attention.attention.Attention.forward",
+          "path": "vllm/model_executor/layers/attention/attention.py",
+          "sha256": "04fa9a1acb71217c7b9815e193198f6b69f12019c84a8a989b8d7e87544f8bda",
+          "start_line": 488,
+          "end_line": 582,
+          "excerpt_sha256": "213499b2acb41ace136869b8ab673d4495504190be1af62e14e281d0f8621e36"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.attention.attention.unified_attention_with_output",
+          "path": "vllm/model_executor/layers/attention/attention.py",
+          "sha256": "04fa9a1acb71217c7b9815e193198f6b69f12019c84a8a989b8d7e87544f8bda",
+          "start_line": 818,
+          "end_line": 845,
+          "excerpt_sha256": "a908d594f8f9b66b2707c6fa9f27b57ce5db50e6d7f845fd63d9377c62fea621"
+        },
+        {
+          "symbol": "vllm_ascend.attention.utils.using_paged_attention",
+          "path": "vllm_ascend/attention/utils.py",
+          "sha256": "d75af6df78f5e68079f9696a58779cefa364df7049c5de00ca6f225b24d7ce26",
+          "start_line": 170,
+          "end_line": 186,
+          "excerpt_sha256": "0416b6d4debe82accc25f90dae646a53023da90eb6f59fe7d0e65bdafa5d583c"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "component": "QwenDense.attention_output.alias",
+      "boundary": "caller-owned Attention output base/view -> actual backend writer -> gated projection consumer",
+      "producer": "Caller allocates output; backend writes a view and Attention returns the flattened original allocation",
+      "consumers": [
+        "parent sigmoid-gate multiplication and o_proj consume returned attention output"
+      ],
+      "binding": "complete dense decoder with layer_scale/SP disabled; exact full-attention target set, actual backend and effective callables",
+      "recovery": "Remove the owned wrapper/private output after the actual consumer; never replay the writer and never write the private output back into the original base. Drain and reset contaminated full-attention/GDN request state or rebuild.",
+      "conditions": [
+        "alias: one real natural base/view chain, writer once, returned result aliases original base",
+        "denominator proxy: fresh B1 causal TND prefill, no block table; divide last output row by 64"
+      ],
+      "semantics": "Alias reproduces loss of writeback; denominator64 is an output effect proxy, not an internal denominator replay",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "14765a492ffc6cca6236effeb045c7556b22d125d3491a55126d3b3ecb15729f",
+          "start_line": 125,
+          "end_line": 207,
+          "excerpt_sha256": "a69737ac138ecc2e721d6b8330f11dc7ca199f04e6f0f986a82143bae512143e"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5.AscendQwen3_5DecoderLayer.forward",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "start_line": 217,
+          "end_line": 280,
+          "excerpt_sha256": "3b6e2a5897e193101df9b7e4657771cbc5c40af823b4deb50301c0825c42e804"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextModel.forward",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+          "start_line": 727,
+          "end_line": 789,
+          "excerpt_sha256": "f8f08c43f6edfdd374aa2bec40f7bb1bce8ad9176ee8ea778b36def0928288a6"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_moe.Qwen3MoeMLP.__init__",
+          "path": "vllm/model_executor/models/qwen3_moe.py",
+          "sha256": "dbe410c96a693f1d1d8af6f3b9136b6735d0741dc0cb493d226ffbdf714293cd",
+          "start_line": 91,
+          "end_line": 127,
+          "excerpt_sha256": "b73d36414bb3979d5cb0af7d533b71330d78b79c362d786cde7346b88e6d8fe3"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_moe.Qwen3MoeMLP.forward",
+          "path": "vllm/model_executor/models/qwen3_moe.py",
+          "sha256": "dbe410c96a693f1d1d8af6f3b9136b6735d0741dc0cb493d226ffbdf714293cd",
+          "start_line": 129,
+          "end_line": 137,
+          "excerpt_sha256": "5913a180a3d5e365ac0f1e768f87885aa0fd29937ce2f9c621df7d05951590ae"
+        },
+        {
+          "symbol": "vllm_ascend.ops.activation.AscendSiluAndMul.forward_oot",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "ade25ace4722c1ae01c684fc914135c2ef6bbd901958afa5e83614d86e30271d",
+          "start_line": 38,
+          "end_line": 40,
+          "excerpt_sha256": "4656a3d17e84866603449bae17695a339e22622ab011b8b61d8fe2e4d643c6ce"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.fusion.fused_act_quant.maybe_fused_act_quant",
+          "path": "vllm/model_executor/layers/fusion/fused_act_quant.py",
+          "sha256": "496cb2c9c750ece72d8e63a25ffbf6e51bee9ab1401ed1a72b056e6a879e3e96",
+          "start_line": 266,
+          "end_line": 283,
+          "excerpt_sha256": "934f2a92bb02f80819eff1d2fbdb4946f148c694a1e7ffc7c598243b971a4308"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.fusion.quant_activation.get_input_quant_key",
+          "path": "vllm/model_executor/layers/fusion/quant_activation.py",
+          "sha256": "f35b857ae2959091972ec4269a155caeeeb1d6e33c10336346b78d5d06a15529",
+          "start_line": 82,
+          "end_line": 86,
+          "excerpt_sha256": "1f243f297f291891c0f46d76b6e2079d3941ceeabd9267da453c754796d66ffc"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5._qwen3_5_decoder_layer_init_with_dense_sp",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "start_line": 286,
+          "end_line": 307,
+          "excerpt_sha256": "282c0d7840224e6dc34c8e6d7d913ee9982a482911dde84f9f0a96b899212a7d"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration",
+          "path": "vllm_ascend/models/qwen3_5_vl.py",
+          "sha256": "9f5ea36eb7a0d840c80f8c5800a3f384ef4680391cc5a41994365da608b57165",
+          "start_line": 401,
+          "end_line": 408,
+          "excerpt_sha256": "800941c7f12b21fe64b97c173db5cd81914294d94b3257891a463ff8e081da51"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5Model",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "14765a492ffc6cca6236effeb045c7556b22d125d3491a55126d3b3ecb15729f",
+          "start_line": 220,
+          "end_line": 299,
+          "excerpt_sha256": "9c35b8c05576125b597bfe23f3bd1b1d03a2e74c6c2221a67baacc84dfbaf7f9"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "14765a492ffc6cca6236effeb045c7556b22d125d3491a55126d3b3ecb15729f",
+          "start_line": 490,
+          "end_line": 533,
+          "excerpt_sha256": "34bc08da76d2c81908ed5a1e607c1a83ef63bbef27300ec7388870023b11d43f"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5.AscendQwen3NextAttention.forward",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "start_line": 134,
+          "end_line": 185,
+          "excerpt_sha256": "a0119279fc0c2c5317b932492373be31dce205db976e4ac71b465e843a419fab"
+        },
+        {
+          "symbol": "vllm_ascend.attention.gdn.AscendGatedDeltaNetAttention.forward",
+          "path": "vllm_ascend/attention/gdn.py",
+          "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+          "start_line": 562,
+          "end_line": 716,
+          "excerpt_sha256": "4a8602e5c955a57fdab1daca1cd6db8a132fe6ca8b8db7bba5872b326401fcab"
+        },
+        {
+          "symbol": "vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope.triton_split_qkv_rmsnorm_mrope",
+          "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+          "sha256": "695ee59e9c921cbf458933dc043751b80de76674fe19891ba022ca50d448a5cf",
+          "start_line": 597,
+          "end_line": 632,
+          "excerpt_sha256": "6a21ccb7d63b7300b21731c6b1625187a0277fe45437ac6a36fd607aaf3d053a"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention.__init__",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+          "start_line": 298,
+          "end_line": 407,
+          "excerpt_sha256": "5f817881d411ca201973fb4564f65542866fdc8ad9b5f85bf55ce2adb160abac"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5._uses_multimodal_rope",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "start_line": 128,
+          "end_line": 130,
+          "excerpt_sha256": "597fd46e6be8a3a2b6d5165db3f4582d3b7b422771f31b24f98e9d41aa1f10e1"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.do_kv_cache_update",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1281,
+          "end_line": 1302,
+          "excerpt_sha256": "50ab99c8f90956a11b8d2b64e8a737b02c063f454e2d808e99aae476a6cd69a0"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.reshape_and_cache",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1304,
+          "end_line": 1338,
+          "excerpt_sha256": "a5ea7c7c114c00bc86c0c04205846c63091d8ee0dba42a1f01298acdad5719ec"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1423,
+          "end_line": 1497,
+          "excerpt_sha256": "5c921a29c765f657400673d32cdc357eb9b86344e5faff472fa5bc2e398cf8f9"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_impl",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1382,
+          "end_line": 1421,
+          "excerpt_sha256": "44975a1550114bbf40e745126ded7b1d1db454a5bc3f16a5e763e80cab2cfd4d"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl._get_fia_params",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 927,
+          "end_line": 970,
+          "excerpt_sha256": "344d1e25d47dd7631fbeb013b310fb7c145d6a510add90bf380a063853d0aabb"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_fused_infer_attention",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 972,
+          "end_line": 1147,
+          "excerpt_sha256": "c93410b8120d8675c3c57bf4b2b20c252b1dfcbe68519c309fba031783a804ae"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_paged_attention",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1236,
+          "end_line": 1255,
+          "excerpt_sha256": "404a1834ef3bbaa5cf91025d8f190a749b515b4fc1a94501ac4988f7504a5285"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.attention.attention.Attention.forward",
+          "path": "vllm/model_executor/layers/attention/attention.py",
+          "sha256": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+          "start_line": 537,
+          "end_line": 631,
+          "excerpt_sha256": "d801594a2b30ea6a38f7ff1d77c9ef6bb86407dab4e043eb2e2ad2673bca9c3d"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.attention.attention.unified_attention_with_output",
+          "path": "vllm/model_executor/layers/attention/attention.py",
+          "sha256": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+          "start_line": 840,
+          "end_line": 867,
+          "excerpt_sha256": "a908d594f8f9b66b2707c6fa9f27b57ce5db50e6d7f845fd63d9377c62fea621"
+        },
+        {
+          "symbol": "vllm_ascend.attention.utils.using_paged_attention",
+          "path": "vllm_ascend/attention/utils.py",
+          "sha256": "796e4bb7b5d9c22a5f3b428ffedb5287b12d93e55387c26e90a3f62d66eb6cb5",
+          "start_line": 358,
+          "end_line": 376,
+          "excerpt_sha256": "b6fe8b5be5163216ec782c74ad0550523403c4cd1da1765f9fb31e3312e8df15"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "component": "QwenDense.attention_output.native_attention",
+      "boundary": "same-layer FIA output -> Native copy into post-attention residual -> real add-RMSNorm",
+      "producer": "Actual FIA output retained with request IDs, model step and actual token rows",
+      "consumers": [
+        "post-attention add-RMSNorm consumes the temporarily replaced residual prefix"
+      ],
+      "binding": "complete dense decoder with layer_scale/SP disabled; exact full-attention target set, actual backend and effective callables",
+      "recovery": "Lease the complete contiguous residual, copy same-layer/same-step FIA output into its prefix, call real add-RMSNorm once, prove no legal in-place output aliases the residual, then restore exact bytes and release Native leases. Drain and reset contaminated full-attention/GDN request state or rebuild.",
+      "conditions": [
+        "current row26 implementation requires source width 3072 and residual width 5120; reject any different actual geometry",
+        "one request, matching actual rows and separate source/residual storage",
+        "Native library trusted SHA/ABI and bounded lease budget"
+      ],
+      "semantics": "FIA-prefix residual destination proxy, not natural attention-to-residual computation",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "14765a492ffc6cca6236effeb045c7556b22d125d3491a55126d3b3ecb15729f",
+          "start_line": 125,
+          "end_line": 207,
+          "excerpt_sha256": "a69737ac138ecc2e721d6b8330f11dc7ca199f04e6f0f986a82143bae512143e"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5.AscendQwen3_5DecoderLayer.forward",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "start_line": 217,
+          "end_line": 280,
+          "excerpt_sha256": "3b6e2a5897e193101df9b7e4657771cbc5c40af823b4deb50301c0825c42e804"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextModel.forward",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+          "start_line": 727,
+          "end_line": 789,
+          "excerpt_sha256": "f8f08c43f6edfdd374aa2bec40f7bb1bce8ad9176ee8ea778b36def0928288a6"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_moe.Qwen3MoeMLP.__init__",
+          "path": "vllm/model_executor/models/qwen3_moe.py",
+          "sha256": "dbe410c96a693f1d1d8af6f3b9136b6735d0741dc0cb493d226ffbdf714293cd",
+          "start_line": 91,
+          "end_line": 127,
+          "excerpt_sha256": "b73d36414bb3979d5cb0af7d533b71330d78b79c362d786cde7346b88e6d8fe3"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_moe.Qwen3MoeMLP.forward",
+          "path": "vllm/model_executor/models/qwen3_moe.py",
+          "sha256": "dbe410c96a693f1d1d8af6f3b9136b6735d0741dc0cb493d226ffbdf714293cd",
+          "start_line": 129,
+          "end_line": 137,
+          "excerpt_sha256": "5913a180a3d5e365ac0f1e768f87885aa0fd29937ce2f9c621df7d05951590ae"
+        },
+        {
+          "symbol": "vllm_ascend.ops.activation.AscendSiluAndMul.forward_oot",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "ade25ace4722c1ae01c684fc914135c2ef6bbd901958afa5e83614d86e30271d",
+          "start_line": 38,
+          "end_line": 40,
+          "excerpt_sha256": "4656a3d17e84866603449bae17695a339e22622ab011b8b61d8fe2e4d643c6ce"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.fusion.fused_act_quant.maybe_fused_act_quant",
+          "path": "vllm/model_executor/layers/fusion/fused_act_quant.py",
+          "sha256": "496cb2c9c750ece72d8e63a25ffbf6e51bee9ab1401ed1a72b056e6a879e3e96",
+          "start_line": 266,
+          "end_line": 283,
+          "excerpt_sha256": "934f2a92bb02f80819eff1d2fbdb4946f148c694a1e7ffc7c598243b971a4308"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.fusion.quant_activation.get_input_quant_key",
+          "path": "vllm/model_executor/layers/fusion/quant_activation.py",
+          "sha256": "f35b857ae2959091972ec4269a155caeeeb1d6e33c10336346b78d5d06a15529",
+          "start_line": 82,
+          "end_line": 86,
+          "excerpt_sha256": "1f243f297f291891c0f46d76b6e2079d3941ceeabd9267da453c754796d66ffc"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5._qwen3_5_decoder_layer_init_with_dense_sp",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "start_line": 286,
+          "end_line": 307,
+          "excerpt_sha256": "282c0d7840224e6dc34c8e6d7d913ee9982a482911dde84f9f0a96b899212a7d"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration",
+          "path": "vllm_ascend/models/qwen3_5_vl.py",
+          "sha256": "9f5ea36eb7a0d840c80f8c5800a3f384ef4680391cc5a41994365da608b57165",
+          "start_line": 401,
+          "end_line": 408,
+          "excerpt_sha256": "800941c7f12b21fe64b97c173db5cd81914294d94b3257891a463ff8e081da51"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5Model",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "14765a492ffc6cca6236effeb045c7556b22d125d3491a55126d3b3ecb15729f",
+          "start_line": 220,
+          "end_line": 299,
+          "excerpt_sha256": "9c35b8c05576125b597bfe23f3bd1b1d03a2e74c6c2221a67baacc84dfbaf7f9"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "14765a492ffc6cca6236effeb045c7556b22d125d3491a55126d3b3ecb15729f",
+          "start_line": 490,
+          "end_line": 533,
+          "excerpt_sha256": "34bc08da76d2c81908ed5a1e607c1a83ef63bbef27300ec7388870023b11d43f"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5.AscendQwen3NextAttention.forward",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "start_line": 134,
+          "end_line": 185,
+          "excerpt_sha256": "a0119279fc0c2c5317b932492373be31dce205db976e4ac71b465e843a419fab"
+        },
+        {
+          "symbol": "vllm_ascend.attention.gdn.AscendGatedDeltaNetAttention.forward",
+          "path": "vllm_ascend/attention/gdn.py",
+          "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+          "start_line": 562,
+          "end_line": 716,
+          "excerpt_sha256": "4a8602e5c955a57fdab1daca1cd6db8a132fe6ca8b8db7bba5872b326401fcab"
+        },
+        {
+          "symbol": "vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope.triton_split_qkv_rmsnorm_mrope",
+          "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+          "sha256": "695ee59e9c921cbf458933dc043751b80de76674fe19891ba022ca50d448a5cf",
+          "start_line": 597,
+          "end_line": 632,
+          "excerpt_sha256": "6a21ccb7d63b7300b21731c6b1625187a0277fe45437ac6a36fd607aaf3d053a"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention.__init__",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+          "start_line": 298,
+          "end_line": 407,
+          "excerpt_sha256": "5f817881d411ca201973fb4564f65542866fdc8ad9b5f85bf55ce2adb160abac"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5._uses_multimodal_rope",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "start_line": 128,
+          "end_line": 130,
+          "excerpt_sha256": "597fd46e6be8a3a2b6d5165db3f4582d3b7b422771f31b24f98e9d41aa1f10e1"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.do_kv_cache_update",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1281,
+          "end_line": 1302,
+          "excerpt_sha256": "50ab99c8f90956a11b8d2b64e8a737b02c063f454e2d808e99aae476a6cd69a0"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.reshape_and_cache",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1304,
+          "end_line": 1338,
+          "excerpt_sha256": "a5ea7c7c114c00bc86c0c04205846c63091d8ee0dba42a1f01298acdad5719ec"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1423,
+          "end_line": 1497,
+          "excerpt_sha256": "5c921a29c765f657400673d32cdc357eb9b86344e5faff472fa5bc2e398cf8f9"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_impl",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1382,
+          "end_line": 1421,
+          "excerpt_sha256": "44975a1550114bbf40e745126ded7b1d1db454a5bc3f16a5e763e80cab2cfd4d"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl._get_fia_params",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 927,
+          "end_line": 970,
+          "excerpt_sha256": "344d1e25d47dd7631fbeb013b310fb7c145d6a510add90bf380a063853d0aabb"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_fused_infer_attention",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 972,
+          "end_line": 1147,
+          "excerpt_sha256": "c93410b8120d8675c3c57bf4b2b20c252b1dfcbe68519c309fba031783a804ae"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_paged_attention",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1236,
+          "end_line": 1255,
+          "excerpt_sha256": "404a1834ef3bbaa5cf91025d8f190a749b515b4fc1a94501ac4988f7504a5285"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.attention.attention.Attention.forward",
+          "path": "vllm/model_executor/layers/attention/attention.py",
+          "sha256": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+          "start_line": 537,
+          "end_line": 631,
+          "excerpt_sha256": "d801594a2b30ea6a38f7ff1d77c9ef6bb86407dab4e043eb2e2ad2673bca9c3d"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.attention.attention.unified_attention_with_output",
+          "path": "vllm/model_executor/layers/attention/attention.py",
+          "sha256": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+          "start_line": 840,
+          "end_line": 867,
+          "excerpt_sha256": "a908d594f8f9b66b2707c6fa9f27b57ce5db50e6d7f845fd63d9377c62fea621"
+        },
+        {
+          "symbol": "vllm_ascend.attention.utils.using_paged_attention",
+          "path": "vllm_ascend/attention/utils.py",
+          "sha256": "796e4bb7b5d9c22a5f3b428ffedb5287b12d93e55387c26e90a3f62d66eb6cb5",
+          "start_line": 358,
+          "end_line": 376,
+          "excerpt_sha256": "b6fe8b5be5163216ec782c74ad0550523403c4cd1da1765f9fb31e3312e8df15"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "component": "QwenDense.attention_output.attention",
+      "boundary": "caller-owned Attention output base/view -> actual backend writer -> gated projection consumer",
+      "producer": "Caller allocates output; backend writes a view and Attention returns the flattened original allocation",
+      "consumers": [
+        "parent sigmoid-gate multiplication and o_proj consume returned attention output"
+      ],
+      "binding": "complete dense decoder with layer_scale/SP disabled; exact full-attention target set, actual backend and effective callables",
+      "recovery": "Remove the owned wrapper/private output after the actual consumer; never replay the writer and never write the private output back into the original base. Drain and reset contaminated full-attention/GDN request state or rebuild.",
+      "conditions": [
+        "alias: one real natural base/view chain, writer once, returned result aliases original base",
+        "denominator proxy: fresh B1 causal TND prefill, no block table; divide last output row by 64"
+      ],
+      "semantics": "Alias reproduces loss of writeback; denominator64 is an output effect proxy, not an internal denominator replay",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "14765a492ffc6cca6236effeb045c7556b22d125d3491a55126d3b3ecb15729f",
+          "start_line": 125,
+          "end_line": 207,
+          "excerpt_sha256": "a69737ac138ecc2e721d6b8330f11dc7ca199f04e6f0f986a82143bae512143e"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5.AscendQwen3_5DecoderLayer.forward",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "start_line": 217,
+          "end_line": 280,
+          "excerpt_sha256": "3b6e2a5897e193101df9b7e4657771cbc5c40af823b4deb50301c0825c42e804"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextModel.forward",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+          "start_line": 727,
+          "end_line": 789,
+          "excerpt_sha256": "f8f08c43f6edfdd374aa2bec40f7bb1bce8ad9176ee8ea778b36def0928288a6"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_moe.Qwen3MoeMLP.__init__",
+          "path": "vllm/model_executor/models/qwen3_moe.py",
+          "sha256": "dbe410c96a693f1d1d8af6f3b9136b6735d0741dc0cb493d226ffbdf714293cd",
+          "start_line": 91,
+          "end_line": 127,
+          "excerpt_sha256": "b73d36414bb3979d5cb0af7d533b71330d78b79c362d786cde7346b88e6d8fe3"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_moe.Qwen3MoeMLP.forward",
+          "path": "vllm/model_executor/models/qwen3_moe.py",
+          "sha256": "dbe410c96a693f1d1d8af6f3b9136b6735d0741dc0cb493d226ffbdf714293cd",
+          "start_line": 129,
+          "end_line": 137,
+          "excerpt_sha256": "5913a180a3d5e365ac0f1e768f87885aa0fd29937ce2f9c621df7d05951590ae"
+        },
+        {
+          "symbol": "vllm_ascend.ops.activation.AscendSiluAndMul.forward_oot",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "ade25ace4722c1ae01c684fc914135c2ef6bbd901958afa5e83614d86e30271d",
+          "start_line": 38,
+          "end_line": 40,
+          "excerpt_sha256": "4656a3d17e84866603449bae17695a339e22622ab011b8b61d8fe2e4d643c6ce"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.fusion.fused_act_quant.maybe_fused_act_quant",
+          "path": "vllm/model_executor/layers/fusion/fused_act_quant.py",
+          "sha256": "496cb2c9c750ece72d8e63a25ffbf6e51bee9ab1401ed1a72b056e6a879e3e96",
+          "start_line": 266,
+          "end_line": 283,
+          "excerpt_sha256": "934f2a92bb02f80819eff1d2fbdb4946f148c694a1e7ffc7c598243b971a4308"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.fusion.quant_activation.get_input_quant_key",
+          "path": "vllm/model_executor/layers/fusion/quant_activation.py",
+          "sha256": "f35b857ae2959091972ec4269a155caeeeb1d6e33c10336346b78d5d06a15529",
+          "start_line": 82,
+          "end_line": 86,
+          "excerpt_sha256": "1f243f297f291891c0f46d76b6e2079d3941ceeabd9267da453c754796d66ffc"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5._qwen3_5_decoder_layer_init_with_dense_sp",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "start_line": 286,
+          "end_line": 307,
+          "excerpt_sha256": "282c0d7840224e6dc34c8e6d7d913ee9982a482911dde84f9f0a96b899212a7d"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration",
+          "path": "vllm_ascend/models/qwen3_5_vl.py",
+          "sha256": "9f5ea36eb7a0d840c80f8c5800a3f384ef4680391cc5a41994365da608b57165",
+          "start_line": 401,
+          "end_line": 408,
+          "excerpt_sha256": "800941c7f12b21fe64b97c173db5cd81914294d94b3257891a463ff8e081da51"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5Model",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "14765a492ffc6cca6236effeb045c7556b22d125d3491a55126d3b3ecb15729f",
+          "start_line": 220,
+          "end_line": 299,
+          "excerpt_sha256": "9c35b8c05576125b597bfe23f3bd1b1d03a2e74c6c2221a67baacc84dfbaf7f9"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "14765a492ffc6cca6236effeb045c7556b22d125d3491a55126d3b3ecb15729f",
+          "start_line": 490,
+          "end_line": 533,
+          "excerpt_sha256": "34bc08da76d2c81908ed5a1e607c1a83ef63bbef27300ec7388870023b11d43f"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5.AscendQwen3NextAttention.forward",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "start_line": 134,
+          "end_line": 185,
+          "excerpt_sha256": "a0119279fc0c2c5317b932492373be31dce205db976e4ac71b465e843a419fab"
+        },
+        {
+          "symbol": "vllm_ascend.attention.gdn.AscendGatedDeltaNetAttention.forward",
+          "path": "vllm_ascend/attention/gdn.py",
+          "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+          "start_line": 562,
+          "end_line": 716,
+          "excerpt_sha256": "4a8602e5c955a57fdab1daca1cd6db8a132fe6ca8b8db7bba5872b326401fcab"
+        },
+        {
+          "symbol": "vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope.triton_split_qkv_rmsnorm_mrope",
+          "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+          "sha256": "695ee59e9c921cbf458933dc043751b80de76674fe19891ba022ca50d448a5cf",
+          "start_line": 597,
+          "end_line": 632,
+          "excerpt_sha256": "6a21ccb7d63b7300b21731c6b1625187a0277fe45437ac6a36fd607aaf3d053a"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention.__init__",
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "sha256": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+          "start_line": 298,
+          "end_line": 407,
+          "excerpt_sha256": "5f817881d411ca201973fb4564f65542866fdc8ad9b5f85bf55ce2adb160abac"
+        },
+        {
+          "symbol": "vllm_ascend.patch.worker.patch_qwen3_5._uses_multimodal_rope",
+          "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+          "start_line": 128,
+          "end_line": 130,
+          "excerpt_sha256": "597fd46e6be8a3a2b6d5165db3f4582d3b7b422771f31b24f98e9d41aa1f10e1"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.do_kv_cache_update",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1281,
+          "end_line": 1302,
+          "excerpt_sha256": "50ab99c8f90956a11b8d2b64e8a737b02c063f454e2d808e99aae476a6cd69a0"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.reshape_and_cache",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1304,
+          "end_line": 1338,
+          "excerpt_sha256": "a5ea7c7c114c00bc86c0c04205846c63091d8ee0dba42a1f01298acdad5719ec"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1423,
+          "end_line": 1497,
+          "excerpt_sha256": "5c921a29c765f657400673d32cdc357eb9b86344e5faff472fa5bc2e398cf8f9"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_impl",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1382,
+          "end_line": 1421,
+          "excerpt_sha256": "44975a1550114bbf40e745126ded7b1d1db454a5bc3f16a5e763e80cab2cfd4d"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl._get_fia_params",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 927,
+          "end_line": 970,
+          "excerpt_sha256": "344d1e25d47dd7631fbeb013b310fb7c145d6a510add90bf380a063853d0aabb"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_fused_infer_attention",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 972,
+          "end_line": 1147,
+          "excerpt_sha256": "c93410b8120d8675c3c57bf4b2b20c252b1dfcbe68519c309fba031783a804ae"
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionBackendImpl.forward_paged_attention",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 1236,
+          "end_line": 1255,
+          "excerpt_sha256": "404a1834ef3bbaa5cf91025d8f190a749b515b4fc1a94501ac4988f7504a5285"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.attention.attention.Attention.forward",
+          "path": "vllm/model_executor/layers/attention/attention.py",
+          "sha256": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+          "start_line": 537,
+          "end_line": 631,
+          "excerpt_sha256": "d801594a2b30ea6a38f7ff1d77c9ef6bb86407dab4e043eb2e2ad2673bca9c3d"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.attention.attention.unified_attention_with_output",
+          "path": "vllm/model_executor/layers/attention/attention.py",
+          "sha256": "fe705936957527d5a8fc7c172bbb93724753b532a6a8059b6e27225f2a076b2d",
+          "start_line": 840,
+          "end_line": 867,
+          "excerpt_sha256": "a908d594f8f9b66b2707c6fa9f27b57ce5db50e6d7f845fd63d9377c62fea621"
+        },
+        {
+          "symbol": "vllm_ascend.attention.utils.using_paged_attention",
+          "path": "vllm_ascend/attention/utils.py",
+          "sha256": "796e4bb7b5d9c22a5f3b428ffedb5287b12d93e55387c26e90a3f62d66eb6cb5",
+          "start_line": 358,
+          "end_line": 376,
+          "excerpt_sha256": "b6fe8b5be5163216ec782c74ad0550523403c4cd1da1765f9fb31e3312e8df15"
+        }
+      ],
+      "runtime_qualification": false
+    }
+  ],
+  "base_sha256": "6b935e4e053c172e96178ebb45f5bab6c3520ab3c2db55819888287d4b7696bc"
+}

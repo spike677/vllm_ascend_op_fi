@@ -1,0 +1,187 @@
+{
+  "entries": [
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "component": "QwenDense.visual_patch_conv",
+      "boundary": "actual visual.patch_embed.proj AscendConv3dLayer forward_oot -> inherited _forward_conv -> F.conv3d",
+      "producer": "Patch embedding reshapes actual pixels into N,C,2,16,16 and invokes the source-bound Conv3d once",
+      "consumers": [
+        "real F.conv3d consumes selected private operands",
+        "patch embed consumes convolution output as flattened hidden rows",
+        "vision transformer adds positional embeddings then passes hidden rows to vision blocks"
+      ],
+      "binding": "loaded visual tower, exact effective forward_oot selection; eager non-DP encoder; actual fresh pixel input must run Conv3d",
+      "recovery": "Remove private operand/output substitutions after drain; weights and bias remain unchanged. Reset downstream request/encoder state or rebuild when reset cannot be proven.",
+      "conditions": [
+        "BF16 loaded 5D weight, kernel/stride (2,16,16), padding zero, dilation one, groups one",
+        "text-only, cached encoder output or precomputed image_embeds cannot supply a Conv3d hit",
+        "new-image raw and stock pixel preprocessing converge before this patch embed; preprocessing itself is outside this intervention"
+      ],
+      "semantics": "Named visual arithmetic/operand/padding/output proxies at the real convolution. Preserve returned N,hidden,1,1,1 geometry and BF16 consumer dtype.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.qwen3_vl.Qwen3_VisionPatchEmbed.__init__",
+          "path": "vllm/model_executor/models/qwen3_vl.py",
+          "sha256": "4f31566372fca55b708cffcf24229bd4481d5e9f4a77994ee3a71ba29f85936d",
+          "start_line": 348,
+          "end_line": 367,
+          "excerpt_sha256": "c12fb4d26e708b73b49db0b9269dcf52fa2b465afe69ee6e8f9c001521f53551"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_vl.Qwen3_VisionPatchEmbed.forward",
+          "path": "vllm/model_executor/models/qwen3_vl.py",
+          "sha256": "4f31566372fca55b708cffcf24229bd4481d5e9f4a77994ee3a71ba29f85936d",
+          "start_line": 369,
+          "end_line": 373,
+          "excerpt_sha256": "f9e8522934a27db13ecb4bcc797f5b33c3d6747c712adc8e5b7499281a3c9bef"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_vl.Qwen3_VisionTransformer.__init__",
+          "path": "vllm/model_executor/models/qwen3_vl.py",
+          "sha256": "4f31566372fca55b708cffcf24229bd4481d5e9f4a77994ee3a71ba29f85936d",
+          "start_line": 528,
+          "end_line": 630,
+          "excerpt_sha256": "6abb5707b9f9ab161744621e6c25be5500849bde98f2f505ceb6c91d6ce8ce44"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_vl.Qwen3_VisionTransformer.forward",
+          "path": "vllm/model_executor/models/qwen3_vl.py",
+          "sha256": "4f31566372fca55b708cffcf24229bd4481d5e9f4a77994ee3a71ba29f85936d",
+          "start_line": 800,
+          "end_line": 841,
+          "excerpt_sha256": "3499ec9d006d01366f3b7510fe4f0d5f722d785cfea97ebb0bf8a11689d63ae6"
+        },
+        {
+          "symbol": "vllm_ascend.ops.conv.AscendConv3dLayer.forward_oot",
+          "path": "vllm_ascend/ops/conv.py",
+          "sha256": "a68d3a61e13880cb94988c29cf2702b19dc08c09f3fa89aeb1c82da7f0af9365",
+          "start_line": 24,
+          "end_line": 26,
+          "excerpt_sha256": "aab40aed6fcad03015684b07ed9c73cdd6b4b755988192bd84a3030397d852d4"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.conv.Conv3dLayer._forward_conv",
+          "path": "vllm/model_executor/layers/conv.py",
+          "sha256": "d6264c05c69aeffb2451d39f5f1b09924dde1b006cf4674f0e7060e35c9ad971",
+          "start_line": 234,
+          "end_line": 245,
+          "excerpt_sha256": "8aa88166dc3a2514ac73e579047bbae4b6a2e2b5239707dc65b1c52a50c6b654"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 408,
+          "end_line": 437,
+          "excerpt_sha256": "3856e97576d363ddd79e27030e3471efa5637c420e2126f0312657a360bde458"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+          "start_line": 399,
+          "end_line": 557,
+          "excerpt_sha256": "39e3b946cb8eafb605d874a101082a373a088cf225b91ef39850506026983713"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "component": "QwenDense.visual_patch_conv",
+      "boundary": "actual visual.patch_embed.proj AscendConv3dLayer forward_oot -> inherited _forward_conv -> F.conv3d",
+      "producer": "Patch embedding reshapes actual pixels into N,C,2,16,16 and invokes the source-bound Conv3d once",
+      "consumers": [
+        "real F.conv3d consumes selected private operands",
+        "patch embed consumes convolution output as flattened hidden rows",
+        "vision transformer adds positional embeddings then passes hidden rows to vision blocks"
+      ],
+      "binding": "loaded visual tower, exact effective forward_oot selection; eager non-DP encoder; actual fresh pixel input must run Conv3d",
+      "recovery": "Remove private operand/output substitutions after drain; weights and bias remain unchanged. Reset downstream request/encoder state or rebuild when reset cannot be proven.",
+      "conditions": [
+        "BF16 loaded 5D weight, kernel/stride (2,16,16), padding zero, dilation one, groups one",
+        "text-only, cached encoder output or precomputed image_embeds cannot supply a Conv3d hit",
+        "new-image raw and stock pixel preprocessing converge before this patch embed; preprocessing itself is outside this intervention"
+      ],
+      "semantics": "Named visual arithmetic/operand/padding/output proxies at the real convolution. Preserve returned N,hidden,1,1,1 geometry and BF16 consumer dtype.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.qwen3_vl.Qwen3_VisionPatchEmbed.__init__",
+          "path": "vllm/model_executor/models/qwen3_vl.py",
+          "sha256": "9cd791d5359f0f0daeea46dd00adb5b79afdb28dd3eee602b529e706adb13627",
+          "start_line": 387,
+          "end_line": 406,
+          "excerpt_sha256": "c12fb4d26e708b73b49db0b9269dcf52fa2b465afe69ee6e8f9c001521f53551"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_vl.Qwen3_VisionPatchEmbed.forward",
+          "path": "vllm/model_executor/models/qwen3_vl.py",
+          "sha256": "9cd791d5359f0f0daeea46dd00adb5b79afdb28dd3eee602b529e706adb13627",
+          "start_line": 408,
+          "end_line": 412,
+          "excerpt_sha256": "f9e8522934a27db13ecb4bcc797f5b33c3d6747c712adc8e5b7499281a3c9bef"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_vl.Qwen3_VisionTransformer.__init__",
+          "path": "vllm/model_executor/models/qwen3_vl.py",
+          "sha256": "9cd791d5359f0f0daeea46dd00adb5b79afdb28dd3eee602b529e706adb13627",
+          "start_line": 578,
+          "end_line": 685,
+          "excerpt_sha256": "3807b8851de68b31267d1b052777e48b5f6e080f87fce1f91613bdef7557520c"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_vl.Qwen3_VisionTransformer.forward",
+          "path": "vllm/model_executor/models/qwen3_vl.py",
+          "sha256": "9cd791d5359f0f0daeea46dd00adb5b79afdb28dd3eee602b529e706adb13627",
+          "start_line": 870,
+          "end_line": 913,
+          "excerpt_sha256": "6ef9bf87825621c11ab3f4871fb5cdadd7cc1e5b8e05737df63284ffc8c8fcaf"
+        },
+        {
+          "symbol": "vllm_ascend.ops.conv.AscendConv3dLayer.forward_oot",
+          "path": "vllm_ascend/ops/conv.py",
+          "sha256": "a68d3a61e13880cb94988c29cf2702b19dc08c09f3fa89aeb1c82da7f0af9365",
+          "start_line": 24,
+          "end_line": 26,
+          "excerpt_sha256": "aab40aed6fcad03015684b07ed9c73cdd6b4b755988192bd84a3030397d852d4"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.conv.Conv3dLayer._forward_conv",
+          "path": "vllm/model_executor/layers/conv.py",
+          "sha256": "2def9222052fd0734467e531a61b6c2996ca87693bc9b352caad0f349b2bb159",
+          "start_line": 182,
+          "end_line": 193,
+          "excerpt_sha256": "8aa88166dc3a2514ac73e579047bbae4b6a2e2b5239707dc65b1c52a50c6b654"
+        },
+        {
+          "symbol": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration.__init__",
+          "path": "vllm/model_executor/models/qwen3_5.py",
+          "sha256": "14765a492ffc6cca6236effeb045c7556b22d125d3491a55126d3b3ecb15729f",
+          "start_line": 490,
+          "end_line": 533,
+          "excerpt_sha256": "34bc08da76d2c81908ed5a1e607c1a83ef63bbef27300ec7388870023b11d43f"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen3_5_vl._AscendVLPreprocessMixin._process_image_input",
+          "path": "vllm_ascend/models/qwen3_5_vl.py",
+          "sha256": "9f5ea36eb7a0d840c80f8c5800a3f384ef4680391cc5a41994365da608b57165",
+          "start_line": 364,
+          "end_line": 381,
+          "excerpt_sha256": "c655dd8295d20ee3af473ef880e234a2cb029d22717001755cc6415f2aadb5f5"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration",
+          "path": "vllm_ascend/models/qwen3_5_vl.py",
+          "sha256": "9f5ea36eb7a0d840c80f8c5800a3f384ef4680391cc5a41994365da608b57165",
+          "start_line": 401,
+          "end_line": 408,
+          "excerpt_sha256": "800941c7f12b21fe64b97c173db5cd81914294d94b3257891a463ff8e081da51"
+        }
+      ],
+      "runtime_qualification": false
+    }
+  ],
+  "base_sha256": "6b935e4e053c172e96178ebb45f5bab6c3520ab3c2db55819888287d4b7696bc"
+}
