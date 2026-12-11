@@ -68,6 +68,9 @@ class ComponentRegistry:
                 elif requirement=='mla_decoder_norm':
                     from .mla_norm_protocol import check
                     check(self,decoder,self.runner)
+                elif requirement=='qwen_local_projections':
+                    from .qwen_local_protocol import check
+                    check(self,decoder,self.runner,name)
                 elif requirement=='qwen_standard_projections':
                     from .qwen_projection_protocol import check
                     check(self,decoder,self.runner,name)
@@ -124,6 +127,9 @@ class ComponentRegistry:
             check(self,self.runner,pairs[0][1])
         if 'mla_local_projections' in rule.get('model_wiring',{}).get('runtime_requirements',[]):
             from .mla_local_protocol import targets
+            targets(self,definition,pairs)
+        if 'qwen_local_projections' in rule.get('model_wiring',{}).get('runtime_requirements',[]):
+            from .qwen_local_protocol import targets
             targets(self,definition,pairs)
         if 'qwen_standard_projections' in rule.get('model_wiring',{}).get('runtime_requirements',[]):
             from .qwen_projection_protocol import targets

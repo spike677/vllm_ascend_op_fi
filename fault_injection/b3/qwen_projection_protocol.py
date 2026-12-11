@@ -29,6 +29,10 @@ def check(registry,decoder,runner,role,*,tp_group=None):
             else:continue
             projection=getattr(parent,attr,None);require(projection is not None,'OUTPUT_PROJECTION_REQUIRED')
             bound(registry,parent,'forward');projects.append((projection,'Row'))
+    return validate_projects(registry,projects,tp_group)
+
+
+def validate_projects(registry,projects,tp_group):
     require(bool(projects),'NO_TARGETS')
     schemes=set();storages=set();objects=set()
     for module,kind in projects:
