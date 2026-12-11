@@ -71,6 +71,12 @@ class ComponentRegistry:
                 elif requirement=='qwen_standard_projections':
                     from .qwen_projection_protocol import check
                     check(self,decoder,self.runner,name)
+                elif requirement=='qwen_full_attention_kv':
+                    from .qwen_attention_protocol import check_kv
+                    check_kv(self,decoder,self.runner,native=internal_name=='b3.row41.kv_tail_corruption')
+                elif requirement=='qwen_fused_rope':
+                    from .qwen_attention_protocol import check
+                    check(self,decoder,self.runner)
                 elif requirement=='qwen_dense_decoder':
                     from .qwen_dense_protocol import check
                     check(self,decoder,self.runner,activation=name=='decoder.swiglu_output')
@@ -115,6 +121,9 @@ class ComponentRegistry:
             targets(self,definition,pairs)
         if 'qwen_standard_projections' in rule.get('model_wiring',{}).get('runtime_requirements',[]):
             from .qwen_projection_protocol import targets
+            targets(self,definition,pairs)
+        if set(rule.get('model_wiring',{}).get('runtime_requirements',[])) & {'qwen_fused_rope','qwen_full_attention_kv'}:
+            from .qwen_attention_protocol import targets
             targets(self,definition,pairs)
         model_refs=[]
         if self.model is not None:model_refs=[self.source(type(self.model))]
