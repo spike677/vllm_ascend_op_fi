@@ -31,4 +31,8 @@ RoPE 更正见 `m2-rope-correction-20261211.md`。复测使用已有封存 8K to
 
 V2 categorical 的 uniform 噪声在 Triton 内部产生，当前 Python 层没有可替换噪声操作数。产品明确返回 `B3_V2_SAMPLER_NO_PYTHON_NOISE_OPERAND`，不以 logits 或 seed 修改代替。仍需本轮实际 Worker 拒绝及清理回执，不能记为已实现噪声注入。
 
-当前 w38 使用 M2-B r1 验证 KV、8K RoPE、V2 采样拒绝和 TP 通信。之后完成旧镜像对应代表项及新镜像候选一致性回归，再给 M2 结论。M3/M4 尚未进入实机。
+w38 已独立复审：8K RoPE、TP 通信通过；KV 在改写前被 `B3_KV_PAGE_BARRIER_REQUIRED` 拒绝，两 rank 无状态改动、审计归零。启动漏掉了同步调度选项，新镜像默认的异步 step 绕过本轮同步屏障。已在工具中将 KV 窗口的 `DCAT_B3_KV_ENGINE=1` 和 `--no-async-scheduling` 配对，未放宽产品门禁。
+
+V2 sampler 还暴露出注册表只寻找 `forward` 的诊断缺口。产品提交 `89efed777a1e53b973523cab36c71fc4c04942e3` 增加其实际 `__call__/sample` 的静态声明，仍拒绝无 Python 噪声操作数。候选 M2-B r2：909 项 CPU，零失败、4 项镜像依赖跳过；双镜像各基础 17 项 + P3 90 项全部通过。源码清单 `f910372f…`，完整身份见 `p3-core-m2b-r2-20261211-identity.json`。
+
+当前 w39 使用 M2-B r2、同步调度，验证九个代表入口。之后完成旧镜像对应代表项及剩余修正，再给 M2 结论。M3/M4 尚未进入实机。

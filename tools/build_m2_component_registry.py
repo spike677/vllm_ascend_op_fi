@@ -96,6 +96,8 @@ def compile_rules(product):
                     node = classes[name]
                     types[module + '.' + name] = dict(family=family, path=path,
                         sha256=sha(source), line=node.lineno, end_line=node.end_lineno)
+                    if family=='sampler_v2':
+                        types[module + '.' + name]['callable_attributes']=('__call__','sample')
                     sources[path] = sha(source)
         roles = {}
         for role, (families, components) in ROLES.items():

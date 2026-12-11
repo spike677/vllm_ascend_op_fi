@@ -18,6 +18,10 @@ def main(product,revision):
     mismatches=[name for name,digest in manifest.items()
         if hashlib.sha256((product/name).read_bytes()).hexdigest()!=digest]
     assert not mismatches,mismatches
+    cpu_path=candidate/'cpu.json';cpu=json.loads(cpu_path.read_bytes())
+    assert cpu['status']=='PASSED' and cpu['failures']==0 and cpu['errors']==0
+    assert set(cpu['files'])<=set(manifest),'CPU_FILE_OUTSIDE_SOURCE_MANIFEST'
+    assert all(manifest[name]==digest for name,digest in cpu['files'].items()),'CPU_SOURCE_DRIFT'
     preserved={}
     for name in ('reviewed_component_readers.py','runner_control.py','request_state_reset.py','daily_recovery.py'):
         path='fault_injection/b3/'+name
@@ -33,7 +37,8 @@ def main(product,revision):
         assert value['status']=='PASSED' and value['source_manifest_sha256']==identity['source_manifest_sha256']
         checks[image]=dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(),base_tests=value['tests'],p3_core=value['p3_core'])
     record=dict(candidate=identity,worktree_all_files_equal=True,files=len(manifest),baseline=BASELINE,
-        preserved=preserved,installed_checks=checks,qualification_granted=False)
+        preserved=preserved,installed_checks=checks,qualification_granted=False,
+        cpu=dict(sha256=hashlib.sha256(cpu_path.read_bytes()).hexdigest(),**{k:v for k,v in cpu.items() if k!='files'}))
     path=DOC/(revision+'-identity.json');path.write_text(json.dumps(record,indent=2)+'\n')
     print(json.dumps(dict(path=str(path),files=len(manifest),preserved=len(preserved))))
 

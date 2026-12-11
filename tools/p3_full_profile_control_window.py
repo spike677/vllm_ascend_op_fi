@@ -340,8 +340,7 @@ cd /tmp
 exec python -P -m dcatpfi_tools.b3_serve "$@"
 '''
         if profile=='026':shell=shell.replace('VLLM_USE_V2_MODEL_RUNNER=1','VLLM_USE_V2_MODEL_RUNNER=0')
-        if requested_names is None or any(name.startswith('kv.') for name in requested_names):
-            shell=shell.replace('export DCAT_B3_AUTHORITY=', 'export DCAT_B3_KV_ENGINE=1\nexport DCAT_B3_AUTHORITY=')
+        args,shell=p3_role_profiles.configure_kv_window(args,shell,requested_names)
         (root/'launch.sh').write_text(shell)
         launch=['docker','run','--runtime','runc','--name',name,'--label','dcat.task=daily-20261209','--network','host','--cpus','16','--memory','256g','--shm-size','8g']
         for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):launch+=['--device','/dev/'+dev]

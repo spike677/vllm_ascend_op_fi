@@ -4,6 +4,12 @@ from pathlib import Path
 
 NATIVE_SHA='d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274'
 
+def configure_kv_window(args,shell,names):
+    if names is None or any(name.startswith('kv.') for name in names):
+        args=list(args)+['--no-async-scheduling']
+        shell=shell.replace('export DCAT_B3_AUTHORITY=', 'export DCAT_B3_KV_ENGINE=1\nexport DCAT_B3_AUTHORITY=')
+    return args,shell
+
 def merge_provenance(path,previous):
     current=json.loads(path.read_bytes())
     merged=dict(previous)

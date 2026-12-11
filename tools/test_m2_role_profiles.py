@@ -2,10 +2,19 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from p3_role_profiles import verify_long_prompt,merge_provenance
+from p3_role_profiles import verify_long_prompt,merge_provenance,configure_kv_window
 
 
 class LongPromptTests(unittest.TestCase):
+    def test_kv_uses_reviewed_synchronous_step_and_other_windows_unchanged(self):
+        args=['--enforce-eager'];shell='export DCAT_B3_AUTHORITY=dedicated-candidate\n'
+        for names in (None,['kv.key_quant.int4.token_post']):
+            actual,script=configure_kv_window(args,shell,names)
+            self.assertIn('--no-async-scheduling',actual)
+            self.assertIn('DCAT_B3_KV_ENGINE=1',script)
+        self.assertEqual(configure_kv_window(args,shell,['norm.output_gain']),(args,shell))
+        self.assertEqual(args,['--enforce-eager'])
+
     def test_same_manifest_hash_enriches_metadata_without_losing_other_sources(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'manifest.json'
