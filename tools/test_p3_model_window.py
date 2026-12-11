@@ -19,6 +19,14 @@ class ModelWindowTests(unittest.TestCase):
             cold_start('qwen4',request,rpc,root,{'max_tokens':4})
         self.assertEqual(calls,['group','audit',('/v1/completions',600),'audit'])
         cold_start('qwen38',None,None,None,None)
+    def test_glm_uses_frozen_unquantized_model_and_readonly_plan(self):
+        for image in ('026','qwen4'):
+            self.assertTrue(select('glm',image,['norm.output_gain']).endswith('/GLM-4-9B-0414'))
+            with self.assertRaises(ValueError):select('glm',image,['quant.saturation'])
+        args=['--limit-mm-per-prompt','{"image":1}','--quantization','ascend','--tensor-parallel-size','2']
+        self.assertEqual(configure_args(args,'glm'),['--tensor-parallel-size','2'])
+        self.assertIn('ascend',configure_args(args,'v2lite'))
+
     def test_image_does_not_silently_change_model(self):
         self.assertEqual(select('qwen38','026',None),select('qwen38','qwen4',None))
         self.assertNotEqual(select('qwen4','qwen4',['quant.saturation']),select('qwen38','qwen4',None))

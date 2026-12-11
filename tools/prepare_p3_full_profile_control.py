@@ -21,7 +21,7 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('window');parser.add_argument('profile',choices=['qwen4','026'])
     parser.add_argument('--start',action='store_true');parser.add_argument('--measure',action='store_true');parser.add_argument('--names',nargs='+')
     parser.add_argument('--group',choices=['r1','variants','roles','isolated','kv_batch','weights','logits','communication','attention'],default='r1')
-    parser.add_argument('--model',choices=['qwen38','qwen4','v2lite'],default='qwen38')
+    parser.add_argument('--model',choices=['qwen38','qwen4','v2lite','glm'],default='qwen38')
     parser.add_argument('--prefix-cache',action='store_true');parser.add_argument('--candidate',default='p3-core-r3-20261210');args=parser.parse_args()
     if args.group=='kv_batch':
         assert args.model=='qwen38' and args.names and set(args.names)<= {'kv.key_quant.int4.head_post','kv.key_quant.int4.token_post','kv.key_quant.fp8_coarse.token_post'},'C2_KV_BATCH_EXPLICIT_SCOPE'
@@ -56,7 +56,7 @@ def main():
     source=ROOT/'tools/p3_full_profile_control_window.py';compile(source.read_bytes(),str(source),'exec');digest=sha(source)
     measurement={p.name:sha(p) for p in sorted((ROOT/'tools/p2_measurement').glob('*.py'))} if args.measure else {}
     if args.measure:assert set(measurement)=={'b3_effect.py','b3_effect_batch.py','b3_effect_policy.py'}
-    helpers={name:sha(ROOT/'tools'/name) for name in ('p3-v2lite-plan.json','p3_request_originals.py','p3-request-originals.json.gz','p3-validation-originals.json.gz','p3_model_window.py','daily_group_cases.py','daily_result_policy.py','p3_live_checks.py','p3-target-reference.json','p3_batch_diagnostic.py','p3_role_profiles.py','p3_docker_inventory.py','p3_instance_recovery.py','p3_isolated_trials.py')}
+    helpers={name:sha(ROOT/'tools'/name) for name in ('p3-v2lite-plan.json','p3-crossarchitecture-v3-plan.json','p3_request_originals.py','p3-request-originals.json.gz','p3-validation-originals.json.gz','p3_model_window.py','daily_group_cases.py','daily_result_policy.py','p3_live_checks.py','p3-target-reference.json','p3_batch_diagnostic.py','p3_role_profiles.py','p3_docker_inventory.py','p3_instance_recovery.py','p3_isolated_trials.py')}
     if args.group=='isolated':
         assert args.names and set(args.names)<= {'activation.nan','activation.zero'},'ISOLATED_SCOPE'
         helpers['p3-isolated-plan.json']=sha(ROOT/'tools/p3-isolated-plan.json')
