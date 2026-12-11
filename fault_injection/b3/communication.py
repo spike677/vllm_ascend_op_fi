@@ -3,6 +3,7 @@ import ctypes
 from .stack import source_matches
 import hashlib
 import os
+import time
 from pathlib import Path
 import torch
 from torch.utils._python_dispatch import _disable_current_modes
@@ -40,12 +41,27 @@ class NativeHCCL:
     def audit(self):
         return dict(state=self.lib.b3_hccl_state(),buffer_bytes=self.lib.b3_hccl_buffer_bytes(),library_sha256=self.sha)
 
+    def await_completion(self,timeout=30.0):
+        # ProcessGroup may return after enqueueing its host task. Native state 3
+        # proves both the real HCCL return and its stream completion; a Python
+        # return or device-wide synchronize alone is not that proof.
+        deadline=time.monotonic()+timeout
+        while True:
+            state=self.lib.b3_hccl_state()
+            if state==3:return
+            if state not in (1,2):raise RuntimeError('B3_NATIVE_HCCL_UNEXPECTED_STATE:'+str(state))
+            if time.monotonic()>=deadline:raise RuntimeError('B3_NATIVE_HCCL_COMPLETION_TIMEOUT')
+            time.sleep(0.001)
+
     def run(self,operand,original,*,capture=False):
         lib=self.lib
         if lib.b3_hccl_arm(ctypes.c_void_p(operand.data_ptr()),operand.numel())!=0:
             raise RuntimeError('B3_HCCL_ARM_REFUSED')
+        self._pending_operand=operand
+        primary=None
         try:
             result=original(operand)
+            self.await_completion()
             if lib.b3_hccl_state()!=3 or lib.b3_hccl_error()!=0:
                 raise RuntimeError('B3_NATIVE_HCCL_REAL_CALL_UNPROVEN')
             if capture:
@@ -55,9 +71,19 @@ class NativeHCCL:
                 return result,dict(quantized=proof if copied==size else None,
                     changed=lib.b3_hccl_changed(),scale=lib.b3_hccl_scale(),library_sha256=self.sha)
             return result
+        except BaseException as error:
+            primary=error
+            raise
         finally:
-            if lib.b3_hccl_disarm()!=0 or lib.b3_hccl_buffer_bytes()!=0:
-                raise RuntimeError('B3_HCCL_NATIVE_STATE_NOT_RELEASED')
+            # Never disarm or release the private operand while an enqueued
+            # host task may still access it. Timeout/unknown state remains C.
+            if lib.b3_hccl_state()==3:
+                if lib.b3_hccl_disarm()!=0 or lib.b3_hccl_buffer_bytes()!=0:
+                    cleanup=RuntimeError('B3_HCCL_NATIVE_STATE_NOT_RELEASED')
+                    if primary is None:raise cleanup
+                    if hasattr(primary,'add_note'):primary.add_note(str(cleanup))
+                else:
+                    self._pending_operand=None
 
 
 def reduce(runtime,value,original):
