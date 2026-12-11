@@ -1,13 +1,13 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T22:24:11.589979+00:00",
+  "updated_at": "2026-12-11T22:38:21.699845+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
   "A3": "ATTRIBUTED_EXCEPT_THREE_INCOMPLETE_QWEN4_ORIGINALS",
   "A4": "FROZEN_PROSPECTIVE_V3",
   "A5": {
-    "status": "V2LITE_BOTH_IMAGES_FIRST_AND_LATEST_SCORED",
+    "status": "V2LITE_AND_GLM_BOTH_IMAGES_FIRST_AND_LATEST_SCORED",
     "model": "v2lite",
     "image": "026",
     "reviewed_rows": 67,
@@ -50,7 +50,7 @@
   },
   "C2": "DUAL_IMAGE_ATTENTION_AND_ALL_WORKER_PASSED_NEW_IMAGE_BATCH_PASSED_026_BATCH_NOT_CLOSED",
   "C3": "DUAL_IMAGE_PREFIX_PROVEN_FOR_ADMITTED_REPRESENTATIVES",
-  "D": "V2LITE_DUAL_IMAGE_SCORED_GLM_026_FIRST_REVIEWED_GLM_NEW_IMAGE_RUNNING",
+  "D": "GLM_BOTH_IMAGES_ALL_67_OBSERVED_NATIVE_REPAIRS_IN_PROGRESS",
   "E": {
     "status": "030_POST2_A3_PULL_TIMEOUT_NO_DELETION",
     "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a3-r1",
@@ -2110,12 +2110,52 @@
     }
   },
   "w94": {
-    "status": "RUNNING",
+    "status": "INDEPENDENTLY_REVIEWED",
     "model": "glm",
     "profile": "qwen4",
     "candidate": "p3-core-native-slot-r2-20261212",
     "controller_pid": 1412130,
     "first_attempt_internal": 24,
-    "native_kv_retry_used": 1
+    "native_kv_retry_used": 1,
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 397.67219225800363,
+    "counts": {
+      "PASSED": 7,
+      "FAILED": 5,
+      "REFUSED_BEFORE_ARM": 13,
+      "UNRESOLVED": 0
+    }
+  },
+  "w95": {
+    "status": "PASSED_INDEPENDENT_REVIEW",
+    "model": "glm",
+    "profile": "026",
+    "controller_pid": 1473039,
+    "candidate": "p3-core-native-slot-r2-20261212",
+    "names": [
+      "kv.tail_corruption"
+    ],
+    "purpose": "Reasoned retry: physical KV slot access and actual native write effect evidence",
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 213.4027154869982,
+    "counts": {
+      "PASSED": 1,
+      "FAILED": 0,
+      "REFUSED_BEFORE_ARM": 0,
+      "UNRESOLVED": 0
+    }
+  },
+  "w96": {
+    "status": "RUNNING",
+    "model": "glm",
+    "profile": "qwen4",
+    "controller_pid": 1509140,
+    "candidate": "p3-core-native-slot-r2-20261212",
+    "names": [
+      "comm.allreduce_quant.native"
+    ],
+    "purpose": "Native preload exact standalone configuration; actual send-buffer effect measured"
   }
 }

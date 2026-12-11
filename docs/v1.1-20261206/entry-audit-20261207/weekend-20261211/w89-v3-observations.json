@@ -519,9 +519,9 @@
     "injection_proven": false,
     "recovery_proven": false,
     "unchanged_before_arm": true,
-    "cause": "environment_difference",
+    "cause": "component_specification",
     "code": "B3_NOT_APPLICABLE:[\"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\", \"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\"]",
-    "attribution": "Fixed all-variant service uses max_num_seqs=8; this reviewed last-projection path requires a single-request configured deployment. Refusal is before writes. No claim that this runtime combination is open."
+    "attribution": "Frozen deployment omitted max_num_seqs and marked this path open without its live single-request configuration predicate. Actual fixed all-variant deployment uses max_num_seqs=8 and correctly refuses M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED before writes. Preserve prediction discrepancy; do not broaden gate."
   },
   {
     "internal_name": "b3.row24.sampling_noise_bias",

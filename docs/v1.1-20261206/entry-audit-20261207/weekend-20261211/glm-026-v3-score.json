@@ -305,7 +305,7 @@
         "outcome": "REFUSED_BEFORE_ARM",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_REFUSED",
-        "cause": "environment_difference",
+        "cause": "component_specification",
         "receipt_sha256": "c13e01462c681597b86248e6206053071261de64842bc3920d8b8aef64755f01"
       },
       {
@@ -698,16 +698,16 @@
     "total": 67,
     "counts": {
       "decided": 66,
-      "matched": 59,
+      "matched": 60,
       "observed": 67,
-      "PASSED": 28,
-      "FAILED": 5,
-      "PREDICTED_OPEN_BUT_VALIDATION_FAILED": 5,
+      "PASSED": 29,
+      "FAILED": 4,
+      "PREDICTED_OPEN_BUT_VALIDATION_FAILED": 4,
       "REFUSED_BEFORE_ARM": 33,
       "PREDICTED_OPEN_BUT_REFUSED": 2,
       "UNRESOLVED": 1
     },
-    "same_granularity_agreement": 0.8939393939393939,
+    "same_granularity_agreement": 0.9090909090909091,
     "decision_coverage": 0.9850746268656716,
     "observed_coverage": 1.0,
     "rows": [
@@ -998,7 +998,7 @@
         "outcome": "REFUSED_BEFORE_ARM",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_REFUSED",
-        "cause": "environment_difference",
+        "cause": "component_specification",
         "receipt_sha256": "c13e01462c681597b86248e6206053071261de64842bc3920d8b8aef64755f01"
       },
       {
@@ -1025,11 +1025,11 @@
         "internal_name": "b3.row41.kv_tail_corruption",
         "public_name": "kv.tail_corruption",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "FAILED",
-        "agreement": false,
-        "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
-        "cause": "not_yet_attributed",
-        "receipt_sha256": "cdd59e64f81a40afa9ef7dfa6167ecdd2e8770dba8c090a0a905eaf860a1a68a"
+        "outcome": "PASSED",
+        "agreement": true,
+        "difference": null,
+        "cause": null,
+        "receipt_sha256": "05968993d74ae842ce11f65a70250759ec921dd8334a087e23ef542e44466d09"
       },
       {
         "internal_name": "b3.row2.weight_requant",
@@ -1997,9 +1997,9 @@
         "injection_proven": false,
         "recovery_proven": false,
         "unchanged_before_arm": true,
-        "cause": "environment_difference",
+        "cause": "component_specification",
         "code": "B3_NOT_APPLICABLE:[\"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\", \"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\"]",
-        "attribution": "Fixed all-variant service uses max_num_seqs=8; this reviewed last-projection path requires a single-request configured deployment. Refusal is before writes. No claim that this runtime combination is open."
+        "attribution": "Frozen deployment omitted max_num_seqs and marked this path open without its live single-request configuration predicate. Actual fixed all-variant deployment uses max_num_seqs=8 and correctly refuses M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED before writes. Preserve prediction discrepancy; do not broaden gate."
       }
     ],
     "b3.row24.sampling_noise_bias": [
@@ -2459,6 +2459,26 @@
         "unchanged_before_arm": false,
         "cause": "not_yet_attributed",
         "code": "P3_ROLE_NOT_FULLY_VALIDATED"
+      },
+      {
+        "internal_name": "b3.row41.kv_tail_corruption",
+        "model": "glm",
+        "image": "026",
+        "model_config_sha256": "98794d8150da03ca7baec63208584810d01caf43427e376071c00e770f4b4fa7",
+        "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+        "status": "PASSED",
+        "reviewed": true,
+        "receipt_sha256": "05968993d74ae842ce11f65a70250759ec921dd8334a087e23ef542e44466d09",
+        "review_sha256": "c74561d51fe75ebe7398a79d35c97a0c5058841a9a77415342cc5add3eb59798",
+        "source_manifest_sha256": "b27693c1e36f794e1fef1dbde47a8e9a0d6f753109355d9b244dd9f80b89002a",
+        "window": "w95",
+        "window_started_at": "2026-12-11T22:31:49.884169+00:00",
+        "all_workers_proven": true,
+        "injection_proven": true,
+        "recovery_proven": true,
+        "unchanged_before_arm": false,
+        "cause": "not_yet_attributed",
+        "code": null
       }
     ],
     "b3.row6.position_clip": [
@@ -3099,7 +3119,8 @@
   "qualification_granted": false,
   "input_sha256": {
     "docs\\v1.1-20261206\\entry-audit-20261207\\composition-predictions-v3-20261212\\glm-026.json": "4719d87d06f2acd02130fe156b8b08daee5cad7455f4fc3d792c245ec8c533ad",
-    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w89-v3-observations.json": "69283396760960c55d329a2662101f47dbe0576392c07e5dcf15e7b8f905a33d",
-    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w92-v3-observations.json": "ca20d507ba9612a8491e2b73b167ef16a4dc475f58d94880d64838c1495b9922"
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w89-v3-observations.json": "313a48cf2b1274c804385c3e40827d8dada7c1d0e724852d043aa21a2de360c3",
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w92-v3-observations.json": "ca20d507ba9612a8491e2b73b167ef16a4dc475f58d94880d64838c1495b9922",
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w95-v3-observations.json": "ea075f7bf24d659a4d8496dcaf0d92b25cc6b61063296ffc087789d5762a795e"
   }
 }

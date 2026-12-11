@@ -20,7 +20,14 @@ try:
  versions=list(toolkit.glob('**/version/hccl_version.h'))
  assert versions,'HCCL_VERSION_HEADER_MISSING'
  report['hccl_version_headers']=[dict(path=str(p),sha256=sha(p),text=p.read_text()) for p in versions]
- if not any('9.3' in p.read_text() for p in versions):raise RuntimeError('CANN_9_3_HEADER_UNPROVEN')
+ # CANN and HCCL have separate version schemes. Verify the SDK's own
+ # installation record; preserve HCCL headers as ABI evidence separately.
+ records=list(toolkit.glob('**/ascend_toolkit_install.info'))
+ report['toolkit_install_records']=[dict(path=str(p),sha256=sha(p),text=p.read_text()) for p in records]
+ def sdk93(p):
+  fields=dict(line.split('=',1) for line in p.read_text().splitlines() if '=' in line)
+  return fields.get('package_name')=='Ascend-cann-toolkit' and fields.get('version','').startswith('9.3.') and pathlib.Path(fields.get('path','')).resolve()==toolkit
+ if not any(sdk93(p) for p in records):raise RuntimeError('CANN_9_3_INSTALL_RECORD_UNPROVEN')
  report['source_files']={str(p.relative_to(ROOT/'src')):sha(p) for p in (ROOT/'src').rglob('*') if p.is_file()}
  common=['g++','-std=c++17','-O2','-Wall','-Wextra','-pthread','-I'+str(toolkit/'include')]
  native=ROOT/'src/postwrite';lib=toolkit/'lib64'

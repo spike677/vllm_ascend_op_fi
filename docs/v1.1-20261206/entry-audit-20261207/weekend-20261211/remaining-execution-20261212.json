@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-11T22:25:33.126090+00:00",
+  "updated_at": "2026-12-11T22:38:20.836454+00:00",
   "device_queue": [
     {
       "window": "w94",
-      "status": "RUNNING",
+      "status": "INDEPENDENTLY_REVIEWED",
       "model": "glm",
       "image": "qwen4",
       "purpose": "24 unobserved variants plus V-tail reasoned retry"
@@ -15,7 +15,8 @@
       "names": [
         "kv.tail_corruption"
       ],
-      "purpose": "First reasoned retry: actual Native changed-byte measurement missing in w89, physical slots now explicit"
+      "purpose": "First reasoned retry: actual Native changed-byte measurement missing in w89, physical slots now explicit",
+      "status": "PASSED_INDEPENDENT_REVIEW"
     },
     {
       "window": "w96",
@@ -24,7 +25,8 @@
       "names": [
         "comm.allreduce_quant.native"
       ],
-      "purpose": "Dedicated exact Native preload, missing in mixed w91; one reasoned retry"
+      "purpose": "Dedicated exact Native preload, missing in mixed w91; one reasoned retry",
+      "status": "RUNNING"
     },
     {
       "window": "w97",
@@ -33,7 +35,8 @@
       "names": [
         "comm.allreduce_quant.native"
       ],
-      "purpose": "Dedicated exact Native preload, missing in mixed w89; one reasoned retry"
+      "purpose": "Dedicated exact Native preload, missing in mixed w89; one reasoned retry",
+      "status": "PENDING"
     }
   ],
   "candidate": "p3-core-native-slot-r2-20261212",
