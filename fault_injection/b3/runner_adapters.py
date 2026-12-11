@@ -196,7 +196,8 @@ class PreparedBatchAdapter(RunnerAdapter):
             self.agree(reason, rows)
             self.sampling = True
             try:
-                result = wrapped(*args, **kwargs)
+                from .matmul_sample import invoke
+                result = invoke(self, wrapped, *args, **kwargs)
             except BaseException as error:
                 self.runtime.quarantined = True
                 self.runtime.failure = self.runtime.failure or type(error).__name__ + ':' + str(error)
