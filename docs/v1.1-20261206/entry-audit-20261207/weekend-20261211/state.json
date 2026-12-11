@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T19:49:50.411759+00:00",
+  "updated_at": "2026-12-11T19:55:42.168459+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -48,7 +48,8 @@
   "reservation": {
     "pid": 1153272,
     "end": "2026-12-14T09:00:00+08:00",
-    "status": "RUNNING"
+    "status": "RUNNING",
+    "last_snapshot": "reservation-snapshot-20261212-0352.json"
   },
   "release_tags": false,
   "latest_changed": false,
@@ -1371,18 +1372,37 @@
     }
   },
   "w75": {
-    "status": "RUNNING",
+    "status": "PASSED_INDEPENDENT_REVIEW",
     "line": "026 attention first reasoned retry",
     "candidate": "p3-core-attention-effects-20261212",
     "names": [
       "attention.destination_misdirect",
       "attention.denominator_proxy"
-    ]
+    ],
+    "positions_per_variant": 32,
+    "source_commit": "62984cf46"
   },
   "A5_preparation": {
     "status": "CPU_PASSED",
     "tests": 14,
     "includes_predicted_closed_trials": true,
     "catalogue_only_scored": false
+  },
+  "w76": {
+    "status": "RUNNING",
+    "profile": "qwen4",
+    "model": "qwen38",
+    "line": "new-image attention initial",
+    "candidate": "p3-core-attention-effects-20261212"
+  },
+  "C3_prefix_preflight": {
+    "cpu_tests": 6,
+    "actual_reuse_probe": true,
+    "models": "qwen38 both images",
+    "planned_names": [
+      "weight.requant_bias",
+      "norm.output_gain",
+      "logits.random"
+    ]
   }
 }

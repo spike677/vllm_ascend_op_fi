@@ -328,6 +328,7 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
             '--enforce-eager','--enable-prefix-caching' if prefix_cache else '--no-enable-prefix-caching','--limit-mm-per-prompt','{"image":1,"video":0}','--max-model-len','8192',
             '--max-num-seqs','8','--max-num-batched-tokens','8192','--gpu-memory-utilization','0.8','--seed','42',
             '--trust-remote-code','--worker-extension-cls','demoncat.runtime.vllm_ascend.worker_extension.b3_extension.B3Extension']
+        if prefix_cache:args.append('--enable-prompt-tokens-details')
         shell='''set -euo pipefail
 unset LD_PRELOAD ASCEND_RT_VISIBLE_DEVICES VLLM_BATCH_INVARIANT DCAT_V11_CONTRACT_AUTHORITY
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=4 VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_HOST_IP=127.0.0.1 HCCL_CONNECT_TIMEOUT=120 HCCL_EXEC_TIMEOUT=120 GLOO_SOCKET_IFNAME=lo HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false VLLM_SERVER_DEV_MODE=1 VLLM_USE_V2_MODEL_RUNNER=1
@@ -397,6 +398,10 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
             from p3_model_window import cold_start
             save(phase='cold_start_warmup')
             cold_start(model,w.request,m.rpc,root,first)
+            if prefix_cache:
+                import p3_prefix_probe
+                save(phase='prefix_business_before')
+                p3_prefix_probe.run(w,m,root,'before')
             import p3_live_checks
             remaining=(list(requested_names) if requested_names else list(names) if group=='variants'
                        else list(dict.fromkeys(v['public_name'] for v in REGISTRY['recipes'].values())))
@@ -419,6 +424,9 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
                 except Exception as error:failed_item(public,records[public],error)
                 durations.append(time.monotonic()-case_start)
                 save(remaining_names=list(names[index+1:]))
+            if prefix_cache:
+                save(phase='prefix_business_after')
+                p3_prefix_probe.run(w,m,root,'after')
             audit=m.rpc('audit');zero(audit);w.save('audit-final.json',audit)
             w.save('readiness.json',w.request('/b3/readiness'))
             role_summary=json.loads((root/'p3-role-trials/summary.json').read_bytes())

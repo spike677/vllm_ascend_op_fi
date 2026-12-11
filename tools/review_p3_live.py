@@ -266,6 +266,9 @@ def main():
         result['role_passed_count']=sum(r['status']=='PASSED' for r in result['roles']['results'])
         result['status']=('CHECKPOINT_PENDING_REMAINDER' if state['status']=='WINDOW_BUDGET_CHECKPOINT' else
             'PASSED' if result['role_passed_count']==result['role_executed_count'] and not result['teardown_failures'] else 'COMPLETED_WITH_ROLE_FAILURES')
+    if state.get('prefix_caching') and not interrupted:
+        from review_prefix_cache import check
+        result['prefix_business']=check(root,members)
     (folder/'independent-review.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(dict(window=a.window,role_results=[(r['role'],r['status']) for r in result['roles']['results']],
         daily_passed=result.get('daily',{}).get('passed'),daily_failed=result.get('daily',{}).get('failed'))))

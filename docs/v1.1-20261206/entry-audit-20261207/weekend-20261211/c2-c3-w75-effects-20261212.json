@@ -1,0 +1,98 @@
+[
+  {
+    "name": "attention.destination_misdirect",
+    "positions": 32,
+    "status": "PASSED",
+    "ranks": [
+      {
+        "rank": 0,
+        "targets": 16,
+        "applied": 64,
+        "consumed": 64,
+        "changed": 1276902
+      },
+      {
+        "rank": 1,
+        "targets": 16,
+        "applied": 64,
+        "consumed": 64,
+        "changed": 1276936
+      }
+    ],
+    "output": {
+      "status": "OUTPUT_OBSERVED",
+      "comparisons": [
+        {
+          "index": 0,
+          "baseline": {
+            "index": 0,
+            "text": "The sky appears blue",
+            "message": null,
+            "finish_reason": "length"
+          },
+          "fault": {
+            "index": 0,
+            "text": "uswu5",
+            "message": null,
+            "finish_reason": "length"
+          },
+          "answer_changed": true
+        }
+      ],
+      "changed_answers": 1,
+      "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+      "nonfinite": false,
+      "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+      "delta_nll": null,
+      "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+    }
+  },
+  {
+    "name": "attention.denominator_proxy",
+    "positions": 32,
+    "status": "PASSED",
+    "ranks": [
+      {
+        "rank": 0,
+        "targets": 16,
+        "applied": 16,
+        "consumed": 16,
+        "changed": 49152
+      },
+      {
+        "rank": 1,
+        "targets": 16,
+        "applied": 16,
+        "consumed": 16,
+        "changed": 49152
+      }
+    ],
+    "output": {
+      "status": "OUTPUT_OBSERVED",
+      "comparisons": [
+        {
+          "index": 0,
+          "baseline": {
+            "index": 0,
+            "text": "The sky appears blue",
+            "message": null,
+            "finish_reason": "length"
+          },
+          "fault": {
+            "index": 0,
+            "text": "The sky appears blue",
+            "message": null,
+            "finish_reason": "length"
+          },
+          "answer_changed": false
+        }
+      ],
+      "changed_answers": 0,
+      "answer_assessment": "NO_ANSWER_DEGRADATION_OBSERVED_IN_THIS_SAMPLE",
+      "nonfinite": false,
+      "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+      "delta_nll": null,
+      "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+    }
+  }
+]
