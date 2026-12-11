@@ -163,10 +163,14 @@ class Runtime:
         self.rope_contracts = None
         self.boot_id = contract_store.boot_id if contract_store is not None else uuid.uuid4().hex
         self.exchange = exchange
-        if exchange is None:
+        actual_topology = exchange is None
+        if actual_topology:
             group, self.exchange = actual_group(worker)
         require(group is not None, 'B3_ACTUAL_GROUP_REQUIRED')
         self.group, self.rank = group, group.rank
+        from .control_topology import actual_members
+        self.control_members = actual_members(worker,group) if actual_topology else group.members
+        self.control_topology_live = actual_topology
         self.owner = None
         self.generation = 0
         self.row = None
@@ -433,6 +437,10 @@ class Runtime:
             self.dispatch_hooks.append(module.register_forward_hook(post))
 
     def _identity_current(self):
+        if getattr(self,'control_topology_live',False):
+            from .control_topology import actual_members
+            require(actual_members(self.worker,self.group)==self.control_members,
+                    'C2_CONTROL_WORLD_CHANGED_RESTART_REQUIRED')
         adapter = getattr(self, 'runner_adapter', None)
         if adapter is not None:
             adapter.require_identity()
@@ -950,6 +958,7 @@ class Runtime:
         from .prepared_runtime import pending as prepared_pending
         hccl=self.hccl_native.audit() if self.hccl_native is not None else dict(state=0,buffer_bytes=0,library_sha256=None)
         return dict(rank=self.rank, owner=self.owner,
+                    control_members=list(self.control_members),data_members=list(self.group.members),
                     active_hooks=len(self.targets) if self.owner is not None and self.recipe['kind'] in ('transient', 'logits') else len(self.hooks),
                     installed_dispatchers=len(self.dispatch_hooks),
                     installed_kv_dispatchers=len(self.kv_dispatchers),

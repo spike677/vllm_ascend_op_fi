@@ -30,7 +30,10 @@ class B3Extension:
         if action=='group':
             from fault_injection.b3.group import actual_group
             group,_=actual_group(self)
-            return dict(ok=True,rank=group.rank,value=dict(members=list(group.members),local_rank=group.local_rank))
+            from fault_injection.b3.control_topology import actual_members
+            control=actual_members(self,group)
+            return dict(ok=True,rank=group.rank,value=dict(members=list(control),
+                data_members=list(group.members),local_rank=group.local_rank))
         runtime=self._b3_runtime()
         try:
             identity=None
@@ -73,7 +76,8 @@ class B3Extension:
                     cursor=payload['cursor']
                 elif set(payload)=={'cursors','limit'}:
                     cursors=payload['cursors']
-                    if (not isinstance(cursors,dict) or set(cursors)!={str(r) for r in runtime.group.members} or
+                    from fault_injection.b3.control_topology import control_members
+                    if (not isinstance(cursors,dict) or set(cursors)!={str(r) for r in control_members(runtime)} or
                             any(type(c) is not int or c<0 for c in cursors.values())):
                         raise ValueError('B3_ACCEPTANCE_TRACE_GROUP_CURSORS')
                     cursor=cursors[str(runtime.rank)]

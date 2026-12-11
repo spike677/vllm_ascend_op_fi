@@ -10,7 +10,9 @@ def validate(runtime,contract,*,digest):
         raise ValueError('B3_CONTROL_CALL_ID')
     if contract['mode']!=runtime.mode or contract['recipe_sha256']!=digest:
         raise ValueError('B3_CONTROL_MODE_OR_RECIPE_CHANGED')
-    if contract['members']!=list(runtime.group.members) or set(contract['boot_ids'])!={str(r) for r in runtime.group.members}:
+    from .control_topology import control_members
+    members=control_members(runtime)
+    if contract['members']!=list(members) or set(contract['boot_ids'])!={str(r) for r in members}:
         raise ValueError('B3_CONTROL_GROUP_CHANGED')
     if contract['boot_ids'][str(runtime.rank)]!=runtime.boot_id:
         raise ValueError('B3_WORKER_BOOT_CHANGED_REBOOTSTRAP_REQUIRED')

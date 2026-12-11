@@ -42,9 +42,8 @@ def install(api_server, *, error_protocol='vllm.entrypoints.openai.engine.protoc
                         from .b3_rpc import engine_rpc
                         return await engine_rpc(engine, action, payload)
                     identities=await rpc('group',{})
-                    members=tuple(identities[0]['value']['members'])
-                    if not checked(identities,members) or any(tuple(r['value']['members'])!=members for r in identities):
-                        raise ValueError('B3_API_GROUP_IDENTITY_UNPROVEN')
+                    from fault_injection.b3.control_topology import review_identities
+                    members=review_identities(identities)
                     async def endpoint(path,method='GET'):
                         async with httpx.AsyncClient(timeout=180) as client:
                             response=await client.request(method,'http://127.0.0.1:'+os.environ['DCAT_B3_PORT']+path,

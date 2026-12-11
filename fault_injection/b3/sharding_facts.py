@@ -48,6 +48,24 @@ def collect(runtime,definition,pairs):
     return dict(kind=kind,sites=sites)
 
 
+def review_control_catalogue(entries,members):
+    """Every control worker responds; shard coverage is proved per data group."""
+    from .control_topology import review_identities
+    require(isinstance(entries,list) and len(entries)==len(members) and all(entries),'SHARD_CATALOGUE_ALL_RANKS')
+    identities=[];partitions={}
+    for entry in entries:
+        sites=entry.get('sites');require(isinstance(sites,dict) and sites,'SHARD_TARGETS_REQUIRED')
+        facts=list(sites.values());require(all(isinstance(f,dict) for f in facts),'SHARD_FACT_FIELDS')
+        rank=facts[0].get('rank');data=facts[0].get('members')
+        require(isinstance(data,(list,tuple)) and rank in data,'SHARD_DATA_GROUP_REQUIRED')
+        require(all(f.get('rank')==rank and f.get('members')==data for f in facts),'SHARD_WORKER_GROUP_CHANGED')
+        identities.append(dict(ok=True,rank=rank,value=dict(members=list(members),data_members=data,local_rank=data.index(rank))))
+        partitions.setdefault(tuple(data),[]).append(entry)
+    review_identities(identities)
+    require(len({e.get('kind') for e in entries})==1,'SHARD_RECIPE_KIND_CHANGED')
+    return [dict(data_members=list(data),sites=review_catalogue(rows,data)) for data,rows in partitions.items()]
+
+
 def review_catalogue(entries,members):
     """Host collects all TP members before any enable RPC is sent."""
     require(len(entries)==len(members) and all(entries),'SHARD_CATALOGUE_ALL_RANKS')
