@@ -15,6 +15,10 @@ class ReviewedNorm:
     def forward(self, x):
         return x
 
+class ReviewedSampler:
+    def __call__(self,x):raise AssertionError('binding must not sample')
+    def sample(self,x):raise AssertionError('binding must not sample')
+
 
 def fixture(cls=ReviewedNorm):
     path=Path(inspect.getsourcefile(cls))
@@ -45,6 +49,16 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(result['type'],qualified(ReviewedNorm))
         self.assertFalse(result['qualification_granted'])
         self.assertEqual(result['protocols'],['Norm.residual_branches'])
+
+    def test_reviewed_sampler_binds_call_and_sample_without_module_forward(self):
+        r=fixture(ReviewedSampler)
+        r.rules['roles']['norm']['implementations'][qualified(ReviewedSampler)]['callable_attributes']=('__call__','sample')
+        obj=ReviewedSampler()
+        result=r.bind('norm',obj)
+        self.assertEqual(set(result['callables']),{'__call__','sample'})
+        obj.sample=lambda x:x
+        with self.assertRaisesRegex(ValueError,'BINDING_CHANGED'):
+            r.bind('norm',obj)
 
     def test_unknown_image_role_and_same_named_foreign_class_refused(self):
         with self.assertRaisesRegex(ValueError,'STACK_ADAPTER'):

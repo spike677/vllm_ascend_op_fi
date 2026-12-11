@@ -65,7 +65,8 @@ class ComponentRegistry:
         callables = {}
         # CustomOp dispatch may select forward_oot on the instance. Inspect
         # each actual selected callable; a reviewed class cannot bless a patch.
-        for attr in ('forward', 'forward_oot', '_forward_method'):
+        attributes=declaration.get('callable_attributes',('forward','forward_oot','_forward_method'))
+        for attr in attributes:
             method = getattr(obj, attr, None)
             if callable(method):
                 function = getattr(method, '__func__', method)
