@@ -6,7 +6,7 @@ from .foundation_binding import require
 
 PINNED={
     'kv_slot_ownership':'a1924eb2b574f4af7deb640c9a52b24d823da482e0b9c058725edc5da4ffed70',
-    'kv_misdirect':'f6e5ed48c91a47cdafb62e8de0cdfe216371c37fdbf3cb9a32e652b43dc4bca7',
+    'kv_misdirect':'8c51a4eb73784013d79d410099f7b467baca58f481eb9ed2ff47f119956e401c',
     'storage':'adf7ab5b6174f24ad3eaa18aa9a2a46c9eaf24738ae7a7133760663aa5fc02c7',
     'kv_slot_access':'f6050eb3254f67fa3952f35ab6bd3b4c82754aafab0215742a6a60007ea0c1de',
     'misdirect_trace':'6eb2b645006b73ac835ee6da93f4ff4645688431747b2659ce12738a5c640066',

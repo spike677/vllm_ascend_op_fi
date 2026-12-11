@@ -52,9 +52,19 @@ def call(runtime,site,impl,notice,expected,mapping_valid,binding,original):
     # obsolete bytes from before its legitimate cache write.
     ledger.capture(site,key,pair,notice,valid)
     ledger.capture(site+'/value',value,pair,notice,valid)
+    measured = getattr(r, 'effect_changes', None) is not None
+    if measured:
+        from torch.utils._python_dispatch import _disable_current_modes
+        with _disable_current_modes():
+            correct_pairs = [flat[pair].clone() for flat in (kflat, vflat)]
     for flat,old,intended in ((kflat,old_k,intended_k),(vflat,old_v,intended_v)):
         flat[source].copy_(torch.where(valid,old,flat[source]))
         flat[destination].copy_(torch.where(valid,intended,flat[destination]))
+    if measured:
+        from .effect_changes import observe
+        with _disable_current_modes():
+            for component, flat, correct in zip(('key_wrong_destination', 'value_wrong_destination'), (kflat, vflat), correct_pairs):
+                observe(r, site, correct, flat[pair], component)
     misdirect_trace.written(r,notice,events)
     r.counts[index,0].add_(valid.to(torch.int64));r.counts[index,2].add_((~valid).to(torch.int64))
     r.call_ordinals[index]+=1
