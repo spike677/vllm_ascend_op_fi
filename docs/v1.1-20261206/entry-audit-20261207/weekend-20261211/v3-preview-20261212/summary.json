@@ -1,0 +1,93 @@
+{
+  "status": "PREVIEW_NOT_FROZEN",
+  "models": [
+    {
+      "model": "glm",
+      "image": "026",
+      "total": 67,
+      "counts": {
+        "EXPECTED_OPEN": 36,
+        "EXPECTED_CLOSED": 31
+      },
+      "unknown_fraction": 0.0,
+      "freeze_threshold_passed": true
+    },
+    {
+      "model": "glm",
+      "image": "qwen4",
+      "total": 67,
+      "counts": {
+        "EXPECTED_OPEN": 35,
+        "EXPECTED_CLOSED": 32
+      },
+      "unknown_fraction": 0.0,
+      "freeze_threshold_passed": true
+    },
+    {
+      "model": "v2lite",
+      "image": "026",
+      "total": 67,
+      "counts": {
+        "EXPECTED_OPEN": 36,
+        "EXPECTED_CLOSED": 31
+      },
+      "unknown_fraction": 0.0,
+      "freeze_threshold_passed": true
+    },
+    {
+      "model": "v2lite",
+      "image": "qwen4",
+      "total": 67,
+      "counts": {
+        "EXPECTED_OPEN": 35,
+        "EXPECTED_CLOSED": 32
+      },
+      "unknown_fraction": 0.0,
+      "freeze_threshold_passed": true
+    }
+  ],
+  "model_identity_gaps": [
+    {
+      "id": "deepseek_v41",
+      "implementation": "vllm_ascend.models.deepseek_v41.vl_model:AscendDeepseekV41ForCausalLM",
+      "model_deployment_config_sha256": null,
+      "missing": [
+        "Actual DeepSeek V4.1 deployment config/quantization/patch activation unconfirmed"
+      ],
+      "status": "ANALYSIS_INCOMPLETE_NOT_A_PREDICTION",
+      "counts": null,
+      "unknown_fraction": null,
+      "freeze_threshold_passed": false
+    },
+    {
+      "id": "glm5next-qwen4-6666b796b13f552a0655",
+      "implementation": "vllm.models.glm5next:Glm5NextForCausalLM",
+      "model_deployment_config_sha256": null,
+      "missing": [
+        "GLM-5.1 to Glm5Next registry/config mapping unconfirmed"
+      ],
+      "status": "ANALYSIS_INCOMPLETE_NOT_A_PREDICTION",
+      "counts": null,
+      "unknown_fraction": null,
+      "freeze_threshold_passed": false
+    },
+    {
+      "id": "glm5next-qwen4-c02e0fe1c76952c5b808",
+      "implementation": "vllm_ascend.models.glm5next.model:Glm5NextForCausalLM",
+      "model_deployment_config_sha256": null,
+      "missing": [
+        "GLM-5.1 to Glm5Next registry/config mapping unconfirmed"
+      ],
+      "status": "ANALYSIS_INCOMPLETE_NOT_A_PREDICTION",
+      "counts": null,
+      "unknown_fraction": null,
+      "freeze_threshold_passed": false
+    }
+  ],
+  "proofs_sha256": "fed2ace5b1b687981d486c5bf3cac6f5da656e59b1ef694e59e7f8665f3b4088",
+  "product_b3_manifest_sha256": "a5e514aa6bbda6bb12d1724ab52d112520e2440dd44ed4504d9fd8a4b8165f4b",
+  "v1_v2_unchanged": true,
+  "new_runtime_results_obtained": false,
+  "all_four_models_ready": false,
+  "qualification_granted": false
+}
