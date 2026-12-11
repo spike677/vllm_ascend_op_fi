@@ -22,7 +22,7 @@ class Runtime030Tests(unittest.TestCase):
         residual=torch.full((2,5120),9,dtype=torch.bfloat16);saved=residual.clone()
         schema=add_bias._opoverload._schema
         self.assertTrue(all(a.alias_info is None for a in schema.arguments));self.assertTrue(all(a.alias_info is None for a in schema.returns))
-        mode=ResidualMode(r,'s',proof(r,source),residual)
+        mode=ResidualMode(r,'layer.self_attn.attn',proof(r,source),residual)
         with mode:y,rstd,summed=add_bias(torch.ones_like(residual),residual,torch.ones(5120,dtype=torch.bfloat16))
         self.assertTrue(torch.equal(summed[:,:3072],source+1));self.assertTrue(torch.equal(summed[:,3072:],saved[:,3072:]+1))
         self.assertTrue(torch.equal(residual.view(torch.uint8),saved.view(torch.uint8)))
