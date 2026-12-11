@@ -1,0 +1,2813 @@
+{
+  "status": "FROZEN_PROSPECTIVE_V3",
+  "model": "deepseek_v41",
+  "image": "026",
+  "identity": {
+    "model_config_sha256": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+    "quantization": "archived W4A8/W8A8; predictions common to both",
+    "model_bytes_hashed": false,
+    "scope": "SHA-verified archived community metadata; deployment artifact not asserted",
+    "artifact_metadata": {
+      "w4a8": {
+        "config": {
+          "architectures": [
+            "DeepseekV41ForCausalLM"
+          ],
+          "model_type": "deepseek_v41",
+          "dtype": "bfloat16",
+          "transformers_version": "5.6.0",
+          "bos_token_id": 0,
+          "eos_token_id": 1,
+          "pad_token_id": 2,
+          "image_token_id": 129264,
+          "text_config": {
+            "model_type": "deepseek_v41_text",
+            "vocab_size": 129280,
+            "hidden_size": 5120,
+            "moe_intermediate_size": 2304,
+            "num_hidden_layers": 40,
+            "num_attention_heads": 64,
+            "num_key_value_heads": 1,
+            "head_dim": 512,
+            "qk_rope_head_dim": 64,
+            "q_lora_rank": 1280,
+            "o_lora_rank": 1024,
+            "o_groups": 8,
+            "hidden_act": "silu",
+            "swiglu_limit": 10.0,
+            "rms_norm_eps": 1e-20,
+            "attention_bias": false,
+            "attention_dropout": 0.0,
+            "initializer_range": 0.02,
+            "use_cache": true,
+            "tie_word_embeddings": false,
+            "max_position_embeddings": 1048576,
+            "rope_theta": 10000,
+            "rope_scaling": {
+              "rope_type": "yarn",
+              "factor": 16,
+              "beta_fast": 32,
+              "beta_slow": 1,
+              "original_max_position_embeddings": 65536
+            },
+            "n_routed_experts": 384,
+            "n_shared_experts": 1,
+            "num_experts_per_tok": 6,
+            "scoring_func": "sqrtsoftplus",
+            "topk_method": "noaux_tc",
+            "norm_topk_prob": true,
+            "routed_scaling_factor": 1.5,
+            "sliding_window": 128,
+            "compress_ratios": [
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "compress_rope_theta": 160000,
+            "kv_source_layer_ids": [
+              2,
+              8,
+              14,
+              20
+            ],
+            "index_source_layer_ids": [
+              2,
+              8,
+              14,
+              20,
+              24,
+              28,
+              32,
+              36
+            ],
+            "index_n_heads": 32,
+            "index_head_dim": 128,
+            "index_topk": 512,
+            "candidate_source_layer_id": 20,
+            "candidate_topk_blocks": 2048,
+            "candidate_block_size": 8,
+            "hc_mult": 4,
+            "hc_sinkhorn_iters": 20,
+            "hc_eps": 1e-06,
+            "engram_layer_ids": [
+              1,
+              14
+            ],
+            "engram_num_embeddings": [
+              384006168,
+              384016682
+            ],
+            "engram_max_ngram_size": 4,
+            "engram_vocab_size": 16000000,
+            "engram_n_heads": 8,
+            "engram_head_dim": 256,
+            "engram_pad_token_id": 2,
+            "engram_compressed_vocab_size": 99092,
+            "num_nextn_predict_layers": 3,
+            "dspark_block_size": 5,
+            "dspark_noise_token_id": 128799,
+            "dspark_target_layer_ids": [
+              37,
+              38,
+              39
+            ],
+            "dspark_markov_rank": 256,
+            "dspark_n_routed_experts": 128,
+            "dspark_num_experts_per_tok": 3
+          },
+          "vision_config": {
+            "model_type": "deepseek_v41_vision",
+            "num_hidden_layers": 32,
+            "hidden_size": 1024,
+            "num_attention_heads": 16,
+            "intermediate_size": 2816,
+            "patch_size": 14,
+            "rope_theta": 10000,
+            "downsample_ratio": 3,
+            "max_image_tokens": 1024,
+            "min_pixels": 295936,
+            "max_wh_ratio": null
+          },
+          "quantization_config": {
+            "quant_method": "ascend"
+          },
+          "engram_rotation_config": {
+            "value_projection_rotated": true,
+            "value_basis": "quarot_global",
+            "key_and_gate_basis": "original",
+            "runtime_delta_rotation": false
+          }
+        },
+        "evidence": [
+          {
+            "path": "D:\\DemonCATPFI\\intake\\models\\Eco-Tech\\DeepSeek-V4.1-Flash-1017-w4a8\\20261121-875289d09b19\\config.json",
+            "sha256": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+            "source_url": "https://modelscope.cn/models/Eco-Tech/DeepSeek-V4.1-Flash-1017-w4a8/resolve/4fbbf8c78aeed000add9765003bd842099844006/config.json",
+            "revision": "4fbbf8c78aeed000add9765003bd842099844006"
+          },
+          {
+            "path": "D:\\DemonCATPFI\\intake\\models\\Eco-Tech\\DeepSeek-V4.1-Flash-1017-w4a8\\20261121-875289d09b19\\quant_model_description.json",
+            "sha256": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c",
+            "source_url": "https://modelscope.cn/models/Eco-Tech/DeepSeek-V4.1-Flash-1017-w4a8/resolve/4fbbf8c78aeed000add9765003bd842099844006/quant_model_description.json",
+            "revision": "4fbbf8c78aeed000add9765003bd842099844006"
+          }
+        ],
+        "quantization": "w4a8"
+      },
+      "w8a8": {
+        "config": {
+          "architectures": [
+            "DeepseekV41ForCausalLM"
+          ],
+          "model_type": "deepseek_v41",
+          "dtype": "bfloat16",
+          "transformers_version": "5.6.0",
+          "bos_token_id": 0,
+          "eos_token_id": 1,
+          "pad_token_id": 2,
+          "image_token_id": 129264,
+          "text_config": {
+            "model_type": "deepseek_v41_text",
+            "vocab_size": 129280,
+            "hidden_size": 5120,
+            "moe_intermediate_size": 2304,
+            "num_hidden_layers": 40,
+            "num_attention_heads": 64,
+            "num_key_value_heads": 1,
+            "head_dim": 512,
+            "qk_rope_head_dim": 64,
+            "q_lora_rank": 1280,
+            "o_lora_rank": 1024,
+            "o_groups": 8,
+            "hidden_act": "silu",
+            "swiglu_limit": 10.0,
+            "rms_norm_eps": 1e-20,
+            "attention_bias": false,
+            "attention_dropout": 0.0,
+            "initializer_range": 0.02,
+            "use_cache": true,
+            "tie_word_embeddings": false,
+            "max_position_embeddings": 1048576,
+            "rope_theta": 10000,
+            "rope_scaling": {
+              "rope_type": "yarn",
+              "factor": 16,
+              "beta_fast": 32,
+              "beta_slow": 1,
+              "original_max_position_embeddings": 65536
+            },
+            "n_routed_experts": 384,
+            "n_shared_experts": 1,
+            "num_experts_per_tok": 6,
+            "scoring_func": "sqrtsoftplus",
+            "topk_method": "noaux_tc",
+            "norm_topk_prob": true,
+            "routed_scaling_factor": 1.5,
+            "sliding_window": 128,
+            "compress_ratios": [
+              0,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "compress_rope_theta": 160000,
+            "kv_source_layer_ids": [
+              2,
+              8,
+              14,
+              20
+            ],
+            "index_source_layer_ids": [
+              2,
+              8,
+              14,
+              20,
+              24,
+              28,
+              32,
+              36
+            ],
+            "index_n_heads": 32,
+            "index_head_dim": 128,
+            "index_topk": 512,
+            "candidate_source_layer_id": 20,
+            "candidate_topk_blocks": 2048,
+            "candidate_block_size": 8,
+            "hc_mult": 4,
+            "hc_sinkhorn_iters": 20,
+            "hc_eps": 1e-06,
+            "engram_layer_ids": [
+              1,
+              14
+            ],
+            "engram_num_embeddings": [
+              384006168,
+              384016682
+            ],
+            "engram_max_ngram_size": 4,
+            "engram_vocab_size": 16000000,
+            "engram_n_heads": 8,
+            "engram_head_dim": 256,
+            "engram_pad_token_id": 2,
+            "engram_compressed_vocab_size": 99092,
+            "num_nextn_predict_layers": 3,
+            "dspark_block_size": 5,
+            "dspark_noise_token_id": 128799,
+            "dspark_target_layer_ids": [
+              37,
+              38,
+              39
+            ],
+            "dspark_markov_rank": 256,
+            "dspark_n_routed_experts": 128,
+            "dspark_num_experts_per_tok": 3
+          },
+          "vision_config": {
+            "model_type": "deepseek_v41_vision",
+            "num_hidden_layers": 32,
+            "hidden_size": 1024,
+            "num_attention_heads": 16,
+            "intermediate_size": 2816,
+            "patch_size": 14,
+            "rope_theta": 10000,
+            "downsample_ratio": 3,
+            "max_image_tokens": 1024,
+            "min_pixels": 295936,
+            "max_wh_ratio": null
+          },
+          "quantization_config": {
+            "quant_method": "ascend"
+          },
+          "engram_rotation_config": {
+            "value_projection_rotated": true,
+            "value_basis": "quarot_global",
+            "key_and_gate_basis": "original",
+            "runtime_delta_rotation": false
+          }
+        },
+        "evidence": [
+          {
+            "path": "D:\\DemonCATPFI\\intake\\models\\Eco-Tech\\DeepSeek-V4.1-Flash-1017-w8a8\\20261121-fe432e3770db\\config.json",
+            "sha256": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+            "source_url": "https://modelscope.cn/models/Eco-Tech/DeepSeek-V4.1-Flash-1017-w8a8/resolve/334ed3a834e64824814de173b42330cac2607467/config.json",
+            "revision": "334ed3a834e64824814de173b42330cac2607467"
+          },
+          {
+            "path": "D:\\DemonCATPFI\\intake\\models\\Eco-Tech\\DeepSeek-V4.1-Flash-1017-w8a8\\20261121-fe432e3770db\\quant_model_description.json",
+            "sha256": "2f4020a0a12daa621cfd2ff9d09a2c73e5674af7c624ef47df5c66796c3774bf",
+            "source_url": "https://modelscope.cn/models/Eco-Tech/DeepSeek-V4.1-Flash-1017-w8a8/resolve/334ed3a834e64824814de173b42330cac2607467/quant_model_description.json",
+            "revision": "334ed3a834e64824814de173b42330cac2607467"
+          }
+        ],
+        "quantization": "w8a8"
+      }
+    },
+    "environment_scope": "native vLLM + ascend_model only; no external registration or remote code; sequence-parallel MoE disabled"
+  },
+  "deployment": {
+    "tp": 2,
+    "eager": true,
+    "pipeline_parallel": 1,
+    "data_parallel": 1,
+    "pcp": 1,
+    "dcp": 1,
+    "speculative": false
+  },
+  "rows": [
+    {
+      "internal_name": "b3.row2.weight_requant",
+      "public_name": "weight.requant_bias",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row2.weight_requant.json",
+      "proof_sha256": "f806eeab55e5294472f4950bf5ad4c8b2f07fe6ebb51fff7eeb3a5d8d97e0fb3",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "public_name": "weight.sign_corruption",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row2.weight_bit_corruption.json",
+      "proof_sha256": "1d56a7131dcf5ee2b0af13d51a5d15b1607763b2cde31487bf2f3b0035dd89e7",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row3.activation_precision",
+      "public_name": "activation.swiglu_precision",
+      "role": "decoder.swiglu_output",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row3.activation_precision.json",
+      "proof_sha256": "984843e605e5d2e8dc9dc0e19928beb21fd19e1d01057f6fe8873f5b0e4d6b17",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row6.position_clip",
+      "public_name": "rope.position_clip",
+      "role": "attention.rope",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row6.position_clip.json",
+      "proof_sha256": "84038c2345a15b4df5c88488a2211e9312950cc64c2b64cf246d57ed9f499876",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row7.projection_input_loss",
+      "public_name": "projection.input_attenuation",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row7.projection_input_loss.json",
+      "proof_sha256": "0a4a030bc607a90a3d66b1ac98d6cfa634d06f085db6eed19debdce85ea68db0",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "public_name": "mlp.contribution_loss",
+      "role": "decoder.mlp_output",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row7.mlp_contribution_loss.json",
+      "proof_sha256": "9418e872c3bf1e8617bf7215e90f05f66b777717ddd7d1e427c78b9de3c369a1",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row9.quant_saturation",
+      "public_name": "quant.saturation",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row9.quant_saturation.json",
+      "proof_sha256": "00056096510dc8c094d60c139e7435d65263afc982d22860d52565012812a61d",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "public_name": "quant.batch_scale_crowding",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row10.batch_scale_crowding.json",
+      "proof_sha256": "e3efeeee9621ca3050d217b820950565e6dea0a8ed479301a636babcef185258",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row10.scale_overestimate",
+      "public_name": "quant.scale_overestimate",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row10.scale_overestimate.json",
+      "proof_sha256": "5bb3fc0d163aafd134a61a8c9dff6bd5fef7550cfc562e39b34cddac1b8e3fa5",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row11.activation_requant",
+      "public_name": "quant.activation_requant",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row11.activation_requant.json",
+      "proof_sha256": "89f96d4b9785f0272ce324497194e621e4340394f87d458d539199e35b6b1689",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "public_name": "lm_head.vocabulary_collapse",
+      "role": "decoder.lm_head",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row12.vocabulary_collapse.json",
+      "proof_sha256": "5a84890844b67fcb2102ab4be92fe469fa05c944a3ffdbb459b1b3057d3a4d68",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "public_name": "kv.key_quant.int4.token_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row14.key_integer_quant.token_post.json",
+      "proof_sha256": "fae2a9a4f0bb8eb4874a8d8df1e5835144f4dbdc14c13d894193b927c4b5a821",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "public_name": "kv.key_quant.int4.head_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row14.key_integer_quant.head_post.json",
+      "proof_sha256": "075de84dd673ccd7adb1ee6dafa8598c5b388c479be06fd1bc6cd9116a07ea2a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row14.key_floating_quant.token_post.json",
+      "proof_sha256": "2c10c14a48db563cb8e6fa8846b3546d4be3d45e94fec14129174595d6d07f41",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row14.key_floating_quant.head_post.json",
+      "proof_sha256": "baa051009c021e5e6fea042dcf76639b9d77df4ce4873074a640ebab234afc99",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.token_pre",
+      "public_name": "kv.key_quant.int4.token_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row14.key_integer_quant.token_pre.json",
+      "proof_sha256": "36d39d842b6dfc359fd6fddb7a47b8304fe25a278901f4bdde12bc69c8a126f0",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_pre",
+      "public_name": "kv.key_quant.int4.head_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row14.key_integer_quant.head_pre.json",
+      "proof_sha256": "078baf6b1ff94f70f37ef5d9bf99e81d8cd1ddd15e8878f34a68b06b32fae1f4",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_pre",
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row14.key_floating_quant.token_pre.json",
+      "proof_sha256": "aa4cb3fc4119dfc9533b22aceaac0fdd83d41bfd4a9ddb5f6d7b7d57fd4288be",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_pre",
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row14.key_floating_quant.head_pre.json",
+      "proof_sha256": "99b2b478cc3519fa6f313fa74cb019be62a02d4cdc5c2bba3d35fda014f9afd0",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row15.alias_write_loss",
+      "public_name": "attention.alias_write_loss",
+      "role": "attention.full_attention_backend",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row15.alias_write_loss.json",
+      "proof_sha256": "3440cdfde09ba586b868b52a77d12520d333aecefa1aa6e1aba31565929dfb5e",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row16.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row16.visual_compute_precision.json",
+      "proof_sha256": "1f1e02e20f17b7b4eaf831ec05cbed59e3019e538531a728daf57f98af23ff02",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row17.spatial_padding",
+      "public_name": "vision.spatial_padding",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row17.spatial_padding.json",
+      "proof_sha256": "addcf2df3d9eff4630c9936247d9282c113634171e2aaff846f83acb419e118f",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row17.visual_output_gain",
+      "public_name": "vision.output_gain",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row17.visual_output_gain.json",
+      "proof_sha256": "0b431ddbc1204245c0126637268122682ac0b94e47c65ec066421dddcf69e6e2",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row18.norm_output",
+      "public_name": "norm.output_gain",
+      "role": "decoder.input_and_post_attention_norm",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row18.norm_output.json",
+      "proof_sha256": "f9ccc95d3122553251cb0a67e50bb452f1c05ba9d7d60770199b64345fcde51c",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row19.accumulation_precision",
+      "public_name": "lm_head.accumulation_precision",
+      "role": "decoder.lm_head",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row19.accumulation_precision.json",
+      "proof_sha256": "ec8a4b6ae841b5b99a5e17765af03cdddb695bc6a563f411b29292b480fd85d6",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row20.input_buffer_swap",
+      "public_name": "projection.input_buffer_swap",
+      "role": "decoder.native_residual_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row20.input_buffer_swap.json",
+      "proof_sha256": "4d6d386d51ac8ef9c0d272fb2ad8a8691a10ae6849f7baf0eed41c18ea284e8c",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row20.visual_operand_quant",
+      "public_name": "vision.operand_quant",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row20.visual_operand_quant.json",
+      "proof_sha256": "efca79e4ed536e8600d316a2b6701649220d8e8592cdbab8418ff643afbf2b28",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row20.visual_operand_cast",
+      "public_name": "vision.compute_precision",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row20.visual_operand_cast.json",
+      "proof_sha256": "3b6ef908a87657a2b2e030f37dd2d128f3560123d0a1261c0aa430415a17bee6",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row21.weight_scale_corruption",
+      "public_name": "weight.scale_corruption",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row21.weight_scale_corruption.json",
+      "proof_sha256": "690fab0f355082a796a2052bd128f3ccaf60f2c5b3d7a0f81523dce57bdba5b1",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row22.position_row_swap",
+      "public_name": "rope.position_row_swap",
+      "role": "attention.rope",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row22.position_row_swap.json",
+      "proof_sha256": "29fe6bf276697e88dc8ff21718b0adb32e380942a05db2224e6c004f8f9248cd",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row23.nonfinite_projection",
+      "public_name": "projection.nonfinite",
+      "role": "decoder.final_mlp_output_projection.last_valid_token",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row23.nonfinite_projection.json",
+      "proof_sha256": "a53dd84817cc4efeec876387a195f3ba7a783c7f6728e2ff98ba492e4a6db04f",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "public_name": "sampling.noise_bias",
+      "role": "sampler.exponential_noise",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row24.sampling_noise_bias.json",
+      "proof_sha256": "f72a79813a1d01b864e850ddab7383d054da3aa8187b45e41dfdc6e371e31832",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row26.attention_destination",
+      "public_name": "attention.destination_misdirect",
+      "role": "attention.full_attention_backend",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row26.attention_destination.json",
+      "proof_sha256": "ff45d06cb9b4e3617d208fc676e23ad59390c5d73890b41f1dcf7d73a5b1dc0a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row28.attention_denominator_proxy",
+      "public_name": "attention.denominator_proxy",
+      "role": "attention.full_attention_backend",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row28.attention_denominator_proxy.json",
+      "proof_sha256": "8e64572a58a905f5d98dd1fd615ea386d4f725193c140380081da39e2a060dbf",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row30.norm_variance_over",
+      "public_name": "norm.variance_over",
+      "role": "decoder.input_and_post_attention_norm",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row30.norm_variance_over.json",
+      "proof_sha256": "288dc786c325d095c6b3590b43fc3fbf2e5f7e322c011424f50e8a34a1630859",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row30.norm_variance_under",
+      "public_name": "norm.variance_under",
+      "role": "decoder.input_and_post_attention_norm",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row30.norm_variance_under.json",
+      "proof_sha256": "9e65eb0d99ddc12e0cee3628d093eb517d08212779f751f9372b7ec2ad21fc69",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "public_name": "quant.scale_transfer_corruption",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row31.scale_transfer_corruption.json",
+      "proof_sha256": "b486323284df6e2c355a0fb632fedc41ab0c2c586a88ed18b93a0721096e2f91",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row31.requant_path",
+      "public_name": "quant.requant_path",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row31.requant_path.json",
+      "proof_sha256": "35b3cb99ea7b194c23866742f6d065469875b1f78dffcff8183f0abde0acfc38",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row32.visual_input_quant",
+      "public_name": "vision.input_quant",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row32.visual_input_quant.json",
+      "proof_sha256": "44a27bf8e5ff54dd0bd7a4556315d8f94a718f02561c7bc966dacede066150b5",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row32.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row32.visual_compute_precision.json",
+      "proof_sha256": "1b34b40cc1df54965f4abf8118dd06086b94603d3228adc878891e9e82f0d83d",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row37.rounding_bias",
+      "public_name": "quant.rounding_bias",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row37.rounding_bias.json",
+      "proof_sha256": "a7c189c6ed33cc25a02bcf23d177b6b14c32b0b43e6480c6e3a9a84a243ae7e3",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row38.communication_quant.entry",
+      "public_name": "comm.allreduce_quant.entry",
+      "role": "tp.collective_buffers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row38.communication_quant.entry.json",
+      "proof_sha256": "96345771207f36321e6860869a133c734230dd04ea69e2c72f7453891e73cb77",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row38.communication_quant.native",
+      "public_name": "comm.allreduce_quant.native",
+      "role": "tp.collective_buffers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row38.communication_quant.native.json",
+      "proof_sha256": "cd3308fee5b4f9efdb21221f604d6be7b45df5b86db47953d5a05eb847d0892e",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row39.accumulation_range",
+      "public_name": "matmul.accumulation_range",
+      "role": "decoder.local_column_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row39.accumulation_range.json",
+      "proof_sha256": "d3cc9cde4d00097b54ba1aff1277fd43659a26db50021f6c4d4d91ec2b724d70",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "public_name": "kv.misdirect.in_block",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row40.kv_misdirect.in_block.json",
+      "proof_sha256": "205c95586923f5f52c686bbe10e7bf16bc60b2657f7af91b86604ca9362fde1f",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "public_name": "kv.misdirect.cross_block",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row40.kv_misdirect.cross_block.json",
+      "proof_sha256": "8cf6dd1f4071b53f0cc32d845a638456a2e98ef0f4ae846e5dfb949d5821392d",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "public_name": "kv.tail_corruption",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/b3.row41.kv_tail_corruption.json",
+      "proof_sha256": "4bce235d7e903c070a2cc43548b9de17e267ea9c9badf8e3d8c2d665f0107d1c",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.bitflip_exponent",
+      "public_name": "activation.bitflip_exponent",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.activation.bitflip_exponent.json",
+      "proof_sha256": "101c10672d5adb88f56708ec05f6efa213770582432f801e3d41b64be060739d",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.bitflip_sign",
+      "public_name": "activation.bitflip_sign",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.activation.bitflip_sign.json",
+      "proof_sha256": "3d931f427a30268c64d0605f4fc7f8dd28a3607dbbe7aadb4a571155fc994e70",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.inf",
+      "public_name": "activation.inf",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.activation.inf.json",
+      "proof_sha256": "0e0a0ded6841177d4e325d458018b59475b5a7a25af18c0bcf838dc72a1d5d99",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.nan",
+      "public_name": "activation.nan",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.activation.nan.json",
+      "proof_sha256": "82c791e63d07cbbbf4a4603b87083d26bcc7aeaa81a6243d626dcfcceecf387a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.precision",
+      "public_name": "activation.precision",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.activation.precision.json",
+      "proof_sha256": "ea2c51bb7f0d0843045d48487536e67fdb5f9ceff8dc41fccd7eab676ef12987",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.random",
+      "public_name": "activation.random",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.activation.random.json",
+      "proof_sha256": "d2eef520cd5944a3d7f034eb1084582749efe47ea0a6ce0532a033f34b7cf48a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.zero",
+      "public_name": "activation.zero",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.activation.zero.json",
+      "proof_sha256": "61cda28b8bde252896675698386a6a6bde2d45fdf9f7385404de04687dd4b0ea",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.bitflip_exponent",
+      "public_name": "kv.bitflip_exponent",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.kv.bitflip_exponent.json",
+      "proof_sha256": "87f9d27668dc4995254017f492fa42e19d099425483dccd7483b76b69ab832d8",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.bitflip_sign",
+      "public_name": "kv.bitflip_sign",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.kv.bitflip_sign.json",
+      "proof_sha256": "1f6e11c638a85452277a5b2575b4f001229f251b4c7961d480587a597e69c610",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.nan",
+      "public_name": "kv.nan",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.kv.nan.json",
+      "proof_sha256": "aded55953520370c5ba252112f5100e13c3316a9830ea9f0e30ed0d71aa2151a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.precision",
+      "public_name": "kv.precision",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.kv.precision.json",
+      "proof_sha256": "c7666d81467a51abc5bcc0c9b094c93d9372ede0dc317b79c6d22a5e6a005e2e",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.random",
+      "public_name": "kv.random",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.kv.random.json",
+      "proof_sha256": "e437e6aac62fcf8c2ebf2f9cffb55440910e62d93b43ecbb5f9647e3183bbe46",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.zero",
+      "public_name": "kv.zero",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.kv.zero.json",
+      "proof_sha256": "7e7c70c995db3bf65df7b8fb15ebec20e18eba35502800fa6869c15858960cb2",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.logits.inf",
+      "public_name": "logits.inf",
+      "role": "decoder.logits",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.logits.inf.json",
+      "proof_sha256": "d5d8fa36c86be96561cb960632e6c4e8ecae5910fe2df1cccbdc06692a87dbb7",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.logits.nan",
+      "public_name": "logits.nan",
+      "role": "decoder.logits",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.logits.nan.json",
+      "proof_sha256": "0544781b17dae999215d52b6c8f10317094ac3d26029bb230e40474e848c346b",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.logits.random",
+      "public_name": "logits.random",
+      "role": "decoder.logits",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.logits.random.json",
+      "proof_sha256": "52b05c4fb4caa5730ad41217a4963f7dc9e1626ab0da35e85e7cbe14315be83e",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.bitflip_sign",
+      "public_name": "weight.bitflip_sign",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.weight.bitflip_sign.json",
+      "proof_sha256": "b2372da67649f17e45b08842885b8dc6e90e27d40c4c7d226499ca85e3f417c9",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.precision",
+      "public_name": "weight.precision",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.weight.precision.json",
+      "proof_sha256": "45d6e9e2c3dcb1f0d99cd849e95700a287af1c0340122f72f36d1ea9501fbf14",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.random",
+      "public_name": "weight.random",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.weight.random.json",
+      "proof_sha256": "8cddca0fc00aa192e38e7e4231354541678d9456ba75e3aa5095abf40f47c42b",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.zero",
+      "public_name": "weight.zero",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The declared 0.26 native vLLM/Ascend registry has no DeepseekV41ForCausalLM implementation."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "A registered architecture is required before any model object or fault boundary exists.",
+      "coverage": "ENVIRONMENT_PREREQUISITE_NOT_FAULT_IMPLEMENTATION",
+      "proof_member": "deepseek_v41-026/generic.weight.zero.json",
+      "proof_sha256": "0757e55decf6d72593f5ae2ca646365e6844b396f49e673bbe4e8209319ec6b2",
+      "qualification_granted": false
+    }
+  ],
+  "counts": {
+    "EXPECTED_CLOSED": 67
+  },
+  "qualification_granted": false
+}

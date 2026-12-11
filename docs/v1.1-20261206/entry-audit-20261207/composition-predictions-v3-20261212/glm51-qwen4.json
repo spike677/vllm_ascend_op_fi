@@ -1,0 +1,2440 @@
+{
+  "status": "FROZEN_PROSPECTIVE_V3",
+  "model": "glm51",
+  "image": "qwen4",
+  "identity": {
+    "model_config_sha256": "726e45e28d1be1636a5834048a4101a2cfe384819ad2ebe08d41f6fe04656526",
+    "quantization": null,
+    "model_bytes_hashed": false,
+    "scope": "official BF16 configuration; no CLI quantization override",
+    "metadata_receipt_sha256": "e771aa458036657b47c14c77508f64ed2361a83c02dea10d6c798dc171520e57"
+  },
+  "deployment": {
+    "tp": 2,
+    "eager": true,
+    "pipeline_parallel": 1,
+    "data_parallel": 1,
+    "pcp": 1,
+    "dcp": 1,
+    "speculative": false
+  },
+  "rows": [
+    {
+      "internal_name": "b3.row38.communication_quant.entry",
+      "public_name": "comm.allreduce_quant.entry",
+      "role": "tp.collective_buffers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Actual GroupCoordinator, standard NPU communicator and process group form one reviewed TP reduction chain; BF16/eager, DBO and alternative quantized reduction disabled. The actual GlmMoeDsa subclass inherits the same LM-head interface; PP1 bypasses the Ascend subclass MoE bookkeeping branch."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Local projection contribution enters actual TP peers and returns to the original numeric caller. This does not claim all model communications, EP routing, reduce-scatter or point-to-point coverage. Scope is standard TP row-parallel reduction only; sparse attention collectives, EP and fused expert routing are not covered."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Entry and Native providers pass a private full buffer. Original caller storage is preserved; every actual data-group member agrees on shape, dtype, recipe and sequence before the collective."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Exactly @tp for the actual get_tp_group object; all-worker RPC membership is tracked separately from per-step TP membership. A world/control group must never replace the data group."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Complete synchronous reduction; restore original entry wrapper and release private/Native buffers. All-worker control receipts and boot identities are mandatory. Unknown collective completion requires instance recovery, not replay."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row38.communication_quant.entry.json",
+      "proof_sha256": "0b99c321add5a353426e5491bdb795fe47569d66043a5382b498b3a357424fc8",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row38.communication_quant.native",
+      "public_name": "comm.allreduce_quant.native",
+      "role": "tp.collective_buffers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Actual GroupCoordinator, standard NPU communicator and process group form one reviewed TP reduction chain; BF16/eager, DBO and alternative quantized reduction disabled. The actual GlmMoeDsa subclass inherits the same LM-head interface; PP1 bypasses the Ascend subclass MoE bookkeeping branch."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Local projection contribution enters actual TP peers and returns to the original numeric caller. This does not claim all model communications, EP routing, reduce-scatter or point-to-point coverage. Scope is standard TP row-parallel reduction only; sparse attention collectives, EP and fused expert routing are not covered."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Entry and Native providers pass a private full buffer. Original caller storage is preserved; every actual data-group member agrees on shape, dtype, recipe and sequence before the collective."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Exactly @tp for the actual get_tp_group object; all-worker RPC membership is tracked separately from per-step TP membership. A world/control group must never replace the data group."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Complete synchronous reduction; restore original entry wrapper and release private/Native buffers. All-worker control receipts and boot identities are mandatory. Unknown collective completion requires instance recovery, not replay."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row38.communication_quant.native.json",
+      "proof_sha256": "5ec1d8f5ffaad13ee21403aec22fa579ec94b6315ac162892de4892659c2362a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "public_name": "lm_head.vocabulary_collapse",
+      "role": "decoder.lm_head",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM-5.1 (official BF16, no quantization override) constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling. The empty GlmMoeDsa subclass inherits the complete head; the Ascend subclass changes only PP MoE bookkeeping and weight loading."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The GLM-5.1 (official BF16, no quantization override) artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked. PP1 excludes the Ascend MoE bookkeeping branch. DSA internals are outside this head contract; they are not granted numeric injection support."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "ordinary_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row12.vocabulary_collapse.json",
+      "proof_sha256": "9d068d934e113efa02b5ae8622d39c1a4e7f6b7156eed80c71f640df011105a4",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row19.accumulation_precision",
+      "public_name": "lm_head.accumulation_precision",
+      "role": "decoder.lm_head",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM-5.1 (official BF16, no quantization override) constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling. The empty GlmMoeDsa subclass inherits the complete head; the Ascend subclass changes only PP MoE bookkeeping and weight loading."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The GLM-5.1 (official BF16, no quantization override) artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked. PP1 excludes the Ascend MoE bookkeeping branch. DSA internals are outside this head contract; they are not granted numeric injection support."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "ordinary_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row19.accumulation_precision.json",
+      "proof_sha256": "fe9d99f5edb11624bad680f14a76b348aa94420a637a373fcd9f11aed0765b63",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.logits.inf",
+      "public_name": "logits.inf",
+      "role": "decoder.logits",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM-5.1 (official BF16, no quantization override) constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling. The empty GlmMoeDsa subclass inherits the complete head; the Ascend subclass changes only PP MoE bookkeeping and weight loading."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The GLM-5.1 (official BF16, no quantization override) artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked. PP1 excludes the Ascend MoE bookkeeping branch. DSA internals are outside this head contract; they are not granted numeric injection support."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "ordinary_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.logits.inf.json",
+      "proof_sha256": "8acaedf4c684a6492e475316276127ad0c28f5f2d8b11aa6526a3164372df71d",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.logits.nan",
+      "public_name": "logits.nan",
+      "role": "decoder.logits",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM-5.1 (official BF16, no quantization override) constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling. The empty GlmMoeDsa subclass inherits the complete head; the Ascend subclass changes only PP MoE bookkeeping and weight loading."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The GLM-5.1 (official BF16, no quantization override) artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked. PP1 excludes the Ascend MoE bookkeeping branch. DSA internals are outside this head contract; they are not granted numeric injection support."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "ordinary_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.logits.nan.json",
+      "proof_sha256": "acb50ad21aead63ef517e3c235be51dd3f203fe29d40d85b45f6009a3bda01e5",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.logits.random",
+      "public_name": "logits.random",
+      "role": "decoder.logits",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM-5.1 (official BF16, no quantization override) constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling. The empty GlmMoeDsa subclass inherits the complete head; the Ascend subclass changes only PP MoE bookkeeping and weight loading."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The GLM-5.1 (official BF16, no quantization override) artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked. PP1 excludes the Ascend MoE bookkeeping branch. DSA internals are outside this head contract; they are not granted numeric injection support."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "ordinary_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.logits.random.json",
+      "proof_sha256": "6ca469cb1cd4dd60d9c1f3265d3e8e374bfb6971a78bf1a8a874149853e18f80",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row2.weight_requant",
+      "public_name": "weight.requant_bias",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row2.weight_requant.json",
+      "proof_sha256": "8bddd2afc7fecce91e5c6d3c23a2fce194e4cc4e068e9f1ae921d5561420fcba",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "public_name": "weight.sign_corruption",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row2.weight_bit_corruption.json",
+      "proof_sha256": "11810931acbd867c9c1ee113dab1cd2150209e5cae694f6f26efa397de78539f",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row3.activation_precision",
+      "public_name": "activation.swiglu_precision",
+      "role": "decoder.swiglu_output",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA SwiGLU selector requires dense MLA, direct Q and W8A8 projection readers."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA SwiGLU selector requires dense MLA, direct Q and W8A8 projection readers."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA SwiGLU selector requires dense MLA, direct Q and W8A8 projection readers."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA SwiGLU selector requires dense MLA, direct Q and W8A8 projection readers."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA SwiGLU selector requires dense MLA, direct Q and W8A8 projection readers."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row3.activation_precision.json",
+      "proof_sha256": "155468cf0e3a9aa4653851aa5e1d429739482476ed33c38785ebcc960c1f2fd0",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row6.position_clip",
+      "public_name": "rope.position_clip",
+      "role": "attention.rope",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The installed MLA rotary adapter resolves a different backend owner chain."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The installed MLA rotary adapter resolves a different backend owner chain."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The installed MLA rotary adapter resolves a different backend owner chain."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The installed MLA rotary adapter resolves a different backend owner chain."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The installed MLA rotary adapter resolves a different backend owner chain."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row6.position_clip.json",
+      "proof_sha256": "795149df9c1a2699467eba062591826ac4ad11d03a3b040bc40cd112b8621d45",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row7.projection_input_loss",
+      "public_name": "projection.input_attenuation",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row7.projection_input_loss.json",
+      "proof_sha256": "ff5568c454fb748463088509d5aa2a435422c4a7d1dd969e1bbb49ac73f50ebf",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "public_name": "mlp.contribution_loss",
+      "role": "decoder.mlp_output",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row7.mlp_contribution_loss.json",
+      "proof_sha256": "d2709469181272f9ca06e11c9ef6256abde4fd4a5bfc0a19feb396b98d1c9968",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row9.quant_saturation",
+      "public_name": "quant.saturation",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row9.quant_saturation.json",
+      "proof_sha256": "7e7a10fd4a14cd5416341d33935201d364a6da43e47d19e69e87628b020b46f6",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "public_name": "quant.batch_scale_crowding",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row10.batch_scale_crowding.json",
+      "proof_sha256": "f21b512f9d45de678b32f58762a5e137ebfa32e4f704811a550f1044bedd3abc",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row10.scale_overestimate",
+      "public_name": "quant.scale_overestimate",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row10.scale_overestimate.json",
+      "proof_sha256": "cd711c690e2e840ab808fb413500d404bfe1957ee397f4f72873e69401873346",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row11.activation_requant",
+      "public_name": "quant.activation_requant",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row11.activation_requant.json",
+      "proof_sha256": "ccd7ee9fb34908aa6799d2e8e45fa538ae4a77e52d63baad714edc0a1428f039",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "public_name": "kv.key_quant.int4.token_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row14.key_integer_quant.token_post.json",
+      "proof_sha256": "f31cdec63ae95253a39bc4696d1a2ef5b0157cb82c696c8ffa35346ee5d62268",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "public_name": "kv.key_quant.int4.head_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row14.key_integer_quant.head_post.json",
+      "proof_sha256": "f3309a5477aff403ed12c0a4738ec41eb45bac53b3d526c6fbdb78ae05571e65",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row14.key_floating_quant.token_post.json",
+      "proof_sha256": "9ec0816c59f87a9bf6519081441346299f2a738c032886525656aa4a102139a1",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row14.key_floating_quant.head_post.json",
+      "proof_sha256": "768b50ad986dd631cf3a1f638baf5edca2146b7101c60732fd83e5e2b9cee0de",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.token_pre",
+      "public_name": "kv.key_quant.int4.token_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row14.key_integer_quant.token_pre.json",
+      "proof_sha256": "465fab232672e0c0135aac2d4659f7ea246f9cb881b96d427e3055be3cce96a8",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_pre",
+      "public_name": "kv.key_quant.int4.head_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row14.key_integer_quant.head_pre.json",
+      "proof_sha256": "5e6333721c9f7abbbeb8abb6fcc950cdd9466f06229585a0db000a54e8d6800c",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_pre",
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row14.key_floating_quant.token_pre.json",
+      "proof_sha256": "4e44fffabb6b786264c1108e01198963b968d25c696107eafe55ccdd2e298736",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_pre",
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row14.key_floating_quant.head_pre.json",
+      "proof_sha256": "e5739102a6cea5e6b2f7a3f79c1f0f1eff7ee7bd2eddcffb45eadb993c9276ce",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row15.alias_write_loss",
+      "public_name": "attention.alias_write_loss",
+      "role": "attention.full_attention_backend",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row15.alias_write_loss.json",
+      "proof_sha256": "1dab2b7b83ff4487989cdbe3be7d807b46387d256f1ab8cf145c01b6772f49c2",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row16.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row16.visual_compute_precision.json",
+      "proof_sha256": "0584b1131d792ecaba96e5ba45862df5269c51693cf83c290f991471a2e66f27",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row17.spatial_padding",
+      "public_name": "vision.spatial_padding",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row17.spatial_padding.json",
+      "proof_sha256": "331e1781f622ed181edfa40811c08108d0f0e928655efc1e0597da50adc31a48",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row17.visual_output_gain",
+      "public_name": "vision.output_gain",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row17.visual_output_gain.json",
+      "proof_sha256": "94261d59264c48b773747d61db188978107b8c9f7793d5cc36ee9af005a35c0a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row18.norm_output",
+      "public_name": "norm.output_gain",
+      "role": "decoder.input_and_post_attention_norm",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row18.norm_output.json",
+      "proof_sha256": "e2dd3df052192004cfe13385f73b13c7ca7d7ca144d4393d940d829e2fcf5436",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row20.input_buffer_swap",
+      "public_name": "projection.input_buffer_swap",
+      "role": "decoder.native_residual_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The Native input provider has no reviewed GLM-DSA decoder residual contract."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The Native input provider has no reviewed GLM-DSA decoder residual contract."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The Native input provider has no reviewed GLM-DSA decoder residual contract."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The Native input provider has no reviewed GLM-DSA decoder residual contract."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The Native input provider has no reviewed GLM-DSA decoder residual contract."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row20.input_buffer_swap.json",
+      "proof_sha256": "1ab555ae81a955e335c988280e6d0191e51f8304ee079088839c0e17728b1072",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row20.visual_operand_quant",
+      "public_name": "vision.operand_quant",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row20.visual_operand_quant.json",
+      "proof_sha256": "6d11a6391ed8e41270397a727a272a2c69c839b9c099fed2da9462ab59758f3b",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row20.visual_operand_cast",
+      "public_name": "vision.compute_precision",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row20.visual_operand_cast.json",
+      "proof_sha256": "f5f7fe5c55b95adc1b3f374378286baee0184038a4a99fb76bf8dac968fb2c3e",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row21.weight_scale_corruption",
+      "public_name": "weight.scale_corruption",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row21.weight_scale_corruption.json",
+      "proof_sha256": "ae807f9040e37df936ff643b3faa7052a6a1d9d1b47b75f84f298fb0decb5503",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row22.position_row_swap",
+      "public_name": "rope.position_row_swap",
+      "role": "attention.rope",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The installed MLA rotary adapter resolves a different backend owner chain."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The installed MLA rotary adapter resolves a different backend owner chain."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The installed MLA rotary adapter resolves a different backend owner chain."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The installed MLA rotary adapter resolves a different backend owner chain."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The installed MLA rotary adapter resolves a different backend owner chain."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row22.position_row_swap.json",
+      "proof_sha256": "f9c0806e1a30ef82c53437b59f7b6279991886e9703ef741b8a2575b351bdf8d",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row23.nonfinite_projection",
+      "public_name": "projection.nonfinite",
+      "role": "decoder.final_mlp_output_projection.last_valid_token",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The final layer has no direct mlp.down_proj for this exact variant."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The final layer has no direct mlp.down_proj for this exact variant."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The final layer has no direct mlp.down_proj for this exact variant."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The final layer has no direct mlp.down_proj for this exact variant."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The final layer has no direct mlp.down_proj for this exact variant."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row23.nonfinite_projection.json",
+      "proof_sha256": "e621f2db15f8571ba073053af3761fe9b2ae3ff80e19a6981f8298690703f250",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "public_name": "sampling.noise_bias",
+      "role": "sampler.exponential_noise",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The V2 sampler lacks the reviewed Python exponential-noise operand."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The V2 sampler lacks the reviewed Python exponential-noise operand."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The V2 sampler lacks the reviewed Python exponential-noise operand."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The V2 sampler lacks the reviewed Python exponential-noise operand."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The V2 sampler lacks the reviewed Python exponential-noise operand."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row24.sampling_noise_bias.json",
+      "proof_sha256": "7bd3b60c04cde309dfe2e2f83911d81f157bb237f234593feaf225979ec16378",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row26.attention_destination",
+      "public_name": "attention.destination_misdirect",
+      "role": "attention.full_attention_backend",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row26.attention_destination.json",
+      "proof_sha256": "29715023a97ebc067bf7482e21419e69859fdc46f024a99ea3e7cab33198520a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row28.attention_denominator_proxy",
+      "public_name": "attention.denominator_proxy",
+      "role": "attention.full_attention_backend",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row28.attention_denominator_proxy.json",
+      "proof_sha256": "acf77191629ad8c2c2670593e6ca0b0585eda0421c100e619278703c5e6ce9dc",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row30.norm_variance_over",
+      "public_name": "norm.variance_over",
+      "role": "decoder.input_and_post_attention_norm",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row30.norm_variance_over.json",
+      "proof_sha256": "a82ef31ee668e3511d37a1902ae663d73a94c79a465c0d66cbd8f21c498de5d4",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row30.norm_variance_under",
+      "public_name": "norm.variance_under",
+      "role": "decoder.input_and_post_attention_norm",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row30.norm_variance_under.json",
+      "proof_sha256": "12d7be93c43a991cd4c8adc2bed7b5aec21e9a13aa37a74aeb46ac7b70c288fc",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "public_name": "quant.scale_transfer_corruption",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row31.scale_transfer_corruption.json",
+      "proof_sha256": "c3fa795ca70ceab16059e80b27523c57a5990ee0c7aeb0ae0833e35db3e0aad5",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row31.requant_path",
+      "public_name": "quant.requant_path",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row31.requant_path.json",
+      "proof_sha256": "f37822e023ad3f04dc5cdfbaabf68ed4a01fca6acfeb1a0e94e65370f2e496ef",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row32.visual_input_quant",
+      "public_name": "vision.input_quant",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row32.visual_input_quant.json",
+      "proof_sha256": "0019d351c053c2b35a469b2e8e92dd78255145fbb166eb4b495ffb74f445bb5e",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row32.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The official text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row32.visual_compute_precision.json",
+      "proof_sha256": "e6c1000e9c2e02cc02ab40aecb96f685730881f7ea97851dd66de7ed145bb3bb",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row37.rounding_bias",
+      "public_name": "quant.rounding_bias",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row37.rounding_bias.json",
+      "proof_sha256": "2ee7c999f4524949e4ab3f322f522a2b47b0acdc171c99be682538d7b207cabc",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row39.accumulation_range",
+      "public_name": "matmul.accumulation_range",
+      "role": "decoder.local_column_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The declared official BF16 configuration has no W8A8 DQ/QMM boundary."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row39.accumulation_range.json",
+      "proof_sha256": "4156b83f11f028e160ba8cc55b37457711b4dba7145ccf67a42d26227a29487d",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "public_name": "kv.misdirect.in_block",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row40.kv_misdirect.in_block.json",
+      "proof_sha256": "67ac22e679f53fe98c6b0ecc039895ded4f939795b8ae96eff10b346aef73897",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "public_name": "kv.misdirect.cross_block",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row40.kv_misdirect.cross_block.json",
+      "proof_sha256": "068a7ce97e096d400aa05bd775f5ace612f89018e7eb48d9016c7fdb462d3a9c",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "public_name": "kv.tail_corruption",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/b3.row41.kv_tail_corruption.json",
+      "proof_sha256": "27fe02ccfd9802c41fe5a7929912d0f4054ff2940fd950cc92c22db746502c3f",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.bitflip_exponent",
+      "public_name": "activation.bitflip_exponent",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.activation.bitflip_exponent.json",
+      "proof_sha256": "f855e392517a7b5475862c0402080251f2a39c8f66a1b769880ef7e9506660de",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.bitflip_sign",
+      "public_name": "activation.bitflip_sign",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.activation.bitflip_sign.json",
+      "proof_sha256": "53cd37777ec53c64cd6b7685538f455f05a7caa89149884045a1c8946875d0af",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.inf",
+      "public_name": "activation.inf",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.activation.inf.json",
+      "proof_sha256": "e268357f3567b03351f5814c1fbb8dc1139f1069a44edc1d5ad441c046a99dc2",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.nan",
+      "public_name": "activation.nan",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.activation.nan.json",
+      "proof_sha256": "b6182ecfa980ecd8dcd43772932a50bfaa2354639a6bb23e19e9137169eec6d8",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.precision",
+      "public_name": "activation.precision",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.activation.precision.json",
+      "proof_sha256": "fd2c2f8a6942dcb98576d2aae22a2c91dce428bac1964a1721d8ee277446d099",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.random",
+      "public_name": "activation.random",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.activation.random.json",
+      "proof_sha256": "e824ff79c1575694167422e752f2e6acc00a2cf65f71d02daf67c1d23e290bdf",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.zero",
+      "public_name": "activation.zero",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA module/Norm reader adapter explicitly excludes sparse MLA."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.activation.zero.json",
+      "proof_sha256": "2de6e9d3e4f2fec21f22a0217b1ac7f743a580272a0fc5d864ae64e0c6ef8ca6",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.bitflip_exponent",
+      "public_name": "kv.bitflip_exponent",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.kv.bitflip_exponent.json",
+      "proof_sha256": "e20e5a67a54a94efd56a3c783cf38bb0cb51f81c31cdb4c6527f1d5ba5e0b233",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.bitflip_sign",
+      "public_name": "kv.bitflip_sign",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.kv.bitflip_sign.json",
+      "proof_sha256": "a5d579f99785742cf517d99482d0b4ab2f0833ea9a2a68fb4a3601fb260ec6d1",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.nan",
+      "public_name": "kv.nan",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.kv.nan.json",
+      "proof_sha256": "6c47ae91141307b20729970f8c2541e09aefb50e3fe89aea90e68e1d5339b3e5",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.precision",
+      "public_name": "kv.precision",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.kv.precision.json",
+      "proof_sha256": "04e9942b62dc6eb4a10d2212c3818364f164dba75e4f8632c5c149f89241fbde",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.random",
+      "public_name": "kv.random",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.kv.random.json",
+      "proof_sha256": "af3757abf751034ab9bb56cd223c19772e7f5c3862497e566a5875b514873047",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.zero",
+      "public_name": "kv.zero",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Current ordinary full-attention providers cannot bind this cache/backend."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.kv.zero.json",
+      "proof_sha256": "d002074e538e3e1ce940d5c256afd04322286a5aacdb42f9e14e5cb6e1ffaddf",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.bitflip_sign",
+      "public_name": "weight.bitflip_sign",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.weight.bitflip_sign.json",
+      "proof_sha256": "3f0a0ca749acb82687d9dbe7307dd334bef7e5f7a38ebf00e1c7111fe569c5ca",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.precision",
+      "public_name": "weight.precision",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.weight.precision.json",
+      "proof_sha256": "6b04e48cc631bf63f5c72564ee3cce5beab4f6bc8e7f33291dbd76a8475a0afa",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.random",
+      "public_name": "weight.random",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.weight.random.json",
+      "proof_sha256": "a641799ed9301372d88d56f17843ad46d7b5b9f50ec3dcc234ff0f306bbb3d17",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.zero",
+      "public_name": "weight.zero",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "The current projection-weight variants require INT8 storage, absent in the declared BF16 profile."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm51-qwen4/generic.weight.zero.json",
+      "proof_sha256": "bbd7508e0d137414d89909c28f32a51cb769cb15e742cddd16b7ddcc2901d9d2",
+      "qualification_granted": false
+    }
+  ],
+  "counts": {
+    "EXPECTED_OPEN": 7,
+    "EXPECTED_CLOSED": 60
+  },
+  "qualification_granted": false
+}
