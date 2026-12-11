@@ -68,6 +68,9 @@ class ComponentRegistry:
                 elif requirement=='mla_decoder_norm':
                     from .mla_norm_protocol import check
                     check(self,decoder,self.runner)
+                elif requirement=='qwen_dense_decoder':
+                    from .qwen_dense_protocol import check
+                    check(self,decoder,self.runner,activation=name=='decoder.swiglu_output')
                 elif requirement=='qwen_wrapped_standard_head':
                     from .head_protocol import check_wrapped
                     check_wrapped(self,language,self.runner)
