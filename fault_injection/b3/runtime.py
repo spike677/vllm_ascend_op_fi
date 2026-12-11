@@ -289,6 +289,8 @@ class Runtime:
                 if definition['kind'] in ('quant','input','native_input'):
                     from .quant import validate_pairs
                     validate_pairs(self, pairs)
+                    from .shared_prepared_runtime import preflight as shared_preflight
+                    shared_preflight(self,definition,pairs)
                 if definition['kind'].startswith('native_'):
                     from .native import configuration,factory
                     if self.native_config is None:self.native_config=configuration()

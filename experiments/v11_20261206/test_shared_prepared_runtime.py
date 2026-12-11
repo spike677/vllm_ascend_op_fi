@@ -54,6 +54,39 @@ class SharedRuntimeTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,'HELPER_SOURCE_CHANGED'):shared.groups(model,registry)
                 with self.assertRaisesRegex(ValueError,'SOURCE_PROFILE_REQUIRED'):shared.groups(model,None)
 
+    def test_discovery_checks_each_recipe_before_union(self):
+        from fault_injection.b3.shared_prepared_runtime import validate_targets
+        plans=[dict(producer='main',consumers={'main':'full','indexer':'prefix'})]
+        both=[('main',object()),('indexer',object())]
+        for handler in ('saturation','requant','floor','batch','scale_over','scale_transfer'):
+            definition=dict(name=handler,kind='quant',handler=handler)
+            validate_targets(definition,both,plans)
+            for partial in (both[:1],both[1:]):
+                with self.assertRaisesRegex(ValueError,'TARGET_COHORT_INCOMPLETE'):
+                    validate_targets(definition,partial,plans)
+        for kind,handler in (('input','input_gain'),('native_input','input_buffer_swap'),('quant','requant_output')):
+            with self.assertRaisesRegex(ValueError,'HANDLER_NOT_ADAPTED'):
+                validate_targets(dict(name=kind,kind=kind,handler=handler),both,plans)
+        # Ordinary input sites and non-quantized MLP output remain available.
+        validate_targets(dict(kind='input',handler='input_gain'),[('unrelated',object())],plans)
+        validate_targets(dict(kind='transient',handler='zero'),both[:1],plans)
+
+    def test_shared_recipe_refusal_does_not_leave_partial_targets(self):
+        from fault_injection.b3.shared_prepared_runtime import validate_targets,install
+        from fault_injection.b3.discovery import record
+        plans=[dict(producer='main',consumers={'main':'full','indexer':'prefix'})]
+        r=types.SimpleNamespace(target_cache={'bad':[('main',object())],'mlp':[('mlp',object())]},
+            catalogue={'bad':{},'mlp':{}},contract_store=None,component_registry=object(),model=object())
+        try:validate_targets(dict(name='bad',kind='input',handler='input_gain'),r.target_cache['bad'],plans)
+        except ValueError as error:record(r,'bad',error,'recipe_initialization')
+        self.assertEqual(set(r.target_cache),{'mlp'})
+        self.assertFalse(r.catalogue['bad']['supported'])
+        with patch('fault_injection.b3.shared_prepared_runtime.groups',return_value=plans):install(r,{})
+        self.assertEqual(r.shared_prepared_sites,{})
+        # The final installation guard is retained; no incomplete group can arm.
+        with patch('fault_injection.b3.shared_prepared_runtime.groups',return_value=plans):
+            with self.assertRaisesRegex(ValueError,'TARGET_COHORT_INCOMPLETE'):install(r,{'main':object()})
+
     def test_transform_once_reaches_two_qmms_with_prefix(self):
         for handler in ('saturation','requant','floor','batch','scale_over','scale_transfer'):
             with self.subTest(handler=handler):

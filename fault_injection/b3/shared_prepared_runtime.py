@@ -38,6 +38,29 @@ def groups(model,registry):
         result.append(dict(parent=parent_path,producer=names[id(main)],consumers={names[id(main)]:'full',names[id(side)]:'prefix'}))
     return result
 
+def validate_targets(definition,pairs,plans):
+    """A shared input requires a complete, supported cohort per recipe.
+
+    Discovery rejects just that recipe before any dispatcher is installed.
+    A union of different recipes must never be used to fill missing readers.
+    """
+    if definition['kind'] not in ('quant','input','native_input'):return
+    names={site for site,_ in pairs}
+    for plan in plans:
+        selected=names & set(plan['consumers'])
+        if not selected:continue
+        if definition['kind']!='quant' or definition['handler'] not in HANDLERS:
+            raise ValueError('SHARED_PREPARED_HANDLER_NOT_ADAPTED:'+str(definition.get('name')))
+        if selected!=set(plan['consumers']):
+            raise ValueError('SHARED_PREPARED_TARGET_COHORT_INCOMPLETE:'+str(definition.get('name')))
+
+
+def preflight(r,definition,pairs):
+    registry=getattr(r,'component_registry',None)
+    if registry is not None:
+        validate_targets(definition,pairs,groups(r.model,registry))
+
+
 def install(r,sites):
     registry=getattr(r,'component_registry',None)
     plans=groups(r.model,registry) if registry is not None else []
