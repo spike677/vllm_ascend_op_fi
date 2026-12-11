@@ -6,7 +6,7 @@
 
 新增的组件注册表由 M1 输入及其 SHA 编译，包含两个镜像的 17 个角色、共 27 份组件协议。已有 RoleBinder 负责选点和去重；注册表核对实际模型类、组件类、选中的 callable、quant_method 和源码。原有 provider 继续检查动态形状、分支、消费者和恢复。未知实现拒绝该项。
 
-按负责人确认，以当前候选的实际观测依赖分类，不凑历史 85 个文件：23 个入口及其静态依赖、直接测试共 188 个文件。分类为框架事实 22、执行证明 36、诊断或共享辅助 101、开发测试 29。详见 `m2-observer-classification-20261211.json`。静态 import 可达不等于 hook 正在运行，没有删除这些文件；日常绑定不再以量化轨迹或结构相似性替代已审定角色。
+按负责人确认，以当前候选的实际观测依赖分类，不凑历史 85 个文件：23 个入口及其静态依赖、直接测试共 189 个文件（r4 新增一个槽位访问依赖）。分类为框架事实 22、执行证明 36、诊断或共享辅助 102、开发测试 29。详见 `m2-observer-classification-20261211.json`。静态 import 可达不等于 hook 正在运行，没有删除这些文件；日常绑定不再以量化轨迹或结构相似性替代已审定角色。
 
 `reviewed_component_readers.py`、`runner_control.py`、`request_state_reset.py`、`daily_recovery.py` 与 r8f 基线逐字节一致。逐文件证明及候选清单见 `p3-core-m2b-r1-20261211-identity.json`。
 
@@ -35,4 +35,12 @@ w38 已独立复审：8K RoPE、TP 通信通过；KV 在改写前被 `B3_KV_PAGE
 
 V2 sampler 还暴露出注册表只寻找 `forward` 的诊断缺口。产品提交 `89efed777a1e53b973523cab36c71fc4c04942e3` 增加其实际 `__call__/sample` 的静态声明，仍拒绝无 Python 噪声操作数。候选 M2-B r2：909 项 CPU，零失败、4 项镜像依赖跳过；双镜像各基础 17 项 + P3 90 项全部通过。源码清单 `f910372f…`，完整身份见 `p3-core-m2b-r2-20261211-identity.json`。
 
-当前 w39 使用 M2-B r2、同步调度，验证九个代表入口。之后完成旧镜像对应代表项及剩余修正，再给 M2 结论。M3/M4 尚未进入实机。
+w39 已关闭并完成独立复审：九个代表入口中七项通过，KV 与 V2 采样明确拒绝。KV 在两个 rank 上均为改写前的 `B3_KV_WARMUP_CONTIGUOUS_BFLOAT16_REQUIRED`，审计归零；采样明确为 `B3_V2_SAMPLER_NO_PYTHON_NOISE_OPERAND`，没有替换为 logits 或 seed 故障。原件与逐项结论见 `p3-w39-independent-review-20261211.json`。
+
+其中矩阵累加的 GDN `linear_attn.in_proj_qkvz/in_proj_ba` 位置有逐站点应用与实际消费记录，每站点 4 次、失败 0；不能把“矩阵累加”概括成只验证了普通 MLP。
+
+新 Runner 的 `attn_utils._reshape_combined_attention_kv_cache` 在同一物理页放置 K/V 并保留 padding，K 的块间 stride 不连续。新增 `kv_slot_access` 按块号和块内 token 读写，限定到审定的新 Runner 源码及 `b3.row14.key_integer_quant.token_post`，不放宽 Native、misdirect 或其他 KV 路线。恢复仍校验请求代际、页归属、真实消费与逐位字节；不覆盖 V/padding。旧连续缓存保留原有 view/index_copy 路径。
+
+M2-B r3 的 CPU 门禁主动拦下七项源码身份检查：ledger 文件变化后，C21 的依赖清单仍固定旧 SHA。已审查并更新 ledger 及新增 slot-access 函数的精确依赖身份，没有跳过源码校验。r3 未打包、未上机。r4 完整 CPU 914 项，零失败，4 项镜像依赖检查留给无设备环境；源码清单 `86fa500e21d78974a1b9350012c7a9e7d069fb86b776d640906d6d74ca0a7cbb`。新增 CPU 用例覆盖跨 kernel-block 的恢复、V/padding 的后续合法写入保留、映射/归属/代际/消费者错误拒绝和真实缓存绑定校验。
+
+当前 w40 正在使用此前已验证的 r2 完成 0.26 对应九项回归；r4 进行双镜像无设备安装，之后单独验证新 KV 访问层。M3/M4 尚未进入实机。

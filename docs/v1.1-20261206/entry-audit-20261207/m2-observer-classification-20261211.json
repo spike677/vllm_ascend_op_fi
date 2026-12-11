@@ -30,7 +30,7 @@
   ],
   "counts": {
     "EXECUTION_PROOF": 36,
-    "DIAGNOSTIC_OR_SHARED_HELPER": 101,
+    "DIAGNOSTIC_OR_SHARED_HELPER": 102,
     "FRAMEWORK_FACTS": 22,
     "DEVELOPMENT_TEST": 29
   },
@@ -919,6 +919,7 @@
         "kv_release_contract_protocol",
         "kv_release_contracts",
         "kv_route_contract",
+        "kv_slot_access",
         "kv_slot_contract",
         "kv_writer_fragment",
         "logits_contract_join",
@@ -1263,13 +1264,14 @@
     },
     {
       "path": "fault_injection/b3/kv_misdirect_sources.py",
-      "sha256": "56c4da88bb3edc80612c743e9732aaa1634b840a632625ba7c80e0b0acd1351d",
+      "sha256": "f39b016abd22a618829e8fa8b55c10ee049267889ea1b213fb1325868bbeee28",
       "category": "DIAGNOSTIC_OR_SHARED_HELPER",
       "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
-      "module_description": "Reviewed unchanged C21 writer and ledger identities, never version guesses.",
+      "module_description": "Reviewed C21 writer and M2 slot-ledger dependencies, never version guesses.",
       "direct_dependencies": [
         "foundation_binding",
         "kv_misdirect",
+        "kv_slot_access",
         "misdirect_trace",
         "storage"
       ],
@@ -1362,6 +1364,23 @@
       "deleted": false
     },
     {
+      "path": "fault_injection/b3/kv_slot_access.py",
+      "sha256": "cf2eb590765ccd99b258546ca4ab22c9ab29ba838f4c7e16ad735d315712dd30",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Logical token slots over dense or reviewed block-strided BF16 caches.\n\nNever flatten a padded page or restore the adjacent V/padding bytes.",
+      "direct_dependencies": [
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "kv_misdirect_sources",
+        "kv_trace",
+        "runtime",
+        "storage"
+      ],
+      "deleted": false
+    },
+    {
       "path": "fault_injection/b3/kv_slot_contract.py",
       "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4",
       "category": "EXECUTION_PROOF",
@@ -1381,12 +1400,13 @@
     },
     {
       "path": "fault_injection/b3/kv_trace.py",
-      "sha256": "8fed70497f38d6d03a9af88c832e12eea67f6c7b3257a44501877c886ec0344c",
+      "sha256": "cbc2c4e70a25f758b2f78796f32d326541bd35d762c615848ac8b06c58d1f22b",
       "category": "EXECUTION_PROOF",
       "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
       "module_description": "Acceptance-only new-slot writer, real reader and before-free evidence.",
       "direct_dependencies": [
         "acceptance_trace",
+        "kv_slot_access",
         "misdirect_trace"
       ],
       "imported_by": [
@@ -2663,7 +2683,7 @@
     },
     {
       "path": "fault_injection/b3/runtime.py",
-      "sha256": "fcd4ac4c7743a4bb2b52d2a01d79600ef9108a8b25433a8c85143c292a907897",
+      "sha256": "17548e178f93c56a3b70787303b293299c5d367ebd9a0a4af988e594a3c7fdaf",
       "category": "EXECUTION_PROOF",
       "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
       "module_description": "B.3 Worker candidate with device arithmetic and fixed control boundaries.\n\nThe launcher binds a private API, serializes traffic and disables prefix cache.\nPersistent controls additionally drain and pause the scheduler. This deliberately\nbounded pilot does not implement general concurrent page lifecycle management.\nExisting Native transports retain their explicit synchronous host checks.",
@@ -2691,6 +2711,7 @@
         "group",
         "kv_backend_contracts",
         "kv_misdirect",
+        "kv_slot_access",
         "kv_trace",
         "logits_contracts",
         "measurement",
@@ -2898,11 +2919,13 @@
     },
     {
       "path": "fault_injection/b3/storage.py",
-      "sha256": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+      "sha256": "6064a9105a91de79d153f222d27504bcaab38d51842c40f88eaf6522a26bb95b",
       "category": "EXECUTION_PROOF",
       "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
       "module_description": "Control-boundary snapshots of owned live allocations, including NZ padding.\n\nOnly used while the dedicated pilot API is drained and its scheduler paused.\nNo restoration from a caller-provided address, shape, byte string or old owner.",
-      "direct_dependencies": [],
+      "direct_dependencies": [
+        "kv_slot_access"
+      ],
       "imported_by": [
         "kv_misdirect_sources",
         "parameter_contracts",
