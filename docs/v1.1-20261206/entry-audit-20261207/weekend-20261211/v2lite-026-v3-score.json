@@ -697,17 +697,16 @@
     "image": "026",
     "total": 67,
     "counts": {
-      "decided": 66,
+      "decided": 67,
       "matched": 53,
       "observed": 67,
       "PASSED": 22,
-      "FAILED": 13,
-      "PREDICTED_OPEN_BUT_VALIDATION_FAILED": 13,
-      "UNRESOLVED": 1,
+      "FAILED": 14,
+      "PREDICTED_OPEN_BUT_VALIDATION_FAILED": 14,
       "REFUSED_BEFORE_ARM": 31
     },
-    "same_granularity_agreement": 0.803030303030303,
-    "decision_coverage": 0.9850746268656716,
+    "same_granularity_agreement": 0.7910447761194029,
+    "decision_coverage": 1.0,
     "observed_coverage": 1.0,
     "rows": [
       {
@@ -804,11 +803,11 @@
         "internal_name": "b3.row38.communication_quant.native",
         "public_name": "comm.allreduce_quant.native",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "UNRESOLVED",
-        "agreement": null,
-        "difference": null,
-        "cause": null,
-        "receipt_sha256": "9543b0198e77d9984ed0f42d0d1177c8683bc30a33179c24eb4a8fef677a1b96"
+        "outcome": "FAILED",
+        "agreement": false,
+        "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+        "cause": "adapter_defect",
+        "receipt_sha256": "4d6e7023400a22ee27ea143209bf187dafc28027b760877f92e03508d41d0641"
       },
       {
         "internal_name": "b3.row12.vocabulary_collapse",
@@ -2563,6 +2562,27 @@
         "code": "EngineCore encountered an issue. See stack trace (above) for the root cause.",
         "window_first_error": "RuntimeError:P3_TRIAL_RECOVERY_UNAVAILABLE:EngineCore encountered an issue. See stack trace (above) for the root cause.",
         "attribution": "Native host-task completion raced the immediate state check; two real_completed logs exist, but no clean/all-worker audit. Keep unresolved, never pass."
+      },
+      {
+        "internal_name": "b3.row38.communication_quant.native",
+        "model": "v2lite",
+        "image": "026",
+        "model_config_sha256": "229913ea2a346ccdb571bb3cb23414ca3a0ee1a9455fe88a15a5788bc837cb75",
+        "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+        "status": "FAILED",
+        "reviewed": true,
+        "receipt_sha256": "4d6e7023400a22ee27ea143209bf187dafc28027b760877f92e03508d41d0641",
+        "review_sha256": "c9e2fc4735358e306bb33368b36f0f7e77f290b0c78326ae5c3010b29f6b10cd",
+        "source_manifest_sha256": "f72816d0f10cba6679e44ea91b160e122eedf7a968faa28c9ac95920e25a42bc",
+        "window": "w90",
+        "window_started_at": "2026-12-11T21:57:24.846128+00:00",
+        "all_workers_proven": true,
+        "injection_proven": false,
+        "recovery_proven": false,
+        "unchanged_before_arm": false,
+        "cause": "adapter_defect",
+        "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+        "attribution": "Native collective completed 220 calls per rank with zero failed calls and independently proved bitwise recovery; ordinary effect observer did not capture actual pre-HCCL quantized bytes. Full capability remains FAILED; old-image retry/rebuild budget exhausted."
       }
     ],
     "b3.row39.accumulation_range": [
@@ -3430,6 +3450,7 @@
     "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w81-v3-observations.json": "dfa950809138db34be12242cae6a94ffd0a8d1f79bb130d5a203e888ad87c9bf",
     "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w82-v3-observations.json": "7d61c530143bc07d35ab79aae29233ba2ed20036541676535f6ca382d8b02d21",
     "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w84-v3-observations.json": "a496de9a2b81ae74864ee34964d7049e6f04e4b77fd1127d71edc9697e3f7089",
-    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w88-v3-observations.json": "efb71f3a5d6b2328a613b5a7e2e1af5845923311e92d3956b00a3523a03e43c2"
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w88-v3-observations.json": "efb71f3a5d6b2328a613b5a7e2e1af5845923311e92d3956b00a3523a03e43c2",
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w90-v3-observations.json": "b4eafc808b0a0b89238f8bef678110e3790065dced306c85c74fd41e943d80ac"
   }
 }

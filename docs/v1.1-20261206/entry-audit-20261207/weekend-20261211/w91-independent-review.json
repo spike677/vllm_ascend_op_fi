@@ -1,0 +1,1050 @@
+{
+  "window": "w91",
+  "source_manifest_sha256": "7f013a6e3a55e85b2d0a7ab79d380791aa3b4baf3eb9dd1917026d4ae9f647f3",
+  "candidate": "p3-core-head-group-20261212",
+  "context": {
+    "profile": "qwen4",
+    "model": "glm",
+    "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+    "files": {
+      "installed-identity.json": {
+        "sha256": "9ac5b2df80a0ea5bb4a95c888b27f3290b42fa519e41e8b80c4a7938f21470c9",
+        "archive_path": "installed-identity.json"
+      },
+      "launch.json": {
+        "sha256": "b8ff04b0e6c1fbcdf2628491583b8843f11d3c50433b851d956dc15d4bf41fcc",
+        "archive_path": "launch.json"
+      },
+      "validation.json": {
+        "sha256": "df52c2468e82602d744a1d9ee475a17cee8a39285bcde15a6fffa752ef2b7473",
+        "archive_path": "validation.json"
+      },
+      "controller-identity.json": {
+        "sha256": "7a681c4d8ca2a40713fb9900301853d6955a71f3ac95c68e58b1cf5faa4c60ed",
+        "archive_path": "controller-identity.json"
+      },
+      "actual-workers.json": {
+        "sha256": "00359b4bf81a80ecc78578f2687e93e22b0ea7be703790e093cf873cabc54657",
+        "archive_path": "actual-workers.json"
+      }
+    },
+    "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+  },
+  "roles": {
+    "results": [
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "public_name": "quant.batch_scale_crowding",
+        "internal_name": "b3.row10.batch_scale_crowding",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.dynamic_quant_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.dynamic_quant_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "a9b6ecb942728ba3107802a8b11db48520d71256a75d7f27a8c05e510515a9bb",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "public_name": "quant.scale_overestimate",
+        "internal_name": "b3.row10.scale_overestimate",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.dynamic_quant_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.dynamic_quant_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "530c53db7cc8d5ac0b9cbaec60fd2e7d350d2770c567ef9d0520f2af78f97f18",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "public_name": "quant.activation_requant",
+        "internal_name": "b3.row11.activation_requant",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.dynamic_quant_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.dynamic_quant_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "dc6cb19c3d7f90ca67dba6c909062896e986230f5ced03a7d889e9c36d40e39e",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.lm_head",
+        "public_name": "lm_head.vocabulary_collapse",
+        "internal_name": "b3.row12.vocabulary_collapse",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky looks blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "The sky looks blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": false
+            }
+          ],
+          "changed_answers": 0,
+          "answer_assessment": "NO_ANSWER_DEGRADATION_OBSERVED_IN_THIS_SAMPLE",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 2,
+        "physical": {
+          "required": true,
+          "checked": true,
+          "ranks": [
+            {
+              "rank": 0,
+              "proofs": 1,
+              "bytes": 24576
+            },
+            {
+              "rank": 1,
+              "proofs": 0,
+              "bytes": 0
+            }
+          ]
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "259510a09e0deca21e8d4b5c55e3ed8b8a3c6868b415e0103dfb256d92436166"
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.key_quant.fp8_coarse.head_post",
+        "internal_name": "b3.row14.key_floating_quant.head_post",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": null,
+        "receipt_sha256": "05b80788d9b6b923807874d9738afdfa4e7d1f9d55f349bc9ffa9bce13af6360",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": [
+          {
+            "rank": 0,
+            "code": "B3_KV_STRIDED_ROUTE_UNREVIEWED"
+          },
+          {
+            "rank": 1,
+            "code": "B3_KV_STRIDED_ROUTE_UNREVIEWED"
+          }
+        ]
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.key_quant.fp8_coarse.head_pre",
+        "internal_name": "b3.row14.key_floating_quant.head_pre",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:b3.row14.key_floating_quant.head_pre\", \"M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:b3.row14.key_floating_quant.head_pre\"]",
+        "receipt_sha256": "58d5ea9edbad2b060adb2e368cf8ab34b8c7db0a7c2187ba8ba736e6038de95a",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.key_quant.fp8_coarse.token_post",
+        "internal_name": "b3.row14.key_floating_quant.token_post",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": null,
+        "receipt_sha256": "9dacc1f3a04289eb5b044ad80a0c90888fa3feb4b24ebbe86cc56b25fc96543b",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": [
+          {
+            "rank": 0,
+            "code": "B3_KV_STRIDED_ROUTE_UNREVIEWED"
+          },
+          {
+            "rank": 1,
+            "code": "B3_KV_STRIDED_ROUTE_UNREVIEWED"
+          }
+        ]
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.key_quant.fp8_coarse.token_pre",
+        "internal_name": "b3.row14.key_floating_quant.token_pre",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:b3.row14.key_floating_quant.token_pre\", \"M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:b3.row14.key_floating_quant.token_pre\"]",
+        "receipt_sha256": "7a2838f82bb7388fe55bdfb80694b888c1c0840cffce0cf872c3731495f9c26f",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.key_quant.int4.head_post",
+        "internal_name": "b3.row14.key_integer_quant.head_post",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": null,
+        "receipt_sha256": "85fa719f2e63a3d0a9d5c4a06ecfaf85d0e65f25f66645cd01d581698529daa0",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": [
+          {
+            "rank": 0,
+            "code": "B3_KV_STRIDED_ROUTE_UNREVIEWED"
+          },
+          {
+            "rank": 1,
+            "code": "B3_KV_STRIDED_ROUTE_UNREVIEWED"
+          }
+        ]
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.key_quant.int4.head_pre",
+        "internal_name": "b3.row14.key_integer_quant.head_pre",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:b3.row14.key_integer_quant.head_pre\", \"M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:b3.row14.key_integer_quant.head_pre\"]",
+        "receipt_sha256": "828d42bbd2fd334bdc7a6b9321747611be6d07e178fc85edc1321d0366dae157",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.key_quant.int4.token_post",
+        "internal_name": "b3.row14.key_integer_quant.token_post",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky looks blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "The reason the sky",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 80,
+        "physical": {
+          "required": true,
+          "checked": true,
+          "ranks": [
+            {
+              "rank": 0,
+              "proofs": 160,
+              "bytes": 419840
+            },
+            {
+              "rank": 1,
+              "proofs": 160,
+              "bytes": 419840
+            }
+          ]
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "d424bab115b37a42581278c71cf31c65cd4fc44b3c2ece7e796b87ec9fb6c118"
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.key_quant.int4.token_pre",
+        "internal_name": "b3.row14.key_integer_quant.token_pre",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:b3.row14.key_integer_quant.token_pre\", \"M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:b3.row14.key_integer_quant.token_pre\"]",
+        "receipt_sha256": "5c9b7a29c7bdc4744a33a5486720459ac64966cbde15ec5751bc4ddb32a55751",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.full_attention_backend",
+        "public_name": "attention.alias_write_loss",
+        "internal_name": "b3.row15.alias_write_loss",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": true,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "PASSED",
+        "positions": 80,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "00d0737bc36f99339063ff5543ec1dc82f2334bcf207ee4204d6e72f926d0c5e"
+      },
+      {
+        "role": "vision.patch_conv3d",
+        "public_name": "vision.compute_precision",
+        "internal_name": "b3.row16.visual_compute_precision",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "87c09ad9215eff9c98548455ddb467fbc6547fd7c9692a9f285cc9dbfb623c57",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "vision.patch_conv3d",
+        "public_name": "vision.spatial_padding",
+        "internal_name": "b3.row17.spatial_padding",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "4bb3f4463a2f4bdfa85f32d474ee258efa7582058b8d977914223666d99efec2",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "vision.patch_conv3d",
+        "public_name": "vision.output_gain",
+        "internal_name": "b3.row17.visual_output_gain",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "c651691aab457389e53a5170ccc7892d71653c9676eb9603befe1349d00a492b",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.input_and_post_attention_norm",
+        "public_name": "norm.output_gain",
+        "internal_name": "b3.row18.norm_output",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky looks blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "parm female]|[\u6027\u5730",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 160,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "daf3d8b5f2fce5bd6fb87468d38577cb43b0306d6dbe3fb52762e09a7f86b188"
+      },
+      {
+        "role": "attention.output_projection",
+        "public_name": "weight.sign_corruption",
+        "internal_name": "b3.row2.weight_bit_corruption",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.output_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.output_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "3d1d41ce8ca5bea57b096e7a2294c559f9c7285177535474b1baea5ff6093c23",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.output_projection",
+        "public_name": "weight.requant_bias",
+        "internal_name": "b3.row2.weight_requant",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.output_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.output_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "523cb90bf69aa26de780a427a219fa464df69ff736f14353420dca8f7e15a9d2",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.native_residual_projection",
+        "public_name": "projection.input_buffer_swap",
+        "internal_name": "b3.row20.input_buffer_swap",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.native_residual_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.native_residual_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "5028d3a447ce2ad252a9276f1cefe15ceed8e27d083e35fd46f71869306d2ba2",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "vision.patch_conv3d",
+        "public_name": "vision.compute_precision",
+        "internal_name": "b3.row20.visual_operand_cast",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "fbba635e126bc0b92c3a9d8db0aa07e63e4ed9af64974455000bfab34adb1656",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "vision.patch_conv3d",
+        "public_name": "vision.operand_quant",
+        "internal_name": "b3.row20.visual_operand_quant",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "47e3e9467a9201c286a511b79ad9a94d6e19904084986bcc7605d9e583e0910c",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.output_projection",
+        "public_name": "weight.scale_corruption",
+        "internal_name": "b3.row21.weight_scale_corruption",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.output_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.output_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "ae1db482077e4e0fec839a4079ef412dce389fd398eafe7a773c97c6e767011c",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.rope",
+        "public_name": "rope.position_row_swap",
+        "internal_name": "b3.row22.position_row_swap",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.rope:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:attention.rope:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "6e7884f782cee89790f90df86f1bc2968d63bd35c68607213ce50a2fe78b5f4d",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.final_mlp_output_projection.last_valid_token",
+        "public_name": "projection.nonfinite",
+        "internal_name": "b3.row23.nonfinite_projection",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\", \"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\"]",
+        "receipt_sha256": "07b8656df318e99fd1b8d9800099959dc6ad97843bb04f74819e44ac76a69f3a",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "sampler.exponential_noise",
+        "public_name": "sampling.noise_bias",
+        "internal_name": "b3.row24.sampling_noise_bias",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:sampler.exponential_noise:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:sampler.exponential_noise:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "950481856226f9a89b9e2ec384ec8ab9a496859a559ca4e22237a66b7112e552",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.full_attention_backend",
+        "public_name": "attention.destination_misdirect",
+        "internal_name": "b3.row26.attention_destination",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:b3.row26.attention_destination\", \"M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:b3.row26.attention_destination\"]",
+        "receipt_sha256": "b7d05e25dd88b4ef2780ac3681b4572894663cc62307c4a85727b846d9da4d2b",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.full_attention_backend",
+        "public_name": "attention.denominator_proxy",
+        "internal_name": "b3.row28.attention_denominator_proxy",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky looks blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "The sky looks blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": false
+            }
+          ],
+          "changed_answers": 0,
+          "answer_assessment": "NO_ANSWER_DEGRADATION_OBSERVED_IN_THIS_SAMPLE",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 80,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "69bc6db2228e9cf287a51ebdc704bf297abf41bfd5e62bada034546879521d66"
+      },
+      {
+        "role": "decoder.swiglu_output",
+        "public_name": "activation.swiglu_precision",
+        "internal_name": "b3.row3.activation_precision",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky looks blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "The sky appears blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 80,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "77d815d1725ded06862f8387e02c20da5da411474f9af17a24c44e295ea2b706"
+      },
+      {
+        "role": "decoder.input_and_post_attention_norm",
+        "public_name": "norm.variance_over",
+        "internal_name": "b3.row30.norm_variance_over",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky looks blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "\n,\n\n",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 160,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "a4454c3b52607f7ca7616392bdf1464345b4d0330967bf000c48d7e596d96d89"
+      },
+      {
+        "role": "decoder.input_and_post_attention_norm",
+        "public_name": "norm.variance_under",
+        "internal_name": "b3.row30.norm_variance_under",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky looks blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "AndHashCode paint\u53f8\u4e00\u90e8",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 160,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "8ff5750b1c40d6d9926f7bcd1aa425e74115b073492acac1436c7ad4b12d754b"
+      },
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "public_name": "quant.requant_path",
+        "internal_name": "b3.row31.requant_path",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.dynamic_quant_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.dynamic_quant_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "d6fb934bda75ce2888637e43d8cfae1dea1ea9b3d821918ef667aed0f1526670",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "public_name": "quant.scale_transfer_corruption",
+        "internal_name": "b3.row31.scale_transfer_corruption",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.dynamic_quant_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.dynamic_quant_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "2f718fa9e78be70d71a386d939f25981e13f506be2d71d6cc9bb83f4d5bef7d2",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "vision.patch_conv3d",
+        "public_name": "vision.compute_precision",
+        "internal_name": "b3.row32.visual_compute_precision",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "965189d3d058c0796c81f6051d7e21e0006b86a7c5d70c75a3f24e0a65529bb8",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "vision.patch_conv3d",
+        "public_name": "vision.input_quant",
+        "internal_name": "b3.row32.visual_input_quant",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:vision.patch_conv3d:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "7bc744cec22c63ab7d1d6477cf334b0bfdc69319b76ead511c5e362805bd2849",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "public_name": "quant.rounding_bias",
+        "internal_name": "b3.row37.rounding_bias",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.dynamic_quant_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.dynamic_quant_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "9665c3a1aa7724794b600e0d197698cf53af97c68351803bdd5f4f7909a6f708",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "tp.collective_buffers",
+        "public_name": "comm.allreduce_quant.entry",
+        "internal_name": "b3.row38.communication_quant.entry",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky looks blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "(texbeat\u91cd\u5927\u5e8f",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 2,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "59ddfe44891ebabce477cbfc8346dea08c2ec7d338a3ce095ba5ce9bb8266964"
+      },
+      {
+        "role": "tp.collective_buffers",
+        "public_name": "comm.allreduce_quant.native",
+        "internal_name": "b3.row38.communication_quant.native",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"B3_HCCL_LIBRARY_SHA_REQUIRED\", \"B3_HCCL_LIBRARY_SHA_REQUIRED\"]",
+        "receipt_sha256": "f92b35654de819a56681554a2d8fd750d551f9ede9b11c7482b482d6966dfeb8",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.local_column_projection",
+        "public_name": "matmul.accumulation_range",
+        "internal_name": "b3.row39.accumulation_range",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.local_column_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\", \"M2_ROLE_COMPOSITION_REVIEW_REQUIRED:decoder.local_column_projection:vllm.model_executor.models.glm4.Glm4ForCausalLM\"]",
+        "receipt_sha256": "2d704f6cc50cccb46a5ac271a96f4481ca08ff2ca56916bde6afbe9c8edf3fcd",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.misdirect.cross_block",
+        "internal_name": "b3.row40.kv_misdirect.cross_block",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": null,
+        "receipt_sha256": "369d7e5ec05570cbf818b79ca905d1ffda4e2138f3e5f5402f96d754f2bbda58",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": [
+          {
+            "rank": 0,
+            "code": "B3_KV_STRIDED_ROUTE_UNREVIEWED"
+          },
+          {
+            "rank": 1,
+            "code": "B3_KV_STRIDED_ROUTE_UNREVIEWED"
+          }
+        ]
+      },
+      {
+        "role": "attention.new_key_all_layers",
+        "public_name": "kv.misdirect.in_block",
+        "internal_name": "b3.row40.kv_misdirect.in_block",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": null,
+        "receipt_sha256": "d8cd3443ad78724061ca12d5fc8537d75bcd46f86c6fd9d62a71de765c970a36",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": [
+          {
+            "rank": 0,
+            "code": "B3_KV_STRIDED_ROUTE_UNREVIEWED"
+          },
+          {
+            "rank": 1,
+            "code": "B3_KV_STRIDED_ROUTE_UNREVIEWED"
+          }
+        ]
+      }
+    ],
+    "coverage_kind": "INTERRUPTED_ROLE_WINDOW",
+    "remaining_roles": {},
+    "qualification_granted": false
+  },
+  "qualification_granted": false,
+  "status": "INTERRUPTED_PARTIAL_EVIDENCE",
+  "first_error": "RuntimeError:P3_TRIAL_RECOVERY_UNAVAILABLE:EngineCore encountered an issue. See stack trace (above) for the root cause.",
+  "role_executed_count": 43,
+  "role_passed_count": 9,
+  "not_passed": [
+    {
+      "internal_name": "b3.row19.accumulation_precision",
+      "public_name": "lm_head.accumulation_precision",
+      "exit_code": 4,
+      "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+      "recovery_required": false,
+      "receipt_sha256": "752710d4af00b253c392800669039f921aff4d501c49c093da8e7cc6326a54f6",
+      "status": "NOT_PASSED"
+    },
+    {
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "public_name": "kv.tail_corruption",
+      "exit_code": 5,
+      "code": "EngineCore encountered an issue. See stack trace (above) for the root cause.",
+      "recovery_required": true,
+      "receipt_sha256": "fd8b27024ed58e4d93b9458c67643e52db60c5b859974b2711063738abca9b84",
+      "status": "NOT_PASSED"
+    }
+  ],
+  "final_service_recovery_proven": false,
+  "remaining_execution_required": true
+}

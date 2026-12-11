@@ -1,0 +1,11 @@
+{
+  "window": "w89",
+  "file": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+  "sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95",
+  "function_line": 53,
+  "registration_line": 70,
+  "function_ast_same_as_reviewed_new_image": true,
+  "semantics": "torch.nn.functional.linear(x, weight, bias); real PrivateUse1 registration; no output buffer",
+  "source": "def unquantized_gemm(x: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor | None=None) -> torch.Tensor:\n    return torch.nn.functional.linear(x, weight, bias)",
+  "registration": "direct_register_custom_op(op_name='unquantized_gemm', op_func=unquantized_gemm, fake_impl=unquantized_gemm_fake, mutates_args=[], dispatch_key='PrivateUse1')"
+}

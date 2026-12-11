@@ -1,0 +1,93 @@
+{
+  "window": "w91",
+  "model": "glm",
+  "image": "qwen4",
+  "rows": [
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "code": null,
+      "receipt_sha256": "05b80788d9b6b923807874d9738afdfa4e7d1f9d55f349bc9ffa9bce13af6360",
+      "recovery_proven": null,
+      "position_count": 0,
+      "groups": [],
+      "diagnostic_only": true
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "code": null,
+      "receipt_sha256": "9dacc1f3a04289eb5b044ad80a0c90888fa3feb4b24ebbe86cc56b25fc96543b",
+      "recovery_proven": null,
+      "position_count": 0,
+      "groups": [],
+      "diagnostic_only": true
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "code": null,
+      "receipt_sha256": "85fa719f2e63a3d0a9d5c4a06ecfaf85d0e65f25f66645cd01d581698529daa0",
+      "recovery_proven": null,
+      "position_count": 0,
+      "groups": [],
+      "diagnostic_only": true
+    },
+    {
+      "internal_name": "b3.row19.accumulation_precision",
+      "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+      "receipt_sha256": "752710d4af00b253c392800669039f921aff4d501c49c093da8e7cc6326a54f6",
+      "recovery_proven": true,
+      "position_count": 2,
+      "groups": [
+        {
+          "reason": "RUNTIME_FAILURE",
+          "module_leaf": "lm_head",
+          "rank": 0,
+          "applied": 4,
+          "consumed": 0,
+          "failed": 4,
+          "value_changed": true,
+          "positions": 1
+        },
+        {
+          "reason": "RUNTIME_FAILURE",
+          "module_leaf": "lm_head",
+          "rank": 1,
+          "applied": 4,
+          "consumed": 0,
+          "failed": 4,
+          "value_changed": true,
+          "positions": 1
+        }
+      ],
+      "diagnostic_only": true
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "code": null,
+      "receipt_sha256": "369d7e5ec05570cbf818b79ca905d1ffda4e2138f3e5f5402f96d754f2bbda58",
+      "recovery_proven": null,
+      "position_count": 0,
+      "groups": [],
+      "diagnostic_only": true
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "code": null,
+      "receipt_sha256": "d8cd3443ad78724061ca12d5fc8537d75bcd46f86c6fd9d62a71de765c970a36",
+      "recovery_proven": null,
+      "position_count": 0,
+      "groups": [],
+      "diagnostic_only": true
+    },
+    {
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "code": "EngineCore encountered an issue. See stack trace (above) for the root cause.",
+      "receipt_sha256": "fd8b27024ed58e4d93b9458c67643e52db60c5b859974b2711063738abca9b84",
+      "recovery_proven": null,
+      "position_count": 0,
+      "groups": [],
+      "diagnostic_only": true
+    }
+  ],
+  "qualification_granted": false,
+  "interpretation": "Counts and locations only; root-cause review is separate"
+}

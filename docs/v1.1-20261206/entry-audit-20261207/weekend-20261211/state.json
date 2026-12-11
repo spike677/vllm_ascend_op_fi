@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T21:47:13.365582+00:00",
+  "updated_at": "2026-12-11T22:11:15.343427+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -50,7 +50,7 @@
   },
   "C2": "DUAL_IMAGE_ATTENTION_AND_ALL_WORKER_PASSED_NEW_IMAGE_BATCH_PASSED_026_BATCH_NOT_CLOSED",
   "C3": "DUAL_IMAGE_PREFIX_PROVEN_FOR_ADMITTED_REPRESENTATIVES",
-  "D": "V2LITE_BOTH_IMAGES_REVIEWED_NATIVE_RETRY_RUNNING_GLM_PENDING",
+  "D": "V2LITE_DUAL_IMAGE_SCORED_GLM_026_FIRST_REVIEWED_GLM_NEW_IMAGE_RUNNING",
   "E": {
     "status": "030_POST2_A3_PULL_TIMEOUT_NO_DELETION",
     "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a3-r1",
@@ -1978,17 +1978,108 @@
     "prefix_caching": false,
     "controller_sha256": "16d7be63d6b09eb0ebb67f6ab23c81fa8103fb2bbc1399d8b8a80ee0797873a7",
     "source_manifest_sha256": "7f013a6e3a55e85b2d0a7ab79d380791aa3b4baf3eb9dd1917026d4ae9f647f3",
-    "status": "RUNNING",
+    "status": "INDEPENDENTLY_REVIEWED",
     "line": "D GLM old image frozen prediction first attempt",
     "retry_used": 0,
-    "rebuild_used": 0
+    "rebuild_used": 0,
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 624.7965998630098,
+    "counts": {
+      "PASSED": 17,
+      "FAILED": 16,
+      "REFUSED_BEFORE_ARM": 33,
+      "UNRESOLVED": 1
+    }
   },
   "D_native_completion_repair": {
     "status": "CPU_AND_INSTALLED_PASSED",
-    "candidate": "p3-core-hccl-wait-20261212",
-    "source_commit": "5b842034",
-    "cpu_tests": 1159,
+    "candidate": "p3-core-hccl-wait-r2-20261212",
+    "source_commit": "9fab2e37",
+    "cpu_tests": 1161,
     "cpu_skipped": 4,
-    "device_verified": false
+    "device_verified": false,
+    "prior_candidate_not_run_on_device": true
+  },
+  "w90": {
+    "prepared": true,
+    "home_free_bytes": 93441609728,
+    "started": true,
+    "controller_pid": 1212758,
+    "window": "w90",
+    "profile": "026",
+    "measure_validation4": false,
+    "group": "variants",
+    "candidate": "p3-core-hccl-wait-r2-20261212",
+    "model": "v2lite",
+    "prefix_caching": false,
+    "controller_sha256": "16d7be63d6b09eb0ebb67f6ab23c81fa8103fb2bbc1399d8b8a80ee0797873a7",
+    "source_manifest_sha256": "f72816d0f10cba6679e44ea91b160e122eedf7a968faa28c9ac95920e25a42bc",
+    "status": "INDEPENDENTLY_REVIEWED",
+    "names": [
+      "comm.allreduce_quant.native"
+    ],
+    "line": "D old-image Native last rebuilt instance after async completion repair",
+    "retry_used": 1,
+    "rebuild_used": 1,
+    "prior_window": "w88",
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 216.17100490099983,
+    "counts": {
+      "PASSED": 0,
+      "FAILED": 1,
+      "REFUSED_BEFORE_ARM": 0,
+      "UNRESOLVED": 0
+    },
+    "retry_budget_exhausted": true
+  },
+  "w91": {
+    "status": "INDEPENDENTLY_REVIEWED",
+    "elapsed_seconds": 416.0302568580082,
+    "closed": true,
+    "local_isolation_removed": true,
+    "first_error": "Noncontiguous value-cache view in runtime.py native_kv writer at line 797; engine exited",
+    "recovery_proven": false,
+    "model": "glm",
+    "profile": "qwen4",
+    "counts": {
+      "PASSED": 9,
+      "FAILED": 0,
+      "REFUSED_BEFORE_ARM": 32,
+      "UNRESOLVED": 2
+    }
+  },
+  "D_native_completion": {
+    "status": "TIMING_FIXED_EFFECT_OBSERVATION_FAILED_OLD_IMAGE_BUDGET_EXHAUSTED",
+    "first": "w81",
+    "retry": "w88",
+    "rebuild": "w90",
+    "w90_counts_per_rank": {
+      "applied": 220,
+      "consumed": 220,
+      "failed": 0
+    },
+    "w90_recovery_proven": true,
+    "w90_value_change_observed": false,
+    "followup": "Effect observer wiring fixed in 46d78182; no additional old-image Native run authorized by finite retry policy"
+  },
+  "glm_reader_repair": {
+    "candidate": "p3-core-glm-reader-20261212",
+    "commit": "496bf84b",
+    "cpu": "PASSED",
+    "both_image_install": "PASSED",
+    "npu": "PENDING_REASONED_RETRY",
+    "cause": "Exact old-image unquantized_gemm source SHA absent from reviewed allowlist; real function AST identical"
+  },
+  "w92": {
+    "status": "RUNNING",
+    "model": "glm",
+    "profile": "026",
+    "candidate": "p3-core-glm-reader-20261212",
+    "controller_pid": 1316074,
+    "names": 11,
+    "retry_used": 1,
+    "reason": "Reviewed actual old-image GEMM source pin missing"
   }
 }
