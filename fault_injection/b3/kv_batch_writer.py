@@ -7,7 +7,7 @@ from .kv_slot_ownership import check as check_ownership
 from . import primitives
 
 
-def token_rows(runtime, metadata, total):
+def token_rows(runtime, metadata, total, padded_total=None):
     from .contract_observer import request_rows
     rows=request_rows(runtime.runner)
     ids=rows.get('request_ids')
@@ -24,8 +24,18 @@ def token_rows(runtime, metadata, total):
     require(starts[0]==0 and starts[-1]==total and
             all(a<b for a,b in zip(starts,starts[1:])), 'C2_KV_CPU_QUERY_PARTITION')
     lengths=stored(metadata,'actual_seq_lengths_q')
-    require(type(lengths) is list and lengths==starts[1:] and
-            stored(metadata,'num_actual_tokens')==total,'C2_KV_METADATA_ROW_JOIN')
+    # FIA can append dummy query rows after real InputBatch requests. They
+    # are not requests and must never acquire a slot lease.
+    padded_total=total if padded_total is None else padded_total
+    require(type(lengths) is list and len(lengths)>=len(ids)
+            and all(type(v) is int for v in lengths)
+            and lengths[:len(ids)]==starts[1:]
+            and stored(metadata,'num_actual_tokens')==total
+            and type(padded_total) is int and padded_total>=total,
+            'C2_KV_METADATA_ROW_JOIN')
+    suffix=lengths[len(ids):]
+    require(all(a<b<=padded_total for a,b in zip([total]+suffix,suffix)),
+            'C2_KV_METADATA_PADDING_BOUNDARY')
     return dict(rows,token_row_status='OBSERVED',
                 token_row_ranges={rid:[starts[i],starts[i+1]] for i,rid in enumerate(ids)})
 
@@ -44,7 +54,7 @@ def prepare(runtime,site,impl,binding):
             'C2_KV_SLOT_MAPPING_REQUIRED')
     total=slots.numel()
     require(key.ndim==3 and key.shape[0]>=total and value.shape[0]>=total,'C2_KV_OPERAND_ROWS')
-    rows=token_rows(runtime,metadata,total)
+    rows=token_rows(runtime,metadata,total,key.shape[0])
     cache=impl.key_cache
     chunks=plan(rows,runtime.kv_notices,site,cache,slots)
     required=0
@@ -91,6 +101,11 @@ def call(runtime,site,impl,binding,original,method):
                 chunk['producer'],chunk['replacement'],chunk['reference'])
                 if runtime.acceptance_trace is not None else None)
     except ValueError as error:
+        if runtime.failure is None:
+            import json
+            print('DCAT_C2_KV_PREWRITE_REFUSAL '+json.dumps(dict(
+                site=site,frame=runtime.sequence,reason=str(error),
+                request_ids=list(runtime.request_ids))),flush=True)
         runtime.failure=runtime.failure or str(error);runtime.counts[index,2].add_(1)
         return original(*binding.args,**binding.kwargs)
     # After this boundary failures retain the real leases and recovery evidence.

@@ -86,6 +86,22 @@ class Tests(unittest.TestCase):
             for entry in r.kv_ledger.entries.values():
                 self.assertEqual(int(entry['read_count']),0 if stale else 1)
 
+    def test_fia_padding_is_not_a_request_or_slot_lease(self):
+        r,impl,binding,writer,calls=self.build()
+        binding.arguments['attn_metadata'].actual_seq_lengths_q=[2,3,4]
+        original=binding.arguments['key'].clone()
+        call(r,'a',impl,binding,writer,'do_kv_cache_update')
+        self.assertIsNone(r.failure)
+        self.assertEqual(set(r.kv_ledger.entries),{('a','later'),('a','first')})
+        self.assertTrue(torch.equal(calls[0][0][3:],original[3:]))
+        for lengths in ([2,2,4],[2,3,3],[2,3,5],[2,3,True]):
+            r,impl,binding,writer,calls=self.build()
+            binding.arguments['attn_metadata'].actual_seq_lengths_q=lengths
+            call(r,'a',impl,binding,writer,'do_kv_cache_update')
+            self.assertIsNotNone(r.failure)
+            self.assertEqual(r.kv_ledger.entries,{})
+            self.assertEqual(len(calls),1)
+
     def test_prepared_v2_rows_require_same_total_and_request_set(self):
         r,impl,binding,writer,calls=self.build();rows=fixture()[0]
         with mock.patch('fault_injection.b3.contract_observer.request_rows',return_value=rows):

@@ -902,7 +902,18 @@ class Runtime:
             require(rid in self.kv_notices and self.kv_notices[rid]['request_generation']==payload['request_generation'], 'B3_KV_FREE_TICKET_MISMATCH')
             self.fence()
             if self.kv_ledger is not None:
-                self.kv_ledger.release(payload)
+                try:
+                    self.kv_ledger.release(payload)
+                except (ValueError,RuntimeError) as error:
+                    print('DCAT_KV_RELEASE_REFUSAL '+json.dumps(dict(
+                        rank=self.rank,frame=self.sequence,request_id=rid,
+                        first_failure=self.failure,reason=str(error),
+                        active_requests=list(self.request_ids),
+                        entries=[dict(site=site,reads=int(entry['read_count'].item()),
+                            slots=len(entry['slots']),generation=entry['generation'],
+                            writer_frame=self.kv_batch_frame_rows.get(site))
+                            for (site,request),entry in self.kv_ledger.entries.items() if request==rid])),flush=True)
+                    raise
                 if self.acceptance_trace is not None:
                     from .kv_trace import restored
                     restored(self,rid)
