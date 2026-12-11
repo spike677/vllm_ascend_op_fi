@@ -10,7 +10,9 @@ def complete(receipt, members):
             ('fresh_request', 'function_check_passed', 'persistent_errors_absent')))
 
 
-async def recover(actions, members, previous_boot_ids, *, record):
+async def recover(actions, members, previous_boot_ids, *, record, policy=None):
+    from .b3_recovery_policy import select
+    selected=select(deployment={'recovery_policy':policy} if policy is not None else None)
     events = []
     async def call(name, **kwargs):
         try:
@@ -31,6 +33,17 @@ async def recover(actions, members, previous_boot_ids, *, record):
             second = await call('cleanup')
             if complete(second, members):
                 return dict(recovery_mode='STATE_RESET', recovered=True, events=events)
+    if not selected['automatic_rebuild']:
+        # Isolation must reject new injection/business traffic, never stop or
+        # restart the service process. A separate callback prevents reusing a
+        # test executor's pause_instance implementation that may stop Docker.
+        isolation=await call('isolate_instance')
+        reported={r.get('rank'):r for r in first.get('workers',[])}
+        workers=[reported.get(rank,dict(rank=rank,state='UNKNOWN',recovery_required=True)) for rank in members]
+        return dict(recovery_mode='OPERATOR_RESTART_REQUIRED',recovered=False,
+            recovery_required=True,next_action='operator_decides_service_restart',
+            automatic_restart_performed=False,policy=selected,events=events,
+            first_failure=first,workers=workers,instance_isolated=isolation.get('isolated') is True)
     rebuilt = await call('rebuild_instance')
     if rebuilt.get('old_instance_stopped') is True and rebuilt.get('all_groups_recreated') is True:
         bound = await call('bind_all')

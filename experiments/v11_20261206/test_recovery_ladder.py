@@ -34,7 +34,7 @@ class RecoveryLadderTests(unittest.IsolatedAsyncioTestCase):
     async def run_case(self, a):
         journal=[]
         async def record(e): journal.append(e)
-        r=await recover(a, (2,4,6,8), {str(i):'old'+str(i) for i in (2,4,6,8)}, record=record)
+        r=await recover(a, (2,4,6,8), {str(i):'old'+str(i) for i in (2,4,6,8)}, record=record, policy="rebuild_once")
         self.assertEqual(r['events'], journal)
         return r
     async def test_unknown_failure_rebuilds_once(self):
