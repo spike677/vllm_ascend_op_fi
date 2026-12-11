@@ -27,6 +27,26 @@ class Tests(unittest.TestCase):
             self.assertEqual(wiring['binding_scope'],['layers',['input_layernorm','post_attention_layernorm']])
             self.assertTrue(any(r['path'].endswith('/glm4.py') for r in wiring['source_evidence']))
 
+    def test_variant_review_is_exact_and_precedes_composition(self):
+        from unittest.mock import patch
+        from fault_injection.b3.component_registry import ComponentRegistry
+        from fault_injection.b3.unreviewed_path import UnreviewedPath
+        for digest,image in REGISTRY['images'].items():
+            for role,wiring in image['model_role_wiring'][MODEL].items():
+                names=wiring['reviewed_internal_names']
+                self.assertTrue(names)
+                rule=dict(image['roles'][role],model_wiring=wiring)
+                registry=ComponentRegistry(digest)
+                with patch.object(registry,'role',return_value=rule), patch(
+                        'fault_injection.b3.composition_gate.from_protocols',return_value={'checked':True}) as gate:
+                    for name in (None,'unreviewed.same_role',names[0]+'.suffix'):
+                        with self.assertRaisesRegex(UnreviewedPath,'M2_VARIANT_COMPOSITION_REVIEW_REQUIRED'):
+                            registry.preflight({'scope':role,'name':name},[('target',object())])
+                    gate.assert_not_called()
+                    for name in names:
+                        self.assertEqual(registry.preflight({'scope':role,'name':name},[('target',object())]),{'checked':True})
+                    self.assertEqual(gate.call_count,len(names))
+
     def test_dynamic_missing_ownership_or_unique_target_still_refuses(self):
         for image in REGISTRY['images'].values():
             wiring=image['model_role_wiring'][MODEL][ROLE];rule=image['roles'][ROLE]

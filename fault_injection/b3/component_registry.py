@@ -60,6 +60,9 @@ class ComponentRegistry:
     def preflight(self, definition, pairs):
         from .composition_gate import from_protocols, patterns_for_role, ADAPTERS
         role=definition['scope'];rule=self.role(role)
+        reviewed=rule.get('model_wiring',{}).get('reviewed_internal_names')
+        if reviewed is not None and definition.get('name') not in reviewed:
+            raise UnreviewedPath('M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:'+str(definition.get('name')))
         model_refs=[]
         if self.model is not None:model_refs=[self.source(type(self.model))]
         sharing=True
