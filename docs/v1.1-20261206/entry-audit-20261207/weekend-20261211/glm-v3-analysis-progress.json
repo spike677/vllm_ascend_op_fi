@@ -1,6 +1,6 @@
 {
   "status": "INCOMPLETE_NOT_FROZEN",
-  "updated_at": "2026-12-11T12:54:25.612795+00:00",
+  "updated_at": "2026-12-11T12:56:23.317930+00:00",
   "models": {
     "GLM-4-9B-0414": {
       "images": {
@@ -31,8 +31,6 @@
               "b3.row32.visual_compute_precision",
               "b3.row32.visual_input_quant",
               "b3.row37.rounding_bias",
-              "b3.row38.communication_quant.entry",
-              "b3.row38.communication_quant.native",
               "b3.row39.accumulation_range",
               "b3.row6.position_clip",
               "b3.row7.projection_input_loss",
@@ -91,9 +89,11 @@
           },
           "pending_analysis": [
             "b3.row23.nonfinite_projection",
+            "b3.row38.communication_quant.entry",
+            "b3.row38.communication_quant.native",
             "b3.row41.kv_tail_corruption"
           ],
-          "compiled_variants": 65
+          "compiled_variants": 63
         },
         "qwen4": {
           "total_variants": 67,
@@ -123,8 +123,6 @@
               "b3.row32.visual_compute_precision",
               "b3.row32.visual_input_quant",
               "b3.row37.rounding_bias",
-              "b3.row38.communication_quant.entry",
-              "b3.row38.communication_quant.native",
               "b3.row39.accumulation_range",
               "b3.row6.position_clip",
               "b3.row7.projection_input_loss",
@@ -180,15 +178,17 @@
           },
           "pending_analysis": [
             "b3.row23.nonfinite_projection",
+            "b3.row38.communication_quant.entry",
+            "b3.row38.communication_quant.native",
             "b3.row41.kv_tail_corruption"
           ],
-          "compiled_variants": 65
+          "compiled_variants": 63
         }
       }
     }
   },
   "input_sha256": {
-    "glm-negative-semantic-review-v3.json": "f0d45915d93ce8faa76a216478f408634ef4f411fd9e2f87fa62a0bcaecd7406",
+    "glm-negative-semantic-review-v3.json": "d138bc159dde46e1132fa0e8bb05bbaca41c473c3e3c1257a51f77083c5c1a6d",
     "glm-norm-semantic-review-v3.json": "0a07f1d0911b43bf7f9d83245db3e4c9b2c452ab3142b84cc1624299c6014704",
     "glm-mlp-semantic-review-v3.json": "8ba49955fd5a45724a98b3389c20ca6eef5c3595da0c4a6399e000ecf33d0a6a",
     "glm-activation-semantic-review-v3.json": "c70765652df2ea52a0d5b96423c3cdefc41c817e5091741422c1712a2f2822e7",

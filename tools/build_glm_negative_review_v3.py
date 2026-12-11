@@ -72,11 +72,9 @@ def main(product):
                 assert 'RESIDUAL_COLUMNS=5120' in code and cfg['hidden_size']==4096
                 state='ADAPTER_MISSING';reason='Current Native destination mapping fixes residual width at 5120; GLM residual width is 4096. C3 must replace the fixed geometry before this role can run.'
                 fact='row26.prepare requires residual.shape[1] == RESIDUAL_COLUMNS (5120), while this model configuration declares hidden_size=4096. Native ABI availability does not remove that explicit rejection.'
-            elif role=='tp.collective_buffers':
-                from fault_injection.b3.composition_gate import patterns_for_role
-                assert patterns_for_role(role)==[dict(adapter='missing',pattern='ROLE_COMPOSITION_ADAPTER_REQUIRED')]
-                state='ADAPTER_MISSING';reason='Communication implementations exist, but their all-worker-control and data-group composition is not connected to the shared prediction/runtime gate yet; batch C2 must add that connection.'
-                fact='patterns_for_role(tp.collective_buffers) returns the undeclared missing adapter. This is a current composition wiring gap, not an absence of TP communication in GLM.'
+            # Communication currently bypasses Runtime's composition preflight.
+            # A missing predictor pattern is therefore NOT evidence that live
+            # communication is closed. Keep it pending until C2 joins the gates.
             if state is None:continue
             review=dict(contract=contract['id'],graph_sha256=digest(graph),specifications_sha256=digest(specs),
                 implementation=graph['root'],image_digest=graph['image_digest'],context_sha256=digest(context),
