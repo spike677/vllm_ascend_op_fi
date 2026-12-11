@@ -126,7 +126,11 @@ class Consumption(TorchDispatchMode):
                         r.counts[index, 1].add_(1)
                         counted.add(index)
                     if r.kv_ledger is not None:
-                        for rid in r.request_ids:
+                        ids=r.request_ids
+                        if len(ids)>1:
+                            stamp,prepared=r.kv_batch_frame_rows.get(ledger_site,(-1,()))
+                            ids=prepared if stamp==r.sequence and set(prepared)==set(ids) else ()
+                        for rid in ids:
                             r.kv_ledger.consumed(ledger_site, rid)
                             if getattr(r,'acceptance_trace',None) is not None:
                                 from .kv_trace import consumed
@@ -196,6 +200,7 @@ class Runtime:
         self.kv_pointers = {}
         self.kv_ledger = None
         self.kv_notices = {}
+        self.kv_batch_frame_rows = {}
         self.barrier_seen = False
         self.kv_dispatchers = []
         self.requests = []
@@ -763,8 +768,8 @@ class Runtime:
                     if self.owner is None or self.recipe['kind'] not in ('kv','native_kv'):
                         return _original(*args, **kwargs)
                     if len(self.request_ids) != 1:
-                        self.skipped_multi_request_frames = getattr(self, 'skipped_multi_request_frames', 0) + 1
-                        return _original(*args, **kwargs)
+                        from .kv_batch_writer import call
+                        return call(self,_site,_impl,_sig.bind(*args,**kwargs),_original,_method)
                     rid=self.request_ids[0];notice=self.kv_notices.get(rid)
                     require(notice is not None,'B3_KV_ENGINE_NOTICE_MISSING')
                     require(sorted(notice['full_attention_layers'])==sorted(self.targets),'B3_KV_ENGINE_TARGETS_CHANGED')

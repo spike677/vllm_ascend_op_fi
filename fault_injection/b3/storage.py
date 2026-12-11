@@ -39,6 +39,8 @@ class SlotLedger:
         if any(slot//allocation not in owned for slot in slot_ids):
             raise ValueError('B3_KV_SLOT_NOT_OWNED')
         key = (site, rid)
+        from .kv_slot_ownership import check as check_slot_ownership
+        check_slot_ownership(self.entries,key,cache,slot_ids)
         entry = self.entries.get(key)
         if entry is not None and (entry['generation'] != generation or entry['identity'] != self.identity(cache)):
             raise RuntimeError('B3_KV_REQUEST_OR_STORAGE_CHANGED')
