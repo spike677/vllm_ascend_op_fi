@@ -48,6 +48,25 @@ class Tests(unittest.TestCase):
         self.assertTrue(torch.equal(before.view(torch.int16),impl.key_cache.view(torch.int16)))
         self.assertEqual(r.kv_ledger.bytes,0)
 
+    def test_single_prefill_lease_joins_batch_decode_then_restores(self):
+        from fault_injection.b3.runtime import Consumption
+        from test_runtime_candidate import real_cache_read
+        r,impl,binding,writer,calls=self.build();before=impl.key_cache.clone()
+        # Real UUID generation persists from an earlier singleton prefill.
+        notice=dict(r.kv_notices['first'],token_start=0)
+        r.kv_ledger.capture('a',impl.key_cache,[0],notice,torch.tensor(True))
+        write(impl.key_cache,torch.tensor([0]),torch.zeros((1,1,2),dtype=torch.bfloat16))
+        call(r,'a',impl,binding,writer,'do_kv_cache_update')
+        self.assertIsNone(r.failure);self.assertEqual(len(calls),1)
+        r.owner='owner';r.pending={};r.weight_pointers={};r.consumer_operations=[]
+        r.kv_pointers={(impl.key_cache.data_ptr(),impl.key_cache.numel()):(0,'a')}
+        with Consumption(r):real_cache_read(impl.key_cache,impl.key_cache.clone())
+        for rid in ('first','later'):r.kv_ledger.release(r.kv_notices[rid])
+        self.assertEqual(len(r.kv_ledger.proofs),3)
+        self.assertEqual(r.kv_ledger.entries,{})
+        self.assertEqual(r.kv_ledger.bytes,0)
+        self.assertTrue(torch.equal(before.view(torch.int16),impl.key_cache.view(torch.int16)))
+
     def test_prewrite_refusals_call_original_once_and_create_no_lease(self):
         for reason in ('mapping','count','budget','rows','metadata','generation','unsupported'):
             r,impl,binding,writer,calls=self.build();original=binding.arguments['key'].clone()

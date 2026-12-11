@@ -8,7 +8,7 @@ def fixture():
     cache=torch.arange(8*4*2).to(torch.bfloat16).reshape(8,4,1,2)
     rows=dict(status='OBSERVED',token_row_status='OBSERVED',request_ids=['later','first'],
         request_to_row={'later':0,'first':1},token_row_ranges={'later':[0,2],'first':[2,3]})
-    notices={r:dict(request_id=r,request_generation=i+1,token_count=c,token_start=start,
+    notices={r:dict(request_id=r,request_generation=f'{i+1:032x}',token_count=c,token_start=start,
         allocation_block_size=8,group_id=0,pages=[[0,p]],full_attention_layers=['a'])
         for i,(r,c,start,p) in enumerate([('later',2,3,2),('first',1,1,0)])}
     return rows,notices,cache,torch.tensor([19,20,1])
@@ -41,6 +41,13 @@ class Tests(unittest.TestCase):
             if case=='allocation':notices['first']['allocation_block_size']=3
             if case=='duplicate_pages':notices['first']['pages']=[[0,0],[0,0]]
             with self.subTest(case=case),self.assertRaises(ValueError):plan(rows,notices,'a',cache,slots)
+
+    def test_generation_matches_engine_uuid_hex_contract(self):
+        for invalid in (1,True,None,'','g'*32,'A'*32,'a'*31,'a'*33):
+            rows,notices,cache,slots=fixture()
+            notices['first']['request_generation']=invalid
+            with self.subTest(invalid=invalid),self.assertRaisesRegex(ValueError,'TICKET_MISMATCH'):
+                plan(rows,notices,'a',cache,slots)
 
     def test_cross_request_new_write_alias_refused(self):
         rows,notices,cache,slots=fixture();notices['first'].update(pages=[[0,2]],token_start=3)

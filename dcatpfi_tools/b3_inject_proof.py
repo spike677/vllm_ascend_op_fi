@@ -103,7 +103,9 @@ def proof(*, statuses, frames, members, owner, generation, recipe, digest, reque
                     require(old['applied'] == 0 and delta[0] > 0, 'M2_STALE_WRITE_COUNT')
         schedules.append(schedule)
         result.append(dict(rank=rank, targets=targets, guarded_zero_write_targets=sorted(allowed_zero),
-                           frames=len(rows), requests=sorted(observed)))
+                           frames=len(rows), requests=sorted(observed),
+                           frame_records=[dict(sequence=f['sequence'],scheduled=dict(f['scheduled']),
+                               target_count_delta=[list(d) for d in f['target_count_delta']]) for f in rows]))
     require(all(s == schedules[0] for s in schedules), 'M2_RANK_SCHEDULE_MISMATCH')
     require(any(t['applied'] > 0 for r in result for t in r['targets']), 'M2_GROUP_ZERO_HIT')
     return dict(status='HIT_OBSERVED_CONSUMPTION_PARTIAL' if warnings else 'HIT_AND_CONSUMER_PROVEN', warnings=warnings, owner=owner, generation=generation,

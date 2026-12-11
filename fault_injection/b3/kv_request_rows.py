@@ -3,6 +3,7 @@
 This is a metadata planner, not an admission grant or a cache mutation. It
 accepts actual row order, never scheduler dictionary order or padded rows.
 """
+import re
 import torch
 from .kv_slot_access import validate
 
@@ -29,7 +30,8 @@ def plan(rows, notices, site, cache, slots):
                 and span[0]==cursor and span[1]>span[0], 'B3_KV_REQUEST_ROW_PARTITION')
         begin,end=span;cursor=end;notice=notices.get(rid)
         require(type(notice) is dict and notice.get('request_id')==rid
-                and type(notice.get('request_generation')) is int and notice['request_generation']>0
+                and type(notice.get('request_generation')) is str
+                and re.fullmatch(r'[0-9a-f]{32}',notice['request_generation']) is not None
                 and type(notice.get('token_count')) is int and notice['token_count']==end-begin
                 and site in notice.get('full_attention_layers',[]), 'B3_KV_REQUEST_TICKET_MISMATCH')
         allocation=notice.get('allocation_block_size');start=notice.get('token_start');group=notice.get('group_id')

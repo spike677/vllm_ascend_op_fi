@@ -31,6 +31,15 @@ class InjectProofTests(unittest.TestCase):
             with self.assertRaisesRegex(ProofRejected, 'CONSUMER_NOT_OBSERVED'):
                 proof(**value)
 
+    def test_keeps_exact_frame_schedule_and_counts_for_independent_kv_review(self):
+        value=fixture(kind='kv')
+        result=proof(**value)
+        for rank in result['ranks']:
+            self.assertEqual(rank['frame_records'],[dict(sequence=10,
+                scheduled={'cmpl-new-0':8},target_count_delta=[[1,1,0]])])
+        value['frames'][0]['value']['frames'][0]['scheduled']['cmpl-new-0']=99
+        self.assertEqual(result['ranks'][0]['frame_records'][0]['scheduled']['cmpl-new-0'],8)
+
     def test_existing_point_not_executed_is_not_success(self):
         value = fixture()
         for item in value['statuses']:
