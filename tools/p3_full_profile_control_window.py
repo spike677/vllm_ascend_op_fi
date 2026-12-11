@@ -312,7 +312,7 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
         validation=dict(schema='dcat.inject-validation.v1',profiles=profiles,
             recipes={selected[n]:'b8' if records[n]['batch'] else 'text' for n in names})
         import p3_role_profiles
-        validation_sha=p3_role_profiles.configure(root,all_records,REGISTRY['recipes'],window_policy=True)
+        validation_sha=p3_role_profiles.configure(root,all_records,REGISTRY['recipes'],window_policy=True,selected_names=requested_names)
         native=BASE/'b2-screenshot-r2-20261205/release/native/libdcat_postwrite.so'
         assert digest(native)==p3_role_profiles.NATIVE_SHA,'NATIVE_ARTIFACT_CHANGED'
         save(role_only=True,planned_names=[],remaining_names=[])
@@ -340,6 +340,8 @@ cd /tmp
 exec python -P -m dcatpfi_tools.b3_serve "$@"
 '''
         if profile=='026':shell=shell.replace('VLLM_USE_V2_MODEL_RUNNER=1','VLLM_USE_V2_MODEL_RUNNER=0')
+        if requested_names is None or any(name.startswith('kv.') for name in requested_names):
+            shell=shell.replace('export DCAT_B3_AUTHORITY=', 'export DCAT_B3_KV_ENGINE=1\nexport DCAT_B3_AUTHORITY=')
         (root/'launch.sh').write_text(shell)
         launch=['docker','run','--runtime','runc','--name',name,'--label','dcat.task=daily-20261209','--network','host','--cpus','16','--memory','256g','--shm-size','8g']
         for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):launch+=['--device','/dev/'+dev]
@@ -361,6 +363,7 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
                 except (OSError,TimeoutError):pass
                 save();time.sleep(5)
             else:raise RuntimeError('SERVER_START_TIMEOUT')
+            p3_role_profiles.verify_long_prompt(root,w.request)
             save('STEP1_FOUNDATION');bootstrap=control('list');w.save('bootstrap.json',bootstrap)
             assert sorted(r['rank'] for r in bootstrap['ranks'])==[0,1]
             startup=control('status');w.save('no-dbo-startup.json',startup)

@@ -1,0 +1,3342 @@
+{
+  "schema": "m2.observer-dependency-classification.v1",
+  "scope": "current candidate observer roots plus static local dependency closure and direct CPU tests",
+  "historical_85_list_available": false,
+  "owner_approved_actual_scope": true,
+  "roots": [
+    "attention_alias_observer",
+    "attention_contract_observer",
+    "collective_contract_observer",
+    "contract_observer",
+    "contract_survey",
+    "kv_backend_observer",
+    "kv_misdirect_observer",
+    "logits_contract_observer",
+    "native_input_observer",
+    "native_lease_observer",
+    "native_row26_observer",
+    "native_tail_observer",
+    "parameter_observer",
+    "pre_rope_observer",
+    "quant_contract_observer",
+    "role_observations",
+    "rope_contract_observer",
+    "sampling_contract_observer",
+    "sampling_stream_observer",
+    "survey",
+    "survey_compare",
+    "three_channel_observer",
+    "vision_contract_observer"
+  ],
+  "counts": {
+    "EXECUTION_PROOF": 36,
+    "DIAGNOSTIC_OR_SHARED_HELPER": 101,
+    "FRAMEWORK_FACTS": 22,
+    "DEVELOPMENT_TEST": 29
+  },
+  "files": [
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "sha256": "07a342a7d6d3cb88d3c1a97222da609fcf6cae6d4be2f4e3badcd2cc08b71964",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Bounded acceptance-only evidence, with distinct writes and reader calls.\n\nThis collector does not grant qualification or synthesize missing events. Site\nadapters must call each transition at the real producer/consumer/restore point.\nIt is not connected to the immutable c05 candidate.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "alias",
+        "communication",
+        "kv_trace",
+        "misdirect_trace",
+        "native_trace",
+        "runtime",
+        "weight_trace"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/alias.py",
+      "sha256": "3b8e04946a12fa82c75f4988cd3091afdbb44e3a9cf178fbcbd7a7cd63937ae3",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Detach the real ND output view before its writer, leaving its base intact.",
+      "direct_dependencies": [
+        "acceptance_trace",
+        "attention",
+        "effect_changes"
+      ],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/attention.py",
+      "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "FIA denominator effect proxy; last fresh-prefill row, original consumer.",
+      "direct_dependencies": [
+        "stack",
+        "unreviewed_path"
+      ],
+      "imported_by": [
+        "alias",
+        "attention_contracts",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/attention_alias_binding.py",
+      "sha256": "4f8f003e36d626d3c295b1dc583ec4d58680fd501636ac277d80262ce9c7b563",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "All-rank C11 binding from actual natural allocation, writer and numeric reader.",
+      "direct_dependencies": [
+        "attention_alias_contracts",
+        "attention_alias_join",
+        "attention_output_path",
+        "contract_dataflow",
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "contract_runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/attention_alias_contracts.py",
+      "sha256": "058a78282bff93a401f34b43f014d97cbdab1987d8a5125fa52c76b7cef7d58f",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C11 observations at the existing natural-base/private-view boundary.",
+      "direct_dependencies": [
+        "attention_alias_observer",
+        "attention_contracts"
+      ],
+      "imported_by": [
+        "attention_alias_binding",
+        "attention_alias_join",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/attention_alias_fragment.py",
+      "sha256": "ac2febde0faa965249d043559009aedb271a3c4dd811a3e7c61ad1d8e75ad874",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C11 natural allocation/view fragment; no fault or binding authorization.",
+      "direct_dependencies": [
+        "attention_output_path",
+        "contract_dataflow",
+        "environment",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "attention_alias_join"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/attention_alias_join.py",
+      "sha256": "db5991721d533dd564051c35ea5e95ca9d4e3922709df62831a85755d7b28bbc",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C11 full writer, natural view, private write and numeric-consumer joins.",
+      "direct_dependencies": [
+        "attention_alias_contracts",
+        "attention_alias_fragment",
+        "attention_fia_contract",
+        "attention_output_path",
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "module_contracts"
+      ],
+      "imported_by": [
+        "attention_alias_binding"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/attention_alias_observer.py",
+      "sha256": "192a4eb21e8b56adcda2a19c79f7684f4dd2f5dbd902ae464f76e145b56aa781",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Witness the owned alias wrapper's actual private write without changing it.",
+      "direct_dependencies": [
+        "attention_alias_witness",
+        "contract_observer",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "attention_alias_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/attention_alias_witness.py",
+      "sha256": "5ac9d164618518219da0c1e3b20973d15c0eb22e7a04e379d068b1e83faef377",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Read-only witness of existing alias writer state; never installs or replays.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "attention_alias_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/attention_binding.py",
+      "sha256": "8d588963baa86774bca64cdcfc2bf12d4528e17add3fe9ec29a6a81c7a1a5b26",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "All-rank C12 binding from this process's complete FIA output consumers.",
+      "direct_dependencies": [
+        "attention_contracts",
+        "attention_output_path",
+        "contract_dataflow",
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "contract_runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/attention_contract_observer.py",
+      "sha256": "442154a75d84588a6545db71dc33b7aa8c4a1b7cd51130c40f1d9d7d8deb496a",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Observe real attention methods inside opaque operators without replay.\n\nThis capture helper does not bind C11/C12 or authorize any fault. Exact source,\nnatural base/view, valid rows and numerical-consumer joins are still required.",
+      "direct_dependencies": [
+        "contract_observer",
+        "foundation_binding",
+        "kv_backend_observer"
+      ],
+      "imported_by": [
+        "attention_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/attention_contracts.py",
+      "sha256": "fa1835b804650f5137b5af48df8c94a74d7c603c9867559bac9e57031f22b8d4",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Live attention observations; C12 binding requires the complete consumer join.",
+      "direct_dependencies": [
+        "attention",
+        "attention_contract_observer",
+        "attention_fia_contract",
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "module_contracts"
+      ],
+      "imported_by": [
+        "attention_alias_contracts",
+        "attention_binding",
+        "kv_backend_contracts",
+        "native_row26_contracts",
+        "native_tail_contracts",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/attention_fia_contract.py",
+      "sha256": "61218eb02e1720b2069553efeda94f0ba222595c3a901da553c9a48f66081bb8",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Fresh-prefill FIA role checks; downstream C02 and live identity are separate.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "environment",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "attention_alias_join",
+        "attention_contracts",
+        "kv_backend_contracts",
+        "kv_backend_join",
+        "kv_reader_fragment",
+        "native_row26_contracts",
+        "native_tail_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/attention_output_path.py",
+      "sha256": "8b5f26020447daafb3e0d145bbd754703ea6e12d95213e4efd60bb518d5471e8",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Prove a complete FIA output copy; this alone is not a numeric consumer.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "module_contracts"
+      ],
+      "imported_by": [
+        "attention_alias_binding",
+        "attention_alias_fragment",
+        "attention_alias_join",
+        "attention_binding",
+        "kv_backend_join",
+        "kv_reader_fragment",
+        "kv_writer_fragment"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/capability_inventory.py",
+      "sha256": "6bbcf8dd05f0e11daa67ab98e592d096e8eaeda4642bcf46c4e4c67914555751",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Independent, read-only model facts. No Runtime, resolver, hooks or injection.\n\nPaths identify observations; they are never a semantic selector. Declared config\nand actual metadata remain distinguishable. Missing observations are unknown.",
+      "direct_dependencies": [
+        "environment",
+        "model_profile",
+        "stack"
+      ],
+      "imported_by": [
+        "contract_observer",
+        "contract_runtime",
+        "contract_survey",
+        "deployment_bindings",
+        "foundation_binding"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/catalogue.py",
+      "sha256": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Fixed B.3 library routes. Runtime support is checked per handler and live role.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "recipes"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/collective_contract_join.py",
+      "sha256": "beedbe869795a854c9320e1976a93ece7dea95073ce3ff42ea6ea52e0c8e46cf",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Join actual TP entry, private operand and completed distributed collective.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "environment",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "collective_contracts",
+        "native_collective_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/collective_contract_observer.py",
+      "sha256": "b0426e42c3e602ac549e9dedae6bb76d1ef315adeec4e29b65a42ae3bb112b17",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Observe the existing TP entry and its real distributed call; never replay it.",
+      "direct_dependencies": [
+        "collective_reference",
+        "contract_observer",
+        "foundation_binding",
+        "quant_contract_observer",
+        "sampling_contract_observer"
+      ],
+      "imported_by": [
+        "collective_contracts",
+        "native_collective_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/collective_contracts.py",
+      "sha256": "7ab86d9c656a0181ebb1a9fbd1891fb07c204c1484c361a27215c0d09fdc173a",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C24 actual TP entry. Native HCCL C25 is deliberately a separate binding.",
+      "direct_dependencies": [
+        "collective_contract_join",
+        "collective_contract_observer",
+        "collective_reference",
+        "communication",
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "module_contracts",
+        "sampling_contracts"
+      ],
+      "imported_by": [
+        "contract_runtime",
+        "native_collective_contracts",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/collective_reference.py",
+      "sha256": "79e78500884c4118527cb6991e77847aad9dbad52b9cf441f3e80f2218f9c8eb",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "CPU reference with a measured backend round-to-zero sign convention.\n\nThe synthetic probe runs before capture and never uses model operands or RNG.\nActual communication operands are still compared byte for byte. This changes\nneither quant2 nor the fault's parameters or distributed call.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding",
+        "sampling_contract_observer",
+        "vision"
+      ],
+      "imported_by": [
+        "collective_contract_observer",
+        "collective_contracts",
+        "native_collective_contracts",
+        "native_hccl_evidence"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "sha256": "015f3e8f6176f419429f36a0fb07268fa100d8c75b05216705f461262e24446e",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Private full-buffer INT2 at the actual TP entry or pinned Native HCCL ABI.",
+      "direct_dependencies": [
+        "acceptance_trace",
+        "effect_changes",
+        "quant_trace",
+        "stack",
+        "tp_execution_policy",
+        "vision"
+      ],
+      "imported_by": [
+        "collective_contracts",
+        "native_collective_contracts",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/component_interfaces.py",
+      "sha256": "46b57cd43251edda6fac2eac9355e687aea259c038bc87df54947111992d0ff4",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Component obligations; declarations do not authorize a runtime binding.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "component_profile"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/component_profile.py",
+      "sha256": "cfad3504cd180d7298fed38039d5f2ea63b4ecd72a3ee4dfcce526b54e1e658d",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Immutable, per-site component facts. No PASS or qualification constructor.",
+      "direct_dependencies": [
+        "component_interfaces"
+      ],
+      "imported_by": [
+        "quant_component"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/component_registry.py",
+      "sha256": "56d8409f10690a839a3d8d23d37562c611e0f7508b8bbde09946f434ae045096",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Bind reviewed components to live objects, without granting qualification.\n\nThe registry selects semantic roles. Existing providers still validate dynamic\narguments, actual consumers and recovery. No observer-derived role fallback.",
+      "direct_dependencies": [
+        "component_rules",
+        "unreviewed_path"
+      ],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/component_rules.py",
+      "sha256": "c0815c3ac9040f5e528ec843397524cf543dad9075ddd816f309194331740bc2",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Generated from SHA-verified M1 evidence. Do not edit by hand.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "component_registry"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/consumer_aliases.py",
+      "sha256": "3b12b0f4a3c42f969e88ce89242c8307d458c2582bb7ad4e8217c97510fde9e1",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Carry one injection event through private copies; copies are not readers.",
+      "direct_dependencies": [
+        "quant_component"
+      ],
+      "imported_by": [
+        "opaque_consumers",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/contract_dataflow.py",
+      "sha256": "5f84e009ec221ce66edf6394c489886ea94c486c3275a4f6ae31d91f666489a7",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Pure, fail-closed joins over a complete readonly capture.\n\nSchema rules are reviewed code inputs, never learned from an observed name.\nResults are evidence fragments, not admission or deployment PASS records.",
+      "direct_dependencies": [
+        "environment"
+      ],
+      "imported_by": [
+        "attention_alias_binding",
+        "attention_alias_fragment",
+        "attention_alias_join",
+        "attention_binding",
+        "attention_contracts",
+        "attention_fia_contract",
+        "attention_output_path",
+        "collective_contract_join",
+        "kv_backend_join",
+        "kv_misdirect_join",
+        "kv_writer_fragment",
+        "logits_contract_join",
+        "module_contracts",
+        "native_collective_contracts",
+        "native_input_join",
+        "native_row26_join",
+        "native_tail_join",
+        "parameter_observer",
+        "pre_rope_join",
+        "quant_contract_join",
+        "rope_contract_join",
+        "sampling_contract_join",
+        "vision_contract_join"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/contract_observer.py",
+      "sha256": "a6be34d26538cf8c9b4612305897f6a56a8ff9840e486309db375ea68bec2761",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "request_rows reads actual framework rows; ReadonlyObserver/ObserveMode are explicit diagnostic capture, not daily installation",
+      "module_description": "Bounded readonly operator/module dataflow capture for dedicated surveys.\n\nNo numeric tensors are copied, hashed, modified or recomputed. The observation\ncontains complete operator schemas and per-frame storage joins, never reusable\naddresses. A truncated/failed capture cannot support a passed contract.",
+      "direct_dependencies": [
+        "capability_inventory",
+        "environment",
+        "readonly_v2_rows",
+        "runner_adapters",
+        "stack"
+      ],
+      "imported_by": [
+        "attention_alias_observer",
+        "attention_contract_observer",
+        "collective_contract_observer",
+        "foundation_protocol",
+        "kv_backend_observer",
+        "logits_contract_observer",
+        "logits_contracts",
+        "module_contracts",
+        "native_input_contracts",
+        "parameter_observer",
+        "quant_contract_observer",
+        "quant_contracts",
+        "rope_contract_observer",
+        "sampling_contract_observer",
+        "three_channel_observer",
+        "vision_contract_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/contract_runtime.py",
+      "sha256": "16fadc35eb50679f77d845c4f4c15cac1dcc818bc7e247a5e019a0b0a1292e50",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Mandatory shared-contract gate for the dedicated v1.1 Worker entry.\n\nThe store is created in the Worker from live metadata. No RPC accepts a PASS\nrecord, target address, role override or validation receipt. Contract adapters\npopulate this single store in process; an unfinished adapter remains unknown.",
+      "direct_dependencies": [
+        "attention_alias_binding",
+        "attention_binding",
+        "capability_inventory",
+        "collective_contracts",
+        "contract_survey",
+        "control_contract",
+        "deployment_bindings",
+        "discovery",
+        "environment",
+        "foundation_binding",
+        "kv_backend_binding",
+        "kv_misdirect_binding",
+        "kv_release_contracts",
+        "logits_contracts",
+        "module_contracts",
+        "native_collective_contracts",
+        "native_input_contracts",
+        "native_row26_contracts",
+        "native_tail_binding",
+        "parameter_contracts",
+        "pre_rope_binding",
+        "quant_contracts",
+        "recipes",
+        "rope_contracts",
+        "sampling_contracts",
+        "vision_contracts"
+      ],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/contract_survey.py",
+      "sha256": "0391427eea585e2f5b5e4a0b2093c1cdbab6128c7d0eef58b91b5b95b8be866b",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Contract census independent of the old Runtime and attribute-based resolver.",
+      "direct_dependencies": [
+        "capability_inventory",
+        "deployment_bindings",
+        "entry_contract_catalog",
+        "environment",
+        "recipes"
+      ],
+      "imported_by": [
+        "contract_runtime",
+        "foundation_binding"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/control_contract.py",
+      "sha256": "2edad21a91364d46043565f234d179bf9ce42544e88034d1b82170f01e630078",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Pure control identity checks, before any selected recipe may write.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "contract_runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/daily_consumers.py",
+      "sha256": "ca6279ca37ea46e7d05077047ca8fb91f2686f473da606cd20334813c66abb3c",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Numeric readers, separate from optional source/contract qualification.\n\nUnknown operations are observations, not numeric read receipts. Copies and\nviews propagate existing storage tracking and are classified by Consumption.",
+      "direct_dependencies": [
+        "operator_readers"
+      ],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/daily_policy.py",
+      "sha256": "12767f867b74c1021b38087d42b39599ab03b7568b23f9bb4c322f8a828e2487",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Daily source observations are warnings; structural and live guards remain.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "daily_recovery",
+        "environment_runtime",
+        "quant",
+        "runner_adapters",
+        "runner_control",
+        "runtime",
+        "stack",
+        "tp_execution_policy"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/daily_recovery.py",
+      "sha256": "7034447614c75ff253b3e9f7f61544f7d332bc511370190aef453ec32309f730",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Record the first injection failure; the host drains and runs standard clean.",
+      "direct_dependencies": [
+        "daily_policy"
+      ],
+      "imported_by": [
+        "opaque_consumers",
+        "prepared_runtime",
+        "quant",
+        "runner_adapters",
+        "runner_control",
+        "runtime",
+        "tp_execution_policy"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/deployment_bindings.py",
+      "sha256": "da102ada6edd4430def2628f186492b7b26b6222b51bbf1edf485e3da2c8f955",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Shared deployment binding store and dependency-derived public states.\n\nOnly a trusted in-process survey constructs records. There is no API to load\nuser-supplied 'PASS' bindings, addresses, source allowlists or validation claims.",
+      "direct_dependencies": [
+        "capability_inventory",
+        "discovery",
+        "entry_contract_catalog",
+        "environment",
+        "group"
+      ],
+      "imported_by": [
+        "contract_runtime",
+        "contract_survey"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/discovery.py",
+      "sha256": "22d527b5216ef8f525595c9abda93d8680bc2e458b9e65a1c6c65a7a1ab45b49",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Fail-closed descriptions for read-only, per-recipe discovery only.\n\nNever used to suppress injection, restoration, audit or shared setup failures.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "contract_runtime",
+        "deployment_bindings",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/effect_changes.py",
+      "sha256": "861c2d2aa3f396d97388ef71c9809bfe9d347b1782f83ece2ff598e17d3c0b1e",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Bounded per-target numeric summaries; CPU readback only at control boundaries.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "alias",
+        "communication",
+        "quant",
+        "rope",
+        "runtime",
+        "sampling",
+        "vision"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/entry_contract_catalog.py",
+      "sha256": "0ebbb22ed11084f8abb4db42810258ec3f0f618d8e4b62e33c3d4e7c36d7ce3d",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Approved shared contracts; data only, not deployment approval or source allowlists.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "attention_alias_binding",
+        "attention_binding",
+        "collective_contracts",
+        "contract_survey",
+        "deployment_bindings",
+        "foundation_binding",
+        "kv_backend_binding",
+        "logits_contracts",
+        "module_contracts",
+        "native_collective_contracts",
+        "native_input_contracts",
+        "native_row26_contracts",
+        "native_tail_binding",
+        "native_tail_join",
+        "parameter_contracts",
+        "quant_contracts",
+        "rope_contracts",
+        "sampling_contracts",
+        "vision_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/environment.py",
+      "sha256": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Per-capability environment states. No state grants L3 qualification.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "attention_alias_binding",
+        "attention_alias_fragment",
+        "attention_alias_join",
+        "attention_alias_witness",
+        "attention_binding",
+        "attention_contracts",
+        "attention_fia_contract",
+        "attention_output_path",
+        "capability_inventory",
+        "collective_contract_join",
+        "collective_contracts",
+        "collective_reference",
+        "contract_dataflow",
+        "contract_observer",
+        "contract_runtime",
+        "contract_survey",
+        "deployment_bindings",
+        "environment_runtime",
+        "foundation_binding",
+        "foundation_protocol",
+        "kv_backend_binding",
+        "kv_backend_contracts",
+        "kv_backend_join",
+        "kv_head_contract",
+        "kv_misdirect_binding",
+        "kv_misdirect_fragment",
+        "kv_misdirect_join",
+        "kv_reader_fragment",
+        "kv_release_contract_monitor",
+        "kv_release_contract_protocol",
+        "kv_release_contracts",
+        "kv_route_contract",
+        "kv_slot_contract",
+        "kv_writer_fragment",
+        "logits_contract_join",
+        "logits_contracts",
+        "module_contracts",
+        "native_collective_contracts",
+        "native_input_contracts",
+        "native_input_join",
+        "native_lease_observer",
+        "native_row26_contracts",
+        "native_row26_join",
+        "native_tail_binding",
+        "native_tail_contracts",
+        "native_tail_fragment",
+        "native_tail_join",
+        "parameter_contracts",
+        "parameter_observer",
+        "pre_rope_binding",
+        "pre_rope_fragment",
+        "pre_rope_join",
+        "quant_contract_join",
+        "quant_contracts",
+        "rope_contract_join",
+        "rope_contracts",
+        "sampling_contract_join",
+        "sampling_contracts",
+        "three_channel_observer",
+        "vision_contract_join",
+        "vision_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/environment_runtime.py",
+      "sha256": "b3c1b8587bf264149c022dcdd927a7e2f2ef9d1165e462fabbaa7ec6b47d971e",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Combine existing provider admission and read-only binding/source probes.",
+      "direct_dependencies": [
+        "daily_policy",
+        "environment",
+        "stack"
+      ],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/execution_policy.py",
+      "sha256": "51dd172d377230d685a31623989e16eff761a8665bf008664dd85a384454a128",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Bounded per-call path evidence; never grants a contract or recovery proof.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "opaque_consumers",
+        "quant",
+        "runtime",
+        "tp_execution_policy"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/foundation_binding.py",
+      "sha256": "91879615fd7115e29f10acd76f6de28c2f543f22725167fac434d16e829c00d1",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Bind the four control contracts from an actual host/Worker check.\n\nThe host statement is authenticated with an ephemeral launch key inherited by\nits Workers. It is not a user permit or a qualification receipt. A signature\nalone is insufficient: each Worker checks its own current observations and all\npeers agree before committing the four records. Numerical recovery contracts\nremain separate and unknown until their own adapters prove them.",
+      "direct_dependencies": [
+        "capability_inventory",
+        "contract_survey",
+        "entry_contract_catalog",
+        "environment"
+      ],
+      "imported_by": [
+        "attention_alias_binding",
+        "attention_alias_fragment",
+        "attention_alias_join",
+        "attention_alias_observer",
+        "attention_alias_witness",
+        "attention_binding",
+        "attention_contract_observer",
+        "attention_contracts",
+        "attention_fia_contract",
+        "attention_output_path",
+        "collective_contract_join",
+        "collective_contract_observer",
+        "collective_contracts",
+        "collective_reference",
+        "contract_runtime",
+        "foundation_protocol",
+        "kv_backend_binding",
+        "kv_backend_contracts",
+        "kv_backend_join",
+        "kv_backend_observer",
+        "kv_cache_identity",
+        "kv_head_contract",
+        "kv_misdirect_binding",
+        "kv_misdirect_fragment",
+        "kv_misdirect_join",
+        "kv_misdirect_observer",
+        "kv_misdirect_sources",
+        "kv_reader_fragment",
+        "kv_release_contract_monitor",
+        "kv_release_contract_protocol",
+        "kv_release_contracts",
+        "kv_route_contract",
+        "kv_slot_contract",
+        "kv_writer_fragment",
+        "logits_contract_join",
+        "logits_contract_observer",
+        "logits_contracts",
+        "module_contracts",
+        "native_collective_contracts",
+        "native_hccl_evidence",
+        "native_input_contracts",
+        "native_input_fragment",
+        "native_input_join",
+        "native_input_observer",
+        "native_lease_observer",
+        "native_region_probe",
+        "native_row26_contracts",
+        "native_row26_fragment",
+        "native_row26_join",
+        "native_row26_observer",
+        "native_tail_binding",
+        "native_tail_contracts",
+        "native_tail_fragment",
+        "native_tail_join",
+        "native_tail_observer",
+        "parameter_contracts",
+        "parameter_observer",
+        "parameter_storage_probe",
+        "pre_rope_binding",
+        "pre_rope_fragment",
+        "pre_rope_join",
+        "pre_rope_observer",
+        "pre_rope_sources",
+        "quant_contract_join",
+        "quant_contracts",
+        "rope_contract_join",
+        "rope_contract_observer",
+        "rope_contracts",
+        "sampling_contract_join",
+        "sampling_contract_observer",
+        "sampling_contracts",
+        "sampling_stream_observer",
+        "vision_contract_join",
+        "vision_contracts",
+        "vocabulary_contract"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/foundation_protocol.py",
+      "sha256": "ac1dff9dad16e990221dee0f60b3bf71bb42bd9d1a368cdfb91777e6fc94be61",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Bounded evidence from the real v1.1 control boundaries, without injection.\n\nThese are protocol observations, not externally supplied PASS records. In\nparticular an idle clean never claims recovery of modified model storage.",
+      "direct_dependencies": [
+        "contract_observer",
+        "environment",
+        "foundation_binding",
+        "stack"
+      ],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/frame_evidence.py",
+      "sha256": "823962e7a130e002d7db66847b06d835f8e8f66f93cc41160ffb4a464b74899a",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Bounded scheduler evidence, collected only while measurement is enabled.\n\nCounter tensors stay on device until the explicit page read. An incomplete or\ntruncated log cannot prove concurrent coverage.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Approved generic transforms. No business RNG, host reads, or shared writes.\n\nThese kernels return private replacements. The site adapter must establish\nownership, real consumption and restoration before enabling a recipe.",
+      "direct_dependencies": [
+        "generic_catalogue"
+      ],
+      "imported_by": [
+        "recipes",
+        "runner_control",
+        "runner_control_strict",
+        "runtime",
+        "weight_trace",
+        "weights"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/generic_catalogue.py",
+      "sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Explicit generic names, safe for the host CLI without tensor libraries.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "generic"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "sha256": "d23040154cf0e018e478dcd2a4481d1f8bc1777382a0856f5c1f43665a8601ea",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Actual TP group identities and B.3 applicability, without two-rank indices.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "deployment_bindings",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_backend_binding.py",
+      "sha256": "4fc3b85456fb837aa88e883d3a64148ed5b8d1fb8a9685eebcaf545174189060",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C16/C17/C18 admission from this process's reviewed real writer/reader chain.",
+      "direct_dependencies": [
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "kv_backend_join",
+        "kv_head_contract",
+        "kv_route_contract"
+      ],
+      "imported_by": [
+        "contract_runtime",
+        "kv_misdirect_binding",
+        "native_tail_join",
+        "pre_rope_binding"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_backend_contracts.py",
+      "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Read-only actual KV writer/reader survey joined to Engine page tickets.\n\nThis adapter grants no binding. Fault activation remains unavailable until the\nactual writer/reader, head ownership and restoration joins have been reviewed.",
+      "direct_dependencies": [
+        "attention_contracts",
+        "attention_fia_contract",
+        "environment",
+        "foundation_binding",
+        "kv_backend_observer",
+        "kv_cache_identity",
+        "kv_head_sources",
+        "kv_misdirect_sources",
+        "kv_route_sources",
+        "pre_rope_sources"
+      ],
+      "imported_by": [
+        "kv_writer_fragment",
+        "native_tail_contracts",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_backend_join.py",
+      "sha256": "4c30e27c034c0a4365cd8eeed071bded6c2c60eb1d438a4cc330324bd0029558",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Join actual KV operations to Engine-owned pages in this capture only.",
+      "direct_dependencies": [
+        "attention_fia_contract",
+        "attention_output_path",
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "kv_reader_fragment",
+        "kv_release_contracts",
+        "kv_slot_contract",
+        "kv_writer_fragment"
+      ],
+      "imported_by": [
+        "kv_backend_binding",
+        "native_tail_join"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_backend_observer.py",
+      "sha256": "027195bd3f06bc521806b5c6a0045d3572eece114c73137d5e00a52852ce49c5",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Observe inside actual attention methods, including opaque outer operators.\n\nNo method is replaced and no operator is replayed. This observer is not wired\nto admission until the backend identity and producer/reader joins are reviewed.",
+      "direct_dependencies": [
+        "contract_observer",
+        "foundation_binding",
+        "kv_misdirect_observer",
+        "kv_slot_contract",
+        "pre_rope_observer",
+        "sampling_contract_observer"
+      ],
+      "imported_by": [
+        "attention_contract_observer",
+        "kv_backend_contracts",
+        "native_tail_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_cache_identity.py",
+      "sha256": "18b825f99659fdb1207bba31d2a008cc357c57632373b8e1b2179240daa8f8fc",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Live cache allocation/layout identity, excluding legitimate byte versions.",
+      "direct_dependencies": [
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "kv_backend_contracts",
+        "native_tail_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_head_contract.py",
+      "sha256": "bc480a18c35585bbd23e435328e6cb7cbc99602a43064b3e773c3527bede7ef9",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Head ownership derived from observed loader semantics and actual TP members.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding",
+        "kv_slot_contract"
+      ],
+      "imported_by": [
+        "kv_backend_binding",
+        "native_tail_binding",
+        "native_tail_join"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_head_sources.py",
+      "sha256": "bbffc3083bc48e536f41fc99e20aa96e16cc2e8b86313de410339dee5535d665",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Collect actual QKV loader identity; this does not infer head ownership.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "kv_backend_contracts",
+        "native_tail_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect.py",
+      "sha256": "f6e5ed48c91a47cdafb62e8de0cdfe216371c37fdbf3cb9a32e652b43dc4bca7",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Request-owned K/V wrong destination; retain old source, honor later writers.",
+      "direct_dependencies": [
+        "misdirect_trace"
+      ],
+      "imported_by": [
+        "kv_misdirect_observer",
+        "kv_misdirect_sources",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect_binding.py",
+      "sha256": "774599dba41732ec1868c088ccf44f0009e8e9868a414712bf6c42fcbf3cc43f",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C21 eligibility from real owned slots and the unchanged writer/ledger.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding",
+        "kv_backend_binding",
+        "kv_misdirect_join",
+        "kv_misdirect_sources"
+      ],
+      "imported_by": [
+        "contract_runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect_fragment.py",
+      "sha256": "39a95beb1ad0b673512e5f928eb7d847742bc4ed4bfe5dfe2f56961354cabb35",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C21 evidence fragments; no binding or fault activation is granted here.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "kv_misdirect_join",
+        "kv_misdirect_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect_join.py",
+      "sha256": "e07d608596ebaefb4e10d95cfbe9bf814f0013ad91a4d4caecb4e2c05e5909e2",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C21 actual owned-slot evidence joined to reviewed C16/C18/C20 calls.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "kv_misdirect_fragment",
+        "kv_misdirect_sources",
+        "recipes"
+      ],
+      "imported_by": [
+        "kv_misdirect_binding"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect_observer.py",
+      "sha256": "4dfd4d5c27814d171d6a47940a395b26b82bd6724f5d294d0b76f3ad8be1e713",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Observe existing C21 locals after its real writer; never replay or mutate.",
+      "direct_dependencies": [
+        "foundation_binding",
+        "kv_misdirect",
+        "kv_misdirect_fragment",
+        "sampling_contract_observer"
+      ],
+      "imported_by": [
+        "kv_backend_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect_sources.py",
+      "sha256": "56c4da88bb3edc80612c743e9732aaa1634b840a632625ba7c80e0b0acd1351d",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Reviewed unchanged C21 writer and ledger identities, never version guesses.",
+      "direct_dependencies": [
+        "foundation_binding",
+        "kv_misdirect",
+        "misdirect_trace",
+        "storage"
+      ],
+      "imported_by": [
+        "kv_backend_contracts",
+        "kv_misdirect_binding",
+        "kv_misdirect_join",
+        "native_tail_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_reader_fragment.py",
+      "sha256": "58c8e3c4bce17f4d3a99c53b071d80c841c648d2b5f048ddcc5165b3a7858394",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Actual paged FIA reader fragment; never grants cache ownership or recovery.",
+      "direct_dependencies": [
+        "attention_fia_contract",
+        "attention_output_path",
+        "environment",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "kv_backend_join"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_release_contract_protocol.py",
+      "sha256": "757f2aa200131f1f7306edf59c3b492300d5c313389ac7ecaeec6b2a9695945d",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "N-rank acknowledgement checks for the actual KV release boundary.\n\nThis pure checker is not a binding or a release authority. The Engine adapter\nmust call it on its own notify replies before delegating to the real allocator.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "kv_release_contract_monitor",
+        "kv_release_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_release_contracts.py",
+      "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "C20 binding from real Engine release receipts and local restoration replies.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding",
+        "kv_release_contract_protocol",
+        "module_contracts"
+      ],
+      "imported_by": [
+        "contract_runtime",
+        "kv_backend_join"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_route_contract.py",
+      "sha256": "1c5214b7b598b7c73a8fc4f3983fb5171e29f9935a81849531a4694bbae26078",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Reviewed reader routing for an observed eager deployment, not absence tests.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "kv_backend_binding",
+        "native_tail_join"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_route_sources.py",
+      "sha256": "91b3dd268a6f04e9ad9baa435f679115ef45cf80c83a5272a16f09f3dd504e9f",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Observe actual reader branch inputs and functions; never select a binding.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "kv_backend_contracts",
+        "native_tail_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_slot_contract.py",
+      "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Pure checks over observed Engine tickets, writer slots and local head ownership.\n\nThese helpers do not discover topology, grant bindings or authorize a write.\nInputs must be collected by the in-process adapter from the actual objects.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "kv_backend_join",
+        "kv_backend_observer",
+        "kv_head_contract",
+        "kv_writer_fragment"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_trace.py",
+      "sha256": "8fed70497f38d6d03a9af88c832e12eea67f6c7b3257a44501877c886ec0344c",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Acceptance-only new-slot writer, real reader and before-free evidence.",
+      "direct_dependencies": [
+        "acceptance_trace",
+        "misdirect_trace"
+      ],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/kv_writer_fragment.py",
+      "sha256": "df23d69c078b15af23b9fdedfe05d61aa754b4247253fb586842cf89963cb0b7",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Exact ND scatter writer fragment; Engine, heads and reader still required.",
+      "direct_dependencies": [
+        "attention_output_path",
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "kv_backend_contracts",
+        "kv_slot_contract"
+      ],
+      "imported_by": [
+        "kv_backend_join"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/logits_contract_join.py",
+      "sha256": "a82f501573454f117a7c5e70c84b00f9b90e9baf64577d39a67ea3621cd8d540",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Pure joins from actual local head calls to gathered logits and sampling.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "logits_contract_observer",
+        "module_contracts"
+      ],
+      "imported_by": [
+        "logits_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/logits_contract_observer.py",
+      "sha256": "8e3daa70dbe36517907700121397ff0456f50e8fd62c7931479532733987c5eb",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Observe real head operands, gathered logits and the actual sampler input.",
+      "direct_dependencies": [
+        "contract_observer",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "logits_contract_join",
+        "logits_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/logits_contracts.py",
+      "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C08/C09 live contracts; observers never replace a numeric result.",
+      "direct_dependencies": [
+        "contract_observer",
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "logits_contract_join",
+        "logits_contract_observer",
+        "module_contracts",
+        "vocabulary_contract"
+      ],
+      "imported_by": [
+        "contract_runtime",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "sha256": "c051e6af46825d981ceb44ae26163e016ed3d8afd6dc80c3ba0efa9bdd621e59",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Local last-token reductions; actual operands, no host arithmetic.",
+      "direct_dependencies": [
+        "primitives"
+      ],
+      "imported_by": [
+        "quant",
+        "runner_control",
+        "runner_control_strict"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/measurement.py",
+      "sha256": "e9c9cdc83d504f66366cdb313fe44d1df33375b70a08a0815fe2a93dca0b3974",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Read-only fixed-token scoring at a control boundary, never in a model hook.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/misdirect_trace.py",
+      "sha256": "6eb2b645006b73ac835ee6da93f4ff4645688431747b2659ce12738a5c640066",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Per-slot proof of wrong destinations and subsequent legal writers.",
+      "direct_dependencies": [
+        "acceptance_trace"
+      ],
+      "imported_by": [
+        "kv_misdirect",
+        "kv_misdirect_sources",
+        "kv_trace"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/mla_admission.py",
+      "sha256": "ccb1fd246b14d9d7dad088f4452e5a2e9dce0e5ad6fd3e0380191d94a8d1d473",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "First MLA scope: three reviewed roles, TP2 with EP disabled.",
+      "direct_dependencies": [
+        "model_profile",
+        "stack"
+      ],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/mla_rope.py",
+      "sha256": "94a057ac17c3d1a2adcfa416ced9c00ba3e9ebc48252e51fda9a8910cff345fb",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "MLA private rotary operands at the real Q and fused KV consumers.\n\nThe reviewed B3 row-swap stays position+4095, unlike the old V2 +1 probe.\nNo metadata/table/position tensor is changed, and no operator is replayed.",
+      "direct_dependencies": [
+        "quant",
+        "quant_trace",
+        "stack"
+      ],
+      "imported_by": [
+        "rope"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/model_profile.py",
+      "sha256": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Feature profiles from actual modules, not model-name allowlists.",
+      "direct_dependencies": [
+        "role_table",
+        "stack"
+      ],
+      "imported_by": [
+        "capability_inventory",
+        "mla_admission",
+        "readonly_api_profile",
+        "readonly_v2_rows",
+        "role_binding",
+        "runtime",
+        "survey"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/model_roles.py",
+      "sha256": "930a12afe09d286adb1aecaf95c4ab1ea73df5bae83724740ed975d069d59ead",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Live role discovery through one binder; recipe mathematics stay separate.",
+      "direct_dependencies": [
+        "role_binding"
+      ],
+      "imported_by": [
+        "recipes",
+        "role_binding",
+        "survey",
+        "survey_compare"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/module_contracts.py",
+      "sha256": "ef37652b71db59b38cd2708c385a3dadcdf95633c5f9dd193c221592e0a86e3f",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Current-process C01/C02 observations at the existing module/dispatch layers.\n\nThis observer never changes a tensor, installs a fault or accepts external\nproofs. Only complete live frames can bind a role. Numeric qualification is a\nseparate fault/clean/restored check; an observed contract is not an L3 grant.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "contract_observer",
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "operator_readers"
+      ],
+      "imported_by": [
+        "attention_alias_join",
+        "attention_contracts",
+        "attention_output_path",
+        "collective_contracts",
+        "contract_runtime",
+        "kv_release_contracts",
+        "logits_contract_join",
+        "logits_contracts",
+        "native_collective_contracts",
+        "native_input_contracts",
+        "native_row26_contracts",
+        "parameter_contracts",
+        "parameter_observer",
+        "pre_rope_sources",
+        "quant_contract_join",
+        "quant_contracts",
+        "rope_contracts",
+        "runtime",
+        "sampling_contracts",
+        "vision_contract_join",
+        "vision_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Use the existing Native region ABI at actual input/residual/KV consumers.",
+      "direct_dependencies": [
+        "native_trace",
+        "row26",
+        "stack",
+        "unreviewed_path"
+      ],
+      "imported_by": [
+        "native_input_contracts",
+        "native_input_observer",
+        "native_region_probe",
+        "native_row26_contracts",
+        "native_row26_observer",
+        "native_tail_contracts",
+        "native_tail_observer",
+        "quant",
+        "row26",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_collective_contracts.py",
+      "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C25 observations at the frozen Native HCCL interposer, distinct from C24.",
+      "direct_dependencies": [
+        "collective_contract_join",
+        "collective_contract_observer",
+        "collective_contracts",
+        "collective_reference",
+        "communication",
+        "contract_dataflow",
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "module_contracts",
+        "native_hccl_evidence",
+        "native_region_probe"
+      ],
+      "imported_by": [
+        "contract_runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_hccl_evidence.py",
+      "sha256": "b624f7dc9354dea07dc5f6a038d3b6f3916a40ab518dbfb814cbe01cb9aed82a",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Read the frozen interposer's actual symbol log and pre-HCCL private bytes.",
+      "direct_dependencies": [
+        "collective_reference",
+        "foundation_binding",
+        "native_region_probe"
+      ],
+      "imported_by": [
+        "native_collective_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_input_contracts.py",
+      "sha256": "9eca44f8eec0135189b256473126e446575373f0983636d2fc0acf7675671088",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C04/C05/C26/C27/C28 observations of the original Native input path.",
+      "direct_dependencies": [
+        "contract_observer",
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "module_contracts",
+        "native",
+        "native_input_join",
+        "native_input_observer",
+        "native_row26_contracts",
+        "quant",
+        "quant_contracts"
+      ],
+      "imported_by": [
+        "contract_runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_input_fragment.py",
+      "sha256": "e734215645ca140ada0f3909e1679e529b10a28b2537841589684e595ecb8d19",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C28 exact full-region source/target proofs, without constructing a fault.",
+      "direct_dependencies": [
+        "foundation_binding",
+        "native_region_probe",
+        "native_row26_join"
+      ],
+      "imported_by": [
+        "native_input_join",
+        "native_input_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_input_join.py",
+      "sha256": "37949886bbad189cc2533bbad11046811702d716d909005c7155f29fd5afd8b7",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Full C28 proof: actual norm source, Native leases, DQ and QMM.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "native_input_fragment",
+        "quant_contract_join"
+      ],
+      "imported_by": [
+        "native_input_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_input_observer.py",
+      "sha256": "58a4ca5eabecfcb5ac2d73eaf72d18aac7dbe57295aeeb0b19ca59d64f933817",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Passive C28 joins on the original norm, quant.apply and Native calls.",
+      "direct_dependencies": [
+        "foundation_binding",
+        "native",
+        "native_input_fragment",
+        "native_lease_observer",
+        "native_region_probe",
+        "quant",
+        "quant_contract_observer"
+      ],
+      "imported_by": [
+        "native_input_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_lease_observer.py",
+      "sha256": "76792696bbf126355b517e5019d82973549b3cb4108b3a86d7933983d984fa84",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Passive observations of the unchanged NativeRegions Python/ABI boundary.\n\nThe surrounding model observer must supply the actual consumer association.\nThis journal alone does not bind a contract or prove numerical consumption.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding",
+        "native_region_probe"
+      ],
+      "imported_by": [
+        "native_input_observer",
+        "native_row26_observer",
+        "native_tail_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_region_probe.py",
+      "sha256": "c5282bac85011f79c1f7fd4fceca181c91647eade6815b9a893ada0d0d44ace0",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Exercise the unchanged Native ABI on private buffers of an observed layout.\n\nThis is a bootstrap ABI test, not proof that a model consumed a fault. Binding\nalso requires an actual model reader; qualification requires real inject/clean.",
+      "direct_dependencies": [
+        "foundation_binding",
+        "native"
+      ],
+      "imported_by": [
+        "native_collective_contracts",
+        "native_hccl_evidence",
+        "native_input_fragment",
+        "native_input_observer",
+        "native_lease_observer",
+        "native_row26_fragment",
+        "native_row26_observer",
+        "native_tail_fragment",
+        "native_tail_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_row26_contracts.py",
+      "sha256": "4be5dec51318c413ace81231fc4d7f2ff058f9e4f5c7415f46775409d8fe0f50",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Live C26/C27/C29/C30 adapters for the unchanged c22 whole-region path.",
+      "direct_dependencies": [
+        "attention_contracts",
+        "attention_fia_contract",
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "module_contracts",
+        "native",
+        "native_row26_join",
+        "native_row26_observer",
+        "row26"
+      ],
+      "imported_by": [
+        "contract_runtime",
+        "native_input_contracts",
+        "native_tail_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_row26_fragment.py",
+      "sha256": "821cb33a7230a778a434ddbab2ed99aad445ba9345b438a5bc2a7666058c598f",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Exact FIA/residual mapping proofs; no replacement computation or writes.",
+      "direct_dependencies": [
+        "foundation_binding",
+        "native_region_probe",
+        "row26",
+        "runtime"
+      ],
+      "imported_by": [
+        "native_row26_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_row26_join.py",
+      "sha256": "308a157be184deb6a21879614100c308c54447cf7a666782cd9b9b79893d7c9d",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Review complete source/reader/lease chains, not counters alone.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "environment",
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "native_input_fragment",
+        "native_row26_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_row26_observer.py",
+      "sha256": "14e85fafb1ff99a4511a585a0b96c98610bbdf5e2d1663cde5ebd08d1bc373f4",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Same-frame actual FIA output and norm consumer, plus passive Native leases.",
+      "direct_dependencies": [
+        "foundation_binding",
+        "native",
+        "native_lease_observer",
+        "native_region_probe",
+        "native_row26_fragment",
+        "row26"
+      ],
+      "imported_by": [
+        "native_row26_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_tail_binding.py",
+      "sha256": "3bd602ed43d57d0051cd9460383af5f05e6470fbfde806579be84d9779870c2b",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "",
+      "direct_dependencies": [
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "kv_head_contract",
+        "native_tail_join"
+      ],
+      "imported_by": [
+        "contract_runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_tail_fragment.py",
+      "sha256": "96f715aade0c44abbd1ac1a816a0ffbec9c23a91689a1a75c772e31bf12066a3",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C31 new decode V region and exact tail-zero reference, no model writes.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding",
+        "native_region_probe"
+      ],
+      "imported_by": [
+        "native_tail_join",
+        "native_tail_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_tail_join.py",
+      "sha256": "09e9c1ef7903a31f95bd5676bbabf1777afd3dd3bef788c3c26ebab255798a4b",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "kv_backend_binding",
+        "kv_backend_join",
+        "kv_head_contract",
+        "kv_route_contract",
+        "native_tail_fragment"
+      ],
+      "imported_by": [
+        "native_tail_binding"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_tail_observer.py",
+      "sha256": "b176b0947686b3074863ec6722b07b656616c7ed686d1f6e7764fd0fe0a672a0",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Observe original KVTail and Native leases against actual writer/reader frames.",
+      "direct_dependencies": [
+        "foundation_binding",
+        "native",
+        "native_lease_observer",
+        "native_region_probe",
+        "native_tail_fragment"
+      ],
+      "imported_by": [
+        "native_tail_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/native_trace.py",
+      "sha256": "7f7923d90c081329f7c5c175094ca3f8e179b0ac8c4b3cba36d278d9adb3f500",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Acceptance records around the existing Native write/read/restore protocol.",
+      "direct_dependencies": [
+        "acceptance_trace"
+      ],
+      "imported_by": [
+        "native",
+        "quant"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/opaque_consumers.py",
+      "sha256": "0e519540e026a1845e953acdb4e27f3bf4cb2a3fbec852c8ff4d97b75a8d22f3",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Observe a source-pinned Triton GDN reader invisible to Torch dispatch.",
+      "direct_dependencies": [
+        "consumer_aliases",
+        "daily_recovery",
+        "execution_policy",
+        "stack"
+      ],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/operator_readers.py",
+      "sha256": "0ae92ac142d6d9814b81e63431ba30544882a5097e5fdd1ff4627f39370c9204",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Operator-dimension families; a family never matches by substring.\n\nThe fused residual/norm schema below was already reviewed by C02. Keeping\nits data here lets daily consumption reuse the classification without loading\nthe optional contract observer or granting a source/qualification PASS.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "daily_consumers",
+        "module_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/parameter_contracts.py",
+      "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Live C32--C35 entry contracts, separate from unchanged weight mathematics.",
+      "direct_dependencies": [
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "module_contracts",
+        "parameter_observer",
+        "parameter_storage_probe",
+        "recipes",
+        "storage",
+        "vocabulary_contract",
+        "weights"
+      ],
+      "imported_by": [
+        "contract_runtime",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/parameter_observer.py",
+      "sha256": "a41968f80735c7dbbe2f08a52339d5438e3e991d1e9805037118f436604167b3",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Observe existing parameter operands without altering handlers or tensors.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "contract_observer",
+        "environment",
+        "foundation_binding",
+        "module_contracts",
+        "quant_contract_join"
+      ],
+      "imported_by": [
+        "parameter_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/parameter_storage_probe.py",
+      "sha256": "36b301ad4d43bc34a1ad706b21a207e55f5f7732f140e9e507ceb56792551996",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Exercise existing snapshot ABI on a private buffer with the live layout.\n\nOriginal model bytes are read and checked, never written by this probe.\nThis bootstrap proof is not fault recovery: the subsequent real inject/clean\ntest must also retain the standard live-parameter restoration receipts.",
+      "direct_dependencies": [
+        "foundation_binding",
+        "storage"
+      ],
+      "imported_by": [
+        "parameter_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/pre_rope_binding.py",
+      "sha256": "50db1589db87d4e6456ccf9ebd4fc6581579224fc98a2a383d6831e30193c6e5",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C15 eligibility from a private reference joined to live KV boundaries.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding",
+        "kv_backend_binding",
+        "pre_rope_join",
+        "pre_rope_sources"
+      ],
+      "imported_by": [
+        "contract_runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/pre_rope_fragment.py",
+      "sha256": "5866a6df5b745046bb04e2d7ed294fc136d4c647da0407999901c7520fcae5ad",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C15 private-reference facts; no mutation, binding or execution authority.",
+      "direct_dependencies": [
+        "environment",
+        "foundation_binding",
+        "sampling_contract_observer"
+      ],
+      "imported_by": [
+        "pre_rope_join",
+        "pre_rope_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/pre_rope_join.py",
+      "sha256": "7f52b93e6ca527b1e50b2fe361349b1f331b7fefa6d4930f252aa9f82f0437a7",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C15 reference to actual C16 writer and C18 reader in one Engine step.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "pre_rope_fragment",
+        "pre_rope_sources",
+        "recipes",
+        "rope_contract_observer"
+      ],
+      "imported_by": [
+        "pre_rope_binding"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/pre_rope_observer.py",
+      "sha256": "3d03310803592d9793db3e0e355a1b653fda687c2d06106c75f2687049d05935",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Observe the existing C15 reference/quantizer, without changing their math.\n\nOnly a baseline survey enters the existing RopeMode with a private runtime:\nits identity-rotation result stays private. Fault capture observes the product's\nexisting mode and never adds a second reference invocation.",
+      "direct_dependencies": [
+        "foundation_binding",
+        "pre_rope_fragment",
+        "primitives",
+        "rope",
+        "rope_contract_observer"
+      ],
+      "imported_by": [
+        "kv_backend_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/pre_rope_sources.py",
+      "sha256": "0350e60a6b119e46a734db4be134b0bb7891bec541817f601d444dc6f47f8eba",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Live sources for the existing C15 private reference and writer chain.",
+      "direct_dependencies": [
+        "foundation_binding",
+        "module_contracts",
+        "primitives",
+        "rope",
+        "rope_contracts"
+      ],
+      "imported_by": [
+        "kv_backend_contracts",
+        "native_tail_contracts",
+        "pre_rope_binding",
+        "pre_rope_join"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/prepared_linear.py",
+      "sha256": "a38c5ca670018609d0d25f1c784d9f44a7cfcaac310990000000661c151ef978",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Join 0.30 overlap preparation to its later QMM without guessing provenance.\n\nThe runtime adapter records the actual producer return and consumes it once.\nA producer must record an actual return\nfrom prepare_input_for_overlap; reading PreparedLinearInput alone cannot\nprove the original floating input, frame, request, or owner.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "prepared_runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/prepared_runtime.py",
+      "sha256": "6c91fc1a4ecf9e5b503b321a1aa97b9433157c7fbde65b33c70bc8f5188581b0",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Owner-bound 0.30 overlap producer -> actual QMM adapter.\n\nQuantized inputs are never reconstructed. Unsupported native/input or row39\nbranches continue the framework call without injection and record a refusal.",
+      "direct_dependencies": [
+        "daily_recovery",
+        "prepared_linear",
+        "quant",
+        "stack"
+      ],
+      "imported_by": [
+        "quant",
+        "runner_control",
+        "runner_control_strict",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Four fixed B.3 pilot transforms, not yet wired into a product or Worker.\n\nNo RPC, target selection, writes to shared storage, host tensor copies or\ndata-dependent Python branches. Lifecycle/admission remain caller duties.\nThe kernels are CPU-checked candidates; this does not claim NPU support.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "matmul",
+        "pre_rope_observer",
+        "pre_rope_sources",
+        "quant",
+        "runtime",
+        "vision",
+        "weight_trace",
+        "weights"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "sha256": "00ba539bf5c47d653afae47c970f18b40c08c6a178046502af483d5cbb2af9c0",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Real DynamicQuant -> QMM argument routing, with private replacements only.",
+      "direct_dependencies": [
+        "daily_policy",
+        "daily_recovery",
+        "effect_changes",
+        "execution_policy",
+        "matmul",
+        "native",
+        "native_trace",
+        "prepared_runtime",
+        "primitives",
+        "quant_component",
+        "quant_trace",
+        "stack"
+      ],
+      "imported_by": [
+        "mla_rope",
+        "native_input_contracts",
+        "native_input_observer",
+        "prepared_runtime",
+        "rope",
+        "runtime",
+        "vision",
+        "weights"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/quant_component.py",
+      "sha256": "d3aede3bbd5d126d4672cb9e2f00bd3fb2ff996740f56cf4f0d0ca4c3e25c0f6",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Selected W8A8 execution binding; delegates the existing fault mathematics.\n\nInstallation facts select an implementation, not a successful injection. Actual\nDQ/QMM pairing and deferred output consumption remain the existing live checks.",
+      "direct_dependencies": [
+        "component_profile"
+      ],
+      "imported_by": [
+        "consumer_aliases",
+        "quant",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/quant_contract_join.py",
+      "sha256": "06c268932445002ca0d9728ae5ab591059bd17c2a7b79867f7c2a72f2550b1e6",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Pure C04/C05 joins. No admission, tensor writes or inferred defaults.\n\nAn adapter must supply live apply boundaries, full dispatch events and actual\nscalar options. Missing Prepared producers remain unknown; this float-path\nchecker does not claim C06. This module is not yet wired into the live store.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "module_contracts"
+      ],
+      "imported_by": [
+        "native_input_join",
+        "parameter_observer",
+        "quant_contract_observer",
+        "quant_contracts",
+        "vision_contract_join"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/quant_contract_observer.py",
+      "sha256": "717a956a23c0276d5beb4a998b4e07d2ca3d4a044a9961056ed027d053691b13",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Read-only scalar options on the existing dispatch observation layer.\n\nThe extra mode delegates once and does not compute a replacement. Its scalar\nmetadata is joined to the exact underlying observation while that call is on\nthe stack. Dtype integers 1/15 were checked against this image's public binding\nusing a no-device intercept; unknown representations remain unproven.",
+      "direct_dependencies": [
+        "contract_observer",
+        "quant_contract_join"
+      ],
+      "imported_by": [
+        "collective_contract_observer",
+        "native_input_observer",
+        "quant_contracts",
+        "rope_contract_observer",
+        "vision_contract_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/quant_contracts.py",
+      "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Live quant.apply observations, separate from the unchanged fault handlers.\n\nIt temporarily observes the runtime-owned apply wrapper and restores that exact\nobject before any control operation may use the resulting report.",
+      "direct_dependencies": [
+        "contract_observer",
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "module_contracts",
+        "quant_contract_join",
+        "quant_contract_observer",
+        "recipes"
+      ],
+      "imported_by": [
+        "contract_runtime",
+        "native_input_contracts",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/quant_trace.py",
+      "sha256": "c4d5029f065ed21d6d726375038e7ce46676635c93fe873c2660741e56eae04f",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Acceptance records for private operands consumed by one actual QMM.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "communication",
+        "mla_rope",
+        "quant",
+        "rope",
+        "sampling",
+        "vision"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/readonly_v2_rows.py",
+      "sha256": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Read CPU batch facts from reviewed V2 boundaries, never infer padded rows.",
+      "direct_dependencies": [
+        "model_profile"
+      ],
+      "imported_by": [
+        "contract_observer",
+        "runner_adapters"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Fixed, versioned pilot recipes. No user-supplied tensor addresses or code.",
+      "direct_dependencies": [
+        "catalogue",
+        "generic",
+        "model_roles"
+      ],
+      "imported_by": [
+        "contract_runtime",
+        "contract_survey",
+        "kv_misdirect_join",
+        "parameter_contracts",
+        "pre_rope_join",
+        "quant_contracts",
+        "runtime",
+        "survey",
+        "survey_compare"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/reviewed_component_readers.py",
+      "sha256": "35c018ed9260593402956add249e9e9323a84d58ad32183d5360cc3e95821500",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Source-reviewed opaque input readers. Output buffers never count as reads.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/reviewed_runner_contracts.py",
+      "sha256": "cc33214510dbeee317f160f244b44a8734726b6b41e84beb9ade66a24631803c",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Generated by build_runner_contracts; reviewed originals only.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "runner_source_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/reviewed_source_contracts.py",
+      "sha256": "f7b0c5cd77fc4b6f9c8beba280e2baa7dec277b517e59fcb0bf4c877b1c33203",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Generated by build_source_contracts; do not learn contracts from a candidate.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "stack"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/reviewed_source_contracts_030.py",
+      "sha256": "42564ffb9e239d67cca729d97f3713d22633022283310d37bb4fbf7b586977bd",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Reviewed 0.30 adapted branches; generated from fixed public originals.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "stack"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/reviewed_source_contracts_qwen4.py",
+      "sha256": "1cbca920387c6a14fafbbed55d2fa1618aa006a21dabcd979c7515ea80b22ed1",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Approved fixed-image R1 source contracts; runtime path guards remain mandatory.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "stack"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/role_binding.py",
+      "sha256": "5cbfe2eafcc59c716dd532e0288bd9cd654b254517e4ac9f75efd1ede0eba097",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "One live-object binder for structural, reviewed-family and JSON candidates.",
+      "direct_dependencies": [
+        "model_profile",
+        "model_roles",
+        "role_profiles"
+      ],
+      "imported_by": [
+        "model_roles",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/role_observations.py",
+      "sha256": "982269d77f3a49476083983ca140a3a60f8b24e4b2df8650e53c070a9d50fb5e",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Frame-local candidate dataflow from read-only events, not consumer proof.\n\nNo operator name grants a role here. INT8 value + floating row scale produced\nfrom the same floating matrix, and both exact views entering a matrix-shaped\noperation, nominate a candidate. The provider and Consumption still decide\nwhether that candidate can be bound and validated.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/role_profiles.py",
+      "sha256": "bf78191772f7f777f44bbb83b2b3f89078b7e2a4d83dd8743e6a6c113ed60839",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Reviewed semantic hints, kept separate from live binding and validation.\n\nNames locate candidates only. Structural discovery and user candidates enter\nthe same binder; no profile can set a validation or qualification result.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "role_binding"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/role_table.py",
+      "sha256": "d2cf41c6b3560898129b3f67ba6494d8884fa10e7004a1c780de81dab23ebec8",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Declarative semantic-role requirements; resolution does not grant admission.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "model_profile"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "sha256": "1869555b04f6eb6f2e5bbd13d52773168fdba7465f95db2364bb772f50d099bd",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Fused RoPE input routing and derived pre-RoPE references at real parents.",
+      "direct_dependencies": [
+        "effect_changes",
+        "mla_rope",
+        "quant",
+        "quant_trace",
+        "stack",
+        "unreviewed_path"
+      ],
+      "imported_by": [
+        "pre_rope_observer",
+        "pre_rope_sources",
+        "rope_contracts",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/rope_contract_join.py",
+      "sha256": "bf267e340a0e52e52863fdfa7d07c36525a6dadc7ffb79dae15839bdc4528572",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C13 full-schema and parent/lookup association over sealed observations.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "rope_contract_observer"
+      ],
+      "imported_by": [
+        "rope_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/rope_contract_observer.py",
+      "sha256": "ff5c7e93e62777bba0bafa90848587584c13a6673f9f6c786b67197b59ff31bc",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Readonly fused-RoPE scalar options; never replays the fused operator.",
+      "direct_dependencies": [
+        "contract_observer",
+        "foundation_binding",
+        "quant_contract_observer"
+      ],
+      "imported_by": [
+        "pre_rope_join",
+        "pre_rope_observer",
+        "rope_contract_join",
+        "rope_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/rope_contracts.py",
+      "sha256": "5d25a1f84fb17ffdf077209c819bd352111f5a90d742239ff6fd6626807be363",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Live C13 bindings; MLA and pre-RoPE reference contracts remain separate.",
+      "direct_dependencies": [
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "module_contracts",
+        "rope",
+        "rope_contract_join",
+        "rope_contract_observer",
+        "stack"
+      ],
+      "imported_by": [
+        "contract_runtime",
+        "pre_rope_sources",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Row 26 only: same-step FIA prefix into a complete contiguous residual region.",
+      "direct_dependencies": [
+        "native",
+        "runtime"
+      ],
+      "imported_by": [
+        "native",
+        "native_row26_contracts",
+        "native_row26_fragment",
+        "native_row26_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/runner_adapters.py",
+      "sha256": "1207c7cf59c55b758355af3d7cdc65e8eeab86cfb7d0e38e29a7c759a745bf9b",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Runner protocol adapters, selected by interface facts and reviewed C37 source.",
+      "direct_dependencies": [
+        "daily_policy",
+        "daily_recovery",
+        "readonly_v2_rows",
+        "runner_control",
+        "runner_source_contracts",
+        "stack"
+      ],
+      "imported_by": [
+        "contract_observer",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/runner_control.py",
+      "sha256": "8928bea61e134650dff0df1e3056427877c6bb9531ca3a8f4fd4951b6a31d010",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "One shared control implementation, extracted from Runtime.",
+      "direct_dependencies": [
+        "daily_policy",
+        "daily_recovery",
+        "generic",
+        "matmul",
+        "prepared_runtime",
+        "runner_control_strict",
+        "runtime"
+      ],
+      "imported_by": [
+        "runner_adapters"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/runner_control_strict.py",
+      "sha256": "8aec2e1e9457d12b17d28404ab216be2e64833e7f71742366d0db8dc60c444c4",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "One shared control implementation, extracted from Runtime.",
+      "direct_dependencies": [
+        "generic",
+        "matmul",
+        "prepared_runtime",
+        "runtime"
+      ],
+      "imported_by": [
+        "runner_control"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/runner_source_contracts.py",
+      "sha256": "4464adbaab8806329fce17498e69b952bfab4a2dd3a378577ebf900ac43e5f04",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "C37 admission for the runner's declared function and dependency closure.",
+      "direct_dependencies": [
+        "reviewed_runner_contracts",
+        "source_contracts",
+        "stack"
+      ],
+      "imported_by": [
+        "runner_adapters"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "sha256": "fcd4ac4c7743a4bb2b52d2a01d79600ef9108a8b25433a8c85143c292a907897",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "B.3 Worker candidate with device arithmetic and fixed control boundaries.\n\nThe launcher binds a private API, serializes traffic and disables prefix cache.\nPersistent controls additionally drain and pause the scheduler. This deliberately\nbounded pilot does not implement general concurrent page lifecycle management.\nExisting Native transports retain their explicit synchronous host checks.",
+      "direct_dependencies": [
+        "acceptance_trace",
+        "alias",
+        "attention",
+        "attention_alias_contracts",
+        "attention_contracts",
+        "collective_contracts",
+        "communication",
+        "component_registry",
+        "consumer_aliases",
+        "contract_runtime",
+        "daily_consumers",
+        "daily_policy",
+        "daily_recovery",
+        "discovery",
+        "effect_changes",
+        "environment_runtime",
+        "execution_policy",
+        "foundation_protocol",
+        "frame_evidence",
+        "generic",
+        "group",
+        "kv_backend_contracts",
+        "kv_misdirect",
+        "kv_trace",
+        "logits_contracts",
+        "measurement",
+        "mla_admission",
+        "model_profile",
+        "module_contracts",
+        "native",
+        "opaque_consumers",
+        "parameter_contracts",
+        "prepared_runtime",
+        "primitives",
+        "quant",
+        "quant_component",
+        "quant_contracts",
+        "recipes",
+        "reviewed_component_readers",
+        "role_binding",
+        "role_observations",
+        "rope",
+        "rope_contracts",
+        "runner_adapters",
+        "sampling",
+        "sampling_contracts",
+        "stack",
+        "stack_probe",
+        "storage",
+        "target_filter",
+        "unreviewed_path",
+        "vision",
+        "vision_contracts",
+        "weight_trace",
+        "weights"
+      ],
+      "imported_by": [
+        "native_row26_fragment",
+        "row26",
+        "runner_control",
+        "runner_control_strict",
+        "survey"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/sampling.py",
+      "sha256": "97c010f9f4b44a9d5e0396acf258243b315cba31970706f11e8ac48d6e0a0144",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Bias real exponential noise at its division consumer; preserve RNG and q.",
+      "direct_dependencies": [
+        "effect_changes",
+        "quant_trace",
+        "stack"
+      ],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/sampling_contract_join.py",
+      "sha256": "5dd4a9c29810c0f8cfcdfddb2bea111840591884ca00522d65a921c3e814527a",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C22 proof from full, sealed producer and consumer events.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "sampling_contract_observer",
+        "sampling_stream_observer"
+      ],
+      "imported_by": [
+        "sampling_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/sampling_contract_observer.py",
+      "sha256": "8e14832dc56e003285b1c3bb08ded4d47c40940eab681b68f7dfd5f4eb0b783d",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Observe the real exponential producer, wait, division and unchanged noise.",
+      "direct_dependencies": [
+        "contract_observer",
+        "foundation_binding",
+        "sampling_stream_observer"
+      ],
+      "imported_by": [
+        "collective_contract_observer",
+        "collective_reference",
+        "kv_backend_observer",
+        "kv_misdirect_observer",
+        "pre_rope_fragment",
+        "sampling_contract_join",
+        "sampling_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/sampling_contracts.py",
+      "sha256": "392d5049d281b60806d393472f58084f9b9fb3500061017363d45dfb208e0a52",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "C22 live sampler binding; no observation or RPC can manufacture a PASS.",
+      "direct_dependencies": [
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "module_contracts",
+        "sampling_contract_join",
+        "sampling_contract_observer",
+        "stack"
+      ],
+      "imported_by": [
+        "collective_contracts",
+        "contract_runtime",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/sampling_stream_observer.py",
+      "sha256": "2fd8f74f1e515438e87209d2e5060b05fb200ce842c60e0a1e23a2f5a238b3bf",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Observe actual Python stream calls without replacing or replaying them.\n\nOnly the calling thread is profiled, and only three reviewed method code objects\nproduce records. A pre-existing profiler is never replaced. This observer does\nnot create an event, wait on a stream, or touch a generator.",
+      "direct_dependencies": [
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "sampling_contract_join",
+        "sampling_contract_observer"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/source_contracts.py",
+      "sha256": "0620c84c47c4884f1ccf670a68790d9f79a22bb554fbe8f6ecb83837b20d56c0",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Read source contracts without importing or executing the inspected package.\n\nContracts describe signatures, calls, return expressions, and the complete AST\nof the entry's local dependency closure. A matching call set alone never grants\nadmission. File hashes identify evidence; comments and unrelated definitions do\nnot require a new hash allowlist. Runtime bindings/layouts are a separate gate.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "runner_source_contracts",
+        "stack"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/stack.py",
+      "sha256": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+      "category": "FRAMEWORK_FACTS",
+      "reason": "Read source-selected objects/metadata; retain access and guards, do not infer mapping from a trace",
+      "module_description": "Read-only stack contracts. Observations never grant qualification.\n\nKnown hashes are review inputs, never learned from the machine being checked.\nDynamic tensor/schema/ownership guards remain at their original consumers.",
+      "direct_dependencies": [
+        "daily_policy",
+        "reviewed_source_contracts",
+        "reviewed_source_contracts_030",
+        "reviewed_source_contracts_qwen4",
+        "source_contracts"
+      ],
+      "imported_by": [
+        "attention",
+        "capability_inventory",
+        "communication",
+        "contract_observer",
+        "environment_runtime",
+        "foundation_protocol",
+        "mla_admission",
+        "mla_rope",
+        "model_profile",
+        "native",
+        "opaque_consumers",
+        "prepared_runtime",
+        "quant",
+        "rope",
+        "rope_contracts",
+        "runner_adapters",
+        "runner_source_contracts",
+        "runtime",
+        "sampling",
+        "sampling_contracts",
+        "stack_probe",
+        "survey",
+        "survey_compare",
+        "tp_execution_policy",
+        "weights"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/stack_probe.py",
+      "sha256": "39ec3b9ea4bd02bae375ccb3a8b69f3a2ac08a544ed72efa4c2479600942e8e0",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Native symbol checks in a disposable process; never arm a provider.",
+      "direct_dependencies": [
+        "stack"
+      ],
+      "imported_by": [
+        "runtime",
+        "survey"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "sha256": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Control-boundary snapshots of owned live allocations, including NZ padding.\n\nOnly used while the dedicated pilot API is drained and its scheduler paused.\nNo restoration from a caller-provided address, shape, byte string or old owner.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "kv_misdirect_sources",
+        "parameter_contracts",
+        "parameter_storage_probe",
+        "runtime",
+        "weights"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/survey.py",
+      "sha256": "eed82021f536a763b74a9def13a1692336e8cc1e282847cca4f4b816613af3aa",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Read-only Worker census: prepare a catalogue, never install dispatchers.",
+      "direct_dependencies": [
+        "model_profile",
+        "model_roles",
+        "recipes",
+        "runtime",
+        "stack",
+        "stack_probe",
+        "survey_compare"
+      ],
+      "imported_by": [],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/survey_compare.py",
+      "sha256": "50a6a614af501224a55ddb398b52bd3e2f6e18faa4ccc0f50e59bc67d2af43f5",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Compare live targets with the exact c22 resolver, in the same Worker.",
+      "direct_dependencies": [
+        "model_roles",
+        "recipes",
+        "stack"
+      ],
+      "imported_by": [
+        "survey"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/target_filter.py",
+      "sha256": "5278ec90935cb803e4791c28a89d869c81f3fa9001917832dd1bff47b642c7b8",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Filters restrict discovered targets; they never introduce a target.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/three_channel_observer.py",
+      "sha256": "054d2012acfce0eb16547ca937bf518d8c76e27910b868a8da374bf2373f9005",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Dedicated read-only capture with separate dispatch, API and module channels.\n\nPython wrappers observe dynamic attribute calls only. Cached callables, C++\ninternals and graph replay remain explicit coverage limits, not inferred hits.",
+      "direct_dependencies": [
+        "contract_observer",
+        "environment"
+      ],
+      "imported_by": [],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/tp_execution_policy.py",
+      "sha256": "e78b78fe62daf45e780be7842cca85cd33d9bdf1bb356111a26b0eddf09cb901",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "TP2 no-DBO path guard, agreed by all ranks before the TP operation.",
+      "direct_dependencies": [
+        "daily_policy",
+        "daily_recovery",
+        "execution_policy",
+        "stack"
+      ],
+      "imported_by": [
+        "communication"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/unreviewed_path.py",
+      "sha256": "00af3f6a721239933d65a11151b1a03d8d7981ca7e146ad586e1c5691f2da578",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "A known runtime branch for which ownership/consumer adaptation is missing.",
+      "direct_dependencies": [],
+      "imported_by": [
+        "attention",
+        "component_registry",
+        "native",
+        "rope",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "sha256": "9ebeafa95bf7b120555021b0422d04d2a48e4ba3806e4fa2663ed7a0dd7546ac",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Private operands at the actual visual Conv3d, with original output geometry.",
+      "direct_dependencies": [
+        "effect_changes",
+        "primitives",
+        "quant",
+        "quant_trace"
+      ],
+      "imported_by": [
+        "collective_reference",
+        "communication",
+        "runtime",
+        "vision_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/vision_contract_join.py",
+      "sha256": "9509af240893deaaf32b31c840528d9f843807cb37d99cc0d0a1c71fa38ef65e",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Pure actual Conv3d operand/geometry and numeric-consumer joins.",
+      "direct_dependencies": [
+        "contract_dataflow",
+        "environment",
+        "foundation_binding",
+        "module_contracts",
+        "quant_contract_join",
+        "vision_contract_observer"
+      ],
+      "imported_by": [
+        "vision_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/vision_contract_observer.py",
+      "sha256": "4dfb035a915e568285c2f204169a420e6a378490a6af6537255b3cd3daa21417",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Explicit capture/survey entry; retain for diagnostic/qualification evidence; daily Runtime does not install this observer",
+      "module_description": "Readonly C10 operands and scalar options; no convolution substitution.",
+      "direct_dependencies": [
+        "contract_observer",
+        "quant_contract_observer"
+      ],
+      "imported_by": [
+        "vision_contract_join",
+        "vision_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/vision_contracts.py",
+      "sha256": "61c18e1c62658ffa510232650aeec5e3b88f707698569dba6c48725d0dfc09d4",
+      "category": "DIAGNOSTIC_OR_SHARED_HELPER",
+      "reason": "Dependency of diagnostic capture; may also expose shared helpers, so importing is not treated as active observation",
+      "module_description": "Live C10 and visual C01/C02 evidence, separate from fault mathematics.",
+      "direct_dependencies": [
+        "entry_contract_catalog",
+        "environment",
+        "foundation_binding",
+        "module_contracts",
+        "vision",
+        "vision_contract_join",
+        "vision_contract_observer"
+      ],
+      "imported_by": [
+        "contract_runtime",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/vocabulary_contract.py",
+      "sha256": "8a16e29f166acfe3141194f9209b2deb3ca7adc5c1c7ad70640f66e2e6599df0",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Actual N-rank vocabulary ownership, including both padded partitions.\n\nThis is metadata validation only. It does not change the vocabulary_zero\nhandler or silently extend it to added-vocabulary tokens.",
+      "direct_dependencies": [
+        "foundation_binding"
+      ],
+      "imported_by": [
+        "logits_contracts",
+        "parameter_contracts"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "sha256": "d911958aae2fa5afc759a15a51f9e7beeea30ca9e1e84a8c475ab3c7cc1078ad",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Acceptance evidence for owned parameter regions; no qualification grants.",
+      "direct_dependencies": [
+        "acceptance_trace",
+        "generic",
+        "primitives"
+      ],
+      "imported_by": [
+        "runtime",
+        "weights"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "sha256": "acbb2c0e51eb351b2a10e9b55a27d312cdca2495274703844470b508084a2418",
+      "category": "EXECUTION_PROOF",
+      "reason": "Execution/consumer/ownership/recovery evidence remains required; no retirement based on static support",
+      "module_description": "Owned parameter regions; all validation and backups precede the first write.",
+      "direct_dependencies": [
+        "generic",
+        "primitives",
+        "quant",
+        "stack",
+        "storage",
+        "weight_trace"
+      ],
+      "imported_by": [
+        "parameter_contracts",
+        "runtime"
+      ],
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_attention_alias_observer.py",
+      "sha256": "3996bdd9575c07fe0a86a4a8afd25eecc1cf3a4d05e23db224b1ee09fde939b2",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_attention_contract_observer.py",
+      "sha256": "9948ad816ca9a8f0e70b78f691663e98fcf23d547241defce5a26dcc60970c35",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_collective_contract_observer.py",
+      "sha256": "915e6ce11f8b251e538426a99f300d6a7635913c1f82120624498c91f1848fd8",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_contract_observer.py",
+      "sha256": "ef6c5ba281ce602b7128dac4ec9f1d75e0259090d6775acab819a5cddd8b0806",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_backend_observer.py",
+      "sha256": "62472cc156e9db3c13534da95afbc91dd34731ed7d49d16574cc6509256d7cdd",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_misdirect_observer.py",
+      "sha256": "ecd83d4ec8a99410b33bb578ad2cc797529a4ed2e6534a87d8cc70e0a96cd5d4",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_logits_contract_observer.py",
+      "sha256": "f7bb155288768c5475f10ac854c5122c15e2a8df2077df37480bc99c12db2576",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_logits_contracts.py",
+      "sha256": "ca07b0078f0d22ebf0c844cf0bdac732a5a855603adee68f89838667679a3213",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_hccl_contract.py",
+      "sha256": "516dae70a61ff4515301c6b5e0c7aabbea473b26c00cf4f85a7ba593556381b3",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_input_observer.py",
+      "sha256": "84b2fc74ff231cdd907a6a8bf2aa1b219b7b62679e3343412ede6abafc709388",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_input_pipeline.py",
+      "sha256": "01e8688f4adcb837f50eecd2a41b47c12a21f4c099e3072a5caa985e2d977477",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_lease_observer.py",
+      "sha256": "e3fe5e13fd76ad1f1ab1ec4aa61dcc493bec73713689db0043aefc4e24d4ad2e",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_row26_observer.py",
+      "sha256": "b0cd38db4a06a61f4f508b86dd1596c9dea2f3b956dc4ba751bf7ae96cb7e9ef",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_tail_observer.py",
+      "sha256": "4f39543275408dba1396e87f2ddca84be637da2864bed04b8b92b44361cc1627",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_p3_role_binding.py",
+      "sha256": "c6e99fc12aa8ad0e06aaae3db2275c1535badbc96f693fab26202d1a81038834",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_p3_role_observations.py",
+      "sha256": "2e12fdc86699b96cd32b576ce98a10da5256641ab4ff4e0bbfbf0d072cebc769",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_parameter_contracts.py",
+      "sha256": "a5e5a24a38651763d4b8f407d59fdd6df4819c9927f5efdaa6666c9f24930bb4",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_parameter_observer.py",
+      "sha256": "24d5637a0efb167c21244efea990b2a6bbc7c0e998954d4bffc46821d18e85bc",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_pre_rope_observer.py",
+      "sha256": "be79176d2e2cb185f76b08be178b8e5d8287cd357f8d4a7fa2be1c8ba88a76cb",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_quant_contract_capture.py",
+      "sha256": "c8f06a9efd6974d4d2bbab588ba5058465a83195ab39b3b3e4a68f2625f95512",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_quant_contract_options.py",
+      "sha256": "68e9817c4f5157dad6882ec3be0ef94fdebf5879f7713127ae2183657b8513f1",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_rope_contract_observer.py",
+      "sha256": "f0681452b255e90db8eac6d180108ac36bb3ae5a068a482154da4e2a17c702da",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_rope_contracts.py",
+      "sha256": "f122f5dce7c6088a9873c06cffafdfb77de65626cd815a3ce37f89055f1a0050",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_sampling_contract_observer.py",
+      "sha256": "4757332e3e6c95b3e4ba6c60bcaaa41b9c5b1a50a780a744a1bec47eb9f4c704",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_sampling_stream_observer.py",
+      "sha256": "5d3d75969615f85fd1bfb44d9132aa529b25e6ec4b93fe9f698070647b3b8319",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_survey.py",
+      "sha256": "1f466eae34a5091ef7c31996c279492919fa36117de9e1a7fc1b891449d1ecaa",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_three_channel_capture.py",
+      "sha256": "7aaa9898213e09b4d751c6194fd1b8b9b9a27ad50edd55f4c21ac23b670fc2cc",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_v1_qwen4_entry_rows.py",
+      "sha256": "7725b18d171dfe03ffd436ae38171fd5d95b2fb9a2731c9bd7b3fcc5d6e1b0e5",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    },
+    {
+      "path": "experiments/v11_20261206/test_vision_contract_observer.py",
+      "sha256": "6900e7076ebf1f391cab3696717792831ea6ba8174f5a9489980c2076a8958f9",
+      "category": "DEVELOPMENT_TEST",
+      "reason": "CPU tests for retained observation helpers; not installed as runtime hook",
+      "deleted": false
+    }
+  ],
+  "daily_change": "RoleBinder registry path disables trace-derived quant selection and structural role fallback; Runtime normal daily mode has no contract_store observer installation.",
+  "retained_boundaries": "Actual numeric consumption, owned-page lifetime and restoration are still execution evidence.",
+  "no_claim": "Static import reachability does not prove a hook is running; no files deleted; historical 85 count is not asserted."
+}

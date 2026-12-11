@@ -1,0 +1,48 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from p3_role_profiles import verify_long_prompt,merge_provenance
+
+
+class LongPromptTests(unittest.TestCase):
+    def test_same_manifest_hash_enriches_metadata_without_losing_other_sources(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'manifest.json'
+            path.write_text(json.dumps({'a19':{'sha256':'same','path':'/sealed/manifest'}}))
+            merged=merge_provenance(path,{'a19':{'sha256':'same'},'a06':{'sha256':'other'}})
+            self.assertEqual(merged['a19']['path'],'/sealed/manifest')
+            self.assertEqual(merged['a06']['sha256'],'other')
+            with self.assertRaisesRegex(AssertionError,'IDENTITY_DRIFT'):
+                merge_provenance(path,{'a19':{'sha256':'changed'}})
+            with self.assertRaisesRegex(AssertionError,'METADATA_DRIFT'):
+                merge_provenance(path,{'a19':{'sha256':'same','path':'/wrong/manifest'}})
+
+    def test_measured_threshold_and_count_required_before_inject(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            body=dict(model='acceptance',prompt=[1]*4100,max_tokens=4)
+            (root/'validation.json').write_text(json.dumps({'profiles':{'8k':{'request':body}}}))
+            (root/'rope8k-tokenize-request.json').write_text(json.dumps(dict(model='acceptance',prompt='sealed long prompt',add_special_tokens=True)))
+            calls=[]
+            def request(path,body,timeout):
+                calls.append((path,body,timeout));return dict(count=4100,tokens=[1]*4100)
+            verify_long_prompt(root,request)
+            self.assertEqual(calls[0][0],'/tokenize')
+            self.assertTrue(calls[0][1]['add_special_tokens'])
+            self.assertTrue((root/'rope8k-tokenize.json').exists())
+            for count in (32,4096,8190):
+                with self.assertRaisesRegex(AssertionError,'THRESHOLD_OR_CONTEXT'):
+                    verify_long_prompt(root,lambda *a,**k:dict(count=count,tokens=[1]*count))
+            with self.assertRaisesRegex(AssertionError,'COUNT_MISMATCH'):
+                verify_long_prompt(root,lambda *a,**k:dict(count=4100,tokens=[1]))
+            with self.assertRaisesRegex(AssertionError,'TOKENIZER_IDENTITY_DRIFT'):
+                verify_long_prompt(root,lambda *a,**k:dict(count=4100,tokens=[2]*4100))
+
+    def test_other_profiles_do_not_generate_extra_request(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder)/'validation.json').write_text(json.dumps(dict(profiles={'text':{}})))
+            verify_long_prompt(folder,lambda *a,**k:self.fail('unexpected request'))
+
+
+if __name__=='__main__':unittest.main()
