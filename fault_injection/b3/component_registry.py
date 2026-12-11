@@ -48,8 +48,12 @@ class ComponentRegistry:
                     head=getattr(language,'lm_head',None)
                     if head is None or type(head).__name__=='PPMissingLayer':
                         raise UnreviewedPath('M2_LM_HEAD_NOT_ON_THIS_STAGE')
+                elif requirement in ('dense_unquantized_glm_mlp','dense_unquantized_glm_mlp_helper'):
+                    from .dense_mlp_protocol import check
+                    check(self,decoder,helper=requirement.endswith('_helper'))
                 else:raise UnreviewedPath('M2_ROLE_RUNTIME_REQUIREMENT_UNKNOWN:'+requirement)
             value=dict(value,model_wiring=declaration)
+            if declaration.get('protocols'):value['protocols']=declaration['protocols']
             self.model_checked=True
         return value
 
