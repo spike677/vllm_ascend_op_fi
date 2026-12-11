@@ -216,7 +216,7 @@
       "binding": "complete dense decoder with layer_scale/SP disabled; exact full-attention target set, actual backend and effective callables",
       "recovery": "Lease the complete contiguous residual, copy same-layer/same-step FIA output into its prefix, call real add-RMSNorm once, prove no legal in-place output aliases the residual, then restore exact bytes and release Native leases. Drain and reset contaminated full-attention/GDN request state or rebuild.",
       "conditions": [
-        "current row26 implementation requires source width 3072 and residual width 5120; reject any different actual geometry",
+        "row26 binds FIA source width from actual backend num_heads times head_size, cross-checks parent geometry, and binds residual width from actual post-attention norm weight; require source width at most residual width and exact live tensor layouts",
         "one request, matching actual rows and separate source/residual storage",
         "Native library trusted SHA/ABI and bounded lease budget"
       ],
@@ -861,7 +861,7 @@
       "binding": "complete dense decoder with layer_scale/SP disabled; exact full-attention target set, actual backend and effective callables",
       "recovery": "Lease the complete contiguous residual, copy same-layer/same-step FIA output into its prefix, call real add-RMSNorm once, prove no legal in-place output aliases the residual, then restore exact bytes and release Native leases. Drain and reset contaminated full-attention/GDN request state or rebuild.",
       "conditions": [
-        "current row26 implementation requires source width 3072 and residual width 5120; reject any different actual geometry",
+        "row26 binds FIA source width from actual backend num_heads times head_size, cross-checks parent geometry, and binds residual width from actual post-attention norm weight; require source width at most residual width and exact live tensor layouts",
         "one request, matching actual rows and separate source/residual storage",
         "Native library trusted SHA/ABI and bounded lease budget"
       ],

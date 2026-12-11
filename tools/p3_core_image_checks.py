@@ -20,8 +20,9 @@ def main(root):
     for module in ('test_matmul_sample','test_matmul_transport','test_composition_prediction','test_v3_generated_wiring',
                    'test_dense_mlp_protocol','test_paged_kv_protocol','test_head_protocol','test_sampling_protocol',
                    'test_variant_composition','test_native_kv_protocol','test_last_projection_protocol',
-                   'test_control_topology','test_mla_reader_reset','test_mla_new_reader','test_mla_norm_protocol','test_v2_v3_join','test_mla_weight_protocol','test_mla_module_protocol','test_collective_protocol','test_mla_local_protocol','test_qwen_hc_protocol'):
+                   'test_control_topology','test_mla_reader_reset','test_mla_new_reader','test_mla_norm_protocol','test_v2_v3_join','test_mla_weight_protocol','test_mla_module_protocol','test_collective_protocol','test_mla_local_protocol','test_qwen_hc_protocol','test_qwen_qsa_protocol','test_r1_path_restrictions','test_runtime_candidate','test_qwen_attention_protocol','test_native_row26_fragment','test_native_row26_observer','test_native_row26_contracts','test_030_runtime_paths'):
         if (root/'source/experiments/v11_20261206'/ (module+'.py')).is_file():selected.append(module)
+    if (root/'source/experiments/b3_full_20261205/test_row26.py').is_file():selected.append('test_row26')
     suite=unittest.defaultTestLoader.loadTestsFromNames(selected);result=unittest.TextTestRunner(verbosity=2).run(suite)
     report['p3_core']=dict(tests=result.testsRun,failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped),
         seconds=time.monotonic()-start,test_selection=selected,archive_replay_scope='already covered locally; not copied into installed image')

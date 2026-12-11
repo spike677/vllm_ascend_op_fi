@@ -32,6 +32,7 @@ def main():
     ss={s:calls(tree,s,IMAGES[image]) for s in symbols}
     g=compose(dict(root=root,image_digest=IMAGES[image],source_files={},classes=[],calls=[],data_flow=[]),list(ss.values()))
     refs=[evidence(tree,s) for s in symbols+[root,'vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock']]
+    refs.append(evidence(tree,'vllm_ascend.patch.platform.patch_qwen4_config.Qwen4MoeConfig.from_dict'))
     for r in refs:g['source_files'][r['path']]=r['sha256']
     producer=next(x for x in ss[layer]['calls'] if x['callee']=='self.mlp' and not x['keywords'])
     consumers=[x for x in ss[layer]['calls'] if x['callee'] in ('attn_hc.combine','attn_hc.combine_and_mix')]

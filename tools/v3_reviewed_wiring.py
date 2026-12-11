@@ -85,7 +85,8 @@ def augment(image, roles, declarations):
         if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.full_attention_backend') or review.get('runtime_requirement') in ('glm_native_vtail','glm_last_projection','mla_projection_weight','mla_local_projections'):
             components={b['component'] for b in review['boundaries'].values()}
             proof['protocols']=[s for s in selected_specs if s['image']==image and s['component'] in components]
-            if role in ('decoder.mlp_output','decoder.swiglu_output') and review.get('runtime_requirement') not in ('mla_module_outputs','mla_local_projections','qwen_dense_decoder'):
+            if role in ('decoder.mlp_output','decoder.swiglu_output') and not review.get('runtime_requirement'):
+                assert model=='vllm.model_executor.models.glm4.Glm4ForCausalLM','V3_EXPLICIT_MLP_PROTOCOL_REQUIRED'
                 proof['runtime_requirements']=['dense_unquantized_glm_mlp_helper' if image=='qwen4' else 'dense_unquantized_glm_mlp']
             for spec in proof['protocols']:
                 for ref in spec['source_evidence']:

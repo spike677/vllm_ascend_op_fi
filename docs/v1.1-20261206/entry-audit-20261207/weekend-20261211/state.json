@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T16:27:05.333009+00:00",
+  "updated_at": "2026-12-12T01:05:31.532178+08:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "IN_PROGRESS",
@@ -9,32 +9,34 @@
   "A5": "PENDING",
   "B": {
     "status": "IN_PROGRESS",
-    "last_window": "w64",
+    "last_window": "w66",
     "next_stage": "Qwen4 MoE output and HC proxy source/runtime review",
     "hc_moe_candidate": {
-      "revision": "p3-core-hc-moe-r2-20261212",
-      "source_commit": "992060cf",
-      "status": "NPU_W64_RUNNING",
-      "cpu": 1090,
+      "revision": "p3-core-qwen-live-r5-20261212",
+      "source_commit": "b00904f4",
+      "status": "NPU_W66_RUNNING",
+      "cpu": 1101,
       "skipped": 4,
       "installed": {
         "026": {
           "base": 17,
-          "core": 233,
+          "core": 280,
           "errors": 0,
-          "sha256": "9ed495b3c7d4d845ed28b70851d42acdf498a57ab143050a9de848fef3b2b667"
+          "sha256": "601a0e6a2d416a84bf8ed0429eddb0aa5188f86f5685e5189aebe0f2c038e11e"
         },
         "qwen4": {
           "base": 17,
-          "core": 233,
+          "core": 280,
           "errors": 0,
-          "sha256": "3395a5c41c9504c1cd5e3a08467c0ffd26c3238dbe7b0538778e7832809e43fb"
+          "sha256": "3cddbe44465183b205546711f353d2977a541257cae28a29e27ca3b8d7549323"
         }
-      }
+      },
+      "source_manifest_sha256": "868593a42dffff47a7e9bb53e0f6e82444f50dcd6eb3a76d149fff2f4cfb2c5b",
+      "wheel_sha256": "0951ec9cf5fd5df0683ced2aa7ec0464ed9f83bac5ffbe839d7d5f0b831d64d8"
     }
   },
   "C2": "CONTROL_TOPOLOGY_CPU_PASSED_REMAINING_IN_PROGRESS",
-  "C3": "PENDING",
+  "C3": "IN_PROGRESS",
   "D": "WAIT_A4",
   "E": {
     "status": "030_POST2_A3_PULL_TIMEOUT_NO_DELETION",
@@ -704,17 +706,76 @@
     "new_v2_glm_npu_windows_allowed": false
   },
   "w64": {
+    "status": "STARTUP_FAILED_BEFORE_INJECTION",
+    "first_error": "SHARED_PREPARED_TARGET_COHORT_INCOMPLETE",
+    "window_seconds": 464.56455318199005,
+    "review_sha256": "89f5aac5973c0a01b00f3634cb7e00f9d0c9fd0afa640dabe42e674499ccf292",
+    "archive": {
+      "path": "/home/dcat-q38-full-20261201/daily-20261209/w64-originals.tar.gz",
+      "sha256": "37f56b5a546b62bcca14b859badab274d9ba14b8e5599a6a3738298d05b5a85a",
+      "files": 16
+    },
+    "qualification_granted": false
+  },
+  "w65": {
+    "status": "STARTUP_FAILED_BEFORE_INJECTION",
+    "retry_of": "w64",
+    "reason": "Per-recipe shared-input preflight; final complete-cohort installation guard retained",
+    "controller_pid": 3194687,
+    "source_manifest_sha256": "6b2ec2d777ba3c00014b59dae1c2872b2bf0960e4056463802f5aca74d200ef3",
+    "first_error": "TP_DBO_STARTUP_UNPROVEN",
+    "window_seconds": 476.59,
+    "role_executed_count": 0,
+    "review_sha256": "217200b1b650d031f5794cce5db728e1ef9d8760cdaedc1d7795d7d02c530b7d",
+    "isolation_released": true
+  },
+  "C3_row26": {
+    "status": "CPU_AND_BOTH_IMAGE_INSTALL_PASSED_NPU_PENDING",
+    "source_commit": "f73b1ae2",
+    "implementation_commit": "e6a4e30d",
+    "candidate": "p3-core-c3-row26-r2-20261212",
+    "source_manifest_sha256": "df58220da0b4c6fb69dee7795701a8875d7ee8b111631f8ccfec5af490d16192",
+    "cpu": 1098,
+    "skipped": 4,
+    "npu_verified": false,
+    "qualification_granted": false,
+    "installed": {
+      "026": {
+        "base": 17,
+        "core": 269,
+        "errors": 0,
+        "skipped": 0
+      },
+      "qwen4": {
+        "base": 17,
+        "core": 269,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "hc_recovery_budget": {
+    "initial_window": "w64",
+    "reasoned_retry": "w65",
+    "remaining_rebuilds": 0,
+    "automatic_further_retry": false
+  },
+  "w66": {
     "prepared": true,
-    "home_free_bytes": 106852470784,
+    "home_free_bytes": 106262679552,
     "started": true,
-    "controller_pid": 3086138,
-    "window": "w64",
+    "controller_pid": 3337800,
+    "window": "w66",
     "profile": "qwen4",
     "measure_validation4": false,
     "group": "variants",
-    "candidate": "p3-core-hc-moe-r2-20261212",
+    "candidate": "p3-core-qwen-live-r5-20261212",
     "model": "qwen4",
     "controller_sha256": "6e654bed3e1c4dd1262acb941b73af798c41b6f57a6bd07341fd5401b2dde1f3",
-    "source_manifest_sha256": "6f43988d02b6d9b559cebbc446411672c434e14d1ccab7cd73e69bdad4dbea5e"
+    "source_manifest_sha256": "868593a42dffff47a7e9bb53e0f6e82444f50dcd6eb3a76d149fff2f4cfb2c5b",
+    "status": "RUNNING",
+    "rebuild_of": "w64",
+    "retry_of": "w65",
+    "further_retry_allowed": false
   }
 }

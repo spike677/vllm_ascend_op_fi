@@ -32,6 +32,7 @@ def main():
         helper+'prepare_qsa_dynamic_quant',helper+'qsa_dynamic_quant_prefix',helper+'can_reuse_qsa_dynamic_quant',helper+'can_fuse_qsa_separate_projection_prepare',
         scheme+'.prepare_input_for_overlap',scheme+'.apply',upstream+'.forward','vllm.model_executor.models.qwen3_next.Qwen3NextAttention._project_qkv_gate']
     refs=[evidence(tree,s) for s in symbols+[root,'vllm.models.qwen4_exp.amd.qsa_indexer.QSAIndexer.__init__','vllm_ascend.ops.linear.AscendQKVParallelLinear.forward','vllm_ascend.ops.linear.AscendReplicatedLinear.forward']]
+    refs.append(evidence(tree,'vllm_ascend.patch.platform.patch_qwen4_config.Qwen4MoeConfig.from_dict'))
     g=dict(root=root,image_digest=IMAGES[image],source_files={},classes=[],calls=[],data_flow=[])
     slices={s:calls(tree,s,IMAGES[image]) for s in symbols};g=compose(g,list(slices.values()))
     for r in refs:g['source_files'][r['path']]=r['sha256']
