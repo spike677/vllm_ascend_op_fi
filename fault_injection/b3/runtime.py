@@ -78,7 +78,7 @@ class Consumption(TorchDispatchMode):
         from .daily_policy import enabled, warn
         if pending and enabled(r):
             from .daily_consumers import known
-            from .reviewed_component_readers import select
+            from .mla_component_reader import select
             numeric = select(r,func._schema,args,kwargs)
             if numeric is not None:
                 readers = {pointer(t) for t in tensors(numeric)}

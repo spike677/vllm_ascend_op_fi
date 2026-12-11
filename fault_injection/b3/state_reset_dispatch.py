@@ -1,6 +1,6 @@
 """Select the reviewed request-state adapter without broadening old specs."""
 def reset(runtime,payload):
-    from . import request_state_reset, qsa_state_reset
+    from . import request_state_reset, qsa_state_reset, mla_state_reset
     context=runtime.runner.compilation_config.static_forward_context
     qsa_owner=False
     for owner in context.values():
@@ -9,4 +9,8 @@ def reset(runtime,payload):
             qsa_owner=True
             break
     adapter=qsa_state_reset if qsa_owner else request_state_reset
+    if not qsa_owner and any((type(o).__module__,type(o).__name__)==
+            ('vllm.model_executor.layers.attention.mla_attention','MLAAttention')
+            for o in context.values()):
+        adapter=mla_state_reset
     return adapter.reset(runtime,payload)
