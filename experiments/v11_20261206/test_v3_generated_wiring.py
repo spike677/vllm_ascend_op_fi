@@ -22,10 +22,23 @@ class Tests(unittest.TestCase):
 
     def test_glm_other_roles_are_not_promoted_by_model_presence(self):
         for image in REGISTRY['images'].values():
-            self.assertEqual(set(image['model_role_wiring'][MODEL]),{ROLE,'decoder.mlp_output','decoder.swiglu_output'})
+            self.assertEqual(set(image['model_role_wiring'][MODEL]),{ROLE,'decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation'})
             wiring=image['model_role_wiring'][MODEL][ROLE]
             self.assertEqual(wiring['binding_scope'],['layers',['input_layernorm','post_attention_layernorm']])
             self.assertTrue(any(r['path'].endswith('/glm4.py') for r in wiring['source_evidence']))
+
+    def test_generic_activation_covers_four_modules_and_seven_variants(self):
+        for image in REGISTRY['images'].values():
+            role='decoder.generic_activation'
+            wiring=image['model_role_wiring'][MODEL][role]
+            self.assertEqual(len(wiring['reviewed_internal_names']),7)
+            self.assertEqual(wiring['binding_scope'],['layers',['input_layernorm','post_attention_layernorm','mlp','self_attn|linear_attn']])
+            protocol=wiring['protocols'][0]
+            self.assertEqual(len(protocol['consumers']),4)
+            self.assertTrue(any('self.self_attn hidden output' in value for value in protocol['consumers']))
+            impl=image['roles'][role]['implementations']
+            self.assertIn('vllm.model_executor.models.glm4.Glm4Attention',impl)
+            self.assertIn('vllm.model_executor.models.llama.LlamaMLP',impl)
 
     def test_variant_review_is_exact_and_precedes_composition(self):
         from unittest.mock import patch
