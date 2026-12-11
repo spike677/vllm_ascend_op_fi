@@ -13,7 +13,7 @@ SOURCES = {
 }
 
 def supplement(image,rules):
-    if rules is None:return None
+    if rules is None or image not in SOURCES:return rules
     sources=dict(rules['sources'])
     for path,digest in SOURCES.get(image,{}).items():
         if path in sources and sources[path]!=digest:raise ValueError('M2_REVIEWED_SOURCE_CONFLICT:'+path)

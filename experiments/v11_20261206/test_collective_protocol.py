@@ -41,6 +41,7 @@ class CollectiveProtocolTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'CONFLICT'):supplement(image,{'sources':{first:'bad'}})
         self.assertEqual(supplement('foreign',{'sources':{}}),{'sources':{}})
         self.assertIsNone(supplement('foreign',None))
+        self.assertEqual(supplement('foreign',{'roles':{}}),{'roles':{}})
 
     def test_actual_noncontiguous_tp_members_and_inherited_communicator(self):
         reg,runner,group=make();protocol.check(reg,runner,group,actual_group=group)
