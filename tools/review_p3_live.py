@@ -127,11 +127,11 @@ def review_cleanup(root,internal,reply,members,bootstrap_path,kind):
     return physical
 
 
-def roles(root):
+def roles(root,summary=None):
     from fault_injection.b3.recipes import recipe
     from p3_live_checks import physical_recovery,actual_members,audit_members
     results=[]
-    summary=read(root/'p3-role-trials/summary.json')
+    if summary is None:summary=read(root/'p3-role-trials/summary.json')
     if summary.get('coverage_kind')=='NAMED_VARIANTS_ISOLATED_SITES':
         from review_p3_isolated import review
         return review(root,summary)
@@ -214,13 +214,33 @@ def main():
         assert path.resolve().is_relative_to(root.resolve()) and sha(path)==h,'ORIGINAL_SHA:'+name
     context_files=('installed-identity.json','launch.json','validation.json','controller-identity.json',
                    'actual-workers.json','output-calibration.json')
+    interrupted=state['status']=='FAILED'
+    partial=None;unfinished=[]
+    if interrupted:
+        from fault_injection.b3.entry_contract_catalog import REGISTRY
+        from fault_injection.b3.recipes import recipe
+        partial=dict(results=[],remaining_roles={},coverage_kind='INTERRUPTED_ROLE_WINDOW')
+        for internal,entry in REGISTRY['recipes'].items():
+            path=root/'p3-role-trials'/(internal+'.json')
+            if not path.exists():continue
+            reply=read(path);role=recipe(internal)[0]['scope']
+            if reply.get('exit_code')==0:
+                partial['results'].append(dict(role=role,internal_name=internal,public_name=entry['public_name']))
+            else:unfinished.append(dict(internal_name=internal,public_name=entry['public_name'],
+                exit_code=reply.get('exit_code'),code=reply.get('code'),
+                recovery_required=reply.get('recovery_required'),receipt_sha256=sha(path),status='NOT_PASSED'))
     result=dict(window=a.window,source_manifest_sha256=daily.MANIFEST,candidate=revision,
-        context=dict(profile=state['profile'],model='Qwen3.8 original artifact; profile qwen4 selects the image, not the model',
+        context=dict(profile=state['profile'],model=state.get('model','Qwen3.8 original artifact; profile qwen4 selects the image, not the model'),
             criteria=state.get('output_recovery_policy','historical candidate criteria preserved'),
             files={name:dict(sha256=sha(root/name),archive_path=name) for name in context_files if (root/name).exists()},
             request_set='installed validation.json per recipe; not interchangeable with historical daily 16-request cycles'),
-        roles=roles(root),qualification_granted=False)
-    if not state.get('role_only'):result['daily']=daily.review(root,allow_interrupted=True)
+        roles=roles(root,partial),qualification_granted=False)
+    if interrupted:
+        result.update(status='INTERRUPTED_PARTIAL_EVIDENCE',first_error=state.get('first_error'),
+            role_executed_count=len(result['roles']['results'])+len(unfinished),
+            role_passed_count=len(result['roles']['results']),not_passed=unfinished,
+            final_service_recovery_proven=False,remaining_execution_required=True)
+    elif not state.get('role_only'):result['daily']=daily.review(root,allow_interrupted=True)
     else:
         assert state['status'] in ('PASSED','COMPLETED_WITH_ROLE_FAILURES','WINDOW_BUDGET_CHECKPOINT') and not state['fault_active'] and not state.get('recovery_required')
         from p3_live_checks import actual_members,audit_members

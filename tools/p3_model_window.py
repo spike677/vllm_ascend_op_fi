@@ -1,0 +1,35 @@
+"""Explicit image/model separation for source-reviewed development windows."""
+from pathlib import Path
+import hashlib,json
+
+MODELS={
+    'qwen38':('/home/models/Eco-Tech/Qwen3.8-27B-w8a8','Qwen3_5ForConditionalGeneration'),
+    'qwen4':('/home/dcat-q38-full-20261201/qwen4-s0-20261208/model','Qwen4MoeForConditionalGeneration'),
+}
+
+def select(model,image_profile,names):
+    if model not in MODELS:raise ValueError('UNKNOWN_WINDOW_MODEL')
+    if model=='qwen4':
+        if image_profile!='qwen4':raise ValueError('QWEN4_IMAGE_REQUIRED')
+        if not names or any(n.startswith('vision.') or n=='rope.position_clip' for n in names):
+            raise ValueError('QWEN4_M3_EXPLICIT_TEXT_SCOPE_REQUIRED')
+    return MODELS[model][0]
+
+def configure_args(args,model):
+    if model=='qwen38':return list(args)
+    result=list(args);i=result.index('--limit-mm-per-prompt')
+    result[i+1]='{"image":0,"video":0}'
+    result.append('--language-model-only')
+    return result
+
+def record(model,root):
+    folder=Path(MODELS[model][0]);config=folder/'config.json';raw=config.read_bytes()
+    value=json.loads(raw);architectures=value.get('architectures',[])
+    # Qwen3.8's deployment name is historical; its exact architecture is
+    # recorded from the immutable config rather than inferred from the name.
+    if model=='qwen4' and architectures!=[MODELS[model][1]]:
+        raise ValueError('WINDOW_MODEL_ARCHITECTURE_CHANGED')
+    result=dict(model=model,readonly_path=str(folder),architectures=architectures,
+        config_sha256=hashlib.sha256(raw).hexdigest(),model_mount='read_only')
+    (Path(root)/'model-selection.json').write_text(json.dumps(result,indent=2)+'\n')
+    return result

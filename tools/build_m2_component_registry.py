@@ -90,6 +90,9 @@ def compile_rules(product):
         if image == '026':
             # qwen3_next imports Qwen2MoeMLP as Qwen3NextMLP in this image.
             effective_types['mlp'] = ('vllm.model_executor.models.qwen2_moe', ('Qwen2MoeMLP',))
+        if image == 'qwen4':
+            module,names=effective_types['linear']
+            effective_types['linear']=(module,(*names,'AscendReplicatedLinear'))
         for family, (module, names) in effective_types.items():
             path = module.replace('.', '/') + '.py'
             source = SOURCE / image / path
@@ -118,7 +121,7 @@ def compile_rules(product):
                 qualification_granted=False)
 
 
-def main(destination):
+def main(destination, report_name='m2-registry-build-20261211.json'):
     result = compile_rules(destination)
     path = Path(destination) / 'fault_injection/b3/component_rules.py'
     path.write_text('"""Generated from SHA-verified M1 evidence. Do not edit by hand."""\nREGISTRY = '
@@ -126,9 +129,10 @@ def main(destination):
     report = dict(schema=result['schema'], input_sha256=result['input_sha256'],
         output_sha256=sha(path), images={d: dict(profile=v['profile'], roles=len(v['roles']),
         protocols=len(v['protocols'])) for d, v in result['images'].items()}, qualification_granted=False)
-    (DOC / 'm2-registry-build-20261211.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf8')
+    assert Path(report_name).name==report_name and report_name.endswith('.json')
+    (DOC / report_name).write_text(json.dumps(report, indent=2) + '\n', encoding='utf8')
     print(json.dumps(report))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1],*(sys.argv[2:]))

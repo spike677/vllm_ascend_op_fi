@@ -1,0 +1,383 @@
+{
+  "window": "w43",
+  "source_manifest_sha256": "b0e78bbc76b132aee672b992b342172dcee1cf40eaf97b5e597a682feada91a8",
+  "candidate": "p3-core-m2b-r5-20261211",
+  "context": {
+    "profile": "qwen4",
+    "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+    "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+    "files": {
+      "installed-identity.json": {
+        "sha256": "80726bdd3b9fb76f2a7268d67ac616eaf2c1b3eebb7a7b226474e831d131d4fd",
+        "archive_path": "installed-identity.json"
+      },
+      "launch.json": {
+        "sha256": "fd7a5ea2963ef8168fa4817eafa426fede0c0918bc4513279292f5318d5a72e7",
+        "archive_path": "launch.json"
+      },
+      "validation.json": {
+        "sha256": "ba6215b5e1b12f760657a4c21fd9a56e44f9805ca17769078af8af1bcad088cf",
+        "archive_path": "validation.json"
+      },
+      "controller-identity.json": {
+        "sha256": "09adebaf83694a3a58af3dcefb97d234a57cf8714d8b1c8f9ca1f8c9497cf02b",
+        "archive_path": "controller-identity.json"
+      },
+      "actual-workers.json": {
+        "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+        "archive_path": "actual-workers.json"
+      }
+    },
+    "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+  },
+  "roles": {
+    "results": [
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "public_name": "quant.batch_scale_crowding",
+        "internal_name": "b3.row10.batch_scale_crowding",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky appears blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "The\n\n \u2014 the",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 1,
+              "baseline": {
+                "index": 1,
+                "text": "Le rapide renard",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 1,
+                "text": " \u3002\n\n\n",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 2,
+              "baseline": {
+                "index": 2,
+                "text": "To determine the next",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 2,
+                "text": ":which ... or",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 3,
+              "baseline": {
+                "index": 3,
+                "text": "I cannot provide the",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 3,
+                "text": ". or\n\n\n\n",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 4,
+              "baseline": {
+                "index": 4,
+                "text": "1776",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 4,
+                "text": "  (3]",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 5,
+              "baseline": {
+                "index": 5,
+                "text": "4, 1",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 5,
+                "text": ".fo\n\n",
+                "message": null,
+                "finish_reason": "stop"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 6,
+              "baseline": {
+                "index": 6,
+                "text": "The pattern consists of",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 6,
+                "text": ",\n6b",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 7,
+              "baseline": {
+                "index": 7,
+                "text": "After the rain stopped",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 7,
+                "text": " thega)",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 8,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 384,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "635f99587bbba765c74c5d07d738334672468898da12c714b1e981fd62883c40"
+      },
+      {
+        "role": "decoder.lm_head",
+        "public_name": "lm_head.vocabulary_collapse",
+        "internal_name": "b3.row12.vocabulary_collapse",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky appears blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "The sky appears blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": false
+            }
+          ],
+          "changed_answers": 0,
+          "answer_assessment": "NO_ANSWER_DEGRADATION_OBSERVED_IN_THIS_SAMPLE",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 2,
+        "physical": {
+          "required": true,
+          "checked": true,
+          "ranks": [
+            {
+              "rank": 0,
+              "proofs": 1,
+              "bytes": 30720
+            },
+            {
+              "rank": 1,
+              "proofs": 0,
+              "bytes": 0
+            }
+          ]
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "82dfd20ab92fd0a689271cd1239df11577ea80f820d4f6a205b86a4960cd2012"
+      },
+      {
+        "role": "attention.full_attention_backend",
+        "public_name": "attention.alias_write_loss",
+        "internal_name": "b3.row15.alias_write_loss",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": true,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "PASSED",
+        "positions": 32,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "602c9c6728b17fb3ea7532fbb92b536314381e4f18d48cf4add947211093aa86"
+      },
+      {
+        "role": "vision.patch_conv3d",
+        "public_name": "vision.compute_precision",
+        "internal_name": "b3.row16.visual_compute_precision",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": null,
+                "message": {
+                  "role": "assistant",
+                  "content": " Blue, green,",
+                  "refusal": null,
+                  "audio": null,
+                  "function_call": null,
+                  "reasoning": null
+                },
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": null,
+                "message": {
+                  "role": "assistant",
+                  "content": " purple, blue,",
+                  "refusal": null,
+                  "audio": null,
+                  "function_call": null,
+                  "reasoning": null
+                },
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 2,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "63d2f7a9d45fc114891dbcab1cfcf216083c6f9bc46889374d2eda43d8b0cd4d"
+      },
+      {
+        "role": "decoder.input_and_post_attention_norm",
+        "public_name": "norm.output_gain",
+        "internal_name": "b3.row18.norm_output",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky appears blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "\u5f52\u529f\u4e8e\u5c0b\u767d\u8863\u06af\u06cc\u0631",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 256,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "bitwise",
+        "receipt_sha256": "83981b96e19715fca7fbaf2e8b83f5a5bd7bc007f46aef800c7d21a6537bad5f"
+      }
+    ],
+    "coverage_kind": "INTERRUPTED_ROLE_WINDOW",
+    "remaining_roles": {},
+    "qualification_granted": false
+  },
+  "qualification_granted": false,
+  "status": "INTERRUPTED_PARTIAL_EVIDENCE",
+  "first_error": "KeyError:'inject'",
+  "role_executed_count": 7,
+  "role_passed_count": 5,
+  "not_passed": [
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "exit_code": 4,
+      "code": null,
+      "recovery_required": null,
+      "receipt_sha256": "6fd9919c7b80c8b7c6dc949fba883d5eef1f502eccc43fe904564e9403e7c8cf",
+      "status": "NOT_PASSED"
+    },
+    {
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "public_name": "weight.sign_corruption",
+      "exit_code": 5,
+      "code": "",
+      "recovery_required": true,
+      "receipt_sha256": "83339e2a4793ef74f9419a40574a267c050c73d9027ab7f5287f59b2ddf5422c",
+      "status": "NOT_PASSED"
+    }
+  ],
+  "final_service_recovery_proven": false,
+  "remaining_execution_required": true
+}

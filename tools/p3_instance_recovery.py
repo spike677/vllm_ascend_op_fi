@@ -13,7 +13,15 @@ def rebuild_after_trial(w,m,reply,internal,bindings,restart,*,recovery_label=Non
     old_boots={str(row['rank']):row['value']['boot_id'] for row in bindings['results']}
     config=json.loads((Path(w.ROOT)/'validation.json').read_bytes())
     profile=config['recipes'][internal];plan=config['profiles'][profile]
-    envelope=reply['inject']['verification']['calibration']
+    envelope=reply.get('inject',{}).get('verification',{}).get('calibration')
+    if envelope is None:
+        # An enable RPC can time out before the trial envelope is returned.
+        # Retain that first receipt; never turn it into a KeyError or invent
+        # a pre-fault baseline for the reconstruction proof.
+        w.save('p3-role-trials/'+internal+'-recovery-unavailable.json',dict(
+            original_reply=reply,reason='PREFAULT_CALIBRATION_NOT_RETURNED',
+            recovery_proven=False,next_action='stop_instance_and_start_new_window'))
+        raise RuntimeError('P3_TRIAL_RECOVERY_UNAVAILABLE:'+str(reply.get('code') or 'ORIGINAL_CONTROL_FAILURE'))
     folder='p3-role-trials/'+(recovery_label or internal)+'-recovery'
     (Path(w.ROOT)/folder).mkdir(parents=True, exist_ok=True)
     events=[]

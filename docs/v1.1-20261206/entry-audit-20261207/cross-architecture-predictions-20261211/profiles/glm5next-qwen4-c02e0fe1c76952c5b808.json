@@ -1,0 +1,840 @@
+{
+  "schema": "dcat.auto-composed-profile-proposal.v1",
+  "status": "UNREVIEWED_AUTO_COMPOSED_PENDING_BOUNDARY_REVIEW",
+  "implementation": "vllm_ascend.models.glm5next.model:Glm5NextForCausalLM",
+  "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "graph_sha256": "f1f30b88b5fe99bbf04df242217582b9ddf92fe36320ea2cba19c0c045a1bef3",
+  "component_candidates": [
+    {
+      "role": "attention.output_projection",
+      "internal_name": "b3.row2.weight_requant",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "attention.output_projection",
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "decoder.swiglu_output",
+      "internal_name": "b3.row3.activation_precision",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.activation.AscendSiluAndMul",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "ade25ace4722c1ae01c684fc914135c2ef6bbd901958afa5e83614d86e30271d"
+        }
+      ]
+    },
+    {
+      "role": "attention.rope",
+      "internal_name": "b3.row6.position_clip",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.rotary_embedding.AscendMRotaryEmbedding",
+          "path": "vllm_ascend/ops/rotary_embedding.py",
+          "sha256": "054adc3c7be19fb4b2bfa1bab392e18cd56cda8f4bb698857888074a041bdc4c"
+        }
+      ]
+    },
+    {
+      "role": "decoder.dynamic_quant_projection",
+      "internal_name": "b3.row7.projection_input_loss",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "decoder.dynamic_quant_projection",
+      "internal_name": "b3.row9.quant_saturation",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "decoder.dynamic_quant_projection",
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "decoder.dynamic_quant_projection",
+      "internal_name": "b3.row10.scale_overestimate",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "decoder.dynamic_quant_projection",
+      "internal_name": "b3.row11.activation_requant",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "decoder.lm_head",
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.vocab_parallel_embedding.AscendParallelLMHead",
+          "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+          "sha256": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+        }
+      ]
+    },
+    {
+      "role": "decoder.input_and_post_attention_norm",
+      "internal_name": "b3.row18.norm_output",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ]
+    },
+    {
+      "role": "decoder.lm_head",
+      "internal_name": "b3.row19.accumulation_precision",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.vocab_parallel_embedding.AscendParallelLMHead",
+          "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+          "sha256": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+        }
+      ]
+    },
+    {
+      "role": "decoder.native_residual_projection",
+      "internal_name": "b3.row20.input_buffer_swap",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "attention.output_projection",
+      "internal_name": "b3.row21.weight_scale_corruption",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "attention.rope",
+      "internal_name": "b3.row22.position_row_swap",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.rotary_embedding.AscendMRotaryEmbedding",
+          "path": "vllm_ascend/ops/rotary_embedding.py",
+          "sha256": "054adc3c7be19fb4b2bfa1bab392e18cd56cda8f4bb698857888074a041bdc4c"
+        }
+      ]
+    },
+    {
+      "role": "decoder.final_mlp_output_projection.last_valid_token",
+      "internal_name": "b3.row23.nonfinite_projection",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "decoder.input_and_post_attention_norm",
+      "internal_name": "b3.row30.norm_variance_over",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ]
+    },
+    {
+      "role": "decoder.input_and_post_attention_norm",
+      "internal_name": "b3.row30.norm_variance_under",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ]
+    },
+    {
+      "role": "decoder.dynamic_quant_projection",
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "decoder.dynamic_quant_projection",
+      "internal_name": "b3.row31.requant_path",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "decoder.dynamic_quant_projection",
+      "internal_name": "b3.row37.rounding_bias",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "decoder.local_column_projection",
+      "internal_name": "b3.row39.accumulation_range",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "decoder.generic_activation",
+      "internal_name": "generic.activation.bitflip_exponent",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ]
+    },
+    {
+      "role": "decoder.generic_activation",
+      "internal_name": "generic.activation.bitflip_sign",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ]
+    },
+    {
+      "role": "decoder.generic_activation",
+      "internal_name": "generic.activation.inf",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ]
+    },
+    {
+      "role": "decoder.generic_activation",
+      "internal_name": "generic.activation.nan",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ]
+    },
+    {
+      "role": "decoder.generic_activation",
+      "internal_name": "generic.activation.precision",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ]
+    },
+    {
+      "role": "decoder.generic_activation",
+      "internal_name": "generic.activation.random",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ]
+    },
+    {
+      "role": "decoder.generic_activation",
+      "internal_name": "generic.activation.zero",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.layernorm.AscendRMSNorm",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+        }
+      ]
+    },
+    {
+      "role": "decoder.logits",
+      "internal_name": "generic.logits.inf",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.vocab_parallel_embedding.AscendParallelLMHead",
+          "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+          "sha256": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+        }
+      ]
+    },
+    {
+      "role": "decoder.logits",
+      "internal_name": "generic.logits.nan",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.vocab_parallel_embedding.AscendParallelLMHead",
+          "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+          "sha256": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+        }
+      ]
+    },
+    {
+      "role": "decoder.logits",
+      "internal_name": "generic.logits.random",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.vocab_parallel_embedding.AscendParallelLMHead",
+          "path": "vllm_ascend/ops/vocab_parallel_embedding.py",
+          "sha256": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+        }
+      ]
+    },
+    {
+      "role": "attention.output_projection",
+      "internal_name": "generic.weight.bitflip_sign",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "attention.output_projection",
+      "internal_name": "generic.weight.precision",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "attention.output_projection",
+      "internal_name": "generic.weight.random",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    },
+    {
+      "role": "attention.output_projection",
+      "internal_name": "generic.weight.zero",
+      "matches": [
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendReplicatedLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        },
+        {
+          "implementation": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ]
+    }
+  ],
+  "unsupported_components": [
+    {
+      "role": "decoder.mlp_output",
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "b3.row14.key_integer_quant.token_pre",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "b3.row14.key_integer_quant.head_pre",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "b3.row14.key_floating_quant.token_pre",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "b3.row14.key_floating_quant.head_pre",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.full_attention_backend",
+      "internal_name": "b3.row15.alias_write_loss",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "vision.patch_conv3d",
+      "internal_name": "b3.row16.visual_compute_precision",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "vision.patch_conv3d",
+      "internal_name": "b3.row17.spatial_padding",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "vision.patch_conv3d",
+      "internal_name": "b3.row17.visual_output_gain",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "vision.patch_conv3d",
+      "internal_name": "b3.row20.visual_operand_quant",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "vision.patch_conv3d",
+      "internal_name": "b3.row20.visual_operand_cast",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "sampler.exponential_noise",
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.full_attention_backend",
+      "internal_name": "b3.row26.attention_destination",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.full_attention_backend",
+      "internal_name": "b3.row28.attention_denominator_proxy",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "vision.patch_conv3d",
+      "internal_name": "b3.row32.visual_input_quant",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "vision.patch_conv3d",
+      "internal_name": "b3.row32.visual_compute_precision",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "tp.collective_buffers",
+      "internal_name": "b3.row38.communication_quant.entry",
+      "reason": "COMPONENT_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "tp.collective_buffers",
+      "internal_name": "b3.row38.communication_quant.native",
+      "reason": "COMPONENT_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "generic.kv.bitflip_exponent",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "generic.kv.bitflip_sign",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "generic.kv.nan",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "generic.kv.precision",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "generic.kv.random",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    },
+    {
+      "role": "attention.new_key_all_layers",
+      "internal_name": "generic.kv.zero",
+      "reason": "COMPONENT_UNRESOLVED_OR_ADAPTER_REQUIRED"
+    }
+  ],
+  "executable": false,
+  "requires_role_trial_before_enable": true,
+  "qualification_granted": false,
+  "remaining": [
+    "semantic producer/consumer and source-bound role review",
+    "compile role-specific automatic-composition policy",
+    "all-worker runtime binding and role trials"
+  ]
+}

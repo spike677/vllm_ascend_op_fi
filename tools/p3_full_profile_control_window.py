@@ -80,7 +80,7 @@ def verify_cycle(stages,query,audits,group='r1',name=None,verification=None):
     assert sorted(r['rank'] for r in audits)==[0,1],'AUDIT_RANK_SET'
 
 
-def run(number, profile="qwen4", with_measure=False, requested_names=None, group='r1', revision='daily-r1-20261209', manifest=SHA):
+def run(number, profile="qwen4", with_measure=False, requested_names=None, group='r1', revision='daily-r1-20261209', manifest=SHA, model='qwen38'):
     global IMAGE,CANDIDATE,SHA
     require_revision=revision.replace("-","").isalnum() and revision==revision.lower()
     assert require_revision and len(manifest)==64 and set(manifest)<=set("0123456789abcdef"),"CANDIDATE_ARGUMENT_INVALID"
@@ -89,12 +89,14 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
     assert revision not in ('p3-core-r7-20261210','p3-core-r7b-20261210'),'WITHDRAWN_RANGE_POLICY_CANDIDATE'
     assert group in ('r1','variants','roles','isolated','weights','logits','communication','attention'),'DAILY_PROFILE_NOT_WIRED'
     if profile=="026":IMAGE="sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702"
+    from p3_model_window import select,configure_args,record
+    model_path=select(model,profile,requested_names)
     import fcntl
     assert number.startswith('w') and number[1:].isdigit()
     root=BASE/'daily-20261209'/number;root.mkdir(parents=True,exist_ok=False)
     name='dcat-daily-'+number;start=time.monotonic();stopped={};done=threading.Event();process=None;watcher=None
     lock=threading.RLock();state=dict(status='PRECHECK',started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        container=name,source_manifest_sha256=SHA,candidate=revision,profile=profile,window_closed=False,isolation_removed=False,
+        container=name,source_manifest_sha256=SHA,candidate=revision,profile=profile,model=model,window_closed=False,isolation_removed=False,
         max_window_seconds=7200,fault_active=False,completed=[],failed_items=[],cards=[2,5],measure_validation4=with_measure,group=group)
     def save(status=None,**kw):
         with lock:
@@ -292,6 +294,7 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
     try:
         guard=open('/tmp/dcat-b3-cards-2-5.lock','w');fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
         assert shutil.disk_usage('/home').free>=10*1024**3,'HOME_FREE_BELOW_10_GIB'
+        record(model,root)
         assert digest(CANDIDATE/'source-manifest.json')==SHA
         for rel,h in json.loads((CANDIDATE/'source-manifest.json').read_bytes()).items():assert digest(CANDIDATE/'source'/rel)==h,rel
         with socket.socket() as sock:
@@ -340,12 +343,13 @@ cd /tmp
 exec python -P -m dcatpfi_tools.b3_serve "$@"
 '''
         if profile=='026':shell=shell.replace('VLLM_USE_V2_MODEL_RUNNER=1','VLLM_USE_V2_MODEL_RUNNER=0')
+        args=configure_args(args,model)
         args,shell=p3_role_profiles.configure_kv_window(args,shell,requested_names)
         (root/'launch.sh').write_text(shell)
         launch=['docker','run','--runtime','runc','--name',name,'--label','dcat.task=daily-20261209','--network','host','--cpus','16','--memory','256g','--shm-size','8g']
         for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):launch+=['--device','/dev/'+dev]
         for mount in [str(root)+':/evidence',str(CANDIDATE)+':/candidate:ro',str(BASE/'b2-screenshot-r2-20261205/release/wheels')+':/base:ro',
-            str(native.parent)+':/native:ro','/home/models/Eco-Tech/Qwen3.8-27B-w8a8:/model:ro','/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro',
+            str(native.parent)+':/native:ro',model_path+':/model:ro','/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro',
             '/usr/local/dcmi:/usr/local/dcmi:ro','/usr/local/sbin/npu-smi:/usr/local/bin/npu-smi:ro','/dev/null:/etc/ld.so.preload:ro']:
             launch+=['-v',mount]
         if profile=='026':
@@ -436,4 +440,4 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
     return state['status'] in ('PASSED','WINDOW_BUDGET_CHECKPOINT')
 
 
-if __name__=='__main__':raise SystemExit(not run(sys.argv[1],sys.argv[2],len(sys.argv)>3 and sys.argv[3]=='measure',sys.argv[4].split(',') if len(sys.argv)>4 and sys.argv[4] else None,sys.argv[5] if len(sys.argv)>5 else 'r1',sys.argv[6] if len(sys.argv)>6 else 'daily-r1-20261209',sys.argv[7] if len(sys.argv)>7 else SHA))
+if __name__=='__main__':raise SystemExit(not run(sys.argv[1],sys.argv[2],len(sys.argv)>3 and sys.argv[3]=='measure',sys.argv[4].split(',') if len(sys.argv)>4 and sys.argv[4] else None,sys.argv[5] if len(sys.argv)>5 else 'r1',sys.argv[6] if len(sys.argv)>6 else 'daily-r1-20261209',sys.argv[7] if len(sys.argv)>7 else SHA,sys.argv[8] if len(sys.argv)>8 else 'qwen38'))

@@ -21,7 +21,10 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('window');parser.add_argument('profile',choices=['qwen4','026'])
     parser.add_argument('--start',action='store_true');parser.add_argument('--measure',action='store_true');parser.add_argument('--names',nargs='+')
     parser.add_argument('--group',choices=['r1','variants','roles','isolated','weights','logits','communication','attention'],default='r1')
+    parser.add_argument('--model',choices=['qwen38','qwen4'],default='qwen38')
     parser.add_argument('--candidate',default='p3-core-r3-20261210');args=parser.parse_args()
+    from p3_model_window import select
+    select(args.model,args.profile,args.names)
     assert args.candidate not in ('p3-core-r7-20261210','p3-core-r7b-20261210','p3-core-r8c-20261210'),'WITHDRAWN_CANDIDATE'
     if args.group=='weights':
         raise ValueError('DAILY_WEIGHT_SNAPSHOT_ENDPOINT_NOT_YET_WIRED: prepare physical recovery proof before opening a window')
@@ -51,7 +54,7 @@ def main():
     source=ROOT/'tools/p3_full_profile_control_window.py';compile(source.read_bytes(),str(source),'exec');digest=sha(source)
     measurement={p.name:sha(p) for p in sorted((ROOT/'tools/p2_measurement').glob('*.py'))} if args.measure else {}
     if args.measure:assert set(measurement)=={'b3_effect.py','b3_effect_batch.py','b3_effect_policy.py'}
-    helpers={name:sha(ROOT/'tools'/name) for name in ('daily_group_cases.py','daily_result_policy.py','p3_live_checks.py','p3-target-reference.json','p3_batch_diagnostic.py','p3_role_profiles.py','p3_docker_inventory.py','p3_instance_recovery.py','p3_isolated_trials.py')}
+    helpers={name:sha(ROOT/'tools'/name) for name in ('p3_model_window.py','daily_group_cases.py','daily_result_policy.py','p3_live_checks.py','p3-target-reference.json','p3_batch_diagnostic.py','p3_role_profiles.py','p3_docker_inventory.py','p3_instance_recovery.py','p3_isolated_trials.py')}
     if args.group=='isolated':
         assert args.names and set(args.names)<= {'activation.nan','activation.zero'},'ISOLATED_SCOPE'
         helpers['p3-isolated-plan.json']=sha(ROOT/'tools/p3-isolated-plan.json')
@@ -103,11 +106,11 @@ else:p.write_text(json.dumps(overlay,indent=2)+'\\n')
 result=dict(prepared=True,home_free_bytes=shutil.disk_usage('/home').free,started=False)
 '''
     if args.start:
-        code+='window='+repr(args.window)+'; profile='+repr(args.profile)+'; measure='+repr(args.measure)+'; names='+repr(args.names)+'\n'
+        code+='window='+repr(args.window)+'; profile='+repr(args.profile)+'; measure='+repr(args.measure)+'; names='+repr(args.names)+'; model='+repr(args.model)+'\n'
         code+='''assert not (base/window).exists(),'WINDOW_EXISTS'
 with (controller/(window+'-controller.log')).open('x') as log:
- child=subprocess.Popen(['python3',str(controller/'daily_window.py'),window,profile,'measure' if measure else 'plain',','.join(names) if names else '',group,revision,candidate_manifest],stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
-result.update(started=True,controller_pid=child.pid,window=window,profile=profile,measure_validation4=measure,group=group,candidate=revision)
+ child=subprocess.Popen(['python3',str(controller/'daily_window.py'),window,profile,'measure' if measure else 'plain',','.join(names) if names else '',group,revision,candidate_manifest,model],stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+result.update(started=True,controller_pid=child.pid,window=window,profile=profile,measure_validation4=measure,group=group,candidate=revision,model=model)
 '''
     code+='result.update(controller_sha256='+repr(digest)+',source_manifest_sha256='+repr(MANIFEST)+')\n'
     code+='(controller/'+repr(args.window+'-launch.json')+').write_text(json.dumps(result,indent=2)+"\\n");print(json.dumps(result))'

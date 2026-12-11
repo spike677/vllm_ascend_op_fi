@@ -1,0 +1,158 @@
+{
+  "image_id": null,
+  "repo_digest": null,
+  "image_name": "0.30 with site additions (lmcache_plus)",
+  "identity_status": "COMMON_PYTHON_COMPARISON_RECEIVED; COMPLETE_IMAGE_IDENTITY_PENDING",
+  "evidence": [
+    {
+      "path": "docs/v1.1-20261206/public030/full-common-tree-evidence.json",
+      "sha256": "814e7966378b6d553da41b4bf3fcf29fda7f5f691194c6e4ad8b249e7c380f20"
+    },
+    {
+      "path": "docs/v1.1-20261206/public030/stack-profile-030.json",
+      "sha256": "0a77f65dbffa9bff4da7cde49147fe3c3c5c950ad82ff90a42560bbe4a99cc6e"
+    }
+  ],
+  "known_stack": {},
+  "common_python": {
+    "archive": "D:\\CodexArchives\\20261206\\黄区87_0.30公共Python文件完整对照_补充复核.md",
+    "sha256": "f852ef3938366ccb1e10f2addc6d90a8e28b69089d5c99d22a53c315167c4f7e",
+    "received_at": "2026-12-06T19:29:19.916598+08:00",
+    "origin": "owner-forwarded yellow installed-manifest comparison",
+    "counts": {
+      "vllm": 2479,
+      "vllm_ascend": 714
+    },
+    "common_python_total": 3193,
+    "missing": 0,
+    "sha_mismatch": 0,
+    "extra_python": 55,
+    "raw_installed_manifests_received": false
+  },
+  "reviewed_public_sources": [
+    {
+      "key": "attention.backend",
+      "path": "vllm_ascend/attention/attention_v1.py",
+      "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "rope.attention",
+      "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+      "sha256": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "rope.kernel",
+      "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+      "sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+      "review_status": "MATCH"
+    },
+    {
+      "key": "quant.dynamic",
+      "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "native.decoder",
+      "path": "vllm/model_executor/models/qwen3_next.py",
+      "sha256": "4fa5112ac2bf7886d41d9e1f6c3da8793620d1ec49c961b31e9609459a6a7f7a",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "native.norm",
+      "path": "vllm_ascend/ops/layernorm.py",
+      "sha256": "1770057c3cd170a7433910fc02db2a36bf0443eb218215a243db31761b95e4a6",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "sampling.exponential",
+      "path": "vllm_ascend/sample/sampler.py",
+      "sha256": "867f1770614bb594baf5ecfb858aa4a20dc413cbfbe4f94e06b3786900b581ee",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "gdn.device",
+      "path": "vllm_ascend/device/device_op.py",
+      "sha256": "f4392f346816c85f138d7e033a924c6b628ae684cd4fcd7a6d8818518351b5c9",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "gdn.kernel",
+      "path": "vllm_ascend/ops/triton/fused_gdn_gating.py",
+      "sha256": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+      "review_status": "MATCH"
+    },
+    {
+      "key": "tp.parallel_state",
+      "path": "vllm/distributed/parallel_state.py",
+      "sha256": "d9b10ad56833ebc08a753e1a050ef0989c30d4134021b7b7b00150b7bd01adc6",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "tp.communicator",
+      "path": "vllm/distributed/device_communicators/base_device_communicator.py",
+      "sha256": "4a7670f12ed7c7621b25d476e2687c24ca01f3be183fff4a6a25337596fe506b",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "runner.actual_binding",
+      "path": "vllm_ascend/worker/model_runner_v1.py",
+      "sha256": "7fdd01b9e77c69a93282a7ca8e63bd80f30b3781e85a62369264efd5c312f75e",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "sampler.actual_binding",
+      "path": "vllm/v1/sample/sampler.py",
+      "sha256": "f95805b2c6d06218c724826aa5f881a606e8d0a534a566aee7c85948520dd216",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "gdn.actual_binding",
+      "path": "vllm_ascend/ops/gdn.py",
+      "sha256": "5e3b0fb0d9fd71bdcf64fdd5f0e182f12041e291b0122b638613ada2f53224ed",
+      "review_status": "DRIFT"
+    }
+  ],
+  "source_commits": [
+    {
+      "repository": "vllm",
+      "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+      "tag": "v0.30.0",
+      "count": 2479,
+      "archive_sha256": "5309f930285a26629e3e49a8d022f81c0f99b2490e24fa86dddbd2cd4986dfee",
+      "manifest": "vllm-v0.30.0-python.SHA256SUMS",
+      "manifest_sha256": "99d616d7bff80920fa5a708a63aa8645b100716094f01226e99953c56088db74",
+      "yellow_filtered_manifest_sha256": "99d616d7bff80920fa5a708a63aa8645b100716094f01226e99953c56088db74",
+      "yellow_missing": 0,
+      "yellow_sha_mismatch": 0
+    },
+    {
+      "repository": "vllm-ascend",
+      "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+      "tag": "v0.30.0",
+      "count": 714,
+      "archive_sha256": "8d3a91782da1120681624a79fdc3c38b93d0a20f13cf88b966e8a47e8437b35a",
+      "manifest": "vllm-ascend-v0.30.0-python.SHA256SUMS",
+      "manifest_sha256": "4cf275c9bc16c14daea0933ee7dcff40a491c48e86eb992e620c2aafdd0332b1",
+      "yellow_filtered_manifest_sha256": "4cf275c9bc16c14daea0933ee7dcff40a491c48e86eb992e620c2aafdd0332b1",
+      "yellow_missing": 0,
+      "yellow_sha_mismatch": 0
+    }
+  ],
+  "missing": [
+    "actual image config ID and RepoDigest",
+    "55 extra Python files with SHA and build/plugin origin",
+    "operator-to-generated-file mapping for 52 generated TBE files",
+    "current binary libraries, torch/torch_npu/CANN/driver/firmware identity",
+    "actual TP/EP/PCP/DCP members and current source/callable binding"
+  ],
+  "schema": "dcat.yellow-framework-profile-preparation.v1",
+  "site": "yellow87",
+  "executable": false,
+  "qualification_granted": false,
+  "status": "STATIC_PREPARATION_INCOMPLETE",
+  "launch_authorized": false,
+  "notes": "Reuse archived facts; historical ca63 guards are not a latest-candidate qualification."
+}

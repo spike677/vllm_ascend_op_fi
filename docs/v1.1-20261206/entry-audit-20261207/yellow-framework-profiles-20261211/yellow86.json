@@ -1,0 +1,44 @@
+{
+  "image_id": "sha256:74224d25260decde6abdd26c6ebc383faadbaf792115631bdbe966793742c4db",
+  "repo_digest": null,
+  "image_name": "quay.io/ascend/vllm-ascend:v0.30.0",
+  "identity_status": "HISTORICAL_TASKBOOK_EXPECTATION; CURRENT_INSTALLATION_NOT_RECONFIRMED",
+  "evidence": [
+    {
+      "path": "docs/v1.1-20261206/entry-audit-20261207/yellow86-ca63-execution-taskbook.md",
+      "sha256": "d7bdf05500d9f1194f8e9331f0a50ee3b5dd18520083372ff985214cab13758c"
+    },
+    {
+      "path": "docs/v1.1-20261206/entry-audit-20261207/ca63-030-preflight-receipt.json",
+      "sha256": "f1e5ee3a9dd2c5d4d91b3554a45afeb429f64fbc5a80f6de8adce177e6cc806d"
+    }
+  ],
+  "known_stack": {
+    "driver": "26.1.0",
+    "firmware": "9.0.0.6.200",
+    "cann_toolkit": "9.2.1",
+    "cann_inner": "V100R001C12SPC002B201"
+  },
+  "source_preflight": {
+    "candidate": "ca63",
+    "status": "SOURCE_CHECKS_COMPLETE_INTERFACE_IMPORT_PARTIAL",
+    "counts": {
+      "DRIFT_ACCEPTABLE": 6,
+      "DRIFT_REJECTED": 7,
+      "MATCH": 2
+    }
+  },
+  "missing": [
+    "current image digest and installed source manifest",
+    "current torch/torch_npu/vLLM/vLLM-Ascend and plugin inventory",
+    "all-worker current callable/source binding and group members",
+    "latest candidate same-image installation and live tests"
+  ],
+  "schema": "dcat.yellow-framework-profile-preparation.v1",
+  "site": "yellow86",
+  "executable": false,
+  "qualification_granted": false,
+  "status": "STATIC_PREPARATION_INCOMPLETE",
+  "launch_authorized": false,
+  "notes": "Reuse archived facts; historical ca63 guards are not a latest-candidate qualification."
+}
