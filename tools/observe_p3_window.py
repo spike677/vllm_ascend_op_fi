@@ -16,6 +16,18 @@ for key,file in [('binding','p3-live-target-comparison.json'),('roles','p3-role-
  if (p/file).exists():
   result[key]=json.loads((p/file).read_bytes())
 result['tail']=(p/'server.log').read_text(errors='replace')[-1200:] if (p/'server.log').exists() else ''
+result['raw_role_receipts']=[]
+for file in sorted((p/'p3-role-trials').glob('*.json')):
+ if file.stem.endswith('-cache'):continue
+ value=json.loads(file.read_bytes())
+ if isinstance(value,dict) and 'role' in value and 'exit_code' in value:
+  result['raw_role_receipts'].append(dict(internal_name=file.stem,code=value.get('code'),exit_code=value['exit_code'],recovery_proven=value.get('recovery_proven')))
+result['isolated_progress']=[]
+for file in sorted((p/'p3-isolated-trials').glob('*-progress.json')):
+ value=json.loads(file.read_bytes());rows=value['results']
+ result['isolated_progress'].append(dict(internal_name=file.name.removesuffix('-progress.json'),
+  executed=len(rows),passed=sum(r['status']=='PASSED' for r in rows),remaining=len(value['remaining']),
+  refusals=[dict(site=r['site'],code=r.get('code'),recovery_proven=r.get('recovery_proven')) for r in rows if r['status']!='PASSED']))
 '''
     if a.archive:
         code+='''assert s['window_closed'] and s['isolation_removed'],'WINDOW_STILL_ACTIVE'
@@ -42,13 +54,16 @@ result['archive']=dict(path=str(out),sha256=hashlib.sha256(out.read_bytes()).hex
     reviewed=local/'independent-review.json'
     review=json.loads(reviewed.read_bytes()) if reviewed.exists() else None
     if review:assert review['source_manifest_sha256']==r['state']['source_manifest_sha256'],'REVIEW_IDENTITY_CHANGED'
-    data['windows'][a.window]=dict(state=r['state'],items=r['items'],independent_review_pending=review is None,
+    data['windows'][a.window]=dict(state=r['state'],items=r['items'],raw_role_receipts=r['raw_role_receipts'],independent_review_pending=review is None,
         independent_review_sha256=hashlib.sha256(reviewed.read_bytes()).hexdigest() if review else None,
         independent_status=review.get('status',review.get('daily',{}).get('status')) if review else None,
-        archive=r.get('archive') or previous.get('archive'))
+        isolated_progress=r['isolated_progress'],archive=r.get('archive') or previous.get('archive'))
     state.write_text(json.dumps(data,indent=2)+'\n')
-    brief={k:r['state'].get(k) for k in ('status','phase','item','elapsed_seconds','first_error','window_closed','isolation_removed')}
+    brief={k:r['state'].get(k) for k in ('status','phase','item','elapsed_seconds','first_error','window_closed','isolation_removed','isolated_site','isolated_completed','isolated_total')}
     brief.update(completed=len(r['items']),failed=r['state'].get('failed_items',[]))
+    brief.update(raw_role_executed=len(r['raw_role_receipts']),raw_role_passed=sum(x['exit_code']==0 for x in r['raw_role_receipts']),
+        raw_role_refused=[x for x in r['raw_role_receipts'] if x['exit_code']!=0])
+    if r['isolated_progress']:brief['isolated_progress']=r['isolated_progress']
     if 'binding' in r:brief['binding']={k:r['binding'][k] for k in ('public_names','exact_target_rows')};brief['binding']['differences']=len(r['binding']['differing_rows'])
     if 'roles' in r:brief['roles']=[{k:x.get(k) for k in ('role','code','exit_code')} for x in r['roles']['results']]
     print(json.dumps(brief));print(r['tail'])

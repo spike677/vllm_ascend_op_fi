@@ -1,0 +1,3702 @@
+{
+  "schema": "p3.retrospective-comparison.v1",
+  "prediction": {
+    "path": "docs/v1.1-20261206/entry-audit-20261207/p3-version-support-prediction-20261211.json",
+    "sha256": "5081b9edb374aa27f28ec38c563efe03b712c73b9a42cc8b126bce75a41fc618"
+  },
+  "evidence": {
+    "path": "docs/v1.1-20261206/entry-audit-20261207/p3-variant-evidence-map-20261210.json",
+    "sha256": "525664bdfa7605b27fe56520ba6909edf2fb2e8243cef10f64a7089960bc2c93"
+  },
+  "cohorts": [
+    {
+      "image": "026",
+      "architecture": "qwen38",
+      "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+      "request_test": "named_recipe_daily_cycle",
+      "comparisons": [
+        {
+          "public_name": "activation.swiglu_precision",
+          "internal_name": "b3.row3.activation_precision",
+          "row": 3,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w06",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 0.0005960461746936248,
+            "ppl_ratio": 1.000596223845513,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+              "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+              "pointer": "/daily/results/activation.swiglu_precision"
+            }
+          }
+        },
+        {
+          "public_name": "projection.input_attenuation",
+          "internal_name": "b3.row7.projection_input_loss",
+          "row": 7,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 7.077882248908132,
+            "ppl_ratio": 1185.455358944388,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/projection.input_attenuation"
+            }
+          }
+        },
+        {
+          "public_name": "mlp.contribution_loss",
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "row": 7,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w06",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 8.251659075983396,
+            "ppl_ratio": 3833.981414261556,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+              "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+              "pointer": "/daily/results/mlp.contribution_loss"
+            }
+          }
+        },
+        {
+          "public_name": "quant.saturation",
+          "internal_name": "b3.row9.quant_saturation",
+          "row": 9,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 9.683118080212163,
+            "ppl_ratio": 16044.44688492527,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/quant.saturation"
+            }
+          }
+        },
+        {
+          "public_name": "quant.batch_scale_crowding",
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "row": 10,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 10.351623618805801,
+            "ppl_ratio": 31307.833563391017,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/quant.batch_scale_crowding"
+            }
+          }
+        },
+        {
+          "public_name": "quant.scale_overestimate",
+          "internal_name": "b3.row10.scale_overestimate",
+          "row": 10,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 14.89896895363912,
+            "ppl_ratio": 2954881.0483278236,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/quant.scale_overestimate"
+            }
+          }
+        },
+        {
+          "public_name": "quant.activation_requant",
+          "internal_name": "b3.row11.activation_requant",
+          "row": 11,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 13.958440950986864,
+            "ppl_ratio": 1153649.4968166896,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/quant.activation_requant"
+            }
+          }
+        },
+        {
+          "public_name": "norm.output_gain",
+          "internal_name": "b3.row18.norm_output",
+          "row": 18,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w06",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 14.742809119210852,
+            "ppl_ratio": 2527671.596116616,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+              "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+              "pointer": "/daily/results/norm.output_gain"
+            }
+          }
+        },
+        {
+          "public_name": "projection.nonfinite",
+          "internal_name": "b3.row23.nonfinite_projection",
+          "row": 23,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w06",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+              "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+              "pointer": "/daily/results/projection.nonfinite"
+            }
+          }
+        },
+        {
+          "public_name": "norm.variance_over",
+          "internal_name": "b3.row30.norm_variance_over",
+          "row": 30,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w06",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 16.54698710934117,
+            "ppl_ratio": 15355543.537988402,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+              "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+              "pointer": "/daily/results/norm.variance_over"
+            }
+          }
+        },
+        {
+          "public_name": "norm.variance_under",
+          "internal_name": "b3.row30.norm_variance_under",
+          "row": 30,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w06",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 15.758857810700333,
+            "ppl_ratio": 6982082.695669266,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+              "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+              "pointer": "/daily/results/norm.variance_under"
+            }
+          }
+        },
+        {
+          "public_name": "quant.scale_transfer_corruption",
+          "internal_name": "b3.row31.scale_transfer_corruption",
+          "row": 31,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 7.077882248908132,
+            "ppl_ratio": 1185.455358944388,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/quant.scale_transfer_corruption"
+            }
+          }
+        },
+        {
+          "public_name": "quant.requant_path",
+          "internal_name": "b3.row31.requant_path",
+          "row": 31,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 8.73035569319656,
+            "ppl_ratio": 6187.928723954788,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/quant.requant_path"
+            }
+          }
+        },
+        {
+          "public_name": "quant.rounding_bias",
+          "internal_name": "b3.row37.rounding_bias",
+          "row": 37,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 14.451257962733358,
+            "ppl_ratio": 1888433.0379963524,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/quant.rounding_bias"
+            }
+          }
+        },
+        {
+          "public_name": "activation.bitflip_exponent",
+          "internal_name": "generic.activation.bitflip_exponent",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w06",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+              "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+              "pointer": "/daily/results/activation.bitflip_exponent"
+            }
+          }
+        },
+        {
+          "public_name": "activation.bitflip_sign",
+          "internal_name": "generic.activation.bitflip_sign",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w06",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": -5.4691803583104784e-05,
+            "ppl_ratio": 0.9999453096919864,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+              "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+              "pointer": "/daily/results/activation.bitflip_sign"
+            }
+          }
+        },
+        {
+          "public_name": "activation.inf",
+          "internal_name": "generic.activation.inf",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.inf"
+            }
+          }
+        },
+        {
+          "public_name": "activation.nan",
+          "internal_name": "generic.activation.nan",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.nan"
+            }
+          }
+        },
+        {
+          "public_name": "activation.precision",
+          "internal_name": "generic.activation.precision",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 14.161847805096196,
+            "ppl_ratio": 1413879.3621822656,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.precision"
+            }
+          }
+        },
+        {
+          "public_name": "activation.random",
+          "internal_name": "generic.activation.random",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 14.618469495326131,
+            "ppl_ratio": 2232135.9169632564,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.random"
+            }
+          }
+        },
+        {
+          "public_name": "activation.zero",
+          "internal_name": "generic.activation.zero",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w09",
+            "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 12.400777813724346,
+            "ppl_ratio": 242990.54539453748,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+              "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+              "pointer": "/daily/results/activation.zero"
+            }
+          }
+        }
+      ],
+      "measured_variants": 21,
+      "total_variants": 67,
+      "coverage": 0.31343283582089554,
+      "observations": 21,
+      "agreement": 1.0,
+      "predicted_supported_but_failed": 0,
+      "unresolved_discrepancies": 0
+    },
+    {
+      "image": "026",
+      "architecture": "qwen38",
+      "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+      "request_test": "named_recipe_daily_cycle",
+      "comparisons": [
+        {
+          "public_name": "activation.swiglu_precision",
+          "internal_name": "b3.row3.activation_precision",
+          "row": 3,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 0.0005960461746936248,
+            "ppl_ratio": 1.000596223845513,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/activation.swiglu_precision"
+            }
+          }
+        },
+        {
+          "public_name": "projection.input_attenuation",
+          "internal_name": "b3.row7.projection_input_loss",
+          "row": 7,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 7.077882248908132,
+            "ppl_ratio": 1185.455358944388,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/projection.input_attenuation"
+            }
+          }
+        },
+        {
+          "public_name": "mlp.contribution_loss",
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "row": 7,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 8.251659075983396,
+            "ppl_ratio": 3833.981414261556,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/mlp.contribution_loss"
+            }
+          }
+        },
+        {
+          "public_name": "quant.saturation",
+          "internal_name": "b3.row9.quant_saturation",
+          "row": 9,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 9.683118080212163,
+            "ppl_ratio": 16044.44688492527,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/quant.saturation"
+            }
+          }
+        },
+        {
+          "public_name": "quant.batch_scale_crowding",
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "row": 10,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 10.351623618805801,
+            "ppl_ratio": 31307.833563391017,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/quant.batch_scale_crowding"
+            }
+          }
+        },
+        {
+          "public_name": "quant.scale_overestimate",
+          "internal_name": "b3.row10.scale_overestimate",
+          "row": 10,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 14.89896895363912,
+            "ppl_ratio": 2954881.0483278236,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/quant.scale_overestimate"
+            }
+          }
+        },
+        {
+          "public_name": "quant.activation_requant",
+          "internal_name": "b3.row11.activation_requant",
+          "row": 11,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 13.958440950986864,
+            "ppl_ratio": 1153649.4968166896,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/quant.activation_requant"
+            }
+          }
+        },
+        {
+          "public_name": "norm.output_gain",
+          "internal_name": "b3.row18.norm_output",
+          "row": 18,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 14.742809119210852,
+            "ppl_ratio": 2527671.596116616,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/norm.output_gain"
+            }
+          }
+        },
+        {
+          "public_name": "projection.nonfinite",
+          "internal_name": "b3.row23.nonfinite_projection",
+          "row": 23,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/projection.nonfinite"
+            }
+          }
+        },
+        {
+          "public_name": "norm.variance_over",
+          "internal_name": "b3.row30.norm_variance_over",
+          "row": 30,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 16.54698710934117,
+            "ppl_ratio": 15355543.537988402,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/norm.variance_over"
+            }
+          }
+        },
+        {
+          "public_name": "norm.variance_under",
+          "internal_name": "b3.row30.norm_variance_under",
+          "row": 30,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 15.758857810700333,
+            "ppl_ratio": 6982082.695669266,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/norm.variance_under"
+            }
+          }
+        },
+        {
+          "public_name": "quant.scale_transfer_corruption",
+          "internal_name": "b3.row31.scale_transfer_corruption",
+          "row": 31,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 7.077882248908132,
+            "ppl_ratio": 1185.455358944388,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/quant.scale_transfer_corruption"
+            }
+          }
+        },
+        {
+          "public_name": "quant.requant_path",
+          "internal_name": "b3.row31.requant_path",
+          "row": 31,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 8.73035569319656,
+            "ppl_ratio": 6187.928723954788,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/quant.requant_path"
+            }
+          }
+        },
+        {
+          "public_name": "quant.rounding_bias",
+          "internal_name": "b3.row37.rounding_bias",
+          "row": 37,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 14.451257962733358,
+            "ppl_ratio": 1888433.0379963524,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/quant.rounding_bias"
+            }
+          }
+        },
+        {
+          "public_name": "activation.bitflip_exponent",
+          "internal_name": "generic.activation.bitflip_exponent",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/activation.bitflip_exponent"
+            }
+          }
+        },
+        {
+          "public_name": "activation.bitflip_sign",
+          "internal_name": "generic.activation.bitflip_sign",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": -5.4691803583104784e-05,
+            "ppl_ratio": 0.9999453096919864,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/activation.bitflip_sign"
+            }
+          }
+        },
+        {
+          "public_name": "activation.inf",
+          "internal_name": "generic.activation.inf",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/activation.inf"
+            }
+          }
+        },
+        {
+          "public_name": "activation.nan",
+          "internal_name": "generic.activation.nan",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": null,
+            "ppl_ratio": null,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/activation.nan"
+            }
+          }
+        },
+        {
+          "public_name": "activation.precision",
+          "internal_name": "generic.activation.precision",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 14.161847805096196,
+            "ppl_ratio": 1413879.3621822656,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/activation.precision"
+            }
+          }
+        },
+        {
+          "public_name": "activation.random",
+          "internal_name": "generic.activation.random",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 14.618469495326131,
+            "ppl_ratio": 2232135.9169632564,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/activation.random"
+            }
+          }
+        },
+        {
+          "public_name": "activation.zero",
+          "internal_name": "generic.activation.zero",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "INDEPENDENTLY_PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w21",
+            "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+            "deployment": "026",
+            "test": "named_recipe_daily_cycle",
+            "same_granularity": true,
+            "result": "INDEPENDENTLY_PASSED",
+            "injection_result": "HIT_AND_CONSUMER_PROVEN",
+            "answer_changed": true,
+            "delta_nll": 12.400777813724346,
+            "ppl_ratio": 242990.54539453748,
+            "recovery_method": "CLEAN_ROLLBACK",
+            "criteria_version": "historical_candidate_criteria_preserved",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+              "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
+              "pointer": "/daily/results/activation.zero"
+            }
+          }
+        }
+      ],
+      "measured_variants": 21,
+      "total_variants": 67,
+      "coverage": 0.31343283582089554,
+      "observations": 21,
+      "agreement": 1.0,
+      "predicted_supported_but_failed": 0,
+      "unresolved_discrepancies": 0
+    },
+    {
+      "image": "qwen4",
+      "architecture": "qwen38",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "request_test": "named_variant_validation_profile",
+      "comparisons": [
+        {
+          "public_name": "activation.swiglu_precision",
+          "internal_name": "b3.row3.activation_precision",
+          "row": 3,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 128,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": false
+                }
+              ],
+              "changed_answers": 0,
+              "answer_assessment": "NO_ANSWER_DEGRADATION_OBSERVED_IN_THIS_SAMPLE",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/5"
+            }
+          }
+        },
+        {
+          "public_name": "projection.input_attenuation",
+          "internal_name": "b3.row7.projection_input_loss",
+          "row": 7,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 384,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "\n\n\n\n\n\n\n\n",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/12"
+            }
+          }
+        },
+        {
+          "public_name": "mlp.contribution_loss",
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "row": 7,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 128,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "....",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/11"
+            }
+          }
+        },
+        {
+          "public_name": "quant.saturation",
+          "internal_name": "b3.row9.quant_saturation",
+          "row": 9,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 384,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "  S by (",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/13"
+            }
+          }
+        },
+        {
+          "public_name": "quant.batch_scale_crowding",
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "row": 10,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 384,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "The the the a",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                },
+                {
+                  "index": 1,
+                  "baseline": {
+                    "index": 1,
+                    "text": "Le rapide renard",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 1,
+                    "text": ".,, ",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                },
+                {
+                  "index": 2,
+                  "baseline": {
+                    "index": 2,
+                    "text": "To determine the next",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 2,
+                    "text": " oints. The",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                },
+                {
+                  "index": 3,
+                  "baseline": {
+                    "index": 3,
+                    "text": "I cannot provide the",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 3,
+                    "text": ", Common) ",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                },
+                {
+                  "index": 4,
+                  "baseline": {
+                    "index": 4,
+                    "text": "1776",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 4,
+                    "text": ",... That This",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                },
+                {
+                  "index": 5,
+                  "baseline": {
+                    "index": 5,
+                    "text": "4, 1",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 5,
+                    "text": ", orfixing",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                },
+                {
+                  "index": 6,
+                  "baseline": {
+                    "index": 6,
+                    "text": "The pattern consists of",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 6,
+                    "text": ",\n\nmost，",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                },
+                {
+                  "index": 7,
+                  "baseline": {
+                    "index": 7,
+                    "text": "After the rain stopped",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 7,
+                    "text": ".  the the",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 8,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "observed_fluctuation_function_check",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/0"
+            }
+          }
+        },
+        {
+          "public_name": "quant.scale_overestimate",
+          "internal_name": "b3.row10.scale_overestimate",
+          "row": 10,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 384,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "操作上操作的操作的操作的",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/1"
+            }
+          }
+        },
+        {
+          "public_name": "quant.activation_requant",
+          "internal_name": "b3.row11.activation_requant",
+          "row": 11,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 384,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "誉████CEE疯",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/2"
+            }
+          }
+        },
+        {
+          "public_name": "norm.output_gain",
+          "internal_name": "b3.row18.norm_output",
+          "row": 18,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 256,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "归功于尋白衣گیر",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/3"
+            }
+          }
+        },
+        {
+          "public_name": "projection.nonfinite",
+          "internal_name": "b3.row23.nonfinite_projection",
+          "row": 23,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 2,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "NO_COMPARABLE_OUTPUT",
+              "nonfinite": true,
+              "task_correctness": "NOT_SCORED"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/4"
+            }
+          }
+        },
+        {
+          "public_name": "norm.variance_over",
+          "internal_name": "b3.row30.norm_variance_over",
+          "row": 30,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 256,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "    ",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/6"
+            }
+          }
+        },
+        {
+          "public_name": "norm.variance_under",
+          "internal_name": "b3.row30.norm_variance_under",
+          "row": 30,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 256,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "斛abcdefghijklottssker",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/7"
+            }
+          }
+        },
+        {
+          "public_name": "quant.scale_transfer_corruption",
+          "internal_name": "b3.row31.scale_transfer_corruption",
+          "row": 31,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 384,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "\n\n\n\n\n\n\n\n",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/9"
+            }
+          }
+        },
+        {
+          "public_name": "quant.requant_path",
+          "internal_name": "b3.row31.requant_path",
+          "row": 31,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 384,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "，  Gala家长",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/8"
+            }
+          }
+        },
+        {
+          "public_name": "quant.rounding_bias",
+          "internal_name": "b3.row37.rounding_bias",
+          "row": 37,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 384,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "awat异议 الكل",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/10"
+            }
+          }
+        },
+        {
+          "public_name": "activation.bitflip_exponent",
+          "internal_name": "generic.activation.bitflip_exponent",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 512,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "NO_COMPARABLE_OUTPUT",
+              "nonfinite": true,
+              "task_correctness": "NOT_SCORED"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/14"
+            }
+          }
+        },
+        {
+          "public_name": "activation.bitflip_sign",
+          "internal_name": "generic.activation.bitflip_sign",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 512,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": false
+                }
+              ],
+              "changed_answers": 0,
+              "answer_assessment": "NO_ANSWER_DEGRADATION_OBSERVED_IN_THIS_SAMPLE",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/15"
+            }
+          }
+        },
+        {
+          "public_name": "activation.inf",
+          "internal_name": "generic.activation.inf",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 512,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "NO_COMPARABLE_OUTPUT",
+              "nonfinite": true,
+              "task_correctness": "NOT_SCORED"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/16"
+            }
+          }
+        },
+        {
+          "public_name": "activation.nan",
+          "internal_name": "generic.activation.nan",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "REFUSED",
+          "agrees": false,
+          "predicted_supported_but_failed": true,
+          "attribution": {
+            "classification": "VALIDATION_CONFIGURATION_INTERFERENCE",
+            "reason": "Simultaneous upstream NaN propagation makes downstream assignments idempotent. Applied/read evidence exists but local additional value change is not proved.",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-discrepancy-review-20261211.json",
+              "sha256": "821def207ca72003efedb8ae58429d8c4ff222759b2f0d58c7bbe19507b34380"
+            },
+            "retest": {
+              "status": "PASSED",
+              "window": "w31",
+              "sites": 255,
+              "rank_site_positions": 510,
+              "prior_proven_sites": 1,
+              "all_sites": 256,
+              "review": "p3-w31-independent-review-20261211.json",
+              "review_sha256": "71096daecc68081a51aaf5cfae380730767baaeb2f52298e02c4b465eb5a9d90",
+              "simultaneous_all_target_result": "REFUSED_PRESERVED",
+              "qualification_granted": false
+            }
+          },
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "REFUSED",
+            "positions": null,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "NO_COMPARABLE_OUTPUT",
+              "nonfinite": true,
+              "task_correctness": "NOT_SCORED"
+            },
+            "recovery_method": null,
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/17"
+            }
+          }
+        },
+        {
+          "public_name": "activation.precision",
+          "internal_name": "generic.activation.precision",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 512,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "扑面年华msนิยม",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/18"
+            }
+          }
+        },
+        {
+          "public_name": "activation.random",
+          "internal_name": "generic.activation.random",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "PASSED",
+          "agrees": true,
+          "predicted_supported_but_failed": false,
+          "attribution": null,
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "PASSED",
+            "positions": 512,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "aufen攝不分endom",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": "bitwise",
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/19"
+            }
+          }
+        },
+        {
+          "public_name": "activation.zero",
+          "internal_name": "generic.activation.zero",
+          "row": null,
+          "prediction": "CANDIDATE_SUPPORTED",
+          "prediction_reason": "Dense Qwen3.8 reviewed component path exists; exact callable, all-worker ownership and recovery remain real-device checks.",
+          "observed": "REFUSED",
+          "agrees": false,
+          "predicted_supported_but_failed": true,
+          "attribution": {
+            "classification": "VALIDATION_CONFIGURATION_INTERFERENCE",
+            "reason": "Simultaneous upstream zeroing makes downstream assignments idempotent. Applied/read evidence exists but local additional value change is not proved.",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-discrepancy-review-20261211.json",
+              "sha256": "821def207ca72003efedb8ae58429d8c4ff222759b2f0d58c7bbe19507b34380"
+            },
+            "retest": {
+              "status": "PASSED",
+              "window": "w31",
+              "sites": 128,
+              "rank_site_positions": 256,
+              "prior_proven_sites": 128,
+              "all_sites": 256,
+              "review": "p3-w31-independent-review-20261211.json",
+              "review_sha256": "71096daecc68081a51aaf5cfae380730767baaeb2f52298e02c4b465eb5a9d90",
+              "simultaneous_all_target_result": "REFUSED_PRESERVED",
+              "qualification_granted": false
+            }
+          },
+          "observation": {
+            "window": "w28",
+            "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+            "deployment": "qwen4",
+            "context": {
+              "profile": "qwen4",
+              "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+              "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+              "files": {
+                "installed-identity.json": {
+                  "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                  "archive_path": "installed-identity.json"
+                },
+                "launch.json": {
+                  "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                  "archive_path": "launch.json"
+                },
+                "validation.json": {
+                  "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                  "archive_path": "validation.json"
+                },
+                "controller-identity.json": {
+                  "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                  "archive_path": "controller-identity.json"
+                },
+                "actual-workers.json": {
+                  "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                  "archive_path": "actual-workers.json"
+                }
+              },
+              "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+            },
+            "test": "named_variant_validation_profile",
+            "same_granularity": true,
+            "result": "REFUSED",
+            "positions": null,
+            "scope": "simultaneous configured target set",
+            "isolated_sites": 0,
+            "prior_proven_sites": 0,
+            "output_effect": {
+              "status": "OUTPUT_OBSERVED",
+              "comparisons": [
+                {
+                  "index": 0,
+                  "baseline": {
+                    "index": 0,
+                    "text": "The sky appears blue",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "fault": {
+                    "index": 0,
+                    "text": "arangonsoalom颖",
+                    "message": null,
+                    "finish_reason": "length"
+                  },
+                  "answer_changed": true
+                }
+              ],
+              "changed_answers": 1,
+              "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+              "nonfinite": false,
+              "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+              "delta_nll": null,
+              "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+            },
+            "recovery_method": null,
+            "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+              "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+              "pointer": "/roles/results/20"
+            }
+          }
+        }
+      ],
+      "measured_variants": 21,
+      "total_variants": 67,
+      "coverage": 0.31343283582089554,
+      "observations": 21,
+      "agreement": 0.9047619047619048,
+      "predicted_supported_but_failed": 2,
+      "unresolved_discrepancies": 0
+    }
+  ],
+  "role_comparisons": [
+    {
+      "image": "026",
+      "measured_roles": 17,
+      "total_roles": 17,
+      "comparisons": [
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "public_name": "quant.batch_scale_crowding",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "decoder.lm_head",
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "public_name": "lm_head.vocabulary_collapse",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "attention.new_key_all_layers",
+          "internal_name": "b3.row14.key_floating_quant.head_post",
+          "public_name": "kv.key_quant.fp8_coarse.head_post",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "attention.full_attention_backend",
+          "internal_name": "b3.row15.alias_write_loss",
+          "public_name": "attention.alias_write_loss",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "vision.patch_conv3d",
+          "internal_name": "b3.row16.visual_compute_precision",
+          "public_name": "vision.compute_precision",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "decoder.input_and_post_attention_norm",
+          "internal_name": "b3.row18.norm_output",
+          "public_name": "norm.output_gain",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "attention.output_projection",
+          "internal_name": "b3.row2.weight_bit_corruption",
+          "public_name": "weight.sign_corruption",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "decoder.native_residual_projection",
+          "internal_name": "b3.row20.input_buffer_swap",
+          "public_name": "projection.input_buffer_swap",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "attention.rope",
+          "internal_name": "b3.row22.position_row_swap",
+          "public_name": "rope.position_row_swap",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "decoder.final_mlp_output_projection.last_valid_token",
+          "internal_name": "b3.row23.nonfinite_projection",
+          "public_name": "projection.nonfinite",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "sampler.exponential_noise",
+          "internal_name": "b3.row24.sampling_noise_bias",
+          "public_name": "sampling.noise_bias",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "decoder.swiglu_output",
+          "internal_name": "b3.row3.activation_precision",
+          "public_name": "activation.swiglu_precision",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "tp.collective_buffers",
+          "internal_name": "b3.row38.communication_quant.entry",
+          "public_name": "comm.allreduce_quant.entry",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "decoder.local_column_projection",
+          "internal_name": "b3.row39.accumulation_range",
+          "public_name": "matmul.accumulation_range",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w30-independent-review-20261211.json",
+            "sha256": "724a6f7f562fd7e0cfd275d057852245257a3f464c5a27f5ccb9c4accbcfb516"
+          }
+        },
+        {
+          "role": "decoder.mlp_output",
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "public_name": "mlp.contribution_loss",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "decoder.generic_activation",
+          "internal_name": "generic.activation.bitflip_exponent",
+          "public_name": "activation.bitflip_exponent",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        },
+        {
+          "role": "decoder.logits",
+          "internal_name": "generic.logits.inf",
+          "public_name": "logits.inf",
+          "candidate": "p3-core-r6b-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+            "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+          }
+        }
+      ],
+      "agreement": 1.0,
+      "predicted_supported_but_failed": 0,
+      "scope": "Exact representative recipe only. Role coverage is not 67-recipe qualification.",
+      "evidence": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-m0-m1-milestone-20261211.json",
+        "sha256": "57b6c560e893210fb1a1bda837302b94306c115ce09bd86cb1d0d159a0bae443"
+      }
+    },
+    {
+      "image": "qwen4",
+      "measured_roles": 17,
+      "total_roles": 17,
+      "comparisons": [
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "internal_name": "b3.row9.quant_saturation",
+          "public_name": "quant.saturation",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367"
+          }
+        },
+        {
+          "role": "decoder.input_and_post_attention_norm",
+          "internal_name": "b3.row30.norm_variance_under",
+          "public_name": "norm.variance_under",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367"
+          }
+        },
+        {
+          "role": "decoder.final_mlp_output_projection.last_valid_token",
+          "internal_name": "b3.row23.nonfinite_projection",
+          "public_name": "projection.nonfinite",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367"
+          }
+        },
+        {
+          "role": "decoder.swiglu_output",
+          "internal_name": "b3.row3.activation_precision",
+          "public_name": "activation.swiglu_precision",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367"
+          }
+        },
+        {
+          "role": "decoder.mlp_output",
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "public_name": "mlp.contribution_loss",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367"
+          }
+        },
+        {
+          "role": "decoder.generic_activation",
+          "internal_name": "generic.activation.zero",
+          "public_name": "activation.zero",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "REFUSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": false,
+          "attribution": {
+            "classification": "VALIDATION_CONFIGURATION_INTERFERENCE",
+            "reason": "Simultaneous upstream zeroing makes downstream assignments idempotent. Applied/read evidence exists but local additional value change is not proved.",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-discrepancy-review-20261211.json",
+              "sha256": "821def207ca72003efedb8ae58429d8c4ff222759b2f0d58c7bbe19507b34380"
+            }
+          },
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367"
+          }
+        },
+        {
+          "role": "decoder.lm_head",
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "public_name": "lm_head.vocabulary_collapse",
+          "candidate": "p3-core-r8f-20261211",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w33-independent-review-20261211.json",
+            "sha256": "4e79e4bb0a619a903d932102e2776f704c43ef448ee19c358171e2ff1bd64ad4"
+          }
+        },
+        {
+          "role": "attention.new_key_all_layers",
+          "internal_name": "b3.row14.key_integer_quant.token_post",
+          "public_name": "kv.key_quant.int4.token_post",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "REFUSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": false,
+          "attribution": {
+            "classification": "ADAPTER_MISSING",
+            "reason": "Both workers reject before arm: B3_KV_PAGE_BARRIER_REQUIRED. New runner has no proved before-free barrier in this launcher. Cache reset does not establish page-lifecycle injection safety.",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w29-discrepancy-review-20261211.json",
+              "sha256": "f3084cb69853c24506200767a92a256cbd0255f9187cf9bf6327ea02b3d972b7"
+            }
+          },
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w29-independent-review-20261211.json",
+            "sha256": "5275ef6c232c49e46169ddb1f713949e92a6cab4d9ff38a80f3cc5f0bb5b3751"
+          }
+        },
+        {
+          "role": "attention.full_attention_backend",
+          "internal_name": "b3.row15.alias_write_loss",
+          "public_name": "attention.alias_write_loss",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w29-independent-review-20261211.json",
+            "sha256": "5275ef6c232c49e46169ddb1f713949e92a6cab4d9ff38a80f3cc5f0bb5b3751"
+          }
+        },
+        {
+          "role": "vision.patch_conv3d",
+          "internal_name": "b3.row16.visual_compute_precision",
+          "public_name": "vision.compute_precision",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w29-independent-review-20261211.json",
+            "sha256": "5275ef6c232c49e46169ddb1f713949e92a6cab4d9ff38a80f3cc5f0bb5b3751"
+          }
+        },
+        {
+          "role": "attention.output_projection",
+          "internal_name": "b3.row2.weight_requant",
+          "public_name": "weight.requant_bias",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w29-independent-review-20261211.json",
+            "sha256": "5275ef6c232c49e46169ddb1f713949e92a6cab4d9ff38a80f3cc5f0bb5b3751"
+          }
+        },
+        {
+          "role": "decoder.native_residual_projection",
+          "internal_name": "b3.row20.input_buffer_swap",
+          "public_name": "projection.input_buffer_swap",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w29-independent-review-20261211.json",
+            "sha256": "5275ef6c232c49e46169ddb1f713949e92a6cab4d9ff38a80f3cc5f0bb5b3751"
+          }
+        },
+        {
+          "role": "sampler.exponential_noise",
+          "internal_name": "b3.row24.sampling_noise_bias",
+          "public_name": "sampling.noise_bias",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "REFUSED",
+          "prediction": "ADAPTER_REQUIRED",
+          "agrees": true,
+          "attribution": {
+            "classification": "ADAPTER_MISSING",
+            "reason": "Selected worker.v2.sample replaces the absent vllm_ascend.sample path. Old V1 exponential-noise wrapper cannot install.",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w29-discrepancy-review-20261211.json",
+              "sha256": "f3084cb69853c24506200767a92a256cbd0255f9187cf9bf6327ea02b3d972b7"
+            }
+          },
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w29-independent-review-20261211.json",
+            "sha256": "5275ef6c232c49e46169ddb1f713949e92a6cab4d9ff38a80f3cc5f0bb5b3751"
+          }
+        },
+        {
+          "role": "tp.collective_buffers",
+          "internal_name": "b3.row38.communication_quant.entry",
+          "public_name": "comm.allreduce_quant.entry",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w29-independent-review-20261211.json",
+            "sha256": "5275ef6c232c49e46169ddb1f713949e92a6cab4d9ff38a80f3cc5f0bb5b3751"
+          }
+        },
+        {
+          "role": "decoder.local_column_projection",
+          "internal_name": "b3.row39.accumulation_range",
+          "public_name": "matmul.accumulation_range",
+          "candidate": "p3-core-r8e-20261211",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w32-independent-review-20261211.json",
+            "sha256": "3374f83571ba17fac77591548f960fb8094cbbd629e2dbdfb9c246cd532c9d69"
+          }
+        },
+        {
+          "role": "attention.rope",
+          "internal_name": "b3.row6.position_clip",
+          "public_name": "rope.position_clip",
+          "candidate": "p3-core-r8d-20261210",
+          "observed": "REFUSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": false,
+          "attribution": {
+            "classification": "ADAPTER_ERROR",
+            "reason": "Patched full-attention forward indexes rotary cos/sin cache directly then invokes fused QKV/mRoPE. rotary_emb.forward binding has zero hits.",
+            "evidence": {
+              "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w29-discrepancy-review-20261211.json",
+              "sha256": "f3084cb69853c24506200767a92a256cbd0255f9187cf9bf6327ea02b3d972b7"
+            }
+          },
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w29-independent-review-20261211.json",
+            "sha256": "5275ef6c232c49e46169ddb1f713949e92a6cab4d9ff38a80f3cc5f0bb5b3751"
+          }
+        },
+        {
+          "role": "decoder.logits",
+          "internal_name": "generic.logits.inf",
+          "public_name": "logits.inf",
+          "candidate": "p3-core-r8e-20261211",
+          "observed": "PASSED",
+          "prediction": "CANDIDATE_SUPPORTED",
+          "agrees": true,
+          "attribution": null,
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w32-independent-review-20261211.json",
+            "sha256": "3374f83571ba17fac77591548f960fb8094cbbd629e2dbdfb9c246cd532c9d69"
+          }
+        }
+      ],
+      "agreement": 0.8235294117647058,
+      "predicted_supported_but_failed": 3,
+      "scope": "Exact representative recipe only. Role coverage is not 67-recipe qualification.",
+      "evidence": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-m0-m1-milestone-20261211.json",
+        "sha256": "57b6c560e893210fb1a1bda837302b94306c115ce09bd86cb1d0d159a0bae443"
+      }
+    }
+  ],
+  "role_trials_not_counted_as_named_variants": true,
+  "qualification_granted": false,
+  "explanation": "M1 retrospective, not M4 pre-device prediction. Request sets and candidate identities are not pooled; coverage denominator is 67 internal recipes."
+}

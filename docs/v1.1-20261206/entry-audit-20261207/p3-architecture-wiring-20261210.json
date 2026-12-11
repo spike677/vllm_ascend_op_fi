@@ -2366,7 +2366,164 @@
       "missing_source_paths": [
         "vllm_ascend/models/qwen3_5_vl.py"
       ],
-      "status": "DECLARATIONS_EXTRACTED_CONDITIONAL_BINDING_REVIEW_PENDING",
+      "status": "REVIEWED_CONSTRUCTOR_CONDITIONS_RUNTIME_BINDING_REQUIRED",
+      "effective_wiring": {
+        "status": "REVIEWED_CONFIG_BRANCHES",
+        "selected": {
+          "gdn_layers": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26,
+            28,
+            29,
+            30,
+            32,
+            33,
+            34,
+            36,
+            37,
+            38,
+            40,
+            41,
+            42,
+            44,
+            45,
+            46,
+            48,
+            49,
+            50,
+            52,
+            53,
+            54,
+            56,
+            57,
+            58,
+            60,
+            61,
+            62
+          ],
+          "attention_layers": [
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59,
+            63
+          ],
+          "attention": "Qwen3NextAttention",
+          "mlp": "Qwen3NextMLP",
+          "norms": [
+            "input_layernorm",
+            "post_attention_layernorm"
+          ],
+          "state_owners": [
+            "paged K/V",
+            "GDN conv",
+            "GDN SSM"
+          ]
+        },
+        "source_evidence": [
+          {
+            "path": "vllm/model_executor/models/qwen3_5.py",
+            "sha256": "da738a2017741b8df66cbdb2ce5301c5cdec87ffacb2279f85245640eb33c496",
+            "locations": [
+              {
+                "needle": "self.layer_type == \"linear_attention\"",
+                "lines": [
+                  137
+                ]
+              },
+              {
+                "needle": "config.model_type == \"qwen3_5_text\"",
+                "lines": [
+                  164
+                ]
+              }
+            ]
+          },
+          {
+            "path": "vllm_ascend/patch/worker/__init__.py",
+            "sha256": "2e1151cdf188f39365ab7d985ff5fe8bf5640a0fd854eae356ec5564e3c6a1e4",
+            "locations": [
+              {
+                "needle": "import vllm_ascend.patch.worker.patch_qwen3_5",
+                "lines": [
+                  36
+                ]
+              }
+            ]
+          },
+          {
+            "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+            "sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127",
+            "locations": [
+              {
+                "needle": "Qwen3NextAttention.forward =",
+                "lines": [
+                  215
+                ]
+              },
+              {
+                "needle": "_GDN_PATCH_TARGET._forward_core =",
+                "lines": [
+                  223,
+                  227
+                ]
+              }
+            ]
+          }
+        ],
+        "launch_conditions": {
+          "hardware": "A2/910B",
+          "tensor_parallel_size": 2,
+          "pcp": 1,
+          "dcp": 1,
+          "pp": 1,
+          "eager": true,
+          "prefix_caching": false,
+          "speculative_config": null
+        },
+        "patch_activation": "026: not is_310p; new image: STANDARD_WORKER_PATCHES. Worker imports before model construction.",
+        "runtime_bindings": [
+          "Confirm selected callable module/file SHA and cached aliases on all workers before arm",
+          "Resolve actual quant_method after weights postprocessing; preserve PreparedLinearInput branch",
+          "Resolve actual static_forward_context cache views after allocation and actual process groups"
+        ],
+        "unresolved_runtime_conditions": [
+          "Actual fused-QKV/rotary eligibility",
+          "actual quantization postprocessing/chunk and shared packet eligibility",
+          "PCP/SP/EP, MTP and prefix if enabled require their own scope, not these disabled/default assumptions"
+        ],
+        "qualification_granted": false
+      },
       "deployment": {
         "config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
         "quantization_sha256": "ae7835acbab2264a4e9940e1b45507fdc80be75b527fec2dbc21f0701c7c178b",
@@ -2393,8 +2550,12 @@
           "linear_key_head_dim": 128,
           "linear_value_head_dim": 128,
           "indexer_budget": null,
+          "indexer_n_heads": null,
+          "indexer_compress_ratio": null,
           "compress_ratio": null,
-          "ple_layer_num": null
+          "ple_layer_num": null,
+          "hc_count": null,
+          "hc_lowrank": null
         },
         "weight_formats_scope": "entire checkpoint, including auxiliary/MTP and vision weights",
         "weight_formats": {
@@ -2508,7 +2669,12 @@
         "vllm_ascend/models/qwen4_exp/model.py",
         "vllm_ascend/models/qwen4_exp/qsa.py"
       ],
-      "status": "DECLARATIONS_EXTRACTED_CONDITIONAL_BINDING_REVIEW_PENDING",
+      "status": "REVIEWED_CONSTRUCTOR_CONDITIONS_RUNTIME_BINDING_REQUIRED",
+      "effective_wiring": {
+        "status": "ENVIRONMENT_UNREGISTERED",
+        "selected": null,
+        "qualification_granted": false
+      },
       "deployment": {
         "config_sha256": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
         "quantization_sha256": "89f02e3cb1d8d23095d3956e90556c6471ce2e0994c70b989a27c74a44527360",
@@ -2535,8 +2701,12 @@
           "linear_key_head_dim": 128,
           "linear_value_head_dim": 128,
           "indexer_budget": 2048,
+          "indexer_n_heads": 4,
+          "indexer_compress_ratio": 4,
           "compress_ratio": null,
-          "ple_layer_num": null
+          "ple_layer_num": null,
+          "hc_count": 4,
+          "hc_lowrank": 256
         },
         "weight_formats_scope": "entire checkpoint, including auxiliary/MTP and vision weights",
         "weight_formats": {
@@ -10229,7 +10399,163 @@
         }
       ],
       "missing_source_paths": [],
-      "status": "DECLARATIONS_EXTRACTED_CONDITIONAL_BINDING_REVIEW_PENDING",
+      "status": "REVIEWED_CONSTRUCTOR_CONDITIONS_RUNTIME_BINDING_REQUIRED",
+      "effective_wiring": {
+        "status": "REVIEWED_CONFIG_BRANCHES",
+        "selected": {
+          "gdn_layers": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26,
+            28,
+            29,
+            30,
+            32,
+            33,
+            34,
+            36,
+            37,
+            38,
+            40,
+            41,
+            42,
+            44,
+            45,
+            46,
+            48,
+            49,
+            50,
+            52,
+            53,
+            54,
+            56,
+            57,
+            58,
+            60,
+            61,
+            62
+          ],
+          "attention_layers": [
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59,
+            63
+          ],
+          "attention": "Qwen3NextAttention",
+          "mlp": "Qwen3NextMLP",
+          "norms": [
+            "input_layernorm",
+            "post_attention_layernorm"
+          ],
+          "state_owners": [
+            "paged K/V",
+            "GDN conv",
+            "GDN SSM"
+          ]
+        },
+        "source_evidence": [
+          {
+            "path": "vllm/model_executor/models/qwen3_5.py",
+            "sha256": "14765a492ffc6cca6236effeb045c7556b22d125d3491a55126d3b3ecb15729f",
+            "locations": [
+              {
+                "needle": "self.layer_type == \"linear_attention\"",
+                "lines": [
+                  146
+                ]
+              },
+              {
+                "needle": "config.model_type == \"qwen3_5_text\"",
+                "lines": [
+                  174
+                ]
+              }
+            ]
+          },
+          {
+            "path": "vllm_ascend/patch/worker/__init__.py",
+            "sha256": "912228dfcfc13df1031de37c06b5e2373ba9bf89a9a0f84a3bd7530e6956162f",
+            "locations": [
+              {
+                "needle": "import vllm_ascend.patch.worker.patch_qwen3_5",
+                "lines": [
+                  43
+                ]
+              }
+            ]
+          },
+          {
+            "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+            "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0",
+            "locations": [
+              {
+                "needle": "Qwen3NextAttention.forward =",
+                "lines": [
+                  398
+                ]
+              },
+              {
+                "needle": "_GDN_PATCH_TARGET._forward_core =",
+                "lines": [
+                  426
+                ]
+              }
+            ]
+          }
+        ],
+        "launch_conditions": {
+          "hardware": "A2/910B",
+          "tensor_parallel_size": 2,
+          "pcp": 1,
+          "dcp": 1,
+          "pp": 1,
+          "eager": true,
+          "prefix_caching": false,
+          "speculative_config": null
+        },
+        "patch_activation": "026: not is_310p; new image: STANDARD_WORKER_PATCHES. Worker imports before model construction.",
+        "runtime_bindings": [
+          "Confirm selected callable module/file SHA and cached aliases on all workers before arm",
+          "Resolve actual quant_method after weights postprocessing; preserve PreparedLinearInput branch",
+          "Resolve actual static_forward_context cache views after allocation and actual process groups"
+        ],
+        "unresolved_runtime_conditions": [
+          "Actual fused-QKV/rotary eligibility",
+          "actual quantization postprocessing/chunk and shared packet eligibility",
+          "PCP/SP/EP, MTP and prefix if enabled require their own scope, not these disabled/default assumptions"
+        ],
+        "qualification_granted": false
+      },
       "deployment": {
         "config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
         "quantization_sha256": "ae7835acbab2264a4e9940e1b45507fdc80be75b527fec2dbc21f0701c7c178b",
@@ -10256,8 +10582,12 @@
           "linear_key_head_dim": 128,
           "linear_value_head_dim": 128,
           "indexer_budget": null,
+          "indexer_n_heads": null,
+          "indexer_compress_ratio": null,
           "compress_ratio": null,
-          "ple_layer_num": null
+          "ple_layer_num": null,
+          "hc_count": null,
+          "hc_lowrank": null
         },
         "weight_formats_scope": "entire checkpoint, including auxiliary/MTP and vision weights",
         "weight_formats": {
@@ -12669,7 +12999,150 @@
         }
       ],
       "missing_source_paths": [],
-      "status": "DECLARATIONS_EXTRACTED_CONDITIONAL_BINDING_REVIEW_PENDING",
+      "status": "REVIEWED_CONSTRUCTOR_CONDITIONS_RUNTIME_BINDING_REQUIRED",
+      "effective_wiring": {
+        "status": "REVIEWED_CONFIG_BRANCHES",
+        "selected": {
+          "gdn_layers": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26,
+            28,
+            29,
+            30,
+            32,
+            33,
+            34,
+            36,
+            37,
+            38
+          ],
+          "attention_layers": [
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39
+          ],
+          "attention": "AscendQwen4ExpQSAAttention",
+          "mlp": "Qwen4ExpSparseMoeBlock",
+          "norms": [
+            "attn_hyper_connection",
+            "mlp_hyper_connection",
+            "final_mixer"
+          ],
+          "ple": "Qwen4ExpPLELayer",
+          "state_owners": [
+            "paged K/V",
+            "GDN conv",
+            "GDN SSM",
+            "raw/compressor ring",
+            "compressed key",
+            "selection/shared topk"
+          ]
+        },
+        "source_evidence": [
+          {
+            "path": "vllm/models/qwen4_exp/amd/model.py",
+            "sha256": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+            "locations": [
+              {
+                "needle": "if layer_type == \"linear_attention\":",
+                "lines": [
+                  220
+                ]
+              },
+              {
+                "needle": "use_qsa =",
+                "lines": [
+                  229
+                ]
+              },
+              {
+                "needle": "self.mlp = Qwen4ExpSparseMoeBlock",
+                "lines": [
+                  251
+                ]
+              },
+              {
+                "needle": "self.attn_hyper_connection = GatedResidual(",
+                "lines": [
+                  265
+                ]
+              }
+            ]
+          },
+          {
+            "path": "vllm_ascend/models/qwen4_exp/model.py",
+            "sha256": "4462fb65a5104132b998a2abcbf1dfbe32c344e545fcf085d8da8dcae3c3bc50",
+            "locations": [
+              {
+                "needle": "upstream_model.Qwen4ExpQSAAttention =",
+                "lines": [
+                  105
+                ]
+              },
+              {
+                "needle": "upstream_model.GatedResidual =",
+                "lines": [
+                  106
+                ]
+              },
+              {
+                "needle": "upstream_model.Qwen4ExpPLELayer =",
+                "lines": [
+                  118
+                ]
+              }
+            ]
+          }
+        ],
+        "launch_conditions": {
+          "hardware": "A2/910B",
+          "tensor_parallel_size": 2,
+          "pcp": 1,
+          "dcp": 1,
+          "pp": 1,
+          "eager": true,
+          "prefix_caching": false,
+          "speculative_config": null
+        },
+        "patch_activation": "026: not is_310p; new image: STANDARD_WORKER_PATCHES. Worker imports before model construction.",
+        "runtime_bindings": [
+          "Confirm selected callable module/file SHA and cached aliases on all workers before arm",
+          "Resolve actual quant_method after weights postprocessing; preserve PreparedLinearInput branch",
+          "Resolve actual static_forward_context cache views after allocation and actual process groups"
+        ],
+        "unresolved_runtime_conditions": [
+          "Actual fused-QKV/rotary eligibility",
+          "actual quantization postprocessing/chunk and shared packet eligibility",
+          "PCP/SP/EP, MTP and prefix if enabled require their own scope, not these disabled/default assumptions"
+        ],
+        "qualification_granted": false
+      },
       "deployment": {
         "config_sha256": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
         "quantization_sha256": "89f02e3cb1d8d23095d3956e90556c6471ce2e0994c70b989a27c74a44527360",
@@ -12696,8 +13169,12 @@
           "linear_key_head_dim": 128,
           "linear_value_head_dim": 128,
           "indexer_budget": 2048,
+          "indexer_n_heads": 4,
+          "indexer_compress_ratio": 4,
           "compress_ratio": null,
-          "ple_layer_num": null
+          "ple_layer_num": null,
+          "hc_count": 4,
+          "hc_lowrank": 256
         },
         "weight_formats_scope": "entire checkpoint, including auxiliary/MTP and vision weights",
         "weight_formats": {

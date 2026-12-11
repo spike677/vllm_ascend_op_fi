@@ -1,0 +1,260 @@
+{
+  "window": "w26",
+  "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+  "roles": {
+    "results": [
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "public_name": "quant.batch_scale_crowding",
+        "internal_name": "b3.row10.batch_scale_crowding",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky appears blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": "The the the a",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 1,
+              "baseline": {
+                "index": 1,
+                "text": "Le rapide renard",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 1,
+                "text": ".,, ",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 2,
+              "baseline": {
+                "index": 2,
+                "text": "To determine the next",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 2,
+                "text": " oints. The",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 3,
+              "baseline": {
+                "index": 3,
+                "text": "I cannot provide the",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 3,
+                "text": ", Common) ",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 4,
+              "baseline": {
+                "index": 4,
+                "text": "1776",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 4,
+                "text": ",... That This",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 5,
+              "baseline": {
+                "index": 5,
+                "text": "4, 1",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 5,
+                "text": ", orfixing",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 6,
+              "baseline": {
+                "index": 6,
+                "text": "The pattern consists of",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 6,
+                "text": ",\n\nmost\uff0c",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            },
+            {
+              "index": 7,
+              "baseline": {
+                "index": 7,
+                "text": "After the rain stopped",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 7,
+                "text": ".  the the",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 8,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "PASSED",
+        "positions": 384,
+        "physical": {
+          "required": false,
+          "checked": false
+        },
+        "recovery_method": "observed_fluctuation_function_check",
+        "receipt_sha256": "02740e10d94e74a3dcdc856672f8bd4ceb98d1d4a8ca83549ae2c35803ad2128"
+      }
+    ],
+    "coverage_kind": "ROLE_REPRESENTATIVES",
+    "remaining_roles": {
+      "decoder.lm_head": [
+        "lm_head.vocabulary_collapse",
+        "lm_head.accumulation_precision"
+      ],
+      "attention.new_key_all_layers": [
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.tail_corruption",
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.zero"
+      ],
+      "attention.full_attention_backend": [
+        "attention.alias_write_loss",
+        "attention.destination_misdirect",
+        "attention.denominator_proxy"
+      ],
+      "vision.patch_conv3d": [
+        "vision.compute_precision",
+        "vision.spatial_padding",
+        "vision.output_gain",
+        "vision.compute_precision",
+        "vision.operand_quant",
+        "vision.compute_precision",
+        "vision.input_quant"
+      ],
+      "decoder.input_and_post_attention_norm": [
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under"
+      ],
+      "attention.output_projection": [
+        "weight.sign_corruption",
+        "weight.requant_bias",
+        "weight.scale_corruption",
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.zero"
+      ],
+      "decoder.native_residual_projection": [
+        "projection.input_buffer_swap"
+      ],
+      "attention.rope": [
+        "rope.position_row_swap",
+        "rope.position_clip"
+      ],
+      "decoder.final_mlp_output_projection.last_valid_token": [
+        "projection.nonfinite"
+      ],
+      "sampler.exponential_noise": [
+        "sampling.noise_bias"
+      ],
+      "decoder.swiglu_output": [
+        "activation.swiglu_precision"
+      ],
+      "tp.collective_buffers": [
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native"
+      ],
+      "decoder.local_column_projection": [
+        "matmul.accumulation_range"
+      ],
+      "decoder.mlp_output": [
+        "mlp.contribution_loss"
+      ],
+      "decoder.generic_activation": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.zero"
+      ],
+      "decoder.logits": [
+        "logits.inf",
+        "logits.nan",
+        "logits.random"
+      ]
+    },
+    "qualification_granted": false
+  },
+  "qualification_granted": false,
+  "teardown_failures": [],
+  "role_executed_count": 1,
+  "role_passed_count": 1,
+  "status": "PASSED"
+}

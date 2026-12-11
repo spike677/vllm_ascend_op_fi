@@ -1,0 +1,152 @@
+{
+  "candidate": "p3-core-r8e-20261211",
+  "published": false,
+  "frozen": false,
+  "files": 543,
+  "source_manifest_sha256": "cfd285eb6a37ebd26fe72314679440f1a570b18d952dd6a19b78c83cf0972680",
+  "wheel_sha256": "a7a86c7b836c3779f4c634b242b3d1f2b0e0df5eaa93b3ffd7bec3a58b6cf216",
+  "archive_sha256": "77f5a96133846ebc3a8810fd543efbd9b1edf7d177d291c80446a8983a9211bb",
+  "source_commit": "cda83771011c31f2e3dbefcc7d29f9e74cc43790",
+  "base_candidate": "p3-core-r8d-20261210",
+  "changes": [
+    {
+      "path": "experiments/v11_20261206/test_reviewed_component_readers.py",
+      "old_sha256": "820f7d34556160849e25ccd84276d8b1add76b3c2e6186760b405970a135b429",
+      "new_sha256": "e454cf9cae537838d7f4fb92d1c62882786020e5ef815eb91f3fd6e3f1e92aa3"
+    },
+    {
+      "path": "fault_injection/b3/reviewed_component_readers.py",
+      "old_sha256": "2527dfda44c36669846eae4023dd24ffa163c132e5bec225b1eab1cd48f53928",
+      "new_sha256": "35c018ed9260593402956add249e9e9323a84d58ad32183d5360cc3e95821500"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "old_sha256": "56fbb35baff46f00f5d9d678a109a91d9efe225d681a9ea88532f324ea917f0f",
+      "new_sha256": "260f6dc34b814fd9cca90942f97d79869bda9a66c86b7cfe1a347a842cb241c3"
+    }
+  ],
+  "unchanged_files": 540,
+  "cpu": {
+    "status": "PASSED",
+    "tests": 891,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "skip_reasons": [
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image"
+    ],
+    "seconds": 20.813000000081956
+  },
+  "installed": [
+    {
+      "image": "026",
+      "tests": 17,
+      "p3_core": {
+        "tests": 72,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 2.7135415880184155,
+        "test_selection": [
+          "test_request_state_recovery",
+          "test_request_state_reset",
+          "test_recovery_ladder",
+          "test_worker_receipts",
+          "test_window_recovery",
+          "test_window_validation",
+          "test_reviewed_component_readers",
+          "test_model_roles",
+          "test_p3_role_observations",
+          "test_p3_role_trial",
+          "test_p3_effect_routes",
+          "test_p3_role_binding.BindingTests.test_three_sources_same_object_and_no_validation_grant",
+          "test_p3_role_binding.BindingTests.test_renamed_norm_is_discovered_and_ambiguous_candidates_not_selected",
+          "test_p3_role_binding.BindingTests.test_json_cannot_assert_pass_or_select_foreign_layer_or_wrong_geometry",
+          "test_p3_role_binding.BindingTests.test_renamed_activation_is_discovered_without_expert_fallback",
+          "test_p3_role_binding.BindingTests.test_quant_json_cannot_bypass_layout_and_int8_is_not_enough"
+        ],
+        "archive_replay_scope": "already covered locally; not copied into installed image"
+      },
+      "sha256": "26068b244327473f4c8685be9144f19c4c4dce0ead52a39062fc80b4c0f634b0"
+    },
+    {
+      "image": "qwen4",
+      "tests": 17,
+      "p3_core": {
+        "tests": 72,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 24.747007951984415,
+        "test_selection": [
+          "test_request_state_recovery",
+          "test_request_state_reset",
+          "test_recovery_ladder",
+          "test_worker_receipts",
+          "test_window_recovery",
+          "test_window_validation",
+          "test_reviewed_component_readers",
+          "test_model_roles",
+          "test_p3_role_observations",
+          "test_p3_role_trial",
+          "test_p3_effect_routes",
+          "test_p3_role_binding.BindingTests.test_three_sources_same_object_and_no_validation_grant",
+          "test_p3_role_binding.BindingTests.test_renamed_norm_is_discovered_and_ambiguous_candidates_not_selected",
+          "test_p3_role_binding.BindingTests.test_json_cannot_assert_pass_or_select_foreign_layer_or_wrong_geometry",
+          "test_p3_role_binding.BindingTests.test_renamed_activation_is_discovered_without_expert_fallback",
+          "test_p3_role_binding.BindingTests.test_quant_json_cannot_bypass_layout_and_int8_is_not_enough"
+        ],
+        "archive_replay_scope": "already covered locally; not copied into installed image"
+      },
+      "sha256": "acc9ea2c91e8d525be30e4167334b5b61b12dee67715866c5bb294bcce62bcef"
+    }
+  ],
+  "npu_status": "COMPLETED_WITH_ROLE_FAILURES",
+  "qualification_granted": false,
+  "impact": "Numeric reader proof only; recipe arithmetic, target set and recovery unchanged. New-image column, lm_head and logits must be retested; old-image column regression retained separately.",
+  "cpu_attempts": [
+    {
+      "path": ".codex-tmp/p3-r8e-build.log",
+      "sha256": "a576faadd377b8cb5ff22a54795a005d79bff736a35ef24911100d1557371f28",
+      "result": "MISSING_ARCHIVED_FIXTURE_ROOT"
+    },
+    {
+      "path": ".codex-tmp/p3-r8e-build-with-fixtures.log",
+      "sha256": "f8ea5c166f3b5e1f824687eae722b9a4703b7f54340714e660d993fef3193b15",
+      "result": "SANDBOX_PROCESS_STALLED_STOPPED_WITH_ORIGINALS_RETAINED"
+    },
+    {
+      "path": ".codex-tmp/p3-r8e-build-final.log",
+      "sha256": "1c8e86dfde94c3898918d8506521aab648998c9a3d56926217298f304f595d5a",
+      "result": "PASSED_PRE_NEWLINE_NORMALIZATION_NOT_FINAL"
+    },
+    {
+      "path": ".codex-tmp/p3-r8e-build-final-bytes.log",
+      "sha256": "d3c10e92a70f9aef376a011b22ad4ec0a0d4fd715dc0b7d747cfdce33ed5b042",
+      "result": "PASSED_FINAL_BYTES"
+    }
+  ],
+  "git_blob_source_match": true,
+  "npu_review": {
+    "path": "p3-w32-independent-review-20261211.json",
+    "sha256": "3374f83571ba17fac77591548f960fb8094cbbd629e2dbdfb9c246cd532c9d69"
+  },
+  "npu_results": [
+    {
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "status": "REFUSED"
+    },
+    {
+      "internal_name": "b3.row39.accumulation_range",
+      "status": "PASSED"
+    },
+    {
+      "internal_name": "generic.logits.inf",
+      "status": "PASSED"
+    }
+  ],
+  "remaining_fix": "LM-head executes during sample_tokens; weight Consumption scope absent there. Follow-up r8f."
+}

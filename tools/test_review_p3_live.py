@@ -71,4 +71,15 @@ class ReviewTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError,'AMBIGUOUS'):role_receipt(root,dict(role='norm'))
             with self.assertRaisesRegex(AssertionError,'AMBIGUOUS'):role_receipt(root,dict(role='norm',internal_name='missing'))
 
+    def test_prearm_refusal_requires_exact_name_code_and_unchanged(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);path=root/'sampling.json'
+            entry=dict(role='sampler',internal_name='sampling',exit_code=4,code='MISSING_ADAPTER')
+            value=dict(exit_code=4,code='MISSING_ADAPTER',state_unchanged=True)
+            path.write_text(json.dumps(value))
+            self.assertEqual(role_receipt(root,entry)[0],path)
+            for update in ({'state_unchanged':False},{'code':'OTHER'},{'exit_code':0}):
+                path.write_text(json.dumps(dict(value,**update)))
+                with self.assertRaisesRegex(AssertionError,'AMBIGUOUS'):role_receipt(root,entry)
+
 if __name__=='__main__':unittest.main()

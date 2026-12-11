@@ -1509,8 +1509,649 @@
         "sha256": "df830fea7730a4f1c5158de7ae639c22936ebd3e157e930851e05a5b5dbec765",
         "files": 17
       }
+    },
+    "w26": {
+      "state": {
+        "status": "PASSED",
+        "started_at": "2026-12-11T01:24:07.865863+00:00",
+        "container": "dcat-daily-w26",
+        "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+        "candidate": "p3-core-r8d-20261210",
+        "profile": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "r1",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T01:30:58.924345+00:00",
+        "elapsed_seconds": 411.0585026149929,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 63,
+        "step1_seconds": 333.1771501429903,
+        "selected_role_names": [
+          "quant.batch_scale_crowding"
+        ],
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "item": "quant.batch_scale_crowding",
+        "role_trials_completed": 1,
+        "role_validated_count": 1,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [],
+        "ended_at": "2026-12-11T01:30:58.924323+00:00"
+      },
+      "items": [],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w26-originals.tar.gz",
+        "sha256": "e0426d732f515d67e56ab033eb1c68806d2d463b82b3fd277e2036f2b29138ae",
+        "files": 97
+      }
+    },
+    "w28": {
+      "state": {
+        "status": "COMPLETED_WITH_ROLE_FAILURES",
+        "started_at": "2026-12-11T01:38:54.543796+00:00",
+        "container": "dcat-daily-w28",
+        "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+        "candidate": "p3-core-r8d-20261210",
+        "profile": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "variants",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T01:50:07.679452+00:00",
+        "elapsed_seconds": 673.1356781070062,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 63,
+        "step1_seconds": 328.7866751209949,
+        "selected_role_names": [
+          "activation.swiglu_precision",
+          "mlp.contribution_loss",
+          "norm.output_gain",
+          "projection.nonfinite",
+          "norm.variance_over",
+          "norm.variance_under",
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent",
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "item": "activation.zero",
+        "role_trials_completed": 21,
+        "role_validated_count": 19,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [
+          "activation.nan",
+          "activation.zero"
+        ],
+        "ended_at": "2026-12-11T01:50:07.679430+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row10.scale_overestimate",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row11.activation_requant",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row18.norm_output",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row23.nonfinite_projection",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row3.activation_precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row30.norm_variance_over",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row30.norm_variance_under",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row31.requant_path",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row31.scale_transfer_corruption",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row37.rounding_bias",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row7.projection_input_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row9.quant_saturation",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.activation.bitflip_exponent",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.activation.bitflip_sign",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.activation.inf",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.activation.nan",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "exit_code": 4,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.activation.precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.activation.random",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.activation.zero",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "exit_code": 4,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w28-originals.tar.gz",
+        "sha256": "cb541b938c91f4f6d7010b3f0572ebd6a8bc4852d8378a82f53f4c405477e788",
+        "files": 243
+      }
+    },
+    "w29": {
+      "state": {
+        "status": "COMPLETED_WITH_ROLE_FAILURES",
+        "started_at": "2026-12-11T01:53:11.460867+00:00",
+        "container": "dcat-daily-w29",
+        "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+        "candidate": "p3-core-r8d-20261210",
+        "profile": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T02:01:58.835603+00:00",
+        "elapsed_seconds": 527.3748398400203,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 63,
+        "step1_seconds": 339.564148200996,
+        "selected_role_names": [
+          "weight.requant_bias",
+          "rope.position_clip",
+          "lm_head.vocabulary_collapse",
+          "kv.key_quant.int4.token_post",
+          "attention.alias_write_loss",
+          "vision.compute_precision",
+          "projection.input_buffer_swap",
+          "sampling.noise_bias",
+          "comm.allreduce_quant.entry",
+          "matmul.accumulation_range",
+          "logits.inf"
+        ],
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "item": "logits.inf",
+        "role_trials_completed": 11,
+        "role_validated_count": 5,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [
+          "lm_head.vocabulary_collapse",
+          "kv.key_quant.int4.token_post",
+          "sampling.noise_bias",
+          "matmul.accumulation_range",
+          "rope.position_clip",
+          "logits.inf"
+        ],
+        "ended_at": "2026-12-11T02:01:58.835570+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "exit_code": 4,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row14.key_integer_quant.token_post",
+          "code": null,
+          "exit_code": 4,
+          "recovery_proven": null
+        },
+        {
+          "internal_name": "b3.row15.alias_write_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row16.visual_compute_precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row2.weight_requant",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row20.input_buffer_swap",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row38.communication_quant.entry",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row39.accumulation_range",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "exit_code": 4,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row6.position_clip",
+          "code": "M2_ZERO_HIT:language_model.model.layers.3.self_attn.rotary_emb",
+          "exit_code": 4,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.logits.inf",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "exit_code": 4,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w29-originals.tar.gz",
+        "sha256": "d9162cd100c44e8d7ff7678edc75aa90897345e7906be7b6ed241a3fbfcdcdd8",
+        "files": 186
+      }
+    },
+    "w30": {
+      "state": {
+        "status": "PASSED",
+        "started_at": "2026-12-11T02:04:20.727522+00:00",
+        "container": "dcat-daily-w30",
+        "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+        "candidate": "p3-core-r8d-20261210",
+        "profile": "026",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T02:10:51.597992+00:00",
+        "elapsed_seconds": 390.8704899389995,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 64,
+        "step1_seconds": 305.2912638639973,
+        "selected_role_names": [
+          "matmul.accumulation_range"
+        ],
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "item": "matmul.accumulation_range",
+        "role_trials_completed": 1,
+        "role_validated_count": 1,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [],
+        "ended_at": "2026-12-11T02:10:51.597965+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row39.accumulation_range",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w30-originals.tar.gz",
+        "sha256": "51c26c26aa3ac11c9750d7a73428abfc6e3567005c4a1411788f43550f3020db",
+        "files": 97
+      }
+    },
+    "w31": {
+      "state": {
+        "status": "PASSED",
+        "started_at": "2026-12-11T02:12:08.501651+00:00",
+        "container": "dcat-daily-w31",
+        "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+        "candidate": "p3-core-r8d-20261210",
+        "profile": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "isolated",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T03:07:34.560922+00:00",
+        "elapsed_seconds": 3326.059293814993,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 63,
+        "step1_seconds": 332.70471762598027,
+        "selected_role_names": [
+          "activation.nan",
+          "activation.zero"
+        ],
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "item": "activation.zero",
+        "isolated_site": "language_model.model.layers.9.mlp",
+        "isolated_completed": 127,
+        "isolated_total": 128,
+        "role_trials_completed": 2,
+        "role_failed_names": [],
+        "ended_at": "2026-12-11T03:07:34.560880+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [],
+      "independent_review_pending": false,
+      "independent_review_sha256": "71096daecc68081a51aaf5cfae380730767baaeb2f52298e02c4b465eb5a9d90",
+      "independent_status": "PASSED",
+      "isolated_progress": [
+        {
+          "internal_name": "generic.activation.nan",
+          "executed": 255,
+          "passed": 255,
+          "remaining": 0,
+          "refusals": []
+        },
+        {
+          "internal_name": "generic.activation.zero",
+          "executed": 128,
+          "passed": 128,
+          "remaining": 0,
+          "refusals": []
+        }
+      ],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w31-originals.tar.gz",
+        "sha256": "60baa7efb3b1138c1d78eb36bd3839ff3fe65ea45f2bf2ee97b3af3ede04a3d6",
+        "files": 2326
+      }
+    },
+    "w32": {
+      "state": {
+        "status": "COMPLETED_WITH_ROLE_FAILURES",
+        "started_at": "2026-12-11T03:10:24.090707+00:00",
+        "container": "dcat-daily-w32",
+        "source_manifest_sha256": "cfd285eb6a37ebd26fe72314679440f1a570b18d952dd6a19b78c83cf0972680",
+        "candidate": "p3-core-r8e-20261211",
+        "profile": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T03:17:19.282201+00:00",
+        "elapsed_seconds": 415.19151665698155,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 63,
+        "step1_seconds": 312.75884333299473,
+        "selected_role_names": [
+          "lm_head.vocabulary_collapse",
+          "matmul.accumulation_range",
+          "logits.inf"
+        ],
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "item": "logits.inf",
+        "role_trials_completed": 3,
+        "role_validated_count": 2,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [
+          "lm_head.vocabulary_collapse"
+        ],
+        "ended_at": "2026-12-11T03:17:19.282177+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "exit_code": 4,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row39.accumulation_range",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.logits.inf",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": false,
+      "independent_review_sha256": "3374f83571ba17fac77591548f960fb8094cbbd629e2dbdfb9c246cd532c9d69",
+      "independent_status": "COMPLETED_WITH_ROLE_FAILURES",
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w32-originals.tar.gz",
+        "sha256": "30aaeb16fa114f0d256366ed4db4a8e04fbb1c012a72cc3649a74ac1f468db65",
+        "files": 111
+      }
+    },
+    "w33": {
+      "state": {
+        "status": "PASSED",
+        "started_at": "2026-12-11T03:24:03.892988+00:00",
+        "container": "dcat-daily-w33",
+        "source_manifest_sha256": "930b53be54d53782c4c1c843201601d4ce355d60aaa79bc9e1637d4b787be964",
+        "candidate": "p3-core-r8f-20261211",
+        "profile": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T03:30:22.618901+00:00",
+        "elapsed_seconds": 378.72593506702106,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 63,
+        "step1_seconds": 313.0619468399964,
+        "selected_role_names": [
+          "lm_head.vocabulary_collapse"
+        ],
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "item": "lm_head.vocabulary_collapse",
+        "role_trials_completed": 1,
+        "role_validated_count": 1,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [],
+        "ended_at": "2026-12-11T03:30:22.618877+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": false,
+      "independent_review_sha256": "4e79e4bb0a619a903d932102e2776f704c43ef448ee19c358171e2ff1bd64ad4",
+      "independent_status": "PASSED",
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w33-originals.tar.gz",
+        "sha256": "3311d1d8b8f78b66ac5a36211e411b1a4bd817d6eec0e883d96eba3f286697b8",
+        "files": 102
+      }
     }
   },
   "qualification_granted": false,
-  "updated_at": "2026-12-10T21:39:50.934352+08:00"
+  "updated_at": "2026-12-11T11:31:21.322065+08:00"
 }

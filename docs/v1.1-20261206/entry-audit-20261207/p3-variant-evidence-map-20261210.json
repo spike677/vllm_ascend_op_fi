@@ -26,7 +26,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 2,
@@ -48,7 +48,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 3,
@@ -106,10 +106,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/activation.swiglu_precision"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 128,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": false
+              }
+            ],
+            "changed_answers": 0,
+            "answer_assessment": "NO_ANSWER_DEGRADATION_OBSERVED_IN_THIS_SAMPLE",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/5"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 6,
@@ -131,7 +205,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 7,
@@ -189,10 +263,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/projection.input_attenuation"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 384,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "\n\n\n\n\n\n\n\n",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/12"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 7,
@@ -250,10 +398,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/mlp.contribution_loss"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 128,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "....",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/11"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 9,
@@ -311,10 +533,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/quant.saturation"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 384,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "  S by (",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/13"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 10,
@@ -372,10 +668,196 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/quant.batch_scale_crowding"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 384,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "The the the a",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              },
+              {
+                "index": 1,
+                "baseline": {
+                  "index": 1,
+                  "text": "Le rapide renard",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 1,
+                  "text": ".,, ",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              },
+              {
+                "index": 2,
+                "baseline": {
+                  "index": 2,
+                  "text": "To determine the next",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 2,
+                  "text": " oints. The",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              },
+              {
+                "index": 3,
+                "baseline": {
+                  "index": 3,
+                  "text": "I cannot provide the",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 3,
+                  "text": ", Common) ",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              },
+              {
+                "index": 4,
+                "baseline": {
+                  "index": 4,
+                  "text": "1776",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 4,
+                  "text": ",... That This",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              },
+              {
+                "index": 5,
+                "baseline": {
+                  "index": 5,
+                  "text": "4, 1",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 5,
+                  "text": ", orfixing",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              },
+              {
+                "index": 6,
+                "baseline": {
+                  "index": 6,
+                  "text": "The pattern consists of",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 6,
+                  "text": ",\n\nmost，",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              },
+              {
+                "index": 7,
+                "baseline": {
+                  "index": 7,
+                  "text": "After the rain stopped",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 7,
+                  "text": ".  the the",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 8,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "observed_fluctuation_function_check",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/0"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 10,
@@ -433,10 +915,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/quant.scale_overestimate"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 384,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "操作上操作的操作的操作的",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/1"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 11,
@@ -494,10 +1050,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/quant.activation_requant"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 384,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "誉████CEE疯",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/2"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 12,
@@ -519,7 +1149,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 14,
@@ -541,7 +1171,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 14,
@@ -563,7 +1193,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 14,
@@ -585,7 +1215,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 14,
@@ -607,7 +1237,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 14,
@@ -629,7 +1259,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 14,
@@ -651,7 +1281,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 14,
@@ -673,7 +1303,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 14,
@@ -695,7 +1325,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 15,
@@ -717,7 +1347,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 16,
@@ -739,7 +1369,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 17,
@@ -761,7 +1391,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 17,
@@ -783,7 +1413,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 18,
@@ -841,10 +1471,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/norm.output_gain"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 256,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "归功于尋白衣گیر",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/3"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 19,
@@ -866,7 +1570,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 20,
@@ -888,7 +1592,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 20,
@@ -910,7 +1614,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 20,
@@ -932,7 +1636,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 21,
@@ -954,7 +1658,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 22,
@@ -976,7 +1680,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 23,
@@ -1034,10 +1738,62 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/projection.nonfinite"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 2,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "NO_COMPARABLE_OUTPUT",
+            "nonfinite": true,
+            "task_correctness": "NOT_SCORED"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/4"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 24,
@@ -1059,7 +1815,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 26,
@@ -1081,7 +1837,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 28,
@@ -1103,7 +1859,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 30,
@@ -1161,10 +1917,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/norm.variance_over"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 256,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "    ",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/6"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 30,
@@ -1222,10 +2052,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/norm.variance_under"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 256,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "斛abcdefghijklottssker",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/7"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 31,
@@ -1283,10 +2187,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/quant.scale_transfer_corruption"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 384,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "\n\n\n\n\n\n\n\n",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/9"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 31,
@@ -1344,10 +2322,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/quant.requant_path"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 384,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "，  Gala家长",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/8"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 32,
@@ -1369,7 +2421,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 32,
@@ -1391,7 +2443,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 37,
@@ -1449,10 +2501,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/quant.rounding_bias"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 384,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "awat异议 الكل",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/10"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 38,
@@ -1474,7 +2600,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 38,
@@ -1496,7 +2622,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 39,
@@ -1518,7 +2644,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 40,
@@ -1540,7 +2666,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 40,
@@ -1562,7 +2688,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": 41,
@@ -1584,7 +2710,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -1649,10 +2775,62 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/activation.bitflip_exponent"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 512,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "NO_COMPARABLE_OUTPUT",
+            "nonfinite": true,
+            "task_correctness": "NOT_SCORED"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/14"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -1717,10 +2895,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/activation.bitflip_sign"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 512,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": false
+              }
+            ],
+            "changed_answers": 0,
+            "answer_assessment": "NO_ANSWER_DEGRADATION_OBSERVED_IN_THIS_SAMPLE",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/15"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -1785,10 +3037,62 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/activation.inf"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 512,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "NO_COMPARABLE_OUTPUT",
+            "nonfinite": true,
+            "task_correctness": "NOT_SCORED"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/16"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -1853,10 +3157,110 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/activation.nan"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "REFUSED",
+          "positions": null,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "NO_COMPARABLE_OUTPUT",
+            "nonfinite": true,
+            "task_correctness": "NOT_SCORED"
+          },
+          "recovery_method": null,
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/17"
+          }
+        },
+        {
+          "window": "w31",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "691846c390fd4a0239aa2f64b931a1c36cdda9876e17da47eb33774f4dcfca7b",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "86053ea441ae93b8fe5e0101052d36d83d3af7cd5abae0f6882cb89452be78df",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "isolated_site_supplement",
+          "same_granularity": false,
+          "result": "PASSED",
+          "positions": 510,
+          "scope": "One exact target per request cohort; not simultaneous-all-target qualification",
+          "isolated_sites": 255,
+          "prior_proven_sites": 1,
+          "output_effect": null,
+          "recovery_method": "STATE_RESET_AND_FRESH_REQUEST_PER_SITE",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w31-independent-review-20261211.json",
+            "sha256": "71096daecc68081a51aaf5cfae380730767baaeb2f52298e02c4b465eb5a9d90",
+            "pointer": "/roles/results/0"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -1921,10 +3325,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/activation.precision"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 512,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "扑面年华msนิยม",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/18"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -1989,10 +3467,84 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/activation.random"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "PASSED",
+          "positions": 512,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "aufen攝不分endom",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": "bitwise",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/19"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2057,10 +3609,132 @@
             "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c",
             "pointer": "/daily/results/activation.zero"
           }
+        },
+        {
+          "window": "w28",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "4bf0cf01a7056ec12ab0bcfe16c3908a82d0daf5935d26247ff182d9e4a0f0db",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "17d09acc6bd67aa684552010be037ef7cad2bbd971fdd5f381a4cc4320df3c33",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "named_variant_validation_profile",
+          "same_granularity": true,
+          "result": "REFUSED",
+          "positions": null,
+          "scope": "simultaneous configured target set",
+          "isolated_sites": 0,
+          "prior_proven_sites": 0,
+          "output_effect": {
+            "status": "OUTPUT_OBSERVED",
+            "comparisons": [
+              {
+                "index": 0,
+                "baseline": {
+                  "index": 0,
+                  "text": "The sky appears blue",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "fault": {
+                  "index": 0,
+                  "text": "arangonsoalom颖",
+                  "message": null,
+                  "finish_reason": "length"
+                },
+                "answer_changed": true
+              }
+            ],
+            "changed_answers": 1,
+            "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+            "nonfinite": false,
+            "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+            "delta_nll": null,
+            "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+          },
+          "recovery_method": null,
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+            "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367",
+            "pointer": "/roles/results/20"
+          }
+        },
+        {
+          "window": "w31",
+          "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+          "deployment": "qwen4",
+          "context": {
+            "profile": "qwen4",
+            "model": "Qwen3.8 original artifact; profile qwen4 selects the image, not the model",
+            "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+            "files": {
+              "installed-identity.json": {
+                "sha256": "bbb5665d2e29fffbd7989de962e87259640ed31dd2fcc7dda79ec8d387e77b2b",
+                "archive_path": "installed-identity.json"
+              },
+              "launch.json": {
+                "sha256": "691846c390fd4a0239aa2f64b931a1c36cdda9876e17da47eb33774f4dcfca7b",
+                "archive_path": "launch.json"
+              },
+              "validation.json": {
+                "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+                "archive_path": "validation.json"
+              },
+              "controller-identity.json": {
+                "sha256": "86053ea441ae93b8fe5e0101052d36d83d3af7cd5abae0f6882cb89452be78df",
+                "archive_path": "controller-identity.json"
+              },
+              "actual-workers.json": {
+                "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+                "archive_path": "actual-workers.json"
+              }
+            },
+            "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+          },
+          "test": "isolated_site_supplement",
+          "same_granularity": false,
+          "result": "PASSED",
+          "positions": 256,
+          "scope": "One exact target per request cohort; not simultaneous-all-target qualification",
+          "isolated_sites": 128,
+          "prior_proven_sites": 128,
+          "output_effect": null,
+          "recovery_method": "STATE_RESET_AND_FRESH_REQUEST_PER_SITE",
+          "criteria_version": "PLAN-v1.1 pre-arm calibration and engineering recovery",
+          "evidence": {
+            "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w31-independent-review-20261211.json",
+            "sha256": "71096daecc68081a51aaf5cfae380730767baaeb2f52298e02c4b465eb5a9d90",
+            "pointer": "/roles/results/1"
+          }
         }
       ],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2089,7 +3763,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2118,7 +3792,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2147,7 +3821,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2176,7 +3850,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2205,7 +3879,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2234,7 +3908,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2263,7 +3937,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2292,7 +3966,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2321,7 +3995,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2350,7 +4024,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2379,7 +4053,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2408,7 +4082,7 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     },
     {
       "row": null,
@@ -2437,11 +4111,11 @@
       },
       "recipe_observations": [],
       "role_trials_promoted": false,
-      "offline_prediction_status": "M1_RETROSPECTIVE_COMPONENT_CONDITION_REVIEW_PENDING"
+      "offline_prediction_status": "SEE_SEPARATE_M1_RETROSPECTIVE_REPORT"
     }
   ],
   "role_trial_policy": "Separate role evidence cannot establish all recipes; no role trial is joined as a named-recipe pass.",
   "prediction_agreement": null,
-  "prediction_agreement_reason": "No frozen same-granularity M1 prediction yet; M4 must freeze before NPU.",
+  "prediction_agreement_reason": "Reported by image/candidate/request cohort in p3-prediction-comparison-20261211.json; M4 must freeze before NPU.",
   "qualification_granted": false
 }

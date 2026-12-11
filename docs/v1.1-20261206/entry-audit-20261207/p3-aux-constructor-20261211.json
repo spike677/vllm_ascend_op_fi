@@ -1,0 +1,45 @@
+{
+  "schema": "p3.aux-constructor.v1",
+  "probe_sha256": "f7c566487fed781ec0ccf55feba4a3cbcd41d71807bde0f255730935f71c7aa4",
+  "results": [
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "architecture": "Qwen3_5ForConditionalGeneration",
+      "receipt_sha256": "3caa7a8350f1cff7bd34ac2a7ebb4640d65aa76615ff3a6287d57192adce6d59",
+      "elapsed_seconds": 3.455354541016277,
+      "result": {
+        "devices": false,
+        "weights_loaded": false,
+        "model_constructed": false,
+        "phase": "registry_import",
+        "status": "BLOCKED_DEPENDENCY_BEFORE_CONSTRUCTION",
+        "error": "RuntimeError:Failed to load the backend extension: torch_npu. You can disable extension auto-loading with TORCH_DEVICE_BACKEND_AUTOLOAD=0.",
+        "traceback": "Traceback (most recent call last):\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py\", line 2935, in _import_device_backends\n    entrypoint = backend_extension.load()\n                 ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/importlib/metadata/__init__.py\", line 205, in load\n    module = import_module(match.group('module'))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/importlib/__init__.py\", line 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1387, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1360, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1331, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 935, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 999, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py\", line 40, in <module>\n    import torch_npu.utils.patch_getenv\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/utils/__init__.py\", line 12, in <module>\n    from torch_npu.npu.utils import get_cann_version\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/npu/__init__.py\", line 158, in <module>\n    from .utils import (obfuscation_initialize, obfuscation_calculate, obfuscation_finalize,\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/npu/utils.py\", line 11, in <module>\n    import torch_npu._C\nImportError: libascend_hal.so: cannot open shared object file: No such file or directory\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/probe.py\", line 4, in <module>\n    import vllm_ascend.models\n  File \"/vllm-workspace/vllm-ascend/vllm_ascend/__init__.py\", line 88, in <module>\n    import vllm_ascend.logger  # noqa: E402, F401\n    ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm-ascend/vllm_ascend/logger.py\", line 18, in <module>\n    from vllm import envs\n  File \"/vllm-workspace/vllm/vllm/__init__.py\", line 14, in <module>\n    import vllm.env_override  # noqa: F401\n    ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/env_override.py\", line 87, in <module>\n    import torch\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py\", line 2980, in <module>\n    _import_device_backends()\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py\", line 2939, in _import_device_backends\n    raise RuntimeError(\nRuntimeError: Failed to load the backend extension: torch_npu. You can disable extension auto-loading with TORCH_DEVICE_BACKEND_AUTOLOAD=0.\n"
+      },
+      "devices": false,
+      "weights_loaded": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "architecture": "Qwen4MoeForConditionalGeneration",
+      "receipt_sha256": "e0d4eedf6fb1e09d5740166ce8fb6676a22a7111d5b00e966c27eb7cfbe90a37",
+      "elapsed_seconds": 3.5936812369909603,
+      "result": {
+        "devices": false,
+        "weights_loaded": false,
+        "model_constructed": false,
+        "phase": "registry_import",
+        "status": "BLOCKED_DEPENDENCY_BEFORE_CONSTRUCTION",
+        "error": "RuntimeError:Failed to load the backend extension: torch_npu. You can disable extension auto-loading with TORCH_DEVICE_BACKEND_AUTOLOAD=0.",
+        "traceback": "Traceback (most recent call last):\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py\", line 2935, in _import_device_backends\n    entrypoint = backend_extension.load()\n                 ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/importlib/metadata/__init__.py\", line 205, in load\n    module = import_module(match.group('module'))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/importlib/__init__.py\", line 90, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1387, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1360, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1331, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 935, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 999, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py\", line 40, in <module>\n    import torch_npu.utils.patch_getenv\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/utils/__init__.py\", line 12, in <module>\n    from torch_npu.npu.utils import get_cann_version\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/npu/__init__.py\", line 164, in <module>\n    from .utils import (obfuscation_initialize, obfuscation_calculate, obfuscation_finalize,\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/npu/utils.py\", line 8, in <module>\n    import torch_npu._C\nImportError: libascend_hal.so: cannot open shared object file: No such file or directory\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/probe.py\", line 4, in <module>\n    import vllm_ascend.models\n  File \"/vllm-workspace/vllm-ascend/vllm_ascend/__init__.py\", line 120, in <module>\n    import vllm_ascend.logger  # noqa: E402, F401\n    ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm-ascend/vllm_ascend/logger.py\", line 20, in <module>\n    from vllm import envs\n  File \"/vllm-workspace/vllm/vllm/__init__.py\", line 14, in <module>\n    import vllm.env_override  # noqa: F401\n    ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/env_override.py\", line 150, in <module>\n    import torch\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py\", line 2980, in <module>\n    _import_device_backends()\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py\", line 2939, in _import_device_backends\n    raise RuntimeError(\nRuntimeError: Failed to load the backend extension: torch_npu. You can disable extension auto-loading with TORCH_DEVICE_BACKEND_AUTOLOAD=0.\n"
+      },
+      "devices": false,
+      "weights_loaded": false
+    }
+  ],
+  "status": "BOUNDED_AUXILIARY_COMPLETE",
+  "nonblocking": true,
+  "qualification_granted": false
+}

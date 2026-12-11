@@ -1,0 +1,59 @@
+{
+  "entries": [
+    {
+      "internal_name": "generic.activation.nan",
+      "window": "w28",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "prior_receipt_sha256": "553d6f8083389871f5be928e45117e4e341870d63215dbdc3eda3c9cb570b9b3",
+      "positions": 512,
+      "unproven_positions": 510,
+      "unique_unproven_sites": 255,
+      "classification": "VALIDATION_CONFIGURATION_INTERFERENCE",
+      "reason": "Simultaneous upstream NaN propagation makes downstream assignments idempotent. Applied/read evidence exists but local additional value change is not proved.",
+      "action": "Use existing exact target_filter to validate only unproven sites separately. Do not weaken per-position change/read/recovery checks.",
+      "original_status": "REFUSED",
+      "recovery_proven": true,
+      "isolated_retest_status": {
+        "status": "PASSED",
+        "window": "w31",
+        "sites": 255,
+        "rank_site_positions": 510,
+        "prior_proven_sites": 1,
+        "all_sites": 256,
+        "review": "p3-w31-independent-review-20261211.json",
+        "review_sha256": "71096daecc68081a51aaf5cfae380730767baaeb2f52298e02c4b465eb5a9d90",
+        "simultaneous_all_target_result": "REFUSED_PRESERVED",
+        "qualification_granted": false
+      },
+      "milestone_category": "CONFIGURATION_DIFFERENCE"
+    },
+    {
+      "internal_name": "generic.activation.zero",
+      "window": "w28",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "prior_receipt_sha256": "23c8d70a54117df6be65a530447e82e4ff84e7c433444ba9b2fe10dfff80077b",
+      "positions": 512,
+      "unproven_positions": 256,
+      "unique_unproven_sites": 128,
+      "classification": "VALIDATION_CONFIGURATION_INTERFERENCE",
+      "reason": "Simultaneous upstream zeroing makes downstream assignments idempotent. Applied/read evidence exists but local additional value change is not proved.",
+      "action": "Use existing exact target_filter to validate only unproven sites separately. Do not weaken per-position change/read/recovery checks.",
+      "original_status": "REFUSED",
+      "recovery_proven": true,
+      "isolated_retest_status": {
+        "status": "PASSED",
+        "window": "w31",
+        "sites": 128,
+        "rank_site_positions": 256,
+        "prior_proven_sites": 128,
+        "all_sites": 256,
+        "review": "p3-w31-independent-review-20261211.json",
+        "review_sha256": "71096daecc68081a51aaf5cfae380730767baaeb2f52298e02c4b465eb5a9d90",
+        "simultaneous_all_target_result": "REFUSED_PRESERVED",
+        "qualification_granted": false
+      },
+      "milestone_category": "CONFIGURATION_DIFFERENCE"
+    }
+  ],
+  "qualification_granted": false
+}

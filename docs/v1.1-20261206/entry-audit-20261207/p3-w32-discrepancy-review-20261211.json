@@ -1,0 +1,36 @@
+{
+  "schema": "p3.discrepancy-review.v1",
+  "entries": [
+    {
+      "window": "w32",
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "source_manifest_sha256": "cfd285eb6a37ebd26fe72314679440f1a570b18d952dd6a19b78c83cf0972680",
+      "classification": "ADAPTER_ERROR",
+      "milestone_category": "ADAPTER_ERROR",
+      "implementation_state": "IMPLEMENTED_OBSERVATION_SCOPE_DEFECT",
+      "reason": "New runner passes model.compute_logits to sample at model_runner.py:2345 after execute_model has returned. Daily sample_body enabled Consumption only for logits kind, so weight reader remained outside the observed scope despite the reviewed GEMM rule.",
+      "receipt": {
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\p3-live-20261210\\w32\\originals\\w32\\p3-role-trials\\b3.row12.vocabulary_collapse.json",
+        "sha256": "7d96cdb90c95c26a0930cbdc9a3abe7551f52a699c5495496196100734c87104"
+      },
+      "source_evidence": [
+        {
+          "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\p3-static-src-20261210\\qwen4\\vllm\\v1\\worker\\gpu\\model_runner.py",
+          "sha256": "50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72"
+        }
+      ],
+      "restored": true,
+      "unchanged_before_arm": false,
+      "next_action": "Closed by w33; original w32 refusal preserved",
+      "follow_up": {
+        "status": "PASSED",
+        "candidate": "p3-core-r8f-20261211",
+        "review": {
+          "path": "p3-w33-independent-review-20261211.json",
+          "sha256": "4e79e4bb0a619a903d932102e2776f704c43ef448ee19c358171e2ff1bd64ad4"
+        }
+      }
+    }
+  ],
+  "qualification_granted": false
+}

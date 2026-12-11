@@ -87,7 +87,7 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
     CANDIDATE=BASE/(revision+"-daily-install-r3")/"candidate";SHA=manifest
     assert profile in ("qwen4","026")
     assert revision not in ('p3-core-r7-20261210','p3-core-r7b-20261210'),'WITHDRAWN_RANGE_POLICY_CANDIDATE'
-    assert group in ('r1','weights','logits','communication','attention'),'DAILY_PROFILE_NOT_WIRED'
+    assert group in ('r1','variants','roles','isolated','weights','logits','communication','attention'),'DAILY_PROFILE_NOT_WIRED'
     if profile=="026":IMAGE="sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702"
     import fcntl
     assert number.startswith('w') and number[1:].isdigit()
@@ -148,13 +148,14 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
     helper_hashes=json.loads((helper_dir/'helper-manifest.json').read_bytes())
     for rel,expected in helper_hashes.items():assert digest(helper_dir/rel)==expected,'CONTROLLER_HELPER_SHA:'+rel
     write(root/'controller-identity.json',dict(controller_sha256=digest(__file__),helpers=helper_hashes))
-    if group in ('r1','variants'):names=tuple(m.NAMES)+tuple(q.NAMES)
+    if group in ('r1','variants','roles','isolated'):names=tuple(m.NAMES)+tuple(q.NAMES)
     else:
         import daily_group_cases as grouped
         names=grouped.names(group)
     if requested_names is not None:
-        assert requested_names and len(set(requested_names))==len(requested_names) and set(requested_names)<=set(names),'UNKNOWN_OR_DUPLICATE_CASE'
-        names=tuple(requested_names)
+        allowed={v['public_name'] for v in REGISTRY['recipes'].values()} if group in ('roles','isolated') else set(names)
+        assert requested_names and len(set(requested_names))==len(requested_names) and set(requested_names)<=allowed,'UNKNOWN_OR_DUPLICATE_CASE'
+        if group not in ('roles','isolated'):names=tuple(requested_names)
     save(planned_names=list(names),remaining_names=list(names),measure_validation4=with_measure)
     def control(action):
         value=w.request('/b3/control',dict(action=action),timeout=180);w.save(action+'-last.json',value)
@@ -300,11 +301,11 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
         npu=command(['npu-smi','info'],'npu-before.txt').stdout
         assert all('No running processes found in NPU %s'%i in npu for i in (2,5)),'NPU_NOT_IDLE'
         all_records=(q.originals(tuple(m.NAMES)+tuple(q.NAMES),(set(m.NAMES)-{'activation.precision'})|q.A19)
-                     if group=='r1' else grouped.originals(group))
+                     if group in ('r1','variants','roles','isolated') else grouped.originals(group))
         records={n:all_records[n] for n in names};w.save('c22-originals.json',records)
         first=dict(records[names[0]]['requests'][0]);first.pop('return_token_ids',None)
         profiles={'text':dict(endpoint='completion',timeout_seconds=120,request=first)}
-        if group=='r1':
+        if group in ('r1','variants','roles','isolated'):
             batch=dict(all_records['quant.batch_scale_crowding']['requests'][0]);batch.pop('return_token_ids',None)
             profiles['b8']=dict(endpoint='completion',timeout_seconds=120,request=batch)
         selected={v['public_name']:k for k,v in REGISTRY['recipes'].items() if v['public_name'] in names}
@@ -382,9 +383,14 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
             w.save('daily-catalogue-report.json',summary)
             save('DAILY_CATALOGUE_READY',available_names=len(summary['available_public_names']),step1_seconds=time.monotonic()-start)
             import p3_live_checks
-            remaining=list(requested_names) if requested_names else list(dict.fromkeys(v['public_name'] for v in REGISTRY['recipes'].values()))
+            remaining=(list(requested_names) if requested_names else list(names) if group=='variants'
+                       else list(dict.fromkeys(v['public_name'] for v in REGISTRY['recipes'].values())))
             save(selected_role_names=remaining,role_only=True)
-            p3_live_checks.run(w,m,q,REGISTRY['recipes'],remaining,first,save,root,helper_dir/'p3-target-reference.json',per_variant=group=='variants')
+            if group=='isolated':
+                import p3_isolated_trials
+                p3_isolated_trials.run(w,m,REGISTRY['recipes'],remaining,save,root,helper_dir/'p3-isolated-plan.json')
+            else:
+                p3_live_checks.run(w,m,q,REGISTRY['recipes'],remaining,first,save,root,helper_dir/'p3-target-reference.json',per_variant=group=='variants')
             names=()
             durations=[]
             for index,public in enumerate(names):

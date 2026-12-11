@@ -5,7 +5,7 @@ import uuid
 from pathlib import Path
 
 
-def rebuild_after_trial(w,m,reply,internal,bindings,restart):
+def rebuild_after_trial(w,m,reply,internal,bindings,restart,*,recovery_label=None):
     from dcatpfi_tools.b3_recovery_ladder import recover
     from dcatpfi_tools.b3_inject_proof import by_rank,clean_audit,output_fingerprint
     from dcatpfi_tools.b3_window_recovery import assess
@@ -14,7 +14,7 @@ def rebuild_after_trial(w,m,reply,internal,bindings,restart):
     config=json.loads((Path(w.ROOT)/'validation.json').read_bytes())
     profile=config['recipes'][internal];plan=config['profiles'][profile]
     envelope=reply['inject']['verification']['calibration']
-    folder='p3-role-trials/'+internal+'-recovery'
+    folder='p3-role-trials/'+(recovery_label or internal)+'-recovery'
     (Path(w.ROOT)/folder).mkdir(parents=True, exist_ok=True)
     events=[]
     class Actions:

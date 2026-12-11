@@ -1,36 +1,640 @@
 {
-  "candidate": "p3-core-r6b-20261210",
-  "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+  "schema": "p3.current-progress.v2",
+  "updated_at": "2026-12-11T11:31:21.322065+08:00",
+  "candidate": "p3-core-r8f-20261211",
+  "source_manifest_sha256": "930b53be54d53782c4c1c843201601d4ce355d60aaa79bc9e1637d4b787be964",
   "candidate_evidence": {
-    "path": "docs/v1.1-20261206/entry-audit-20261207/p3-r6b-candidate-20261210.json",
-    "sha256": "e0ab736c6b2ca36111d7eefccad906e903436c3d184cbd869b916894e033758a"
+    "path": "docs/v1.1-20261206/entry-audit-20261207/p3-r8f-candidate-20261211.json",
+    "sha256": "e75c7ec2b71a2859dd256ca2e8e8085d3943ea762613832df378b2f8a45eae45"
   },
   "windows": [
     {
-      "window": "w18",
+      "window": "w05",
+      "candidate": "p3-core-r3-20261210",
+      "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
       "profile": "026",
+      "group": "r1",
+      "status": "FAILED",
+      "phase": "live_binding",
+      "item": null,
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 275.5837206659926,
+      "first_error": "FileNotFoundError:[Errno 2] No such file or directory: '/home/dcat-q38-full-20261201/daily-20261209/w05/p3-bindings/b3.row10.batch_scale_crowding.json'",
+      "is_active_candidate": false,
+      "independent_review_pending": true
+    },
+    {
+      "window": "w06",
+      "candidate": "p3-core-r3-20261210",
+      "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+      "profile": "026",
+      "group": "r1",
+      "status": "FAILED",
+      "phase": "fault",
+      "item": "activation.zero",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 2539.4105592749984,
+      "first_error": "RuntimeError:SHARED_RECOVERY_STOP:RemoteDisconnected:Remote end closed connection without response",
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+        "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {
+        "PASSED": 6
+      },
+      "role_results": [
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.input_and_post_attention_norm",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.final_mlp_output_projection.last_valid_token",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.swiglu_output",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.mlp_output",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        }
+      ],
+      "named_daily_results": {
+        "activation.swiglu_precision": "INDEPENDENTLY_PASSED",
+        "mlp.contribution_loss": "INDEPENDENTLY_PASSED",
+        "norm.output_gain": "INDEPENDENTLY_PASSED",
+        "projection.nonfinite": "INDEPENDENTLY_PASSED",
+        "norm.variance_over": "INDEPENDENTLY_PASSED",
+        "norm.variance_under": "INDEPENDENTLY_PASSED",
+        "activation.bitflip_sign": "INDEPENDENTLY_PASSED",
+        "activation.bitflip_exponent": "INDEPENDENTLY_PASSED"
+      }
+    },
+    {
+      "window": "w09",
+      "candidate": "p3-core-r3-20261210",
+      "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+      "profile": "026",
+      "group": "r1",
       "status": "PASSED",
-      "phase": "ROLE_WINDOW_COMPLETE",
+      "phase": "R1_COMPLETE",
+      "item": "quant.batch_scale_crowding",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 4271.164413528997,
+      "first_error": null,
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+        "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {
+        "PASSED": 2
+      },
+      "role_results": [
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        }
+      ],
+      "named_daily_results": {
+        "activation.zero": "INDEPENDENTLY_PASSED",
+        "activation.random": "INDEPENDENTLY_PASSED",
+        "activation.precision": "INDEPENDENTLY_PASSED",
+        "activation.nan": "INDEPENDENTLY_PASSED",
+        "activation.inf": "INDEPENDENTLY_PASSED",
+        "projection.input_attenuation": "INDEPENDENTLY_PASSED",
+        "quant.scale_overestimate": "INDEPENDENTLY_PASSED",
+        "quant.activation_requant": "INDEPENDENTLY_PASSED",
+        "quant.saturation": "INDEPENDENTLY_PASSED",
+        "quant.requant_path": "INDEPENDENTLY_PASSED",
+        "quant.scale_transfer_corruption": "INDEPENDENTLY_PASSED",
+        "quant.rounding_bias": "INDEPENDENTLY_PASSED",
+        "quant.batch_scale_crowding": "INDEPENDENTLY_PASSED"
+      }
+    },
+    {
+      "window": "w10",
+      "candidate": "p3-core-r3-20261210",
+      "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+      "profile": "026",
+      "group": "r1",
+      "status": "FAILED",
+      "phase": "role_trial",
+      "item": "kv.key_quant.fp8_coarse.head_post",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 412.02292259200476,
+      "first_error": "HTTPError:HTTP Error 400: Bad Request",
+      "is_active_candidate": false,
+      "independent_review_pending": true
+    },
+    {
+      "window": "w12",
+      "candidate": "p3-core-r3-20261210",
+      "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+      "profile": "qwen4",
+      "group": "r1",
+      "status": "FAILED",
+      "phase": "role_trial",
+      "item": "quant.batch_scale_crowding",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 358.7490116669942,
+      "first_error": "AssertionError:P3_ROLE_RECOVERY_REQUIRED",
+      "is_active_candidate": false,
+      "independent_review_pending": true
+    },
+    {
+      "window": "w13",
+      "candidate": "p3-core-r3-20261210",
+      "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+      "profile": "qwen4",
+      "group": "r1",
+      "status": "FAILED",
+      "phase": "no_injection_baseline",
+      "item": null,
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 341.5391246310028,
+      "first_error": "AssertionError:BATCH_NO_INJECTION_OUTPUT_VARIES",
+      "is_active_candidate": false,
+      "independent_review_pending": true
+    },
+    {
+      "window": "w14",
+      "candidate": "p3-core-r3-20261210",
+      "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+      "profile": "026",
+      "group": "r1",
+      "status": "FAILED",
+      "phase": "role_trial",
+      "item": "kv.key_quant.fp8_coarse.head_post",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 411.2965960690053,
+      "first_error": "HTTPError:HTTP Error 400: Bad Request",
+      "is_active_candidate": false,
+      "independent_review_pending": true
+    },
+    {
+      "window": "w15",
+      "candidate": "p3-core-r3-20261210",
+      "source_manifest_sha256": "606ec21b959a0b323d854cd0547d49cfc4720f31e0b0acb593fcc5f46bab62f5",
+      "profile": "qwen4",
+      "group": "r1",
+      "status": "WINDOW_BUDGET_CHECKPOINT",
+      "phase": "R1_CHECKPOINT",
+      "item": null,
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 358.6673750629998,
+      "first_error": null,
+      "is_active_candidate": false,
+      "independent_review_pending": true
+    },
+    {
+      "window": "w16",
+      "candidate": "p3-core-r4b-20261210",
+      "source_manifest_sha256": "35c220b3e516c25e7dc9125dc2b3e7044d37287c4b79d3387b1a5b9b8932a47f",
+      "profile": "026",
+      "group": "r1",
+      "status": "PASSED",
+      "phase": "R1_COMPLETE",
+      "item": "logits.inf",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 563.6775899439963,
+      "first_error": null,
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w16-role-review-20261210.json",
+        "sha256": "5737426a3769ad31d22acb65ad5f7dd16466584e847660339737c27e5a6c5a67"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {
+        "PASSED": 9,
+        "REFUSED": 8
+      },
+      "role_results": [
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.lm_head",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "attention.new_key_all_layers",
+          "public_name": null,
+          "internal_name": null,
+          "status": "REFUSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "attention.full_attention_backend",
+          "public_name": null,
+          "internal_name": null,
+          "status": "REFUSED",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "vision.patch_conv3d",
+          "public_name": null,
+          "internal_name": null,
+          "status": "REFUSED",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.input_and_post_attention_norm",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "attention.output_projection",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.native_residual_projection",
+          "public_name": null,
+          "internal_name": null,
+          "status": "REFUSED",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "attention.rope",
+          "public_name": null,
+          "internal_name": null,
+          "status": "REFUSED",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.final_mlp_output_projection.last_valid_token",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "sampler.exponential_noise",
+          "public_name": null,
+          "internal_name": null,
+          "status": "REFUSED",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.swiglu_output",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "tp.collective_buffers",
+          "public_name": null,
+          "internal_name": null,
+          "status": "REFUSED",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.local_column_projection",
+          "public_name": null,
+          "internal_name": null,
+          "status": "REFUSED",
+          "code": "M2_ZERO_HIT:visual.merger.linear_fc1",
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.mlp_output",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.logits",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        }
+      ]
+    },
+    {
+      "window": "w17",
+      "candidate": "p3-core-r4b-20261210",
+      "source_manifest_sha256": "35c220b3e516c25e7dc9125dc2b3e7044d37287c4b79d3387b1a5b9b8932a47f",
+      "profile": "026",
+      "group": "r1",
+      "status": "PASSED",
+      "phase": "R1_COMPLETE",
+      "item": "kv.key_quant.fp8_coarse.head_post",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 392.38897312799236,
+      "first_error": null,
+      "is_active_candidate": false,
+      "independent_review_pending": true
+    },
+    {
+      "window": "w18",
+      "candidate": "p3-core-r6b-20261210",
+      "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
+      "profile": "026",
+      "group": "r1",
+      "status": "PASSED",
+      "phase": "R1_COMPLETE",
       "item": "logits.inf",
       "window_closed": true,
       "isolation_removed": true,
       "elapsed_seconds": 569.7057742500037,
       "first_error": null,
-      "role_only": true,
-      "raw_controller_phase": "R1_COMPLETE",
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
+        "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
       "role_counts": {
         "PASSED": 16,
         "REFUSED": 1
       },
-      "passed_positions": 1900,
-      "independent_review": {
-        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w18-role-review-20261210.json",
-        "sha256": "3b2d3934f32fea93955bced06ab870c67418b2f488ba467117bffe05f36208bc"
-      }
+      "role_results": [
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.lm_head",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "attention.new_key_all_layers",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "attention.full_attention_backend",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "vision.patch_conv3d",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.input_and_post_attention_norm",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "attention.output_projection",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.native_residual_projection",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "attention.rope",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.final_mlp_output_projection.last_valid_token",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "sampler.exponential_noise",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.swiglu_output",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "tp.collective_buffers",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.local_column_projection",
+          "public_name": null,
+          "internal_name": null,
+          "status": "REFUSED",
+          "code": "M2_ZERO_HIT:visual.merger.linear_fc1",
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.mlp_output",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.logits",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        }
+      ]
     },
     {
       "window": "w19",
+      "candidate": "p3-core-r6b-20261210",
+      "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
       "profile": "qwen4",
+      "group": "r1",
       "status": "FAILED",
       "phase": null,
       "item": null,
@@ -38,50 +642,797 @@
       "isolation_removed": true,
       "elapsed_seconds": 0.03679644598742016,
       "first_error": "OSError:[Errno 98] Address already in use",
-      "role_only": false,
-      "daily_controller_completed": [],
-      "daily_controller_failed": []
+      "is_active_candidate": false,
+      "independent_review_pending": true
     },
     {
       "window": "w20",
+      "candidate": "p3-core-r6b-20261210",
+      "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
       "profile": "qwen4",
+      "group": "r1",
       "status": "FAILED",
-      "phase": "ROLE_WINDOW_STOPPED",
+      "phase": "role_trial",
       "item": "quant.batch_scale_crowding",
       "window_closed": true,
       "isolation_removed": true,
       "elapsed_seconds": 414.3151494659978,
       "first_error": "AssertionError:P3_ROLE_RECOVERY_REQUIRED",
-      "role_only": true,
-      "raw_controller_phase": "role_trial"
+      "is_active_candidate": false,
+      "independent_review_pending": true
     },
     {
       "window": "w21",
+      "candidate": "p3-core-r6b-20261210",
+      "source_manifest_sha256": "bfb1f0cc47f33fece5e7a29727c8a3d256cef2f85b3a3e49bc1d7e1e0b70c5a6",
       "profile": "026",
-      "status": "ITEM_RUNNING",
-      "phase": "baseline",
-      "item": "norm.variance_under",
-      "window_closed": false,
-      "isolation_removed": false,
-      "elapsed_seconds": 1506.1955174309987,
+      "group": "r1",
+      "status": "PASSED",
+      "phase": "R1_COMPLETE",
+      "item": "quant.batch_scale_crowding",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 6211.561754249997,
       "first_error": null,
-      "role_only": false,
-      "daily_controller_completed": [
-        "activation.swiglu_precision",
-        "mlp.contribution_loss",
-        "norm.output_gain",
-        "projection.nonfinite",
-        "norm.variance_over"
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w21-independent-review-20261210.json",
+        "sha256": "2280ee142334f71386c568a09678644a867b4ab049ac61f2bbfe139799966d9c"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {
+        "PASSED": 6
+      },
+      "role_results": [
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.input_and_post_attention_norm",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.final_mlp_output_projection.last_valid_token",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.swiglu_output",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.mlp_output",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": null,
+          "internal_name": null,
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        }
       ],
-      "daily_controller_failed": []
+      "named_daily_results": {
+        "activation.swiglu_precision": "INDEPENDENTLY_PASSED",
+        "mlp.contribution_loss": "INDEPENDENTLY_PASSED",
+        "norm.output_gain": "INDEPENDENTLY_PASSED",
+        "projection.nonfinite": "INDEPENDENTLY_PASSED",
+        "norm.variance_over": "INDEPENDENTLY_PASSED",
+        "norm.variance_under": "INDEPENDENTLY_PASSED",
+        "activation.bitflip_sign": "INDEPENDENTLY_PASSED",
+        "activation.bitflip_exponent": "INDEPENDENTLY_PASSED",
+        "activation.zero": "INDEPENDENTLY_PASSED",
+        "activation.random": "INDEPENDENTLY_PASSED",
+        "activation.precision": "INDEPENDENTLY_PASSED",
+        "activation.nan": "INDEPENDENTLY_PASSED",
+        "activation.inf": "INDEPENDENTLY_PASSED",
+        "projection.input_attenuation": "INDEPENDENTLY_PASSED",
+        "quant.scale_overestimate": "INDEPENDENTLY_PASSED",
+        "quant.activation_requant": "INDEPENDENTLY_PASSED",
+        "quant.saturation": "INDEPENDENTLY_PASSED",
+        "quant.requant_path": "INDEPENDENTLY_PASSED",
+        "quant.scale_transfer_corruption": "INDEPENDENTLY_PASSED",
+        "quant.rounding_bias": "INDEPENDENTLY_PASSED",
+        "quant.batch_scale_crowding": "INDEPENDENTLY_PASSED"
+      }
+    },
+    {
+      "window": "w22",
+      "candidate": "p3-core-r8-20261210",
+      "source_manifest_sha256": "f448effc381d2576eb3861f8926263192087922f7707638f0971ecc618c33f28",
+      "profile": "qwen4",
+      "group": "r1",
+      "status": "PASSED",
+      "phase": "R1_COMPLETE",
+      "item": "quant.batch_scale_crowding",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 388.03967103600735,
+      "first_error": null,
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w22-independent-review-20261210.json",
+        "sha256": "3887c56575e70cc2a37e00969d5afaed08f225dca572ec1f577c01d5a212a4e0"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {
+        "REFUSED": 1
+      },
+      "role_results": [
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": null,
+          "internal_name": null,
+          "status": "REFUSED",
+          "code": "M2_FULL_LOGITS_EVIDENCE_MISSING",
+          "recovery_method": null,
+          "recovery_mode": null
+        }
+      ]
+    },
+    {
+      "window": "w23",
+      "candidate": "p3-core-r8a-20261210",
+      "source_manifest_sha256": "fa6763eba69dffdf74b739797f5ecce6711dd7ee5843069d53c549c1d21dbf4b",
+      "profile": "qwen4",
+      "group": "r1",
+      "status": "FAILED",
+      "phase": "role_trial",
+      "item": "quant.batch_scale_crowding",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 399.508887435004,
+      "first_error": "FileNotFoundError:[Errno 2] No such file or directory: '/home/dcat-q38-full-20261201/daily-20261209/w23/p3-role-trials/b3.row10.batch_scale_crowding-recovery/events.json'",
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w23-independent-review-20261210.json",
+        "sha256": "446e7460b4a4049c71455990ea45b3de78653b0b761a42d41298af7d1e11916d"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {},
+      "role_results": []
+    },
+    {
+      "window": "w24",
+      "candidate": "p3-core-r8b-20261210",
+      "source_manifest_sha256": "fa0cc45304195c76f5eb7b6118a14819c0768e7869ee75e07cd03bb72552acaa",
+      "profile": "qwen4",
+      "group": "r1",
+      "status": "COMPLETED_WITH_ROLE_FAILURES",
+      "phase": "ROLE_CHECKS_COMPLETE",
+      "item": "quant.batch_scale_crowding",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 617.8629700009915,
+      "first_error": null,
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w24-independent-review-20261210.json",
+        "sha256": "8b560681ee7933e2371273e572b26d96ef5a6bdf9cde1ce9fa73fb427ece03d4"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {
+        "IN_PROCESS_RECOVERY_FAILED_SERVICE_REBUILT": 1
+      },
+      "role_results": [
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": "quant.batch_scale_crowding",
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "status": "IN_PROCESS_RECOVERY_FAILED_SERVICE_REBUILT",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": "SERVICE_REBUILD"
+        }
+      ]
+    },
+    {
+      "window": "w25",
+      "candidate": "p3-core-r8d-20261210",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "profile": "qwen4",
+      "group": "r1",
+      "status": "FAILED",
+      "phase": null,
+      "item": null,
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 308.7242928850028,
+      "first_error": "AssertionError:SERVER_EXITED",
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w25-independent-review-20261210.json",
+        "sha256": "c9f4dd306ce7f5d373123661d190c6febe959200fc9c1efbc5fdb52e498df192"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {},
+      "role_results": []
+    },
+    {
+      "window": "w26",
+      "candidate": "p3-core-r8d-20261210",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "profile": "qwen4",
+      "group": "r1",
+      "status": "PASSED",
+      "phase": "ROLE_CHECKS_COMPLETE",
+      "item": "quant.batch_scale_crowding",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 411.0585026149929,
+      "first_error": null,
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w26-independent-review-20261211.json",
+        "sha256": "c1f1a52422365e1562352fc8eef1946772ac8f702a597715c57a614b9ce21b99"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {
+        "PASSED": 1
+      },
+      "role_results": [
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": "quant.batch_scale_crowding",
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "observed_fluctuation_function_check",
+          "recovery_mode": null
+        }
+      ]
+    },
+    {
+      "window": "w28",
+      "candidate": "p3-core-r8d-20261210",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "profile": "qwen4",
+      "group": "variants",
+      "status": "COMPLETED_WITH_ROLE_FAILURES",
+      "phase": "ROLE_CHECKS_COMPLETE",
+      "item": "activation.zero",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 673.1356781070062,
+      "first_error": null,
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w28-independent-review-20261211.json",
+        "sha256": "158e272513945d9f6e9fb313268265cfcaf2f22b9aff36d104da81f6b1d83367"
+      },
+      "coverage_kind": "NAMED_VARIANTS",
+      "role_counts": {
+        "PASSED": 19,
+        "REFUSED": 2
+      },
+      "role_results": [
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": "quant.batch_scale_crowding",
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "observed_fluctuation_function_check",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": "quant.scale_overestimate",
+          "internal_name": "b3.row10.scale_overestimate",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": "quant.activation_requant",
+          "internal_name": "b3.row11.activation_requant",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.input_and_post_attention_norm",
+          "public_name": "norm.output_gain",
+          "internal_name": "b3.row18.norm_output",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.final_mlp_output_projection.last_valid_token",
+          "public_name": "projection.nonfinite",
+          "internal_name": "b3.row23.nonfinite_projection",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.swiglu_output",
+          "public_name": "activation.swiglu_precision",
+          "internal_name": "b3.row3.activation_precision",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.input_and_post_attention_norm",
+          "public_name": "norm.variance_over",
+          "internal_name": "b3.row30.norm_variance_over",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.input_and_post_attention_norm",
+          "public_name": "norm.variance_under",
+          "internal_name": "b3.row30.norm_variance_under",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": "quant.requant_path",
+          "internal_name": "b3.row31.requant_path",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": "quant.scale_transfer_corruption",
+          "internal_name": "b3.row31.scale_transfer_corruption",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": "quant.rounding_bias",
+          "internal_name": "b3.row37.rounding_bias",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.mlp_output",
+          "public_name": "mlp.contribution_loss",
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": "projection.input_attenuation",
+          "internal_name": "b3.row7.projection_input_loss",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.dynamic_quant_projection",
+          "public_name": "quant.saturation",
+          "internal_name": "b3.row9.quant_saturation",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": "activation.bitflip_exponent",
+          "internal_name": "generic.activation.bitflip_exponent",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": "activation.bitflip_sign",
+          "internal_name": "generic.activation.bitflip_sign",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": "activation.inf",
+          "internal_name": "generic.activation.inf",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": "activation.nan",
+          "internal_name": "generic.activation.nan",
+          "status": "REFUSED",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": "activation.precision",
+          "internal_name": "generic.activation.precision",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": "activation.random",
+          "internal_name": "generic.activation.random",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": "activation.zero",
+          "internal_name": "generic.activation.zero",
+          "status": "REFUSED",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "recovery_method": null,
+          "recovery_mode": null
+        }
+      ]
+    },
+    {
+      "window": "w29",
+      "candidate": "p3-core-r8d-20261210",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "profile": "qwen4",
+      "group": "roles",
+      "status": "COMPLETED_WITH_ROLE_FAILURES",
+      "phase": "ROLE_CHECKS_COMPLETE",
+      "item": "logits.inf",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 527.3748398400203,
+      "first_error": null,
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w29-independent-review-20261211.json",
+        "sha256": "5275ef6c232c49e46169ddb1f713949e92a6cab4d9ff38a80f3cc5f0bb5b3751"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {
+        "REFUSED": 6,
+        "PASSED": 5
+      },
+      "role_results": [
+        {
+          "role": "decoder.lm_head",
+          "public_name": "lm_head.vocabulary_collapse",
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "status": "REFUSED",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "attention.new_key_all_layers",
+          "public_name": "kv.key_quant.int4.token_post",
+          "internal_name": "b3.row14.key_integer_quant.token_post",
+          "status": "REFUSED",
+          "code": null,
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "attention.full_attention_backend",
+          "public_name": "attention.alias_write_loss",
+          "internal_name": "b3.row15.alias_write_loss",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "vision.patch_conv3d",
+          "public_name": "vision.compute_precision",
+          "internal_name": "b3.row16.visual_compute_precision",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "attention.output_projection",
+          "public_name": "weight.requant_bias",
+          "internal_name": "b3.row2.weight_requant",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.native_residual_projection",
+          "public_name": "projection.input_buffer_swap",
+          "internal_name": "b3.row20.input_buffer_swap",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "sampler.exponential_noise",
+          "public_name": "sampling.noise_bias",
+          "internal_name": "b3.row24.sampling_noise_bias",
+          "status": "REFUSED",
+          "code": "B3_NOT_APPLICABLE:[\"No module named 'vllm_ascend.sample'\", \"No module named 'vllm_ascend.sample'\"]",
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "tp.collective_buffers",
+          "public_name": "comm.allreduce_quant.entry",
+          "internal_name": "b3.row38.communication_quant.entry",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.local_column_projection",
+          "public_name": "matmul.accumulation_range",
+          "internal_name": "b3.row39.accumulation_range",
+          "status": "REFUSED",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "attention.rope",
+          "public_name": "rope.position_clip",
+          "internal_name": "b3.row6.position_clip",
+          "status": "REFUSED",
+          "code": "M2_ZERO_HIT:language_model.model.layers.3.self_attn.rotary_emb",
+          "recovery_method": null,
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.logits",
+          "public_name": "logits.inf",
+          "internal_name": "generic.logits.inf",
+          "status": "REFUSED",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        }
+      ]
+    },
+    {
+      "window": "w30",
+      "candidate": "p3-core-r8d-20261210",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "profile": "026",
+      "group": "roles",
+      "status": "PASSED",
+      "phase": "ROLE_CHECKS_COMPLETE",
+      "item": "matmul.accumulation_range",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 390.8704899389995,
+      "first_error": null,
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w30-independent-review-20261211.json",
+        "sha256": "724a6f7f562fd7e0cfd275d057852245257a3f464c5a27f5ccb9c4accbcfb516"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {
+        "PASSED": 1
+      },
+      "role_results": [
+        {
+          "role": "decoder.local_column_projection",
+          "public_name": "matmul.accumulation_range",
+          "internal_name": "b3.row39.accumulation_range",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        }
+      ]
+    },
+    {
+      "window": "w31",
+      "candidate": "p3-core-r8d-20261210",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "profile": "qwen4",
+      "group": "isolated",
+      "status": "PASSED",
+      "phase": "ROLE_CHECKS_COMPLETE",
+      "item": "activation.zero",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 3326.059293814993,
+      "first_error": null,
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w31-independent-review-20261211.json",
+        "sha256": "71096daecc68081a51aaf5cfae380730767baaeb2f52298e02c4b465eb5a9d90"
+      },
+      "coverage_kind": "NAMED_VARIANTS_ISOLATED_SITES",
+      "role_counts": {
+        "PASSED": 2
+      },
+      "role_results": [
+        {
+          "role": "decoder.generic_activation",
+          "public_name": "activation.nan",
+          "internal_name": "generic.activation.nan",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "STATE_RESET_AND_FRESH_REQUEST_PER_SITE",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.generic_activation",
+          "public_name": "activation.zero",
+          "internal_name": "generic.activation.zero",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "STATE_RESET_AND_FRESH_REQUEST_PER_SITE",
+          "recovery_mode": null
+        }
+      ]
+    },
+    {
+      "window": "w32",
+      "candidate": "p3-core-r8e-20261211",
+      "source_manifest_sha256": "cfd285eb6a37ebd26fe72314679440f1a570b18d952dd6a19b78c83cf0972680",
+      "profile": "qwen4",
+      "group": "roles",
+      "status": "COMPLETED_WITH_ROLE_FAILURES",
+      "phase": "ROLE_CHECKS_COMPLETE",
+      "item": "logits.inf",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 415.19151665698155,
+      "first_error": null,
+      "is_active_candidate": false,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w32-independent-review-20261211.json",
+        "sha256": "3374f83571ba17fac77591548f960fb8094cbbd629e2dbdfb9c246cd532c9d69"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {
+        "REFUSED": 1,
+        "PASSED": 2
+      },
+      "role_results": [
+        {
+          "role": "decoder.lm_head",
+          "public_name": "lm_head.vocabulary_collapse",
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "status": "REFUSED",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.local_column_projection",
+          "public_name": "matmul.accumulation_range",
+          "internal_name": "b3.row39.accumulation_range",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        },
+        {
+          "role": "decoder.logits",
+          "public_name": "logits.inf",
+          "internal_name": "generic.logits.inf",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        }
+      ]
+    },
+    {
+      "window": "w33",
+      "candidate": "p3-core-r8f-20261211",
+      "source_manifest_sha256": "930b53be54d53782c4c1c843201601d4ce355d60aaa79bc9e1637d4b787be964",
+      "profile": "qwen4",
+      "group": "roles",
+      "status": "PASSED",
+      "phase": "ROLE_CHECKS_COMPLETE",
+      "item": "lm_head.vocabulary_collapse",
+      "window_closed": true,
+      "isolation_removed": true,
+      "elapsed_seconds": 378.72593506702106,
+      "first_error": null,
+      "is_active_candidate": true,
+      "independent_review_pending": false,
+      "independent_review": {
+        "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w33-independent-review-20261211.json",
+        "sha256": "4e79e4bb0a619a903d932102e2776f704c43ef448ee19c358171e2ff1bd64ad4"
+      },
+      "coverage_kind": "ROLE_REPRESENTATIVES",
+      "role_counts": {
+        "PASSED": 1
+      },
+      "role_results": [
+        {
+          "role": "decoder.lm_head",
+          "public_name": "lm_head.vocabulary_collapse",
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "status": "PASSED",
+          "code": null,
+          "recovery_method": "bitwise",
+          "recovery_mode": null
+        }
+      ]
     }
   ],
   "qualification_granted": false,
-  "historical_r3_results": "Retained separately; not counted for this candidate.",
-  "pending": [
-    "Complete both-image role review including explicit refusals",
-    "Both-image R1 21 daily cycles with validation4 under this candidate",
-    "Observer OFF/ON/OFF",
-    "Framework-fact binding and actual new-model adaptation"
+  "policy": "Execution status, independently reviewed pass, role representative and named variant remain separate. Historical identities are retained.",
+  "pending": [],
+  "candidate_npu_status": "W33_LM_HEAD_INDEPENDENTLY_PASSED",
+  "version_adapter_backlog": [
+    "New-image actual KV before-free barrier",
+    "New-image fused position/RoPE entry",
+    "V2 categorical noise adapter"
   ]
 }

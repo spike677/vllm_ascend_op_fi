@@ -20,7 +20,7 @@ def main():
     global CANDIDATE,MANIFEST
     parser=argparse.ArgumentParser();parser.add_argument('window');parser.add_argument('profile',choices=['qwen4','026'])
     parser.add_argument('--start',action='store_true');parser.add_argument('--measure',action='store_true');parser.add_argument('--names',nargs='+')
-    parser.add_argument('--group',choices=['r1','variants','weights','logits','communication','attention'],default='r1')
+    parser.add_argument('--group',choices=['r1','variants','roles','isolated','weights','logits','communication','attention'],default='r1')
     parser.add_argument('--candidate',default='p3-core-r3-20261210');args=parser.parse_args()
     assert args.candidate not in ('p3-core-r7-20261210','p3-core-r7b-20261210','p3-core-r8c-20261210'),'WITHDRAWN_CANDIDATE'
     if args.group=='weights':
@@ -30,7 +30,9 @@ def main():
     identity=json.loads((CANDIDATE/'prepare.json').read_bytes());MANIFEST=identity['source_manifest_sha256']
     assert identity['candidate']==args.candidate and sha(CANDIDATE/'input.tar.gz')==identity['archive_sha256']
     if args.names:
-        if args.group in ('r1','variants'):
+        if args.group in ('roles','isolated'):
+            allowed=json.loads((ROOT/'docs/v1.1-20261206/entry-audit-20261207/p3-base65-catalogue-20261210.json').read_bytes())['names']
+        elif args.group in ('r1','variants'):
             from review_daily_window import NAMES
             allowed=NAMES
         else:
@@ -49,7 +51,10 @@ def main():
     source=ROOT/'tools/p3_full_profile_control_window.py';compile(source.read_bytes(),str(source),'exec');digest=sha(source)
     measurement={p.name:sha(p) for p in sorted((ROOT/'tools/p2_measurement').glob('*.py'))} if args.measure else {}
     if args.measure:assert set(measurement)=={'b3_effect.py','b3_effect_batch.py','b3_effect_policy.py'}
-    helpers={name:sha(ROOT/'tools'/name) for name in ('daily_group_cases.py','daily_result_policy.py','p3_live_checks.py','p3-target-reference.json','p3_batch_diagnostic.py','p3_role_profiles.py','p3_docker_inventory.py','p3_instance_recovery.py')}
+    helpers={name:sha(ROOT/'tools'/name) for name in ('daily_group_cases.py','daily_result_policy.py','p3_live_checks.py','p3-target-reference.json','p3_batch_diagnostic.py','p3_role_profiles.py','p3_docker_inventory.py','p3_instance_recovery.py','p3_isolated_trials.py')}
+    if args.group=='isolated':
+        assert args.names and set(args.names)<= {'activation.nan','activation.zero'},'ISOLATED_SCOPE'
+        helpers['p3-isolated-plan.json']=sha(ROOT/'tools/p3-isolated-plan.json')
     bundle=hashlib.sha256(json.dumps(dict(controller=digest,measurement=measurement,helpers=helpers),sort_keys=True).encode()).hexdigest()
     controller=BASE+'/controller-'+bundle[:12]
     remote('import pathlib; pathlib.Path('+repr(controller)+').mkdir(parents=True,exist_ok=True)')
@@ -78,7 +83,7 @@ for name,expected in helpers.items():assert hashlib.sha256((controller/name).rea
 (controller/'helper-manifest.json').write_text(json.dumps(helpers,sort_keys=True,indent=2)+'\\n')
 import sys
 sys.path[:0]=[str(controller),str(candidate/'source/experiments/v11_20261206'),str(candidate/'source')]
-if group not in ('r1','variants'):
+if group not in ('r1','variants','roles','isolated'):
  import daily_group_cases
  assert daily_group_cases.names(group)
 (controller/'measurement-manifest.json').write_text(json.dumps(measurement,sort_keys=True,indent=2)+'\\n')

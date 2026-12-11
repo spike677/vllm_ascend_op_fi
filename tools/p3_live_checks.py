@@ -67,7 +67,8 @@ def fixed_batch_warmup(w,m,q,root):
 
 
 def physical_recovery(reply,kind,members=(0,1)):
-    if kind not in ('weight','kv') or reply.get('exit_code')!=0:return dict(required=kind in ('weight','kv'),checked=False)
+    if kind not in ('weight','kv') or (reply.get('exit_code')!=0 and reply.get('cleanup',{}).get('exit_code')!=0):
+        return dict(required=kind in ('weight','kv'),checked=False)
     ranks=reply['cleanup']['ranks']
     assert sorted(r['rank'] for r in ranks)==sorted(members),'P3_PHYSICAL_RECOVERY_RANKS'
     result=[]

@@ -1,0 +1,209 @@
+{
+  "entries": [
+    {
+      "window": "w29",
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "classification": "ADAPTER_ERROR",
+      "reason": "Opaque unquantized_gemm weight input is missing from old numeric read list. Mutation and rollback succeeded, but no read was counted.",
+      "next_action": "Closed by w33 after the sample-phase scope fix; both prior refusals preserved",
+      "receipt": {
+        "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.publish/blue-v11-multiimage-20261207/.codex-tmp/p3-live-20261210/w29/originals/w29/p3-role-trials/b3.row12.vocabulary_collapse.json",
+        "sha256": "b51242b7d625d36b30e51236aa3c217c561d0a10d5ab6ef6510174fc84529b8e"
+      },
+      "source_evidence": [
+        {
+          "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.codex-tmp/p3-static-src-20261210/qwen4/vllm/model_executor/layers/vocab_parallel_embedding.py",
+          "sha256": "0d781e812fbaa4d37373d48dffdc1afaa5a4fe2585791f51dda83017ba4edc53"
+        },
+        {
+          "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.codex-tmp/p3-static-src-20261210/qwen4/vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b"
+        }
+      ],
+      "count": {
+        "positions": 2,
+        "applied": 1,
+        "consumed": 0,
+        "failed": 0
+      },
+      "restored": true,
+      "unchanged_before_arm": false,
+      "milestone_category": "ADAPTER_ERROR",
+      "implementation_state": "IMPLEMENTED_READER_DEFECT",
+      "follow_up": {
+        "status": "PASSED",
+        "candidate": "p3-core-r8f-20261211",
+        "review": {
+          "path": "p3-w33-independent-review-20261211.json",
+          "sha256": "4e79e4bb0a619a903d932102e2776f704c43ef448ee19c358171e2ff1bd64ad4"
+        },
+        "intermediate_review": {
+          "path": "p3-w32-independent-review-20261211.json",
+          "sha256": "3374f83571ba17fac77591548f960fb8094cbbd629e2dbdfb9c246cd532c9d69"
+        }
+      }
+    },
+    {
+      "window": "w29",
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "classification": "ADAPTER_MISSING",
+      "reason": "Both workers reject before arm: B3_KV_PAGE_BARRIER_REQUIRED. New runner has no proved before-free barrier in this launcher. Cache reset does not establish page-lifecycle injection safety.",
+      "next_action": "Unavailable until actual new Engine/Worker page barrier is implemented and tested; no bypass.",
+      "receipt": {
+        "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.publish/blue-v11-multiimage-20261207/.codex-tmp/p3-live-20261210/w29/originals/w29/p3-role-trials/b3.row14.key_integer_quant.token_post.json",
+        "sha256": "abbb03534b7134de2ef807c4fdd7ab5ca77e402d7ca26cd65402b56e5b80421f"
+      },
+      "source_evidence": [
+        {
+          "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.codex-tmp/p3-static-src-20261210/qwen4/vllm/v1/worker/gpu/model_runner.py",
+          "sha256": "50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72"
+        },
+        {
+          "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.codex-tmp/p3-static-src-20261210/qwen4/vllm/v1/core/sched/scheduler.py",
+          "sha256": "0f75e0e91ea22af8a79e80af4d187630c043509bdcd7b18098f4ec10e6b10c47"
+        }
+      ],
+      "count": {
+        "positions": 0,
+        "applied": 0,
+        "consumed": 0,
+        "failed": 0
+      },
+      "restored": null,
+      "unchanged_before_arm": true,
+      "milestone_category": "ADAPTER_ERROR",
+      "implementation_state": "UNIMPLEMENTED_FOR_SELECTED_ENTRY"
+    },
+    {
+      "window": "w29",
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "classification": "ADAPTER_MISSING",
+      "reason": "Selected worker.v2.sample replaces the absent vllm_ascend.sample path. Old V1 exponential-noise wrapper cannot install.",
+      "next_action": "Unavailable V1 recipe; implement categorical entry in subsequent adaptation.",
+      "receipt": {
+        "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.publish/blue-v11-multiimage-20261207/.codex-tmp/p3-live-20261210/w29/originals/w29/p3-role-trials/b3.row24.sampling_noise_bias.json",
+        "sha256": "4a93eedfbf2b4f5b7353bf629b9c5345b05456137ff16c1e5c6fcbedf7f93e3b"
+      },
+      "source_evidence": [
+        {
+          "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.codex-tmp/p3-static-src-20261210/qwen4/vllm_ascend/worker/v2/sample/gumbel.py",
+          "sha256": "921d5deb38b32240a2efcbaca3a701f1a8b9e9c70f3bc8fbfaa0179c0f8fef6b"
+        }
+      ],
+      "count": {
+        "positions": 0,
+        "applied": 0,
+        "consumed": 0,
+        "failed": 0
+      },
+      "restored": null,
+      "unchanged_before_arm": true,
+      "milestone_category": "ADAPTER_ERROR",
+      "implementation_state": "UNIMPLEMENTED_FOR_SELECTED_ENTRY"
+    },
+    {
+      "window": "w29",
+      "internal_name": "b3.row39.accumulation_range",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "classification": "ADAPTER_ERROR",
+      "reason": "96 GDN column targets per rank feed packed_attention_core_norm_with_output; current reader list knows only old qwen_gdn_attention_core. 192 positions fail, remaining160 positions pass.",
+      "next_action": "Closed by w32; original w29 refusal preserved",
+      "receipt": {
+        "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.publish/blue-v11-multiimage-20261207/.codex-tmp/p3-live-20261210/w29/originals/w29/p3-role-trials/b3.row39.accumulation_range.json",
+        "sha256": "7af6597980e3297cddccb5c3fd3ce812e20ee38dc509ca97f71f455fdaa96fa2"
+      },
+      "source_evidence": [
+        {
+          "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.codex-tmp/p3-static-src-20261210/qwen4/vllm_ascend/attention/gdn.py",
+          "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40"
+        }
+      ],
+      "count": {
+        "positions": 352,
+        "applied": 1408,
+        "consumed": 640,
+        "failed": 768
+      },
+      "restored": true,
+      "unchanged_before_arm": false,
+      "milestone_category": "ADAPTER_ERROR",
+      "implementation_state": "IMPLEMENTED_READER_DEFECT",
+      "follow_up": {
+        "status": "PASSED",
+        "candidate": "p3-core-r8e-20261211",
+        "review": {
+          "path": "p3-w32-independent-review-20261211.json",
+          "sha256": "3374f83571ba17fac77591548f960fb8094cbbd629e2dbdfb9c246cd532c9d69"
+        }
+      }
+    },
+    {
+      "window": "w29",
+      "internal_name": "b3.row6.position_clip",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "classification": "ADAPTER_ERROR",
+      "reason": "Patched full-attention forward indexes rotary cos/sin cache directly then invokes fused QKV/mRoPE. rotary_emb.forward binding has zero hits.",
+      "next_action": "Unavailable on fused branch until position entry is adapted before cache indexing; RoPE itself exists.",
+      "receipt": {
+        "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.publish/blue-v11-multiimage-20261207/.codex-tmp/p3-live-20261210/w29/originals/w29/p3-role-trials/b3.row6.position_clip.json",
+        "sha256": "e70e91e04b6765b74f10c69e12caaa24f1754522990195d497c3a8e3e5e7a74b"
+      },
+      "source_evidence": [
+        {
+          "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.codex-tmp/p3-static-src-20261210/qwen4/vllm_ascend/patch/worker/patch_qwen3_5.py",
+          "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0"
+        }
+      ],
+      "count": {
+        "positions": 32,
+        "applied": 0,
+        "consumed": 0,
+        "failed": 0
+      },
+      "restored": true,
+      "unchanged_before_arm": false,
+      "milestone_category": "ADAPTER_ERROR",
+      "implementation_state": "UNIMPLEMENTED_FOR_SELECTED_ENTRY"
+    },
+    {
+      "window": "w29",
+      "internal_name": "generic.logits.inf",
+      "source_manifest_sha256": "a552bd99505be5ff42cda7add1d65722d2d7691039078ceabee8a81c8c468bdf",
+      "classification": "ADAPTER_ERROR",
+      "reason": "Logits reach npu_top_k_top_p but unknown-op filter excludes its numeric read. Copies/allocations do not prove read.",
+      "next_action": "Closed by w32; original w29 refusal preserved",
+      "receipt": {
+        "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.publish/blue-v11-multiimage-20261207/.codex-tmp/p3-live-20261210/w29/originals/w29/p3-role-trials/generic.logits.inf.json",
+        "sha256": "2d2b459f94eedbd5a90098eb54ee8d914a1c2835942a545ab30efed0a7e77c12"
+      },
+      "source_evidence": [
+        {
+          "path": "D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.codex-tmp/p3-static-src-20261210/qwen4/vllm_ascend/worker/v2/sample/apply_top_k_top_p.py",
+          "sha256": "8dc1c91a6bcda613bb3640866f10d2770456501af3300f4aeba6cb390c891fbe"
+        }
+      ],
+      "count": {
+        "positions": 2,
+        "applied": 8,
+        "consumed": 0,
+        "failed": 8
+      },
+      "restored": true,
+      "unchanged_before_arm": false,
+      "milestone_category": "ADAPTER_ERROR",
+      "implementation_state": "IMPLEMENTED_READER_DEFECT",
+      "follow_up": {
+        "status": "PASSED",
+        "candidate": "p3-core-r8e-20261211",
+        "review": {
+          "path": "p3-w32-independent-review-20261211.json",
+          "sha256": "3374f83571ba17fac77591548f960fb8094cbbd629e2dbdfb9c246cd532c9d69"
+        }
+      }
+    }
+  ],
+  "qualification_granted": false
+}
