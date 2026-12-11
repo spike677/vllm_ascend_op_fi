@@ -99,6 +99,8 @@ class CatalogueDeviceGuardTests(unittest.TestCase):
             # This fixture isolates downstream provider failures. M2 software
             # and component identity has its own real registry rejection tests.
             ctx.enter_context(mock.patch('fault_injection.b3.component_registry.ComponentRegistry', return_value=None))
+            # Device-tag simulation has no vLLM startup; TP identity is tested separately.
+            ctx.enter_context(mock.patch('fault_injection.b3.tp_execution_policy.initialize'))
             # Only the initial device tag is simulated. All tensor storage is CPU.
             ctx.enter_context(mock.patch.object(runner.model, 'parameters', return_value=iter([
                 types.SimpleNamespace(device=types.SimpleNamespace(type=device))])))
