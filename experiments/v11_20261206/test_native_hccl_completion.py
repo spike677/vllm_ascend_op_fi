@@ -60,6 +60,34 @@ class CompletionTests(unittest.TestCase):
     def test_unexpected_state_cannot_be_reported_completed(self):
         n=native()
         with self.assertRaisesRegex(RuntimeError,'UNEXPECTED_STATE'):n.await_completion(.003)
+    def test_evidence_return_callback_waits_before_reading_log(self):
+        import ctypes,json,os,tempfile,types
+        from pathlib import Path
+        from fault_injection.b3.native_hccl_evidence import Evidence,LIBRARY_SHA
+        with tempfile.TemporaryDirectory() as folder:
+            evidence=Evidence.__new__(Evidence);evidence.path=Path(folder)/'hccl.jsonl'
+            before=torch.ones((2,2),dtype=torch.bfloat16);calls=[]
+            def wait():
+                calls.append('completed')
+                evidence.path.write_text(''.join(json.dumps(dict(pid=os.getpid(),order=1,
+                    symbol='HcclAllReduce',phase=p,send='0x1234',count=4,state=2,result=0))+'\n'
+                    for p in ('quantized_before_real_hccl','entry','real_completed')))
+            def copy(target,size):ctypes.memmove(target.value,before.data_ptr(),size);return size
+            evidence.native=types.SimpleNamespace(await_completion=wait,sha=LIBRARY_SHA,
+                lib=types.SimpleNamespace(b3_hccl_state=lambda:3,b3_hccl_error=lambda:0,
+                    b3_hccl_copy_quantized=copy,b3_hccl_changed=lambda:0,b3_hccl_scale=lambda:1.0))
+            proof=evidence.collect(0,before,fault=True)
+            self.assertEqual(calls,['completed'])
+            self.assertEqual(proof['quantized_sha256'],proof['reference_sha256'])
+    def test_evidence_timeout_keeps_original_completion_failure(self):
+        import types
+        from pathlib import Path
+        from fault_injection.b3.native_hccl_evidence import Evidence
+        e=Evidence.__new__(Evidence);e.path=Path('definitely-not-a-native-log.jsonl')
+        def wait():raise RuntimeError('B3_NATIVE_HCCL_COMPLETION_TIMEOUT')
+        e.native=types.SimpleNamespace(await_completion=wait)
+        with self.assertRaisesRegex(RuntimeError,'COMPLETION_TIMEOUT'):
+            e.collect(0,torch.ones(4),fault=True)
     def test_rank_local_completion_delays_both_finish_without_replay(self):
         results=[];errors=[];threads=[]
         def rank(delay):

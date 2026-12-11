@@ -42,6 +42,9 @@ class Evidence:
     def offset(self):return self.path.stat().st_size if self.path.exists() else 0
 
     def collect(self,offset,before,*,fault):
+        # The profiler sees the Python return before Native.run resumes.
+        # Join the same host task here too, before reading its completion log.
+        if fault:self.native.await_completion()
         require(self.path.is_file() and self.path.stat().st_size>=offset,'NATIVE_HCCL_LOG_MISSING')
         with self.path.open('rb') as stream:
             stream.seek(offset);raw=stream.read((1<<20)+1)
