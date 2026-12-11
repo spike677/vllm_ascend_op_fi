@@ -76,6 +76,9 @@ def numeric_arguments(runtime,arguments,metadata,*,layers=None):
 
 def select(runtime,schema,args,kwargs):
     from .reviewed_component_readers import select as previous
+    if schema.name=='vllm::moe_forward_shared':
+        from .moe_component_reader import select as moe_select
+        return moe_select(runtime,schema,args,kwargs)
     if schema.name!='vllm::mla_forward':return previous(runtime,schema,args,kwargs)
     arguments={field.name:value for field,value in zip(schema.arguments,args)}
     arguments.update(kwargs)
