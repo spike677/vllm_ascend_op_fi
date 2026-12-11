@@ -74,6 +74,12 @@ class ComponentRegistry:
                 elif requirement=='qwen_full_attention_kv':
                     from .qwen_attention_protocol import check_kv
                     check_kv(self,decoder,self.runner,native=internal_name=='b3.row41.kv_tail_corruption')
+                elif requirement=='qwen_visual_patch':
+                    from .qwen_vision_protocol import check
+                    check(self,self.model,self.runner)
+                elif requirement=='qwen_attention_output':
+                    from .qwen_attention_protocol import check_output
+                    check_output(self,decoder,self.runner,native=internal_name=='b3.row26.attention_destination')
                 elif requirement=='qwen_fused_rope':
                     from .qwen_attention_protocol import check
                     check(self,decoder,self.runner)
@@ -122,8 +128,11 @@ class ComponentRegistry:
         if 'qwen_standard_projections' in rule.get('model_wiring',{}).get('runtime_requirements',[]):
             from .qwen_projection_protocol import targets
             targets(self,definition,pairs)
-        if set(rule.get('model_wiring',{}).get('runtime_requirements',[])) & {'qwen_fused_rope','qwen_full_attention_kv'}:
+        if set(rule.get('model_wiring',{}).get('runtime_requirements',[])) & {'qwen_fused_rope','qwen_full_attention_kv','qwen_attention_output'}:
             from .qwen_attention_protocol import targets
+            targets(self,definition,pairs)
+        if 'qwen_visual_patch' in rule.get('model_wiring',{}).get('runtime_requirements',[]):
+            from .qwen_vision_protocol import targets
             targets(self,definition,pairs)
         model_refs=[]
         if self.model is not None:model_refs=[self.source(type(self.model))]
