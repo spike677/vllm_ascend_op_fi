@@ -82,6 +82,8 @@ class ValidationRequests:
         return await self._run(phase,plan,control)
 
     async def _run(self, phase, plan, control):
+        reset=getattr(control,'reset_validation_prefix',None)
+        if callable(reset):await reset()
         data = copy.deepcopy(plan['request'])
         rid = 'm2-' + phase + '-' + uuid.uuid4().hex
         data['request_id'] = rid

@@ -25,7 +25,7 @@ def api_components(version=None, import_module=None):
     return select(version, import_module)
 
 
-def install(api_server, *, error_protocol='vllm.entrypoints.openai.engine.protocol'):
+def install(api_server, *, error_protocol='vllm.entrypoints.openai.engine.protocol', prefix_caching=False):
     from fastapi import APIRouter,Request
     from fastapi.responses import JSONResponse
     import httpx
@@ -71,8 +71,9 @@ def install(api_server, *, error_protocol='vllm.entrypoints.openai.engine.protoc
                     if os.environ.get('DCAT_V11_CONTRACT_AUTHORITY')=='dedicated-contract-candidate':
                         from .b3_contract_control import ContractControl
                         controller=ContractControl
-                    from .b3_request_state_recovery import for_engine
+                    from .b3_request_state_recovery import for_engine,prefix_for_engine
                     control=controller(rpc,pause,resume,members=members,state_recovery=for_engine(engine),
+                        prefix_reset=prefix_for_engine(engine) if prefix_caching else None,
                         mode=os.environ.get('DCAT_B3_MODE','daily'),validation=validation)
             return control
         router=APIRouter()
@@ -169,8 +170,10 @@ def main():
     if getattr(args,'worker_extension_cls',None) not in (None,'',extension):
         raise ValueError('B3_STARTUP_EXTENSION_MODE_MISMATCH')
     args.worker_extension_cls=extension
-    if args.host!='127.0.0.1' or args.enable_prefix_caching:raise ValueError('B3_PRIVATE_PREFIX_DISABLED_REQUIRED')
-    validate_args(args);install(api_server,error_protocol=error_protocol)
+    if args.host!='127.0.0.1':raise ValueError('B3_PRIVATE_HOST_REQUIRED')
+    if args.enable_prefix_caching and os.environ.get('DCAT_B3_MODE','daily')!='daily':
+        raise ValueError('C3_PREFIX_DAILY_CONTROL_REQUIRED')
+    validate_args(args);install(api_server,error_protocol=error_protocol,prefix_caching=bool(args.enable_prefix_caching))
     uvloop.run(api_server.run_server(args))
 
 

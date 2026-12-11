@@ -29,3 +29,16 @@ def for_engine(engine):
         return dict(mode='STATE_RESET', workers=rows, prefix_cache_reset=True,
                     encoder_cache_reset=plan['profile']=='vision')
     return recover
+
+
+def prefix_for_engine(engine):
+    async def reset(control):
+        if not control.gate.closing or control.gate.inflight:
+            raise RuntimeError('C3_PREFIX_EXCLUSIVE_BOUNDARY_REQUIRED')
+        await control.quiesce()
+        result=await asyncio.wait_for(engine.reset_prefix_cache(
+            reset_running_requests=False,reset_connector=True),30)
+        if result is not True:
+            raise RuntimeError('C3_PREFIX_RESET_UNPROVEN_REBUILD_REQUIRED')
+        return dict(prefix_cache_reset=True,running_requests_reset=False)
+    return reset

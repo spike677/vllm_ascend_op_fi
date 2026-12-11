@@ -10,10 +10,11 @@ from .b3_inject_proof import ProofRejected, proof, clean_audit, by_rank
 
 
 class VerifiedControl(Control):
-    def __init__(self, *args, validation, state_recovery=None, **kwargs):
+    def __init__(self, *args, validation, state_recovery=None, prefix_reset=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.validation = validation
         self.state_recovery = state_recovery
+        self.prefix_reset = prefix_reset
         self.recovery_context = None
         self.role_trials = {}
         self.worker_receipts = {}
@@ -104,7 +105,7 @@ class VerifiedControl(Control):
         try:
             definition, digest = self.selected(payload['name'])
             plan = self.validation.plan(payload['name'])
-            if plan.get('recovery_check')=='engineering_observed_clean' and not callable(self.state_recovery):
+            if (plan.get('recovery_check')=='engineering_observed_clean' or self.prefix_reset is not None) and not callable(self.state_recovery):
                 raise ValueError('P3_REVIEWED_STATE_RECOVERY_ADAPTER_REQUIRED')
         except (ValueError, KeyError) as error:
             return self.refused(str(error), started)
@@ -168,6 +169,8 @@ class VerifiedControl(Control):
                 elapsed_seconds=time.monotonic() - started)
         except (Exception, asyncio.CancelledError) as error:
             original_failure = str(error) or type(error).__name__
+            if self.gate.quarantined:
+                return await self.isolate(original_failure,started)
             # Keep the first failure; cleanup errors are secondary evidence.
             try:
                 await self.quiesce()
@@ -195,8 +198,18 @@ class VerifiedControl(Control):
                 result['cleanup_error'] = str(cleanup_error) or type(cleanup_error).__name__
                 return result
 
+    async def reset_validation_prefix(self):
+        if self.prefix_reset is None:return
+        try:
+            receipt=await self.prefix_reset(self)
+            if receipt.get('prefix_cache_reset') is not True:
+                raise RuntimeError('C3_PREFIX_RESET_RECEIPT_REQUIRED')
+        except (Exception,asyncio.CancelledError):
+            self.gate.quarantined=True
+            raise
+
     async def recover_request_state(self,plan):
-        if plan.get('recovery_check')!='engineering_observed_clean':return None
+        if plan.get('recovery_check')!='engineering_observed_clean' and self.prefix_reset is None:return None
         receipt=await asyncio.wait_for(self.state_recovery(plan,self),60)
         from .b3_inject_proof import by_rank
         workers=by_rank(receipt.get('workers'),self.members)
