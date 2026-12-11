@@ -189,6 +189,8 @@ class ComponentRegistry:
             plans=groups(self.model,self)
             modules=dict(self.model.named_modules())
             self.shared_projection_sites={id(modules[path]) for plan in plans for path in plan['consumers']}
+            from .qwen_qsa_protocol import fused_sites
+            self.shared_projection_sites.update(fused_sites(self.model))
         return self.shared_projection_sites
 
     def source(self, obj, *, expected=None):

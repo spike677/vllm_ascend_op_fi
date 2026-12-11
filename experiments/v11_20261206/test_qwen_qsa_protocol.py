@@ -60,6 +60,28 @@ class Tests(unittest.TestCase):
                 if case=='storage':n.weight=m.weight
                 with patch('fault_injection.b3.shared_prepared_runtime.groups',return_value=plans),self.assertRaises(ValueError):protocol.check(reg,d,r,tp_group=tp)
 
+    def test_fused_projection_is_one_exact_numeric_reader(self):
+        reg,d,r,tp,plans,a=fixture();a.fuse_indexer_projection=True
+        old=a.qkv_proj
+        cls=type('AscendQwen4ExpQSAQKVIndexerLinear',(type(old),),{'__module__':'vllm_ascend.models.qwen4_exp.qsa'})
+        fused=cls();fused.__dict__.update(old.__dict__);a.qkv_proj=fused
+        a.q_size=1;a.kv_size=1;a.main_qkv_size=4;a.index_qk_size=4
+        fused.output_sizes=[8,4,4,16];fused.output_size_per_partition=8
+        def project(self,*args):return None
+        type(a)._project_qkv_indexer_gate=project
+        del a.indexer.index_qk_proj
+        with patch('fault_injection.b3.shared_prepared_runtime.groups',return_value=[]):
+            self.assertEqual(protocol.check(reg,d,r,tp_group=tp),[fused])
+            self.assertEqual(protocol.fused_sites(reg.model),{id(fused)})
+            for key,value in [('main_qkv_size',5),('index_qk_size',3)]:
+                oldvalue=getattr(a,key);setattr(a,key,value)
+                with self.assertRaisesRegex(ValueError,'PARTITION'):protocol.check(reg,d,r,tp_group=tp)
+                setattr(a,key,oldvalue)
+            fused.output_sizes=[8,4,4,12]
+            with self.assertRaisesRegex(ValueError,'PARTITION'):protocol.check(reg,d,r,tp_group=tp)
+            fused.output_sizes=[8,4,4,16];a.indexer.index_qk_proj=object()
+            with self.assertRaisesRegex(ValueError,'SEPARATE_READER'):protocol.check(reg,d,r,tp_group=tp)
+
     def test_exact_target_cohort(self):
         reg,d,r,tp,plans,a=fixture();expected=[a.qkv_proj,a.indexer.index_qk_proj]
         with patch.object(protocol,'check',return_value=expected):
