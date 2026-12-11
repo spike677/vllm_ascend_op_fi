@@ -1,0 +1,130 @@
+"""Audit the inherited gate against named historical observations, without scoring.
+
+Legacy MATCHED proofs are inspected rather than promoted to v3 semantic joins.
+Role-only trials never count as all variants. Refusals are comparable only when
+the review explicitly proves no write; incomplete/error observations stay open.
+"""
+import argparse
+from collections import Counter
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+DOC=ROOT/'docs/v1.1-20261206/entry-audit-20261207'
+OUT=DOC/'weekend-20261211'
+
+
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def observation(row):
+    if row.get('status')=='PASSED':return 'OBSERVED_OPEN'
+    if row.get('status')=='INDEPENDENTLY_PASSED' and row.get('same_instance_bitwise_restored') is True and row.get('audit_zero') is True:return 'OBSERVED_OPEN'
+    if row.get('status')=='REFUSED' and row.get('unchanged_before_arm') is True:return 'OBSERVED_CLOSED_BEFORE_WRITE'
+    return 'INCOMPLETE_OBSERVATION'
+
+
+def proof_quality(wiring):
+    if not wiring:return 'NO_ROLE_WIRING'
+    if 'source_review_sha256' not in wiring:return 'LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN'
+    return 'V3_SOURCE_JOIN'
+
+
+def attribute(row,correction):
+    code=row.get('code') or ' '.join(str(r.get('code')) for r in row.get('rank_rejections',[]))
+    if 'shard_indices' in code:return 'ADAPTER_DEFECT_SAMPLER_ROUTED_THROUGH_HEAD_GUARD'
+    if "['unique_boundary']" in code:return 'ADAPTER_DEFECT_SHARED_ROTARY_OBJECT_VS_DISTINCT_PARENT'
+    if correction:return 'PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION'
+    return 'REQUIRES_SOURCE_ATTRIBUTION'
+
+
+def main(product):
+    product=Path(product);sys.path.insert(0,str(product))
+    from fault_injection.b3.composition_gate import from_protocols,patterns_for_role,ADAPTERS
+    spec=importlib.util.spec_from_file_location('calibration_rules',product/'fault_injection/b3/component_rules.py')
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    registry=module.REGISTRY
+    correction_path=OUT/'qwen-calibration-negative-semantic-review-v3.json'
+    corrections={}
+    if correction_path.exists():
+        for r in json.loads(correction_path.read_bytes())['results']:
+            for ref in r['context']['evidence']:
+                assert sha(Path(ref['path']))==ref['sha256'],'CALIBRATION_CONTEXT_DRIFT'
+            corrections[r['model'],r['image'],r['internal_name']]=r
+    contracts={r['internal_name']:r for r in json.loads((OUT/'boundary-contracts-v3.json').read_bytes())['contracts']}
+    by_public={}
+    for c in contracts.values():by_public.setdefault(c['public_name'],[]).append(c['internal_name'])
+    images={v['profile']:(k,v) for k,v in registry['images'].items()}
+    model_classes={'qwen38':'vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration',
+                   'qwen4':'vllm_ascend.models.qwen4_exp.model.AscendQwen4ExpForConditionalGeneration'}
+    rows=[];excluded=[];inputs={}
+    # Each independent review retains its exact source manifest and test kind.
+    # Do not collapse old failures into later passes.
+    for path in sorted(DOC.glob('p3-w*-independent-review-*.json')):
+        data=json.loads(path.read_bytes());context=data.get('context',{})
+        image=context.get('profile',data.get('daily',{}).get('profile'));model=context.get('model','qwen38')
+        if model not in model_classes or image not in images:continue
+        inputs[path.name]=sha(path)
+        digest,entry=images[image];model_class=model_classes[model]
+        if image=='026' and model=='qwen38':model_class='vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration'
+        named=data.get('roles',{})
+        packets=[]
+        for index,row in enumerate(named.get('results',[])):
+            if row.get('internal_name'):
+                packets.append((row,f'/roles/results/{index}',named.get('coverage_kind','NAMED_REPRESENTATIVE')))
+        for public,row in data.get('daily',{}).get('results',{}).items():
+            matches=by_public.get(public,[])
+            if len(matches)==1:
+                packets.append((dict(row,public_name=public,internal_name=matches[0]),'/daily/results/'+public,'NAMED_DAILY_CYCLE'))
+            else:excluded.append(dict(window=data['window'],public_name=public,reason='PUBLIC_NAME_NOT_UNIQUE_VARIANT'))
+        if not packets:
+            excluded.append(dict(window=data.get('window'),reason='ROLE_OR_OTHER_GRANULARITY',path=path.name))
+            continue
+        for row,pointer,test_kind in packets:
+            name=row.get('internal_name');contract=contracts.get(name)
+            if contract is None:
+                excluded.append(dict(window=data['window'],internal_name=name,reason='OUTSIDE_CURRENT_CONTRACT_SET'));continue
+            role=contract['role'];rule=entry['roles'].get(role)
+            wiring=entry.get('model_role_wiring',{}).get(model_class,{}).get(role,{})
+            wiring=wiring.get('variant_wiring',{}).get(name,wiring)
+            quality=proof_quality(wiring)
+            gate=None
+            if rule:
+                gate=from_protocols({'scope':role},rule,model_evidence=wiring.get('source_evidence',[]),
+                    patterns=patterns_for_role(role),adapters=ADAPTERS,sharing_proven=bool(wiring.get('conditions')),
+                    targets_unique=bool(wiring.get('conditions')),model_wiring=wiring)
+            predicted='TRIAL_ELIGIBLE' if gate and gate['eligible_for_role_trial'] else 'NOT_TRIAL_ELIGIBLE'
+            actual=observation(row)
+            contradiction=predicted=='TRIAL_ELIGIBLE' and actual=='OBSERVED_CLOSED_BEFORE_WRITE'
+            correction=corrections.get((model,image,name))
+            rows.append(dict(window=data['window'],image=image,model=model,internal_name=name,public_name=row.get('public_name'),
+                role=role,source_manifest_sha256=data.get('source_manifest_sha256'),
+                test_kind=test_kind,represents_only_this_named_variant=True,
+                evidence=dict(path=path.name,sha256=inputs[path.name],pointer=pointer,receipt_sha256=row.get('receipt_sha256')),
+                inherited_gate=predicted,proof_quality=quality,observed=actual,refusal=row.get('code'),
+                contradiction=contradiction,
+                attribution=attribute(row,correction) if contradiction else None,
+                reviewed_correction=dict(path=correction_path.name,sha256=sha(correction_path),
+                    prediction=correction['prediction']['state'],confidence=correction['prediction']['confidence'],
+                    reasons=correction['prediction']['reasons']) if correction else None,
+                v3_calibration_complete=False if quality!='V3_SOURCE_JOIN' else actual!='INCOMPLETE_OBSERVATION',
+                qualification_granted=False))
+    summary={}
+    for row in rows:
+        key=row['image']+'/'+row['model'];s=summary.setdefault(key,Counter())
+        s['named_observations']+=1;s[row['observed']]+=1;s[row['proof_quality']]+=1
+        s['inherited_gate_contradictions']+=int(row['contradiction'])
+    result=dict(schema='dcat.v3.retrospective-gate-audit.v1',status='CALIBRATION_IN_PROGRESS',
+        prospective_accuracy=None,prospective_scoring=False,
+        note='Inherited static trial gates are not final enable decisions. Blanket M1 references cannot substitute for five v3 semantic proofs; live guards correctly refused the recorded unsupported boundaries.',
+        product_files={n:sha(product/n) for n in ('fault_injection/b3/component_rules.py','fault_injection/b3/composition_gate.py','fault_injection/b3/composition_prediction.py')},
+        inputs=inputs,summary=summary,observations=rows,excluded=excluded,qualification_granted=False)
+    path=OUT/'v3-retrospective-inherited-gate-audit.json';path.write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
+    print(json.dumps(summary))
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser();parser.add_argument('product');main(parser.parse_args().product)

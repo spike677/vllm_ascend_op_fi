@@ -130,21 +130,24 @@ def compile_rules(product):
 def main(destination, report_name='m2-registry-build-20261211.json'):
     result = compile_rules(destination)
     path = Path(destination) / 'fault_injection/b3/component_rules.py'
-    # Existing M1 models reuse one reviewed evidence record. Preserve those
-    # references instead of expanding it once per model, role and condition.
-    shared=[]
+    # Deduplicate only byte-equivalent proof values. Individual Qwen roles now
+    # have independent v3 joins; never reconstruct every role from one M1 proof.
+    shared=[];proofs=[];proof_indexes={}
     for digest,image in result['images'].items():
-        models=image['model_role_wiring']
-        names=tuple(image['model_types'])
-        proof=next(iter(models[names[0]].values()))
-        assert all(all(value==proof for value in models[name].values()) for name in names)
-        for name in names:models.pop(name)
-        shared.append((digest,names,proof))
+        models=image.pop('model_role_wiring');indexes={}
+        for model,roles in models.items():
+            indexes[model]={}
+            for role,proof in roles.items():
+                key=json.dumps(proof,sort_keys=True,separators=(',',':'))
+                if key not in proof_indexes:
+                    proof_indexes[key]=len(proofs);proofs.append(proof)
+                indexes[model][role]=proof_indexes[key]
+        shared.append((digest,indexes))
     suffix='\n'
-    for i,(digest,names,proof) in enumerate(shared):
-        suffix+=f'_M1_WIRING_{i} = '+pprint.pformat(proof,width=120,sort_dicts=True)+'\n'
-        suffix+=f'for _model in {names!r}:\n'
-        suffix+=f'    REGISTRY["images"][{digest!r}]["model_role_wiring"][_model] = {{role: _M1_WIRING_{i} for role in REGISTRY["images"][{digest!r}]["roles"]}}\n'
+    suffix+='_WIRING_PROOFS = '+pprint.pformat(proofs,width=120,sort_dicts=True)+'\n'
+    for digest,indexes in shared:
+        suffix+=f'_WIRING_INDEX = '+pprint.pformat(indexes,width=120,sort_dicts=True)+'\n'
+        suffix+=f'REGISTRY["images"][{digest!r}]["model_role_wiring"] = {{model: {{role: _WIRING_PROOFS[index] for role,index in roles.items()}} for model,roles in _WIRING_INDEX.items()}}\n'
     path.write_text('"""Generated from SHA-verified M1 evidence. Do not edit by hand."""\nREGISTRY = '
                     + pprint.pformat(result, width=120, sort_dicts=True) + '\n'+suffix, encoding='utf8')
     report = dict(schema=result['schema'], input_sha256=result['input_sha256'],

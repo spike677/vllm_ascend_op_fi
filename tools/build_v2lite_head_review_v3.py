@@ -32,22 +32,11 @@ def main():
             tree=SourceTree(SOURCE/image,json.loads((LOCAL/image/'manifest.json').read_bytes())['files'])
             extra=[]
             if image=='qwen4':
-                root='vllm.v1.worker.gpu.model_states.default.DefaultModelState'
-                state_graph=build_graph(tree,root,class_budget=12);state_graph['image_digest']=g['image_digest']
-                # This supplement contributes only the inherited logits bridge.
-                # Unrelated class discovery can differ with traversal budgets;
-                # do not merge it or weaken conflict checks to hide that fact.
+                from framework_analysis.function_slice import calls
+                from head_state_source_v3 import references
                 method='vllm.v1.worker.gpu.model_states.interface.ModelState.compute_sample_logits'
-                state_graph['calls']=[c for c in state_graph['calls'] if c['method']==method]
-                assert state_graph['calls'],'MODEL_STATE_LOGITS_BRIDGE_MISSING'
-                ids={c['id'] for c in state_graph['calls']}
-                state_graph['data_flow']=[e for e in state_graph['data_flow'] if e['producer'] in ids and e['consumer'] in ids]
-                state_graph['classes']=[]
-                state_graph['explicit_slice']=method
-                g=compose(g,[state_graph])
-                extra=[evidence(tree,'vllm.v1.worker.gpu.model_states.resolve_model_state_cls'),
-                       evidence(tree,root),
-                       evidence(tree,'vllm.v1.worker.gpu.model_states.interface.ModelState.compute_sample_logits')]
+                g=compose(g,[calls(tree,method,g['image_digest'])])
+                extra=references(tree,'ordinary')
                 for ref in extra:g['source_files'][ref['path']]=ref['sha256']
             for name,h in g['source_files'].items():assert hashlib.sha256((SOURCE/image/name).read_bytes()).hexdigest()==h
             raw=(json.dumps(g,sort_keys=True,separators=(',',':'))+'\n').encode();raws[image]=raw
@@ -71,7 +60,7 @@ def main():
             edges=[dict(kind='REVIEWED_INTERPROCEDURAL_JOIN',producer=p['id'],consumer=c['id'],
                 argument_mapping=m,reason=why,evidence=refs) for p,c,m,why in (
                 (matrix,gather,{'apply.return':'_get_logits_normal.logits -> _gather_logits(logits)'},'Ordinary unquantized LM head returns the local vocabulary projection; the same local logits enter standard TP gather before trimming.'),
-                (model_logits,sampler,{'compute_logits.return':'runner sample logits argument'},'Model logits processor returns full-vocabulary scores. V1 stores them across execute/sample control phases; V2 default ModelState.compute_sample_logits calls the same model method. Same-request rows are checked live.'))]
+                (model_logits,sampler,{'compute_logits.return':'runner sample logits argument'},'Model logits processor returns full-vocabulary scores. V1 stores them across execute/sample control phases; V2 AscendModelState inherits ModelState.compute_sample_logits calls the same model method. Same-request rows are checked live.'))]
             item=dict(component=spec['component'],component_entry=spec['boundary'],evidence=refs,
                 producer_calls=[matrix['id'],model_logits['id']],consumer_calls=[gather['id'],sampler['id']],edges=edges,
                 consumer_mapping=[dict(spec_consumer=spec['consumers'][0],calls=[gather['id']]),

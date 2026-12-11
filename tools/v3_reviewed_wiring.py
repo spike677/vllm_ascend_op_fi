@@ -24,7 +24,8 @@ def augment(image, roles, declarations):
                                          'glm-last-projection-semantic-review-v3.json','glm-collective-semantic-review-v3.json',
                                          'v2lite-head-semantic-review-v3.json','v2lite-norm-semantic-review-v3.json',
                                          'v2lite-weight-semantic-review-v3.json','v2lite-sampling-semantic-review-v3.json',
-                                         'v2lite-activation-semantic-review-v3.json','v2lite-collective-semantic-review-v3.json','v2lite-local-semantic-review-v3.json')]
+                                         'v2lite-activation-semantic-review-v3.json','v2lite-collective-semantic-review-v3.json','v2lite-local-semantic-review-v3.json',
+                                         'qwen38-head-semantic-review-v3.json','qwen4-head-semantic-review-v3.json')]
     review_paths=[p for p in review_paths if p.exists()]
     if not review_paths:return {}
     contracts={r['id']:r for r in json.loads((folder/'boundary-contracts-v3.json').read_bytes())['contracts']}
@@ -44,6 +45,7 @@ def augment(image, roles, declarations):
     packets=[]
     for review_path in review_paths:
         data=json.loads(review_path.read_bytes());selected_specs=list(specs)
+        if not any(p['image']==image for p in data['results']):continue
         selected_graph=graph
         if data.get('graph_archive'):
             assert Path(data['graph_archive']).name==data['graph_archive']
@@ -76,7 +78,7 @@ def augment(image, roles, declarations):
             binding_scope=review['selection'],qualification_granted=False)
         if review.get('coverage'):proof['coverage']=review['coverage']
         if review.get('runtime_requirement'):
-            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling','glm_native_vtail','glm_last_projection','ordinary_standard_head','mla_decoder_norm','mla_projection_weight','mla_module_outputs','mla_local_projections')
+            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling','glm_native_vtail','glm_last_projection','ordinary_standard_head','mla_decoder_norm','mla_projection_weight','mla_module_outputs','mla_local_projections','qwen_wrapped_standard_head')
             proof['runtime_requirements']=[review['runtime_requirement']]
         if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.full_attention_backend') or review.get('runtime_requirement') in ('glm_native_vtail','glm_last_projection','mla_projection_weight','mla_local_projections'):
             components={b['component'] for b in review['boundaries'].values()}
@@ -125,7 +127,10 @@ def augment(image, roles, declarations):
         if role in current:
             # Replace only these explicitly re-reviewed M1 chains, recording
             # their identity. Other role proofs must never be overwritten.
-            assert model=='vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM'
+            assert model in ('vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM',
+                'vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration',
+                'vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration',
+                'vllm_ascend.models.qwen4_exp.model.AscendQwen4ExpForConditionalGeneration')
             assert role in ('decoder.lm_head','decoder.logits','decoder.input_and_post_attention_norm')
             assert 'source_review_sha256' not in current[role] and 'variant_wiring' not in current[role]
             from framework_analysis.composition_v3 import digest
