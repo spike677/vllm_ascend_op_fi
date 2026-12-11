@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T22:11:15.343427+00:00",
+  "updated_at": "2026-12-11T22:18:45.919861+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -2073,13 +2073,31 @@
     "cause": "Exact old-image unquantized_gemm source SHA absent from reviewed allowlist; real function AST identical"
   },
   "w92": {
-    "status": "RUNNING",
+    "status": "PASSED_INDEPENDENT_REVIEW",
     "model": "glm",
     "profile": "026",
     "candidate": "p3-core-glm-reader-20261212",
     "controller_pid": 1316074,
     "names": 11,
     "retry_used": 1,
-    "reason": "Reviewed actual old-image GEMM source pin missing"
+    "reason": "Reviewed actual old-image GEMM source pin missing",
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 294.82160081900656,
+    "counts": {
+      "PASSED": 11,
+      "FAILED": 0,
+      "REFUSED_BEFORE_ARM": 0,
+      "UNRESOLVED": 0
+    }
+  },
+  "w93": {
+    "status": "RUNNING",
+    "model": "v2lite",
+    "profile": "qwen4",
+    "candidate": "p3-core-native-effect-20261212",
+    "pid": 1364045,
+    "retry_used": 1,
+    "reason": "Add required exact Native preload and actual quantized operand measurement"
   }
 }
