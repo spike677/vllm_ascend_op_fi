@@ -17,7 +17,7 @@ def fixture():
         return p
     a=make('vllm_ascend.models.qwen4_exp.qsa','AscendQwen4ExpQSAAttention',['forward','_run_qsa']);a.fuse_indexer_projection=False;a.attn_output_gate=True
     a.qkv_proj=projection('QKV');a.indexer=make('vllm_ascend.models.qwen4_exp.qsa','AscendQSAIndexer',['forward','project_qk']);a.indexer.index_qk_proj=projection('Replicated')
-    d=NS(config=NS(model_type='qwen4_moe_text',hidden_size=4,num_hidden_layers=1,layer_types=['full_attention']),layers=[NS(layer_type='full_attention',self_attn=a)],start_layer=0,end_layer=1,use_sequence_parallel=False)
+    d=NS(config=NS(model_type='qwen4_exp_text',hidden_size=4,num_hidden_layers=1,layer_types=['full_attention']),layers=[NS(layer_type='full_attention',self_attn=a)],start_layer=0,end_layer=1,use_sequence_parallel=False)
     r=NS(vllm_config=NS(model_config=NS(enforce_eager=True,dtype=torch.bfloat16),parallel_config=NS(pipeline_parallel_size=1,data_parallel_size=1,prefill_context_parallel_size=1,decode_context_parallel_size=1),speculative_config=None,lora_config=None))
     model=NS(language_model=NS(model=d));model.named_modules=lambda:[('',model),('layer.self_attn',a)]
     reg=NS(rules={'profile':'qwen4'},source=lambda obj:{},model=model,runner=r)
@@ -32,7 +32,7 @@ class Tests(unittest.TestCase):
             self.assertEqual(protocol.check(reg,d,r,tp_group=tp),[a.qkv_proj,a.indexer.index_qk_proj])
 
     def test_wrong_branch_partial_pair_or_shared_storage_refused(self):
-        for case in ('image','eager','pcp','lora','mtp','model','layers','sp','plans','fused','gate','indexer','class','tp','rank','gather','chunk','scheme','shared_scheme','weight','scale','storage'):
+        for case in ('image','eager','pcp','lora','mtp','model','raw_config','layers','sp','plans','fused','gate','indexer','class','tp','rank','gather','chunk','scheme','shared_scheme','weight','scale','storage'):
             with self.subTest(case=case):
                 reg,d,r,tp,plans,a=fixture();m=a.qkv_proj;n=a.indexer.index_qk_proj
                 if case=='image':reg.rules['profile']='026'
@@ -41,6 +41,7 @@ class Tests(unittest.TestCase):
                 if case=='lora':r.vllm_config.lora_config=object()
                 if case=='mtp':r.vllm_config.speculative_config=object()
                 if case=='model':d.config.model_type='qwen3_5_text'
+                if case=='raw_config':d.config.model_type='qwen4_moe_text'
                 if case=='layers':d.config.layer_types=['linear_attention']
                 if case=='sp':d.use_sequence_parallel=True
                 if case=='plans':plans=[]

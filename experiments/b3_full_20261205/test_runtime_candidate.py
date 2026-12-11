@@ -47,6 +47,13 @@ class Runner:
 
 
 class RuntimeCandidateTests(unittest.TestCase):
+    def test_tp_startup_is_initialized_without_communication_capability(self):
+        from fault_injection.b3 import tp_execution_policy
+        with mock.patch.object(tp_execution_policy,'initialize') as initialize:
+            r=self.make()
+        initialize.assert_called_once_with(r)
+        self.assertFalse(any(r.catalogue[n]['recipe']['kind']=='communication' for n in r.target_cache))
+
     def test_native_hccl_state_is_explicit_in_audit_and_blocks_clean_claim(self):
         r=self.make(members=(0,1));r.enable('b3.row18.norm_output','one',1)
         state=dict(state=1,buffer_bytes=32,library_sha256='a'*64)

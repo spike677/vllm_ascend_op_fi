@@ -25,7 +25,7 @@ def fixture():
     for kind in ('full_attention','linear_attention'):
         l=L();l.layer_type=kind;l.use_sequence_parallel=l.use_hc_sequence_parallel=False;l.mlp=M();l.mlp.is_sequence_parallel=False
         l.attn_hyper_connection=hc();l.mlp_hyper_connection=hc();layers.append(l)
-    d=D();d.layers=layers;d.config=NS(model_type='qwen4_moe_text',num_hidden_layers=2,layer_types=['full_attention','linear_attention'],hc_count=4,hidden_size=4)
+    d=D();d.layers=layers;d.config=NS(model_type='qwen4_exp_text',num_hidden_layers=2,layer_types=['full_attention','linear_attention'],hc_count=4,hidden_size=4)
     d.start_layer=0;d.end_layer=2;d.use_hc_sequence_parallel=False;d.hyper_connection_mixer=hc()
     r=NS(vllm_config=NS(model_config=NS(enforce_eager=True,dtype=torch.bfloat16),parallel_config=NS(pipeline_parallel_size=1,data_parallel_size=1,prefill_context_parallel_size=1,decode_context_parallel_size=1,use_sequence_parallel_moe=False),speculative_config=None,lora_config=None))
     hmod=NS(__name__=hm,AscendTextGatedResidual=H,_hc_decomposed_scope_active=lambda:False)
@@ -35,6 +35,23 @@ def fixture():
 
 
 class Tests(unittest.TestCase):
+    def test_generated_registry_selects_hc_not_dense_glm(self):
+        from fault_injection.b3.component_registry import ComponentRegistry
+        from fault_injection.b3.component_rules import REGISTRY
+        from fault_injection.b3.recipes import recipe
+        full='vllm_ascend.models.qwen4_exp.model.AscendQwen4ExpForConditionalGeneration'
+        module,name=full.rsplit('.',1);model=type(name,(),{'__module__':module})();model.language_model=NS(model=NS())
+        image=next(k for k,v in REGISTRY['images'].items() if v['profile']=='qwen4')
+        decl=REGISTRY['images'][image]['model_role_wiring'][full]['decoder.mlp_output']
+        self.assertEqual(decl['runtime_requirements'],['qwen_hc_moe_output'])
+        self.assertEqual(decl['reviewed_internal_names'],['b3.row7.mlp_contribution_loss'])
+        self.assertTrue(any(x['path'].endswith('patch_qwen4_config.py') for x in decl['source_evidence']))
+        ref=next(r for r in decl['source_evidence'] if r['path']==module.replace('.','/')+'.py')
+        reg=ComponentRegistry(image,model=model,runner=NS())
+        with patch.object(reg,'source',return_value={'path':ref['path'],'sha256':ref['sha256']}),patch.object(protocol,'check') as check,patch.object(protocol,'targets') as targets,patch('fault_injection.b3.dense_mlp_protocol.check',side_effect=AssertionError('GLM_PROTOCOL_MUST_NOT_RUN')):
+            result=reg.preflight(recipe('b3.row7.mlp_contribution_loss')[0],[('actual.mlp',object())])
+            self.assertTrue(result['eligible_for_role_trial']);check.assert_called_once();targets.assert_called_once()
+
     def test_complete_moe_cohort_and_hc_consumers(self):
         reg,d,r,mods,_=fixture()
         with patch.dict(sys.modules,mods):
@@ -43,7 +60,7 @@ class Tests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'TARGET_COHORT'):protocol.targets(reg,{},[('0',d.layers[0].mlp)])
 
     def test_unreviewed_branch_and_method_refusal(self):
-        for case in ('image','eager','dtype','pp','lora','mtp','model','count','layer_types','start','end','sp','layer_sp','moe_sp','shared','unprepared','geometry','graph','method'):
+        for case in ('image','eager','dtype','pp','lora','mtp','model','raw_config','count','layer_types','start','end','sp','layer_sp','moe_sp','shared','unprepared','geometry','graph','method'):
             with self.subTest(case=case):
                 reg,d,r,mods,h=fixture();pc=r.vllm_config.parallel_config
                 if case=='image':reg.rules['profile']='026'
@@ -53,6 +70,7 @@ class Tests(unittest.TestCase):
                 if case=='lora':r.vllm_config.lora_config=object()
                 if case=='mtp':r.vllm_config.speculative_config=object()
                 if case=='model':d.config.model_type='other'
+                if case=='raw_config':d.config.model_type='qwen4_moe_text'
                 if case=='count':d.config.num_hidden_layers=3
                 if case=='layer_types':d.config.layer_types=['full_attention']*2
                 if case=='start':d.start_layer=1

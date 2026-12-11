@@ -14,6 +14,22 @@ from test_prepared_runtime import setup
 from concurrent.futures import ThreadPoolExecutor
 
 class PathRestrictionTests(unittest.TestCase):
+    def test_startup_records_actual_no_dbo_without_collective_recipe(self):
+        import sys
+        ps=types.ModuleType('vllm.distributed.parallel_state');ps.__file__='parallel_state.py'
+        distributed=types.ModuleType('vllm.distributed');distributed.parallel_state=ps
+        vllm=types.ModuleType('vllm');vllm.distributed=distributed
+        ubatch=types.SimpleNamespace(__file__='ubatching.py',_THREAD_ID_TO_CONTEXT={})
+        r=types.SimpleNamespace(model_device=types.SimpleNamespace(type='npu'),mode='daily',contract_store=None,
+            runner=types.SimpleNamespace(vllm_config=types.SimpleNamespace(parallel_config=types.SimpleNamespace(enable_dbo=False))),
+            _source_sha=lambda path:tp.UBATCH_SHA)
+        with patch.dict(sys.modules,{'vllm':vllm,'vllm.distributed':distributed,'vllm.distributed.parallel_state':ps}),patch.object(tp.importlib,'import_module',return_value=ubatch):
+            tp.initialize(r)
+            self.assertEqual(r.tp_no_dbo_startup,dict(enable_dbo=False,context_count=0,source_sha256=tp.UBATCH_SHA))
+            self.assertIsNone(tp.reason(r))
+            ubatch._THREAD_ID_TO_CONTEXT[1]=object()
+            self.assertEqual(tp.reason(r),'B3_TP_UBATCH_CONTEXT_PRESENT')
+
     def test_exact_four_and_six_parameter_signatures(self):
         def old(A_log,a,b,dt_bias):pass
         def new(A_log,a,b,dt_bias,output_head_major:bool=False,output_raw_beta:bool=False):pass

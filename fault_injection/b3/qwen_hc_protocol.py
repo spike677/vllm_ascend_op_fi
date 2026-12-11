@@ -15,7 +15,7 @@ def check(registry,decoder,runner):
     require(all(getattr(pc,n,None)==1 for n in ('pipeline_parallel_size','data_parallel_size','prefill_context_parallel_size','decode_context_parallel_size')),'PARALLEL_UNREVIEWED')
     require(getattr(cfg,'speculative_config',None) is None and getattr(cfg,'lora_config',None) is None,'SPECULATIVE_OR_LORA_UNREVIEWED')
     text=getattr(decoder,'config',None);layers=list(getattr(decoder,'layers',()))
-    require(getattr(text,'model_type',None)=='qwen4_moe_text' and getattr(text,'hc_per_branch_norm',True) is True,'MODEL_REQUIRED')
+    require(getattr(text,'model_type',None)=='qwen4_exp_text' and getattr(text,'hc_per_branch_norm',True) is True,'MODEL_REQUIRED')
     require(len(layers)>0 and len(layers)==getattr(text,'num_hidden_layers',None) and getattr(decoder,'start_layer',None)==0 and getattr(decoder,'end_layer',None)==len(layers),'FULL_LAYER_SET_REQUIRED')
     require(list(getattr(text,'layer_types',()))==[getattr(l,'layer_type',None) for l in layers],'LAYER_SET_CHANGED')
     require(getattr(decoder,'use_hc_sequence_parallel',None) is False and getattr(pc,'use_sequence_parallel_moe',None) is False,'SP_UNREVIEWED')

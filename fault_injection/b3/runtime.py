@@ -221,6 +221,8 @@ class Runtime:
         self.discovery_failures = {}
         self.file_hash_cache = {}
         self.stack_adapter = StackAdapter(self._source_sha)
+        from .tp_execution_policy import initialize as initialize_tp_policy
+        initialize_tp_policy(self)
         from . import environment_runtime
         environment_runtime.initialize(self)
         self.weight_metadata = {}
