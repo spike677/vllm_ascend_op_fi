@@ -52,6 +52,19 @@ class Tests(unittest.TestCase):
                 with self.assertRaises(RuntimeError): ledger.release(n)
                 self.assertTrue(torch.equal(raw, before))
 
+    def test_single_slot_is_real_storage_and_bounds_are_strict(self):
+        raw, key, value = combined(); before = raw.clone()
+        row = access.slot_view(value, 5)
+        self.assertEqual(row.data_ptr(), value[1, 1].data_ptr())
+        row.fill_(-7)
+        expected = before.clone(); expected[68:72] = -7
+        self.assertTrue(torch.equal(raw, expected))
+        for bad in (-1, 16, True, 1.0):
+            with self.assertRaisesRegex(ValueError, 'SLOT_OUT_OF_RANGE'):
+                access.slot_view(value, bad)
+        with self.assertRaisesRegex(ValueError, 'STRIDE'):
+            access.slot_view(value.transpose(2, 3), 0)
+
     def test_dense_path_unchanged(self):
         cache = torch.arange(64).to(torch.bfloat16).reshape(4, 4, 2, 2)
         before = cache.clone(); index = torch.tensor([0, 7, 15])

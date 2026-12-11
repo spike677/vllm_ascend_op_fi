@@ -93,6 +93,23 @@ class NativeProtocolTests(unittest.TestCase):
         with KVTail(r,'s',impl):result,_=paged(cache,torch.tensor([[0,1]]))
         self.assertTrue(torch.equal(result,before));self.assertEqual(r.native.count(),0)
 
+    def test_padded_value_slot_real_write_consumption_and_full_backing_restore(self):
+        from fault_injection.b3.effect_changes import EffectChanges
+        raw = torch.arange(2 * 576).to(torch.bfloat16) + 1
+        cache = raw.as_strided((2, 2, 2, 64), (576, 128, 64, 1), 256)
+        before = raw.clone(); r = runtime(); r.effect_changes = EffectChanges()
+        r.sequence = 1; r.request_ids = ['request']
+        r.native_kv_writes = {'s': dict(slot=3, valid=torch.tensor(True))}
+        impl = types.SimpleNamespace(value_cache=cache)
+        with KVTail(r, 's', impl): result, _ = paged(cache, torch.tensor([[0, 1]]))
+        expected = cache.clone(); expected[1, 1, :, 32:] = 0
+        self.assertTrue(torch.equal(result, expected))
+        self.assertTrue(torch.equal(raw, before))
+        self.assertEqual(r.native.count(), 0); self.assertEqual(r.counts.tolist(), [[1, 1, 0]])
+        proof = r.effect_changes.report('s')[0]
+        self.assertEqual(proof['component'], 'native_value_tail')
+        self.assertEqual(proof['changed_elements'], 64)
+
     def test_shared_source_refuses_without_native_acquire(self):
         native=FakeNative();x=torch.ones((2,8),dtype=torch.bfloat16)
         with self.assertRaisesRegex(ValueError,'MAPPING'):owned_copy(native,x,x)

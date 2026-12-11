@@ -794,7 +794,8 @@ class Runtime:
                         if count==1 and notice['token_start']>0:
                             cache=_impl.value_cache
                             source=bound['value'][:1].reshape(1,*cache.shape[-2:])[0]
-                            actual=cache.view(-1,*cache.shape[-2:])[expected[0]]
+                            from .kv_slot_access import slot_view
+                            actual=slot_view(cache,expected[0])
                             valid=mapping_valid & (source.view(torch.int16)==actual.view(torch.int16)).all()
                             self.native_kv_writes[_site]=dict(slot=expected[0],valid=valid)
                         return result

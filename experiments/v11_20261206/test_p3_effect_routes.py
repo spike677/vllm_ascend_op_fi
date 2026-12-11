@@ -48,6 +48,32 @@ class DailyEffectRoutes(unittest.TestCase):
             self.assertEqual(effects[0]['changed_elements'],int((saved!=expected).sum()))
             self.assertGreater(effects[0]['changed_elements'],0)
 
+    def test_native_writer_proves_actual_padded_value_slot(self):
+        from fault_injection.b3.runtime import Runtime
+        raw = torch.zeros(2 * 576, dtype=torch.bfloat16)
+        value_cache = raw.as_strided((2, 2, 2, 64), (576, 128, 64, 1), 256)
+        calls = []
+        def writer(query, key, value, slot_mapping):
+            calls.append(1)
+            value_cache[1, 1].copy_(value[0]); return query, key, value
+        backend = types.SimpleNamespace(value_cache=value_cache,
+            reshape_and_cache=writer, do_kv_cache_update=writer, forward_impl=lambda: None)
+        r = Runtime.__new__(Runtime); r.owner = 'owner'; r.recipe = {'kind': 'native_kv'}
+        r.request_ids = ['actual']; r.targets = ['layer.3']; r.indices = {'layer.3': 0}
+        r.kv_notices = {'actual': dict(full_attention_layers=['layer.3'], token_count=1,
+            allocation_block_size=2, pages=[(0, 0), (0, 1)], group_id=0, token_start=3)}
+        r.native_kv_writes = {}; r.kv_dispatchers = []
+        r.target_cache = {'b3.row14.key_integer_quant.token_post': [('layer.3', types.SimpleNamespace(impl=backend))]}
+        r._pin = lambda obj, name, fn, **kw: setattr(obj, name, fn)
+        r._install_kv_dispatchers()
+        value = torch.ones((1, 2, 64), dtype=torch.bfloat16)
+        query = torch.zeros_like(value); slots = torch.tensor([3])
+        result = backend.reshape_and_cache(query, query, value, slots)
+        self.assertIs(result[2], value); self.assertEqual(len(calls), 1)
+        self.assertEqual(r.native_kv_writes['layer.3']['slot'], 3)
+        self.assertTrue(bool(r.native_kv_writes['layer.3']['valid']))
+        self.assertTrue(torch.equal(value_cache[1, 1], value[0]))
+
     def test_alias_uses_completed_single_writer_vs_actual_stale_base(self):
         from test_alias import AliasTests
         from fault_injection.b3.runtime import Consumption

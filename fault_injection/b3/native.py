@@ -94,7 +94,8 @@ class KVTail(TorchDispatchMode):
             r.failure=r.failure or 'B3_NATIVE_KV_REAL_PAGED_CONSUMER_UNPROVEN'
             r.counts[r.indices[self.site],2].add_(1)
             return func(*args,**kwargs)
-        index=r.indices[self.site];slot=proof['slot'];region=cache.view(-1,cache.shape[-2]*cache.shape[-1])[slot]
+        from .kv_slot_access import slot_view
+        index=r.indices[self.site];slot=proof['slot'];region=slot_view(cache,slot).view(-1)
         # The existing host Native ABI cannot predicate a write on a device
         # flag. Pay this explicit synchronization before acquiring any lease.
         if not bool(proof['valid'].item()):
@@ -112,6 +113,8 @@ class KVTail(TorchDispatchMode):
                 r.acceptance_trace.events[event]['slot']=slot
             saved=region.clone();token=r.native.acquire(region)
             r.native.apply(token,5,selected)
+            from .effect_changes import observe
+            observe(r,self.site,saved,region,'native_value_tail')
             if event is not None:native_trace.applied(r,event,region)
         result=func(*args,**kwargs)
         with _disable_current_modes():

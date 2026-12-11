@@ -65,3 +65,14 @@ def write(cache, index, values):
         cache.view(-1, *cache.shape[-2:]).index_copy_(0, index, values)
     else:
         cache.index_put_((index // cache.shape[1], index % cache.shape[1]), values)
+
+
+def slot_view(cache, slot):
+    """Return the actual contiguous head row without flattening padded pages."""
+    validate(cache)
+    require(type(slot) is int and 0 <= slot < cache.shape[0] * cache.shape[1],
+            'B3_KV_SLOT_OUT_OF_RANGE')
+    row = cache[slot // cache.shape[1], slot % cache.shape[1]]
+    require(row.is_contiguous() and row.untyped_storage()._cdata == cache.untyped_storage()._cdata,
+            'B3_KV_SLOT_VIEW_UNPROVEN')
+    return row
