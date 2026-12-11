@@ -72,8 +72,9 @@ class Consumption(TorchDispatchMode):
         used = {pointer(t) for t in tensors((args, kwargs))}
         pending = [(p, r.pending[p][0]) for p in used if p in r.pending]
         touched=list(pending)
+        head_transport=(func._schema.name=='vllm::all_gather' and getattr(r,'recipe',{}).get('kind')=='matmul')
         copies = pending if func._schema.name in ('aten::clone', 'aten::_to_copy', 'aten::copy_', 'aten::contiguous', 'aten::to') else []
-        if copies or any(ret.alias_info is not None for ret in func._schema.returns) or not reads_numeric_values(func._schema.name):
+        if head_transport or copies or any(ret.alias_info is not None for ret in func._schema.returns) or not reads_numeric_values(func._schema.name):
             pending = []
         from .daily_policy import enabled, warn
         if pending and enabled(r):
@@ -93,6 +94,9 @@ class Consumption(TorchDispatchMode):
                     copy=bool(copies),numeric_consumer=bool(pending),
                     aliased_return=any(ret.alias_info is not None for ret in func._schema.returns)))
                 r.consumer_operations=r.consumer_operations[-64:]
+            if head_transport and touched:
+                from .matmul_transport import observed
+                observed(r,func,args,kwargs,result)
             if copies:
                 from .consumer_aliases import copy_edges
                 copy_edges(r,copies,tensors(result))

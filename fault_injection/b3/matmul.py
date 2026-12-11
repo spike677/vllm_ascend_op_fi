@@ -68,6 +68,8 @@ class HeadMode(TorchDispatchMode):
                     return cpu
                 output=self.r._trace_replacement(self.site,result,output,reference)
                 if output is result:return result
+            from .effect_changes import observe
+            observe(self.r,self.site,result,output)
             index=self.r.indices[self.site]
             self.r.counts[index,0].add_(1);self.calls+=1
             self.r.pending[output.untyped_storage().data_ptr()]=(index,output)
