@@ -9,6 +9,8 @@ SOURCES['unquantized'] = [{'module': 'vllm_ascend.ops.linear', 'sha256': '6cc829
 SOURCES['topk_v2'] = [{'module': 'vllm_ascend.worker.v2.sample.apply_top_k_top_p', 'sha256': '8dc1c91a6bcda613bb3640866f10d2770456501af3300f4aeba6cb390c891fbe'}]
 
 
+SOURCES['qwen_hc'] = [{'module': 'vllm_ascend.ops.triton.qwen4_exp.hc', 'sha256': '19c96a9a07b86128a19b17b892de7867d2cb09628fbae91d8dee0b3aa263c3f1'}]
+
 def source_matches(runtime,key):
     cache=getattr(runtime,'component_reader_source_cache',None)
     if cache is None:cache=runtime.component_reader_source_cache={}
@@ -43,12 +45,16 @@ def numeric_arguments(name,arguments,*,reviewed):
         base={'qkv','q_weight','k_weight','cos_sin','num_q_heads','num_kv_heads','head_size','eps','mrope_section','is_interleaved','rope_dim','q_bias','k_bias','has_gate'}
         if set(arguments) not in (base,base|{'positions','weight_offset'}):return None
         return tuple(arguments.get(k) for k in ('qkv','q_weight','k_weight','cos_sin','q_bias','k_bias','positions'))
+    if name=='vllm::qwen4_exp_ascend_hc_combine_final':
+        if set(arguments)!={'residual','block_output','injection','hc_count'} or type(arguments['hc_count']) is not int or arguments['hc_count']<1:return None
+        return (arguments['residual'],arguments['block_output'],arguments['injection'])
     if name=='vllm::maybe_chunk_residual':return ()
     return None
 
 
 def select(runtime,schema,args,kwargs):
-    keys={'vllm::qwen_gdn_attention_core':('gdn','gdn_impl'),
+    keys={'vllm::qwen4_exp_ascend_hc_combine_final':('qwen_hc',),
+          'vllm::qwen_gdn_attention_core':('gdn','gdn_impl'),
           'vllm::qwen_gdn_packed_attention_core_norm_with_output':('gdn_impl',),
           'vllm::unquantized_gemm':('unquantized',),
           'npu::npu_top_k_top_p':('topk_v2',),
