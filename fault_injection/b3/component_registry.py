@@ -49,6 +49,9 @@ class ComponentRegistry:
                     head=getattr(language,'lm_head',None)
                     if head is None or type(head).__name__=='PPMissingLayer':
                         raise UnreviewedPath('M2_LM_HEAD_NOT_ON_THIS_STAGE')
+                elif requirement=='glm_v1_sampling':
+                    from .sampling_protocol import check
+                    check(self,self.runner)
                 elif requirement=='glm_standard_head':
                     from .head_protocol import check
                     check(self,language,self.runner)
