@@ -579,6 +579,10 @@ class Runtime:
             elif handler == 'mantissa0':
                 result = primitives.mantissa(value, 0)
             elif handler == 'inf_last':
+                entry=getattr(self,'catalogue',{}).get(self.recipe.get('name'),{})
+                if 'glm_last_projection' in entry.get('composition_gate',{}).get('runtime_requirements',[]):
+                    from .last_projection_protocol import validate_frame
+                    validate_frame(self,name,value)
                 result = primitives.nonfinite_row(value)
             elif handler == 'zero':
                 result = torch.zeros_like(value)

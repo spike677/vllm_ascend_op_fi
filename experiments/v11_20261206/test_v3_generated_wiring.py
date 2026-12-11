@@ -22,7 +22,7 @@ class Tests(unittest.TestCase):
 
     def test_glm_other_roles_are_not_promoted_by_model_presence(self):
         for image in REGISTRY['images'].values():
-            self.assertEqual(set(image['model_role_wiring'][MODEL]),{ROLE,'decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.new_key_all_layers','decoder.lm_head','decoder.logits','attention.full_attention_backend'} | ({'sampler.exponential_noise'} if image['profile']=='026' else set()))
+            self.assertEqual(set(image['model_role_wiring'][MODEL]),{ROLE,'decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.new_key_all_layers','decoder.lm_head','decoder.logits','attention.full_attention_backend','decoder.final_mlp_output_projection.last_valid_token'} | ({'sampler.exponential_noise'} if image['profile']=='026' else set()))
             wiring=image['model_role_wiring'][MODEL][ROLE]
             self.assertEqual(wiring['binding_scope'],['layers',['input_layernorm','post_attention_layernorm']])
             self.assertTrue(any(r['path'].endswith('/glm4.py') for r in wiring['source_evidence']))
@@ -84,7 +84,7 @@ class Tests(unittest.TestCase):
                                 registry.preflight({'scope':role,'name':name},[('target',object())])
                         gate.assert_not_called()
                         for name in names:
-                            self.assertEqual(registry.preflight({'scope':role,'name':name},[('target',object())]),{'checked':True})
+                            self.assertTrue(registry.preflight({'scope':role,'name':name},[('target',object())])['checked'])
                         self.assertEqual(gate.call_count,len(names))
 
     def test_dynamic_missing_ownership_or_unique_target_still_refuses(self):

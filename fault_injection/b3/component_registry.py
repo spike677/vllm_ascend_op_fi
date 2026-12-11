@@ -59,6 +59,9 @@ class ComponentRegistry:
                 elif requirement=='glm_standard_head':
                     from .head_protocol import check
                     check(self,language,self.runner)
+                elif requirement=='glm_last_projection':
+                    from .last_projection_protocol import check
+                    check(self,decoder,self.runner)
                 elif requirement=='glm_native_vtail':
                     from .native_kv_protocol import check
                     check(self,decoder)
@@ -102,6 +105,7 @@ class ComponentRegistry:
             patterns=patterns_for_role(role),adapters=ADAPTERS,sharing_proven=sharing,
             targets_unique=unique,
             model_wiring=rule.get('model_wiring'))
+        result['runtime_requirements']=list(rule.get('model_wiring',{}).get('runtime_requirements',[]))
         return result
 
     def component_sites(self, role):
