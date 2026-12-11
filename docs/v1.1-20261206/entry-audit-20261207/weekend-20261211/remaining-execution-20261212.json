@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T22:46:47.926369+00:00",
+  "updated_at": "2026-12-11T22:58:42.165597+00:00",
   "device_queue": [
     {
       "window": "w94",
@@ -41,12 +41,25 @@
   ],
   "candidate": "p3-core-native-slot-r2-20261212",
   "after_device_queue": [
-    "RUNNING: pinned A3 mirror retry, controller 1585584, no active device window",
-    "E CANN9.3 Native no-device build on existing image"
+    "COMPLETED: E A3 S0/S1/S2, PC SHA and new-temporary-artifact cleanup",
+    "COMPLETED: CANN9.3 Native compile and no-device dlopen/symbol checks"
   ],
   "not_scheduled": [
     "V2-Lite 026 Native HCCL: retry/rebuild budget exhausted",
     "GLM lm_head precision: actual sampling-consumer boundary not proved",
     "No tags, LATEST changes or L3 qualification"
+  ],
+  "followup_device_queue": [
+    {
+      "window": "w98",
+      "model": "glm",
+      "image": "026",
+      "names": [
+        "kv.misdirect.in_block"
+      ],
+      "candidate": "p3-core-misdirect-effect-20261212",
+      "status": "STARTING",
+      "retry_reason": "Actual numeric write observation missing in w89; no operator or recovery change"
+    }
   ]
 }

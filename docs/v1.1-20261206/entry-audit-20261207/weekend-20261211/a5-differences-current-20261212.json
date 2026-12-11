@@ -1,0 +1,597 @@
+{
+  "updated_at": "2026-12-11T22:55:42.562507+00:00",
+  "frozen_predictions_unchanged": true,
+  "first_attempts_in_separate_score_files": true,
+  "combinations": [
+    {
+      "model": "v2lite",
+      "image": "026",
+      "counts": {
+        "decided": 67,
+        "matched": 53,
+        "observed": 67,
+        "PASSED": 22,
+        "FAILED": 14,
+        "PREDICTED_OPEN_BUT_VALIDATION_FAILED": 14,
+        "REFUSED_BEFORE_ARM": 31
+      },
+      "difference_causes": {
+        "component_specification": 2,
+        "adapter_defect": 12
+      },
+      "differences": [
+        {
+          "internal_name": "generic.activation.nan",
+          "public_name": "activation.nan",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "component_specification",
+          "receipt_sha256": "fca6fe148e59346509283c9fd331c0999155b89537253d282c3399f032004034"
+        },
+        {
+          "internal_name": "generic.activation.zero",
+          "public_name": "activation.zero",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "component_specification",
+          "receipt_sha256": "a690b6aeac4de65d24e9228c8fc8bf00b724014c41720644491be3b193bc7bdd"
+        },
+        {
+          "internal_name": "b3.row38.communication_quant.native",
+          "public_name": "comm.allreduce_quant.native",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "4d6e7023400a22ee27ea143209bf187dafc28027b760877f92e03508d41d0641"
+        },
+        {
+          "internal_name": "b3.row19.accumulation_precision",
+          "public_name": "lm_head.accumulation_precision",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "314b32c4d083ec1f00c6b83aa687ed88f11527c498c7928fe9e0eecb9ddc6396"
+        },
+        {
+          "internal_name": "b3.row7.projection_input_loss",
+          "public_name": "projection.input_attenuation",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "7826851b9ea2ca3fd65f1dffafba68b94682271af38604966ecbeff609c83652"
+        },
+        {
+          "internal_name": "b3.row31.requant_path",
+          "public_name": "quant.requant_path",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "1f3ca489b36adfc4ec0cb307d8dbce2773c6d169127e31a585b670313ad7fd66"
+        },
+        {
+          "internal_name": "b3.row39.accumulation_range",
+          "public_name": "matmul.accumulation_range",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "fbc41a9937ca92998b10b637443a0b256cd5857d25c1d29feda3cf0812157e41"
+        },
+        {
+          "internal_name": "b3.row2.weight_requant",
+          "public_name": "weight.requant_bias",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "e345195ed8a7b9206a421af207f5e6a6dcb6f8d421b9406762c165f62cc2b7cf"
+        },
+        {
+          "internal_name": "b3.row2.weight_bit_corruption",
+          "public_name": "weight.sign_corruption",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "5bf53bf8dc715b2bb1cd517005dfd2de6b22623b202544c9d1a6d11f8bf28961"
+        },
+        {
+          "internal_name": "b3.row21.weight_scale_corruption",
+          "public_name": "weight.scale_corruption",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "bf7e3a7952b63bd948a2b83e52e8b827f233f7a0a001dde3a7b32320fd3e504d"
+        },
+        {
+          "internal_name": "generic.weight.bitflip_sign",
+          "public_name": "weight.bitflip_sign",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "05366292147bbfb2fd255b6af697d3a1f79efe711d2c42785f88cddb834eb8b1"
+        },
+        {
+          "internal_name": "generic.weight.precision",
+          "public_name": "weight.precision",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "6d721210a320f90819772b74c24ad07da8b692d99a115af5139a52071119b334"
+        },
+        {
+          "internal_name": "generic.weight.random",
+          "public_name": "weight.random",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "dbb4b46943d08a7df584713ff290361bda217b21586e56988e63ebc67a564534"
+        },
+        {
+          "internal_name": "generic.weight.zero",
+          "public_name": "weight.zero",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "38c54e0191c470619f1e015347f7ed98cbc4faf28083d1d5d3872f679f62e7c8"
+        }
+      ],
+      "source_score": "v2lite-026-v3-score.json",
+      "qualification_granted": false
+    },
+    {
+      "model": "v2lite",
+      "image": "qwen4",
+      "counts": {
+        "decided": 67,
+        "matched": 55,
+        "observed": 67,
+        "PASSED": 23,
+        "FAILED": 12,
+        "PREDICTED_OPEN_BUT_VALIDATION_FAILED": 12,
+        "REFUSED_BEFORE_ARM": 32
+      },
+      "difference_causes": {
+        "component_specification": 2,
+        "adapter_defect": 10
+      },
+      "differences": [
+        {
+          "internal_name": "generic.activation.nan",
+          "public_name": "activation.nan",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "component_specification",
+          "receipt_sha256": "71ca7b3a2d6c62b850506d36af1729c370bc5e7f6ad1527ad7f46004f9b7b382"
+        },
+        {
+          "internal_name": "generic.activation.zero",
+          "public_name": "activation.zero",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "component_specification",
+          "receipt_sha256": "37c5462d6efd297a3be6d203123e474ee421e63552a6cf71a2bc1c4d0e71d971"
+        },
+        {
+          "internal_name": "b3.row7.projection_input_loss",
+          "public_name": "projection.input_attenuation",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "9d8f992ede5a27db4d49f1298e118c8c0563e8b8de0f59f1c59478f6a33dd029"
+        },
+        {
+          "internal_name": "b3.row31.requant_path",
+          "public_name": "quant.requant_path",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "06731d83cf844d8ff43d6acde6d74f4446795f0c88e898d9e2dd373c06f2545b"
+        },
+        {
+          "internal_name": "b3.row39.accumulation_range",
+          "public_name": "matmul.accumulation_range",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "e5b871cbb4ce6fbeffce3b17ecb895bf324e7ea1ab11ab5430b7e3def4a079f5"
+        },
+        {
+          "internal_name": "b3.row2.weight_requant",
+          "public_name": "weight.requant_bias",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "b73c8859700a59fd99cad6138718e00619c652edb20cb95b07f09ce9f3dca012"
+        },
+        {
+          "internal_name": "b3.row2.weight_bit_corruption",
+          "public_name": "weight.sign_corruption",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "5300edbcd79a01b2551c0fafb5c9af275d4e872efb78997335c33d6f0595df89"
+        },
+        {
+          "internal_name": "b3.row21.weight_scale_corruption",
+          "public_name": "weight.scale_corruption",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "02145ebda1bed4b52903c955a7030da7ce1cb762d65d33f138462a7828b79bae"
+        },
+        {
+          "internal_name": "generic.weight.bitflip_sign",
+          "public_name": "weight.bitflip_sign",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "dbc2f3d6ffb168000bf423a3fd28b76083e6fd8eecbecd69e7447c64cf5c4dd9"
+        },
+        {
+          "internal_name": "generic.weight.precision",
+          "public_name": "weight.precision",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "7b6990a8399d2d59490aada0d47c1e949f7c4e1b63a3bcdd4d19db03a1d6cf8b"
+        },
+        {
+          "internal_name": "generic.weight.random",
+          "public_name": "weight.random",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "1ce4e04feafad69839bb8ddc967bd82beeb745c60605ff34a311a6621b2a129a"
+        },
+        {
+          "internal_name": "generic.weight.zero",
+          "public_name": "weight.zero",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "fa37548c007c5f646dc15bdaf20fa14246fcb4c1097bade3882de5e6851d6dee"
+        }
+      ],
+      "source_score": "v2lite-qwen4-v3-score.json",
+      "qualification_granted": false
+    },
+    {
+      "model": "glm",
+      "image": "026",
+      "counts": {
+        "decided": 66,
+        "matched": 61,
+        "observed": 67,
+        "PASSED": 30,
+        "FAILED": 4,
+        "PREDICTED_OPEN_BUT_VALIDATION_FAILED": 4,
+        "UNRESOLVED": 1,
+        "REFUSED_BEFORE_ARM": 32,
+        "PREDICTED_OPEN_BUT_REFUSED": 1
+      },
+      "difference_causes": {
+        "adapter_defect": 4,
+        "null": 1,
+        "component_specification": 1
+      },
+      "differences": [
+        {
+          "internal_name": "generic.activation.nan",
+          "public_name": "activation.nan",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "b2bde0a04bd44ab7bc50ec2f74066a8f88a1230fc22fce11e8a48e6027c917cb"
+        },
+        {
+          "internal_name": "generic.activation.zero",
+          "public_name": "activation.zero",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "487ea67a4b0c992eea8a8f10e4de0d470a1db37786232a82ef7e4eb13360a79c"
+        },
+        {
+          "internal_name": "b3.row19.accumulation_precision",
+          "public_name": "lm_head.accumulation_precision",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "9f3849e3a5bbbda9e5e4ba5b7e37189365f22809fc363f83d605197a2bcd9617"
+        },
+        {
+          "internal_name": "b3.row40.kv_misdirect.in_block",
+          "public_name": "kv.misdirect.in_block",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "a66ba0efbb4f087917afaf267a5ef7e876fa7f3867676b0db4d03bea6eb4b37d"
+        },
+        {
+          "internal_name": "b3.row40.kv_misdirect.cross_block",
+          "public_name": "kv.misdirect.cross_block",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "UNRESOLVED",
+          "agreement": null,
+          "difference": null,
+          "cause": null,
+          "receipt_sha256": "3366203738bb6e28e6d054a35b8e49f054cc527514849f067833449282b15df1"
+        },
+        {
+          "internal_name": "b3.row23.nonfinite_projection",
+          "public_name": "projection.nonfinite",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "c13e01462c681597b86248e6206053071261de64842bc3920d8b8aef64755f01"
+        }
+      ],
+      "source_score": "glm-026-v3-score.json",
+      "qualification_granted": false
+    },
+    {
+      "model": "glm",
+      "image": "qwen4",
+      "counts": {
+        "decided": 66,
+        "matched": 49,
+        "observed": 67,
+        "PASSED": 17,
+        "FAILED": 5,
+        "PREDICTED_OPEN_BUT_VALIDATION_FAILED": 5,
+        "UNRESOLVED": 1,
+        "REFUSED_BEFORE_ARM": 44,
+        "PREDICTED_OPEN_BUT_REFUSED": 12
+      },
+      "difference_causes": {
+        "component_specification": 14,
+        "null": 1,
+        "adapter_defect": 3
+      },
+      "differences": [
+        {
+          "internal_name": "generic.activation.nan",
+          "public_name": "activation.nan",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "component_specification",
+          "receipt_sha256": "ebca398a072ebe2824ca5969e37ef86c84aa9f5c4afc3823af00b028cd38cecc"
+        },
+        {
+          "internal_name": "generic.activation.zero",
+          "public_name": "activation.zero",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "component_specification",
+          "receipt_sha256": "a61c0efc5aa7aacb94e59d9f52afa69b15e0ec86a7ad3913b9d7997d65b4f1a6"
+        },
+        {
+          "internal_name": "b3.row19.accumulation_precision",
+          "public_name": "lm_head.accumulation_precision",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "UNRESOLVED",
+          "agreement": null,
+          "difference": null,
+          "cause": null,
+          "receipt_sha256": "752710d4af00b253c392800669039f921aff4d501c49c093da8e7cc6326a54f6"
+        },
+        {
+          "internal_name": "generic.logits.inf",
+          "public_name": "logits.inf",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "7357457b49217d7a0b4ba7c85b699f4a2bc43078c0429b7e59118d93f5d479e9"
+        },
+        {
+          "internal_name": "generic.logits.nan",
+          "public_name": "logits.nan",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "687b2b2255acd87ae1df7f85580647dd8b1378a3cc77c6d3855c34c79e22246e"
+        },
+        {
+          "internal_name": "generic.logits.random",
+          "public_name": "logits.random",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "FAILED",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
+          "cause": "adapter_defect",
+          "receipt_sha256": "6627a70bbbb1c17dfbacee8723435adf0899b9e561b0aa34b1b55d5a87b1a20b"
+        },
+        {
+          "internal_name": "b3.row14.key_integer_quant.head_post",
+          "public_name": "kv.key_quant.int4.head_post",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "85fa719f2e63a3d0a9d5c4a06ecfaf85d0e65f25f66645cd01d581698529daa0"
+        },
+        {
+          "internal_name": "b3.row14.key_floating_quant.token_post",
+          "public_name": "kv.key_quant.fp8_coarse.token_post",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "9dacc1f3a04289eb5b044ad80a0c90888fa3feb4b24ebbe86cc56b25fc96543b"
+        },
+        {
+          "internal_name": "b3.row14.key_floating_quant.head_post",
+          "public_name": "kv.key_quant.fp8_coarse.head_post",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "05b80788d9b6b923807874d9738afdfa4e7d1f9d55f349bc9ffa9bce13af6360"
+        },
+        {
+          "internal_name": "b3.row40.kv_misdirect.in_block",
+          "public_name": "kv.misdirect.in_block",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "d8cd3443ad78724061ca12d5fc8537d75bcd46f86c6fd9d62a71de765c970a36"
+        },
+        {
+          "internal_name": "b3.row40.kv_misdirect.cross_block",
+          "public_name": "kv.misdirect.cross_block",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "369d7e5ec05570cbf818b79ca905d1ffda4e2138f3e5f5402f96d754f2bbda58"
+        },
+        {
+          "internal_name": "generic.kv.bitflip_exponent",
+          "public_name": "kv.bitflip_exponent",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "da0c57485f5340d5a4c284cded25be4eb47dd0807537523fc40912d45e86c6a3"
+        },
+        {
+          "internal_name": "generic.kv.bitflip_sign",
+          "public_name": "kv.bitflip_sign",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "460e0686d38c6b3d151845d923066fb777db54dfda08a0af81cf97c89c0dabe8"
+        },
+        {
+          "internal_name": "generic.kv.nan",
+          "public_name": "kv.nan",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "1d392f239cc2887faa6251d6800c86d6f86b4ef777df7f489239c177003d925a"
+        },
+        {
+          "internal_name": "generic.kv.precision",
+          "public_name": "kv.precision",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "8345d1894e53d9155688dc3e52a6071bf4ba57e018a53f9269d7dc444d30f323"
+        },
+        {
+          "internal_name": "generic.kv.random",
+          "public_name": "kv.random",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "77536eb858b4a7e2ff034969eb1a40dc64fcd11b020c8ee7138364467a6dd1ea"
+        },
+        {
+          "internal_name": "generic.kv.zero",
+          "public_name": "kv.zero",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "9ce873327af8b19d0fbe3a8bc31b40b7c289e044ea09432e1f6ec27cca0e75d3"
+        },
+        {
+          "internal_name": "b3.row23.nonfinite_projection",
+          "public_name": "projection.nonfinite",
+          "prediction": "EXPECTED_OPEN",
+          "outcome": "REFUSED_BEFORE_ARM",
+          "agreement": false,
+          "difference": "PREDICTED_OPEN_BUT_REFUSED",
+          "cause": "component_specification",
+          "receipt_sha256": "07b8656df318e99fd1b8d9800099959dc6ad97843bb04f74819e44ac76a69f3a"
+        }
+      ],
+      "source_score": "glm-qwen4-v3-score.json",
+      "qualification_granted": false
+    }
+  ]
+}

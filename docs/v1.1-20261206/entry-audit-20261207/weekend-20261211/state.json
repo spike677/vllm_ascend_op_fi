@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T22:46:47.926369+00:00",
+  "updated_at": "2026-12-11T22:58:42.165597+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -8,21 +8,20 @@
   "A4": "FROZEN_PROSPECTIVE_V3",
   "A5": {
     "status": "FOUR_LIVE_COMBINATIONS_SCORED_FIRST_AND_LATEST",
-    "model": "v2lite",
-    "image": "026",
-    "reviewed_rows": 67,
-    "prediction_unchanged": true,
-    "first_attempt_and_latest_separate": true,
-    "first_attempt_unresolved": 1,
+    "models": [
+      "v2lite",
+      "glm"
+    ],
     "images": [
       "026",
       "qwen4"
     ],
-    "reviewed_rows_per_image": 67,
-    "models": [
-      "v2lite",
-      "glm"
-    ]
+    "variants_per_combination": 67,
+    "combinations": 4,
+    "prediction_unchanged": true,
+    "first_attempt_and_latest_separate": true,
+    "first_attempt_unresolved": 4,
+    "latest_attempt_unresolved": 2
   },
   "B": {
     "status": "IN_PROGRESS",
@@ -56,10 +55,16 @@
   "C3": "DUAL_IMAGE_PREFIX_PROVEN_FOR_ADMITTED_REPRESENTATIVES",
   "D": "BOTH_MODELS_BOTH_IMAGES_67_VARIANTS_OBSERVED_SCORED_WITH_REMAINING_FAILURES",
   "E": {
-    "status": "A3_EXACT_DIGEST_MIRROR_RETRY_RUNNING",
+    "status": "COMPLETED_S0_S1_S2_PC_VERIFIED",
     "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a3-r2",
     "pid": 1585584,
-    "existing_data_deleted": false
+    "existing_data_deleted": false,
+    "pc_files": 27512,
+    "pc_directory": "D:/CodexArchives/framework-images/v0.30.0.post2-a3-a7ab08f1f7e8/weekend-s0-r1",
+    "a3_cleanup": "ONLY_NEW_E_ARTIFACTS_REMOVED",
+    "cann93": "COMPILE_AND_NO_DEVICE_CHECK_PASSED",
+    "qualification_granted": false,
+    "pull_finished": true
   },
   "reservation": {
     "pid": 1153272,
@@ -2189,5 +2194,15 @@
       "REFUSED_BEFORE_ARM": 0,
       "UNRESOLVED": 0
     }
+  },
+  "w98": {
+    "status": "STARTING_AFTER_E_COMPLETE",
+    "model": "glm",
+    "profile": "026",
+    "candidate": "p3-core-misdirect-effect-20261212",
+    "names": [
+      "kv.misdirect.in_block"
+    ],
+    "reason": "One reasoned retry of w89: actual numerical write exists but EffectChanges was not connected. Measurement only; exact C21 pin updated."
   }
 }
