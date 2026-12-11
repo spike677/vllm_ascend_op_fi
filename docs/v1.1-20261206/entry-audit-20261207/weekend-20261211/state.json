@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T20:05:49.342205+00:00",
+  "updated_at": "2026-12-11T20:36:03.594651+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -35,9 +35,9 @@
       "wheel_sha256": "0951ec9cf5fd5df0683ced2aa7ec0464ed9f83bac5ffbe839d7d5f0b831d64d8"
     }
   },
-  "C2": "CONTROL_TOPOLOGY_CPU_PASSED_REMAINING_IN_PROGRESS",
-  "C3": "IN_PROGRESS",
-  "D": "A4_PREREQUISITE_MET_WAIT_C2_C3_ORDER",
+  "C2": "DUAL_IMAGE_ATTENTION_AND_ALL_WORKER_PASSED_NEW_IMAGE_BATCH_PASSED_026_BATCH_NOT_CLOSED",
+  "C3": "DUAL_IMAGE_PREFIX_PROVEN_FOR_ADMITTED_REPRESENTATIVES",
+  "D": "STARTING_V2LITE_026_NORM",
   "E": {
     "status": "030_POST2_A3_PULL_TIMEOUT_NO_DELETION",
     "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a3-r1",
@@ -1484,12 +1484,44 @@
     }
   },
   "w79": {
-    "status": "RUNNING",
+    "status": "PARTIAL_PASS_INDEPENDENT_REVIEW",
     "profile": "qwen4",
     "model": "qwen38",
     "prefix_caching": true,
     "line": "new image prefix initial",
     "candidate": "p3-core-attention-effects-20261212",
-    "controller_pid": 534047
+    "controller_pid": 534047,
+    "prefix_business": {
+      "status": "PASSED",
+      "cached_tokens_before": [
+        0,
+        5376
+      ],
+      "cached_tokens_after_clean": 0,
+      "all_worker_audit_zero": true
+    },
+    "passed": [
+      "norm.output_gain",
+      "weight.requant_bias"
+    ],
+    "refused_before_arm": [
+      "logits.random"
+    ],
+    "closed": true,
+    "local_isolation_removed": true
+  },
+  "w80": {
+    "status": "PREPARING",
+    "line": "D V2-Lite 026 Norm initial",
+    "model": "v2lite",
+    "profile": "026",
+    "candidate": "p3-core-mla-new-reset-20261212",
+    "names": [
+      "norm.output_gain",
+      "norm.variance_over",
+      "norm.variance_under"
+    ],
+    "retry_used": 0,
+    "rebuild_used": 0
   }
 }
