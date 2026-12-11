@@ -1,0 +1,42 @@
+{
+  "source_commit": "fee94735",
+  "clean_export": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v2-v3-mla-final-20261211\\source",
+  "cpu": {
+    "status": "PASSED",
+    "tests": 1039,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "skip_reasons": [
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image"
+    ],
+    "seconds": 31.92099999997299,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  "artifacts": {
+    "v2-v3-fee94735-cpu.json": "e1bdfb16fe797724e6d76fabdaa484ec73f2a000d0a9430f04047422a404f382",
+    "v2-v3-fee94735-cpu.log": "235b02e507a38ef31868909eb0609413ccfb59accf425fb9f7b9b8a55aebb059"
+  },
+  "new_runtime_requirements": [
+    "mla_projection_weight",
+    "mla_module_outputs"
+  ],
+  "new_source_review_groups": [
+    "weight",
+    "sampling",
+    "activation"
+  ],
+  "prediction_frozen": false,
+  "npu_verified": false,
+  "qualification_granted": false,
+  "followups": [
+    "Before A4, audit weight_scale FP32-derived-copy trace: QMM reads BF16 scale; an unused derived copy must not be counted as a numeric consumer.",
+    "V2 remaining 15 per-image variants require individual analysis; communication must join the same gate, not be excluded merely because PATTERNS lacks it.",
+    "No new V2/GLM NPU window before A4. New-image MLA cache-reset support is still separate from input-reader support."
+  ],
+  "updated_at": "2026-12-11T13:57:54.183422+00:00"
+}

@@ -1,6 +1,6 @@
 {
   "status": "INCOMPLETE_NOT_FROZEN",
-  "updated_at": "2026-12-11T13:40:36.048861+00:00",
+  "updated_at": "2026-12-11T13:55:14.803473+00:00",
   "models": {
     "V2-Lite": {
       "images": {
@@ -48,18 +48,36 @@
               "generic.logits.inf",
               "generic.logits.nan",
               "generic.logits.random"
+            ],
+            "weight": [
+              "b3.row2.weight_bit_corruption",
+              "b3.row2.weight_requant",
+              "b3.row21.weight_scale_corruption",
+              "generic.weight.bitflip_sign",
+              "generic.weight.precision",
+              "generic.weight.random",
+              "generic.weight.zero"
+            ],
+            "sampling": [
+              "b3.row24.sampling_noise_bias"
+            ],
+            "activation": [
+              "b3.row7.mlp_contribution_loss",
+              "generic.activation.bitflip_exponent",
+              "generic.activation.bitflip_sign",
+              "generic.activation.inf",
+              "generic.activation.nan",
+              "generic.activation.precision",
+              "generic.activation.random",
+              "generic.activation.zero"
             ]
           },
           "pending_analysis": [
             "b3.row10.batch_scale_crowding",
             "b3.row10.scale_overestimate",
             "b3.row11.activation_requant",
-            "b3.row2.weight_bit_corruption",
-            "b3.row2.weight_requant",
             "b3.row20.input_buffer_swap",
-            "b3.row21.weight_scale_corruption",
             "b3.row22.position_row_swap",
-            "b3.row24.sampling_noise_bias",
             "b3.row3.activation_precision",
             "b3.row31.requant_path",
             "b3.row31.scale_transfer_corruption",
@@ -68,22 +86,10 @@
             "b3.row38.communication_quant.native",
             "b3.row39.accumulation_range",
             "b3.row6.position_clip",
-            "b3.row7.mlp_contribution_loss",
             "b3.row7.projection_input_loss",
-            "b3.row9.quant_saturation",
-            "generic.activation.bitflip_exponent",
-            "generic.activation.bitflip_sign",
-            "generic.activation.inf",
-            "generic.activation.nan",
-            "generic.activation.precision",
-            "generic.activation.random",
-            "generic.activation.zero",
-            "generic.weight.bitflip_sign",
-            "generic.weight.precision",
-            "generic.weight.random",
-            "generic.weight.zero"
+            "b3.row9.quant_saturation"
           ],
-          "compiled_variants": 36
+          "compiled_variants": 52
         },
         "qwen4": {
           "total_variants": 67,
@@ -130,16 +136,32 @@
               "generic.logits.inf",
               "generic.logits.nan",
               "generic.logits.random"
+            ],
+            "weight": [
+              "b3.row2.weight_bit_corruption",
+              "b3.row2.weight_requant",
+              "b3.row21.weight_scale_corruption",
+              "generic.weight.bitflip_sign",
+              "generic.weight.precision",
+              "generic.weight.random",
+              "generic.weight.zero"
+            ],
+            "activation": [
+              "b3.row7.mlp_contribution_loss",
+              "generic.activation.bitflip_exponent",
+              "generic.activation.bitflip_sign",
+              "generic.activation.inf",
+              "generic.activation.nan",
+              "generic.activation.precision",
+              "generic.activation.random",
+              "generic.activation.zero"
             ]
           },
           "pending_analysis": [
             "b3.row10.batch_scale_crowding",
             "b3.row10.scale_overestimate",
             "b3.row11.activation_requant",
-            "b3.row2.weight_bit_corruption",
-            "b3.row2.weight_requant",
             "b3.row20.input_buffer_swap",
-            "b3.row21.weight_scale_corruption",
             "b3.row22.position_row_swap",
             "b3.row3.activation_precision",
             "b3.row31.requant_path",
@@ -149,22 +171,10 @@
             "b3.row38.communication_quant.native",
             "b3.row39.accumulation_range",
             "b3.row6.position_clip",
-            "b3.row7.mlp_contribution_loss",
             "b3.row7.projection_input_loss",
-            "b3.row9.quant_saturation",
-            "generic.activation.bitflip_exponent",
-            "generic.activation.bitflip_sign",
-            "generic.activation.inf",
-            "generic.activation.nan",
-            "generic.activation.precision",
-            "generic.activation.random",
-            "generic.activation.zero",
-            "generic.weight.bitflip_sign",
-            "generic.weight.precision",
-            "generic.weight.random",
-            "generic.weight.zero"
+            "b3.row9.quant_saturation"
           ],
-          "compiled_variants": 37
+          "compiled_variants": 52
         }
       }
     }
@@ -172,7 +182,10 @@
   "input_sha256": {
     "v2lite-negative-semantic-review-v3.json": "fbad28239543190f8decf5f367978e03f26a46915450f8a275f4f7c9bb38fe80",
     "v2lite-norm-semantic-review-v3.json": "c645bcf34579d1456f402728c4007100f0369c3a265d36b5de9fbbfa08404ac4",
-    "v2lite-head-semantic-review-v3.json": "fdda439e5efcaa944efac8c820fd84541711c58308030ce982a2c9ae727a6039"
+    "v2lite-head-semantic-review-v3.json": "fdda439e5efcaa944efac8c820fd84541711c58308030ce982a2c9ae727a6039",
+    "v2lite-weight-semantic-review-v3.json": "fe50c133507e385610de043482bbe00b603ffc3ae1bc4f5956dfb040ef5fa286",
+    "v2lite-sampling-semantic-review-v3.json": "0facf80f5de02fdeaf0f972c998c44b33c9f321e1813314326311b41de8936db",
+    "v2lite-activation-semantic-review-v3.json": "b9cf17b68b5896828ab554cad1c246956d600a9c6f527e12c5266dbd4a7cd4f4"
   },
   "incomplete_is_not_unknown_or_closed": true,
   "qualification_granted": false

@@ -1,0 +1,368 @@
+{
+  "entries": [
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "component": "V2.module_outputs.mlp",
+      "boundary": "whole dense/MoE MLP returns",
+      "producer": "Tensor or normalized-hidden/residual tuple at exact selected decoder slots",
+      "consumers": [
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward:self.input_layernorm",
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2Model.forward:self.norm"
+      ],
+      "returns": "private replacement of hidden only; original residual tuple tail preserved",
+      "binding": "After actual model and Ascend patches; verify complete layer span and bound callables before arm",
+      "recovery": "Remove private-output hooks, drain readers and reset downstream MLA cache through its reviewed owner or rebuild.",
+      "conditions": [
+        "BF16",
+        "PP1/DP1/PCP1/DCP1",
+        "no sequence-parallel MLP",
+        "no aux hidden state consumers",
+        "dense MLA"
+      ],
+      "semantics": "Whole module output proxy, including routed-plus-shared MoE combined return. Does not modify internal routed expert activation or router scores.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1796,
+          "end_line": 1845,
+          "excerpt_sha256": "4b794a2d5ca77dd3f7f5039d8929b197e7940932aac3a3aeaa8edadacc56719d"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2Model.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1350,
+          "end_line": 1408,
+          "excerpt_sha256": "d8254cbb068724350f1da3df0452d061c8c1fc773b4d51aa43cc88ada70129de"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2Model.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1413,
+          "end_line": 1501,
+          "excerpt_sha256": "b90e37d05ff1baac0f079f47a895e930f90b87d5565f3f3cb6a02cffbfc27401"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1178,
+          "end_line": 1270,
+          "excerpt_sha256": "c165c10c9bda3fad31b72011f36f0d2cc5aac074bb42b93a45af5a6f571f4d94"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1272,
+          "end_line": 1343,
+          "excerpt_sha256": "e0c2f77a6fefbce2eabdffd88e6e1f79d0deb76cc1e8c083428b9d4efd3b5372"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 270,
+          "end_line": 274,
+          "excerpt_sha256": "ab63fe100a57275b33e8c6c5e893240f67db59f5a1d7d30e98e93939ae420993"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MoE.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 397,
+          "end_line": 426,
+          "excerpt_sha256": "537973b447adfa592775dfbde2f3d1a0de5d5e76b9bd1350abd8dc53cc0b5967"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLAAttention.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1168,
+          "end_line": 1174,
+          "excerpt_sha256": "4ac8cd307f2dd75721d8db403fba2ab954f3c00d2d0502475a8f9579e87c4ee1"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "component": "V2.module_outputs.generic",
+      "boundary": "input Norm, post-attention Norm, MLA attention and whole dense/MoE MLP returns",
+      "producer": "Tensor or normalized-hidden/residual tuple at exact selected decoder slots",
+      "consumers": [
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward:self.input_layernorm",
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2Model.forward:self.norm",
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward:self.self_attn",
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward:self.post_attention_layernorm",
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward:self.mlp"
+      ],
+      "returns": "private replacement of hidden only; original residual tuple tail preserved",
+      "binding": "After actual model and Ascend patches; verify complete layer span and bound callables before arm",
+      "recovery": "Remove private-output hooks, drain readers and reset downstream MLA cache through its reviewed owner or rebuild.",
+      "conditions": [
+        "BF16",
+        "PP1/DP1/PCP1/DCP1",
+        "no sequence-parallel MLP",
+        "no aux hidden state consumers",
+        "dense MLA"
+      ],
+      "semantics": "Whole module output proxy, including routed-plus-shared MoE combined return. Does not modify internal routed expert activation or router scores.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1796,
+          "end_line": 1845,
+          "excerpt_sha256": "4b794a2d5ca77dd3f7f5039d8929b197e7940932aac3a3aeaa8edadacc56719d"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2Model.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1350,
+          "end_line": 1408,
+          "excerpt_sha256": "d8254cbb068724350f1da3df0452d061c8c1fc773b4d51aa43cc88ada70129de"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2Model.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1413,
+          "end_line": 1501,
+          "excerpt_sha256": "b90e37d05ff1baac0f079f47a895e930f90b87d5565f3f3cb6a02cffbfc27401"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1178,
+          "end_line": 1270,
+          "excerpt_sha256": "c165c10c9bda3fad31b72011f36f0d2cc5aac074bb42b93a45af5a6f571f4d94"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1272,
+          "end_line": 1343,
+          "excerpt_sha256": "e0c2f77a6fefbce2eabdffd88e6e1f79d0deb76cc1e8c083428b9d4efd3b5372"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 270,
+          "end_line": 274,
+          "excerpt_sha256": "ab63fe100a57275b33e8c6c5e893240f67db59f5a1d7d30e98e93939ae420993"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MoE.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 397,
+          "end_line": 426,
+          "excerpt_sha256": "537973b447adfa592775dfbde2f3d1a0de5d5e76b9bd1350abd8dc53cc0b5967"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLAAttention.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1168,
+          "end_line": 1174,
+          "excerpt_sha256": "4ac8cd307f2dd75721d8db403fba2ab954f3c00d2d0502475a8f9579e87c4ee1"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "component": "V2.module_outputs.mlp",
+      "boundary": "whole dense/MoE MLP returns",
+      "producer": "Tensor or normalized-hidden/residual tuple at exact selected decoder slots",
+      "consumers": [
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward:self.input_layernorm",
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2Model.forward:self.norm"
+      ],
+      "returns": "private replacement of hidden only; original residual tuple tail preserved",
+      "binding": "After actual model and Ascend patches; verify complete layer span and bound callables before arm",
+      "recovery": "Remove private-output hooks, drain readers and reset downstream MLA cache through its reviewed owner or rebuild.",
+      "conditions": [
+        "BF16",
+        "PP1/DP1/PCP1/DCP1",
+        "no sequence-parallel MLP",
+        "no aux hidden state consumers",
+        "dense MLA"
+      ],
+      "semantics": "Whole module output proxy, including routed-plus-shared MoE combined return. Does not modify internal routed expert activation or router scores.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1814,
+          "end_line": 1868,
+          "excerpt_sha256": "17a2aca3c9e574057ed5c31267dda0d766e7881ec7d5593dff532a3b2d0e6229"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2Model.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1373,
+          "end_line": 1446,
+          "excerpt_sha256": "cabded481bf16a30fda1a0bdd55bfe8a2589f2da38f6eb16a56eed034f9f4abc"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2Model.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1451,
+          "end_line": 1543,
+          "excerpt_sha256": "2fc2db11aea1d46f03ec28072beb3a477552e40eee104eeb317588349d4a3bee"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1190,
+          "end_line": 1293,
+          "excerpt_sha256": "88009239d52962926333b4b416e12f1699ffc29d7d9630a8648dafbc3fe05462"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1295,
+          "end_line": 1366,
+          "excerpt_sha256": "e0c2f77a6fefbce2eabdffd88e6e1f79d0deb76cc1e8c083428b9d4efd3b5372"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 287,
+          "end_line": 291,
+          "excerpt_sha256": "ab63fe100a57275b33e8c6c5e893240f67db59f5a1d7d30e98e93939ae420993"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MoE.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 414,
+          "end_line": 437,
+          "excerpt_sha256": "c59373e39d4e7bae8bedb6c12fab0b606530f3b3859f33a9bc4f75d50437f1bd"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLAAttention.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1180,
+          "end_line": 1186,
+          "excerpt_sha256": "4ac8cd307f2dd75721d8db403fba2ab954f3c00d2d0502475a8f9579e87c4ee1"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "component": "V2.module_outputs.generic",
+      "boundary": "input Norm, post-attention Norm, MLA attention and whole dense/MoE MLP returns",
+      "producer": "Tensor or normalized-hidden/residual tuple at exact selected decoder slots",
+      "consumers": [
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward:self.input_layernorm",
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2Model.forward:self.norm",
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward:self.self_attn",
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward:self.post_attention_layernorm",
+        "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward:self.mlp"
+      ],
+      "returns": "private replacement of hidden only; original residual tuple tail preserved",
+      "binding": "After actual model and Ascend patches; verify complete layer span and bound callables before arm",
+      "recovery": "Remove private-output hooks, drain readers and reset downstream MLA cache through its reviewed owner or rebuild.",
+      "conditions": [
+        "BF16",
+        "PP1/DP1/PCP1/DCP1",
+        "no sequence-parallel MLP",
+        "no aux hidden state consumers",
+        "dense MLA"
+      ],
+      "semantics": "Whole module output proxy, including routed-plus-shared MoE combined return. Does not modify internal routed expert activation or router scores.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1814,
+          "end_line": 1868,
+          "excerpt_sha256": "17a2aca3c9e574057ed5c31267dda0d766e7881ec7d5593dff532a3b2d0e6229"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2Model.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1373,
+          "end_line": 1446,
+          "excerpt_sha256": "cabded481bf16a30fda1a0bdd55bfe8a2589f2da38f6eb16a56eed034f9f4abc"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2Model.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1451,
+          "end_line": 1543,
+          "excerpt_sha256": "2fc2db11aea1d46f03ec28072beb3a477552e40eee104eeb317588349d4a3bee"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1190,
+          "end_line": 1293,
+          "excerpt_sha256": "88009239d52962926333b4b416e12f1699ffc29d7d9630a8648dafbc3fe05462"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2DecoderLayer.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1295,
+          "end_line": 1366,
+          "excerpt_sha256": "e0c2f77a6fefbce2eabdffd88e6e1f79d0deb76cc1e8c083428b9d4efd3b5372"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 287,
+          "end_line": 291,
+          "excerpt_sha256": "ab63fe100a57275b33e8c6c5e893240f67db59f5a1d7d30e98e93939ae420993"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MoE.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 414,
+          "end_line": 437,
+          "excerpt_sha256": "c59373e39d4e7bae8bedb6c12fab0b606530f3b3859f33a9bc4f75d50437f1bd"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLAAttention.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1180,
+          "end_line": 1186,
+          "excerpt_sha256": "4ac8cd307f2dd75721d8db403fba2ab954f3c00d2d0502475a8f9579e87c4ee1"
+        }
+      ],
+      "runtime_qualification": false
+    }
+  ],
+  "base_sha256": "6b935e4e053c172e96178ebb45f5bab6c3520ab3c2db55819888287d4b7696bc",
+  "qualification_granted": false
+}

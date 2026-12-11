@@ -1,0 +1,224 @@
+{
+  "entries": [
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "component": "MLA.o_proj_parameter_reader",
+      "boundary": "DeepseekV2MLAAttention.o_proj -> identical AscendMLAImpl.o_proj -> standard RowParallelLinear -> W8A8 QMM",
+      "producer": "Loaded INT8 o_proj weight and BF16 scale; FP32 derived scale is restored with its owner, not counted as a numeric reader when unused.",
+      "consumers": [
+        "actual MLA backend o_proj call",
+        "standard row-parallel quant_method.apply",
+        "unchunked W8A8 QMM weight and scale"
+      ],
+      "returns": "Local projection followed by standard TP reduction, assigned to the MLA output buffer",
+      "binding": "After load, patches and weight postprocessing; before arm, verify the same projection object through all aliases",
+      "recovery": "Snapshot exact weight storage or both scale representations; drain all readers, restore exact bytes and reset downstream request state or rebuild.",
+      "conditions": [
+        "dense MLA",
+        "ordinary TP; no custom o_proj parallel op",
+        "W8A8_DYNAMIC INT8 storage",
+        "no chunking or instance callable override"
+      ],
+      "semantics": "Parameter mutation on the actual local MLA output projection, not a perturbation of the final layer output.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLAAttention.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 961,
+          "end_line": 1166,
+          "excerpt_sha256": "cef11f89db15ea15c0a32fe15702a3181c9fe2bfb3593a8342fd7e0951d06c0f"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLAAttention.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1168,
+          "end_line": 1174,
+          "excerpt_sha256": "4ac8cd307f2dd75721d8db403fba2ab954f3c00d2d0502475a8f9579e87c4ee1"
+        },
+        {
+          "symbol": "vllm_ascend.ops.mla.AscendMultiHeadLatentAttention.__init__",
+          "path": "vllm_ascend/ops/mla.py",
+          "sha256": "8e50611f588d54240682a6bec63d0990b4b0e61e2b52f1b074c940550e7d4c76",
+          "start_line": 67,
+          "end_line": 154,
+          "excerpt_sha256": "abc676c49b050135e1b7f450e65bf3ee07b082a061585ecd2961044dc15ceab4"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl.__init__",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545",
+          "start_line": 884,
+          "end_line": 965,
+          "excerpt_sha256": "f9c41e8e8cfc66b5efd2d71179d831b042b3f2b5f8eb7c09d678f8d4e71a6228"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl.forward",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545",
+          "start_line": 2105,
+          "end_line": 2196,
+          "excerpt_sha256": "425f2a9f33dd5b82827561b1a14659a1bfbd59c870e24ee2b64e5fe619c77c0e"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.RowParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44",
+          "start_line": 1676,
+          "end_line": 1702,
+          "excerpt_sha256": "d90bdc0c707aa085d650177c867bcd21363d932c737bd89164a59301f35c24e0"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "path": "vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "start_line": 74,
+          "end_line": 124,
+          "excerpt_sha256": "cdbf51c7f9892a1b92960cc1d39f1d37f916574cebcf2906b87bccda7aa8b4cc"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+          "path": "vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "start_line": 126,
+          "end_line": 151,
+          "excerpt_sha256": "a404f7fca601baa71f34ca52c6c6eb1813f11c5f95bdd63ab667cc6dc3e152a8"
+        },
+        {
+          "symbol": "vllm_ascend.ops.linear.AscendRowParallelLinear.forward",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95",
+          "start_line": 369,
+          "end_line": 377,
+          "excerpt_sha256": "190993be86dcc8d7cb30c85bdcfba19cbf301c231bcdb738c3f498600db82a3d"
+        },
+        {
+          "symbol": "vllm_ascend.ops.linear_op._get_row_parallel_op",
+          "path": "vllm_ascend/ops/linear_op.py",
+          "sha256": "599f85b8dd4c13f72aa458e21ae7fa13e18548a645fd03b8a534a6b951e7ee02",
+          "start_line": 497,
+          "end_line": 521,
+          "excerpt_sha256": "1f2b82cef46d24597f84718d5351231fed2af2ccfc7a81b954d13c7756ddafe6"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "component": "MLA.o_proj_parameter_reader",
+      "boundary": "DeepseekV2MLAAttention.o_proj -> identical AscendMLAImpl.o_proj -> standard RowParallelLinear -> W8A8 QMM",
+      "producer": "Loaded INT8 o_proj weight and BF16 scale; FP32 derived scale is restored with its owner, not counted as a numeric reader when unused.",
+      "consumers": [
+        "actual MLA backend o_proj call",
+        "standard row-parallel quant_method.apply",
+        "unchunked W8A8 QMM weight and scale"
+      ],
+      "returns": "Local projection followed by standard TP reduction, assigned to the MLA output buffer",
+      "binding": "After load, patches and weight postprocessing; before arm, verify the same projection object through all aliases",
+      "recovery": "Snapshot exact weight storage or both scale representations; drain all readers, restore exact bytes and reset downstream request state or rebuild.",
+      "conditions": [
+        "dense MLA",
+        "ordinary TP; no custom o_proj parallel op",
+        "W8A8_DYNAMIC INT8 storage",
+        "no chunking or instance callable override"
+      ],
+      "semantics": "Parameter mutation on the actual local MLA output projection, not a perturbation of the final layer output.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLAAttention.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 947,
+          "end_line": 1178,
+          "excerpt_sha256": "79908bae497a2e445e2dc3ac2aa65b3761c83973e44c722bcc573745c3f32189"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLAAttention.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1180,
+          "end_line": 1186,
+          "excerpt_sha256": "4ac8cd307f2dd75721d8db403fba2ab954f3c00d2d0502475a8f9579e87c4ee1"
+        },
+        {
+          "symbol": "vllm_ascend.ops.mla.AscendMultiHeadLatentAttention.__init__",
+          "path": "vllm_ascend/ops/mla.py",
+          "sha256": "ddd0e36e7afd4d25f86ec217596c6d70587b4c45a4bd3c11a1fbf14f281571c5",
+          "start_line": 172,
+          "end_line": 293,
+          "excerpt_sha256": "3ef23fc71b49155adaf2d8828b4d92a734f4f901b087256985d24db43104d7fd"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl.__init__",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "acec3a08b9f1d23ff0a45238bc1707dcdd91e5860e1320a7fd0c5d3574fc19c7",
+          "start_line": 1107,
+          "end_line": 1245,
+          "excerpt_sha256": "ddfa0ff0e4f3514df4b5b8c1c24fecb99debd46b6bb12ae8e7a7bab0801543b1"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl.forward",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "acec3a08b9f1d23ff0a45238bc1707dcdd91e5860e1320a7fd0c5d3574fc19c7",
+          "start_line": 3663,
+          "end_line": 3823,
+          "excerpt_sha256": "817dedc29c21bee11d04ef01022a5bfcf854c2f9590dbc197731c9be75500ffb"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.RowParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0",
+          "start_line": 1868,
+          "end_line": 1895,
+          "excerpt_sha256": "fdd0bdadb8cf0e2e51f37b396fd67a0a645464f0df33badb2bdedc40d354200b"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "start_line": 114,
+          "end_line": 144,
+          "excerpt_sha256": "4b91f9ea821e0f78a0bca4bacbdc760cba72007d8f7e7bd8ee3b9c068edbf8e1"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "start_line": 146,
+          "end_line": 153,
+          "excerpt_sha256": "0e645452a8c5f06bd86439f2b815606f89f03e3eeae572dec841f2255aee7c03"
+        },
+        {
+          "symbol": "vllm_ascend.ops.linear.AscendRowParallelLinear.forward",
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b",
+          "start_line": 409,
+          "end_line": 417,
+          "excerpt_sha256": "190993be86dcc8d7cb30c85bdcfba19cbf301c231bcdb738c3f498600db82a3d"
+        },
+        {
+          "symbol": "vllm_ascend.ops.linear_op._get_row_parallel_op",
+          "path": "vllm_ascend/ops/linear_op.py",
+          "sha256": "aa249c2e546248769ca93c481e7f53c42fe73f7013e869365ad5d753aad248d9",
+          "start_line": 443,
+          "end_line": 450,
+          "excerpt_sha256": "f65d93d3e0b24cbc2d380072e2646f64c0abad45ce4572127f4d16ee3c86cb52"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.apply_flattened",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0",
+          "start_line": 239,
+          "end_line": 253,
+          "excerpt_sha256": "79cbc25b7313f4d722b90293bb76db45a62de057343feb7f1d45514613e5e616"
+        }
+      ],
+      "runtime_qualification": false
+    }
+  ],
+  "base_sha256": "6b935e4e053c172e96178ebb45f5bab6c3520ab3c2db55819888287d4b7696bc",
+  "qualification_granted": false
+}

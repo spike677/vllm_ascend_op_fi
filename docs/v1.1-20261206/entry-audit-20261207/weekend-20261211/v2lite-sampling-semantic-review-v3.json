@@ -1,0 +1,2529 @@
+{
+  "results": [
+    {
+      "image": "026",
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "review": {
+        "contract": "b3.row24.sampling_noise_bias",
+        "graph_sha256": "b61b2c1810610f8bde067eb5aeabcee4baa21e715d07d512842542243fe69046",
+        "specifications_sha256": "6b935e4e053c172e96178ebb45f5bab6c3520ab3c2db55819888287d4b7696bc",
+        "implementation": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM",
+        "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+        "selection": [
+          "runner",
+          [
+            "sampler"
+          ]
+        ],
+        "condition_reviews": {
+          "component_protocol": {
+            "state": "MATCHED",
+            "reason": "Actual AscendSampler uses AscendTopKTopPSampler.forward_native and Python random_sample; non-greedy, no batch-invariant fallback or reduce-sample.",
+            "evidence": [
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              }
+            ],
+            "confidence": "MEDIUM"
+          },
+          "producer_consumer": {
+            "state": "MATCHED",
+            "reason": "All unseeded and seeded noise rows join the current stream then feed division/argmax and the caller token return.",
+            "evidence": [
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              }
+            ],
+            "confidence": "MEDIUM"
+          },
+          "sharing": {
+            "state": "MATCHED",
+            "reason": "q is request-local. NoiseMode clones q and biases only the clone at division; original q and generator progression follow the unmodified one-pass sampler.",
+            "evidence": [
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              }
+            ],
+            "confidence": "MEDIUM",
+            "storage_owners": [
+              "request-local q and cloned operand"
+            ],
+            "alias_policy": "original noise preserved; probabilities follow normal in-place division"
+          },
+          "unique_boundary": {
+            "state": "MATCHED",
+            "reason": "Exact sampler/topk callable and source, no speculative sampler or foreign instance wrapper; runtime checks selected dispatch and configuration.",
+            "evidence": [
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              }
+            ],
+            "confidence": "MEDIUM",
+            "binding_phase": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+            "target_identity_rule": "actual standard V1 sampler and top-k/top-p callable"
+          },
+          "lifecycle_recovery": {
+            "state": "MATCHED",
+            "reason": "Remove noise wrapper, release call-local tensors, drain requests and reset downstream request state. No extra random draws or operator replay.",
+            "evidence": [
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              }
+            ],
+            "confidence": "MEDIUM",
+            "lifetime": "single sampling call",
+            "recovery_action": "Remove noise wrapper, release call-local tensors, drain requests and reset downstream request state. No extra random draws or operator replay.",
+            "recovery_owner": "noise wrapper and request-state owner"
+          }
+        },
+        "source_evidence": [
+          {
+            "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+            "path": "vllm/model_executor/models/deepseek_v2.py",
+            "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+            "start_line": 1888,
+            "end_line": 1893,
+            "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+          },
+          {
+            "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+            "path": "vllm_ascend/sample/sampler.py",
+            "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+            "start_line": 74,
+            "end_line": 82,
+            "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+          },
+          {
+            "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+            "path": "vllm_ascend/sample/sampler.py",
+            "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+            "start_line": 122,
+            "end_line": 159,
+            "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+          },
+          {
+            "symbol": "vllm_ascend.sample.sampler.random_sample",
+            "path": "vllm_ascend/sample/sampler.py",
+            "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+            "start_line": 20,
+            "end_line": 44,
+            "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+          },
+          {
+            "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+            "path": "vllm/v1/sample/sampler.py",
+            "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+            "start_line": 243,
+            "end_line": 302,
+            "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+          },
+          {
+            "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+            "path": "vllm/model_executor/custom_op.py",
+            "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+            "start_line": 169,
+            "end_line": 172,
+            "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+          },
+          {
+            "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+            "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+            "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+            "start_line": 70,
+            "end_line": 332,
+            "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+          }
+        ],
+        "boundaries": {
+          "sampling_noise": {
+            "component": "sampling.V1",
+            "component_entry": "AscendTopKTopPSampler.forward_native -> random_sample",
+            "evidence": [
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              }
+            ],
+            "producer_calls": [
+              "function-slice:vllm_ascend.sample.sampler.random_sample:36:12:36:28",
+              "function-slice:vllm_ascend.sample.sampler.random_sample:41:16:41:54"
+            ],
+            "consumer_calls": [
+              "function-slice:vllm_ascend.sample.sampler.random_sample:44:11:44:24",
+              "vllm.v1.sample.sampler.Sampler.sample:286:45"
+            ],
+            "consumer_mapping": [
+              {
+                "spec_consumer": "probs.div_(q).argmax selects next token",
+                "calls": [
+                  "function-slice:vllm_ascend.sample.sampler.random_sample:44:11:44:24"
+                ]
+              },
+              {
+                "spec_consumer": "caller returns selected token and requested score view",
+                "calls": [
+                  "vllm.v1.sample.sampler.Sampler.sample:286:45"
+                ]
+              }
+            ],
+            "edges": [
+              {
+                "kind": "REVIEWED_INTERPROCEDURAL_JOIN",
+                "producer": "function-slice:vllm_ascend.sample.sampler.random_sample:36:12:36:28",
+                "consumer": "function-slice:vllm_ascend.sample.sampler.random_sample:44:11:44:24",
+                "argument_mapping": {
+                  "q": "global exponential draw or seeded row overwrite -> stream join -> probs.div_(q).argmax -> topk sampler token result"
+                },
+                "reason": "The global draw fills unseeded rows; seeded rows overwrite their own q values. The current stream waits before division. Standard non-reduce random branch returns selected full-vocabulary indices.",
+                "evidence": [
+                  {
+                    "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                    "path": "vllm/model_executor/models/deepseek_v2.py",
+                    "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                    "start_line": 1888,
+                    "end_line": 1893,
+                    "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 74,
+                    "end_line": 82,
+                    "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 122,
+                    "end_line": 159,
+                    "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.random_sample",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 20,
+                    "end_line": 44,
+                    "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                    "path": "vllm/v1/sample/sampler.py",
+                    "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                    "start_line": 243,
+                    "end_line": 302,
+                    "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+                  },
+                  {
+                    "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                    "path": "vllm/model_executor/custom_op.py",
+                    "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                    "start_line": 169,
+                    "end_line": 172,
+                    "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                    "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                    "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                    "start_line": 70,
+                    "end_line": 332,
+                    "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+                  }
+                ]
+              },
+              {
+                "kind": "REVIEWED_INTERPROCEDURAL_JOIN",
+                "producer": "function-slice:vllm_ascend.sample.sampler.random_sample:36:12:36:28",
+                "consumer": "vllm.v1.sample.sampler.Sampler.sample:286:45",
+                "argument_mapping": {
+                  "q": "global exponential draw or seeded row overwrite -> stream join -> probs.div_(q).argmax -> topk sampler token result"
+                },
+                "reason": "The global draw fills unseeded rows; seeded rows overwrite their own q values. The current stream waits before division. Standard non-reduce random branch returns selected full-vocabulary indices.",
+                "evidence": [
+                  {
+                    "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                    "path": "vllm/model_executor/models/deepseek_v2.py",
+                    "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                    "start_line": 1888,
+                    "end_line": 1893,
+                    "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 74,
+                    "end_line": 82,
+                    "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 122,
+                    "end_line": 159,
+                    "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.random_sample",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 20,
+                    "end_line": 44,
+                    "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                    "path": "vllm/v1/sample/sampler.py",
+                    "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                    "start_line": 243,
+                    "end_line": 302,
+                    "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+                  },
+                  {
+                    "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                    "path": "vllm/model_executor/custom_op.py",
+                    "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                    "start_line": 169,
+                    "end_line": 172,
+                    "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                    "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                    "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                    "start_line": 70,
+                    "end_line": 332,
+                    "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+                  }
+                ]
+              },
+              {
+                "kind": "REVIEWED_INTERPROCEDURAL_JOIN",
+                "producer": "function-slice:vllm_ascend.sample.sampler.random_sample:41:16:41:54",
+                "consumer": "function-slice:vllm_ascend.sample.sampler.random_sample:44:11:44:24",
+                "argument_mapping": {
+                  "q": "global exponential draw or seeded row overwrite -> stream join -> probs.div_(q).argmax -> topk sampler token result"
+                },
+                "reason": "The global draw fills unseeded rows; seeded rows overwrite their own q values. The current stream waits before division. Standard non-reduce random branch returns selected full-vocabulary indices.",
+                "evidence": [
+                  {
+                    "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                    "path": "vllm/model_executor/models/deepseek_v2.py",
+                    "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                    "start_line": 1888,
+                    "end_line": 1893,
+                    "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 74,
+                    "end_line": 82,
+                    "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 122,
+                    "end_line": 159,
+                    "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.random_sample",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 20,
+                    "end_line": 44,
+                    "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                    "path": "vllm/v1/sample/sampler.py",
+                    "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                    "start_line": 243,
+                    "end_line": 302,
+                    "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+                  },
+                  {
+                    "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                    "path": "vllm/model_executor/custom_op.py",
+                    "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                    "start_line": 169,
+                    "end_line": 172,
+                    "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                    "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                    "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                    "start_line": 70,
+                    "end_line": 332,
+                    "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+                  }
+                ]
+              },
+              {
+                "kind": "REVIEWED_INTERPROCEDURAL_JOIN",
+                "producer": "function-slice:vllm_ascend.sample.sampler.random_sample:41:16:41:54",
+                "consumer": "vllm.v1.sample.sampler.Sampler.sample:286:45",
+                "argument_mapping": {
+                  "q": "global exponential draw or seeded row overwrite -> stream join -> probs.div_(q).argmax -> topk sampler token result"
+                },
+                "reason": "The global draw fills unseeded rows; seeded rows overwrite their own q values. The current stream waits before division. Standard non-reduce random branch returns selected full-vocabulary indices.",
+                "evidence": [
+                  {
+                    "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                    "path": "vllm/model_executor/models/deepseek_v2.py",
+                    "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                    "start_line": 1888,
+                    "end_line": 1893,
+                    "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 74,
+                    "end_line": 82,
+                    "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 122,
+                    "end_line": 159,
+                    "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.random_sample",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 20,
+                    "end_line": 44,
+                    "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                    "path": "vllm/v1/sample/sampler.py",
+                    "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                    "start_line": 243,
+                    "end_line": 302,
+                    "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+                  },
+                  {
+                    "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                    "path": "vllm/model_executor/custom_op.py",
+                    "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                    "start_line": 169,
+                    "end_line": 172,
+                    "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                    "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                    "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                    "start_line": 70,
+                    "end_line": 332,
+                    "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+                  }
+                ]
+              }
+            ]
+          },
+          "sampler_consumer": {
+            "component": "sampling.V1",
+            "component_entry": "AscendTopKTopPSampler.forward_native -> random_sample",
+            "evidence": [
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              }
+            ],
+            "producer_calls": [
+              "function-slice:vllm_ascend.sample.sampler.random_sample:36:12:36:28",
+              "function-slice:vllm_ascend.sample.sampler.random_sample:41:16:41:54"
+            ],
+            "consumer_calls": [
+              "function-slice:vllm_ascend.sample.sampler.random_sample:44:11:44:24",
+              "vllm.v1.sample.sampler.Sampler.sample:286:45"
+            ],
+            "consumer_mapping": [
+              {
+                "spec_consumer": "probs.div_(q).argmax selects next token",
+                "calls": [
+                  "function-slice:vllm_ascend.sample.sampler.random_sample:44:11:44:24"
+                ]
+              },
+              {
+                "spec_consumer": "caller returns selected token and requested score view",
+                "calls": [
+                  "vllm.v1.sample.sampler.Sampler.sample:286:45"
+                ]
+              }
+            ],
+            "edges": [
+              {
+                "kind": "REVIEWED_INTERPROCEDURAL_JOIN",
+                "producer": "function-slice:vllm_ascend.sample.sampler.random_sample:36:12:36:28",
+                "consumer": "function-slice:vllm_ascend.sample.sampler.random_sample:44:11:44:24",
+                "argument_mapping": {
+                  "q": "global exponential draw or seeded row overwrite -> stream join -> probs.div_(q).argmax -> topk sampler token result"
+                },
+                "reason": "The global draw fills unseeded rows; seeded rows overwrite their own q values. The current stream waits before division. Standard non-reduce random branch returns selected full-vocabulary indices.",
+                "evidence": [
+                  {
+                    "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                    "path": "vllm/model_executor/models/deepseek_v2.py",
+                    "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                    "start_line": 1888,
+                    "end_line": 1893,
+                    "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 74,
+                    "end_line": 82,
+                    "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 122,
+                    "end_line": 159,
+                    "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.random_sample",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 20,
+                    "end_line": 44,
+                    "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                    "path": "vllm/v1/sample/sampler.py",
+                    "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                    "start_line": 243,
+                    "end_line": 302,
+                    "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+                  },
+                  {
+                    "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                    "path": "vllm/model_executor/custom_op.py",
+                    "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                    "start_line": 169,
+                    "end_line": 172,
+                    "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                    "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                    "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                    "start_line": 70,
+                    "end_line": 332,
+                    "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+                  }
+                ]
+              },
+              {
+                "kind": "REVIEWED_INTERPROCEDURAL_JOIN",
+                "producer": "function-slice:vllm_ascend.sample.sampler.random_sample:36:12:36:28",
+                "consumer": "vllm.v1.sample.sampler.Sampler.sample:286:45",
+                "argument_mapping": {
+                  "q": "global exponential draw or seeded row overwrite -> stream join -> probs.div_(q).argmax -> topk sampler token result"
+                },
+                "reason": "The global draw fills unseeded rows; seeded rows overwrite their own q values. The current stream waits before division. Standard non-reduce random branch returns selected full-vocabulary indices.",
+                "evidence": [
+                  {
+                    "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                    "path": "vllm/model_executor/models/deepseek_v2.py",
+                    "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                    "start_line": 1888,
+                    "end_line": 1893,
+                    "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 74,
+                    "end_line": 82,
+                    "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 122,
+                    "end_line": 159,
+                    "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.random_sample",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 20,
+                    "end_line": 44,
+                    "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                    "path": "vllm/v1/sample/sampler.py",
+                    "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                    "start_line": 243,
+                    "end_line": 302,
+                    "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+                  },
+                  {
+                    "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                    "path": "vllm/model_executor/custom_op.py",
+                    "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                    "start_line": 169,
+                    "end_line": 172,
+                    "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                    "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                    "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                    "start_line": 70,
+                    "end_line": 332,
+                    "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+                  }
+                ]
+              },
+              {
+                "kind": "REVIEWED_INTERPROCEDURAL_JOIN",
+                "producer": "function-slice:vllm_ascend.sample.sampler.random_sample:41:16:41:54",
+                "consumer": "function-slice:vllm_ascend.sample.sampler.random_sample:44:11:44:24",
+                "argument_mapping": {
+                  "q": "global exponential draw or seeded row overwrite -> stream join -> probs.div_(q).argmax -> topk sampler token result"
+                },
+                "reason": "The global draw fills unseeded rows; seeded rows overwrite their own q values. The current stream waits before division. Standard non-reduce random branch returns selected full-vocabulary indices.",
+                "evidence": [
+                  {
+                    "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                    "path": "vllm/model_executor/models/deepseek_v2.py",
+                    "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                    "start_line": 1888,
+                    "end_line": 1893,
+                    "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 74,
+                    "end_line": 82,
+                    "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 122,
+                    "end_line": 159,
+                    "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.random_sample",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 20,
+                    "end_line": 44,
+                    "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                    "path": "vllm/v1/sample/sampler.py",
+                    "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                    "start_line": 243,
+                    "end_line": 302,
+                    "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+                  },
+                  {
+                    "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                    "path": "vllm/model_executor/custom_op.py",
+                    "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                    "start_line": 169,
+                    "end_line": 172,
+                    "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                    "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                    "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                    "start_line": 70,
+                    "end_line": 332,
+                    "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+                  }
+                ]
+              },
+              {
+                "kind": "REVIEWED_INTERPROCEDURAL_JOIN",
+                "producer": "function-slice:vllm_ascend.sample.sampler.random_sample:41:16:41:54",
+                "consumer": "vllm.v1.sample.sampler.Sampler.sample:286:45",
+                "argument_mapping": {
+                  "q": "global exponential draw or seeded row overwrite -> stream join -> probs.div_(q).argmax -> topk sampler token result"
+                },
+                "reason": "The global draw fills unseeded rows; seeded rows overwrite their own q values. The current stream waits before division. Standard non-reduce random branch returns selected full-vocabulary indices.",
+                "evidence": [
+                  {
+                    "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                    "path": "vllm/model_executor/models/deepseek_v2.py",
+                    "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                    "start_line": 1888,
+                    "end_line": 1893,
+                    "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 74,
+                    "end_line": 82,
+                    "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 122,
+                    "end_line": 159,
+                    "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+                  },
+                  {
+                    "symbol": "vllm_ascend.sample.sampler.random_sample",
+                    "path": "vllm_ascend/sample/sampler.py",
+                    "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                    "start_line": 20,
+                    "end_line": 44,
+                    "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                    "path": "vllm/v1/sample/sampler.py",
+                    "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                    "start_line": 243,
+                    "end_line": 302,
+                    "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+                  },
+                  {
+                    "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                    "path": "vllm/model_executor/custom_op.py",
+                    "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                    "start_line": 169,
+                    "end_line": 172,
+                    "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+                  },
+                  {
+                    "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                    "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                    "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                    "start_line": 70,
+                    "end_line": 332,
+                    "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "runtime_requirement": "glm_v1_sampling",
+        "request_requirements": {
+          "temperature": 1.0,
+          "seed": 42,
+          "all_greedy": false
+        },
+        "deployment_requirements": [
+          "eager",
+          "PP1",
+          "no speculative",
+          "reduce_sample=False",
+          "VLLM_BATCH_INVARIANT=False"
+        ]
+      },
+      "facts": {
+        "public_name": "sampling.noise_bias",
+        "internal_name": "b3.row24.sampling_noise_bias",
+        "composition_patterns": [
+          {
+            "adapter": "sampling",
+            "pattern": "python_noise_to_sampler"
+          }
+        ],
+        "conditions": {
+          "component_protocol": {
+            "state": "MATCHED",
+            "reason": "Actual AscendSampler uses AscendTopKTopPSampler.forward_native and Python random_sample; non-greedy, no batch-invariant fallback or reduce-sample.",
+            "evidence": [
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "locations": [
+                  {
+                    "needle": "def random_sample(",
+                    "lines": [
+                      20
+                    ]
+                  },
+                  {
+                    "needle": "q.exponential_()",
+                    "lines": [
+                      36
+                    ]
+                  },
+                  {
+                    "needle": "wait_stream(global_stream())",
+                    "lines": [
+                      42
+                    ]
+                  },
+                  {
+                    "needle": "def forward_native",
+                    "lines": [
+                      122
+                    ]
+                  }
+                ]
+              },
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 36
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 41
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 44
+              },
+              {
+                "line": 286,
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "locations": [
+                  {
+                    "needle": "def random_sample(",
+                    "lines": [
+                      20
+                    ]
+                  },
+                  {
+                    "needle": "q.exponential_()",
+                    "lines": [
+                      36
+                    ]
+                  },
+                  {
+                    "needle": "wait_stream(global_stream())",
+                    "lines": [
+                      42
+                    ]
+                  },
+                  {
+                    "needle": "def forward_native",
+                    "lines": [
+                      122
+                    ]
+                  }
+                ]
+              },
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 36
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 41
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 44
+              },
+              {
+                "line": 286,
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2"
+              }
+            ],
+            "confidence": "MEDIUM"
+          },
+          "producer_consumer": {
+            "state": "MATCHED",
+            "reason": "All unseeded and seeded noise rows join the current stream then feed division/argmax and the caller token return.",
+            "evidence": [
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "locations": [
+                  {
+                    "needle": "def random_sample(",
+                    "lines": [
+                      20
+                    ]
+                  },
+                  {
+                    "needle": "q.exponential_()",
+                    "lines": [
+                      36
+                    ]
+                  },
+                  {
+                    "needle": "wait_stream(global_stream())",
+                    "lines": [
+                      42
+                    ]
+                  },
+                  {
+                    "needle": "def forward_native",
+                    "lines": [
+                      122
+                    ]
+                  }
+                ]
+              },
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 36
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 41
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 44
+              },
+              {
+                "line": 286,
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "locations": [
+                  {
+                    "needle": "def random_sample(",
+                    "lines": [
+                      20
+                    ]
+                  },
+                  {
+                    "needle": "q.exponential_()",
+                    "lines": [
+                      36
+                    ]
+                  },
+                  {
+                    "needle": "wait_stream(global_stream())",
+                    "lines": [
+                      42
+                    ]
+                  },
+                  {
+                    "needle": "def forward_native",
+                    "lines": [
+                      122
+                    ]
+                  }
+                ]
+              },
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 36
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 41
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 44
+              },
+              {
+                "line": 286,
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2"
+              }
+            ],
+            "confidence": "MEDIUM"
+          },
+          "sharing": {
+            "state": "MATCHED",
+            "reason": "q is request-local. NoiseMode clones q and biases only the clone at division; original q and generator progression follow the unmodified one-pass sampler.",
+            "evidence": [
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "locations": [
+                  {
+                    "needle": "def random_sample(",
+                    "lines": [
+                      20
+                    ]
+                  },
+                  {
+                    "needle": "q.exponential_()",
+                    "lines": [
+                      36
+                    ]
+                  },
+                  {
+                    "needle": "wait_stream(global_stream())",
+                    "lines": [
+                      42
+                    ]
+                  },
+                  {
+                    "needle": "def forward_native",
+                    "lines": [
+                      122
+                    ]
+                  }
+                ]
+              },
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 36
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 41
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 44
+              },
+              {
+                "line": 286,
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "locations": [
+                  {
+                    "needle": "def random_sample(",
+                    "lines": [
+                      20
+                    ]
+                  },
+                  {
+                    "needle": "q.exponential_()",
+                    "lines": [
+                      36
+                    ]
+                  },
+                  {
+                    "needle": "wait_stream(global_stream())",
+                    "lines": [
+                      42
+                    ]
+                  },
+                  {
+                    "needle": "def forward_native",
+                    "lines": [
+                      122
+                    ]
+                  }
+                ]
+              },
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 36
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 41
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 44
+              },
+              {
+                "line": 286,
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2"
+              }
+            ],
+            "confidence": "MEDIUM",
+            "storage_owners": [
+              "request-local q and cloned operand"
+            ],
+            "alias_policy": "original noise preserved; probabilities follow normal in-place division"
+          },
+          "unique_boundary": {
+            "state": "MATCHED",
+            "reason": "Exact sampler/topk callable and source, no speculative sampler or foreign instance wrapper; runtime checks selected dispatch and configuration.",
+            "evidence": [
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "locations": [
+                  {
+                    "needle": "def random_sample(",
+                    "lines": [
+                      20
+                    ]
+                  },
+                  {
+                    "needle": "q.exponential_()",
+                    "lines": [
+                      36
+                    ]
+                  },
+                  {
+                    "needle": "wait_stream(global_stream())",
+                    "lines": [
+                      42
+                    ]
+                  },
+                  {
+                    "needle": "def forward_native",
+                    "lines": [
+                      122
+                    ]
+                  }
+                ]
+              },
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 36
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 41
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 44
+              },
+              {
+                "line": 286,
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "locations": [
+                  {
+                    "needle": "def random_sample(",
+                    "lines": [
+                      20
+                    ]
+                  },
+                  {
+                    "needle": "q.exponential_()",
+                    "lines": [
+                      36
+                    ]
+                  },
+                  {
+                    "needle": "wait_stream(global_stream())",
+                    "lines": [
+                      42
+                    ]
+                  },
+                  {
+                    "needle": "def forward_native",
+                    "lines": [
+                      122
+                    ]
+                  }
+                ]
+              },
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 36
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 41
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 44
+              },
+              {
+                "line": 286,
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2"
+              }
+            ],
+            "confidence": "MEDIUM",
+            "binding_phase": "actual selected callable and buffers after load/cache allocation, all workers before arm; eager only",
+            "target_identity_rule": "actual standard V1 sampler and top-k/top-p callable"
+          },
+          "lifecycle_recovery": {
+            "state": "MATCHED",
+            "reason": "Remove noise wrapper, release call-local tensors, drain requests and reset downstream request state. No extra random draws or operator replay.",
+            "evidence": [
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "locations": [
+                  {
+                    "needle": "def random_sample(",
+                    "lines": [
+                      20
+                    ]
+                  },
+                  {
+                    "needle": "q.exponential_()",
+                    "lines": [
+                      36
+                    ]
+                  },
+                  {
+                    "needle": "wait_stream(global_stream())",
+                    "lines": [
+                      42
+                    ]
+                  },
+                  {
+                    "needle": "def forward_native",
+                    "lines": [
+                      122
+                    ]
+                  }
+                ]
+              },
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 36
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 41
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 44
+              },
+              {
+                "line": 286,
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "locations": [
+                  {
+                    "needle": "def random_sample(",
+                    "lines": [
+                      20
+                    ]
+                  },
+                  {
+                    "needle": "q.exponential_()",
+                    "lines": [
+                      36
+                    ]
+                  },
+                  {
+                    "needle": "wait_stream(global_stream())",
+                    "lines": [
+                      42
+                    ]
+                  },
+                  {
+                    "needle": "def forward_native",
+                    "lines": [
+                      122
+                    ]
+                  }
+                ]
+              },
+              {
+                "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+                "path": "vllm/model_executor/models/deepseek_v2.py",
+                "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+                "start_line": 1888,
+                "end_line": 1893,
+                "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendSampler.__init__",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 74,
+                "end_line": 82,
+                "excerpt_sha256": "be2b1a6313de2675d85bca84cd4c70722a864c9dbf3c1248c81f8867e87ddacd"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.AscendTopKTopPSampler.forward_native",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 122,
+                "end_line": 159,
+                "excerpt_sha256": "972711228378455b96951cbe3e34fdf76880ff098f164b39a174239733124f34"
+              },
+              {
+                "symbol": "vllm_ascend.sample.sampler.random_sample",
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "start_line": 20,
+                "end_line": 44,
+                "excerpt_sha256": "fa2a7c16f416912dba5c85058e19e50521da4f6e1cabcba02d27cd9d84dc434b"
+              },
+              {
+                "symbol": "vllm.v1.sample.sampler.Sampler.sample",
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+                "start_line": 243,
+                "end_line": 302,
+                "excerpt_sha256": "34cbd3ac6a6b3757f9c3d163077b09ee90411871423ee7e5da35430a37a06a19"
+              },
+              {
+                "symbol": "vllm.model_executor.custom_op.CustomOp.forward_oot",
+                "path": "vllm/model_executor/custom_op.py",
+                "sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e",
+                "start_line": 169,
+                "end_line": 172,
+                "excerpt_sha256": "19f6903bd9e7cbbb3443387a82ac9a1602d868f1ed38fb728778f15c2219d7d0"
+              },
+              {
+                "symbol": "vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler",
+                "path": "vllm/v1/sample/ops/topk_topp_sampler.py",
+                "sha256": "ad9406a08a9bfcc84f182dab4522920f73605d4999191ee8f0dbb1479d946506",
+                "start_line": 70,
+                "end_line": 332,
+                "excerpt_sha256": "e71286810941e106e6af37420cb616e974fee6f860663728ae14c220dd62eeed"
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 36
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 41
+              },
+              {
+                "path": "vllm_ascend/sample/sampler.py",
+                "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+                "line": 44
+              },
+              {
+                "line": 286,
+                "path": "vllm/v1/sample/sampler.py",
+                "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2"
+              }
+            ],
+            "confidence": "MEDIUM",
+            "lifetime": "single sampling call",
+            "recovery_action": "Remove noise wrapper, release call-local tensors, drain requests and reset downstream request state. No extra random draws or operator replay.",
+            "recovery_owner": "noise wrapper and request-state owner"
+          }
+        },
+        "unresolved_dynamic_branches": []
+      },
+      "prediction": "NOT_FROZEN"
+    }
+  ],
+  "graph_archive": "v2lite-sampling-composed-graphs-v3.zip",
+  "graph_receipt": "v2lite-sampling-composed-graphs-v3.json",
+  "qualification_granted": false
+}

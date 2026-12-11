@@ -31,7 +31,7 @@ def summarize(prefix,model,groups):
 def main():
     print(json.dumps({
         'GLM-4-9B-0414':summarize('glm','GLM-4-9B-0414',('negative','norm','mlp','activation','kv','head','attention','sampling','native-kv','last-projection')),
-        'V2-Lite':summarize('v2lite','V2-Lite',('negative','norm','head'))}))
+        'V2-Lite':summarize('v2lite','V2-Lite',('negative','norm','head','weight','sampling','activation'))}))
 
 
 if __name__=='__main__':main()

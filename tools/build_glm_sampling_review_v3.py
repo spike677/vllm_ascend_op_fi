@@ -11,9 +11,11 @@ from framework_analysis.sources import SourceTree
 from prepare_p3_static_sources import SOURCE,LOCAL
 
 
-def main():
-    source=OUT/'glm-runner-composed-graphs-v3.zip'
-    receipt=json.loads((OUT/'glm-runner-composed-graphs-v3.json').read_bytes())
+def main(model_key='glm'):
+    assert model_key in ('glm','v2lite')
+    graph_name='glm-runner-composed-graphs-v3' if model_key=='glm' else 'v2lite-model-runner-graphs-v3'
+    source=OUT/(graph_name+'.zip')
+    receipt=json.loads((OUT/(graph_name+'.json')).read_bytes())
     assert hashlib.sha256(source.read_bytes()).hexdigest()==receipt['archive_sha256']
     specs=json.loads((DOC/'p3-component-specs-20261210.json').read_bytes())['entries']
     contract=next(c for c in json.loads((OUT/'boundary-contracts-v3.json').read_bytes())['contracts'] if c['id']=='b3.row24.sampling_noise_bias')
@@ -28,7 +30,9 @@ def main():
                 module='vllm_ascend.sample.sampler.'
                 noise=module+'random_sample';entry=module+'AscendTopKTopPSampler.forward_native'
                 graph=compose(graph,[calls(tree,noise,graph['image_digest']),calls(tree,entry,graph['image_digest'])])
-                refs=[evidence(tree,s) for s in ('vllm.model_executor.models.glm4.Glm4ForCausalLM.compute_logits',
+                model_method=('vllm.model_executor.models.glm4.Glm4ForCausalLM.compute_logits' if model_key=='glm' else
+                              'vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits')
+                refs=[evidence(tree,s) for s in (model_method,
                     module+'AscendSampler.__init__',entry,noise,'vllm.v1.sample.sampler.Sampler.sample',
                     'vllm.model_executor.custom_op.CustomOp.forward_oot','vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler')]
                 for ref in refs:graph['source_files'][ref['path']]=ref['sha256']
@@ -60,11 +64,11 @@ def main():
                 results.append(dict(image=image,internal_name=contract['id'],review=review,facts=compile_facts(contract,graph,specs,review),prediction='NOT_FROZEN'))
             raw=(json.dumps(graph,sort_keys=True,separators=(',',':'))+'\n').encode();raws[image]=raw
             records[image]=dict(sha256=hashlib.sha256(raw).hexdigest(),source_files=len(graph['source_files']))
-    archive=OUT/'glm-sampling-composed-graphs-v3.zip'
+    archive=OUT/(model_key+'-sampling-composed-graphs-v3.zip')
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:
         for image,raw in raws.items():z.writestr(image+'.json',raw)
-    rec=OUT/'glm-sampling-composed-graphs-v3.json';rec.write_text(json.dumps(dict(archive_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),graphs=records),indent=2)+'\n',encoding='utf-8')
-    (OUT/'glm-sampling-semantic-review-v3.json').write_text(json.dumps(dict(results=results,graph_archive=archive.name,graph_receipt=rec.name,qualification_granted=False),indent=2)+'\n',encoding='utf-8')
+    rec=OUT/(model_key+'-sampling-composed-graphs-v3.json');rec.write_text(json.dumps(dict(archive_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),graphs=records),indent=2)+'\n',encoding='utf-8')
+    (OUT/(model_key+'-sampling-semantic-review-v3.json')).write_text(json.dumps(dict(results=results,graph_archive=archive.name,graph_receipt=rec.name,qualification_granted=False),indent=2)+'\n',encoding='utf-8')
     print(json.dumps(dict(compiled=len(results),new_image='explicit adapter missing in negative review',frozen=False)))
 
 

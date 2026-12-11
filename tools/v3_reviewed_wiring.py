@@ -22,7 +22,9 @@ def augment(image, roles, declarations):
                                          'glm-head-semantic-review-v3.json','glm-attention-semantic-review-v3.json',
                                          'glm-sampling-semantic-review-v3.json','glm-native-kv-semantic-review-v3.json',
                                          'glm-last-projection-semantic-review-v3.json',
-                                         'v2lite-head-semantic-review-v3.json','v2lite-norm-semantic-review-v3.json')]
+                                         'v2lite-head-semantic-review-v3.json','v2lite-norm-semantic-review-v3.json',
+                                         'v2lite-weight-semantic-review-v3.json','v2lite-sampling-semantic-review-v3.json',
+                                         'v2lite-activation-semantic-review-v3.json')]
     review_paths=[p for p in review_paths if p.exists()]
     if not review_paths:return {}
     contracts={r['id']:r for r in json.loads((folder/'boundary-contracts-v3.json').read_bytes())['contracts']}
@@ -73,12 +75,12 @@ def augment(image, roles, declarations):
             runtime_requirements=[],source_review_sha256=hashlib.sha256(review_path.read_bytes()).hexdigest(),
             binding_scope=review['selection'],qualification_granted=False)
         if review.get('runtime_requirement'):
-            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling','glm_native_vtail','glm_last_projection','ordinary_standard_head','mla_decoder_norm')
+            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling','glm_native_vtail','glm_last_projection','ordinary_standard_head','mla_decoder_norm','mla_projection_weight','mla_module_outputs')
             proof['runtime_requirements']=[review['runtime_requirement']]
-        if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.full_attention_backend') or review.get('runtime_requirement') in ('glm_native_vtail','glm_last_projection'):
+        if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.full_attention_backend') or review.get('runtime_requirement') in ('glm_native_vtail','glm_last_projection','mla_projection_weight'):
             components={b['component'] for b in review['boundaries'].values()}
             proof['protocols']=[s for s in selected_specs if s['image']==image and s['component'] in components]
-            if role in ('decoder.mlp_output','decoder.swiglu_output'):
+            if role in ('decoder.mlp_output','decoder.swiglu_output') and review.get('runtime_requirement')!='mla_module_outputs':
                 proof['runtime_requirements']=['dense_unquantized_glm_mlp_helper' if image=='qwen4' else 'dense_unquantized_glm_mlp']
             for spec in proof['protocols']:
                 for ref in spec['source_evidence']:
@@ -89,11 +91,15 @@ def augment(image, roles, declarations):
                 from framework_analysis.profile_review import evidence
                 from prepare_p3_static_sources import LOCAL
                 tree=SourceTree(SOURCE/image,json.loads((LOCAL/image/'manifest.json').read_bytes())['files'])
-                names=['vllm.model_executor.models.llama.LlamaMLP']
-                if role=='decoder.generic_activation':names.append('vllm.model_executor.models.glm4.Glm4Attention')
+                if review.get('runtime_requirement')=='mla_module_outputs':
+                    names=['vllm.model_executor.models.deepseek_v2.DeepseekV2MLP','vllm.model_executor.models.deepseek_v2.DeepseekV2MoE']
+                    if role=='decoder.generic_activation':names.append('vllm.model_executor.models.deepseek_v2.DeepseekV2MLAAttention')
+                else:
+                    names=['vllm.model_executor.models.llama.LlamaMLP']
+                    if role=='decoder.generic_activation':names.append('vllm.model_executor.models.glm4.Glm4Attention')
                 for name in names:
                     ref=evidence(tree,name)
-                    roles[role]['implementations'][name]=dict(family='mlp' if name.endswith('MLP') else 'attention',**ref)
+                    roles[role]['implementations'][name]=dict(family='mlp' if name.endswith(('MLP','MoE')) else 'attention',**ref)
         variants=groups.setdefault((model,role),{})
         assert contract['id'] not in variants,'V3_DUPLICATE_VARIANT_REVIEW'
         variants[contract['id']]=proof
