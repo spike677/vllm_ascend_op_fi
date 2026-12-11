@@ -5,7 +5,7 @@ from pathlib import Path
 
 SOURCES = {'gdn': [{'module': 'vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn', 'sha256': '1227d6f385a52296e9f08223544b1c5fdc7e8d9aa09a848e7a8e522a8dc51214'}, {'module': 'vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn', 'sha256': 'ab382eb452adb1466f68d0e9e303f70b2b5248f77f3e73f211ea07e94dfd3c92'}], 'gdn_impl': [{'module': 'vllm_ascend.ops.gdn', 'sha256': '4e0663d014503b49ce68e36b95a4dd728e33671983d4d8788db0dbfb9cea64f6'}, {'module': 'vllm_ascend.attention.gdn', 'sha256': 'e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40'}], 'qkv': [{'module': 'vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope', 'sha256': 'ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d'}, {'module': 'vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope', 'sha256': '695ee59e9c921cbf458933dc043751b80de76674fe19891ba022ca50d448a5cf'}], 'residual': [{'module': 'vllm_ascend.ops.register_custom_ops', 'sha256': 'ab93899f54889999cd767b0db01334ad46f20e29fca0d96ce0fee31538fe2a52'}, {'module': 'vllm_ascend.ops.register_custom_ops', 'sha256': '439e4554e3149d028dc73db1fb3c43f707a24e139a525c7295d9d167fd55093e'}]}
 
-SOURCES['unquantized'] = [{'module': 'vllm_ascend.ops.linear', 'sha256': '6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b'}]
+SOURCES['unquantized'] = [{'module': 'vllm_ascend.ops.linear', 'sha256': '6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b'}, {'module': 'vllm_ascend.ops.linear', 'sha256': '24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95'}]
 SOURCES['topk_v2'] = [{'module': 'vllm_ascend.worker.v2.sample.apply_top_k_top_p', 'sha256': '8dc1c91a6bcda613bb3640866f10d2770456501af3300f4aeba6cb390c891fbe'}]
 
 
