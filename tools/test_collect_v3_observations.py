@@ -19,7 +19,7 @@ class Tests(unittest.TestCase):
                 base=Path(tmp);root=base/'window';root.mkdir();folder=root/'p3-role-trials';folder.mkdir()
                 def save(path,value):path.write_text(json.dumps(value),encoding='utf-8')
                 prediction=base/'prediction.json';save(prediction,dict(status='FROZEN_PROSPECTIVE_V3',model='glm',image='026',identity={'model_config_sha256':'config'},rows=[{'internal_name':'row'}]))
-                save(root/'state.json',dict(window_closed=True,isolation_removed=True,source_manifest_sha256='source',model='glm',profile='026'))
+                save(root/'state.json',dict(window_closed=True,isolation_removed=True,source_manifest_sha256='source',model='glm',profile='026',started_at='2026-12-12T04:00:00+08:00'))
                 save(root/'model-selection.json',dict(model='glm',config_sha256='config',prediction_sha256_by_image={'026':sha(prediction)},frozen_prediction_commit='frozen'))
                 members=(2,4,6,8)
                 save(root/'actual-workers.json',[dict(rank=r,ok=True,value={'members':members}) for r in members])

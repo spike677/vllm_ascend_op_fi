@@ -41,6 +41,7 @@ def collect(root,review_path,prediction_path):
             model_config_sha256=model['config_sha256'],status=status,reviewed=True,
             receipt_sha256=item['receipt_sha256'],review_sha256=sha(review_path),
             source_manifest_sha256=state['source_manifest_sha256'],window=review['window'],
+            window_started_at=state['started_at'],
             all_workers_proven=True,injection_proven=status=='PASSED',recovery_proven=status=='PASSED',
             unchanged_before_arm=item.get('unchanged_before_arm') is True,
             cause='not_yet_attributed',code=item.get('code')))
