@@ -1,0 +1,174 @@
+{
+  "window": "w48",
+  "source_manifest_sha256": "b1b6805fd114183d15fb0f20dbe6736f6961e65a1ef9c380872c7a4f4989dffc",
+  "candidate": "p3-core-m3-r2-20261211",
+  "context": {
+    "profile": "qwen4",
+    "model": "qwen4",
+    "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+    "files": {
+      "installed-identity.json": {
+        "sha256": "e834d3853ca12cfbbabd8c65204cb95954c61f4997d601897ce85d8b8d3ec713",
+        "archive_path": "installed-identity.json"
+      },
+      "launch.json": {
+        "sha256": "cd695ed74000fe0d357beb8126a710b0b44c99bc6ec5096382126817d31f6925",
+        "archive_path": "launch.json"
+      },
+      "validation.json": {
+        "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+        "archive_path": "validation.json"
+      },
+      "controller-identity.json": {
+        "sha256": "4c1277c51e679568ba3427421d82812998878d42e390549fa5a958c6b27df834",
+        "archive_path": "controller-identity.json"
+      },
+      "actual-workers.json": {
+        "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+        "archive_path": "actual-workers.json"
+      }
+    },
+    "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+  },
+  "roles": {
+    "results": [
+      {
+        "role": "decoder.dynamic_quant_projection",
+        "public_name": "quant.saturation",
+        "internal_name": "b3.row9.quant_saturation",
+        "output_effect": {
+          "status": "OUTPUT_OBSERVED",
+          "comparisons": [
+            {
+              "index": 0,
+              "baseline": {
+                "index": 0,
+                "text": "The sky appears blue",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "fault": {
+                "index": 0,
+                "text": " sunlight passes through Earth",
+                "message": null,
+                "finish_reason": "length"
+              },
+              "answer_changed": true
+            }
+          ],
+          "changed_answers": 1,
+          "answer_assessment": "ANSWER_CHANGED_CORRECTNESS_UNSCORED",
+          "nonfinite": false,
+          "task_correctness": "NOT_SCORED; output change alone does not prove degradation",
+          "delta_nll": null,
+          "delta_nll_reason": "No fixed-prefix score measurement in this role cohort; hashes are not NLL"
+        },
+        "status": "IN_PROCESS_RECOVERY_FAILED_SERVICE_REBUILT",
+        "recovery_mode": "SERVICE_REBUILD",
+        "receipt_sha256": "bd0a563961bf14bc9cb91443e43a118e41c36b3bd7240e9f9f0d3cf8e22e4512",
+        "recovery_receipt_sha256": "63bae7676245d4fc69259274efd83c756a7f3241aa261547c59db5d9208d310b",
+        "injection_verification": "HIT_AND_CONSUMER_PROVEN"
+      }
+    ],
+    "coverage_kind": "ROLE_REPRESENTATIVES",
+    "remaining_roles": {
+      "decoder.lm_head": [
+        "lm_head.vocabulary_collapse",
+        "lm_head.accumulation_precision"
+      ],
+      "attention.new_key_all_layers": [
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.tail_corruption",
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.zero"
+      ],
+      "attention.full_attention_backend": [
+        "attention.alias_write_loss",
+        "attention.destination_misdirect",
+        "attention.denominator_proxy"
+      ],
+      "vision.patch_conv3d": [
+        "vision.compute_precision",
+        "vision.spatial_padding",
+        "vision.output_gain",
+        "vision.compute_precision",
+        "vision.operand_quant",
+        "vision.compute_precision",
+        "vision.input_quant"
+      ],
+      "decoder.input_and_post_attention_norm": [
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under"
+      ],
+      "attention.output_projection": [
+        "weight.sign_corruption",
+        "weight.requant_bias",
+        "weight.scale_corruption",
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.zero"
+      ],
+      "decoder.native_residual_projection": [
+        "projection.input_buffer_swap"
+      ],
+      "attention.rope": [
+        "rope.position_row_swap",
+        "rope.position_clip"
+      ],
+      "decoder.final_mlp_output_projection.last_valid_token": [
+        "projection.nonfinite"
+      ],
+      "sampler.exponential_noise": [
+        "sampling.noise_bias"
+      ],
+      "decoder.swiglu_output": [
+        "activation.swiglu_precision"
+      ],
+      "tp.collective_buffers": [
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native"
+      ],
+      "decoder.local_column_projection": [
+        "matmul.accumulation_range"
+      ],
+      "decoder.mlp_output": [
+        "mlp.contribution_loss"
+      ],
+      "decoder.generic_activation": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.zero"
+      ],
+      "decoder.logits": [
+        "logits.inf",
+        "logits.nan",
+        "logits.random"
+      ]
+    },
+    "qualification_granted": false
+  },
+  "qualification_granted": false,
+  "teardown_failures": [],
+  "role_executed_count": 1,
+  "role_passed_count": 0,
+  "status": "COMPLETED_WITH_ROLE_FAILURES"
+}

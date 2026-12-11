@@ -2,7 +2,7 @@
 import importlib.util,json,sys,time,unittest
 from pathlib import Path
 
-TESTS=('test_shared_prepared','test_shared_prepared_runtime','test_rpc_integer_effects','test_kv_slot_access','test_b3_kv_framework','test_v2_sampling_boundary','test_component_registry','test_request_state_recovery','test_request_state_reset','test_recovery_ladder','test_worker_receipts','test_window_recovery','test_window_validation','test_reviewed_component_readers','test_model_roles','test_p3_role_observations','test_p3_role_trial','test_p3_effect_routes',
+TESTS=('test_qsa_state_reset','test_scope_batch1','test_shared_prepared','test_shared_prepared_runtime','test_rpc_integer_effects','test_kv_slot_access','test_b3_kv_framework','test_v2_sampling_boundary','test_component_registry','test_request_state_recovery','test_request_state_reset','test_recovery_ladder','test_worker_receipts','test_window_recovery','test_window_validation','test_reviewed_component_readers','test_model_roles','test_p3_role_observations','test_p3_role_trial','test_p3_effect_routes',
  'test_p3_role_binding.BindingTests.test_three_sources_same_object_and_no_validation_grant',
  'test_p3_role_binding.BindingTests.test_renamed_norm_is_discovered_and_ambiguous_candidates_not_selected',
  'test_p3_role_binding.BindingTests.test_json_cannot_assert_pass_or_select_foreign_layer_or_wrong_geometry',

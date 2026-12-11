@@ -2,6 +2,7 @@
 import asyncio
 import json
 import uuid
+import inspect
 from pathlib import Path
 
 
@@ -70,6 +71,10 @@ def rebuild_after_trial(w,m,reply,internal,bindings,restart,*,recovery_label=Non
             return restart(folder,stop_only=True)
     async def record(event):
         events.append(event);w.save(folder+'/events.json',events)
-    result=asyncio.run(recover(Actions(),members,old_boots,record=record))
+    # Blue dedicated windows have explicit rebuild authorization. New product
+    # candidates default to state-reset-only; never rely on that default here.
+    options={'record':record}
+    if 'policy' in inspect.signature(recover).parameters:options['policy']='rebuild_once'
+    result=asyncio.run(recover(Actions(),members,old_boots,**options))
     w.save(folder+'/result.json',result)
     return result

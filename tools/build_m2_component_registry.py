@@ -116,7 +116,11 @@ def compile_rules(product):
                 implementations={k: v for k, v in types.items() if v['family'] in families},
                 protocols=selected, binding_phase='after_load_and_patches_before_arm',
                 qualification='UNVERIFIED_BINDING', qualification_granted=False)
-        images[digest] = dict(profile=image, roles=roles, protocols=protocols, sources=sources,model_types=model_types)
+        from compile_model_role_wiring import compile_wiring
+        model_roles,extra_sources=compile_wiring(image,roles,model_types,wiring)
+        sources.update(extra_sources)
+        images[digest] = dict(profile=image, roles=roles, protocols=protocols, sources=sources,model_types=model_types,
+                             model_role_wiring=model_roles)
     return dict(schema='dcat.component-registry.v1', input_sha256=inputs, images=images,
                 qualification_granted=False)
 
@@ -124,8 +128,23 @@ def compile_rules(product):
 def main(destination, report_name='m2-registry-build-20261211.json'):
     result = compile_rules(destination)
     path = Path(destination) / 'fault_injection/b3/component_rules.py'
+    # Existing M1 models reuse one reviewed evidence record. Preserve those
+    # references instead of expanding it once per model, role and condition.
+    shared=[]
+    for digest,image in result['images'].items():
+        models=image['model_role_wiring']
+        names=tuple(image['model_types'])
+        proof=next(iter(models[names[0]].values()))
+        assert all(all(value==proof for value in models[name].values()) for name in names)
+        for name in names:models.pop(name)
+        shared.append((digest,names,proof))
+    suffix='\n'
+    for i,(digest,names,proof) in enumerate(shared):
+        suffix+=f'_M1_WIRING_{i} = '+pprint.pformat(proof,width=120,sort_dicts=True)+'\n'
+        suffix+=f'for _model in {names!r}:\n'
+        suffix+=f'    REGISTRY["images"][{digest!r}]["model_role_wiring"][_model] = {{role: _M1_WIRING_{i} for role in REGISTRY["images"][{digest!r}]["roles"]}}\n'
     path.write_text('"""Generated from SHA-verified M1 evidence. Do not edit by hand."""\nREGISTRY = '
-                    + pprint.pformat(result, width=120, sort_dicts=True) + '\n', encoding='utf8')
+                    + pprint.pformat(result, width=120, sort_dicts=True) + '\n'+suffix, encoding='utf8')
     report = dict(schema=result['schema'], input_sha256=result['input_sha256'],
         output_sha256=sha(path), images={d: dict(profile=v['profile'], roles=len(v['roles']),
         protocols=len(v['protocols'])) for d, v in result['images'].items()}, qualification_granted=False)

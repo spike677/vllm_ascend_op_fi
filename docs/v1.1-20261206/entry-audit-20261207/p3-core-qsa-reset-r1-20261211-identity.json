@@ -1,0 +1,118 @@
+{
+  "candidate": {
+    "candidate": "p3-core-qsa-reset-r1-20261211",
+    "published": false,
+    "frozen": false,
+    "files": 565,
+    "source_manifest_sha256": "9a6c1890646e8126e67f85d470b9a571fe72a7b1463d5954a367a53cceb3a253",
+    "wheel_sha256": "a3e56f5613d7bf5cb12cc2cf3cc7e86260154494c45d4fd3abadb3988053ed7a",
+    "archive_sha256": "b2cd61b5678c47a3bfbe4cc3d7f16a5364efe520412484b75a715adb80a010a3"
+  },
+  "worktree_all_files_equal": true,
+  "files": 565,
+  "baseline": "22b61f47e3ddcb98b7d58d6e315a1153603a481d",
+  "preserved": {
+    "fault_injection/b3/reviewed_component_readers.py": "35c018ed9260593402956add249e9e9323a84d58ad32183d5360cc3e95821500",
+    "fault_injection/b3/runner_control.py": "8928bea61e134650dff0df1e3056427877c6bb9531ca3a8f4fd4951b6a31d010",
+    "fault_injection/b3/request_state_reset.py": "ca573e4e0e751c8dc0eea747b2c6e67b22e4a905430db94462b311cb1ef2dcac",
+    "fault_injection/b3/daily_recovery.py": "7034447614c75ff253b3e9f7f61544f7d332bc511370190aef453ec32309f730"
+  },
+  "installed_checks": {
+    "026": {
+      "sha256": "df0c21f6a121837b5fc176c2af4b931ac947ab9a4775fa1251184f7814ee3cd4",
+      "base_tests": 17,
+      "p3_core": {
+        "tests": 125,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 3.2167978060024325,
+        "test_selection": [
+          "test_qsa_state_reset",
+          "test_scope_batch1",
+          "test_shared_prepared",
+          "test_shared_prepared_runtime",
+          "test_rpc_integer_effects",
+          "test_kv_slot_access",
+          "test_b3_kv_framework",
+          "test_v2_sampling_boundary",
+          "test_component_registry",
+          "test_request_state_recovery",
+          "test_request_state_reset",
+          "test_recovery_ladder",
+          "test_worker_receipts",
+          "test_window_recovery",
+          "test_window_validation",
+          "test_reviewed_component_readers",
+          "test_model_roles",
+          "test_p3_role_observations",
+          "test_p3_role_trial",
+          "test_p3_effect_routes",
+          "test_p3_role_binding.BindingTests.test_three_sources_same_object_and_no_validation_grant",
+          "test_p3_role_binding.BindingTests.test_renamed_norm_is_discovered_and_ambiguous_candidates_not_selected",
+          "test_p3_role_binding.BindingTests.test_json_cannot_assert_pass_or_select_foreign_layer_or_wrong_geometry",
+          "test_p3_role_binding.BindingTests.test_renamed_activation_is_discovered_without_expert_fallback",
+          "test_p3_role_binding.BindingTests.test_quant_json_cannot_bypass_layout_and_int8_is_not_enough"
+        ],
+        "archive_replay_scope": "already covered locally; not copied into installed image"
+      }
+    },
+    "qwen4": {
+      "sha256": "f744716a1612889c617080000fe5d1e2888a76ff5c59a140efe133ec0e8505be",
+      "base_tests": 17,
+      "p3_core": {
+        "tests": 125,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 25.48671414097771,
+        "test_selection": [
+          "test_qsa_state_reset",
+          "test_scope_batch1",
+          "test_shared_prepared",
+          "test_shared_prepared_runtime",
+          "test_rpc_integer_effects",
+          "test_kv_slot_access",
+          "test_b3_kv_framework",
+          "test_v2_sampling_boundary",
+          "test_component_registry",
+          "test_request_state_recovery",
+          "test_request_state_reset",
+          "test_recovery_ladder",
+          "test_worker_receipts",
+          "test_window_recovery",
+          "test_window_validation",
+          "test_reviewed_component_readers",
+          "test_model_roles",
+          "test_p3_role_observations",
+          "test_p3_role_trial",
+          "test_p3_effect_routes",
+          "test_p3_role_binding.BindingTests.test_three_sources_same_object_and_no_validation_grant",
+          "test_p3_role_binding.BindingTests.test_renamed_norm_is_discovered_and_ambiguous_candidates_not_selected",
+          "test_p3_role_binding.BindingTests.test_json_cannot_assert_pass_or_select_foreign_layer_or_wrong_geometry",
+          "test_p3_role_binding.BindingTests.test_renamed_activation_is_discovered_without_expert_fallback",
+          "test_p3_role_binding.BindingTests.test_quant_json_cannot_bypass_layout_and_int8_is_not_enough"
+        ],
+        "archive_replay_scope": "already covered locally; not copied into installed image"
+      }
+    }
+  },
+  "qualification_granted": false,
+  "cpu": {
+    "sha256": "806b7f891866aca3f135e6fb4695735afe7ef3329f5bd20b7218e96122d482b1",
+    "status": "PASSED",
+    "tests": 948,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "skip_reasons": [
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image",
+      "Requires serving dependencies; run in no-device image"
+    ],
+    "seconds": 25.98499999998603,
+    "npu_verified": false,
+    "qualification_granted": false
+  }
+}

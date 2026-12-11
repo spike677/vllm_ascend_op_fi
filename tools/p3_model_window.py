@@ -22,6 +22,25 @@ def configure_args(args,model):
     result.append('--language-model-only')
     return result
 
+
+def cold_start(model, request, rpc, root, body):
+    """One non-injected Qwen4 compile warmup, outside qualification evidence."""
+    if model!='qwen4':return
+    from p3_live_checks import actual_members,audit_members
+    members=actual_members(rpc('group',{}))
+    before=rpc('audit',{});audit_members(before,members)
+    plan=dict(model=model,runs=1,timeout_seconds=600,injection=False,
+        counted_as_validation=False,reason='w47 first indexer compilation exceeded validation request timeout',
+        request=body,audit_before=before)
+    target=Path(root)/'cold-start-warmup.json'
+    target.write_text(json.dumps(plan,indent=2)+'\n')
+    result=request('/v1/completions',body,timeout=600)
+    plan['response']=result
+    target.write_text(json.dumps(plan,indent=2)+'\n')
+    if 'error' in result or not result.get('choices'):raise ValueError('QWEN4_COLD_START_GENERATION_FAILED')
+    after=rpc('audit',{});plan['audit_after']=after
+    target.write_text(json.dumps(plan,indent=2)+'\n');audit_members(after,members)
+
 def record(model,root):
     folder=Path(MODELS[model][0]);config=folder/'config.json';raw=config.read_bytes()
     value=json.loads(raw);architectures=value.get('architectures',[])

@@ -54,7 +54,7 @@ def main():
     source=ROOT/'tools/p3_full_profile_control_window.py';compile(source.read_bytes(),str(source),'exec');digest=sha(source)
     measurement={p.name:sha(p) for p in sorted((ROOT/'tools/p2_measurement').glob('*.py'))} if args.measure else {}
     if args.measure:assert set(measurement)=={'b3_effect.py','b3_effect_batch.py','b3_effect_policy.py'}
-    helpers={name:sha(ROOT/'tools'/name) for name in ('p3_model_window.py','daily_group_cases.py','daily_result_policy.py','p3_live_checks.py','p3-target-reference.json','p3_batch_diagnostic.py','p3_role_profiles.py','p3_docker_inventory.py','p3_instance_recovery.py','p3_isolated_trials.py')}
+    helpers={name:sha(ROOT/'tools'/name) for name in ('p3_request_originals.py','p3-request-originals.json.gz','p3-validation-originals.json.gz','p3_model_window.py','daily_group_cases.py','daily_result_policy.py','p3_live_checks.py','p3-target-reference.json','p3_batch_diagnostic.py','p3_role_profiles.py','p3_docker_inventory.py','p3_instance_recovery.py','p3_isolated_trials.py')}
     if args.group=='isolated':
         assert args.names and set(args.names)<= {'activation.nan','activation.zero'},'ISOLATED_SCOPE'
         helpers['p3-isolated-plan.json']=sha(ROOT/'tools/p3-isolated-plan.json')

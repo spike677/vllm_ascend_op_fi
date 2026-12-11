@@ -2845,12 +2845,1404 @@
     },
     "w42": {
       "state": {
-        "status": "STARTING",
+        "status": "PASSED",
         "started_at": "2026-12-11T08:01:24.616727+00:00",
         "container": "dcat-daily-w42",
         "source_manifest_sha256": "b0e78bbc76b132aee672b992b342172dcee1cf40eaf97b5e597a682feada91a8",
         "candidate": "p3-core-m2b-r5-20261211",
         "profile": "026",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T08:11:29.157871+00:00",
+        "elapsed_seconds": 604.5411656039942,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 64,
+        "step1_seconds": 319.7180344480148,
+        "selected_role_names": [
+          "quant.batch_scale_crowding",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "lm_head.vocabulary_collapse",
+          "kv.key_quant.fp8_coarse.head_post",
+          "kv.key_quant.fp8_coarse.head_pre",
+          "kv.key_quant.fp8_coarse.token_post",
+          "kv.key_quant.fp8_coarse.token_pre",
+          "kv.key_quant.int4.head_post",
+          "kv.key_quant.int4.head_pre",
+          "kv.key_quant.int4.token_post",
+          "kv.key_quant.int4.token_pre",
+          "attention.alias_write_loss",
+          "vision.compute_precision",
+          "vision.spatial_padding",
+          "vision.output_gain",
+          "norm.output_gain",
+          "lm_head.accumulation_precision",
+          "weight.sign_corruption",
+          "weight.requant_bias",
+          "projection.input_buffer_swap",
+          "vision.operand_quant",
+          "weight.scale_corruption",
+          "rope.position_row_swap",
+          "projection.nonfinite",
+          "sampling.noise_bias",
+          "attention.destination_misdirect",
+          "attention.denominator_proxy",
+          "activation.swiglu_precision",
+          "norm.variance_over",
+          "norm.variance_under",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "vision.input_quant",
+          "quant.rounding_bias",
+          "comm.allreduce_quant.entry",
+          "comm.allreduce_quant.native",
+          "matmul.accumulation_range",
+          "kv.misdirect.cross_block",
+          "kv.misdirect.in_block",
+          "kv.tail_corruption",
+          "rope.position_clip",
+          "mlp.contribution_loss",
+          "projection.input_attenuation",
+          "quant.saturation",
+          "activation.bitflip_exponent",
+          "activation.bitflip_sign",
+          "activation.inf",
+          "activation.nan",
+          "activation.precision",
+          "activation.random",
+          "activation.zero",
+          "kv.bitflip_exponent",
+          "kv.bitflip_sign",
+          "kv.nan",
+          "kv.precision",
+          "kv.random",
+          "kv.zero",
+          "logits.inf",
+          "logits.nan",
+          "logits.random",
+          "weight.bitflip_sign",
+          "weight.precision",
+          "weight.random",
+          "weight.zero"
+        ],
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "item": "logits.inf",
+        "role_trials_completed": 17,
+        "role_validated_count": 17,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [],
+        "ended_at": "2026-12-11T08:11:29.157843+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row14.key_floating_quant.head_post",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row15.alias_write_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row16.visual_compute_precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row18.norm_output",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row2.weight_bit_corruption",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row20.input_buffer_swap",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row22.position_row_swap",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row23.nonfinite_projection",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row24.sampling_noise_bias",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row3.activation_precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row38.communication_quant.entry",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row39.accumulation_range",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.activation.bitflip_exponent",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.logits.inf",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w42-originals.tar.gz",
+        "sha256": "93debea54290a353a95d4f33bd16303648327c091e6199a1eb2500c9191c2210",
+        "files": 197
+      }
+    },
+    "w43": {
+      "state": {
+        "status": "FAILED",
+        "started_at": "2026-12-11T08:13:45.939335+00:00",
+        "container": "dcat-daily-w43",
+        "source_manifest_sha256": "b0e78bbc76b132aee672b992b342172dcee1cf40eaf97b5e597a682feada91a8",
+        "candidate": "p3-core-m2b-r5-20261211",
+        "profile": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T08:22:08.282784+00:00",
+        "elapsed_seconds": 502.343470953987,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 63,
+        "step1_seconds": 332.8535558570002,
+        "selected_role_names": [
+          "quant.batch_scale_crowding",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "lm_head.vocabulary_collapse",
+          "kv.key_quant.fp8_coarse.head_post",
+          "kv.key_quant.fp8_coarse.head_pre",
+          "kv.key_quant.fp8_coarse.token_post",
+          "kv.key_quant.fp8_coarse.token_pre",
+          "kv.key_quant.int4.head_post",
+          "kv.key_quant.int4.head_pre",
+          "kv.key_quant.int4.token_post",
+          "kv.key_quant.int4.token_pre",
+          "attention.alias_write_loss",
+          "vision.compute_precision",
+          "vision.spatial_padding",
+          "vision.output_gain",
+          "norm.output_gain",
+          "lm_head.accumulation_precision",
+          "weight.sign_corruption",
+          "weight.requant_bias",
+          "projection.input_buffer_swap",
+          "vision.operand_quant",
+          "weight.scale_corruption",
+          "rope.position_row_swap",
+          "projection.nonfinite",
+          "sampling.noise_bias",
+          "attention.destination_misdirect",
+          "attention.denominator_proxy",
+          "activation.swiglu_precision",
+          "norm.variance_over",
+          "norm.variance_under",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "vision.input_quant",
+          "quant.rounding_bias",
+          "comm.allreduce_quant.entry",
+          "comm.allreduce_quant.native",
+          "matmul.accumulation_range",
+          "kv.misdirect.cross_block",
+          "kv.misdirect.in_block",
+          "kv.tail_corruption",
+          "rope.position_clip",
+          "mlp.contribution_loss",
+          "projection.input_attenuation",
+          "quant.saturation",
+          "activation.bitflip_exponent",
+          "activation.bitflip_sign",
+          "activation.inf",
+          "activation.nan",
+          "activation.precision",
+          "activation.random",
+          "activation.zero",
+          "kv.bitflip_exponent",
+          "kv.bitflip_sign",
+          "kv.nan",
+          "kv.precision",
+          "kv.random",
+          "kv.zero",
+          "logits.inf",
+          "logits.nan",
+          "logits.random",
+          "weight.bitflip_sign",
+          "weight.precision",
+          "weight.random",
+          "weight.zero"
+        ],
+        "phase": "role_trial",
+        "item": "weight.sign_corruption",
+        "first_error": "KeyError:'inject'",
+        "ended_at": "2026-12-11T08:22:08.282763+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row14.key_floating_quant.head_post",
+          "code": null,
+          "exit_code": 4,
+          "recovery_proven": null
+        },
+        {
+          "internal_name": "b3.row15.alias_write_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row16.visual_compute_precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row18.norm_output",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row2.weight_bit_corruption",
+          "code": "",
+          "exit_code": 5,
+          "recovery_proven": null
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w43-originals.tar.gz",
+        "sha256": "cf71c3d2f19ea95cdd1f51aae3bad29d09a72600c65714bf5ca39284bded2235",
+        "files": 139
+      }
+    },
+    "w44": {
+      "state": {
+        "status": "COMPLETED_WITH_ROLE_FAILURES",
+        "started_at": "2026-12-11T08:27:53.454214+00:00",
+        "container": "dcat-daily-w44",
+        "source_manifest_sha256": "b0e78bbc76b132aee672b992b342172dcee1cf40eaf97b5e597a682feada91a8",
+        "candidate": "p3-core-m2b-r5-20261211",
+        "profile": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T08:36:35.564557+00:00",
+        "elapsed_seconds": 522.1103638480126,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 63,
+        "step1_seconds": 317.9380516629899,
+        "selected_role_names": [
+          "kv.key_quant.int4.token_post",
+          "projection.input_buffer_swap",
+          "rope.position_row_swap",
+          "projection.nonfinite",
+          "sampling.noise_bias",
+          "activation.swiglu_precision",
+          "comm.allreduce_quant.entry",
+          "matmul.accumulation_range",
+          "mlp.contribution_loss",
+          "activation.bitflip_exponent",
+          "logits.inf"
+        ],
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "item": "logits.inf",
+        "role_trials_completed": 11,
+        "role_validated_count": 10,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [
+          "sampling.noise_bias"
+        ],
+        "ended_at": "2026-12-11T08:36:35.564533+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row14.key_integer_quant.token_post",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row20.input_buffer_swap",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row22.position_row_swap",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row23.nonfinite_projection",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row3.activation_precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row38.communication_quant.entry",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row39.accumulation_range",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.activation.bitflip_exponent",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.logits.inf",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w44-originals.tar.gz",
+        "sha256": "7988db97b43d2443ef4afede15a7e6b1d89187e91f3db9681cbffc30b429d07b",
+        "files": 159
+      }
+    },
+    "w45": {
+      "state": {
+        "status": "COMPLETED_WITH_ROLE_FAILURES",
+        "started_at": "2026-12-11T08:39:26.771814+00:00",
+        "container": "dcat-daily-w45",
+        "source_manifest_sha256": "b1b6805fd114183d15fb0f20dbe6736f6961e65a1ef9c380872c7a4f4989dffc",
+        "candidate": "p3-core-m3-r2-20261211",
+        "profile": "qwen4",
+        "model": "qwen38",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T08:49:50.480257+00:00",
+        "elapsed_seconds": 623.7084671540069,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 63,
+        "step1_seconds": 327.58850197601714,
+        "selected_role_names": [
+          "quant.batch_scale_crowding",
+          "lm_head.vocabulary_collapse",
+          "kv.key_quant.int4.token_post",
+          "attention.alias_write_loss",
+          "vision.compute_precision",
+          "norm.output_gain",
+          "weight.sign_corruption",
+          "projection.input_buffer_swap",
+          "rope.position_row_swap",
+          "projection.nonfinite",
+          "sampling.noise_bias",
+          "activation.swiglu_precision",
+          "comm.allreduce_quant.entry",
+          "matmul.accumulation_range",
+          "mlp.contribution_loss",
+          "activation.bitflip_exponent",
+          "logits.inf"
+        ],
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "item": "logits.inf",
+        "role_trials_completed": 17,
+        "role_validated_count": 16,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [
+          "sampling.noise_bias"
+        ],
+        "ended_at": "2026-12-11T08:49:50.480191+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row14.key_integer_quant.token_post",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row15.alias_write_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row16.visual_compute_precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row18.norm_output",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row2.weight_bit_corruption",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row20.input_buffer_swap",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row22.position_row_swap",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row23.nonfinite_projection",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row3.activation_precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row38.communication_quant.entry",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row39.accumulation_range",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.activation.bitflip_exponent",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.logits.inf",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w45-originals.tar.gz",
+        "sha256": "cec8ddc33733de56cfe4515d0e158a2c4a83e83083fe5f725ad402039e1c0f81",
+        "files": 196
+      }
+    },
+    "w46": {
+      "state": {
+        "status": "PASSED",
+        "started_at": "2026-12-11T08:54:13.472096+00:00",
+        "container": "dcat-daily-w46",
+        "source_manifest_sha256": "b1b6805fd114183d15fb0f20dbe6736f6961e65a1ef9c380872c7a4f4989dffc",
+        "candidate": "p3-core-m3-r2-20261211",
+        "profile": "026",
+        "model": "qwen38",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T09:04:22.093331+00:00",
+        "elapsed_seconds": 608.6212596340047,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 64,
+        "step1_seconds": 319.72287127000163,
+        "selected_role_names": [
+          "quant.batch_scale_crowding",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "lm_head.vocabulary_collapse",
+          "kv.key_quant.fp8_coarse.head_post",
+          "kv.key_quant.fp8_coarse.head_pre",
+          "kv.key_quant.fp8_coarse.token_post",
+          "kv.key_quant.fp8_coarse.token_pre",
+          "kv.key_quant.int4.head_post",
+          "kv.key_quant.int4.head_pre",
+          "kv.key_quant.int4.token_post",
+          "kv.key_quant.int4.token_pre",
+          "attention.alias_write_loss",
+          "vision.compute_precision",
+          "vision.spatial_padding",
+          "vision.output_gain",
+          "norm.output_gain",
+          "lm_head.accumulation_precision",
+          "weight.sign_corruption",
+          "weight.requant_bias",
+          "projection.input_buffer_swap",
+          "vision.operand_quant",
+          "weight.scale_corruption",
+          "rope.position_row_swap",
+          "projection.nonfinite",
+          "sampling.noise_bias",
+          "attention.destination_misdirect",
+          "attention.denominator_proxy",
+          "activation.swiglu_precision",
+          "norm.variance_over",
+          "norm.variance_under",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "vision.input_quant",
+          "quant.rounding_bias",
+          "comm.allreduce_quant.entry",
+          "comm.allreduce_quant.native",
+          "matmul.accumulation_range",
+          "kv.misdirect.cross_block",
+          "kv.misdirect.in_block",
+          "kv.tail_corruption",
+          "rope.position_clip",
+          "mlp.contribution_loss",
+          "projection.input_attenuation",
+          "quant.saturation",
+          "activation.bitflip_exponent",
+          "activation.bitflip_sign",
+          "activation.inf",
+          "activation.nan",
+          "activation.precision",
+          "activation.random",
+          "activation.zero",
+          "kv.bitflip_exponent",
+          "kv.bitflip_sign",
+          "kv.nan",
+          "kv.precision",
+          "kv.random",
+          "kv.zero",
+          "logits.inf",
+          "logits.nan",
+          "logits.random",
+          "weight.bitflip_sign",
+          "weight.precision",
+          "weight.random",
+          "weight.zero"
+        ],
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "item": "logits.inf",
+        "role_trials_completed": 17,
+        "role_validated_count": 17,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [],
+        "ended_at": "2026-12-11T09:04:22.093287+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row14.key_floating_quant.head_post",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row15.alias_write_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row16.visual_compute_precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row18.norm_output",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row2.weight_bit_corruption",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row20.input_buffer_swap",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row22.position_row_swap",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row23.nonfinite_projection",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row24.sampling_noise_bias",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row3.activation_precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row38.communication_quant.entry",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row39.accumulation_range",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.activation.bitflip_exponent",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.logits.inf",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w46-originals.tar.gz",
+        "sha256": "55ab57b81aeb4e53cfb44fca0dda829f30ce51fe4bfb9f90bc387f72d3001f5c",
+        "files": 198
+      }
+    },
+    "w47": {
+      "state": {
+        "status": "COMPLETED_WITH_ROLE_FAILURES",
+        "started_at": "2026-12-11T09:06:37.056263+00:00",
+        "container": "dcat-daily-w47",
+        "source_manifest_sha256": "b1b6805fd114183d15fb0f20dbe6736f6961e65a1ef9c380872c7a4f4989dffc",
+        "candidate": "p3-core-m3-r2-20261211",
+        "profile": "qwen4",
+        "model": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T09:17:20.334983+00:00",
+        "elapsed_seconds": 643.2787443590059,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 21,
+        "step1_seconds": 503.0067731360032,
+        "selected_role_names": [
+          "quant.saturation"
+        ],
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "item": "quant.saturation",
+        "role_trials_completed": 1,
+        "role_validated_count": 0,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [
+          "quant.saturation"
+        ],
+        "ended_at": "2026-12-11T09:17:20.334956+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row9.quant_saturation",
+          "code": "B3_GENERATION_REJECTED:{'error': {'message': 'Client disconnected', 'type': 'BadRequestError', 'param': None, 'code': 400}}",
+          "exit_code": 4,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w47-originals.tar.gz",
+        "sha256": "fcbb28d88ca7fbdc645fbe60b6112cc2149d435afd85bcf8eedc57a430fcb032",
+        "files": 100
+      }
+    },
+    "w48": {
+      "state": {
+        "status": "COMPLETED_WITH_ROLE_FAILURES",
+        "started_at": "2026-12-11T09:20:11.049969+00:00",
+        "container": "dcat-daily-w48",
+        "source_manifest_sha256": "b1b6805fd114183d15fb0f20dbe6736f6961e65a1ef9c380872c7a4f4989dffc",
+        "candidate": "p3-core-m3-r2-20261211",
+        "profile": "qwen4",
+        "model": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T09:33:49.859972+00:00",
+        "elapsed_seconds": 818.810026148014,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 21,
+        "step1_seconds": 463.6326188899984,
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "selected_role_names": [
+          "quant.saturation"
+        ],
+        "item": "quant.saturation",
+        "role_trials_completed": 1,
+        "role_validated_count": 0,
+        "role_rebuilt_count": 1,
+        "role_failed_names": [
+          "quant.saturation"
+        ],
+        "ended_at": "2026-12-11T09:33:49.859947+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row9.quant_saturation",
+          "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+          "exit_code": 5,
+          "recovery_proven": false
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w48-originals.tar.gz",
+        "sha256": "4a6b0144b2caf46ab4e6adeb7d5a462bd6470f1f5a93dfadf8e5e3a495d247ef",
+        "files": 111
+      }
+    },
+    "w49": {
+      "state": {
+        "status": "COMPLETED_WITH_ROLE_FAILURES",
+        "started_at": "2026-12-11T09:39:02.917079+00:00",
+        "container": "dcat-daily-w49",
+        "source_manifest_sha256": "152dd67e49307bbd56482ef1e88f228ffc705bcd53bb9fd32b5902c1946437bc",
+        "candidate": "p3-core-scope1-r2-20261211",
+        "profile": "026",
+        "model": "qwen38",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [],
+        "remaining_names": [],
+        "heartbeat": "2026-12-11T09:48:58.163567+00:00",
+        "elapsed_seconds": 595.2465132829966,
+        "role_only": true,
+        "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+        "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+        "available_names": 61,
+        "step1_seconds": 320.5761057480122,
+        "phase": "ROLE_CHECKS_COMPLETE",
+        "selected_role_names": [
+          "quant.batch_scale_crowding",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "lm_head.vocabulary_collapse",
+          "kv.key_quant.fp8_coarse.head_post",
+          "kv.key_quant.fp8_coarse.head_pre",
+          "kv.key_quant.fp8_coarse.token_post",
+          "kv.key_quant.fp8_coarse.token_pre",
+          "kv.key_quant.int4.head_post",
+          "kv.key_quant.int4.head_pre",
+          "kv.key_quant.int4.token_post",
+          "kv.key_quant.int4.token_pre",
+          "attention.alias_write_loss",
+          "vision.compute_precision",
+          "vision.spatial_padding",
+          "vision.output_gain",
+          "norm.output_gain",
+          "lm_head.accumulation_precision",
+          "weight.sign_corruption",
+          "weight.requant_bias",
+          "projection.input_buffer_swap",
+          "vision.operand_quant",
+          "weight.scale_corruption",
+          "rope.position_row_swap",
+          "projection.nonfinite",
+          "sampling.noise_bias",
+          "attention.destination_misdirect",
+          "attention.denominator_proxy",
+          "activation.swiglu_precision",
+          "norm.variance_over",
+          "norm.variance_under",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "vision.input_quant",
+          "quant.rounding_bias",
+          "comm.allreduce_quant.entry",
+          "comm.allreduce_quant.native",
+          "matmul.accumulation_range",
+          "kv.misdirect.cross_block",
+          "kv.misdirect.in_block",
+          "kv.tail_corruption",
+          "rope.position_clip",
+          "mlp.contribution_loss",
+          "projection.input_attenuation",
+          "quant.saturation",
+          "activation.bitflip_exponent",
+          "activation.bitflip_sign",
+          "activation.inf",
+          "activation.nan",
+          "activation.precision",
+          "activation.random",
+          "activation.zero",
+          "kv.bitflip_exponent",
+          "kv.bitflip_sign",
+          "kv.nan",
+          "kv.precision",
+          "kv.random",
+          "kv.zero",
+          "logits.inf",
+          "logits.nan",
+          "logits.random",
+          "weight.bitflip_sign",
+          "weight.precision",
+          "weight.random",
+          "weight.zero"
+        ],
+        "item": "logits.inf",
+        "role_trials_completed": 17,
+        "role_validated_count": 15,
+        "role_rebuilt_count": 0,
+        "role_failed_names": [
+          "rope.position_row_swap",
+          "sampling.noise_bias"
+        ],
+        "ended_at": "2026-12-11T09:48:58.163542+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [
+        {
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row14.key_floating_quant.head_post",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row15.alias_write_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row16.visual_compute_precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row18.norm_output",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row2.weight_bit_corruption",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row20.input_buffer_swap",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row23.nonfinite_projection",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row3.activation_precision",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row38.communication_quant.entry",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row39.accumulation_range",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.activation.bitflip_exponent",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        },
+        {
+          "internal_name": "generic.logits.inf",
+          "code": "P3_ROLE_VALIDATED",
+          "exit_code": 0,
+          "recovery_proven": true
+        }
+      ],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w49-originals.tar.gz",
+        "sha256": "bf654683322a006cad4b65cf25531be0eb2a5583221ce80b4f0ab790392f8866",
+        "files": 205
+      }
+    },
+    "w50": {
+      "state": {
+        "status": "FAILED",
+        "started_at": "2026-12-11T09:50:42.605287+00:00",
+        "container": "dcat-daily-w50",
+        "source_manifest_sha256": "9a6c1890646e8126e67f85d470b9a571fe72a7b1463d5954a367a53cceb3a253",
+        "candidate": "p3-core-qsa-reset-r1-20261211",
+        "profile": "qwen4",
+        "model": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [
+          "activation.swiglu_precision",
+          "mlp.contribution_loss",
+          "norm.output_gain",
+          "projection.nonfinite",
+          "norm.variance_over",
+          "norm.variance_under",
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent",
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "remaining_names": [
+          "activation.swiglu_precision",
+          "mlp.contribution_loss",
+          "norm.output_gain",
+          "projection.nonfinite",
+          "norm.variance_over",
+          "norm.variance_under",
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent",
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "heartbeat": "2026-12-11T09:50:47.871234+00:00",
+        "elapsed_seconds": 5.265969027997926,
+        "first_error": "FileNotFoundError:[Errno 2] No such file or directory: '/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a19/SHA256SUMS.json'",
+        "ended_at": "2026-12-11T09:50:47.871213+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w50-originals.tar.gz",
+        "sha256": "fb7739a4f365b8e41d7614259b8e4d54c45d95d5372e55f29ff57e5605c2adb2",
+        "files": 9
+      }
+    },
+    "w51": {
+      "state": {
+        "status": "FAILED",
+        "started_at": "2026-12-11T09:55:01.555593+00:00",
+        "container": "dcat-daily-w51",
+        "source_manifest_sha256": "9a6c1890646e8126e67f85d470b9a571fe72a7b1463d5954a367a53cceb3a253",
+        "candidate": "p3-core-qsa-reset-r1-20261211",
+        "profile": "qwen4",
+        "model": "qwen4",
+        "window_closed": true,
+        "isolation_removed": true,
+        "max_window_seconds": 7200,
+        "fault_active": false,
+        "completed": [],
+        "failed_items": [],
+        "cards": [
+          2,
+          5
+        ],
+        "measure_validation4": false,
+        "group": "roles",
+        "planned_names": [
+          "activation.swiglu_precision",
+          "mlp.contribution_loss",
+          "norm.output_gain",
+          "projection.nonfinite",
+          "norm.variance_over",
+          "norm.variance_under",
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent",
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "remaining_names": [
+          "activation.swiglu_precision",
+          "mlp.contribution_loss",
+          "norm.output_gain",
+          "projection.nonfinite",
+          "norm.variance_over",
+          "norm.variance_under",
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent",
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "heartbeat": "2026-12-11T09:55:08.724837+00:00",
+        "elapsed_seconds": 7.16926510099438,
+        "first_error": "FileNotFoundError:[Errno 2] No such file or directory: '/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a19/SHA256SUMS.json'",
+        "ended_at": "2026-12-11T09:55:08.724807+00:00"
+      },
+      "items": [],
+      "raw_role_receipts": [],
+      "independent_review_pending": true,
+      "independent_review_sha256": null,
+      "independent_status": null,
+      "isolated_progress": [],
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/daily-20261209/w51-originals.tar.gz",
+        "sha256": "f430847784c0faccc2a4f5a17a36f9ca876cb8cf31a525deffaf60943328107c",
+        "files": 10
+      }
+    },
+    "w52": {
+      "state": {
+        "status": "STARTING",
+        "started_at": "2026-12-11T09:58:55.742028+00:00",
+        "container": "dcat-daily-w52",
+        "source_manifest_sha256": "9a6c1890646e8126e67f85d470b9a571fe72a7b1463d5954a367a53cceb3a253",
+        "candidate": "p3-core-qsa-reset-r1-20261211",
+        "profile": "qwen4",
+        "model": "qwen4",
         "window_closed": false,
         "isolation_removed": false,
         "max_window_seconds": 7200,
@@ -2865,8 +4257,8 @@
         "group": "roles",
         "planned_names": [],
         "remaining_names": [],
-        "heartbeat": "2026-12-11T08:04:52.454102+00:00",
-        "elapsed_seconds": 207.83741778699914,
+        "heartbeat": "2026-12-11T10:02:01.660006+00:00",
+        "elapsed_seconds": 185.91801791999023,
         "role_only": true
       },
       "items": [],
@@ -2879,5 +4271,5 @@
     }
   },
   "qualification_granted": false,
-  "updated_at": "2026-12-11T16:04:05.645070+08:00"
+  "updated_at": "2026-12-11T18:01:15.508611+08:00"
 }

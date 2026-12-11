@@ -1,0 +1,735 @@
+{
+  "schema": "dcat.scope-audit.v1",
+  "source_commit": "59c4e612458b98f14cb7919c782594feecf963e4",
+  "rows": [
+    {
+      "id": "mla_recipes",
+      "category": "C",
+      "path": "fault_injection/b3/mla_admission.py",
+      "sha256": "ccb1fd246b14d9d7dad088f4452e5a2e9dce0e5ad6fd3e0380191d94a8d1d473",
+      "locations": [
+        {
+          "line": 6,
+          "text": "INITIAL_RECIPES=frozenset(('b3.row18.norm_output','b3.row22.position_row_swap','b3.row39.accumulation_range'))"
+        },
+        {
+          "line": 15,
+          "text": "if name not in INITIAL_RECIPES:raise ValueError('V11_MLA_OUTSIDE_INITIAL_THREE_RECIPE_SCOPE')"
+        }
+      ],
+      "old_scope": "MLA model: all but three recipes refused",
+      "actual_cause": "Historical V2-Lite three-recipe test scope",
+      "target_scope": "Delete model-wide allowlist; each fault uses its component conditions",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "mla_topology",
+      "category": "B",
+      "path": "fault_injection/b3/mla_admission.py",
+      "sha256": "ccb1fd246b14d9d7dad088f4452e5a2e9dce0e5ad6fd3e0380191d94a8d1d473",
+      "locations": [
+        {
+          "line": 16,
+          "text": "if len(runtime.group.members)!=2:raise ValueError('V11_MLA_INITIAL_TP2_REQUIRED')"
+        },
+        {
+          "line": 18,
+          "text": "if stored(parallel,'enable_expert_parallel') is not False:raise ValueError('V11_MLA_EP_DISABLED_PROOF_REQUIRED')"
+        },
+        {
+          "line": 20,
+          "text": "raise ValueError('V11_MLA_CP1_REQUIRED')"
+        },
+        {
+          "line": 24,
+          "text": "raise ValueError('V11_MLA_LAYER_LAYOUT_UNREVIEWED')"
+        }
+      ],
+      "old_scope": "MLA model: TP2, EP off, CP1, no indexer",
+      "actual_cause": "Attention projection/cache/rotary layout and group dependencies",
+      "target_scope": "Check only affected attention component; unrelated Norm/logits/MLP unaffected",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "mla_source",
+      "category": "B",
+      "path": "fault_injection/b3/mla_admission.py",
+      "sha256": "ccb1fd246b14d9d7dad088f4452e5a2e9dce0e5ad6fd3e0380191d94a8d1d473",
+      "locations": [
+        {
+          "line": 26,
+          "text": "raise ValueError('V11_MLA_MODEL_SOURCE_CHANGED')"
+        }
+      ],
+      "old_scope": "All MLA recipes depend on one model source pin",
+      "actual_cause": "Relevant component implementation and wiring must be known",
+      "target_scope": "Use per-component source and producer/consumer evidence",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "group_count",
+      "category": "C",
+      "path": "fault_injection/b3/group.py",
+      "sha256": "d23040154cf0e018e478dcd2a4481d1f8bc1777382a0856f5c1f43665a8601ea",
+      "locations": [
+        {
+          "line": 34,
+          "text": "if len(self.members) == 2:"
+        },
+        {
+          "line": 38,
+          "text": "return dict(applicable=False, environment='TOPOLOGY_VALIDATION_REQUIRED', state='unknown', qualified=False,"
+        },
+        {
+          "line": 39,
+          "text": "reason='TOPOLOGY_VALIDATION_REQUIRED:' + kind)"
+        }
+      ],
+      "old_scope": "Four sharding classes refuse N != 2",
+      "actual_cause": "Actual partition and group facts required",
+      "target_scope": "Any N with verified shards/groups; prior TP2 testing is a label",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "group_frame",
+      "category": "B",
+      "path": "fault_injection/b3/group.py",
+      "sha256": "d23040154cf0e018e478dcd2a4481d1f8bc1777382a0856f5c1f43665a8601ea",
+      "locations": [
+        {
+          "line": 63,
+          "text": "return dict(apply=False, reason='MULTI_REQUEST_OWNED_REGION_SKIPPED', accounting='frame')"
+        }
+      ],
+      "old_scope": "Whole multi-request frame skipped for vocabulary/KV",
+      "actual_cause": "Target request row ownership",
+      "target_scope": "Resolve exact request rows/slots; preserve unrelated rows",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "group_control",
+      "category": "B",
+      "path": "fault_injection/b3/group.py",
+      "sha256": "d23040154cf0e018e478dcd2a4481d1f8bc1777382a0856f5c1f43665a8601ea",
+      "locations": [
+        {
+          "line": 67,
+          "text": "def actual_group(worker):"
+        }
+      ],
+      "old_scope": "Control and audit cover TP only",
+      "actual_cause": "All deployment Workers must acknowledge",
+      "target_scope": "Separate deployment-control roster/exchange from tensor-parallel data group",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "kv_observer",
+      "category": "B",
+      "path": "fault_injection/b3/kv_backend_observer.py",
+      "sha256": "027195bd3f06bc521806b5c6a0045d3572eece114c73137d5e00a52852ce49c5",
+      "locations": [
+        {
+          "line": 63,
+          "text": "require(len(ids)==1 and ids[0] in self.runtime.kv_notices,'KV_BACKEND_SINGLE_LIVE_TICKET')"
+        },
+        {
+          "line": 80,
+          "text": "require(len(table)==len(lengths)==1,'KV_BACKEND_SINGLE_REQUEST_METADATA')"
+        }
+      ],
+      "old_scope": "Only one request observed",
+      "actual_cause": "Map rows, block tables and per-request notices",
+      "target_scope": "One joined record per request, no whole-frame skip",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "mla_rope_requests",
+      "category": "B",
+      "path": "fault_injection/b3/mla_rope.py",
+      "sha256": "94a057ac17c3d1a2adcfa416ced9c00ba3e9ebc48252e51fda9a8910cff345fb",
+      "locations": [
+        {
+          "line": 37,
+          "text": "if len(request_ids)!=1:raise ValueError('V11_MLA_SINGLE_REQUEST_REQUIRED')"
+        },
+        {
+          "line": 40,
+          "text": "raise ValueError('V11_MLA_MIXED_FRAME_UNREVIEWED')"
+        }
+      ],
+      "old_scope": "Only single prefill/decode frame",
+      "actual_cause": "Each actual rotary row must map to request/position",
+      "target_scope": "Use metadata row partitions; transform only selected request rows",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "score_request",
+      "category": "B",
+      "path": "fault_injection/b3/measurement.py",
+      "sha256": "e9c9cdc83d504f66366cdb313fe44d1df33375b70a08a0815fe2a93dca0b3974",
+      "locations": [
+        {
+          "line": 12,
+          "text": "if len(matched)!=1:raise ValueError('B3_SCORE_EXACT_SINGLE_REQUEST_REQUIRED')"
+        }
+      ],
+      "old_scope": "Prefix matching requires one stored request",
+      "actual_cause": "Scoring must identify one concrete request choice",
+      "target_scope": "Allow exact request key in a batch; reject ambiguous prefix unless choice specified",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "attention_protocol",
+      "category": "B",
+      "path": "fault_injection/b3/attention.py",
+      "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de",
+      "locations": [
+        {
+          "line": 9,
+          "text": "if type(impl).__name__!='AscendAttentionBackendImpl' or getattr(impl,'sliding_window',None) is not None or getattr(impl,'sinks',None) is not None:"
+        },
+        {
+          "line": 10,
+          "text": "raise ValueError('B3_FULL_CAUSAL_ATTENTION_REQUIRED')"
+        }
+      ],
+      "old_scope": "Exact class and full-causal checks govern whole recipe",
+      "actual_cause": "Backend method/operand protocol and causal semantics per layer",
+      "target_scope": "Source-bound protocol adapter; unsupported layer excluded with reason",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "runtime_layers",
+      "category": "B",
+      "path": "fault_injection/b3/runtime.py",
+      "sha256": "17548e178f93c56a3b70787303b293299c5d367ebd9a0a4af988e594a3c7fdaf",
+      "locations": [
+        {
+          "line": 296,
+          "text": "for _,m in pairs:validate(m,definition['handler'])"
+        },
+        {
+          "line": 322,
+          "text": "for _,m in pairs:validate(self,m.impl)"
+        },
+        {
+          "line": 327,
+          "text": "'B3_KV_BACKEND_ADAPTER_REQUIRED')"
+        },
+        {
+          "line": 329,
+          "text": "for _,m in pairs:validate(self,m.impl)"
+        }
+      ],
+      "old_scope": "Any invalid attention layer rejects all targets",
+      "actual_cause": "Per-layer consumer/cache protocol",
+      "target_scope": "Filter each layer and retain structured exclusions",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "runtime_kv_requests",
+      "category": "B",
+      "path": "fault_injection/b3/runtime.py",
+      "sha256": "17548e178f93c56a3b70787303b293299c5d367ebd9a0a4af988e594a3c7fdaf",
+      "locations": [
+        {
+          "line": 735,
+          "text": "if len(self.request_ids) != 1:"
+        }
+      ],
+      "old_scope": "Multi-request KV writer skipped",
+      "actual_cause": "Per-request notice/slot/restoration ownership",
+      "target_scope": "Join each request; one original writer invocation and per-request ledger",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "binding_model",
+      "category": "B",
+      "path": "fault_injection/b3/component_registry.py",
+      "sha256": "3998171b8c6b4b9fc1fd6c7da150729f4532bca284517b093b77df1192c701c1",
+      "locations": [
+        {
+          "line": 33,
+          "text": "raise UnreviewedPath('M2_ARCHITECTURE_WIRING_REQUIRED:'+model_name)"
+        }
+      ],
+      "old_scope": "Unregistered model class refuses every component",
+      "actual_cause": "Source-reviewed composition needed per fault",
+      "target_scope": "Common composition gate per fault; model name not the criterion",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "binding_empty",
+      "category": "B",
+      "path": "fault_injection/b3/role_binding.py",
+      "sha256": "bbdec3a04422daf579f3e3f6c37c46b44b2ee1d01fa6fa68ccccb46ce5f429b8",
+      "locations": [
+        {
+          "line": 180,
+          "text": "if not result:"
+        },
+        {
+          "line": 185,
+          "text": "raise ValueError('B3_SEMANTIC_ROLE_UNRESOLVED')"
+        }
+      ],
+      "old_scope": "Missing role refuses its recipe",
+      "actual_cause": "No matching target or ambiguous binding",
+      "target_scope": "Retain per-fault refusal; do not escalate to model-wide refusal",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "decoder_empty",
+      "category": "B",
+      "path": "fault_injection/b3/model_roles.py",
+      "sha256": "930a12afe09d286adb1aecaf95c4ab1ea73df5bae83724740ed975d069d59ead",
+      "locations": [
+        {
+          "line": 29,
+          "text": "raise ValueError('B3_DECODER_ADAPTER_REQUIRED')"
+        }
+      ],
+      "old_scope": "No decoder.layers aborts entire catalogue",
+      "actual_cause": "Decoder roles missing; other roles may exist",
+      "target_scope": "Missing decoder affects decoder roles only",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "prefix",
+      "category": "B",
+      "path": "dcatpfi_tools/b3_serve.py",
+      "sha256": "0292d15e8c4601fd99315b2ab0c2f79daecb6cedb1cf39d6499094b894ffd9f1",
+      "locations": [
+        {
+          "line": 173,
+          "text": "if args.host!='127.0.0.1' or args.enable_prefix_caching:raise ValueError('B3_PRIVATE_PREFIX_DISABLED_REQUIRED')"
+        }
+      ],
+      "old_scope": "Prefix enabled refuses service startup",
+      "actual_cause": "Clean must reset prefix/request state",
+      "target_scope": "Allow prefix; use existing verified state reset and isolate if unproven",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "effect_ranks",
+      "category": "C",
+      "path": "dcatpfi_tools/effect_consistency.py",
+      "sha256": "89da837ea1b4b6a07ff8bfe7eff285ed9509feb7765be919b14f5bc17cfaaa46",
+      "locations": [
+        {
+          "line": 8,
+          "text": "if len(rows)!=2 or sorted(r.get('rank',-1) for r in rows)!=[0,1]:return None"
+        },
+        {
+          "line": 34,
+          "text": "if sorted(w.get('rank',-1) for w in workers)!=[0,1]:issues.append('EXACT_TP2_RANKS_REQUIRED')"
+        }
+      ],
+      "old_scope": "Effect review requires two ranks numbered 0,1",
+      "actual_cause": "Complete actual Worker roster and process identity",
+      "target_scope": "Use declared roster and unique identities; reject missing/duplicate Workers",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "equivalence_tp",
+      "category": "C",
+      "path": "dcatpfi_tools/equivalence.py",
+      "sha256": "ce019190a6c517859af5081a2f01e31d850005f771ff8c8cd2893050dfd3e37f",
+      "locations": [
+        {
+          "line": 26,
+          "text": "if type(value['tp']) is not int or value['tp']!=2 or value['eager'] is not True:"
+        },
+        {
+          "line": 27,
+          "text": "raise ValueError('EQUIVALENCE_V1_TP2_EAGER_REQUIRED')"
+        }
+      ],
+      "old_scope": "Equivalence requires TP2",
+      "actual_cause": "Same complete environment and eager execution",
+      "target_scope": "Any positive TP; compare full topology, retain eager requirement",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "row26_geometry",
+      "category": "B",
+      "path": "fault_injection/b3/native_row26_join.py",
+      "sha256": "308a157be184deb6a21879614100c308c54447cf7a666782cd9b9b79893d7c9d",
+      "locations": [
+        {
+          "line": 73,
+          "text": "require(b['proof']['source_columns']==3072 and b['proof']['residual_columns']==5120"
+        },
+        {
+          "line": 74,
+          "text": "and 0<f['rows']<=b['proof']['max_rows']==3276,'NATIVE26_PREFIX_LAYOUT')"
+        },
+        {
+          "line": 86,
+          "text": "native_proof=lease_chain(native,b['target'][0],f['rows']*5120*2)"
+        }
+      ],
+      "old_scope": "Only fault26 geometric ranges",
+      "actual_cause": "Fault geometry and real producer/consumer alignment",
+      "target_scope": "Read actual shape; keep fault-specific geometric relation",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "inventory_geometry",
+      "category": "B",
+      "path": "fault_injection/b3/capability_inventory.py",
+      "sha256": "6bbcf8dd05f0e11daa67ab98e592d096e8eaeda4642bcf46c4e4c67914555751",
+      "locations": [
+        {
+          "line": 286,
+          "text": "status = 'UNKNOWN' if hidden is None else 'PASS' if hidden == 5120 else 'FAIL'"
+        },
+        {
+          "line": 289,
+          "text": "evidence=dict(inventory_sha256=inventory['sha256'], actual=hidden, required=5120)))"
+        }
+      ],
+      "old_scope": "Inventory can mark fault26 unavailable",
+      "actual_cause": "Actual local width and residual alignment",
+      "target_scope": "Use actual geometry and expose affected fault only",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "native_requests",
+      "category": "B",
+      "path": "fault_injection/b3/native.py",
+      "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81",
+      "locations": [
+        {
+          "line": 142,
+          "text": "if len(r.request_ids)!=1:"
+        }
+      ],
+      "old_scope": "Native residual whole frame skipped",
+      "actual_cause": "Actual input/residual row mapping",
+      "target_scope": "Join request slices; preserve same one-call reader semantics",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "quant_requests",
+      "category": "B",
+      "path": "fault_injection/b3/quant.py",
+      "sha256": "62b7fcf2db734ffa0db1c6fdf9144ca3911d8b52802f8eecb45cf1c237e732cc",
+      "locations": [
+        {
+          "line": 67,
+          "text": "if len(self.r.request_ids)!=1:"
+        }
+      ],
+      "old_scope": "Residual input swap whole frame skipped",
+      "actual_cause": "Full residual/input mapping",
+      "target_scope": "Use per-request mapping and no collective desynchronization",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "pre_rope_requests",
+      "category": "B",
+      "path": "fault_injection/b3/rope.py",
+      "sha256": "1869555b04f6eb6f2e5bbd13d52773168fdba7465f95db2364bb772f50d099bd",
+      "locations": [
+        {
+          "line": 148,
+          "text": "if pre and len(r.request_ids)!=1:"
+        }
+      ],
+      "old_scope": "Pre-RoPE KV frame skipped",
+      "actual_cause": "Pre/post rotary row association",
+      "target_scope": "Join exact slices; leave other requests unchanged",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    },
+    {
+      "id": "deployment_foundation",
+      "category": "A",
+      "path": "fault_injection/b3/deployment_bindings.py",
+      "sha256": "da102ada6edd4430def2628f186492b7b26b6222b51bbf1edf485e3da2c8f955",
+      "locations": [
+        {
+          "line": 160,
+          "text": "state, reason = 'unknown', '需要 eager'"
+        },
+        {
+          "line": 164,
+          "text": "state, reason = 'unknown', 'FOUNDATION_UNPROVEN'"
+        }
+      ],
+      "old_scope": "Whole deployment before control and eager prerequisites",
+      "actual_cause": "Actual deployment-wide prerequisites",
+      "target_scope": "Retain; distinguish unsupported fault from unknown deployment",
+      "status": "AUDITED_PENDING_IMPLEMENTATION",
+      "implementation_commit": null
+    }
+  ],
+  "additional_static_candidates": [
+    {
+      "path": "fault_injection/b3/attention.py",
+      "line": 9,
+      "text": "if type(impl).__name__!='AscendAttentionBackendImpl' or getattr(impl,'sliding_window',None) is not None or getattr(impl,'sinks',None) is not None:"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 119,
+      "text": "if not refused:r.counts[0,0].add_(1);r.counts[0,1].add_(1)"
+    },
+    {
+      "path": "fault_injection/b3/component_rules.py",
+      "line": 437,
+      "text": "'boundary': 'AscendAttentionBackendImpl '"
+    },
+    {
+      "path": "fault_injection/b3/component_rules.py",
+      "line": 2314,
+      "text": "'boundary': 'AscendAttentionBackendImpl '"
+    },
+    {
+      "path": "fault_injection/b3/component_rules.py",
+      "line": 2470,
+      "text": "'boundary': 'AscendAttentionBackendImpl '"
+    },
+    {
+      "path": "fault_injection/b3/component_rules.py",
+      "line": 5165,
+      "text": "'boundary': 'AscendAttentionBackendImpl '"
+    },
+    {
+      "path": "fault_injection/b3/component_rules.py",
+      "line": 6402,
+      "text": "'boundary': 'AscendAttentionBackendImpl '"
+    },
+    {
+      "path": "fault_injection/b3/component_rules.py",
+      "line": 6554,
+      "text": "'boundary': 'AscendAttentionBackendImpl '"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 7,
+      "text": "TP2_ONLY = TOPOLOGY_SENSITIVE  # compatibility import; not an inapplicability classification"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 26,
+      "text": "if mode not in ('daily', 'acceptance') or kind not in GENERAL | TP2_ONLY:"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 35,
+      "text": "return dict(applicable=True, environment='TP2_CANDIDATE', state='available_unvalidated', qualified=False)"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 56,
+      "text": "if mode not in ('daily', 'acceptance') or kind not in GENERAL | TP2_ONLY:"
+    },
+    {
+      "path": "fault_injection/b3/kv_backend_observer.py",
+      "line": 80,
+      "text": "require(len(table)==len(lengths)==1,'KV_BACKEND_SINGLE_REQUEST_METADATA')"
+    },
+    {
+      "path": "fault_injection/b3/kv_route_contract.py",
+      "line": 6,
+      "text": "'forward_impl':('vllm_ascend.attention.attention_v1','AscendAttentionBackendImpl.forward_impl',"
+    },
+    {
+      "path": "fault_injection/b3/measurement.py",
+      "line": 12,
+      "text": "if len(matched)!=1:raise ValueError('B3_SCORE_EXACT_SINGLE_REQUEST_REQUIRED')"
+    },
+    {
+      "path": "fault_injection/b3/mla_admission.py",
+      "line": 1,
+      "text": "\"\"\"First MLA scope: three reviewed roles, TP2 with EP disabled.\"\"\""
+    },
+    {
+      "path": "fault_injection/b3/mla_admission.py",
+      "line": 16,
+      "text": "if len(runtime.group.members)!=2:raise ValueError('V11_MLA_INITIAL_TP2_REQUIRED')"
+    },
+    {
+      "path": "fault_injection/b3/mla_rope.py",
+      "line": 37,
+      "text": "if len(request_ids)!=1:raise ValueError('V11_MLA_SINGLE_REQUEST_REQUIRED')"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 142,
+      "text": "if len(r.request_ids)!=1:"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 67,
+      "text": "if len(self.r.request_ids)!=1:"
+    },
+    {
+      "path": "fault_injection/b3/reviewed_source_contracts.py",
+      "line": 2,
+      "text": "CONTRACTS = {'attention.backend': [{'description': {'entries': {'AscendAttentionBackendImpl.forward': {'calls': ['NotImplementedError',"
+    },
+    {
+      "path": "fault_injection/b3/reviewed_source_contracts.py",
+      "line": 14,
+      "text": "'AscendAttentionBackendImpl.forward_impl': {'calls': ['record_attention_compute_start',"
+    },
+    {
+      "path": "fault_injection/b3/reviewed_source_contracts.py",
+      "line": 21,
+      "text": "'local_dependencies': {'AscendAttentionBackendImpl': '6e137885ae4b7646e89abbd2d1b8356aae6279834c257be4d82ef4e70956d02b',"
+    },
+    {
+      "path": "fault_injection/b3/reviewed_source_contracts_030.py",
+      "line": 2,
+      "text": "CONTRACTS = {'attention.backend': [{'description': {'entries': {'AscendAttentionBackendImpl._reshape_and_cache_pcp': {'calls': ['RuntimeError',"
+    },
+    {
+      "path": "fault_injection/b3/reviewed_source_contracts_030.py",
+      "line": 11,
+      "text": "'AscendAttentionBackendImpl.forward': {'calls': ['NotImplementedError',"
+    },
+    {
+      "path": "fault_injection/b3/reviewed_source_contracts_030.py",
+      "line": 24,
+      "text": "'AscendAttentionBackendImpl.forward_impl': {'calls': ['attention_transfer_window',"
+    },
+    {
+      "path": "fault_injection/b3/reviewed_source_contracts_030.py",
+      "line": 31,
+      "text": "'AscendAttentionBackendImpl.reshape_and_cache': {'calls': ['DeviceOperator.reshape_and_cache',"
+    },
+    {
+      "path": "fault_injection/b3/reviewed_source_contracts_030.py",
+      "line": 39,
+      "text": "'local_dependencies': {'AscendAttentionBackendImpl': 'fe561bc870caf616d664a95d59fe14f1526d18ece8687e4f137a722f6924f4a3',"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 148,
+      "text": "if pre and len(r.request_ids)!=1:"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 326,
+      "text": "require(all(type(getattr(m, 'impl', None)).__name__ == 'AscendAttentionBackendImpl' for _, m in pairs),"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 735,
+      "text": "if len(self.request_ids) != 1:"
+    },
+    {
+      "path": "fault_injection/b3/sampling.py",
+      "line": 54,
+      "text": "r.counts[0,0].add_(1);r.counts[0,1].add_(1)"
+    },
+    {
+      "path": "fault_injection/b3/tp_execution_policy.py",
+      "line": 1,
+      "text": "\"\"\"TP2 no-DBO path guard, agreed by all ranks before the TP operation.\"\"\""
+    },
+    {
+      "path": "dcatpfi_tools/b3_serve.py",
+      "line": 173,
+      "text": "if args.host!='127.0.0.1' or args.enable_prefix_caching:raise ValueError('B3_PRIVATE_PREFIX_DISABLED_REQUIRED')"
+    },
+    {
+      "path": "dcatpfi_tools/consistency_gate.py",
+      "line": 61,
+      "text": "if sorted(r.get('rank',-1) for r in ranks)!=[0,1]:raise Refusal('CONSISTENCY_RECOVERY_RANKS')"
+    },
+    {
+      "path": "dcatpfi_tools/display_descriptions.py",
+      "line": 34,
+      "text": "'external.row38_entry_int8': ('通信入口INT8误差', '在TP通信入口进行INT8量化变换，观察归约误差。', '复用能力；通信入口变体', 'TP2、16token专用部署；与原生HCCL变体分列'),"
+    },
+    {
+      "path": "dcatpfi_tools/effect_consistency.py",
+      "line": 8,
+      "text": "if len(rows)!=2 or sorted(r.get('rank',-1) for r in rows)!=[0,1]:return None"
+    },
+    {
+      "path": "dcatpfi_tools/effect_consistency.py",
+      "line": 34,
+      "text": "if sorted(w.get('rank',-1) for w in workers)!=[0,1]:issues.append('EXACT_TP2_RANKS_REQUIRED')"
+    },
+    {
+      "path": "dcatpfi_tools/equivalence.py",
+      "line": 27,
+      "text": "raise ValueError('EQUIVALENCE_V1_TP2_EAGER_REQUIRED')"
+    },
+    {
+      "path": "dcatpfi_tools/product.py",
+      "line": 12,
+      "text": "# A real continuous TP2 status for one request already exceeds 1 MiB."
+    },
+    {
+      "path": "dcatpfi_tools/service_baseline.py",
+      "line": 16,
+      "text": "if sorted(w.get('rank',-1) for w in case.get('workers',[]))!=[0,1]:"
+    },
+    {
+      "path": "dcatpfi_tools/service_baseline.py",
+      "line": 68,
+      "text": "if sorted(w.get('rank',-1) for w in ranks)!=[0,1]:raise ValueError('SERVICE_BASELINE_RANKS_REQUIRED')"
+    },
+    {
+      "path": "dcatpfi_tools/service_baseline.py",
+      "line": 95,
+      "text": "if sorted(w.get('rank',-1) for w in out.get('workers',[]))!=[0,1]:"
+    },
+    {
+      "path": "dcatpfi_tools/service_baseline.py",
+      "line": 158,
+      "text": "verify_measurement(dict(record,expected_ranks=[0,1]),cycle,scope,base=base)"
+    },
+    {
+      "path": "dcatpfi_tools/service_baseline.py",
+      "line": 160,
+      "text": "if (sorted(r.get('rank', -1) for r in ranks) != [0, 1]"
+    },
+    {
+      "path": "dcatpfi_tools/service_baseline.py",
+      "line": 191,
+      "text": "if (sorted(r.get('rank',-1) for r in release)!=[0,1]"
+    },
+    {
+      "path": "dcatpfi_tools/service_baseline.py",
+      "line": 208,
+      "text": "if (sorted(r.get('rank',-1) for r in audit) != [0,1]"
+    },
+    {
+      "path": "dcatpfi_tools/service_baseline.py",
+      "line": 234,
+      "text": "if sorted(w.get('rank',-1) for w in final.get('workers',[]))!=[0,1]:"
+    }
+  ],
+  "scope": "Current P3 product and host; frozen historical release trees unchanged",
+  "static_candidates_are_not_all_defects": true,
+  "qualification_granted": false
+}

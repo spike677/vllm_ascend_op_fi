@@ -14,7 +14,8 @@ class RecoveryDirectoryTest(unittest.TestCase):
             root=Path(tmp)
             (root/'validation.json').write_text(json.dumps({'recipes':{'case':'text'},'profiles':{'text':{}}}))
             def save(name,value): (root/name).write_text(json.dumps(value))
-            async def recover(actions,members,boots,record):
+            async def recover(actions,members,boots,record,policy='state_reset_only'):
+                self.assertEqual(policy,'rebuild_once')
                 await record({'stage':'cleanup','members':list(members)})
                 return {'recovered':False,'mode':'UNRECOVERED'}
             with patch('dcatpfi_tools.b3_recovery_ladder.recover',new=recover):

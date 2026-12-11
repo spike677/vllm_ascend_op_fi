@@ -303,7 +303,8 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
         isolate(initial=True);time.sleep(3)
         npu=command(['npu-smi','info'],'npu-before.txt').stdout
         assert all('No running processes found in NPU %s'%i in npu for i in (2,5)),'NPU_NOT_IDLE'
-        all_records=(q.originals(tuple(m.NAMES)+tuple(q.NAMES),(set(m.NAMES)-{'activation.precision'})|q.A19)
+        from p3_request_originals import load as load_request_originals
+        all_records=(load_request_originals(helper_dir)
                      if group in ('r1','variants','roles','isolated') else grouped.originals(group))
         records={n:all_records[n] for n in names};w.save('c22-originals.json',records)
         first=dict(records[names[0]]['requests'][0]);first.pop('return_token_ids',None)
@@ -388,6 +389,9 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
                 source_manifest_sha256=SHA,contract_store_enabled=False,qualification_granted=False)
             w.save('daily-catalogue-report.json',summary)
             save('DAILY_CATALOGUE_READY',available_names=len(summary['available_public_names']),step1_seconds=time.monotonic()-start)
+            from p3_model_window import cold_start
+            save(phase='cold_start_warmup')
+            cold_start(model,w.request,m.rpc,root,first)
             import p3_live_checks
             remaining=(list(requested_names) if requested_names else list(names) if group=='variants'
                        else list(dict.fromkeys(v['public_name'] for v in REGISTRY['recipes'].values())))

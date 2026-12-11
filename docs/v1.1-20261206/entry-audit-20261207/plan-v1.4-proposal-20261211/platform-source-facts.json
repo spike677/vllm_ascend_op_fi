@@ -1,0 +1,1694 @@
+{
+  "schema": "dcat.platform-source-facts.v1",
+  "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "evidence_level": "S0",
+  "source_refs": {
+    "vllm_ascend/device/hardware_profile.py": {
+      "path": "vllm_ascend/device/hardware_profile.py",
+      "sha256": "9be7cc39920838a438ffc06535462a047ca9fcad2c01fc7de928069210721125"
+    },
+    "vllm_ascend/device/device_op.py": {
+      "path": "vllm_ascend/device/device_op.py",
+      "sha256": "3cf0a262953fe54beee3f86ab4bec8c7868fcc58731ef4a5d6dac92b0a2086a8"
+    }
+  },
+  "hardware": [
+    {
+      "hardware": "AscendDeviceType.A2",
+      "fields": {
+        "_device_type": "AscendDeviceType.A2",
+        "flash_attn_npu_3_models": "frozenset({FlashAttentionNpu3Model.MINIMAX, FlashAttentionNpu3Model.QWEN})",
+        "attention_backend_family": "AttentionBackendFamily.STANDARD",
+        "cpu_binding_mode": "CPUBindingMode.TOPO_AFFINITY",
+        "default_worker_cls": "_DEFAULT_WORKER_CLS",
+        "device_adaptor_family": "DeviceAdaptorFamily.STANDARD",
+        "device_addressing_mode": "DeviceAddressingMode.DIRECT",
+        "weight_layout_policy": "WeightLayoutPolicy.CONFIGURABLE",
+        "moe_comm_policy": "MoECommPolicy.CAPACITY_AND_EXPERT_DENSITY",
+        "quantization_backend_family": "QuantizationBackendFamily.STANDARD",
+        "native_weight_formats": "_INT4_WEIGHT_FORMATS",
+        "capabilities": "_STANDARD_CAPABILITIES | {HardwareCapability.FLASH_ATTN_NPU_3, HardwareCapability.MM_REDUCE_SCATTER_BF16, HardwareCapability.QWEN4EXP_HC_GATE_MIX_ROW_BLOCK, HardwareCapability.QWEN4EXP_TEXTGR_DECOMPOSED_NZ, HardwareCapability.RMS_NORM_CAST, HardwareCapability.NPU_TOP_K_TOP_P, HardwareCapability.CANN_MEGAMOE}"
+      },
+      "line": 441,
+      "path": "vllm_ascend/device/hardware_profile.py",
+      "sha256": "9be7cc39920838a438ffc06535462a047ca9fcad2c01fc7de928069210721125",
+      "adapter": "BaseDeviceAdaptor"
+    },
+    {
+      "hardware": "AscendDeviceType.A3",
+      "fields": {
+        "_device_type": "AscendDeviceType.A3",
+        "flash_attn_npu_3_models": "frozenset({FlashAttentionNpu3Model.MINIMAX, FlashAttentionNpu3Model.QWEN})",
+        "attention_backend_family": "AttentionBackendFamily.STANDARD",
+        "cpu_binding_mode": "CPUBindingMode.GLOBAL_SLICE",
+        "default_worker_cls": "_DEFAULT_WORKER_CLS",
+        "device_adaptor_family": "DeviceAdaptorFamily.STANDARD",
+        "device_addressing_mode": "DeviceAddressingMode.DUAL_CHIP_CARD",
+        "weight_layout_policy": "WeightLayoutPolicy.CONFIGURABLE",
+        "moe_comm_policy": "MoECommPolicy.FUSED_OR_CAPACITY",
+        "quantization_backend_family": "QuantizationBackendFamily.STANDARD",
+        "native_weight_formats": "_INT4_WEIGHT_FORMATS",
+        "capabilities": "_A3_CAPABILITIES | {HardwareCapability.CANN_MEGAMOE, HardwareCapability.CANN_MEGAMOE_SHARED_EXPERT_FUSION, HardwareCapability.FLASH_ATTN_NPU_3, HardwareCapability.MOE_DISPATCH_EXTRA_ARGS, HardwareCapability.NPU_TOP_K_TOP_P}"
+      },
+      "line": 470,
+      "path": "vllm_ascend/device/hardware_profile.py",
+      "sha256": "9be7cc39920838a438ffc06535462a047ca9fcad2c01fc7de928069210721125",
+      "adapter": "BaseDeviceAdaptor"
+    },
+    {
+      "hardware": "AscendDeviceType._310P",
+      "fields": {
+        "_device_type": "AscendDeviceType._310P",
+        "attention_backend_family": "AttentionBackendFamily.COMPATIBILITY",
+        "cpu_binding_mode": "CPUBindingMode.TOPO_AFFINITY",
+        "default_worker_cls": "'vllm_ascend._310p.worker_310p.NPUWorker310'",
+        "device_adaptor_family": "DeviceAdaptorFamily.COMPATIBILITY",
+        "device_addressing_mode": "DeviceAddressingMode.DIRECT",
+        "weight_layout_policy": "WeightLayoutPolicy.FORCE_NZ",
+        "moe_comm_policy": "MoECommPolicy.ALLGATHER",
+        "quantization_backend_family": "QuantizationBackendFamily.COMPATIBILITY",
+        "native_weight_formats": "_STANDARD_WEIGHT_FORMATS",
+        "capabilities": "frozenset({HardwareCapability.COMPATIBILITY_OP_IMPLEMENTATIONS, HardwareCapability.DISTRIBUTED_COMMUNICATION_ADAPTATION, HardwareCapability.FUSED_MOE_COMPATIBILITY, HardwareCapability.FUSED_SWIGLU_TUNING_ARGS, HardwareCapability.GDN_COMPATIBILITY, HardwareCapability.IRQ_CPU_RESERVATION, HardwareCapability.NPU_TOP_K_TOP_P, HardwareCapability.RC_DEVICE_DISCOVERY, HardwareCapability.RUNTIME_CUSTOM_OPS})"
+      },
+      "line": 491,
+      "path": "vllm_ascend/device/hardware_profile.py",
+      "sha256": "9be7cc39920838a438ffc06535462a047ca9fcad2c01fc7de928069210721125",
+      "adapter": "Ascend310PDeviceAdaptor"
+    },
+    {
+      "hardware": "AscendDeviceType.A5",
+      "fields": {
+        "_device_type": "AscendDeviceType.A5",
+        "flash_attn_npu_3_models": "frozenset({FlashAttentionNpu3Model.STEP5})",
+        "qwen4exp_hc_gate_mix_row_block_min_rows": "1024",
+        "dcp_head_scatter_mode": "DCP_HEAD_SCATTER_MULTI_ROW",
+        "requires_2d_nz_linear_input": "True",
+        "minimax_m3_gbsa_bf16_softmax_precision": "1",
+        "attention_backend_family": "AttentionBackendFamily.STANDARD",
+        "cpu_binding_mode": "CPUBindingMode.TOPO_AFFINITY",
+        "default_worker_cls": "_DEFAULT_WORKER_CLS",
+        "device_adaptor_family": "DeviceAdaptorFamily.FP8_OPTIMIZED",
+        "device_addressing_mode": "DeviceAddressingMode.DIRECT",
+        "weight_layout_policy": "WeightLayoutPolicy.CONFIGURABLE",
+        "moe_comm_policy": "MoECommPolicy.CAPACITY_AND_WORLD_SIZE",
+        "quantization_backend_family": "QuantizationBackendFamily.STANDARD",
+        "native_weight_formats": "_FP8_WEIGHT_FORMATS",
+        "capabilities": "frozenset({HardwareCapability.AUTO_ENABLE_CUSTOM_OPS, HardwareCapability.SCATTER_ND_CACHE_STORE, HardwareCapability.SCATTER_ND_FP8_CACHE_STORE, HardwareCapability.CANN_MEGAMOE, HardwareCapability.CANN_MEGAMOE_MXFP, HardwareCapability.CANN_MEGAMOE_SHARED_EXPERT_FUSION, HardwareCapability.DEVICE_LENGTH_FLASH_ATTN, HardwareCapability.FLASH_ATTN_NPU_3, HardwareCapability.CHUNKED_PREFILL_PHASE_SPLIT, HardwareCapability.CLUSTER_CPU_TOPOLOGY, HardwareCapability.DSA_C128_STATE_SMALL_BLOCK_SIZES, HardwareCapability.DSV4_COMPRESSED_CACHE, HardwareCapability.DSV41_PACKED_CACHE, HardwareCapability.ENGRAM_UNROTATED_GATE, HardwareCapability.ENGRAM_MXFP8, HardwareCapability.DYNAMIC_MX_QUANT_FUSION, HardwareCapability.DYNAMIC_MX_QUANT_SCALE_ALG_ONE, HardwareCapability.FLA_GDN_PREFILL, HardwareCapability.FLA_GDN_RECURRENT_FUSION, HardwareCapability.FLA_GDN_PREFILL_CHUNK32, HardwareCapability.FP8_ATTENTION, HardwareCapability.INDEXER_QUANT_CACHE, HardwareCapability.FUSED_ROTARY_MUL_INTERLEAVE, HardwareCapability.GRAPH_MM_REDUCE_SCATTER_FUSION, HardwareCapability.GRAPH_MULS_ADD_FUSION, HardwareCapability.GRAPH_NORM_QUANT_FUSION, HardwareCapability.LOCAL_KV_COMM_RESOURCE, HardwareCapability.LORA_CUSTOM_OPS, HardwareCapability.MC2_HIERARCHY_COMM, HardwareCapability.MLA_FLASH, HardwareCapability.MLAPO_NATIVE_WEIGHTS, HardwareCapability.MINIMAX_M3_GBSA_METADATA_REUSE, HardwareCapability.MOE_DISPATCH_EXTRA_ARGS, HardwareCapability.MOE_DISPATCH_SHARED_EXPERT_ARGS, HardwareCapability.MM_REDUCE_SCATTER_AI_CPU_INFERENCE, HardwareCapability.MM_REDUCE_SCATTER_BF16, HardwareCapability.MOE_GATING_TOP_K_HASH_VISION, HardwareCapability.NPUGRAPH_EX, HardwareCapability.QWEN4EXP_HC_GATE_MIX_ROW_BLOCK, HardwareCapability.QWEN4EXP_QSA_HOTPATH, HardwareCapability.QWEN4EXP_TEXTGR_DECOMPOSED_NZ, HardwareCapability.RUNTIME_CUSTOM_OPS, HardwareCapability.STANDARD_MAMBA_PATCH, HardwareCapability.STANDARD_WORKER_PATCHES, HardwareCapability.SWIGLU_OAI_MX_QUANT, HardwareCapability.TRITON_BATCH_MEMCPY, HardwareCapability.UNRESTRICTED_MLAPO, HardwareCapability.NPU_TOP_K_TOP_P})"
+      },
+      "line": 516,
+      "path": "vllm_ascend/device/hardware_profile.py",
+      "sha256": "9be7cc39920838a438ffc06535462a047ca9fcad2c01fc7de928069210721125",
+      "adapter": "A5DeviceAdaptor"
+    }
+  ],
+  "adapters": {
+    "A5DeviceAdaptor": {
+      "bases": [
+        "BaseDeviceAdaptor"
+      ],
+      "methods": [
+        {
+          "name": "get_indexer_metadata_config",
+          "line": 1188,
+          "end_line": 1202,
+          "calls": [
+            "QLIMetadataConfig",
+            "getattr"
+          ],
+          "branches": [
+            {
+              "line": 1192,
+              "condition": "getattr(cache_spec, 'cache_sparse_li_c4', False)"
+            },
+            {
+              "line": 1196,
+              "condition": "not getattr(cache_spec, 'cache_sparse_li_c8', False)"
+            },
+            {
+              "line": 1198,
+              "condition": "cache_spec.dtype != torch.float8_e4m3fn"
+            }
+          ]
+        },
+        {
+          "name": "get_indexer_metadata_op",
+          "line": 1205,
+          "end_line": 1207,
+          "calls": [
+            "A5DeviceAdaptor._load_cann_quant_lightning_indexer_ops"
+          ],
+          "branches": []
+        },
+        {
+          "name": "_scatter_cache",
+          "line": 1210,
+          "end_line": 1232,
+          "calls": [
+            "getattr",
+            "indices.reshape",
+            "indices.reshape(-1).contiguous",
+            "operation",
+            "updates.reshape",
+            "updates.reshape(-1, 1, width).contiguous",
+            "var.is_contiguous",
+            "var.view"
+          ],
+          "branches": [
+            {
+              "line": 1212,
+              "condition": "operation is None or not var.is_contiguous()"
+            },
+            {
+              "line": 1214,
+              "condition": "updates.dtype not in (torch.int8, torch.float16, torch.bfloat16, torch.float32, torch.float8_e4m3fn, torch.float8_e5m2)"
+            }
+          ]
+        },
+        {
+          "name": "_load_cann_quant_lightning_indexer_ops",
+          "line": 1236,
+          "end_line": 1238,
+          "calls": [
+            "import_module",
+            "lru_cache"
+          ],
+          "branches": []
+        },
+        {
+          "name": "get_dsv41_packed_cache_ops",
+          "line": 1241,
+          "end_line": 1244,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "reshape_and_cache",
+          "line": 1247,
+          "end_line": 1259,
+          "calls": [
+            "key_cache.permute",
+            "super",
+            "super().reshape_and_cache",
+            "value_cache.permute"
+          ],
+          "branches": [
+            {
+              "line": 1256,
+              "condition": "use_bnsd"
+            }
+          ]
+        },
+        {
+          "name": "npu_fused_infer_attention_score",
+          "line": 1262,
+          "end_line": 1292,
+          "calls": [
+            "key.contiguous",
+            "kwargs.get",
+            "torch_npu.npu_fused_infer_attention_score",
+            "value.contiguous"
+          ],
+          "branches": [
+            {
+              "line": 1280,
+              "condition": "kwargs.get('block_table') is None"
+            }
+          ]
+        },
+        {
+          "name": "npu_moe_init_routing",
+          "line": 1295,
+          "end_line": 1320,
+          "calls": [
+            "torch_npu.npu_moe_init_routing_v2"
+          ],
+          "branches": []
+        },
+        {
+          "name": "maybe_normalize_mxfp_scale_layout",
+          "line": 1323,
+          "end_line": 1328,
+          "calls": [
+            "ValueError",
+            "scale.reshape",
+            "tuple"
+          ],
+          "branches": [
+            {
+              "line": 1324,
+              "condition": "scale is None or scale.ndim != 2"
+            },
+            {
+              "line": 1326,
+              "condition": "scale.shape[-1] % 2 != 0"
+            }
+          ]
+        },
+        {
+          "name": "npu_mm_reduce_scatter_base",
+          "line": 1331,
+          "end_line": 1361,
+          "calls": [
+            "os.environ.get",
+            "torch_npu.npu_mm_reduce_scatter_base"
+          ],
+          "branches": [
+            {
+              "line": 1346,
+              "condition": "expansion_mode == 'CCU_SCHED'"
+            }
+          ]
+        },
+        {
+          "name": "npu_dynamic_quant",
+          "line": 1364,
+          "end_line": 1386,
+          "calls": [
+            "A5DeviceAdaptor.maybe_normalize_mxfp_scale_layout",
+            "BaseDeviceAdaptor.npu_dynamic_quant",
+            "get_dynamic_mx_quant_scale_alg",
+            "torch_npu.npu_dynamic_mx_quant"
+          ],
+          "branches": [
+            {
+              "line": 1371,
+              "condition": "not use_mxfp_quant"
+            },
+            {
+              "line": 1379,
+              "condition": "dynamic_scale is None"
+            }
+          ]
+        },
+        {
+          "name": "npu_grouped_matmul_swiglu_quant",
+          "line": 1389,
+          "end_line": 1427,
+          "calls": [
+            "RuntimeError",
+            "torch_npu.npu_grouped_matmul_swiglu_quant_v2"
+          ],
+          "branches": [
+            {
+              "line": 1403,
+              "condition": "use_mxfp_quant"
+            },
+            {
+              "line": 1406,
+              "condition": "act_quant_type == torch.float8_e4m3fn"
+            }
+          ]
+        },
+        {
+          "name": "npu_grouped_matmul_situ_quant",
+          "line": 1430,
+          "end_line": 1479,
+          "calls": [
+            "A5DeviceAdaptor._align_gmm_situ_weight_scale",
+            "A5DeviceAdaptor._restore_mxfp_semantic_dtype",
+            "RuntimeError",
+            "isinstance",
+            "op",
+            "scale.is_contiguous",
+            "weight.is_contiguous",
+            "weight.transpose",
+            "weight_scale.is_contiguous"
+          ],
+          "branches": [
+            {
+              "line": 1442,
+              "condition": "mxfp_quant_dtype != QuantType.W4A8MXFP"
+            },
+            {
+              "line": 1449,
+              "condition": "isinstance(weight, torch.Tensor) and (not weight.is_contiguous())"
+            },
+            {
+              "line": 1451,
+              "condition": "isinstance(weight_scale, (list, tuple))"
+            },
+            {
+              "line": 1460,
+              "condition": "is_list"
+            },
+            {
+              "line": 1456,
+              "condition": "not weight_scale.is_contiguous()"
+            }
+          ]
+        },
+        {
+          "name": "_align_gmm_situ_weight_scale",
+          "line": 1482,
+          "end_line": 1490,
+          "calls": [
+            "ValueError",
+            "scale.is_contiguous",
+            "scale.stride",
+            "scale.transpose",
+            "tuple"
+          ],
+          "branches": [
+            {
+              "line": 1484,
+              "condition": "not scale.is_contiguous()"
+            }
+          ]
+        },
+        {
+          "name": "_restore_mxfp_semantic_dtype",
+          "line": 1493,
+          "end_line": 1508,
+          "calls": [
+            "int",
+            "isinstance",
+            "restore_dtype",
+            "tensor.view",
+            "torch_npu.get_npu_format",
+            "tuple"
+          ],
+          "branches": [
+            {
+              "line": 1504,
+              "condition": "isinstance(tensors, list)"
+            },
+            {
+              "line": 1506,
+              "condition": "isinstance(tensors, tuple)"
+            },
+            {
+              "line": 1498,
+              "condition": "tensor.dtype != torch.uint8"
+            },
+            {
+              "line": 1500,
+              "condition": "isinstance(tensor, torch.Tensor) and int(torch_npu.get_npu_format(tensor)) != int(torch_npu.Format.ND)"
+            }
+          ]
+        },
+        {
+          "name": "get_quant_gmm2_kwargs",
+          "line": 1511,
+          "end_line": 1531,
+          "calls": [
+            "BaseDeviceAdaptor.get_quant_gmm2_kwargs",
+            "RuntimeError"
+          ],
+          "branches": [
+            {
+              "line": 1521,
+              "condition": "use_mxfp_quant"
+            }
+          ]
+        },
+        {
+          "name": "npu_grouped_matmul_gmm2",
+          "line": 1534,
+          "end_line": 1574,
+          "calls": [
+            "BaseDeviceAdaptor.npu_grouped_matmul_gmm2",
+            "RuntimeError"
+          ],
+          "branches": [
+            {
+              "line": 1554,
+              "condition": "use_mxfp_quant"
+            },
+            {
+              "line": 1556,
+              "condition": "act_quant_type == torch.float8_e4m3fn"
+            }
+          ]
+        },
+        {
+          "name": "clipped_swiglu",
+          "line": 1577,
+          "end_line": 1589,
+          "calls": [
+            "hidden_states[..., :hidden_size].clamp",
+            "hidden_states[..., hidden_size:].clamp",
+            "torch.sigmoid"
+          ],
+          "branches": []
+        },
+        {
+          "name": "kv_cache_load",
+          "line": 1592,
+          "end_line": 1603,
+          "calls": [
+            "context_seq_len_npu.contiguous",
+            "torch_npu.npu_gather_pa_kv_cache",
+            "try_load_strided_mla_cache"
+          ],
+          "branches": [
+            {
+              "line": 1593,
+              "condition": "try_load_strided_mla_cache(cache_kv_c, cache_k_pe, block_table, context_seq_len_npu, seq_offset, key, value)"
+            }
+          ]
+        },
+        {
+          "name": "indexer_quantize_query",
+          "line": 1608,
+          "end_line": 1611,
+          "calls": [
+            "torch_npu.npu_dynamic_quant"
+          ],
+          "branches": []
+        },
+        {
+          "name": "indexer_quant_scatter",
+          "line": 1614,
+          "end_line": 1631,
+          "calls": [
+            "indexer_full_cache.view",
+            "torch.ops._C_ascend.indexer_compress_epilog_v2",
+            "torch_npu.npu_dynamic_quant"
+          ],
+          "branches": [
+            {
+              "line": 1623,
+              "condition": "kv is not None"
+            }
+          ]
+        },
+        {
+          "name": "indexer_quant_scatter_part1",
+          "line": 1634,
+          "end_line": 1646,
+          "calls": [
+            "indexer_full_cache.view",
+            "torch.ops._C_ascend.indexer_compress_epilog_v2"
+          ],
+          "branches": [
+            {
+              "line": 1638,
+              "condition": "kv is None"
+            }
+          ]
+        },
+        {
+          "name": "dsa_indexer_scatter_scale_part3",
+          "line": 1649,
+          "end_line": 1652,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "warmup_indexer_quant_scatter",
+          "line": 1655,
+          "end_line": 1665,
+          "calls": [
+            "torch.ops._C_ascend.indexer_compress_epilog_v2",
+            "torch.zeros"
+          ],
+          "branches": []
+        },
+        {
+          "name": "get_dsa_indexer_quant_mode",
+          "line": 1670,
+          "end_line": 1674,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "prepare_dsa_indexer_weights",
+          "line": 1677,
+          "end_line": 1679,
+          "calls": [
+            "weights.float"
+          ],
+          "branches": []
+        },
+        {
+          "name": "prepare_dsa_indexer_query_scale",
+          "line": 1682,
+          "end_line": 1684,
+          "calls": [
+            "q_scale.float"
+          ],
+          "branches": []
+        },
+        {
+          "name": "prepare_dsa_indexer_key_scale",
+          "line": 1687,
+          "end_line": 1689,
+          "calls": [
+            "indexer_scale_cache.squeeze",
+            "indexer_scale_cache.squeeze(-2).float"
+          ],
+          "branches": []
+        },
+        {
+          "name": "apply_dsa_q_rms",
+          "line": 1694,
+          "end_line": 1706,
+          "calls": [
+            "q.float",
+            "q.square",
+            "q.square().mean",
+            "q.to",
+            "q_norm_without_weight",
+            "torch.rsqrt",
+            "triton_q_rms"
+          ],
+          "branches": [
+            {
+              "line": 1696,
+              "condition": "q_norm_without_weight is not None"
+            },
+            {
+              "line": 1699,
+              "condition": "triton_q_rms is not None"
+            }
+          ]
+        },
+        {
+          "name": "unpack_dsa_indexer_kv_cache",
+          "line": 1711,
+          "end_line": 1718,
+          "calls": [
+            "combine_cache_components"
+          ],
+          "branches": []
+        },
+        {
+          "name": "unpack_dsa_forward_kv_cache",
+          "line": 1721,
+          "end_line": 1732,
+          "calls": [
+            "combine_cache_components"
+          ],
+          "branches": [
+            {
+              "line": 1724,
+              "condition": "compress_ratio == 4"
+            },
+            {
+              "line": 1729,
+              "condition": "compress_ratio == 128"
+            }
+          ]
+        },
+        {
+          "name": "pad_dsa_decode_slot_mapping",
+          "line": 1735,
+          "end_line": 1747,
+          "calls": [
+            "F.pad",
+            "min"
+          ],
+          "branches": [
+            {
+              "line": 1740,
+              "condition": "pad_size > 0"
+            },
+            {
+              "line": 1741,
+              "condition": "slot_mapping.ndim == 1"
+            }
+          ]
+        },
+        {
+          "name": "get_dsa_decode_cu_seqlens_cmp_kv",
+          "line": 1750,
+          "end_line": 1752,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "get_dsa_decode_cu_seqlens_ori_kv",
+          "line": 1755,
+          "end_line": 1769,
+          "calls": [
+            "torch.cat",
+            "torch.cumsum",
+            "torch.cumsum(seq_lens[:num_decodes], dim=0).to"
+          ],
+          "branches": [
+            {
+              "line": 1759,
+              "condition": "decode_ratio_to_sas_metadata is not None and cache_key in decode_ratio_to_sas_metadata"
+            },
+            {
+              "line": 1767,
+              "condition": "decode_ratio_to_sas_metadata is not None"
+            }
+          ]
+        },
+        {
+          "name": "get_dsa_kernel_block_sizes",
+          "line": 1772,
+          "end_line": 1774,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "build_indexer_local_metadata",
+          "line": 1777,
+          "end_line": 1814,
+          "calls": [
+            "dict",
+            "torch.ops._C_ascend.npu_quant_lightning_indexer_v2_metadata"
+          ],
+          "branches": [
+            {
+              "line": 1790,
+              "condition": "global_seq_lens is not None"
+            }
+          ]
+        },
+        {
+          "name": "indexer_select_dcp_candidates",
+          "line": 1817,
+          "end_line": 1862,
+          "calls": [
+            "kv_scale_cache.squeeze",
+            "q_li.contiguous",
+            "quant_scale_query.reshape",
+            "quant_scale_query.reshape(q_li.shape[:-1]).to",
+            "quant_scale_query.reshape(q_li.shape[:-1]).to(torch.float32).contiguous",
+            "torch.ops._C_ascend.npu_quant_lightning_indexer_v2",
+            "weights.to",
+            "weights.to(torch.float32).contiguous"
+          ],
+          "branches": []
+        },
+        {
+          "name": "indexer_select_local_candidates",
+          "line": 1865,
+          "end_line": 1899,
+          "calls": [
+            "kv_scale_cache.squeeze",
+            "local_visible_lengths.to",
+            "local_visible_lengths.to(torch.int32).reshape",
+            "local_visible_lengths.to(torch.int32).reshape(-1, 1).contiguous",
+            "q_li.contiguous",
+            "quant_scale_query.reshape",
+            "quant_scale_query.reshape(q_li.shape[:-1]).to",
+            "quant_scale_query.reshape(q_li.shape[:-1]).to(torch.float32).contiguous",
+            "torch.ops._C_ascend.npu_quant_lightning_indexer_local_candidates",
+            "weights.to",
+            "weights.to(torch.float32).contiguous"
+          ],
+          "branches": []
+        },
+        {
+          "name": "indexer_select_post_process",
+          "line": 1902,
+          "end_line": 2036,
+          "calls": [
+            "A5DeviceAdaptor._load_cann_quant_lightning_indexer_ops",
+            "QLIMetadataConfig",
+            "ValueError",
+            "get_qli_metadata",
+            "getattr",
+            "kv_cache[indexer_scale_cache_idx].squeeze",
+            "len",
+            "q_li.view",
+            "q_li_scale.view",
+            "quant_li_op",
+            "torch_npu.npu_lightning_indexer",
+            "weights.to"
+          ],
+          "branches": [
+            {
+              "line": 1922,
+              "condition": "enable_sparse_li_c4"
+            },
+            {
+              "line": 1971,
+              "condition": "enable_sparse_li_c8"
+            },
+            {
+              "line": 1976,
+              "condition": "q_li_scale is not None"
+            },
+            {
+              "line": 1979,
+              "condition": "q_li.dtype != torch.float8_e4m3fn or kv_cache[indexer_cache_idx].dtype != torch.float8_e4m3fn"
+            }
+          ]
+        },
+        {
+          "name": "chunk_scaled_dot_kkt_fwd",
+          "line": 2039,
+          "end_line": 2064,
+          "calls": [
+            "chunk_scaled_dot_kkt_fwd_kernel[num_core,]"
+          ],
+          "branches": []
+        },
+        {
+          "name": "solve_tril_16x16",
+          "line": 2067,
+          "end_line": 2093,
+          "calls": [
+            "solve_tril_16x16_kernel[NT, B * H]"
+          ],
+          "branches": []
+        },
+        {
+          "name": "npu_gemma_rms_norm",
+          "line": 2096,
+          "end_line": 2098,
+          "calls": [
+            "torch_npu.npu_rms_norm"
+          ],
+          "branches": []
+        },
+        {
+          "name": "fla_gdn_prefill",
+          "line": 2101,
+          "end_line": 2174,
+          "calls": [
+            "ValueError",
+            "_fla_gdn_supports_optional_beta_output",
+            "all",
+            "beta.to",
+            "beta.to(v.dtype).contiguous",
+            "fused_fwd",
+            "g.to",
+            "g.to(torch.float32).contiguous",
+            "get_current_hardware_profile",
+            "get_current_hardware_profile().supports",
+            "initial_state.clone",
+            "initial_state.contiguous",
+            "tuple",
+            "x.contiguous",
+            "x.is_contiguous",
+            "x.transpose"
+          ],
+          "branches": [
+            {
+              "line": 2119,
+              "condition": "all((x.is_contiguous() for x in head_first_qkv))"
+            },
+            {
+              "line": 2132,
+              "condition": "keep_meta is not None"
+            },
+            {
+              "line": 2141,
+              "condition": "use_chunk32 and chunk_indices is None"
+            },
+            {
+              "line": 2170,
+              "condition": "keep_meta is not None"
+            }
+          ]
+        },
+        {
+          "name": "fused_gdn_gating",
+          "line": 2177,
+          "end_line": 2192,
+          "calls": [
+            "fused_gdn_gating_patch"
+          ],
+          "branches": []
+        },
+        {
+          "name": "split_qkv_rmsnorm_rope",
+          "line": 2195,
+          "end_line": 2221,
+          "calls": [
+            "torch.ops.vllm.qkv_rmsnorm_rope_simt"
+          ],
+          "branches": []
+        },
+        {
+          "name": "npu_moe_token_unpermute",
+          "line": 2224,
+          "end_line": 2227,
+          "calls": [
+            "torch_npu.npu_moe_token_unpermute"
+          ],
+          "branches": []
+        }
+      ],
+      "path": "vllm_ascend/device/device_op.py",
+      "sha256": "3cf0a262953fe54beee3f86ab4bec8c7868fcc58731ef4a5d6dac92b0a2086a8"
+    },
+    "Ascend310PDeviceAdaptor": {
+      "bases": [
+        "BaseDeviceAdaptor"
+      ],
+      "methods": [
+        {
+          "name": "reshape_and_cache",
+          "line": 2232,
+          "end_line": 2249,
+          "calls": [
+            "NotImplementedError",
+            "torch_npu._npu_reshape_and_cache"
+          ],
+          "branches": [
+            {
+              "line": 2241,
+              "condition": "use_bnsd"
+            }
+          ]
+        },
+        {
+          "name": "index_fill",
+          "line": 2252,
+          "end_line": 2274,
+          "calls": [
+            "indices.numel",
+            "norm_indices.unsqueeze",
+            "pos.unsqueeze",
+            "slice",
+            "tensor.dim",
+            "tensor.size",
+            "torch.arange",
+            "torch.eq",
+            "torch.eq(pos.unsqueeze(1), norm_indices.unsqueeze(0)).any",
+            "torch.where",
+            "tuple"
+          ],
+          "branches": [
+            {
+              "line": 2261,
+              "condition": "indices.numel() == 0"
+            }
+          ]
+        },
+        {
+          "name": "clipped_swiglu",
+          "line": 2277,
+          "end_line": 2289,
+          "calls": [
+            "hidden_states[..., :hidden_size].clamp",
+            "hidden_states[..., hidden_size:].clamp",
+            "torch.sigmoid"
+          ],
+          "branches": []
+        }
+      ],
+      "path": "vllm_ascend/device/device_op.py",
+      "sha256": "3cf0a262953fe54beee3f86ab4bec8c7868fcc58731ef4a5d6dac92b0a2086a8"
+    },
+    "BaseDeviceAdaptor": {
+      "bases": [],
+      "methods": [
+        {
+          "name": "get_indexer_metadata_config",
+          "line": 75,
+          "end_line": 76,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "get_indexer_metadata_op",
+          "line": 79,
+          "end_line": 80,
+          "calls": [
+            "NotImplementedError"
+          ],
+          "branches": []
+        },
+        {
+          "name": "build_indexer_local_metadata",
+          "line": 83,
+          "end_line": 118,
+          "calls": [
+            "NotImplementedError",
+            "get_current_hardware_profile",
+            "get_current_hardware_profile().supports",
+            "global_seq_lens.to",
+            "torch.ops._C_ascend.npu_quant_lightning_indexer_v2_metadata"
+          ],
+          "branches": [
+            {
+              "line": 95,
+              "condition": "not get_current_hardware_profile().supports(HardwareCapability.NATIVE_INT8_SPARSE)"
+            }
+          ]
+        },
+        {
+          "name": "indexer_select_dcp_candidates",
+          "line": 121,
+          "end_line": 170,
+          "calls": [
+            "NotImplementedError",
+            "get_current_hardware_profile",
+            "get_current_hardware_profile().supports",
+            "kv_scale_cache.squeeze",
+            "q_li.contiguous",
+            "quant_scale_query.reshape",
+            "quant_scale_query.reshape(q_li.shape[:-1]).to",
+            "quant_scale_query.reshape(q_li.shape[:-1]).to(torch.float16).contiguous",
+            "torch.ops._C_ascend.npu_quant_lightning_indexer_v2",
+            "weights.to",
+            "weights.to(torch.float16).contiguous"
+          ],
+          "branches": [
+            {
+              "line": 140,
+              "condition": "not get_current_hardware_profile().supports(HardwareCapability.NATIVE_INT8_SPARSE) or q_li.dtype != torch.int8 or kv_cache.dtype != torch.int8"
+            }
+          ]
+        },
+        {
+          "name": "indexer_select_local_candidates",
+          "line": 173,
+          "end_line": 206,
+          "calls": [
+            "NotImplementedError",
+            "get_current_hardware_profile",
+            "get_current_hardware_profile().supports",
+            "kv_scale_cache.squeeze",
+            "local_visible_lengths.to",
+            "local_visible_lengths.to(torch.int32).reshape",
+            "local_visible_lengths.to(torch.int32).reshape(-1, 1).contiguous",
+            "q_li.contiguous",
+            "quant_scale_query.reshape",
+            "quant_scale_query.reshape(q_li.shape[:-1]).to",
+            "quant_scale_query.reshape(q_li.shape[:-1]).to(torch.float16).contiguous",
+            "torch.ops._C_ascend.npu_quant_lightning_indexer_local_candidates",
+            "weights.to",
+            "weights.to(torch.float16).contiguous"
+          ],
+          "branches": [
+            {
+              "line": 188,
+              "condition": "not get_current_hardware_profile().supports(HardwareCapability.NATIVE_INT8_SPARSE) or q_li.dtype != torch.int8 or kv_cache.dtype != torch.int8"
+            }
+          ]
+        },
+        {
+          "name": "get_dsv41_packed_cache_ops",
+          "line": 209,
+          "end_line": 211,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "host_register_flags",
+          "line": 214,
+          "end_line": 217,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "rms_norm_cast",
+          "line": 220,
+          "end_line": 228,
+          "calls": [
+            "enable_custom_op",
+            "get_current_hardware_profile",
+            "get_current_hardware_profile().supports",
+            "getattr",
+            "op"
+          ],
+          "branches": [
+            {
+              "line": 224,
+              "condition": "get_current_hardware_profile().supports(HardwareCapability.RMS_NORM_CAST) and enable_custom_op()"
+            },
+            {
+              "line": 226,
+              "condition": "op is not None"
+            }
+          ]
+        },
+        {
+          "name": "apply_partial_rotary_inplace",
+          "line": 231,
+          "end_line": 246,
+          "calls": [
+            "get_current_hardware_profile",
+            "get_current_hardware_profile().supports",
+            "torch.ops._C_ascend.inplace_partial_rotary_mul",
+            "work.unsqueeze",
+            "x.unsqueeze"
+          ],
+          "branches": []
+        },
+        {
+          "name": "scatter_cache",
+          "line": 249,
+          "end_line": 258,
+          "calls": [
+            "cls._is_row_cache",
+            "cls._scatter_cache",
+            "torch_npu.npu_scatter_nd_update_"
+          ],
+          "branches": [
+            {
+              "line": 256,
+              "condition": "cls._is_row_cache(var, indices, updates) and cls._scatter_cache(var, indices, updates)"
+            }
+          ]
+        },
+        {
+          "name": "_is_row_cache",
+          "line": 261,
+          "end_line": 269,
+          "calls": [],
+          "branches": [
+            {
+              "line": 265,
+              "condition": "var.ndim != 2 or indices.ndim != 2 or updates.ndim != 2"
+            },
+            {
+              "line": 267,
+              "condition": "indices.shape[1] != 1 or updates.shape != (indices.shape[0], var.shape[1])"
+            }
+          ]
+        },
+        {
+          "name": "_scatter_cache",
+          "line": 272,
+          "end_line": 297,
+          "calls": [
+            "get_current_hardware_profile",
+            "getattr",
+            "operation",
+            "profile.supports",
+            "var.is_contiguous",
+            "var.stride"
+          ],
+          "branches": [
+            {
+              "line": 276,
+              "condition": "not profile.supports(HardwareCapability.SCATTER_ND_CACHE_STORE)"
+            },
+            {
+              "line": 279,
+              "condition": "operation is None"
+            },
+            {
+              "line": 281,
+              "condition": "updates.dtype in (torch.float8_e4m3fn, torch.float8_e5m2)"
+            },
+            {
+              "line": 290,
+              "condition": "var.stride(1) != 1 or var.stride(0) < var.shape[1]"
+            },
+            {
+              "line": 294,
+              "condition": "not var.is_contiguous() and (not profile.supports(HardwareCapability.SCATTER_ND_STRIDED_CACHE_STORE))"
+            },
+            {
+              "line": 282,
+              "condition": "not profile.supports(HardwareCapability.SCATTER_ND_FP8_CACHE_STORE)"
+            },
+            {
+              "line": 284,
+              "condition": "updates.dtype not in (torch.int8, torch.float16, torch.bfloat16, torch.float32)"
+            }
+          ]
+        },
+        {
+          "name": "reshape_and_cache",
+          "line": 300,
+          "end_line": 328,
+          "calls": [
+            "key.contiguous",
+            "slot_mapping.contiguous",
+            "torch.ops._C_ascend.npu_scatter_pa_kv_cache",
+            "torch_npu.npu_scatter_pa_kv_cache",
+            "value.contiguous"
+          ],
+          "branches": [
+            {
+              "line": 309,
+              "condition": "use_bnsd"
+            }
+          ]
+        },
+        {
+          "name": "npu_fused_infer_attention_score",
+          "line": 331,
+          "end_line": 380,
+          "calls": [
+            "device_utils.npu_large_head_prefill_attention",
+            "key.contiguous",
+            "kwargs.get",
+            "torch_npu.npu_fused_infer_attention_score",
+            "value.contiguous"
+          ],
+          "branches": [
+            {
+              "line": 353,
+              "condition": "head_size == device_utils.FIA_TND_LARGE_HEAD_FALLBACK_HEAD_SIZE"
+            },
+            {
+              "line": 368,
+              "condition": "kwargs.get('block_table') is None"
+            }
+          ]
+        },
+        {
+          "name": "npu_moe_init_routing",
+          "line": 383,
+          "end_line": 406,
+          "calls": [
+            "torch_npu.npu_moe_init_routing_v2"
+          ],
+          "branches": []
+        },
+        {
+          "name": "maybe_normalize_mxfp_scale_layout",
+          "line": 409,
+          "end_line": 410,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "npu_mm_reduce_scatter_base",
+          "line": 413,
+          "end_line": 439,
+          "calls": [
+            "torch_npu.npu_mm_reduce_scatter_base"
+          ],
+          "branches": []
+        },
+        {
+          "name": "npu_dynamic_quant",
+          "line": 442,
+          "end_line": 455,
+          "calls": [
+            "RuntimeError",
+            "torch_npu.npu_dynamic_quant"
+          ],
+          "branches": [
+            {
+              "line": 449,
+              "condition": "use_mxfp_quant"
+            },
+            {
+              "line": 452,
+              "condition": "dynamic_scale is None"
+            }
+          ]
+        },
+        {
+          "name": "npu_grouped_matmul_swiglu_quant",
+          "line": 458,
+          "end_line": 483,
+          "calls": [
+            "RuntimeError",
+            "torch.ops._C_ascend.grouped_matmul_swiglu_quant_weight_nz"
+          ],
+          "branches": [
+            {
+              "line": 472,
+              "condition": "use_mxfp_quant"
+            }
+          ]
+        },
+        {
+          "name": "npu_grouped_matmul_situ_quant",
+          "line": 486,
+          "end_line": 498,
+          "calls": [
+            "RuntimeError"
+          ],
+          "branches": []
+        },
+        {
+          "name": "get_quant_gmm2_kwargs",
+          "line": 501,
+          "end_line": 516,
+          "calls": [
+            "RuntimeError"
+          ],
+          "branches": [
+            {
+              "line": 511,
+              "condition": "use_mxfp_quant"
+            }
+          ]
+        },
+        {
+          "name": "npu_grouped_matmul_gmm2",
+          "line": 519,
+          "end_line": 555,
+          "calls": [
+            "RuntimeError",
+            "isinstance",
+            "torch_npu.npu_grouped_matmul"
+          ],
+          "branches": [
+            {
+              "line": 539,
+              "condition": "use_mxfp_quant"
+            },
+            {
+              "line": 542,
+              "condition": "fallback_output_dtype is None"
+            }
+          ]
+        },
+        {
+          "name": "clipped_swiglu",
+          "line": 558,
+          "end_line": 570,
+          "calls": [
+            "torch_npu.npu_clipped_swiglu"
+          ],
+          "branches": []
+        },
+        {
+          "name": "kv_cache_load",
+          "line": 573,
+          "end_line": 584,
+          "calls": [
+            "context_seq_len_npu.contiguous",
+            "torch_npu.npu_gather_pa_kv_cache",
+            "try_load_strided_mla_cache"
+          ],
+          "branches": [
+            {
+              "line": 574,
+              "condition": "try_load_strided_mla_cache(cache_kv_c, cache_k_pe, block_table, context_seq_len_npu, seq_starts, key, value)"
+            }
+          ]
+        },
+        {
+          "name": "indexer_select_post_process",
+          "line": 587,
+          "end_line": 645,
+          "calls": [
+            "RuntimeError",
+            "kv_cache[indexer_scale_cache_idx].squeeze",
+            "len",
+            "q_li.view",
+            "q_li_scale.view",
+            "torch_npu.npu_lightning_indexer",
+            "torch_npu.npu_quant_lightning_indexer",
+            "weights.to"
+          ],
+          "branches": [
+            {
+              "line": 605,
+              "condition": "enable_sparse_li_c4"
+            },
+            {
+              "line": 608,
+              "condition": "enable_sparse_li_c8"
+            }
+          ]
+        },
+        {
+          "name": "execute_sparse_flash_attention_process",
+          "line": 648,
+          "end_line": 745,
+          "calls": [
+            "F.pad",
+            "F.pad(q_pe.unflatten(1, (num_kv_heads, query_group_size)), padding).flatten",
+            "F.pad(ql_nope.unflatten(1, (num_kv_heads, query_group_size)), padding).flatten",
+            "RuntimeError",
+            "ValueError",
+            "cls._execute_kv_quant_sparse_flash_attention_vllm",
+            "isinstance",
+            "output.unflatten",
+            "output.unflatten(1, (num_kv_heads, _SFA_PADDED_QUERY_GROUP_SIZE))[:, :, :query_group_size].flatten",
+            "output.unflatten(1, (num_kv_heads, _SFA_PADDED_QUERY_GROUP_SIZE))[:, :, :query_group_size].flatten(1, 2).contiguous",
+            "q_pe.unflatten",
+            "ql_nope.unflatten",
+            "softmax_max[..., :query_group_size].contiguous",
+            "softmax_sum[..., :query_group_size].contiguous",
+            "torch.ops._C_ascend.npu_sparse_flash_attention"
+          ],
+          "branches": [
+            {
+              "line": 664,
+              "condition": "block_table is None"
+            },
+            {
+              "line": 677,
+              "condition": "packed_query is not None and (not use_kv_quant_sparse_attention)"
+            },
+            {
+              "line": 679,
+              "condition": "use_kv_quant_sparse_attention"
+            },
+            {
+              "line": 738,
+              "condition": "not isinstance(result, tuple)"
+            },
+            {
+              "line": 742,
+              "condition": "return_lse"
+            },
+            {
+              "line": 700,
+              "condition": "pad_query_groups"
+            },
+            {
+              "line": 727,
+              "condition": "pad_query_groups"
+            },
+            {
+              "line": 739,
+              "condition": "return_lse"
+            },
+            {
+              "line": 707,
+              "condition": "q_pe is not None"
+            },
+            {
+              "line": 734,
+              "condition": "return_lse"
+            }
+          ]
+        },
+        {
+          "name": "_execute_kv_quant_sparse_flash_attention_vllm",
+          "line": 748,
+          "end_line": 800,
+          "calls": [
+            "dict",
+            "getattr",
+            "ql_nope.contiguous",
+            "query.contiguous",
+            "torch.cat",
+            "torch.ops._C_ascend.npu_kv_quant_sparse_flash_attention_vllm",
+            "torch_npu.npu_kv_quant_sparse_flash_attention"
+          ],
+          "branches": [
+            {
+              "line": 795,
+              "condition": "use_kimi_path or return_lse or rope_head_dim == 0"
+            }
+          ]
+        },
+        {
+          "name": "dsa_kv_compress_scatter",
+          "line": 805,
+          "end_line": 807,
+          "calls": [
+            "torch.ops._C_ascend.npu_scatter_nd_update_sk"
+          ],
+          "branches": []
+        },
+        {
+          "name": "indexer_quantize_query",
+          "line": 812,
+          "end_line": 817,
+          "calls": [
+            "q_scale.to",
+            "torch_npu.npu_dynamic_quant"
+          ],
+          "branches": []
+        },
+        {
+          "name": "indexer_quant_scatter",
+          "line": 820,
+          "end_line": 836,
+          "calls": [
+            "kv_scale_out.unsqueeze",
+            "kv_scale_out.unsqueeze(-1).to",
+            "q_scale.to",
+            "torch.ops._C_ascend.npu_scatter_nd_update_sk",
+            "torch_npu.npu_dynamic_quant"
+          ],
+          "branches": [
+            {
+              "line": 828,
+              "condition": "kv is not None"
+            },
+            {
+              "line": 831,
+              "condition": "kv_scale_out.ndim < 4"
+            }
+          ]
+        },
+        {
+          "name": "indexer_quant_scatter_part1",
+          "line": 839,
+          "end_line": 848,
+          "calls": [
+            "kv_scale.unsqueeze",
+            "torch.ops._C_ascend.npu_scatter_nd_update_sk",
+            "torch_npu.npu_dynamic_quant"
+          ],
+          "branches": [
+            {
+              "line": 843,
+              "condition": "kv is None"
+            }
+          ]
+        },
+        {
+          "name": "dsa_indexer_scatter_scale_part3",
+          "line": 851,
+          "end_line": 857,
+          "calls": [
+            "kv_scale.to",
+            "kv_scale.unsqueeze",
+            "torch.ops._C_ascend.npu_scatter_nd_update_sk"
+          ],
+          "branches": [
+            {
+              "line": 855,
+              "condition": "kv_scale.ndim < 4"
+            }
+          ]
+        },
+        {
+          "name": "warmup_indexer_quant_scatter",
+          "line": 860,
+          "end_line": 871,
+          "calls": [
+            "kv_scale_dummy.unsqueeze",
+            "kv_scale_dummy.unsqueeze(-1).to",
+            "torch.ops._C_ascend.npu_scatter_nd_update_sk",
+            "torch.zeros",
+            "torch_npu.npu_dynamic_quant"
+          ],
+          "branches": [
+            {
+              "line": 865,
+              "condition": "kv_scale_dummy.ndim < 4"
+            }
+          ]
+        },
+        {
+          "name": "get_dsa_indexer_quant_mode",
+          "line": 876,
+          "end_line": 880,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "prepare_dsa_indexer_weights",
+          "line": 883,
+          "end_line": 885,
+          "calls": [
+            "weights.to"
+          ],
+          "branches": []
+        },
+        {
+          "name": "prepare_dsa_indexer_query_scale",
+          "line": 888,
+          "end_line": 890,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "prepare_dsa_indexer_key_scale",
+          "line": 893,
+          "end_line": 895,
+          "calls": [
+            "indexer_scale_cache.squeeze",
+            "indexer_scale_cache.squeeze(-2).to"
+          ],
+          "branches": []
+        },
+        {
+          "name": "apply_dsa_q_rms",
+          "line": 900,
+          "end_line": 913,
+          "calls": [
+            "q.float",
+            "q.square",
+            "q.square().mean",
+            "q.to",
+            "q_norm_without_weight",
+            "torch.rsqrt",
+            "triton_q_rms"
+          ],
+          "branches": [
+            {
+              "line": 903,
+              "condition": "q_norm_without_weight is not None"
+            },
+            {
+              "line": 906,
+              "condition": "triton_q_rms is not None"
+            }
+          ]
+        },
+        {
+          "name": "unpack_dsa_indexer_kv_cache",
+          "line": 918,
+          "end_line": 923,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "unpack_dsa_forward_kv_cache",
+          "line": 926,
+          "end_line": 941,
+          "calls": [
+            "len"
+          ],
+          "branches": [
+            {
+              "line": 935,
+              "condition": "compress_ratio == 4"
+            },
+            {
+              "line": 938,
+              "condition": "compress_ratio == 128"
+            }
+          ]
+        },
+        {
+          "name": "pad_dsa_decode_slot_mapping",
+          "line": 944,
+          "end_line": 946,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "get_dsa_decode_cu_seqlens_cmp_kv",
+          "line": 949,
+          "end_line": 952,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "get_dsa_decode_cu_seqlens_ori_kv",
+          "line": 955,
+          "end_line": 959,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "get_dsa_kernel_block_sizes",
+          "line": 962,
+          "end_line": 964,
+          "calls": [],
+          "branches": []
+        },
+        {
+          "name": "chunk_scaled_dot_kkt_fwd",
+          "line": 967,
+          "end_line": 992,
+          "calls": [
+            "chunk_scaled_dot_kkt_fwd_kernel[num_core,]"
+          ],
+          "branches": []
+        },
+        {
+          "name": "solve_tril_16x16",
+          "line": 995,
+          "end_line": 1022,
+          "calls": [
+            "solve_tril_16x16_kernel[NT, B * H]"
+          ],
+          "branches": []
+        },
+        {
+          "name": "npu_gemma_rms_norm",
+          "line": 1025,
+          "end_line": 1027,
+          "calls": [
+            "torch.ops._C_ascend.npu_gemma_rms_norm"
+          ],
+          "branches": []
+        },
+        {
+          "name": "fla_gdn_prefill",
+          "line": 1030,
+          "end_line": 1089,
+          "calls": [
+            "all",
+            "beta.to",
+            "beta.to(v.dtype).contiguous",
+            "fused_fwd",
+            "g.to",
+            "g.to(torch.float32).contiguous",
+            "initial_state.clone",
+            "initial_state.contiguous",
+            "tuple",
+            "x.contiguous",
+            "x.is_contiguous",
+            "x.transpose"
+          ],
+          "branches": [
+            {
+              "line": 1045,
+              "condition": "all((x.is_contiguous() for x in head_first_qkv))"
+            },
+            {
+              "line": 1061,
+              "condition": "keep_meta is not None"
+            },
+            {
+              "line": 1085,
+              "condition": "keep_meta is not None"
+            }
+          ]
+        },
+        {
+          "name": "fused_gdn_gating",
+          "line": 1092,
+          "end_line": 1107,
+          "calls": [
+            "fused_gdn_gating_patch"
+          ],
+          "branches": []
+        },
+        {
+          "name": "split_qkv_rmsnorm_rope",
+          "line": 1110,
+          "end_line": 1136,
+          "calls": [
+            "torch.ops.vllm.qkv_rmsnorm_rope"
+          ],
+          "branches": []
+        },
+        {
+          "name": "split_qkv_rmsnorm_rope_vnorm",
+          "line": 1139,
+          "end_line": 1165,
+          "calls": [
+            "torch.ops.vllm.qkv_rmsnorm_rope_vnorm"
+          ],
+          "branches": []
+        },
+        {
+          "name": "npu_moe_token_unpermute",
+          "line": 1168,
+          "end_line": 1171,
+          "calls": [
+            "torch.abs",
+            "torch_npu.npu_moe_token_unpermute"
+          ],
+          "branches": []
+        },
+        {
+          "name": "index_fill",
+          "line": 1174,
+          "end_line": 1181,
+          "calls": [
+            "tensor.index_fill_"
+          ],
+          "branches": []
+        }
+      ],
+      "path": "vllm_ascend/device/device_op.py",
+      "sha256": "3cf0a262953fe54beee3f86ab4bec8c7868fcc58731ef4a5d6dac92b0a2086a8"
+    }
+  },
+  "actual_hardware_branch_confirmed": false,
+  "official_driver_compatibility": "PENDING_TARGET_IDENTITY",
+  "qualification_granted": false
+}

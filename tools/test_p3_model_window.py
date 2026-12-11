@@ -1,7 +1,17 @@
 import unittest
-from p3_model_window import select,configure_args
+from p3_model_window import select,configure_args,cold_start
+import tempfile
+from unittest.mock import patch
 
 class ModelWindowTests(unittest.TestCase):
+    def test_cold_start_is_one_bounded_non_injection_request(self):
+        calls=[]
+        def rpc(action,payload):calls.append(action);return [{'rank':0,'ok':True,'value':{'members':[0]}}]
+        def request(path,body,timeout):calls.append((path,timeout));return {'choices':[{'text':'ok'}]}
+        with tempfile.TemporaryDirectory() as root,patch('p3_live_checks.audit_members'):
+            cold_start('qwen4',request,rpc,root,{'max_tokens':4})
+        self.assertEqual(calls,['group','audit',('/v1/completions',600),'audit'])
+        cold_start('qwen38',None,None,None,None)
     def test_image_does_not_silently_change_model(self):
         self.assertEqual(select('qwen38','026',None),select('qwen38','qwen4',None))
         self.assertNotEqual(select('qwen4','qwen4',['quant.saturation']),select('qwen38','qwen4',None))
