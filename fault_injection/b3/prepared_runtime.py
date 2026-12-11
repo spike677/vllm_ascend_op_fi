@@ -55,6 +55,9 @@ def install_producer(r,site,module,scheme):
             try:
                 if layer is not module:raise ValueError('M4_PREPARED_LAYER_IDENTITY_CHANGED')
                 if not r.in_step:raise ValueError('M4_PREPARED_OUTSIDE_MODEL_FRAME')
+                from .shared_prepared_runtime import produce
+                shared=produce(r,site,result,x,declared)
+                if shared is not None:return shared
                 r.prepared_input_ledger.record(result,x,**context(r,site,declared))
             except ValueError as error:refused(r,site,error)
         return result
@@ -62,6 +65,9 @@ def install_producer(r,site,module,scheme):
     return declared
 
 def apply_prepared(r,site,declared,original,layer,value,args,kwargs):
+    if site in getattr(r,'shared_prepared_sites',{}):
+        from .shared_prepared_runtime import apply as shared_apply
+        return shared_apply(r,site,declared,original,layer,value,args,kwargs)
     with _disable_current_modes():
         try:
             store=getattr(r,'contract_store',None)
@@ -81,6 +87,11 @@ def apply_prepared(r,site,declared,original,layer,value,args,kwargs):
     return result
 
 def end_frame(r):
+    shared=getattr(r,'shared_prepared_ledger',None)
+    if shared is not None:
+        for record in shared.records.values():
+            site=record.context[0]
+            if site in r.indices:refused(r,site,'SHARED_PREPARED_CONSUMER_INCOMPLETE')
     ledger=getattr(r,'prepared_input_ledger',None)
     if ledger is not None and ledger.records:
         for record in ledger.records.values():
@@ -88,9 +99,12 @@ def end_frame(r):
             if site in r.indices:refused(r,site,'M4_PREPARED_UNCONSUMED_INPUT')
 
 def clear_after_recovery(r):
+    shared=getattr(r,'shared_prepared_ledger',None)
+    if shared is not None:shared.clear_after_recovery()
     ledger=getattr(r,'prepared_input_ledger',None)
     if ledger is not None:ledger.clear_after_recovery()
 
 def pending(r):
     ledger=getattr(r,'prepared_input_ledger',None)
-    return len(ledger.records) if ledger is not None else 0
+    shared=getattr(r,"shared_prepared_ledger",None)
+    return (len(ledger.records) if ledger is not None else 0)+(len(shared.records) if shared is not None else 0)

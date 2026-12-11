@@ -115,6 +115,7 @@ class RoleBinder:
                     if lineage(m)&STRUCTURAL_TYPES['activation']:
                         add(anchor,'act_fn',p,m,'structural_rule','reviewed pointwise activation operator class')
         if kind in ('quant','quant_column','native_geometry'):
+            component_sites=(self.registry.component_sites(role) if self.registry is not None else set())
             for path,module in r.modules.items():
                 scheme=stored(stored(module,'quant_method'),'quant_method')
                 reviewed=type(scheme).__name__ in STRUCTURAL_TYPES['quant_scheme']
@@ -124,7 +125,7 @@ class RoleBinder:
                 observed=(self.registry is None and fact.get('quantized_dtype')=='torch.int8' and fact.get('scale_present') is True
                           and (fact.get('same_frame_exact_view_to_matmul') is True or fact.get('matrix_reader_candidate') is True))
                 if not (reviewed or observed):continue
-                if kind=='quant' and path.rsplit('.',1)[-1] not in slots and not observed:continue
+                if kind=='quant' and path.rsplit('.',1)[-1] not in slots and not observed and id(module) not in component_sites:continue
                 if kind=='quant_column' and not (lineage(module)&STRUCTURAL_TYPES['column'] and stored(module,'gather_output') is False):continue
                 parents=[l for l in r.layers if path.startswith(r.names[id(l)]+'.')]
                 if kind=='quant_column' and len(parents)!=1:continue

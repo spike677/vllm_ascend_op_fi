@@ -39,8 +39,8 @@ def install(api_server, *, error_protocol='vllm.entrypoints.openai.engine.protoc
                 if control is None:
                     engine=request.app.state.engine_client
                     async def rpc(action,payload):
-                        return await asyncio.wait_for(engine.collective_rpc('demoncat_b3',args=(action,payload)),
-                                                      180 if action=='bootstrap' else 30)
+                        from .b3_rpc import engine_rpc
+                        return await engine_rpc(engine, action, payload)
                     identities=await rpc('group',{})
                     members=tuple(identities[0]['value']['members'])
                     if not checked(identities,members) or any(tuple(r['value']['members'])!=members for r in identities):

@@ -38,6 +38,15 @@ class ComponentRegistry:
             raise UnreviewedPath('M2_COMPONENT_ROLE_ADAPTER_REQUIRED:' + name)
         return value
 
+    def component_sites(self, role):
+        if role!='decoder.dynamic_quant_projection' or self.model is None:return set()
+        if not hasattr(self,'shared_projection_sites'):
+            from .shared_prepared_runtime import groups
+            plans=groups(self.model,self)
+            modules=dict(self.model.named_modules())
+            self.shared_projection_sites={id(modules[path]) for plan in plans for path in plan['consumers']}
+        return self.shared_projection_sites
+
     def source(self, obj, *, expected=None):
         try:
             path = inspect.getsourcefile(obj)

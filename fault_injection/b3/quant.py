@@ -24,9 +24,10 @@ def substitute(func,args,kwargs,changes):
 
 
 class QuantMode(TorchDispatchMode):
-    def __init__(self,runtime,site,source,prepared_pair=None):
+    def __init__(self,runtime,site,source,prepared_pair=None,pair_already_transformed=False):
         super().__init__();self.r=runtime;self.site=site;self.source=source
         self.pair=prepared_pair;self.prepared=prepared_pair is not None;self.calls=0
+        self.pair_already_transformed=pair_already_transformed
         self.native_applied=False
         self.trace_events=[];self.trace_refused=False
 
@@ -106,11 +107,11 @@ class QuantMode(TorchDispatchMode):
                     self.failed('B3_REAL_QMM_PAIR_UNPROVEN')
                     return func(*args,**kwargs)
                 ps=self.pair[1];changes={}
-                if self.prepared and handler in ('saturation','requant','floor','batch'):
+                if self.prepared and not self.pair_already_transformed and handler in ('saturation','requant','floor','batch'):
                     q,ps=self.replace_pair(*self.pair)
                     changes.update(x1=q,pertoken_scale=ps)
-                if handler=='scale_over':changes['pertoken_scale']=ps*64
-                if handler=='scale_transfer':changes['pertoken_scale']=ps/256
+                if handler=='scale_over' and not self.pair_already_transformed:changes['pertoken_scale']=ps*64
+                if handler=='scale_transfer' and not self.pair_already_transformed:changes['pertoken_scale']=ps/256
                 if handler in ('scale_over','scale_transfer') and changes and getattr(self.r,'acceptance_trace',None) is not None:
                     from .quant_trace import prepare
                     try:
@@ -233,6 +234,8 @@ def install(runtime):
     from .quant_component import select
     from .prepared_runtime import declared_prepared_type
     sites=validated_sites(runtime)
+    from .shared_prepared_runtime import install as install_shared
+    install_shared(runtime,sites)
     # Select all sites before installing any wrapper; incomplete/ambiguous
     # facts must not leave a partially installed set of dispatchers.
     selected={site:select(runtime,site,module,declared_prepared_type(runtime,module.quant_method.quant_method))

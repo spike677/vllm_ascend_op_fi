@@ -16,15 +16,24 @@ class EffectChanges:
         key = (site, component)
         with _disable_current_modes():
             a, b = before.detach().reshape(-1), after.detach().reshape(-1)
-            fa, fb = torch.isfinite(a), torch.isfinite(b)
-            changed = ~(a.eq(b) | (torch.isnan(a) & torch.isnan(b)))
+            # Integer values cannot be NaN/Inf. Avoid device fallbacks for
+            # these predicates on the full INT8 weight tensor.
+            integral = not a.is_floating_point() and not a.is_complex()
+            if integral:
+                fa = fb = torch.ones_like(a, dtype=torch.bool)
+                nan_a = nan_b = pos_b = neg_b = torch.zeros_like(a, dtype=torch.bool)
+            else:
+                fa, fb = torch.isfinite(a), torch.isfinite(b)
+                nan_a, nan_b = torch.isnan(a), torch.isnan(b)
+                pos_b, neg_b = torch.isposinf(b), torch.isneginf(b)
+            changed = ~(a.eq(b) | (nan_a & nan_b))
             finite = fa & fb
             # BF16/FP16 and INT8 inputs are promoted before subtraction.
             delta = (b.float() - a.float()).abs()
             valid_delta = finite & torch.isfinite(delta)
             totals = torch.stack((changed.sum(), finite.sum(), (finite & ~torch.isfinite(delta)).sum(),
-                (fa & torch.isnan(b)).sum(), (fa & torch.isposinf(b)).sum(),
-                (fa & torch.isneginf(b)).sum(), (~fa & fb).sum(), (~fa).sum(), (~fb).sum()))
+                (fa & nan_b).sum(), (fa & pos_b).sum(),
+                (fa & neg_b).sum(), (~fa & fb).sum(), (~fa).sum(), (~fb).sum()))
             maximum = torch.where(valid_delta, delta, torch.zeros_like(delta)).max() if a.numel() else torch.zeros((), device=a.device)
             row = self.rows.get(key)
             if row is None:
