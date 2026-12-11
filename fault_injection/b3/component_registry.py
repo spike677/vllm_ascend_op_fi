@@ -56,6 +56,9 @@ class ComponentRegistry:
                 elif requirement=='glm_v1_sampling':
                     from .sampling_protocol import check
                     check(self,self.runner)
+                elif requirement=='mla_local_projections':
+                    from .mla_local_protocol import check
+                    check(self,decoder,self.runner)
                 elif requirement=='mla_module_outputs':
                     from .mla_module_protocol import check
                     check(self,decoder,self.runner)
@@ -98,6 +101,9 @@ class ComponentRegistry:
             if len(pairs)!=1 or pairs[0][0]!='@tp':raise UnreviewedPath('M2_TP_TARGET_CHANGED')
             from .collective_protocol import check
             check(self,self.runner,pairs[0][1])
+        if 'mla_local_projections' in rule.get('model_wiring',{}).get('runtime_requirements',[]):
+            from .mla_local_protocol import targets
+            targets(self,definition,pairs)
         model_refs=[]
         if self.model is not None:model_refs=[self.source(type(self.model))]
         sharing=True
@@ -119,7 +125,14 @@ class ComponentRegistry:
             targets_unique=unique,
             model_wiring=rule.get('model_wiring'))
         result['runtime_requirements']=list(rule.get('model_wiring',{}).get('runtime_requirements',[]))
+        if rule.get('model_wiring',{}).get('coverage'):result['coverage']=rule['model_wiring']['coverage']
         return result
+
+    def selection_scope(self,role):
+        rule=self.role(role)
+        if 'mla_local_projections' not in rule.get('model_wiring',{}).get('runtime_requirements',[]):return None
+        from .mla_local_protocol import selection
+        return selection(self,role)
 
     def component_sites(self, role):
         if role!='decoder.dynamic_quant_projection' or self.model is None:return set()

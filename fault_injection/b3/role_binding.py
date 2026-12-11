@@ -80,6 +80,8 @@ class RoleBinder:
                 missing.append(dict(site=path,reason='OBJECT_NOT_IN_LIVE_MODULE_TREE',binding_progress='observed'));return
             canonical=(path if role=='attention.rope' or path.startswith('@runner.') else r.names[id(obj)])
             candidates.append(dict(anchor=anchor,slot=slot,path=canonical,obj=obj,source=source,reason=reason))
+        select=getattr(self.registry,'selection_scope',None)
+        selection=select(role) if callable(select) else None
         self.root_diagnostics=[]
         roots=self._roots(kind)
         missing.extend(self.root_diagnostics)
@@ -161,6 +163,10 @@ class RoleBinder:
             first=rows[0];path,obj=first['path'],first['obj']
             actual=path_value(r.runner,path.removeprefix('@runner.')) if path.startswith('@runner.') else path_value(r.model,path)
             if actual is not obj:raise ValueError('B3_ROLE_LIVE_OBJECT_CHANGED')
+            if selection is not None and id(obj) not in selection['allowed']:
+                if id(obj) not in selection['excluded']:raise ValueError('M2_COMPONENT_SELECTION_UNREVIEWED:'+path)
+                missing.append(dict(site=path,reason=selection['reason'],binding_progress='excluded',validated=False,qualification_granted=False))
+                continue
             self._guard(kind,role,slot,path,obj)
             component=self.registry.bind(role,obj) if self.registry is not None else None
             identity=inspect.getattr_static(obj,'forward',None)
@@ -176,7 +182,8 @@ class RoleBinder:
             if key not in seen:seen.add(key);result.append((path,obj))
         self.reports[role]=reports+[dict(x,binding_progress=x.get('binding_progress','observed')) for x in missing]
         native_exclusions=[x for x in missing if x['reason']=='WHOLE_ROW_WIDTH_MISMATCH']
-        if native_exclusions:r.exclusions[role]=native_exclusions
+        scoped_exclusions=[x for x in missing if x.get('binding_progress')=='excluded']
+        if native_exclusions or scoped_exclusions:r.exclusions[role]=native_exclusions+scoped_exclusions
         if not result:
             if any(x.get('binding_progress')=='ambiguous' for x in reports):raise ValueError('B3_SEMANTIC_ROLE_AMBIGUOUS')
             if kind=='activation':raise ValueError('B3_MOE_ACTIVATION_ADAPTER_REQUIRED')
