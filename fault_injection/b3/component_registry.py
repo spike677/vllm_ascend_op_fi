@@ -26,17 +26,48 @@ class ComponentRegistry:
     def role(self, name):
         if self.rules is None:
             raise UnreviewedPath('M2_SOFTWARE_STACK_ADAPTER_REQUIRED')
-        if self.model is not None and not self.model_checked:
-            model_name=qualified(type(self.model))
-            declaration=self.rules['model_types'].get(model_name)
-            if declaration is None:
-                raise UnreviewedPath('M2_ARCHITECTURE_WIRING_REQUIRED:'+model_name)
-            self.source(type(self.model),expected=declaration['sha256'])
-            self.model_checked=True
         value = self.rules['roles'].get(name)
         if value is None:
             raise UnreviewedPath('M2_COMPONENT_ROLE_ADAPTER_REQUIRED:' + name)
+        if self.model is not None:
+            model_name=qualified(type(self.model))
+            declaration=self.rules.get('model_role_wiring',{}).get(model_name,{}).get(name)
+            if declaration is None:
+                raise UnreviewedPath('M2_ROLE_COMPOSITION_REVIEW_REQUIRED:'+name+':'+model_name)
+            actual=self.source(type(self.model))
+            if actual not in [dict(path=r['path'],sha256=r['sha256']) for r in declaration['source_evidence']]:
+                raise UnreviewedPath('M2_ROLE_MODEL_SOURCE_CHANGED:'+name)
+            for requirement in declaration.get('runtime_requirements',[]):
+                language=getattr(self.model,'language_model',self.model)
+                decoder=getattr(language,'model',language)
+                if requirement=='norm_sequence_parallel_disabled':
+                    layers=list(getattr(decoder,'layers',[]))
+                    if not layers or any(getattr(layer,'use_sequence_parallel_moe',None) is not False for layer in layers):
+                        raise UnreviewedPath('M2_NORM_SEQUENCE_PARALLEL_COMPOSITION_REQUIRED')
+                elif requirement=='real_lm_head_on_this_stage':
+                    head=getattr(language,'lm_head',None)
+                    if head is None or type(head).__name__=='PPMissingLayer':
+                        raise UnreviewedPath('M2_LM_HEAD_NOT_ON_THIS_STAGE')
+                else:raise UnreviewedPath('M2_ROLE_RUNTIME_REQUIREMENT_UNKNOWN:'+requirement)
+            value=dict(value,model_wiring=declaration)
+            self.model_checked=True
         return value
+
+    def preflight(self, definition, pairs):
+        from .composition_gate import from_protocols, patterns_for_role, ADAPTERS
+        role=definition['scope'];rule=self.role(role)
+        model_refs=[]
+        if self.model is not None:model_refs=[self.source(type(self.model))]
+        sharing=True
+        if role=='decoder.dynamic_quant_projection':
+            from .shared_prepared_runtime import groups
+            names={name for name,_ in pairs}
+            sharing=all(not (names & set(p['consumers'])) or set(p['consumers'])<=names for p in groups(self.model,self))
+        result=from_protocols(definition,rule,model_evidence=model_refs,
+            patterns=patterns_for_role(role),adapters=ADAPTERS,sharing_proven=sharing,
+            targets_unique=bool(pairs) and len({id(obj) for _,obj in pairs})==len(pairs),
+            model_wiring=rule.get('model_wiring'))
+        return result
 
     def component_sites(self, role):
         if role!='decoder.dynamic_quant_projection' or self.model is None:return set()

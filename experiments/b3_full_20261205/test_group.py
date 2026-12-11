@@ -14,7 +14,8 @@ class GroupTests(unittest.TestCase):
                     a=group.applicability(kind)
                     self.assertTrue(a['applicable']);self.assertFalse(a['qualified'])
                 for kind in ('vocabulary','kv_head','communication','batch_shared'):
-                    self.assertEqual(group.applicability(kind)['applicable'],len(members)==2)
+                    self.assertTrue(group.applicability(kind)['applicable'])
+                    self.assertTrue(group.applicability(kind)['required_facts'])
 
     def test_missing_duplicate_or_different_owner_rank_refuses(self):
         group=Group((8,10,12,14),1)

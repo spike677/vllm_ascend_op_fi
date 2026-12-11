@@ -209,8 +209,6 @@ class Runtime:
         resolver = SemanticTargets(self.model, self.modules, self.runner, candidates=role_candidates,
                                    facts=role_facts, registry=self.component_registry)
         self.role_resolver = resolver
-        from . import mla_admission
-        mla_initial = mla_admission.selected(resolver)
         self.target_cache, self.catalogue, self.dispatch_hooks = {}, {}, []
         self.discovery_failures = {}
         self.file_hash_cache = {}
@@ -245,7 +243,6 @@ class Runtime:
             self.stack_adapter.current_recipe = name
             pairs = []
             try:
-                if mla_initial:mla_admission.validate_recipe(self,resolver,name)
                 ready_handlers = {'gain256', 'gain8', 'gain_eighth', 'zero', 'mantissa0',
                                   'inf_last', 'weight_requant', 'weight_sign', 'generic', 'key_quant',
                                   'saturation','requant','floor','batch','scale_over','scale_transfer','requant_output','input_gain',
@@ -330,9 +327,20 @@ class Runtime:
                 if definition['kind'] in ('native_input','native_attention'):
                     from .native import validate_residual_sources
                     validate_residual_sources(self)
+                composition=None
+                if self.component_registry is not None and definition['kind']!='communication':
+                    composition=self.component_registry.preflight(definition,pairs)
+                    if not composition['eligible_for_role_trial']:
+                        raise ValueError('COMPOSITION_PREREQUISITES_MISSING:'+str(composition['missing']))
+                partition=None
+                if self.model_device.type!='cpu':
+                    from .sharding_facts import collect
+                    partition=collect(self,definition,pairs)
                 self.target_cache[name] = pairs
                 self.catalogue[name] = dict(self._describe(name, pairs), applicability=applicability,
                     role_bindings=resolver.binding_reports.get(definition['scope'],[]))
+                if composition is not None:self.catalogue[name]['composition_gate']=composition
+                if partition is not None:self.catalogue[name]['sharding_facts']=partition
                 if definition['scope'] in resolver.exclusions:
                     self.catalogue[name]['excluded_targets']=resolver.exclusions[definition['scope']]
                 if opaque_discovery_error is not None and definition['kind'] in ('transient','quant','input','matmul','attention','alias','rope'):

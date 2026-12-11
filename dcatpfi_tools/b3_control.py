@@ -85,6 +85,9 @@ class Control:
                 for r,row in zip(self.catalogue,rows)],self.members)
             if not environment['allowed']:
                 raise ValueError('M1_ENVIRONMENT_NOT_AVAILABLE:'+str(environment['reason']))
+        if any('sharding_facts' in row for row in rows):
+            from fault_injection.b3.sharding_facts import review_catalogue
+            review_catalogue([row.get('sharding_facts') for row in rows],self.members)
         if len({row['recipe_sha256'] for row in rows})!=1:raise ValueError('B3_RECIPE_RANK_IDENTITY_MISMATCH')
         return rows[0]['recipe'],rows[0]['recipe_sha256']
 

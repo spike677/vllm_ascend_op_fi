@@ -54,9 +54,6 @@ class TopologyTests(unittest.TestCase):
                     sharding=RECIPES[name]['sharding']
                     if size==1 and sharding=='communication':
                         self.assertEqual((row['state'],row['reason']),('unavailable','COMMUNICATION_REQUIRES_MULTIPLE_RANKS'))
-                    elif sharding in ('vocabulary','kv_head','communication','batch_shared'):
-                        self.assertEqual(row['state'],'unknown')
-                        self.assertIn('TOPOLOGY_VALIDATION_REQUIRED',row['reason'])
                     elif 'C20' in recipe['required_contract_ids']:
                         self.assertEqual(row['state'],'unknown')
                     else:
@@ -81,7 +78,7 @@ class TopologyTests(unittest.TestCase):
             result=Group((2,5),0).applicability(kind,max_num_seqs=8)
             self.assertTrue(result['applicable']);self.assertFalse(result['qualified'])
         self.assertEqual(Group((2,),0).applicability('communication')['state'],'unavailable')
-        self.assertEqual(Group((2,4,6,8),0).applicability('vocabulary')['state'],'unknown')
+        self.assertEqual(Group((2,4,6,8),0).applicability('vocabulary')['state'],'available_unvalidated')
 
     def test_missing_rank_still_rejected_for_noncontiguous_n_rank_members(self):
         group=Group((1,3,5,7,9,11,13,15),2)

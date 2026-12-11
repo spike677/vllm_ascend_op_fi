@@ -85,9 +85,14 @@ class RegistryTests(unittest.TestCase):
 
     def test_first_role_resolution_preserves_role_after_model_identity_check(self):
         r=fixture();r.model=ReviewedNorm()
-        r.rules['model_types']={qualified(ReviewedNorm):dict(sha256=next(iter(r.rules['sources'].values())))}
+        ref=dict(path=Path(__file__).name,sha256=next(iter(r.rules['sources'].values())))
+        r.rules['model_role_wiring']={qualified(ReviewedNorm):{'norm':dict(source_evidence=[ref])}}
         self.assertEqual(r.role('norm')['protocols'][0]['component'],'Norm.residual_branches')
         self.assertTrue(r.model_checked)
+        r.rules['roles']['new_role']=r.rules['roles']['norm']
+        with self.assertRaisesRegex(ValueError,'ROLE_COMPOSITION_REVIEW_REQUIRED:new_role'):
+            r.role('new_role')
+        self.assertEqual(r.role('norm')['protocols'][0]['component'],'Norm.residual_branches')
         self.assertEqual(r.bind('norm',ReviewedNorm())['role'],'norm')
 
     def test_instance_wrapper_and_wrong_self_refused(self):

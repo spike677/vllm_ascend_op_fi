@@ -31,12 +31,14 @@ class Group:
         if kind == 'batch_shared' and type(max_num_seqs) is int and max_num_seqs < 2:
             return dict(applicable=False, environment='NOT_APPLICABLE', state='unavailable',
                         qualified=False, reason='BATCH_SHARED_REQUIRES_MULTIPLE_SEQUENCES')
-        if len(self.members) == 2:
-            return dict(applicable=True, environment='TP2_CANDIDATE', state='available_unvalidated', qualified=False)
-        if kind in GENERAL:
-            return dict(applicable=True, environment='UNVERIFIED_ENVIRONMENT', state='available_unvalidated', qualified=False)
-        return dict(applicable=False, environment='TOPOLOGY_VALIDATION_REQUIRED', state='unknown', qualified=False,
-                    reason='TOPOLOGY_VALIDATION_REQUIRED:' + kind)
+        # This is a topology candidate, not a component proof or qualification.
+        # Each provider still checks actual vocabulary/head/communication facts.
+        return dict(applicable=True, environment='UNVERIFIED_ENVIRONMENT',
+                    state='available_unvalidated', qualified=False,
+                    required_facts=({'vocabulary':'actual_vocab_shards',
+                        'kv_head':'actual_kv_head_shards_and_slots',
+                        'communication':'actual_collective_members',
+                        'batch_shared':'actual_batch_request_rows'}.get(kind)))
 
     def checked_replies(self, replies, *, sequence, owner, binding=None):
         if len(replies) != len(self.members) or {r.get('rank') for r in replies} != set(self.members):

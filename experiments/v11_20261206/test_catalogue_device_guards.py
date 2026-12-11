@@ -70,7 +70,9 @@ class DeviceSourceGuardTests(unittest.TestCase):
         self.r.runner=types.SimpleNamespace(vllm_config=types.SimpleNamespace(parallel_config=types.SimpleNamespace(
             enable_expert_parallel=False,prefill_context_parallel_size=1,decode_context_parallel_size=1)))
         resolver=types.SimpleNamespace(layers=[types.SimpleNamespace(self_attn=types.SimpleNamespace(kv_a_proj_with_mqa=object()))])
-        self.reject(mla_admission,mla_admission.validate_recipe,[resolver,'b3.row18.norm_output'],'V11_MLA_MODEL_SOURCE_CHANGED')
+        result=mla_admission.validate_recipe(self.r,resolver,'b3.row18.norm_output')
+        self.assertTrue(result['component_validation_required'])
+        self.assertFalse(result['qualification_granted'])
 
     def test_opaque_probe_device_import_failure_is_reported_not_silently_passed(self):
         from fault_injection.b3 import opaque_consumers

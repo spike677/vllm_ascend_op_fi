@@ -94,12 +94,13 @@ class MLAProbeTests(unittest.TestCase):
         self.assertTrue(mla_admission.selected(resolver))
         parallel=S(enable_expert_parallel=False,prefill_context_parallel_size=1,decode_context_parallel_size=1)
         runtime=S(group=Group((0,1),0),runner=S(vllm_config=S(parallel_config=parallel)),model_device=torch.device('cpu'))
-        for name in mla_admission.INITIAL_RECIPES:mla_admission.validate_recipe(runtime,resolver,name)
-        with self.assertRaises(ValueError):mla_admission.validate_recipe(runtime,resolver,'b3.row14.key_integer_quant.token_post')
-        parallel.enable_expert_parallel=True
-        with self.assertRaises(ValueError):mla_admission.validate_recipe(runtime,resolver,'b3.row18.norm_output')
-        parallel.enable_expert_parallel=False;runtime.group=Group((0,1,2,3),0)
-        with self.assertRaises(ValueError):mla_admission.validate_recipe(runtime,resolver,'b3.row18.norm_output')
+        from fault_injection.b3.recipes import RECIPES
+        parallel.enable_expert_parallel=True;parallel.prefill_context_parallel_size=2
+        runtime.group=Group((0,1,2,3),0);layer.self_attn.indexer=object()
+        for name in RECIPES:
+            result=mla_admission.validate_recipe(runtime,resolver,name)
+            self.assertTrue(result['component_validation_required'])
+            self.assertFalse(result['qualification_granted'])
 
 
 if __name__=='__main__':unittest.main()
