@@ -1,0 +1,32 @@
+{
+  "changed": [
+    [
+      "qwen4",
+      "vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration",
+      "decoder.local_column_projection"
+    ],
+    [
+      "qwen4",
+      "vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration",
+      "decoder.native_residual_projection"
+    ],
+    [
+      "026",
+      "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+      "decoder.local_column_projection"
+    ],
+    [
+      "026",
+      "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+      "decoder.native_residual_projection"
+    ]
+  ],
+  "other_roles_unchanged": true,
+  "product_consumer_restore_review": {
+    "fault_injection/b3/quant.py": "62b7fcf2db734ffa0db1c6fdf9144ca3911d8b52802f8eecb45cf1c237e732cc",
+    "fault_injection/b3/native.py": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81",
+    "fault_injection/engines/native_regions.py": "e39dc9286a9efb45b4c5883ff3945663e80228c9702554c77bfe546432391e73",
+    "fault_injection/native_adapters/postwrite/postwrite.cpp": "06f908d2d46c9a0ac0af290d559ff75ec1eb1b5c9d5ffb1c784c20c077698ec2"
+  },
+  "qualification_granted": false
+}
