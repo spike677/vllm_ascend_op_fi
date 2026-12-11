@@ -13,8 +13,8 @@ from build_model_runner_graphs_v3 import ROOT,OUT
 
 
 def main(model_key):
-    assert model_key in ('glm','v2lite')
-    stem='glm-runner-composed-graphs-v3' if model_key=='glm' else 'v2lite-weight-composed-graphs-v3'
+    assert model_key in ('glm','v2lite','qwen38')
+    stem={'glm':'glm-runner-composed-graphs-v3','v2lite':'v2lite-weight-composed-graphs-v3','qwen38':'qwen-projection-composed-graphs-v3'}[model_key]
     archive=OUT/(stem+'.zip');receipt=json.loads((OUT/(stem+'.json')).read_bytes())
     assert hashlib.sha256(archive.read_bytes()).hexdigest()==receipt['archive_sha256']
     specs=json.loads((OUT.parent/'p3-component-specs-20261210.json').read_bytes())['entries']
@@ -35,7 +35,8 @@ def main(model_key):
             slices={s:calls(tree,s,g['image_digest']) for s in symbols}
             g=compose(g,list(slices.values()))
             root=('vllm.model_executor.models.glm4.Glm4ForCausalLM' if model_key=='glm' else 'vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM')
-            refs=[evidence(tree,s) for s in symbols+[root+'.__init__',npu,'vllm.distributed.parallel_state.get_world_group']]
+            if model_key=='qwen38':root=g['root']
+            refs=[evidence(tree,s) for s in symbols+[root if model_key=='qwen38' else root+'.__init__',npu,'vllm.distributed.parallel_state.get_world_group']]
             for r in refs:g['source_files'][r['path']]=r['sha256']
             for p,h in g['source_files'].items():assert hashlib.sha256((SOURCE/image/p).read_bytes()).hexdigest()==h
             def select(method,callee):

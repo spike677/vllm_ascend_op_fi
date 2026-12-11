@@ -1,0 +1,69 @@
+{
+  "changed_roles": [
+    {
+      "image": "qwen4",
+      "model": "vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration",
+      "role": "attention.output_projection"
+    },
+    {
+      "image": "qwen4",
+      "model": "vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration",
+      "role": "decoder.dynamic_quant_projection"
+    },
+    {
+      "image": "qwen4",
+      "model": "vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration",
+      "role": "decoder.final_mlp_output_projection.last_valid_token"
+    },
+    {
+      "image": "qwen4",
+      "model": "vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration",
+      "role": "decoder.generic_activation"
+    },
+    {
+      "image": "qwen4",
+      "model": "vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration",
+      "role": "tp.collective_buffers"
+    },
+    {
+      "image": "026",
+      "model": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+      "role": "attention.output_projection"
+    },
+    {
+      "image": "026",
+      "model": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+      "role": "decoder.dynamic_quant_projection"
+    },
+    {
+      "image": "026",
+      "model": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+      "role": "decoder.final_mlp_output_projection.last_valid_token"
+    },
+    {
+      "image": "026",
+      "model": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+      "role": "decoder.generic_activation"
+    },
+    {
+      "image": "026",
+      "model": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+      "role": "sampler.exponential_noise"
+    },
+    {
+      "image": "026",
+      "model": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+      "role": "tp.collective_buffers"
+    }
+  ],
+  "other_role_values_unchanged": true,
+  "cpu": 1065,
+  "skips": 4,
+  "npu_pending": true,
+  "verified_files": {
+    "fault_injection/b3/qwen_projection_protocol.py": "43bbd98a53baf18f2c23792c66b62d28c721feb555aae473782e206e9005ebb7",
+    "fault_injection/b3/component_registry.py": "592b1951df1290be1288155e0df890302957d45143ce3425859a1d27cdf74198",
+    "fault_injection/b3/component_rules.py": "27da3ff53f25b30059ca5b4877779ef9996112bd5b936482e4225f753daff073",
+    "experiments/v11_20261206/test_qwen_projection_protocol.py": "8cf01757ae08d6c496427c96a457d37db7447fa65d0a8f8af851df9e49d1cc38"
+  }
+}

@@ -12,8 +12,8 @@ from prepare_p3_static_sources import SOURCE,LOCAL
 
 
 def main(model_key='glm'):
-    assert model_key in ('glm','v2lite')
-    graph_name='glm-runner-composed-graphs-v3' if model_key=='glm' else 'v2lite-model-runner-graphs-v3'
+    assert model_key in ('glm','v2lite','qwen38')
+    graph_name={'glm':'glm-runner-composed-graphs-v3','v2lite':'v2lite-model-runner-graphs-v3','qwen38':'qwen38-head-composed-graphs-v3'}[model_key]
     source=OUT/(graph_name+'.zip')
     receipt=json.loads((OUT/(graph_name+'.json')).read_bytes())
     assert hashlib.sha256(source.read_bytes()).hexdigest()==receipt['archive_sha256']
@@ -29,12 +29,16 @@ def main(model_key='glm'):
                 tree=SourceTree(SOURCE/image,json.loads((LOCAL/image/'manifest.json').read_bytes())['files'])
                 module='vllm_ascend.sample.sampler.'
                 noise=module+'random_sample';entry=module+'AscendTopKTopPSampler.forward_native'
-                graph=compose(graph,[calls(tree,noise,graph['image_digest']),calls(tree,entry,graph['image_digest'])])
+                parts=[calls(tree,noise,graph['image_digest']),calls(tree,entry,graph['image_digest'])]
+                if model_key=='qwen38':parts.append(calls(tree,'vllm.v1.sample.sampler.Sampler.sample',graph['image_digest']))
+                graph=compose(graph,parts)
                 model_method=('vllm.model_executor.models.glm4.Glm4ForCausalLM.compute_logits' if model_key=='glm' else
                               'vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits')
+                if model_key=='qwen38':model_method='vllm.model_executor.models.qwen3_5.Qwen3_5ForCausalLMBase.compute_logits'
                 refs=[evidence(tree,s) for s in (model_method,
                     module+'AscendSampler.__init__',entry,noise,'vllm.v1.sample.sampler.Sampler.sample',
                     'vllm.model_executor.custom_op.CustomOp.forward_oot','vllm.v1.sample.ops.topk_topp_sampler.TopKTopPSampler')]
+                if model_key=='qwen38':refs.append(evidence(tree,graph['root']))
                 for ref in refs:graph['source_files'][ref['path']]=ref['sha256']
                 producers=[c for c in graph['calls'] if c['method']==noise and c['callee'] in ('q.exponential_','q[i].exponential_')]
                 divide=[c for c in graph['calls'] if c['method']==noise and c['callee']=='probs.div_']
