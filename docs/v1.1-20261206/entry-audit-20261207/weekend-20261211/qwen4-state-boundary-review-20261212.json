@@ -1,0 +1,203 @@
+{
+  "schema": "dcat.qwen4.state-boundary-review.v1",
+  "image": "qwen4",
+  "current_scope": {
+    "eager": true,
+    "tp": 2,
+    "pp": 1,
+    "dp": 1,
+    "pcp": 1,
+    "dcp": 1,
+    "speculative": false
+  },
+  "rows": [
+    {
+      "area": "HC_NORM_PROXY",
+      "status": "NOT_IMPLEMENTED",
+      "reason": "mix returns residual, mixed projection and injection weights. Internal RMS normalization is fused; a forward hook is not the mix boundary.",
+      "required": "Named mixed-output proxy must preserve tuple members 0/2, bind real mix/combine_and_mix paths, distinguish the NZ/decomposed branch, and prove the next attention/MoE consumer. It is not a standalone RMSNorm perturbation.",
+      "source_evidence": [
+        {
+          "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+          "symbol": "AscendTextGatedResidual.mix",
+          "sha256": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24",
+          "start_line": 243,
+          "end_line": 273,
+          "excerpt_sha256": "efc397d22a9663a6f3ad5ec8992470855293852a6ddb88316ca45cc4bf22aba0"
+        },
+        {
+          "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+          "symbol": "AscendTextGatedResidual.combine_and_mix",
+          "sha256": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24",
+          "start_line": 275,
+          "end_line": 290,
+          "excerpt_sha256": "b568993b97867c7095f09e3e26207fb3256d1a8076c29cc45dadf66554b6a535"
+        }
+      ],
+      "injection_verified": false,
+      "qualification_granted": false
+    },
+    {
+      "area": "QSA_MAIN_KV",
+      "status": "ADAPTER_MISSING",
+      "reason": "Main KV has a separate store path and a LightningIndexerV2 pack-and-store path; ordinary reshape_and_cache/forward_impl wrappers do not cover both.",
+      "required": "Bind actual main cache tuple and both writer paths. Join request token rows, logical positions, slot_mapping, block_table and selected indices before GBSA; preserve padding and all unrelated requests. Reuse the reviewed all-worker reset only after drain, never claim reset is injection evidence.",
+      "source_evidence": [
+        {
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "symbol": "AscendQwen4ExpQSAAttention._run_qsa",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 1546,
+          "end_line": 1685,
+          "excerpt_sha256": "078c579b49b9010bb008030e197358ab9b1d65baa58409da82009df7d9f7590d"
+        },
+        {
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "symbol": "AscendQwen4ExpQSAAttention._can_fuse_main_kv_store",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 1514,
+          "end_line": 1544,
+          "excerpt_sha256": "85f62fd2b8b6cd890eda2e494420a44c975299c60fd8bf58363ff1baccefa4f1"
+        },
+        {
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "symbol": "AscendQSAImpl.do_kv_cache_update",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 840,
+          "end_line": 859,
+          "excerpt_sha256": "e973eb64a3a076aa6bdf92e77c40596bfcd787e94697f56147fcbac9d425898c"
+        },
+        {
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "symbol": "AscendQSAImpl._dispatch_qsa",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 891,
+          "end_line": 958,
+          "excerpt_sha256": "a45cceff2044453046324c1a4fe493d0bdac13ebfbf0ec75e6a80a319a2fe76b"
+        },
+        {
+          "path": "vllm_ascend/models/qwen4_exp/lightning_indexer.py",
+          "symbol": "qsa_select_paged_tokens_lightning_v2",
+          "sha256": "99ed5ef1b50e3d71ff6a5d2e0167b553729f6d2ca7ee26cec605e4cdc863ca14",
+          "start_line": 34,
+          "end_line": 168,
+          "excerpt_sha256": "ad3e4e96c01e97c7498a6399b888a2a2a68d33e53ef5c444ae97979d2d1c24a4"
+        }
+      ],
+      "injection_verified": false,
+      "qualification_granted": false
+    },
+    {
+      "area": "QSA_INDEXER",
+      "status": "ADAPTER_MISSING",
+      "reason": "Raw key ring, optional RoPE-position words and compressed keys have different lifetimes. Compression may fuse normalization, RoPE and store.",
+      "required": "Separate raw-key and compressed-key fault variants; never overwrite RoPE-position words. Prove compressed slot/ratio ownership, actual LightningIndexer read, selected-group changes and downstream GBSA consumption. A real later ring write supersedes an old snapshot; no stale restore.",
+      "source_evidence": [
+        {
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "symbol": "AscendQSAIndexer._update_and_compress",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 617,
+          "end_line": 770,
+          "excerpt_sha256": "39c84618e76a2ce375f346ffdf693fbbe0307c7a77f0e06f771e04c70462c992"
+        },
+        {
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "symbol": "AscendQSAIndexer.normalize_compressed_keys",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 480,
+          "end_line": 502,
+          "excerpt_sha256": "d8d326da7b0e79008b15968e20c5fcc0e313c8a452b064d641656d5514248522"
+        },
+        {
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "symbol": "AscendQSAIndexer._select",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 772,
+          "end_line": 812,
+          "excerpt_sha256": "a412edefb5eceec507532849f24ea6efc08f47e54f2315a3201755b699523ab0"
+        },
+        {
+          "path": "vllm_ascend/models/qwen4_exp/lightning_indexer.py",
+          "symbol": "qsa_select_paged_tokens_lightning_v2",
+          "sha256": "99ed5ef1b50e3d71ff6a5d2e0167b553729f6d2ca7ee26cec605e4cdc863ca14",
+          "start_line": 34,
+          "end_line": 168,
+          "excerpt_sha256": "ad3e4e96c01e97c7498a6399b888a2a2a68d33e53ef5c444ae97979d2d1c24a4"
+        }
+      ],
+      "injection_verified": false,
+      "qualification_granted": false
+    },
+    {
+      "area": "GDN_RECURRENT_STATE",
+      "status": "ADAPTER_MISSING",
+      "reason": "Convolution and SSM state are in-place recurrent pools, with prefill/chunk and decode/fused-recurrent branches. Existing KV page injection is not a recurrence-state adapter.",
+      "required": "Join each real state index to its request, distinguish convolution/SSM state and prefill/decode readers, and prove no shared state slot. Restore only through completed reader/drain and reviewed full state reset. The previous zero/reset check does not prove fault effectiveness.",
+      "source_evidence": [
+        {
+          "path": "vllm_ascend/attention/gdn.py",
+          "symbol": "AscendGatedDeltaNetAttention._forward_core",
+          "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+          "start_line": 718,
+          "end_line": 1367,
+          "excerpt_sha256": "1d90b9d8e1d7bae930c72cc99ebba03c896cccc98d06d724c640174e392b3a78"
+        },
+        {
+          "path": "vllm_ascend/attention/gdn.py",
+          "symbol": "AscendGatedDeltaNetAttention._chunk_gated_delta_rule_fused",
+          "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+          "start_line": 465,
+          "end_line": 519,
+          "excerpt_sha256": "99071c6b8c8891aafd6f16302a3f8a2f2fe5e30caf818a1c3615c15fea89366d"
+        },
+        {
+          "path": "vllm_ascend/attention/gdn.py",
+          "symbol": "AscendGatedDeltaNetAttention.get_state_shape",
+          "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+          "start_line": 526,
+          "end_line": 543,
+          "excerpt_sha256": "879730797193826297616e9568fe5bca086f6f0c72c75945b9c9366351775235"
+        }
+      ],
+      "injection_verified": false,
+      "qualification_granted": false
+    },
+    {
+      "area": "ROUTER_ROW13",
+      "status": "ADAPTER_MISSING",
+      "reason": "The outer experts call passes hidden_states in the argument named router_logits; the actual gate projection is computed inside the Ascend runner.",
+      "required": "Inject only completed floating gate scores before the actual selector; trace selected expert IDs/weights and dispatch row ownership in the same layer and step. Cover direct and overlap router paths; the outer router_logits argument is not an acceptable score boundary.",
+      "source_evidence": [
+        {
+          "path": "vllm/model_executor/models/qwen3_next.py",
+          "symbol": "Qwen3NextSparseMoeBlock.forward",
+          "sha256": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+          "start_line": 264,
+          "end_line": 294,
+          "excerpt_sha256": "d7838fbaf67d7874004c48fb3b128f30ee3fc3359139b77f2e610743d21eb1a4"
+        },
+        {
+          "path": "vllm_ascend/ops/fused_moe/fused_moe.py",
+          "symbol": "AscendMoERunner._compute_router_logits",
+          "sha256": "a8201b73c54908c183b2647f70b0b7dc53bab3d84341f6a3b5a5a80f7e2c4666",
+          "start_line": 578,
+          "end_line": 599,
+          "excerpt_sha256": "8972efd5c337fa836e966e8bab311e5c3c33221c7dd26fce192dec2313547b1a"
+        },
+        {
+          "path": "vllm_ascend/ops/fused_moe/fused_moe.py",
+          "symbol": "AscendMoERunner._apply_router_linear",
+          "sha256": "a8201b73c54908c183b2647f70b0b7dc53bab3d84341f6a3b5a5a80f7e2c4666",
+          "start_line": 567,
+          "end_line": 576,
+          "excerpt_sha256": "b801f01f5994d9622ee22915d118c5a68d685b912b970b4634c33df8d6ce41cc"
+        }
+      ],
+      "injection_verified": false,
+      "qualification_granted": false
+    }
+  ],
+  "source_only": true,
+  "qualification_granted": false
+}

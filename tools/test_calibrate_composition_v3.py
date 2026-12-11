@@ -1,8 +1,21 @@
 import unittest
-from calibrate_composition_v3 import observation,proof_quality,attribute,semantic_result
+from calibrate_composition_v3 import observation,proof_quality,attribute,semantic_result,variant_rule
 
 
 class Tests(unittest.TestCase):
+    def test_positive_source_join_does_not_explain_an_unattributed_refusal(self):
+        self.assertEqual(semantic_result('V3_SOURCE_JOIN','OBSERVED_CLOSED_BEFORE_WRITE',None,
+            predicted='TRIAL_ELIGIBLE'),('V3_SOURCE_JOIN',False))
+        cause=attribute({'code':'M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:None'},None)
+        self.assertEqual(cause,'ADAPTER_DEFECT_RUNTIME_VARIANT_NAME_OMITTED')
+        self.assertEqual(semantic_result('V3_SOURCE_JOIN','OBSERVED_CLOSED_BEFORE_WRITE',None,
+            predicted='TRIAL_ELIGIBLE',attribution=cause),('V3_SOURCE_JOIN',True))
+
+    def test_exact_variant_protocol_overrides_broad_role_protocol(self):
+        rule={'protocols':['old'],'other':True}
+        self.assertEqual(variant_rule(rule,{'protocols':['reviewed']}),{'protocols':['reviewed'],'other':True})
+        self.assertEqual(rule['protocols'],['old'])
+
     def test_refusal_without_no_write_proof_is_not_negative_observation(self):
         self.assertEqual(observation({'status':'REFUSED'}),'INCOMPLETE_OBSERVATION')
         self.assertEqual(observation({'status':'REFUSED','unchanged_before_arm':True}),'OBSERVED_CLOSED_BEFORE_WRITE')

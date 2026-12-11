@@ -5,7 +5,7 @@
   "prospective_scoring": false,
   "note": "Inherited static trial gates are not final enable decisions. Blanket M1 references cannot substitute for five v3 semantic proofs; live guards correctly refused the recorded unsupported boundaries.",
   "product_files": {
-    "fault_injection/b3/component_rules.py": "2027c3b41f7a1b443ec810a08618a74c45fd46fffabebf55dd9b5b41a21d0099",
+    "fault_injection/b3/component_rules.py": "3432d6273ec5cdbf30bf91e6e019477e56bcec1155e66f47b8bcc60b9cc2e7c3",
     "fault_injection/b3/composition_gate.py": "71c3f0a1989ea7a0e3447e9bacecf6f888c2165f60848f6d264eb15626f6ee2b",
     "fault_injection/b3/composition_prediction.py": "566e85aba18a40a6c12b4a8688675561a58bd79f5271e7675cc1a6c736849cac"
   },
@@ -23,7 +23,9 @@
     "p3-w60-independent-review-20261211.json": "a0cbf367b19c53196d20cbdd9cadd45eaa502130b7179152fd0ba036948357d0",
     "p3-w61-independent-review-20261211.json": "5b82fc7339da21b00d801d10cf991b2e4b0b78f91e26f21e9b61394b51150eb8",
     "p3-w62-independent-review-20261211.json": "6e9fa40a65dfa8b438058c33fa506448552833e21c47de1a83a68fdf2fb837d2",
-    "p3-w63-independent-review-20261211.json": "96460dd25d94fbd90513524f4b05b99c21b5f741379e6d170d4760099ab3bb3f"
+    "p3-w63-independent-review-20261211.json": "96460dd25d94fbd90513524f4b05b99c21b5f741379e6d170d4760099ab3bb3f",
+    "p3-w66-independent-review-20261212.json": "b26a1f016407cfc661779af94486e873ac5a69efb5a3efdf5b700a6f3b7a12f2",
+    "p3-w67-independent-review-20261212.json": "43311286066d860b59f20d22d7c0be50a05c96fea7dff0ce71059f45a6a60314"
   },
   "summary": {
     "026/qwen38": {
@@ -45,15 +47,15 @@
       "V3_SOURCE_NEGATIVE": 1
     },
     "qwen4/qwen4": {
-      "named_observations": 15,
+      "named_observations": 22,
       "INCOMPLETE_OBSERVATION": 3,
-      "V3_SOURCE_JOIN": 9,
-      "inherited_gate_contradictions": 6,
+      "V3_SOURCE_JOIN": 17,
+      "inherited_gate_contradictions": 13,
       "v3_calibration_complete": 12,
       "OBSERVED_OPEN": 6,
-      "OBSERVED_CLOSED_BEFORE_WRITE": 6,
-      "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 6,
-      "V3_SOURCE_NEGATIVE": 6
+      "OBSERVED_CLOSED_BEFORE_WRITE": 13,
+      "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 5,
+      "V3_SOURCE_NEGATIVE": 5
     }
   },
   "observations": [
@@ -1485,7 +1487,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "4d5a186383765674b2cc816cad594f68359abc87543f7e3c06d42c7f0517e51b",
+        "sha256": "52c121a6d916ea5a4eb2678a75a1765df73f707c605a735240d3835eafa202df",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2759,7 +2761,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "4d5a186383765674b2cc816cad594f68359abc87543f7e3c06d42c7f0517e51b",
+        "sha256": "52c121a6d916ea5a4eb2678a75a1765df73f707c605a735240d3835eafa202df",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2872,7 +2874,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "4d5a186383765674b2cc816cad594f68359abc87543f7e3c06d42c7f0517e51b",
+        "sha256": "52c121a6d916ea5a4eb2678a75a1765df73f707c605a735240d3835eafa202df",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2931,7 +2933,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "4d5a186383765674b2cc816cad594f68359abc87543f7e3c06d42c7f0517e51b",
+        "sha256": "52c121a6d916ea5a4eb2678a75a1765df73f707c605a735240d3835eafa202df",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2990,7 +2992,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "4d5a186383765674b2cc816cad594f68359abc87543f7e3c06d42c7f0517e51b",
+        "sha256": "52c121a6d916ea5a4eb2678a75a1765df73f707c605a735240d3835eafa202df",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -3049,7 +3051,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "4d5a186383765674b2cc816cad594f68359abc87543f7e3c06d42c7f0517e51b",
+        "sha256": "52c121a6d916ea5a4eb2678a75a1765df73f707c605a735240d3835eafa202df",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -3101,46 +3103,14 @@
         "receipt_sha256": "a495979c773b7dc1645284781116d96659fb9f8feff5bc355845c2f01f75ac5e"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_CLOSED_BEFORE_WRITE",
       "refusal": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.mlp_output:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock\", \"M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.mlp_output:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock\"]",
       "contradiction": true,
-      "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
-      "reviewed_correction": {
-        "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "4d5a186383765674b2cc816cad594f68359abc87543f7e3c06d42c7f0517e51b",
-        "prediction": "EXPECTED_CLOSED",
-        "confidence": "HIGH",
-        "reasons": [
-          {
-            "condition": "component_protocol",
-            "state": "ADAPTER_MISSING",
-            "reason": "The existing MLP output component declarations do not include Qwen4ExpSparseMoeBlock."
-          },
-          {
-            "condition": "producer_consumer",
-            "state": "ADAPTER_MISSING",
-            "reason": "The existing MLP output component declarations do not include Qwen4ExpSparseMoeBlock."
-          },
-          {
-            "condition": "sharing",
-            "state": "ADAPTER_MISSING",
-            "reason": "The existing MLP output component declarations do not include Qwen4ExpSparseMoeBlock."
-          },
-          {
-            "condition": "unique_boundary",
-            "state": "ADAPTER_MISSING",
-            "reason": "The existing MLP output component declarations do not include Qwen4ExpSparseMoeBlock."
-          },
-          {
-            "condition": "lifecycle_recovery",
-            "state": "ADAPTER_MISSING",
-            "reason": "The existing MLP output component declarations do not include Qwen4ExpSparseMoeBlock."
-          }
-        ]
-      },
-      "semantic_review": "V3_SOURCE_NEGATIVE",
-      "v3_calibration_complete": true,
+      "attribution": "REQUIRES_SOURCE_ATTRIBUTION",
+      "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": false,
       "qualification_granted": false
     },
     {
@@ -3249,6 +3219,195 @@
       "reviewed_correction": null,
       "semantic_review": "V3_SOURCE_JOIN",
       "v3_calibration_complete": true,
+      "qualification_granted": false
+    },
+    {
+      "window": "w66",
+      "image": "qwen4",
+      "model": "qwen4",
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "public_name": "mlp.contribution_loss",
+      "role": "decoder.mlp_output",
+      "source_manifest_sha256": "868593a42dffff47a7e9bb53e0f6e82444f50dcd6eb3a76d149fff2f4cfb2c5b",
+      "test_kind": "NAMED_VARIANTS",
+      "represents_only_this_named_variant": true,
+      "evidence": {
+        "path": "p3-w66-independent-review-20261212.json",
+        "sha256": "b26a1f016407cfc661779af94486e873ac5a69efb5a3efdf5b700a6f3b7a12f2",
+        "pointer": "/roles/results/0",
+        "receipt_sha256": "b570d6c87551b258f08f078b5224e9d6711b9e1b76730a680d0194f8c10efe3b"
+      },
+      "inherited_gate": "TRIAL_ELIGIBLE",
+      "proof_quality": "V3_SOURCE_JOIN",
+      "observed": "OBSERVED_CLOSED_BEFORE_WRITE",
+      "refusal": "B3_NOT_APPLICABLE:[\"M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:None\", \"M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:None\"]",
+      "contradiction": true,
+      "attribution": "ADAPTER_DEFECT_RUNTIME_VARIANT_NAME_OMITTED",
+      "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": true,
+      "qualification_granted": false
+    },
+    {
+      "window": "w67",
+      "image": "qwen4",
+      "model": "qwen4",
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "public_name": "quant.batch_scale_crowding",
+      "role": "decoder.dynamic_quant_projection",
+      "source_manifest_sha256": "eb4254b2854b1817ab4d55a55475f877b478cd523a7ea6ac53eb187d487d5c9c",
+      "test_kind": "NAMED_VARIANTS",
+      "represents_only_this_named_variant": true,
+      "evidence": {
+        "path": "p3-w67-independent-review-20261212.json",
+        "sha256": "43311286066d860b59f20d22d7c0be50a05c96fea7dff0ce71059f45a6a60314",
+        "pointer": "/roles/results/0",
+        "receipt_sha256": "3e83ba14d4976ddf3d9aa69065cb090a70f512966e3b53d4dce33861ff3a8b50"
+      },
+      "inherited_gate": "TRIAL_ELIGIBLE",
+      "proof_quality": "V3_SOURCE_JOIN",
+      "observed": "OBSERVED_CLOSED_BEFORE_WRITE",
+      "refusal": "B3_NOT_APPLICABLE:[\"M2_QSA_QUANT_PARENT_COHORT_CHANGED\", \"M2_QSA_QUANT_PARENT_COHORT_CHANGED\"]",
+      "contradiction": true,
+      "attribution": "REQUIRES_SOURCE_ATTRIBUTION",
+      "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": false,
+      "qualification_granted": false
+    },
+    {
+      "window": "w67",
+      "image": "qwen4",
+      "model": "qwen4",
+      "internal_name": "b3.row10.scale_overestimate",
+      "public_name": "quant.scale_overestimate",
+      "role": "decoder.dynamic_quant_projection",
+      "source_manifest_sha256": "eb4254b2854b1817ab4d55a55475f877b478cd523a7ea6ac53eb187d487d5c9c",
+      "test_kind": "NAMED_VARIANTS",
+      "represents_only_this_named_variant": true,
+      "evidence": {
+        "path": "p3-w67-independent-review-20261212.json",
+        "sha256": "43311286066d860b59f20d22d7c0be50a05c96fea7dff0ce71059f45a6a60314",
+        "pointer": "/roles/results/1",
+        "receipt_sha256": "289e5f2d7a3fa9d24949b60600486933b2bc0353c4482ac7942bd16f52e55cbf"
+      },
+      "inherited_gate": "TRIAL_ELIGIBLE",
+      "proof_quality": "V3_SOURCE_JOIN",
+      "observed": "OBSERVED_CLOSED_BEFORE_WRITE",
+      "refusal": "B3_NOT_APPLICABLE:[\"M2_QSA_QUANT_PARENT_COHORT_CHANGED\", \"M2_QSA_QUANT_PARENT_COHORT_CHANGED\"]",
+      "contradiction": true,
+      "attribution": "REQUIRES_SOURCE_ATTRIBUTION",
+      "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": false,
+      "qualification_granted": false
+    },
+    {
+      "window": "w67",
+      "image": "qwen4",
+      "model": "qwen4",
+      "internal_name": "b3.row11.activation_requant",
+      "public_name": "quant.activation_requant",
+      "role": "decoder.dynamic_quant_projection",
+      "source_manifest_sha256": "eb4254b2854b1817ab4d55a55475f877b478cd523a7ea6ac53eb187d487d5c9c",
+      "test_kind": "NAMED_VARIANTS",
+      "represents_only_this_named_variant": true,
+      "evidence": {
+        "path": "p3-w67-independent-review-20261212.json",
+        "sha256": "43311286066d860b59f20d22d7c0be50a05c96fea7dff0ce71059f45a6a60314",
+        "pointer": "/roles/results/2",
+        "receipt_sha256": "e6105fc187d7f2cc9b2563fe079d4430464e05499f5eaa4732f1a8a6c01aa08c"
+      },
+      "inherited_gate": "TRIAL_ELIGIBLE",
+      "proof_quality": "V3_SOURCE_JOIN",
+      "observed": "OBSERVED_CLOSED_BEFORE_WRITE",
+      "refusal": "B3_NOT_APPLICABLE:[\"M2_QSA_QUANT_PARENT_COHORT_CHANGED\", \"M2_QSA_QUANT_PARENT_COHORT_CHANGED\"]",
+      "contradiction": true,
+      "attribution": "REQUIRES_SOURCE_ATTRIBUTION",
+      "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": false,
+      "qualification_granted": false
+    },
+    {
+      "window": "w67",
+      "image": "qwen4",
+      "model": "qwen4",
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "public_name": "quant.scale_transfer_corruption",
+      "role": "decoder.dynamic_quant_projection",
+      "source_manifest_sha256": "eb4254b2854b1817ab4d55a55475f877b478cd523a7ea6ac53eb187d487d5c9c",
+      "test_kind": "NAMED_VARIANTS",
+      "represents_only_this_named_variant": true,
+      "evidence": {
+        "path": "p3-w67-independent-review-20261212.json",
+        "sha256": "43311286066d860b59f20d22d7c0be50a05c96fea7dff0ce71059f45a6a60314",
+        "pointer": "/roles/results/3",
+        "receipt_sha256": "5b88c3cf743203929df3eba87b1658576af2eacb90f6ab90947acf2a6b93ef05"
+      },
+      "inherited_gate": "TRIAL_ELIGIBLE",
+      "proof_quality": "V3_SOURCE_JOIN",
+      "observed": "OBSERVED_CLOSED_BEFORE_WRITE",
+      "refusal": "B3_NOT_APPLICABLE:[\"M2_QSA_QUANT_PARENT_COHORT_CHANGED\", \"M2_QSA_QUANT_PARENT_COHORT_CHANGED\"]",
+      "contradiction": true,
+      "attribution": "REQUIRES_SOURCE_ATTRIBUTION",
+      "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": false,
+      "qualification_granted": false
+    },
+    {
+      "window": "w67",
+      "image": "qwen4",
+      "model": "qwen4",
+      "internal_name": "b3.row37.rounding_bias",
+      "public_name": "quant.rounding_bias",
+      "role": "decoder.dynamic_quant_projection",
+      "source_manifest_sha256": "eb4254b2854b1817ab4d55a55475f877b478cd523a7ea6ac53eb187d487d5c9c",
+      "test_kind": "NAMED_VARIANTS",
+      "represents_only_this_named_variant": true,
+      "evidence": {
+        "path": "p3-w67-independent-review-20261212.json",
+        "sha256": "43311286066d860b59f20d22d7c0be50a05c96fea7dff0ce71059f45a6a60314",
+        "pointer": "/roles/results/4",
+        "receipt_sha256": "bb9b9ba8c5d1375370cc56041f612b3ffab70220704714a4e20411c2c718c48d"
+      },
+      "inherited_gate": "TRIAL_ELIGIBLE",
+      "proof_quality": "V3_SOURCE_JOIN",
+      "observed": "OBSERVED_CLOSED_BEFORE_WRITE",
+      "refusal": "B3_NOT_APPLICABLE:[\"M2_QSA_QUANT_PARENT_COHORT_CHANGED\", \"M2_QSA_QUANT_PARENT_COHORT_CHANGED\"]",
+      "contradiction": true,
+      "attribution": "REQUIRES_SOURCE_ATTRIBUTION",
+      "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": false,
+      "qualification_granted": false
+    },
+    {
+      "window": "w67",
+      "image": "qwen4",
+      "model": "qwen4",
+      "internal_name": "b3.row9.quant_saturation",
+      "public_name": "quant.saturation",
+      "role": "decoder.dynamic_quant_projection",
+      "source_manifest_sha256": "eb4254b2854b1817ab4d55a55475f877b478cd523a7ea6ac53eb187d487d5c9c",
+      "test_kind": "NAMED_VARIANTS",
+      "represents_only_this_named_variant": true,
+      "evidence": {
+        "path": "p3-w67-independent-review-20261212.json",
+        "sha256": "43311286066d860b59f20d22d7c0be50a05c96fea7dff0ce71059f45a6a60314",
+        "pointer": "/roles/results/5",
+        "receipt_sha256": "9f46796b0b867867f6a606e07f97777ecd5824fc90c89f01ca801931208bb492"
+      },
+      "inherited_gate": "TRIAL_ELIGIBLE",
+      "proof_quality": "V3_SOURCE_JOIN",
+      "observed": "OBSERVED_CLOSED_BEFORE_WRITE",
+      "refusal": "B3_NOT_APPLICABLE:[\"M2_QSA_QUANT_PARENT_COHORT_CHANGED\", \"M2_QSA_QUANT_PARENT_COHORT_CHANGED\"]",
+      "contradiction": true,
+      "attribution": "REQUIRES_SOURCE_ATTRIBUTION",
+      "reviewed_correction": null,
+      "semantic_review": "V3_SOURCE_JOIN",
+      "v3_calibration_complete": false,
       "qualification_granted": false
     }
   ],

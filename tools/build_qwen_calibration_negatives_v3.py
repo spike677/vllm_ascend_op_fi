@@ -1,5 +1,6 @@
 """Resolve inherited Qwen gate contradictions from archived source/config facts."""
 import hashlib
+import runpy
 import json
 from pathlib import Path
 import sys
@@ -21,6 +22,7 @@ def main(product):
     product=Path(product);sys.path.insert(0,str(product))
     from fault_injection.b3.composition_gate import ADAPTERS
     from fault_injection.b3.composition_prediction import predict
+    registry=runpy.run_path(str(product/'fault_injection/b3/component_rules.py'))['REGISTRY']
     sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
     specs=json.loads((DOC/'p3-component-specs-20261210.json').read_bytes())['entries']
     contracts=json.loads((OUT/'boundary-contracts-v3.json').read_bytes())['contracts']
@@ -74,6 +76,13 @@ def main(product):
                 state='ADAPTER_MISSING';reason='The selected model uses routed MoE, not the ordinary dense act_fn boundary.'
                 fact='Qwen4ExpSparseMoeBlock inherits the sparse expert execution path. The ordinary SwiGLU provider does not prove the fused expert activation operand or its dispatch row ownership.'
             elif model=='qwen4' and role=='decoder.mlp_output':
+                wiring=registry['images'][image_digest]['model_role_wiring'].get(root,{}).get(role,{})
+                wiring=wiring.get('variant_wiring',{}).get(c['id'],wiring)
+                if (c['id'] in wiring.get('reviewed_internal_names',[]) and
+                        'qwen_hc_moe_output' in wiring.get('runtime_requirements',[])):
+                    # Historical absence is not a current negative after an
+                    # explicit adapter was added. Its live failure stays in A3.
+                    continue
                 state='ADAPTER_MISSING';reason='The existing MLP output component declarations do not include Qwen4ExpSparseMoeBlock.'
                 fact='The architecture has a real MoE result, but the current ordinary MLP adapter rejects this class. Reusing its output as a proxy requires an explicit component contract.'
             elif model=='qwen4' and c['kind']=='weight' and role=='attention.output_projection':

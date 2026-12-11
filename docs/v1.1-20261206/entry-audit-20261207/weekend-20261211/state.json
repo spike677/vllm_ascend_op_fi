@@ -1,20 +1,20 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-12T01:05:31.532178+08:00",
+  "updated_at": "2026-12-12T01:52:56.431350+08:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "IN_PROGRESS",
-  "A3": "SOURCE_CALIBRATION_COMPLETE_WITH_THREE_INCOMPLETE_ORIGINALS",
-  "A4": "TWO_MODELS_READY_TWO_IDENTITY_GAPS_NOT_FROZEN",
+  "A3": "CALIBRATION_IN_PROGRESS_QSA_BRANCH_REFUSALS_UNATTRIBUTED",
+  "A4": "IDENTITIES_CORRECTED_V41_GLM51_SEMANTIC_REVIEWS_PENDING_NOT_FROZEN",
   "A5": "PENDING",
   "B": {
     "status": "IN_PROGRESS",
-    "last_window": "w66",
-    "next_stage": "Qwen4 MoE output and HC proxy source/runtime review",
+    "last_window": "w67",
+    "next_stage": "QSA projection independent validation line; KV/indexer, GDN and router boundary implementation",
     "hc_moe_candidate": {
       "revision": "p3-core-qwen-live-r5-20261212",
       "source_commit": "b00904f4",
-      "status": "NPU_W66_RUNNING",
+      "status": "REFUSED_BEFORE_ARM_RETRY_BUDGET_EXHAUSTED",
       "cpu": 1101,
       "skipped": 4,
       "installed": {
@@ -758,7 +758,9 @@
     "initial_window": "w64",
     "reasoned_retry": "w65",
     "remaining_rebuilds": 0,
-    "automatic_further_retry": false
+    "automatic_further_retry": false,
+    "rebuild": "w66",
+    "remaining_reasoned_retries": 0
   },
   "w66": {
     "prepared": true,
@@ -773,9 +775,129 @@
     "model": "qwen4",
     "controller_sha256": "6e654bed3e1c4dd1262acb941b73af798c41b6f57a6bd07341fd5401b2dde1f3",
     "source_manifest_sha256": "868593a42dffff47a7e9bb53e0f6e82444f50dcd6eb3a76d149fff2f4cfb2c5b",
-    "status": "RUNNING",
+    "status": "REFUSED_BEFORE_ARM",
     "rebuild_of": "w64",
     "retry_of": "w65",
-    "further_retry_allowed": false
+    "further_retry_allowed": false,
+    "reason": "M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:None",
+    "window_closed": true,
+    "isolation_removed": true,
+    "elapsed_seconds": 621.6166612410161,
+    "review_sha256": "b26a1f016407cfc661779af94486e873ac5a69efb5a3efdf5b700a6f3b7a12f2",
+    "product_fix_commit": "79e98701",
+    "qualification_granted": false
+  },
+  "w67": {
+    "prepared": true,
+    "home_free_bytes": 106030403584,
+    "started": true,
+    "controller_pid": 3472739,
+    "window": "w67",
+    "profile": "qwen4",
+    "measure_validation4": false,
+    "group": "variants",
+    "candidate": "p3-core-variant-r6-20261212",
+    "model": "qwen4",
+    "controller_sha256": "6e654bed3e1c4dd1262acb941b73af798c41b6f57a6bd07341fd5401b2dde1f3",
+    "source_manifest_sha256": "eb4254b2854b1817ab4d55a55475f877b478cd523a7ea6ac53eb187d487d5c9c",
+    "status": "REFUSED_BEFORE_ARM",
+    "validation_line": "QSA_QUANT_PROJECTIONS_INITIAL",
+    "not_a_moe_retry": true,
+    "reason": "M2_QSA_QUANT_PARENT_COHORT_CHANGED",
+    "window_closed": true,
+    "isolation_removed": true,
+    "review_sha256": "43311286066d860b59f20d22d7c0be50a05c96fea7dff0ce71059f45a6a60314",
+    "variants_refused": 6,
+    "recovery_claim": "No writes: refusal before arm; no numeric fault recovery claimed",
+    "retry_started": false
+  },
+  "qsa_recovery_budget": {
+    "initial_window": "w67",
+    "remaining_reasoned_retries": 1,
+    "remaining_rebuilds": 1,
+    "reasoned_retry": null,
+    "rebuild": null
+  },
+  "C2_batch": {
+    "status": "CPU_AND_BOTH_IMAGE_INSTALL_PASSED_NPU_PENDING",
+    "implementation_commit": "f06e6186290d734b8099851387d312ce0337fa31",
+    "source_commit": "b7d15a83",
+    "candidate": "p3-core-c2-batch-r2-20261212",
+    "cpu": 1118,
+    "skipped": 4,
+    "negative_dependency_tests": true,
+    "npu_verified": false,
+    "multi_request_implemented": "key_quant",
+    "remaining": [
+      "misdirect batch",
+      "native KV batch",
+      "attention per-layer exclusion",
+      "both-image NPU regression"
+    ],
+    "installed": {
+      "026": {
+        "base": 17,
+        "core": 304,
+        "skipped": 0,
+        "sha256": "bde79d656fe1356d9236eaa469f7e174871c7ec362774642005ebc41aff0b207"
+      },
+      "qwen4": {
+        "base": 17,
+        "core": 304,
+        "skipped": 0,
+        "sha256": "221a1f7a62e9844cdbce68234c1ef2d2e6ba7f7cd8c98e62e699d399b547cff4"
+      }
+    },
+    "published": false,
+    "frozen": false,
+    "files": 624,
+    "source_manifest_sha256": "2e3641eb69b51027da4de17f202d5f6648952ca32eca289c40344dd27e9315d4",
+    "wheel_sha256": "b77655d42f67f8b0e0f8b7261d5fd8ce5a1d55b16991b3bbce64999c495d1d7f",
+    "archive_sha256": "f1f6aa6dc51aa767f4143b1ad1b1fcdfbe86be8404c2fafcad250af23fdd5be8"
+  },
+  "A4_identity_correction": {
+    "receipt": "a4-corrected-identities-20261212.json",
+    "v41": "Archived SHA-verified config and quantization descriptions found",
+    "glm51": "Fixed official config: GlmMoeDsaForCausalLM, not Glm5Next",
+    "model_weights_asserted": false
+  },
+  "A3_summary": {
+    "026/qwen38": {
+      "named_observations": 78,
+      "OBSERVED_OPEN": 76,
+      "V3_SOURCE_JOIN": 78,
+      "inherited_gate_contradictions": 2,
+      "v3_calibration_complete": 78,
+      "OBSERVED_CLOSED_BEFORE_WRITE": 2
+    },
+    "qwen4/qwen38": {
+      "named_observations": 17,
+      "OBSERVED_OPEN": 16,
+      "V3_SOURCE_JOIN": 16,
+      "inherited_gate_contradictions": 1,
+      "v3_calibration_complete": 17,
+      "OBSERVED_CLOSED_BEFORE_WRITE": 1,
+      "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 1,
+      "V3_SOURCE_NEGATIVE": 1
+    },
+    "qwen4/qwen4": {
+      "named_observations": 22,
+      "INCOMPLETE_OBSERVATION": 3,
+      "V3_SOURCE_JOIN": 17,
+      "inherited_gate_contradictions": 13,
+      "v3_calibration_complete": 12,
+      "OBSERVED_OPEN": 6,
+      "OBSERVED_CLOSED_BEFORE_WRITE": 13,
+      "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 5,
+      "V3_SOURCE_NEGATIVE": 5
+    }
+  },
+  "A4_partial_exclusions": {
+    "deepseek_v41/qwen4": 29,
+    "glm51/026": 40,
+    "glm51/qwen4": 41,
+    "status": "PARTIAL_NOT_FROZEN",
+    "source_commit": "b7d15a83",
+    "unreviewed_not_counted_as_dynamic": true
   }
 }

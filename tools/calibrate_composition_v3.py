@@ -36,22 +36,33 @@ def proof_quality(wiring):
 
 def attribute(row,correction):
     code=row.get('code') or ' '.join(str(r.get('code')) for r in row.get('rank_rejections',[]))
+    if 'M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:None' in code:return 'ADAPTER_DEFECT_RUNTIME_VARIANT_NAME_OMITTED'
     if 'shard_indices' in code:return 'ADAPTER_DEFECT_SAMPLER_ROUTED_THROUGH_HEAD_GUARD'
     if "['unique_boundary']" in code:return 'ADAPTER_DEFECT_SHARED_ROTARY_OBJECT_VS_DISTINCT_PARENT'
     if correction:return 'PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION'
     return 'REQUIRES_SOURCE_ATTRIBUTION'
 
 
-def semantic_result(quality, actual, correction):
+def semantic_result(quality, actual, correction, *, predicted=None, attribution=None):
     if correction is not None:
         closed=correction['prediction']['state']=='EXPECTED_CLOSED'
         return 'V3_SOURCE_NEGATIVE' if closed else 'V3_SOURCE_CORRECTION',closed and actual=='OBSERVED_CLOSED_BEFORE_WRITE'
-    return quality,quality=='V3_SOURCE_JOIN' and actual!='INCOMPLETE_OBSERVATION'
+    if actual=='INCOMPLETE_OBSERVATION':return quality,False
+    if quality!='V3_SOURCE_JOIN':return quality,False
+    agreement=((predicted=='TRIAL_ELIGIBLE' and actual=='OBSERVED_OPEN') or
+               (predicted=='NOT_TRIAL_ELIGIBLE' and actual=='OBSERVED_CLOSED_BEFORE_WRITE'))
+    explained=bool(attribution and attribution.startswith('ADAPTER_DEFECT_'))
+    return quality,agreement or explained
+
+
+def variant_rule(rule,wiring):
+    return dict(rule,protocols=wiring['protocols']) if wiring.get('protocols') else rule
 
 
 def main(product):
     product=Path(product);sys.path.insert(0,str(product))
     from fault_injection.b3.composition_gate import from_protocols,patterns_for_role,ADAPTERS
+    from fault_injection.b3.recipes import recipe
     spec=importlib.util.spec_from_file_location('calibration_rules',product/'fault_injection/b3/component_rules.py')
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     registry=module.REGISTRY
@@ -115,21 +126,22 @@ def main(product):
             quality=proof_quality(wiring)
             gate=None
             if rule:
-                gate=from_protocols({'scope':role},rule,model_evidence=wiring.get('source_evidence',[]),
+                gate=from_protocols(recipe(name)[0],variant_rule(rule,wiring),model_evidence=wiring.get('source_evidence',[]),
                     patterns=patterns_for_role(role),adapters=ADAPTERS,sharing_proven=bool(wiring.get('conditions')),
                     targets_unique=bool(wiring.get('conditions')),model_wiring=wiring)
             predicted='TRIAL_ELIGIBLE' if gate and gate['eligible_for_role_trial'] else 'NOT_TRIAL_ELIGIBLE'
             actual=observation(row)
             contradiction=predicted=='TRIAL_ELIGIBLE' and actual=='OBSERVED_CLOSED_BEFORE_WRITE'
             correction=corrections.get((model,image,name))
-            semantic,complete=semantic_result(quality,actual,correction)
+            cause=attribute(row,correction) if contradiction else None
+            semantic,complete=semantic_result(quality,actual,correction,predicted=predicted,attribution=cause)
             rows.append(dict(window=data['window'],image=image,model=model,internal_name=name,public_name=row.get('public_name'),
                 role=role,source_manifest_sha256=data.get('source_manifest_sha256'),
                 test_kind=test_kind,represents_only_this_named_variant=True,
                 evidence=dict(path=path.name,sha256=inputs[path.name],pointer=pointer,receipt_sha256=row.get('receipt_sha256')),
                 inherited_gate=predicted,proof_quality=quality,observed=actual,refusal=row.get('code'),
                 contradiction=contradiction,
-                attribution=attribute(row,correction) if contradiction else None,
+                attribution=cause,
                 reviewed_correction=dict(path=correction_path.name,sha256=sha(correction_path),
                     prediction=correction['prediction']['state'],confidence=correction['prediction']['confidence'],
                     reasons=correction['prediction']['reasons']) if correction else None,
