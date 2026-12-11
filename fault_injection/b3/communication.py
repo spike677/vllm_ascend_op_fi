@@ -123,12 +123,17 @@ def reduce(runtime,value,original):
         observe(r,'@tp',value,operand,'send_buffer')
     native_proof=None
     if refused or r.recipe['route']=='entry':result=original(operand)
-    elif trace is None:result=r.hccl_native.run(operand,original)
+    elif trace is None and getattr(r,'effect_changes',None) is None:result=r.hccl_native.run(operand,original)
     else:result,native_proof=r.hccl_native.run(operand,original,capture=True)
     if result.shape!=value.shape or result.dtype!=value.dtype:
         raise RuntimeError('B3_COLLECTIVE_OUTPUT_LAYOUT_CHANGED')
     with _disable_current_modes():
-        if native_proof is not None:
+        if native_proof is not None and getattr(r,'effect_changes',None) is not None:
+            actual=native_proof['quantized']
+            if actual is None:raise RuntimeError('B3_NATIVE_HCCL_QUANTIZED_COPY_INCOMPLETE')
+            from .effect_changes import observe
+            observe(r,'@tp',value.detach().cpu(),actual,'send_buffer')
+        if native_proof is not None and trace is not None:
             from .acceptance_trace import tensor_record
             trace.applied(native_event);row=trace.events[native_event]
             row['collective']=dict(members=list(r.group.members),sequence=r.collective_sequence,

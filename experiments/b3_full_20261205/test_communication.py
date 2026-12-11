@@ -54,6 +54,27 @@ class CommunicationTests(unittest.TestCase):
             self.assertEqual(len(calls),2);self.assertEqual(len(native_calls),1)
             self.assertTrue(torch.equal(out,x*2));self.assertTrue(torch.equal(x,before))
 
+    def test_native_daily_measurement_uses_actual_precollective_copy(self):
+        from fault_injection.b3.effect_changes import EffectChanges
+        for measure in (False,True):
+            r=self.make();r.recipe={'route':'native'};r.sequence=1;r.request_ids=['request']
+            r.effect_changes=EffectChanges() if measure else None;captures=[];calls=[]
+            def native(operand,original,*,capture=False):
+                captures.append(capture);actual=quant2(operand,1).cpu();result=original(actual)
+                if capture:return result,dict(quantized=actual,changed=2,scale=4.,library_sha256='b'*64)
+                return result
+            r.hccl_native=types.SimpleNamespace(run=native)
+            x=torch.tensor([1.,2.,4.],dtype=torch.bfloat16);before=x.clone()
+            def original(v):calls.append(v.clone());return v*2
+            reduce(r,x,original)
+            self.assertTrue(torch.equal(x,before));self.assertEqual(len(calls),1)
+            self.assertEqual(captures,[measure])
+            if measure:
+                proof=r.effect_changes.report('@tp')[0]
+                self.assertEqual(proof['changed_elements'],2)
+                self.assertEqual(proof['sample_request_ids'],['request'])
+                self.assertEqual(proof['component'],'send_buffer')
+
     def test_acceptance_four_rank_identity_and_reference_refusal_still_calls_collective_once(self):
         for rank in range(4):
             r=self.make();r.group=Group((0,1,2,3),rank);r.rank=rank;r.sequence=1;r.request_ids=['r'];r.failure=None
