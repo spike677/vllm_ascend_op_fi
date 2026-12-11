@@ -46,9 +46,9 @@ def answers(rows):
     return [[(c['index'],c.get('text'),c.get('message')) for c in row['choices']] for row in rows]
 
 
-def compare_catalogues(before,after,registry):
+def compare_catalogues(before,after,registry,*,members):
     rows=[]
-    assert sorted(r['rank'] for r in before['ranks'])==sorted(r['rank'] for r in after['ranks'])==[0,1]
+    assert sorted(r['rank'] for r in before['ranks'])==sorted(r['rank'] for r in after['ranks'])==sorted(members)
     for old,new in zip(sorted(before['ranks'],key=lambda r:r['rank']),sorted(after['ranks'],key=lambda r:r['rank'])):
         a=old['value'];b=new['value'];assert set(a['recipes'])==set(b['recipes'])==set(registry)
         for name,definition in registry.items():
@@ -60,24 +60,24 @@ def compare_catalogues(before,after,registry):
                              old_state=a.get('shared_contracts',{}).get('name_states',{}).get(definition['public_name']),
                              new_state=b.get('shared_contracts',{}).get('name_states',{}).get(definition['public_name'])))
     allowed=[{n for n,v in r['value']['shared_contracts']['public_names'].items() if v['allowed']} for r in after['ranks']]
-    assert allowed[0]==allowed[1],'ALL_RANK_CATALOGUE_DISAGREES'
+    assert allowed and all(a==allowed[0] for a in allowed),'ALL_RANK_CATALOGUE_DISAGREES'
     return dict(public_names=len({r['public_name'] for r in rows}),internal_recipes=len(registry),rows=rows,
                 automatically_opened_names=sorted(allowed[0]),automatically_opened_count=len(allowed[0]),
                 per_name_product_code_added=False,qualification_granted=False)
 
 
-def verify_cycle(stages,query,audits,group='r1',name=None,verification=None):
+def verify_cycle(stages,query,audits,group='r1',name=None,verification=None,*,members):
     assert stages['baseline']==stages['restored'],'SAME_INSTANCE_RESTORATION_DIFFERS'
     assert len(stages['baseline'])==len(stages['fault'])==16,'REQUEST_SET_INCOMPLETE'
     assert any(a!=b for a,b in zip(stages['baseline'],stages['fault'])),'NO_EFFECT'
-    assert sorted(r['rank'] for r in query['ranks'])==[0,1],'QUERY_RANK_SET'
+    assert sorted(r['rank'] for r in query['ranks'])==sorted(members),'QUERY_RANK_SET'
     if group=='r1':
         from daily_result_policy import targets
         targets(query,verification or dict(status='HIT_AND_CONSUMER_PROVEN'))
     else:
         from daily_group_cases import check_counts
         check_counts(group,name,query,stages['fault'])
-    assert sorted(r['rank'] for r in audits)==[0,1],'AUDIT_RANK_SET'
+    assert sorted(r['rank'] for r in audits)==sorted(members),'AUDIT_RANK_SET'
 
 
 def run(number, profile="qwen4", with_measure=False, requested_names=None, group='r1', revision='daily-r1-20261209', manifest=SHA, model='qwen38', prefix_cache=False):
@@ -220,7 +220,7 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
         if measurement:
             save(phase='effect_restored');effect=measurement.run('report');write(folder/'effect-report.json',effect)
         audit=m.rpc('audit');zero(audit);w.save(str(folder.relative_to(root))+'/audit.json',audit)
-        verify_cycle(stages,query,audit,group,public,enabled['verification'])
+        verify_cycle(stages,query,audit,group,public,enabled['verification'],members=members)
         result=dict(status='PASSED',stages=stages,same_instance_bitwise_restored=True,all_rank_audit_zero=True,
             cross_image_c22={s:dict(equal=stages[s]==record['stages'][s],
                 different_choices=[i for i,(a,b) in enumerate(zip(stages[s],record['stages'][s])) if a!=b]) for s in stages},
@@ -241,7 +241,7 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
         try:
             audits=m.rpc('audit');w.save(str(folder.relative_to(root))+'/failure-audit-before.json',audits)
             assert not state.get('clean_failed'),'STANDARD_CLEAN_FAILED_NO_RETRY'
-            assert sorted(r['rank'] for r in audits)==[0,1],'AUDIT_RANK_SET'
+            assert sorted(r['rank'] for r in audits)==sorted(members),'AUDIT_RANK_SET'
             owners={r['value'].get('audit',r['value'])['owner'] for r in audits}
             assert len(owners)==1,'RANK_OWNER_UNKNOWN'
             if owners!={None}:w.save(str(folder.relative_to(root))+'/failure-clean.json',control('clean'))
@@ -371,7 +371,10 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
             else:raise RuntimeError('SERVER_START_TIMEOUT')
             p3_role_profiles.verify_long_prompt(root,w.request)
             save('STEP1_FOUNDATION');bootstrap=control('list');w.save('bootstrap.json',bootstrap)
-            assert sorted(r['rank'] for r in bootstrap['ranks'])==[0,1]
+            from p3_live_checks import actual_members
+            identities=m.rpc('group',{});members=actual_members(identities)
+            w.save('actual-workers.json',identities)
+            assert sorted(r['rank'] for r in bootstrap['ranks'])==sorted(members)
             startup=control('status');w.save('no-dbo-startup.json',startup)
             for row in startup['ranks']:
                 policy=row['value']['execution_paths']['tp_startup']

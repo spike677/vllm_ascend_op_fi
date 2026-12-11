@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T19:16:34.664962+00:00",
+  "updated_at": "2026-12-11T19:29:53.589337+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -820,7 +820,7 @@
     "automatic_further_retry": false
   },
   "C2_batch": {
-    "status": "CPU_AND_BOTH_IMAGE_INSTALL_PASSED_NPU_PENDING",
+    "status": "026_NOT_CLOSED_BUDGET_EXHAUSTED_NEW_IMAGE_PENDING",
     "implementation_commit": "f06e6186290d734b8099851387d312ce0337fa31",
     "source_commit": "b7d15a83",
     "candidate": "p3-core-c2-batch-r2-20261212",
@@ -854,7 +854,9 @@
     "files": 624,
     "source_manifest_sha256": "2e3641eb69b51027da4de17f202d5f6648952ca32eca289c40344dd27e9315d4",
     "wheel_sha256": "b77655d42f67f8b0e0f8b7261d5fd8ce5a1d55b16991b3bbce64999c495d1d7f",
-    "archive_sha256": "f1f6aa6dc51aa767f4143b1ad1b1fcdfbe86be8404c2fafcad250af23fdd5be8"
+    "archive_sha256": "f1f6aa6dc51aa767f4143b1ad1b1fcdfbe86be8404c2fafcad250af23fdd5be8",
+    "last_window": "w72",
+    "further_026_retry_allowed": false
   },
   "A4_identity_correction": {
     "receipt": "a4-corrected-identities-20261212.json",
@@ -1250,9 +1252,49 @@
     "remaining_rebuilds": 0
   },
   "w72": {
-    "status": "STARTING",
+    "status": "FAILED",
     "started_at": "2026-12-11T19:15:43.363495+00:00",
     "container": "dcat-daily-w72",
+    "source_manifest_sha256": "5a0207053185406e93b74ed9385f6b90b317c3b2c427133cfcb40891e24113f4",
+    "candidate": "p3-core-c2-final-20261212",
+    "profile": "026",
+    "model": "qwen38",
+    "window_closed": true,
+    "isolation_removed": true,
+    "max_window_seconds": 7200,
+    "fault_active": false,
+    "completed": [],
+    "failed_items": [],
+    "cards": [
+      2,
+      5
+    ],
+    "measure_validation4": false,
+    "group": "kv_batch",
+    "planned_names": [],
+    "remaining_names": [],
+    "heartbeat": "2026-12-11T19:22:58.367412+00:00",
+    "elapsed_seconds": 435.00393898499897,
+    "role_only": true,
+    "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+    "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+    "available_names": 39,
+    "step1_seconds": 343.5777181159938,
+    "phase": "role_trial",
+    "selected_role_names": [
+      "kv.key_quant.int4.head_post"
+    ],
+    "item": "kv.key_quant.int4.head_post",
+    "first_error": "AssertionError:P3_PHYSICAL_PROOF_TRUNCATED",
+    "ended_at": "2026-12-11T19:22:58.367393+00:00",
+    "qualification_granted": false,
+    "validation_line": "C2_KV_MULTI_REQUEST_026_FINAL_REBUILD",
+    "recovery_claim": "Host returned recovery_proven, but complete physical proof missing; independent recovery NOT granted"
+  },
+  "w73": {
+    "status": "P3_ROLE_TRIAL",
+    "started_at": "2026-12-11T19:24:50.867794+00:00",
+    "container": "dcat-daily-w73",
     "source_manifest_sha256": "5a0207053185406e93b74ed9385f6b90b317c3b2c427133cfcb40891e24113f4",
     "candidate": "p3-core-c2-final-20261212",
     "profile": "026",
@@ -1268,17 +1310,53 @@
       5
     ],
     "measure_validation4": false,
-    "group": "kv_batch",
+    "group": "variants",
+    "prefix_caching": false,
     "planned_names": [],
     "remaining_names": [],
-    "heartbeat": "2026-12-11T19:16:21.072335+00:00",
-    "elapsed_seconds": 37.70887942699483,
+    "heartbeat": "2026-12-11T19:30:36.732591+00:00",
+    "elapsed_seconds": 345.8648432419868,
     "role_only": true,
-    "validation_line": "C2_KV_MULTI_REQUEST_026_FINAL_REBUILD",
-    "rebuild_of": [
-      "w70",
-      "w71"
+    "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+    "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+    "available_names": 39,
+    "step1_seconds": 329.7100378930045,
+    "phase": "role_trial",
+    "selected_role_names": [
+      "attention.denominator_proxy",
+      "attention.alias_write_loss",
+      "attention.destination_misdirect"
     ],
+    "item": "attention.alias_write_loss",
+    "validation_line": "C2_ATTENTION_C3_ROW26_026_INITIAL",
     "qualification_granted": false
+  },
+  "C2_newimage_candidate": {
+    "candidate": "p3-core-c2-newimage-r2-20261212",
+    "published": false,
+    "frozen": false,
+    "files": 630,
+    "source_manifest_sha256": "9002490b677fcfdd061b3e2876ceaa1452b6792fee450411e9f274401307b2a3",
+    "wheel_sha256": "1e32cb6d6c08ff77f0524e74e18f8337c2ff4390d11feb32100086773a3231d4",
+    "archive_sha256": "d6e7051f6937da4bcf8edc0d8640c89165a421a97a7139c8d18e65fb0f0ba694",
+    "source_commit": "0d58502b",
+    "cpu_tests": 1136,
+    "cpu_skips": 4,
+    "installed": {
+      "026": {
+        "status": "PASSED",
+        "base": 17,
+        "core": 329,
+        "skipped": 0,
+        "sha256": "24409140f9f04329012617b8f348206bed27046d2e0e35f76cbe32c3a095d22f"
+      },
+      "qwen4": {
+        "status": "PASSED",
+        "base": 17,
+        "core": 329,
+        "skipped": 0,
+        "sha256": "518d6ad9eba51a12c0ae7d0ea1ae7e831be11e4d8ca19ca21c9ea5a70e634c93"
+      }
+    }
   }
 }
