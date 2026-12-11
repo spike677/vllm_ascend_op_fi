@@ -5,7 +5,7 @@
   "prospective_scoring": false,
   "note": "Inherited static trial gates are not final enable decisions. Blanket M1 references cannot substitute for five v3 semantic proofs; live guards correctly refused the recorded unsupported boundaries.",
   "product_files": {
-    "fault_injection/b3/component_rules.py": "d2fd5ee1aa374fdcac83041c2cff2fcace929b3c00d5671c861a18055d336ba5",
+    "fault_injection/b3/component_rules.py": "d75c128a74907b74cbfb5ff4dfbfabdef994c7a78b1ac554ea747004f1a6a575",
     "fault_injection/b3/composition_gate.py": "71c3f0a1989ea7a0e3447e9bacecf6f888c2165f60848f6d264eb15626f6ee2b",
     "fault_injection/b3/composition_prediction.py": "566e85aba18a40a6c12b4a8688675561a58bd79f5271e7675cc1a6c736849cac"
   },
@@ -29,17 +29,17 @@
     "026/qwen38": {
       "named_observations": 78,
       "OBSERVED_OPEN": 76,
-      "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 74,
+      "V3_SOURCE_JOIN": 20,
       "inherited_gate_contradictions": 2,
-      "V3_SOURCE_JOIN": 4,
+      "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 58,
       "OBSERVED_CLOSED_BEFORE_WRITE": 2
     },
     "qwen4/qwen38": {
       "named_observations": 17,
       "OBSERVED_OPEN": 16,
-      "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 15,
+      "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 12,
       "inherited_gate_contradictions": 1,
-      "V3_SOURCE_JOIN": 2,
+      "V3_SOURCE_JOIN": 5,
       "OBSERVED_CLOSED_BEFORE_WRITE": 1
     },
     "qwen4/qwen4": {
@@ -70,13 +70,13 @@
         "receipt_sha256": null
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -96,13 +96,13 @@
         "receipt_sha256": null
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -122,13 +122,13 @@
         "receipt_sha256": null
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -174,13 +174,13 @@
         "receipt_sha256": null
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -200,13 +200,13 @@
         "receipt_sha256": null
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -616,13 +616,13 @@
         "receipt_sha256": null
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -642,13 +642,13 @@
         "receipt_sha256": null
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -668,13 +668,13 @@
         "receipt_sha256": null
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -720,13 +720,13 @@
         "receipt_sha256": null
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -746,13 +746,13 @@
         "receipt_sha256": null
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -1292,13 +1292,13 @@
         "receipt_sha256": "624b0b9265497ff441508a6d16186ffc1eeb2bab0d0e4eb813e9c561dee7a759"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -1429,7 +1429,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "0f6d2949e2cd9ded8bab1b38723e3c9c2833071921cfa4334f5b980a0e691285",
+        "sha256": "45923142dd3d5868acd6e6b0768ae629827831735adcda962d15a8d79106b473",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -1480,13 +1480,13 @@
         "receipt_sha256": "87bddbcce7dabe1fcb37a876210ef37cb96c5bedb354a538734b4695202e374f"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -1558,13 +1558,13 @@
         "receipt_sha256": "6e53770bf1225c32f4117880899ea3d11b46612a146c9b03b73d4f28da39a656"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -1766,13 +1766,13 @@
         "receipt_sha256": "a51a02a37c808d9f9ed2f565670e19fb7626a097c928de1d01dbf15671a461a7"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -1922,13 +1922,13 @@
         "receipt_sha256": "d4b0019c553c9edd2f48832669f0a3b4a1b87a05fccb31f1cbc34b4388cbba52"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -2000,13 +2000,13 @@
         "receipt_sha256": "45cf140a643f1b57738e1bfa8e2f0637bac7bd53c9e862c8b155b22443864a5f"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -2234,13 +2234,13 @@
         "receipt_sha256": "2e9b5668d45baadfbf1b97d287b91cc383650c6a7714fda37fe743fcda0ec4ed"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -2390,13 +2390,13 @@
         "receipt_sha256": "b7ef01633635e0d626b751155b4416411a2fd9975c139c69c462db0acb52f16f"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -2468,13 +2468,13 @@
         "receipt_sha256": "fac8a3b704cda6f571986bd9b39462b0d02da0b82462888335a6c0647e5b7319"
       },
       "inherited_gate": "TRIAL_ELIGIBLE",
-      "proof_quality": "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN",
+      "proof_quality": "V3_SOURCE_JOIN",
       "observed": "OBSERVED_OPEN",
       "refusal": null,
       "contradiction": false,
       "attribution": null,
       "reviewed_correction": null,
-      "v3_calibration_complete": false,
+      "v3_calibration_complete": true,
       "qualification_granted": false
     },
     {
@@ -2657,7 +2657,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "0f6d2949e2cd9ded8bab1b38723e3c9c2833071921cfa4334f5b980a0e691285",
+        "sha256": "45923142dd3d5868acd6e6b0768ae629827831735adcda962d15a8d79106b473",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2767,7 +2767,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "0f6d2949e2cd9ded8bab1b38723e3c9c2833071921cfa4334f5b980a0e691285",
+        "sha256": "45923142dd3d5868acd6e6b0768ae629827831735adcda962d15a8d79106b473",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2825,7 +2825,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "0f6d2949e2cd9ded8bab1b38723e3c9c2833071921cfa4334f5b980a0e691285",
+        "sha256": "45923142dd3d5868acd6e6b0768ae629827831735adcda962d15a8d79106b473",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2883,7 +2883,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "0f6d2949e2cd9ded8bab1b38723e3c9c2833071921cfa4334f5b980a0e691285",
+        "sha256": "45923142dd3d5868acd6e6b0768ae629827831735adcda962d15a8d79106b473",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2941,7 +2941,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "0f6d2949e2cd9ded8bab1b38723e3c9c2833071921cfa4334f5b980a0e691285",
+        "sha256": "45923142dd3d5868acd6e6b0768ae629827831735adcda962d15a8d79106b473",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
@@ -2999,7 +2999,7 @@
       "attribution": "PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION",
       "reviewed_correction": {
         "path": "qwen-calibration-negative-semantic-review-v3.json",
-        "sha256": "0f6d2949e2cd9ded8bab1b38723e3c9c2833071921cfa4334f5b980a0e691285",
+        "sha256": "45923142dd3d5868acd6e6b0768ae629827831735adcda962d15a8d79106b473",
         "prediction": "EXPECTED_CLOSED",
         "confidence": "HIGH",
         "reasons": [
