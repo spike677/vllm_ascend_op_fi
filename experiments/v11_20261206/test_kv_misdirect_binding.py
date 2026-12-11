@@ -54,3 +54,15 @@ class KVMisdirectBindingTests(unittest.TestCase):
             with self.assertRaises(ValueError):check_bound(r)
         self.assertNotEqual(r.contract_store.bindings['C21']['status'],'PASS')
         self.assertTrue(all(r.contract_store.bindings[c]['status']=='PASS' for c in DEPENDENCIES))
+
+    def test_slot_ownership_dependency_is_bound_and_replacement_revokes_only_c21(self):
+        from fault_injection.b3 import kv_slot_ownership
+        for name in ('regions','overlaps','check'):
+            with self.subTest(name=name):
+                r,p=self.fixture(2);self.binding(r,p)
+                sources=r.kv_backend_contracts.bound_misdirect_sources
+                self.assertTrue(any(x['module'].endswith('.kv_slot_ownership') and x['name']==name for x in sources))
+                with patch.object(kv_slot_ownership,name,lambda *a:None):
+                    with self.assertRaises(ValueError):check_bound(r)
+                self.assertNotEqual(r.contract_store.bindings['C21']['status'],'PASS')
+                self.assertTrue(all(r.contract_store.bindings[c]['status']=='PASS' for c in DEPENDENCIES))

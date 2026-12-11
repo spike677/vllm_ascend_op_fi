@@ -5,22 +5,24 @@ import pathlib
 from .foundation_binding import require
 
 PINNED={
+    'kv_slot_ownership':'a1924eb2b574f4af7deb640c9a52b24d823da482e0b9c058725edc5da4ffed70',
     'kv_misdirect':'f6e5ed48c91a47cdafb62e8de0cdfe216371c37fdbf3cb9a32e652b43dc4bca7',
-    'storage':'6064a9105a91de79d153f222d27504bcaab38d51842c40f88eaf6522a26bb95b',
+    'storage':'adf7ab5b6174f24ad3eaa18aa9a2a46c9eaf24738ae7a7133760663aa5fc02c7',
     'kv_slot_access':'cf2eb590765ccd99b258546ca4ab22c9ab29ba838f4c7e16ad735d315712dd30',
     'misdirect_trace':'6eb2b645006b73ac835ee6da93f4ff4645688431747b2659ce12738a5c640066',
 }
-FUNCTIONS={'kv_misdirect':('call','select_destination'),
+FUNCTIONS={'kv_slot_ownership':('regions','overlaps','check'),'kv_misdirect':('call','select_destination'),
     'kv_slot_access':('validate','read','write'),
     'storage':('SlotLedger.capture','SlotLedger.supersede_by_legal_writer','SlotLedger.consumed','SlotLedger.release'),
     'misdirect_trace':('enabled','prepare','written','legal_writer','skipped','consumed','restored','fail')}
 
 
 def collect():
-    from . import kv_misdirect,storage,misdirect_trace,kv_slot_access
+    from . import kv_misdirect,storage,misdirect_trace,kv_slot_access,kv_slot_ownership
     sources=[];refs=[]
     for module,names in ((kv_misdirect,('call','select_destination')),
             (kv_slot_access,('validate','read','write')),
+            (kv_slot_ownership,('regions','overlaps','check')),
             (storage.SlotLedger,('capture','supersede_by_legal_writer','consumed','release')),
             (misdirect_trace,('enabled','prepare','written','legal_writer','skipped','consumed','restored','fail'))):
         for name in names:
