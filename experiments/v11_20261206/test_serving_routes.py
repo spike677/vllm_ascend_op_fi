@@ -48,7 +48,7 @@ class ServingRouteTests(unittest.IsolatedAsyncioTestCase):
             async def collective_rpc(self, method, args):
                 action,payload=args
                 if action=='group':
-                    return [dict(rank=r,ok=True,value={'members':list(self.members)}) for r in self.members]
+                    return [dict(rank=r,ok=True,value={'members':list(self.members),'data_members':list(self.members),'local_rank':i}) for i,r in enumerate(self.members)]
                 if action=='evidence':
                     active=self.owner is not None and not self.zero
                     step=dict(logits_sha256=('b' if active else 'a')*64,request_row_join=True,nan=0,posinf=0,neginf=0)
