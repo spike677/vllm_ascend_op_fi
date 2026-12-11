@@ -100,9 +100,16 @@ class ResidualMode(TorchDispatchMode):
         if any(t.untyped_storage().data_ptr()==self.residual.untyped_storage().data_ptr() for t in tensors(result)):
             raise RuntimeError('B3_FIA_CONSUMER_LEGAL_WRITE_NO_OLD_RESTORE')
         with _disable_current_modes():
-            complete_copy(self.r.native,pairs)
+            observed=None
+            try:
+                if getattr(self.r,'effect_changes',None) is not None:observed=target.clone()
+            finally:
+                complete_copy(self.r.native,pairs)
             valid=(saved.view(torch.int16)==target.view(torch.int16)).all()
             self.r.counts[index,0].add_(1);self.r.counts[index,1].add_(1)
             self.r.counts[index,2].add_((~valid).to(torch.int64))
+            if observed is not None:
+                from .effect_changes import observe
+                observe(self.r,self.site,saved,observed,'native_residual_operand')
         self.calls+=1
         return result

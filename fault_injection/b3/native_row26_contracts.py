@@ -15,7 +15,7 @@ from .native_row26_join import review
 NAME='b3.row26.attention_destination'
 IDS=('C26','C27','C29','C30')
 LIBRARY_SHA='d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274'
-FROZEN={'row26':'14e7dd79b382c2cb936718fa66a46bb8d821f8d0b1700b7e6417b4f1086be584',
+FROZEN={'row26':'d2dcf9a9d86d7716ba6fcf59d81119254932dbc4ecce386ad3227fa580c63fcf',
         'row26_geometry':'3644d34b3c20ae8e0bd097b1e5f3ff6fee275d181b109bd86fff5eb481db5dc3',
         'native':'bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81'}
 

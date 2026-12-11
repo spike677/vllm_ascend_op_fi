@@ -31,6 +31,36 @@ class Row26Tests(unittest.TestCase):
         self.assertEqual(r.counts.tolist(),[[1,1,0]]);self.assertEqual(r.native.count(),0)
         self.assertEqual(r.native.copy_count,2) # two 1MiB chunks, NOT 129 row bindings
 
+    def test_effect_records_native_written_operand_after_exact_restore(self):
+        from fault_injection.b3.effect_changes import EffectChanges
+        site='layer.self_attn.attn'
+        for value in (3,7):
+            r=context(2,4,12);r.effect_changes=EffectChanges()
+            source=torch.full((2,8),value,dtype=torch.bfloat16)
+            residual=torch.full((2,12),7,dtype=torch.bfloat16);before=residual.clone()
+            mode=ResidualMode(r,site,proof(r,source),residual)
+            with mode:out,_=add_norm(torch.zeros_like(residual),residual)
+            row=r.effect_changes.report(site)[0]
+            self.assertEqual(mode.calls,1);self.assertEqual(r.native.copy_count,1)
+            self.assertEqual(row['calls'],1);self.assertEqual(row['elements'],24)
+            self.assertEqual(row['changed_elements'],16 if value==3 else 0)
+            self.assertTrue(torch.equal(out[:,:8],source))
+            self.assertTrue(torch.equal(out[:,8:],before[:,8:]))
+            self.assertTrue(torch.equal(residual.view(torch.int16),before.view(torch.int16)))
+            self.assertEqual(r.native.count(),0)
+
+    def test_effect_collection_failure_cannot_skip_native_restore(self):
+        from fault_injection.b3.effect_changes import EffectChanges
+        r=context(2,4,12);r.effect_changes=EffectChanges()
+        source=torch.full((2,8),3,dtype=torch.bfloat16)
+        residual=torch.full((2,12),7,dtype=torch.bfloat16);before=residual.clone()
+        with patch.object(r.effect_changes,'observe',side_effect=ValueError('COLLECTOR_FAILURE')):
+            with self.assertRaisesRegex(ValueError,'COLLECTOR_FAILURE'):
+                with ResidualMode(r,'layer.self_attn.attn',proof(r,source),residual):
+                    add_norm(torch.zeros_like(residual),residual)
+        self.assertTrue(torch.equal(residual.view(torch.int16),before.view(torch.int16)))
+        self.assertEqual(r.native.count(),0)
+
     def test_actual_geometry_prefix_and_budget(self):
         for heads,head,width in ((6,256,5120),(8,128,2048),(8,256,2048),(3,128,768)):
             with self.subTest(heads=heads,head=head,width=width):

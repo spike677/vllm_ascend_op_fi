@@ -81,6 +81,22 @@ class ReductionTests(unittest.TestCase):
             self.assertEqual(event['counts']['consumed'],int(consume))
             self.assertEqual(event['counts']['failed'],int(not consume))
 
+    def test_daily_fia_effect_observes_actual_output_without_replay(self):
+        from fault_injection.b3.effect_changes import EffectChanges
+        r=self.make();r.sequence=3;r.request_ids=['real-request'];r.effect_changes=EffectChanges()
+        q=torch.ones((4,2,3))
+        with Consumption(r),AttentionMode(r,'s'):
+            result,_=fia(q,'TND',[4],[4],3)
+            downstream=result*2
+        row=r.effect_changes.report('s')[0]
+        self.assertEqual(row['calls'],1);self.assertEqual(row['changed_elements'],6)
+        self.assertEqual(row['elements'],24);self.assertEqual(row['sample_request_ids'],['real-request'])
+        self.assertTrue(torch.equal(result[:-1],q[:-1]))
+        self.assertTrue(torch.equal(result[-1],q[-1]/64))
+        self.assertEqual(r.counts.tolist(),[[1,1,0]])
+        with AttentionMode(r,'s'):fia(q[:1],'TND',[1],[1],3)
+        self.assertEqual(r.effect_changes.report('s')[0]['calls'],1)
+
     def test_prefill_last_row_and_copy_to_real_numeric_consumer(self):
         q=torch.ones((4,2,3));r=self.make()
         r.acceptance_trace=AcceptanceTrace(mode='acceptance',rank=0,owner='o',generation=1,recipe_sha256='a'*64)
