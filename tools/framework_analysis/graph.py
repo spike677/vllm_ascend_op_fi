@@ -119,6 +119,20 @@ def graph(source, implementation, *, class_budget=96, patches=()):
                                 if returned['resolution'].get('kind')=='ClassDef':
                                     pending.append(returned['resolution']['symbol'])
                     for arg in [*call.args,*(k.value for k in call.keywords)]:
+                        # Model factories often receive a decoder class rather
+                        # than constructing it at this call site. Traverse that
+                        # explicit class argument too; retain its branch guards
+                        # and never treat discovery as proof it was selected.
+                        if isinstance(arg,(ast.Name,ast.Attribute)):
+                            for option in options_for(ast.unparse(arg)):
+                                if option.get('status')=='LOCAL_VALUE_REQUIRES_BINDING':continue
+                                target=source.resolve(option['symbol'])
+                                if target.get('status')=='RESOLVED_SOURCE' and target.get('kind')=='ClassDef':
+                                    record.setdefault('class_arguments',[]).append(dict(
+                                        expression=ast.unparse(arg),resolution=target,
+                                        conditions=list(guards)+option.get('conditions',[]),
+                                        activation='CONFIGURATION_AND_FACTORY_JOIN_REQUIRED'))
+                                    pending.append(target['symbol'])
                         for use in (x for x in ast.walk(arg) if isinstance(x,ast.Name) and isinstance(x.ctx,ast.Load)):
                             for definition in definitions.get(use.id,[]):
                                 flows.append(dict(producer=definition['producer'],consumer=call_id,variable=use.id,

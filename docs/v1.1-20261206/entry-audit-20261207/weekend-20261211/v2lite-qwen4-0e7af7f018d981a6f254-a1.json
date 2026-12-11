@@ -1,0 +1,4681 @@
+{
+  "model": "v2lite-qwen4-0e7af7f018d981a6f254",
+  "prediction_sha256": "23010af8f66f86a06677c7847c3127f8ff8fb9dba4a99885b3b34218715b6b81",
+  "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "public_names_total": 65,
+  "variants_total": 67,
+  "unknown_public_names": 57,
+  "unknown_variants": 59,
+  "category_public_counts_overlapping": {
+    "missing_component_protocol": 2,
+    "architecture_wiring_not_extracted": 57,
+    "producer_consumer_not_derived": 57,
+    "lifecycle_recovery_not_mapped": 57,
+    "residual_global_gate": 2
+  },
+  "unknown_condition_public_counts": {
+    "component_protocol": 57,
+    "producer_consumer": 57,
+    "sharing": 57,
+    "unique_boundary": 57,
+    "lifecycle_recovery": 57
+  },
+  "primary_category_public_counts": {
+    "architecture_wiring_not_extracted": 55,
+    "missing_component_protocol": 2
+  },
+  "rows": [
+    {
+      "public_name": "weight.requant_bias",
+      "internal_name": "b3.row2.weight_requant",
+      "row": 2,
+      "role": "attention.output_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Qwen3.8.effective_wiring"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_OUTPUT_PROJECTION_WEIGHT_REPRESENTATION_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "weight.sign_corruption",
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "row": 2,
+      "role": "attention.output_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Qwen3.8.effective_wiring"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_OUTPUT_PROJECTION_WEIGHT_REPRESENTATION_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "activation.swiglu_precision",
+      "internal_name": "b3.row3.activation_precision",
+      "row": 3,
+      "role": "decoder.swiglu_output",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Qwen3.8.effective_wiring"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "DENSE_SHARED_EXPERT_AND_ROUTED_MOE_BOUNDARIES_REQUIRE_SEPARATE_REVIEW"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "rope.position_clip",
+      "internal_name": "b3.row6.position_clip",
+      "row": 6,
+      "role": "attention.rope",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "RoPE.standalone_and_fused"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ROPE_SLICE_AND_FUSED_READER_CHAIN_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "projection.input_attenuation",
+      "internal_name": "b3.row7.projection_input_loss",
+      "row": 7,
+      "role": "decoder.dynamic_quant_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "W8A8_DYNAMIC.linear"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ABSORBED_PROJECTION_AND_MOE_QUANT_CONSUMER_CHAIN_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "mlp.contribution_loss",
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "row": 7,
+      "role": "decoder.mlp_output",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Qwen3.8.effective_wiring"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "DENSE_SHARED_EXPERT_AND_ROUTED_MOE_BOUNDARIES_REQUIRE_SEPARATE_REVIEW"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "quant.saturation",
+      "internal_name": "b3.row9.quant_saturation",
+      "row": 9,
+      "role": "decoder.dynamic_quant_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "W8A8_DYNAMIC.linear"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ABSORBED_PROJECTION_AND_MOE_QUANT_CONSUMER_CHAIN_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "quant.batch_scale_crowding",
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "row": 10,
+      "role": "decoder.dynamic_quant_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "W8A8_DYNAMIC.linear"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ABSORBED_PROJECTION_AND_MOE_QUANT_CONSUMER_CHAIN_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "quant.scale_overestimate",
+      "internal_name": "b3.row10.scale_overestimate",
+      "row": 10,
+      "role": "decoder.dynamic_quant_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "W8A8_DYNAMIC.linear"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ABSORBED_PROJECTION_AND_MOE_QUANT_CONSUMER_CHAIN_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "quant.activation_requant",
+      "internal_name": "b3.row11.activation_requant",
+      "row": 11,
+      "role": "decoder.dynamic_quant_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "W8A8_DYNAMIC.linear"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ABSORBED_PROJECTION_AND_MOE_QUANT_CONSUMER_CHAIN_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_post",
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "row": 14,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_post",
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "row": 14,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "row": 14,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "row": 14,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_pre",
+      "internal_name": "b3.row14.key_integer_quant.token_pre",
+      "row": 14,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_pre",
+      "internal_name": "b3.row14.key_integer_quant.head_pre",
+      "row": 14,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "internal_name": "b3.row14.key_floating_quant.token_pre",
+      "row": 14,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "internal_name": "b3.row14.key_floating_quant.head_pre",
+      "row": 14,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "attention.alias_write_loss",
+      "internal_name": "b3.row15.alias_write_loss",
+      "row": 15,
+      "role": "attention.full_attention_backend",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ATTENTION_BACKEND_OUTPUT_AND_CONSUMER_PROTOCOL_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "internal_name": "b3.row16.visual_compute_precision",
+      "row": 16,
+      "role": "vision.patch_conv3d",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "vision.patch_conv3d"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MODEL_HAS_NO_VISUAL_TOWER"
+      ],
+      "known_absence": "NO_VISION_TOWER",
+      "proposed_change": "Emit an evidenced negative for absent vision rather than an unknown."
+    },
+    {
+      "public_name": "vision.spatial_padding",
+      "internal_name": "b3.row17.spatial_padding",
+      "row": 17,
+      "role": "vision.patch_conv3d",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "vision.patch_conv3d"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MODEL_HAS_NO_VISUAL_TOWER"
+      ],
+      "known_absence": "NO_VISION_TOWER",
+      "proposed_change": "Emit an evidenced negative for absent vision rather than an unknown."
+    },
+    {
+      "public_name": "vision.output_gain",
+      "internal_name": "b3.row17.visual_output_gain",
+      "row": 17,
+      "role": "vision.patch_conv3d",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "vision.patch_conv3d"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MODEL_HAS_NO_VISUAL_TOWER"
+      ],
+      "known_absence": "NO_VISION_TOWER",
+      "proposed_change": "Emit an evidenced negative for absent vision rather than an unknown."
+    },
+    {
+      "public_name": "projection.input_buffer_swap",
+      "internal_name": "b3.row20.input_buffer_swap",
+      "row": 20,
+      "role": "decoder.native_residual_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "W8A8_DYNAMIC.linear"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "NATIVE_ACTUAL_GEOMETRY_AND_RESIDUAL_QMM_JOIN_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "vision.operand_quant",
+      "internal_name": "b3.row20.visual_operand_quant",
+      "row": 20,
+      "role": "vision.patch_conv3d",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "vision.patch_conv3d"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MODEL_HAS_NO_VISUAL_TOWER"
+      ],
+      "known_absence": "NO_VISION_TOWER",
+      "proposed_change": "Emit an evidenced negative for absent vision rather than an unknown."
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "internal_name": "b3.row20.visual_operand_cast",
+      "row": 20,
+      "role": "vision.patch_conv3d",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "vision.patch_conv3d"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MODEL_HAS_NO_VISUAL_TOWER"
+      ],
+      "known_absence": "NO_VISION_TOWER",
+      "proposed_change": "Emit an evidenced negative for absent vision rather than an unknown."
+    },
+    {
+      "public_name": "weight.scale_corruption",
+      "internal_name": "b3.row21.weight_scale_corruption",
+      "row": 21,
+      "role": "attention.output_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Qwen3.8.effective_wiring"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_OUTPUT_PROJECTION_WEIGHT_REPRESENTATION_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "rope.position_row_swap",
+      "internal_name": "b3.row22.position_row_swap",
+      "row": 22,
+      "role": "attention.rope",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "RoPE.standalone_and_fused"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ROPE_SLICE_AND_FUSED_READER_CHAIN_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "projection.nonfinite",
+      "internal_name": "b3.row23.nonfinite_projection",
+      "row": 23,
+      "role": "decoder.final_mlp_output_projection.last_valid_token",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Qwen3.8.effective_wiring"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "DENSE_SHARED_EXPERT_AND_ROUTED_MOE_BOUNDARIES_REQUIRE_SEPARATE_REVIEW"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "sampling.noise_bias",
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "row": 24,
+      "role": "sampler.exponential_noise",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "sampling.V2"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "ACTUAL_RUNNER_SAMPLER_NOISE_OPERAND_PROTOCOL_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "attention.destination_misdirect",
+      "internal_name": "b3.row26.attention_destination",
+      "row": 26,
+      "role": "attention.full_attention_backend",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ATTENTION_BACKEND_OUTPUT_AND_CONSUMER_PROTOCOL_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "attention.denominator_proxy",
+      "internal_name": "b3.row28.attention_denominator_proxy",
+      "row": 28,
+      "role": "attention.full_attention_backend",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ATTENTION_BACKEND_OUTPUT_AND_CONSUMER_PROTOCOL_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "quant.scale_transfer_corruption",
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "row": 31,
+      "role": "decoder.dynamic_quant_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "W8A8_DYNAMIC.linear"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ABSORBED_PROJECTION_AND_MOE_QUANT_CONSUMER_CHAIN_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "quant.requant_path",
+      "internal_name": "b3.row31.requant_path",
+      "row": 31,
+      "role": "decoder.dynamic_quant_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "W8A8_DYNAMIC.linear"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ABSORBED_PROJECTION_AND_MOE_QUANT_CONSUMER_CHAIN_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "vision.input_quant",
+      "internal_name": "b3.row32.visual_input_quant",
+      "row": 32,
+      "role": "vision.patch_conv3d",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "vision.patch_conv3d"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MODEL_HAS_NO_VISUAL_TOWER"
+      ],
+      "known_absence": "NO_VISION_TOWER",
+      "proposed_change": "Emit an evidenced negative for absent vision rather than an unknown."
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "internal_name": "b3.row32.visual_compute_precision",
+      "row": 32,
+      "role": "vision.patch_conv3d",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "vision.patch_conv3d"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MODEL_HAS_NO_VISUAL_TOWER"
+      ],
+      "known_absence": "NO_VISION_TOWER",
+      "proposed_change": "Emit an evidenced negative for absent vision rather than an unknown."
+    },
+    {
+      "public_name": "quant.rounding_bias",
+      "internal_name": "b3.row37.rounding_bias",
+      "row": 37,
+      "role": "decoder.dynamic_quant_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "W8A8_DYNAMIC.linear"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_ABSORBED_PROJECTION_AND_MOE_QUANT_CONSUMER_CHAIN_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "comm.allreduce_quant.entry",
+      "internal_name": "b3.row38.communication_quant.entry",
+      "row": 38,
+      "role": "tp.collective_buffers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "missing_component_protocol",
+            "architecture_wiring_not_extracted",
+            "residual_global_gate"
+          ],
+          "facts": [
+            "No protocol in the frozen role rule.",
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Role has no declared adapter pattern in the shared gate."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "missing_component_protocol",
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived",
+            "residual_global_gate"
+          ],
+          "facts": [
+            "No protocol in the frozen role rule.",
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component and model edges are missing.",
+            "Role has no declared adapter pattern in the shared gate."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "missing_component_protocol",
+            "architecture_wiring_not_extracted",
+            "residual_global_gate"
+          ],
+          "facts": [
+            "No protocol in the frozen role rule.",
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Role has no declared adapter pattern in the shared gate."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "missing_component_protocol",
+            "architecture_wiring_not_extracted",
+            "residual_global_gate"
+          ],
+          "facts": [
+            "No protocol in the frozen role rule.",
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Role has no declared adapter pattern in the shared gate."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "missing_component_protocol",
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped",
+            "residual_global_gate"
+          ],
+          "facts": [
+            "No protocol in the frozen role rule.",
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner.",
+            "Role has no declared adapter pattern in the shared gate."
+          ]
+        }
+      ],
+      "primary_category": "missing_component_protocol",
+      "component_protocols": [],
+      "wiring_present": false,
+      "old_missing": [
+        "UNDECLARED_COMPOSITION:ROLE_COMPOSITION_ADAPTER_REQUIRED",
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "ACTUAL_TP_GROUP_AND_ALL_WORKER_CONTROL_ROSTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "comm.allreduce_quant.native",
+      "internal_name": "b3.row38.communication_quant.native",
+      "row": 38,
+      "role": "tp.collective_buffers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "missing_component_protocol",
+            "architecture_wiring_not_extracted",
+            "residual_global_gate"
+          ],
+          "facts": [
+            "No protocol in the frozen role rule.",
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Role has no declared adapter pattern in the shared gate."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "missing_component_protocol",
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived",
+            "residual_global_gate"
+          ],
+          "facts": [
+            "No protocol in the frozen role rule.",
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component and model edges are missing.",
+            "Role has no declared adapter pattern in the shared gate."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "missing_component_protocol",
+            "architecture_wiring_not_extracted",
+            "residual_global_gate"
+          ],
+          "facts": [
+            "No protocol in the frozen role rule.",
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Role has no declared adapter pattern in the shared gate."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "missing_component_protocol",
+            "architecture_wiring_not_extracted",
+            "residual_global_gate"
+          ],
+          "facts": [
+            "No protocol in the frozen role rule.",
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Role has no declared adapter pattern in the shared gate."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "missing_component_protocol",
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped",
+            "residual_global_gate"
+          ],
+          "facts": [
+            "No protocol in the frozen role rule.",
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner.",
+            "Role has no declared adapter pattern in the shared gate."
+          ]
+        }
+      ],
+      "primary_category": "missing_component_protocol",
+      "component_protocols": [],
+      "wiring_present": false,
+      "old_missing": [
+        "UNDECLARED_COMPOSITION:ROLE_COMPOSITION_ADAPTER_REQUIRED",
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "ACTUAL_TP_GROUP_AND_ALL_WORKER_CONTROL_ROSTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "matmul.accumulation_range",
+      "internal_name": "b3.row39.accumulation_range",
+      "row": 39,
+      "role": "decoder.local_column_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "W8A8_DYNAMIC.linear"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "LOCAL_COLUMN_SHARD_AND_ABSORBED_WEIGHT_REPRESENTATION_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.misdirect.in_block",
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "row": 40,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.misdirect.cross_block",
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "row": 40,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.tail_corruption",
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "row": 41,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "activation.bitflip_exponent",
+      "internal_name": "generic.activation.bitflip_exponent",
+      "row": null,
+      "role": "decoder.generic_activation",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Norm.residual_branches",
+        "Qwen3.8.effective_wiring",
+        "GDN.recurrence"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "DENSE_SHARED_EXPERT_AND_ROUTED_MOE_BOUNDARIES_REQUIRE_SEPARATE_REVIEW"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "activation.bitflip_sign",
+      "internal_name": "generic.activation.bitflip_sign",
+      "row": null,
+      "role": "decoder.generic_activation",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Norm.residual_branches",
+        "Qwen3.8.effective_wiring",
+        "GDN.recurrence"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "DENSE_SHARED_EXPERT_AND_ROUTED_MOE_BOUNDARIES_REQUIRE_SEPARATE_REVIEW"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "activation.inf",
+      "internal_name": "generic.activation.inf",
+      "row": null,
+      "role": "decoder.generic_activation",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Norm.residual_branches",
+        "Qwen3.8.effective_wiring",
+        "GDN.recurrence"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "DENSE_SHARED_EXPERT_AND_ROUTED_MOE_BOUNDARIES_REQUIRE_SEPARATE_REVIEW"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "activation.nan",
+      "internal_name": "generic.activation.nan",
+      "row": null,
+      "role": "decoder.generic_activation",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Norm.residual_branches",
+        "Qwen3.8.effective_wiring",
+        "GDN.recurrence"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "DENSE_SHARED_EXPERT_AND_ROUTED_MOE_BOUNDARIES_REQUIRE_SEPARATE_REVIEW"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "activation.precision",
+      "internal_name": "generic.activation.precision",
+      "row": null,
+      "role": "decoder.generic_activation",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Norm.residual_branches",
+        "Qwen3.8.effective_wiring",
+        "GDN.recurrence"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "DENSE_SHARED_EXPERT_AND_ROUTED_MOE_BOUNDARIES_REQUIRE_SEPARATE_REVIEW"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "activation.random",
+      "internal_name": "generic.activation.random",
+      "row": null,
+      "role": "decoder.generic_activation",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Norm.residual_branches",
+        "Qwen3.8.effective_wiring",
+        "GDN.recurrence"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "DENSE_SHARED_EXPERT_AND_ROUTED_MOE_BOUNDARIES_REQUIRE_SEPARATE_REVIEW"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "activation.zero",
+      "internal_name": "generic.activation.zero",
+      "row": null,
+      "role": "decoder.generic_activation",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Norm.residual_branches",
+        "Qwen3.8.effective_wiring",
+        "GDN.recurrence"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "DENSE_SHARED_EXPERT_AND_ROUTED_MOE_BOUNDARIES_REQUIRE_SEPARATE_REVIEW"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.bitflip_exponent",
+      "internal_name": "generic.kv.bitflip_exponent",
+      "row": null,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.bitflip_sign",
+      "internal_name": "generic.kv.bitflip_sign",
+      "row": null,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.nan",
+      "internal_name": "generic.kv.nan",
+      "row": null,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.precision",
+      "internal_name": "generic.kv.precision",
+      "row": null,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.random",
+      "internal_name": "generic.kv.random",
+      "row": null,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "kv.zero",
+      "internal_name": "generic.kv.zero",
+      "row": null,
+      "role": "attention.new_key_all_layers",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "KV.paged_attention"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_COMPRESSED_CACHE_WRITER_READER_AND_REQUEST_SLOT_ADAPTER_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "weight.bitflip_sign",
+      "internal_name": "generic.weight.bitflip_sign",
+      "row": null,
+      "role": "attention.output_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Qwen3.8.effective_wiring"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_OUTPUT_PROJECTION_WEIGHT_REPRESENTATION_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "weight.precision",
+      "internal_name": "generic.weight.precision",
+      "row": null,
+      "role": "attention.output_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Qwen3.8.effective_wiring"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_OUTPUT_PROJECTION_WEIGHT_REPRESENTATION_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "weight.random",
+      "internal_name": "generic.weight.random",
+      "row": null,
+      "role": "attention.output_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Qwen3.8.effective_wiring"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_OUTPUT_PROJECTION_WEIGHT_REPRESENTATION_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    },
+    {
+      "public_name": "weight.zero",
+      "internal_name": "generic.weight.zero",
+      "row": null,
+      "role": "attention.output_projection",
+      "unknown_conditions": [
+        {
+          "condition": "component_protocol",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Protocol exists; v2 from_protocols additionally ANDs this condition with model-role wiring.",
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "producer_consumer",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "producer_consumer_not_derived"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "Component consumers are declared, but no reviewed model edge joins them."
+          ]
+        },
+        {
+          "condition": "sharing",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "unique_boundary",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition."
+          ]
+        },
+        {
+          "condition": "lifecycle_recovery",
+          "old_state": "UNKNOWN",
+          "categories": [
+            "architecture_wiring_not_extracted",
+            "lifecycle_recovery_not_mapped"
+          ],
+          "facts": [
+            "Frozen model_role_wiring has no matching proof for this condition.",
+            "No model-level proof joins the component recovery contract to the request-state owner."
+          ]
+        }
+      ],
+      "primary_category": "architecture_wiring_not_extracted",
+      "component_protocols": [
+        "Qwen3.8.effective_wiring"
+      ],
+      "wiring_present": false,
+      "old_missing": [
+        "component_protocol",
+        "producer_consumer",
+        "sharing",
+        "unique_boundary",
+        "lifecycle_recovery",
+        "MLA_OUTPUT_PROJECTION_WEIGHT_REPRESENTATION_REVIEW_REQUIRED"
+      ],
+      "known_absence": null,
+      "proposed_change": "Extract source/config wiring and evaluate each contract boundary against component protocol, all consumers, storage ownership and recovery. Missing implemented adapter is a negative, not an unspecified dynamic branch."
+    }
+  ]
+}

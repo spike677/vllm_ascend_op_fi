@@ -1,0 +1,53 @@
+{
+  "schema": "dcat.weekend-state.v1",
+  "updated_at": "2026-12-11T11:31:05.647753+00:00",
+  "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
+  "A1": "COMPLETED",
+  "A2": "IN_PROGRESS",
+  "A3": "PENDING",
+  "A4": "PENDING",
+  "A5": "PENDING",
+  "B": {
+    "status": "RUNNING",
+    "window": "w60",
+    "candidate": "p3-core-head-sample-r1-20261211",
+    "names": [
+      "lm_head.vocabulary_collapse",
+      "lm_head.accumulation_precision"
+    ]
+  },
+  "C2": "PENDING",
+  "C3": "PENDING",
+  "D": "WAIT_A4",
+  "E": {
+    "status": "026_COMPLETED_NEXT_WAIT_IDLE",
+    "next": "0.30.post2 A2/A3"
+  },
+  "reservation": {
+    "pid": 1153272,
+    "end": "2026-12-14T09:00:00+08:00",
+    "status": "RUNNING"
+  },
+  "release_tags": false,
+  "latest_changed": false,
+  "qualification_granted": false,
+  "w56": "PASSED_SAME_PROCESS_MLA_RESET",
+  "w57": {
+    "status": "PASSED",
+    "roles": [
+      "decoder.lm_head",
+      "decoder.logits"
+    ],
+    "exact_names": [
+      "lm_head.vocabulary_collapse",
+      "logits.inf"
+    ],
+    "score_version": "v2_only"
+  },
+  "w59": {
+    "status": "FAILED_BEFORE_MODEL_START",
+    "reason": "Tool indexed role name in legacy request set",
+    "retry": "w60",
+    "product_changed": false
+  }
+}

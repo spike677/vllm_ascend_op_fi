@@ -64,7 +64,7 @@ cd /tmp
         remote('import pathlib,shutil; assert shutil.disk_usage("/home").free>=10*1024**3; pathlib.Path('+repr(target)+').mkdir(exist_ok=False)')
         subprocess.run(['scp',str(local/'run.sh'),'npu-dual:'+target+'/run.sh'],check=True,capture_output=True)
         container='dcat-'+revision+'-daily-install-'+name+'-'+attempt
-        cmd=['docker','run','--name',container,'--network','none','--cpus','2','--memory','6g','--entrypoint','bash',
+        cmd=['docker','run','--name',container,'--label','owner=demoncat','--network','none','--cpus','2','--memory','6g','--entrypoint','bash',
              '-v','/dev/null:/etc/ld.so.preload:ro','-v','/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro',
              '-v',BASE+':/base:ro','-v',base+'/candidate:/candidate:ro','-v',base+':/checker:ro','-v',target+':/output']
         if name=='026':

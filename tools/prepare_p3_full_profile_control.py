@@ -33,7 +33,7 @@ def main():
     identity=json.loads((CANDIDATE/'prepare.json').read_bytes());MANIFEST=identity['source_manifest_sha256']
     assert identity['candidate']==args.candidate and sha(CANDIDATE/'input.tar.gz')==identity['archive_sha256']
     if args.names:
-        if args.group in ('roles','isolated'):
+        if args.group in ('roles','isolated','variants'):
             allowed=json.loads((ROOT/'docs/v1.1-20261206/entry-audit-20261207/p3-base65-catalogue-20261210.json').read_bytes())['names']
         elif args.group in ('r1','variants'):
             from review_daily_window import NAMES

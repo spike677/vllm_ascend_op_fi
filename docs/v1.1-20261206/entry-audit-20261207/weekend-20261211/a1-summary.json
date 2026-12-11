@@ -1,0 +1,72 @@
+{
+  "schema": "dcat.predictor-v3.a1",
+  "v2_preserved": true,
+  "models": [
+    {
+      "model": "v2lite-026-0e7af7f018d981a6f254",
+      "prediction_sha256": "47826f57e7c2ef55e9921147d86bbc4a9cd12a50bd8caf399356caff1879dd64",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "public_names_total": 65,
+      "variants_total": 67,
+      "unknown_public_names": 57,
+      "unknown_variants": 59,
+      "category_public_counts_overlapping": {
+        "missing_component_protocol": 2,
+        "architecture_wiring_not_extracted": 57,
+        "producer_consumer_not_derived": 57,
+        "lifecycle_recovery_not_mapped": 57,
+        "residual_global_gate": 2
+      },
+      "unknown_condition_public_counts": {
+        "component_protocol": 57,
+        "producer_consumer": 57,
+        "sharing": 57,
+        "unique_boundary": 57,
+        "lifecycle_recovery": 57
+      },
+      "primary_category_public_counts": {
+        "architecture_wiring_not_extracted": 55,
+        "missing_component_protocol": 2
+      }
+    },
+    {
+      "model": "v2lite-qwen4-0e7af7f018d981a6f254",
+      "prediction_sha256": "23010af8f66f86a06677c7847c3127f8ff8fb9dba4a99885b3b34218715b6b81",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "public_names_total": 65,
+      "variants_total": 67,
+      "unknown_public_names": 57,
+      "unknown_variants": 59,
+      "category_public_counts_overlapping": {
+        "missing_component_protocol": 2,
+        "architecture_wiring_not_extracted": 57,
+        "producer_consumer_not_derived": 57,
+        "lifecycle_recovery_not_mapped": 57,
+        "residual_global_gate": 2
+      },
+      "unknown_condition_public_counts": {
+        "component_protocol": 57,
+        "producer_consumer": 57,
+        "sharing": 57,
+        "unique_boundary": 57,
+        "lifecycle_recovery": 57
+      },
+      "primary_category_public_counts": {
+        "architecture_wiring_not_extracted": 55,
+        "missing_component_protocol": 2
+      }
+    }
+  ],
+  "findings": [
+    "65 public names expand to 67 internal variants; both denominators are kept.",
+    "The five unknown flags are coupled by missing model_role_wiring, even where component protocols already exist.",
+    "Known absent vision is a negative; absent adapter support must be distinguished from an unresolved runtime branch.",
+    "Dynamic predictions must identify selector/config and both alternatives; no target-count based promotion."
+  ],
+  "changes": [
+    "Extract exact model constructor/call/config edges and component recovery owners.",
+    "Evaluate each fault boundary with the same pure gate used at runtime.",
+    "Return evidence-backed predicted open/closed with confidence; retain actual dynamic selectors only.",
+    "Calibrate Qwen histories retrospectively, freeze new model predictions before new windows."
+  ]
+}

@@ -155,9 +155,11 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
         import daily_group_cases as grouped
         names=grouped.names(group)
     if requested_names is not None:
-        allowed={v['public_name'] for v in REGISTRY['recipes'].values()} if group in ('roles','isolated') else set(names)
+        allowed={v['public_name'] for v in REGISTRY['recipes'].values()} if group in ('roles','isolated','variants') else set(names)
         assert requested_names and len(set(requested_names))==len(requested_names) and set(requested_names)<=allowed,'UNKNOWN_OR_DUPLICATE_CASE'
-        if group not in ('roles','isolated'):names=tuple(requested_names)
+        # Role trials select their actual request through the sealed validation
+        # profile. Public role names are not keys in the old 21-case originals.
+        if group not in ('roles','isolated','variants'):names=tuple(requested_names)
     save(planned_names=list(names),remaining_names=list(names),measure_validation4=with_measure)
     def control(action):
         value=w.request('/b3/control',dict(action=action),timeout=180);w.save(action+'-last.json',value)
@@ -347,7 +349,7 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
         args=configure_args(args,model)
         args,shell=p3_role_profiles.configure_kv_window(args,shell,requested_names)
         (root/'launch.sh').write_text(shell)
-        launch=['docker','run','--runtime','runc','--name',name,'--label','dcat.task=daily-20261209','--network','host','--cpus','16','--memory','256g','--shm-size','8g']
+        launch=['docker','run','--runtime','runc','--name',name,'--label','owner=demoncat','--label','dcat.task=daily-20261209','--network','host','--cpus','16','--memory','256g','--shm-size','8g']
         for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):launch+=['--device','/dev/'+dev]
         for mount in [str(root)+':/evidence',str(CANDIDATE)+':/candidate:ro',str(BASE/'b2-screenshot-r2-20261205/release/wheels')+':/base:ro',
             str(native.parent)+':/native:ro',model_path+':/model:ro','/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro',
@@ -433,10 +435,9 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
             command(['docker','stop','-t','30',name],'stop.txt',60)
             process.wait(timeout=30)
         restoration=[]
+        # Weekend reservation: stopped competitors remain stopped. Never delete.
         for cid,item in stopped.items():
-            if item['initial']:
-                r=subprocess.run(['docker','start',cid],capture_output=True,text=True,timeout=60)
-                restoration.append(dict(id=cid,name=item['name'],exit_code=r.returncode,error=r.stderr.strip()))
+            restoration.append(dict(id=cid,name=item['name'],exit_code=0,action='NOT_RESTARTED_PER_WEEKEND_RESERVATION'))
         write(root/'restoration.json',restoration)
         save(ended_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),window_closed=True,isolation_removed=True)
         command(['npu-smi','info'],'npu-after.txt')

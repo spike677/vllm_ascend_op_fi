@@ -19,6 +19,30 @@ class Tests(unittest.TestCase):
 
     def tree(self):return SourceTree(self.root,self.files)
 
+    def test_explicit_decoder_class_argument_is_traversed_not_activated(self):
+        self.put('pkg','''class Decoder:
+ def forward(self,x): return consume(x)
+class Model:
+ def __init__(self):
+  if configured:
+   self.layers=make_layers(layer_type=Decoder)
+''')
+        result=graph(self.tree(),'pkg.Model')
+        self.assertIn('pkg.Decoder',[c['symbol'] for c in result['classes']])
+        call=next(c for c in result['calls'] if c['callee']=='make_layers')
+        entry=call['class_arguments'][0]
+        self.assertEqual(entry['conditions'],['configured'])
+        self.assertEqual(entry['activation'],'CONFIGURATION_AND_FACTORY_JOIN_REQUIRED')
+        self.assertFalse(result['qualification_granted'])
+
+    def test_shadowed_factory_class_parameter_not_inferred_from_global(self):
+        self.put('pkg','''class Decoder: pass
+class Model:
+ def __init__(self,Decoder): self.layers=make_layers(Decoder)
+''')
+        result=graph(self.tree(),'pkg.Model')
+        self.assertNotIn('pkg.Decoder',[c['symbol'] for c in result['classes']])
+
     def test_alias_reexport_relative_import_and_mro(self):
         self.put('pkg.layers','class Base: pass\nclass Layer(Base):\n def forward(self,x): return x\n')
         self.put('pkg.entry','from .layers import Layer as Renamed\nAlias = Renamed\n')
