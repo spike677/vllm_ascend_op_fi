@@ -25,6 +25,16 @@ def run(values):
 
 
 class Tests(unittest.TestCase):
+    def test_standard_head_accepts_only_actual_tp_reduce_group(self):
+        v=fixture('qwen4');r,m,w,g,c=v
+        m.lm_head.output_reduce_group=g;run(v)
+        m.lm_head.output_reduce_group=NS(world_size=g.world_size,rank_in_group=g.rank_in_group)
+        with self.assertRaisesRegex(UnreviewedPath,'COMPOSED_HEAD'):run(v)
+        m.lm_head.output_reduce_group=g;m.lm_head.token_exchange_group=g
+        with self.assertRaisesRegex(UnreviewedPath,'COMPOSED_HEAD'):run(v)
+        m.lm_head.token_exchange_group=None;m.lm_head.output_gather_group=g
+        with self.assertRaisesRegex(UnreviewedPath,'COMPOSED_HEAD'):run(v)
+
     def test_wrapped_model_state_uses_outer_model_identity(self):
         from fault_injection.b3.head_protocol import check_wrapped
         for image in ('026','qwen4'):

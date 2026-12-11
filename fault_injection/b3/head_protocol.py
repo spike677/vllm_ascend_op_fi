@@ -35,7 +35,11 @@ def check(registry,model,runner,*,tp_group=None,ascend_config=None,model_root=No
     require(getattr(head,'tp_size',None)==tp_group.world_size and getattr(head,'tp_rank',None)==tp_group.rank_in_group,'ACTUAL_TP_SHARD_REQUIRED')
     if registry.rules['profile']=='qwen4':
         require(getattr(getattr(head,'parallel_mode',None),'name',None)=='STANDARD','STANDARD_TP_REQUIRED')
-        require(all(getattr(head,n,None) is None for n in ('token_exchange_group','output_reduce_group','output_gather_group')),'COMPOSED_HEAD_UNREVIEWED')
+        require(all(getattr(head,n,None) is None for n in ('token_exchange_group','output_gather_group')),'COMPOSED_HEAD_UNREVIEWED')
+        # The pinned STANDARD plan sets output_reduce_group to the actual TP
+        # group (used by embeddings); it does not compose extra logits groups.
+        reduction=getattr(head,'output_reduce_group',None)
+        require(reduction is None or reduction is tp_group,'COMPOSED_HEAD_UNREVIEWED')
         state=getattr(runner,'model_state',None)
         expected_root=model if model_root is None else model_root
         if state_resolver is None:
