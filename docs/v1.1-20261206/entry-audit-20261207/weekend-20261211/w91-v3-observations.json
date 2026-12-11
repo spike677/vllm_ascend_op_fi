@@ -499,8 +499,9 @@
     "injection_proven": false,
     "recovery_proven": false,
     "unchanged_before_arm": true,
-    "cause": "not_yet_attributed",
-    "code": "B3_NOT_APPLICABLE:[\"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\", \"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\"]"
+    "cause": "environment_difference",
+    "code": "B3_NOT_APPLICABLE:[\"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\", \"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\"]",
+    "attribution": "Fixed all-variant service uses max_num_seqs=8; this reviewed last-projection path requires a single-request configured deployment. Refusal is before writes. No claim that this runtime combination is open."
   },
   {
     "internal_name": "b3.row24.sampling_noise_bias",
@@ -759,8 +760,9 @@
     "injection_proven": false,
     "recovery_proven": false,
     "unchanged_before_arm": true,
-    "cause": "not_yet_attributed",
-    "code": "B3_NOT_APPLICABLE:[\"B3_HCCL_LIBRARY_SHA_REQUIRED\", \"B3_HCCL_LIBRARY_SHA_REQUIRED\"]"
+    "cause": "environment_difference",
+    "code": "B3_NOT_APPLICABLE:[\"B3_HCCL_LIBRARY_SHA_REQUIRED\", \"B3_HCCL_LIBRARY_SHA_REQUIRED\"]",
+    "attribution": "Mixed-variant queue does not preload Native HCCL library; exact dedicated library deployment required. No compatibility claim from missing-library refusal."
   },
   {
     "internal_name": "b3.row39.accumulation_range",
@@ -841,9 +843,10 @@
     "injection_proven": false,
     "recovery_proven": false,
     "unchanged_before_arm": false,
-    "cause": "not_yet_attributed",
+    "cause": "adapter_defect",
     "code": "P3_ROLE_NOT_FULLY_VALIDATED",
-    "window_first_error": "RuntimeError:P3_TRIAL_RECOVERY_UNAVAILABLE:EngineCore encountered an issue. See stack trace (above) for the root cause."
+    "window_first_error": "RuntimeError:P3_TRIAL_RECOVERY_UNAVAILABLE:EngineCore encountered an issue. See stack trace (above) for the root cause.",
+    "attribution": "Actual trace shows VERIFIED_TP_HEAD_GATHER followed by aten::alias only; neither is a numeric consumer. GLM processor scale=1 adds no numeric score transform inside this observation boundary. Sampling consumer lineage remains unproven; do not count transport as consumption. No repeat is scheduled without a reviewed boundary repair."
   },
   {
     "internal_name": "b3.row41.kv_tail_corruption",

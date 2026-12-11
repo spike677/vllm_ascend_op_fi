@@ -125,7 +125,7 @@
         "outcome": "REFUSED_BEFORE_ARM",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_REFUSED",
-        "cause": "not_yet_attributed",
+        "cause": "environment_difference",
         "receipt_sha256": "168b1e64ad242a8f730f9f25e137e9bc348ff5369573e38a10c8614851d4b27f"
       },
       {
@@ -145,7 +145,7 @@
         "outcome": "FAILED",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
-        "cause": "not_yet_attributed",
+        "cause": "adapter_defect",
         "receipt_sha256": "9f3849e3a5bbbda9e5e4ba5b7e37189365f22809fc363f83d605197a2bcd9617"
       },
       {
@@ -305,7 +305,7 @@
         "outcome": "REFUSED_BEFORE_ARM",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_REFUSED",
-        "cause": "not_yet_attributed",
+        "cause": "environment_difference",
         "receipt_sha256": "c13e01462c681597b86248e6206053071261de64842bc3920d8b8aef64755f01"
       },
       {
@@ -818,7 +818,7 @@
         "outcome": "REFUSED_BEFORE_ARM",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_REFUSED",
-        "cause": "not_yet_attributed",
+        "cause": "environment_difference",
         "receipt_sha256": "168b1e64ad242a8f730f9f25e137e9bc348ff5369573e38a10c8614851d4b27f"
       },
       {
@@ -838,7 +838,7 @@
         "outcome": "FAILED",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_VALIDATION_FAILED",
-        "cause": "not_yet_attributed",
+        "cause": "adapter_defect",
         "receipt_sha256": "9f3849e3a5bbbda9e5e4ba5b7e37189365f22809fc363f83d605197a2bcd9617"
       },
       {
@@ -998,7 +998,7 @@
         "outcome": "REFUSED_BEFORE_ARM",
         "agreement": false,
         "difference": "PREDICTED_OPEN_BUT_REFUSED",
-        "cause": "not_yet_attributed",
+        "cause": "environment_difference",
         "receipt_sha256": "c13e01462c681597b86248e6206053071261de64842bc3920d8b8aef64755f01"
       },
       {
@@ -1820,8 +1820,9 @@
         "injection_proven": false,
         "recovery_proven": false,
         "unchanged_before_arm": false,
-        "cause": "not_yet_attributed",
-        "code": "P3_ROLE_NOT_FULLY_VALIDATED"
+        "cause": "adapter_defect",
+        "code": "P3_ROLE_NOT_FULLY_VALIDATED",
+        "attribution": "Actual trace shows VERIFIED_TP_HEAD_GATHER followed by aten::alias only; neither is a numeric consumer. GLM processor scale=1 adds no numeric score transform inside this observation boundary. Sampling consumer lineage remains unproven; do not count transport as consumption. No repeat is scheduled without a reviewed boundary repair."
       }
     ],
     "b3.row2.weight_bit_corruption": [
@@ -1996,8 +1997,9 @@
         "injection_proven": false,
         "recovery_proven": false,
         "unchanged_before_arm": true,
-        "cause": "not_yet_attributed",
-        "code": "B3_NOT_APPLICABLE:[\"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\", \"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\"]"
+        "cause": "environment_difference",
+        "code": "B3_NOT_APPLICABLE:[\"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\", \"M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED\"]",
+        "attribution": "Fixed all-variant service uses max_num_seqs=8; this reviewed last-projection path requires a single-request configured deployment. Refusal is before writes. No claim that this runtime combination is open."
       }
     ],
     "b3.row24.sampling_noise_bias": [
@@ -2366,8 +2368,9 @@
         "injection_proven": false,
         "recovery_proven": false,
         "unchanged_before_arm": true,
-        "cause": "not_yet_attributed",
-        "code": "B3_NOT_APPLICABLE:[\"B3_HCCL_LIBRARY_SHA_REQUIRED\", \"B3_HCCL_LIBRARY_SHA_REQUIRED\"]"
+        "cause": "environment_difference",
+        "code": "B3_NOT_APPLICABLE:[\"B3_HCCL_LIBRARY_SHA_REQUIRED\", \"B3_HCCL_LIBRARY_SHA_REQUIRED\"]",
+        "attribution": "Mixed-variant queue does not preload Native HCCL library; exact dedicated library deployment required. No compatibility claim from missing-library refusal."
       }
     ],
     "b3.row39.accumulation_range": [
@@ -3096,7 +3099,7 @@
   "qualification_granted": false,
   "input_sha256": {
     "docs\\v1.1-20261206\\entry-audit-20261207\\composition-predictions-v3-20261212\\glm-026.json": "4719d87d06f2acd02130fe156b8b08daee5cad7455f4fc3d792c245ec8c533ad",
-    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w89-v3-observations.json": "b0c5aed059f66a3400c5cb378a19b8d21ad0fb6ca0c4059211485636e62be2ae",
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w89-v3-observations.json": "69283396760960c55d329a2662101f47dbe0576392c07e5dcf15e7b8f905a33d",
     "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w92-v3-observations.json": "ca20d507ba9612a8491e2b73b167ef16a4dc475f58d94880d64838c1495b9922"
   }
 }

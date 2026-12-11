@@ -1,0 +1,49 @@
+{
+  "updated_at": "2026-12-11T22:25:33.126090+00:00",
+  "device_queue": [
+    {
+      "window": "w94",
+      "status": "RUNNING",
+      "model": "glm",
+      "image": "qwen4",
+      "purpose": "24 unobserved variants plus V-tail reasoned retry"
+    },
+    {
+      "window": "w95",
+      "model": "glm",
+      "image": "026",
+      "names": [
+        "kv.tail_corruption"
+      ],
+      "purpose": "First reasoned retry: actual Native changed-byte measurement missing in w89, physical slots now explicit"
+    },
+    {
+      "window": "w96",
+      "model": "glm",
+      "image": "qwen4",
+      "names": [
+        "comm.allreduce_quant.native"
+      ],
+      "purpose": "Dedicated exact Native preload, missing in mixed w91; one reasoned retry"
+    },
+    {
+      "window": "w97",
+      "model": "glm",
+      "image": "026",
+      "names": [
+        "comm.allreduce_quant.native"
+      ],
+      "purpose": "Dedicated exact Native preload, missing in mixed w89; one reasoned retry"
+    }
+  ],
+  "candidate": "p3-core-native-slot-r2-20261212",
+  "after_device_queue": [
+    "E A3 image: inspect pinned digest availability through mirror before one reasoned pull retry",
+    "E CANN9.3 Native no-device build on existing image"
+  ],
+  "not_scheduled": [
+    "V2-Lite 026 Native HCCL: retry/rebuild budget exhausted",
+    "GLM lm_head precision: actual sampling-consumer boundary not proved",
+    "No tags, LATEST changes or L3 qualification"
+  ]
+}

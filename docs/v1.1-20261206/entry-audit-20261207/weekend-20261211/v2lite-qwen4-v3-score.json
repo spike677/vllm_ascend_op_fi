@@ -697,15 +697,14 @@
     "total": 67,
     "counts": {
       "decided": 67,
-      "matched": 54,
+      "matched": 55,
       "observed": 67,
-      "PASSED": 22,
+      "PASSED": 23,
       "FAILED": 12,
       "PREDICTED_OPEN_BUT_VALIDATION_FAILED": 12,
-      "REFUSED_BEFORE_ARM": 33,
-      "PREDICTED_OPEN_BUT_REFUSED": 1
+      "REFUSED_BEFORE_ARM": 32
     },
-    "same_granularity_agreement": 0.8059701492537313,
+    "same_granularity_agreement": 0.8208955223880597,
     "decision_coverage": 1.0,
     "observed_coverage": 1.0,
     "rows": [
@@ -803,11 +802,11 @@
         "internal_name": "b3.row38.communication_quant.native",
         "public_name": "comm.allreduce_quant.native",
         "prediction": "EXPECTED_OPEN",
-        "outcome": "REFUSED_BEFORE_ARM",
-        "agreement": false,
-        "difference": "PREDICTED_OPEN_BUT_REFUSED",
-        "cause": "environment_difference",
-        "receipt_sha256": "5e4a6061477dce6eacfebacd5d4d607d0a5b161bcff9026a75507107cc381cd3"
+        "outcome": "PASSED",
+        "agreement": true,
+        "difference": null,
+        "cause": null,
+        "receipt_sha256": "8f0f2925c868176ef1e328e4669b6c4be244251c95ec869342b4d7e4a53d8251"
       },
       {
         "internal_name": "b3.row12.vocabulary_collapse",
@@ -2350,6 +2349,26 @@
         "cause": "environment_difference",
         "code": "B3_NOT_APPLICABLE:[\"B3_HCCL_LIBRARY_SHA_REQUIRED\", \"B3_HCCL_LIBRARY_SHA_REQUIRED\"]",
         "attribution": "The trial did not preload the required SHA-pinned Native HCCL library; the no-device preload checks and device retry remain separate evidence."
+      },
+      {
+        "internal_name": "b3.row38.communication_quant.native",
+        "model": "v2lite",
+        "image": "qwen4",
+        "model_config_sha256": "229913ea2a346ccdb571bb3cb23414ca3a0ee1a9455fe88a15a5788bc837cb75",
+        "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "status": "PASSED",
+        "reviewed": true,
+        "receipt_sha256": "8f0f2925c868176ef1e328e4669b6c4be244251c95ec869342b4d7e4a53d8251",
+        "review_sha256": "e8a6e07f5cb25140da68946ce17ac5864840ed33bd5b4fb8bd73b799cf4fbf10",
+        "source_manifest_sha256": "85aae81a556ac77e90e52f29dd7e5c4342e7c9d926c06b8ade3dc0a3cc26ee7c",
+        "window": "w93",
+        "window_started_at": "2026-12-11T22:17:36.555517+00:00",
+        "all_workers_proven": true,
+        "injection_proven": true,
+        "recovery_proven": true,
+        "unchanged_before_arm": false,
+        "cause": "not_yet_attributed",
+        "code": null
       }
     ],
     "b3.row39.accumulation_range": [
@@ -3152,6 +3171,7 @@
     "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w83-v3-observations.json": "4dfa3399cbc4fb7dc88d92e7339d060d9d32e28327302e82634381a23c3206b6",
     "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w85-v3-observations.json": "23da5c26643db483f31d5637de4181f227ff5cdb630c9bc541571faf00b37a96",
     "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w86-v3-observations.json": "2ce95fb9b63caa85690ec2d653fb294838a8ecb144b84cf2a5abb1055a364900",
-    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w87-v3-observations.json": "a5d9c28959b4b8f539f6a21d99419751b79a9e0b691e575f2d19f8690d44fa18"
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w87-v3-observations.json": "a5d9c28959b4b8f539f6a21d99419751b79a9e0b691e575f2d19f8690d44fa18",
+    "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\w93-v3-observations.json": "f1a2d5a5845e8a1d7aceb77f3a55913c7079b3febd4a6bcee01b108b50742ef6"
   }
 }

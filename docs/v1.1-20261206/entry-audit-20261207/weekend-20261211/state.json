@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T22:18:45.919861+00:00",
+  "updated_at": "2026-12-11T22:24:11.589979+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -2092,12 +2092,30 @@
     }
   },
   "w93": {
-    "status": "RUNNING",
+    "status": "PASSED_INDEPENDENT_REVIEW",
     "model": "v2lite",
     "profile": "qwen4",
     "candidate": "p3-core-native-effect-20261212",
     "pid": 1364045,
     "retry_used": 1,
-    "reason": "Add required exact Native preload and actual quantized operand measurement"
+    "reason": "Add required exact Native preload and actual quantized operand measurement",
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 281.0394821649825,
+    "counts": {
+      "PASSED": 1,
+      "FAILED": 0,
+      "REFUSED_BEFORE_ARM": 0,
+      "UNRESOLVED": 0
+    }
+  },
+  "w94": {
+    "status": "RUNNING",
+    "model": "glm",
+    "profile": "qwen4",
+    "candidate": "p3-core-native-slot-r2-20261212",
+    "controller_pid": 1412130,
+    "first_attempt_internal": 24,
+    "native_kv_retry_used": 1
   }
 }

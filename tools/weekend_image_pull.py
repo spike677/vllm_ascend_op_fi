@@ -12,7 +12,7 @@ GIB=1024**3
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('metadata');p.add_argument('output');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('metadata');p.add_argument('output');p.add_argument('--registry',choices=('quay.io','quay.nju.edu.cn'),default='quay.io');a=p.parse_args()
     m=json.loads(pathlib.Path(a.metadata).read_bytes());out=pathlib.Path(a.output)
     assert out.is_dir() and not (out/'state.json').exists()
     assert m['image'] in ('quay.io/ascend/vllm-ascend:v0.30.0.post2','quay.io/ascend/vllm-ascend:v0.30.0.post2-a3')
@@ -27,7 +27,7 @@ def main():
     assert not any(n.startswith('dcat-') for n in named),'ACTIVE_DEMONCAT_WINDOW'
     before=subprocess.check_output(['docker','image','ls','--no-trunc','--quiet']).decode().splitlines()
     (out/'before-image-ids.json').write_text(json.dumps(sorted(set(before)),indent=2)+'\n')
-    ref='quay.io/ascend/vllm-ascend@'+m['arm64_manifest_digest']
+    ref=a.registry+'/ascend/vllm-ascend@'+m['arm64_manifest_digest']
     state=dict(status='PULLING',image=ref,expected_id=m['config_id'],free_before=free,
         conservative_unpack_budget=budget,reserved_bytes=15*GIB,deleted_anything=False,devices=[],
         started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
