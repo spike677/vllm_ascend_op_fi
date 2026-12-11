@@ -40,12 +40,15 @@ class Tests(unittest.TestCase):
             self.assertIn('vllm.model_executor.models.glm4.Glm4Attention',impl)
             self.assertIn('vllm.model_executor.models.llama.LlamaMLP',impl)
 
-    def test_kv_review_does_not_promote_pre_rope_or_native(self):
+    def test_kv_review_keeps_native_proof_separate_and_pre_rope_closed(self):
         for image in REGISTRY['images'].values():
             wiring=image['model_role_wiring'][MODEL]['attention.new_key_all_layers']
-            self.assertEqual(len(wiring['reviewed_internal_names']),12)
-            self.assertFalse(any(n.endswith('_pre') or 'row41' in n for n in wiring['reviewed_internal_names']))
-            self.assertEqual(wiring['runtime_requirements'],['glm_causal_full_attention'])
+            self.assertEqual(len(wiring['reviewed_internal_names']),13)
+            self.assertFalse(any(n.endswith('_pre') for n in wiring['reviewed_internal_names']))
+            self.assertNotIn('conditions',wiring)
+            self.assertEqual(wiring['variant_wiring']['b3.row41.kv_tail_corruption']['runtime_requirements'],['glm_native_vtail'])
+            self.assertEqual(wiring['variant_wiring']['b3.row14.key_integer_quant.token_post']['runtime_requirements'],['glm_causal_full_attention'])
+            self.assertEqual({p['component'] for p in wiring['protocols']},{'KV.paged_attention','GLM.Native_V_tail'})
 
     def test_attention_output_review_does_not_promote_native_destination(self):
         for image in REGISTRY['images'].values():
@@ -68,20 +71,21 @@ class Tests(unittest.TestCase):
         from fault_injection.b3.component_registry import ComponentRegistry
         from fault_injection.b3.unreviewed_path import UnreviewedPath
         for digest,image in REGISTRY['images'].items():
-            for role,wiring in image['model_role_wiring'][MODEL].items():
-                names=wiring['reviewed_internal_names']
-                self.assertTrue(names)
-                rule=dict(image['roles'][role],model_wiring=wiring)
-                registry=ComponentRegistry(digest)
-                with patch.object(registry,'role',return_value=rule), patch(
-                        'fault_injection.b3.composition_gate.from_protocols',return_value={'checked':True}) as gate:
-                    for name in (None,'unreviewed.same_role',names[0]+'.suffix'):
-                        with self.assertRaisesRegex(UnreviewedPath,'M2_VARIANT_COMPOSITION_REVIEW_REQUIRED'):
-                            registry.preflight({'scope':role,'name':name},[('target',object())])
-                    gate.assert_not_called()
-                    for name in names:
-                        self.assertEqual(registry.preflight({'scope':role,'name':name},[('target',object())]),{'checked':True})
-                    self.assertEqual(gate.call_count,len(names))
+            for role,common in image['model_role_wiring'][MODEL].items():
+                proofs=list(common['variant_wiring'].values()) if 'variant_wiring' in common else [common]
+                for wiring in proofs:
+                    names=wiring['reviewed_internal_names'];self.assertTrue(names)
+                    rule=dict(image['roles'][role],model_wiring=wiring)
+                    registry=ComponentRegistry(digest)
+                    with patch.object(registry,'role',return_value=rule), patch(
+                            'fault_injection.b3.composition_gate.from_protocols',return_value={'checked':True}) as gate:
+                        for name in (None,'unreviewed.same_role',names[0]+'.suffix'):
+                            with self.assertRaisesRegex(UnreviewedPath,'M2_VARIANT_COMPOSITION_REVIEW_REQUIRED'):
+                                registry.preflight({'scope':role,'name':name},[('target',object())])
+                        gate.assert_not_called()
+                        for name in names:
+                            self.assertEqual(registry.preflight({'scope':role,'name':name},[('target',object())]),{'checked':True})
+                        self.assertEqual(gate.call_count,len(names))
 
     def test_dynamic_missing_ownership_or_unique_target_still_refuses(self):
         for image in REGISTRY['images'].values():

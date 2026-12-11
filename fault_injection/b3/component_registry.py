@@ -24,7 +24,7 @@ class ComponentRegistry:
         self.runner = runner
         self.model_checked = False
 
-    def role(self, name):
+    def role(self, name, *, internal_name=None):
         if self.rules is None:
             raise UnreviewedPath('M2_SOFTWARE_STACK_ADAPTER_REQUIRED')
         value = self.rules['roles'].get(name)
@@ -35,6 +35,10 @@ class ComponentRegistry:
             declaration=self.rules.get('model_role_wiring',{}).get(model_name,{}).get(name)
             if declaration is None:
                 raise UnreviewedPath('M2_ROLE_COMPOSITION_REVIEW_REQUIRED:'+name+':'+model_name)
+            if declaration.get('variant_wiring') is not None and internal_name is not None:
+                declaration=declaration['variant_wiring'].get(internal_name)
+                if declaration is None:
+                    raise UnreviewedPath('M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:'+str(internal_name))
             actual=self.source(type(self.model))
             if actual not in [dict(path=r['path'],sha256=r['sha256']) for r in declaration['source_evidence']]:
                 raise UnreviewedPath('M2_ROLE_MODEL_SOURCE_CHANGED:'+name)
@@ -55,6 +59,9 @@ class ComponentRegistry:
                 elif requirement=='glm_standard_head':
                     from .head_protocol import check
                     check(self,language,self.runner)
+                elif requirement=='glm_native_vtail':
+                    from .native_kv_protocol import check
+                    check(self,decoder)
                 elif requirement=='glm_causal_full_attention':
                     from .paged_kv_protocol import check
                     check(self,decoder)
@@ -69,7 +76,9 @@ class ComponentRegistry:
 
     def preflight(self, definition, pairs):
         from .composition_gate import from_protocols, patterns_for_role, ADAPTERS
-        role=definition['scope'];rule=self.role(role)
+        role=definition['scope'];rule=self.role(role,internal_name=definition.get('name'))
+        if rule.get('model_wiring',{}).get('variant_wiring') is not None:
+            raise UnreviewedPath('M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:'+str(definition.get('name')))
         reviewed=rule.get('model_wiring',{}).get('reviewed_internal_names')
         if reviewed is not None and definition.get('name') not in reviewed:
             raise UnreviewedPath('M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:'+str(definition.get('name')))
