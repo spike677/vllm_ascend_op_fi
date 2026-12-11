@@ -78,7 +78,8 @@ def bind_daily_control(self, adapter):
             self.in_step = False
             if frame_record is not None:
                 self.frame_evidence.finish(frame_record,self.counts,getattr(self,'skipped_batch_frames',0),failure=self.failure)
-                if self.recipe['kind'] in ('logits','sampling') and not self.quarantined:
+                if (self.recipe['kind'] in ('logits','sampling') or
+                        (self.recipe['kind']=='weight' and callable(getattr(self.runner,'sample_tokens',None)))) and not self.quarantined:
                     self.frame_evidence.expect_sample(frame_record)
         try:
             rows = self.exchange(dict(rank=self.rank, members=self.group.members,sequence=self.sequence,owner=self.owner,
@@ -103,7 +104,9 @@ def bind_daily_control(self, adapter):
     if callable(getattr(self.runner, 'sample_tokens', None)):
         sample_original = self.runner.sample_tokens
         def sample_body(*args, **kwargs):
-            if self.owner is None or self.recipe['kind'] != 'logits':
+            # New runners compute the head inside sample_tokens. Observe actual
+            # weight reads here too; execute-time reads are not replayed.
+            if self.owner is None or self.recipe['kind'] not in ('logits','weight'):
                 if self.foundation_protocol is not None:self.foundation_protocol.append('sample_begin')
                 result = sample_original(*args, **kwargs)
                 if self.foundation_protocol is not None:self.foundation_protocol.append('sample_end')

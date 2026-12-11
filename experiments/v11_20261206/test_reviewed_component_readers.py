@@ -92,4 +92,61 @@ class DispatchReaderTests(unittest.TestCase):
             self.assertEqual(op.calls,1);self.assertEqual(r.counts.sum().item(),0)
             self.assertEqual(len(r.pending),4)
 
+class SamplePhaseWeightTests(unittest.TestCase):
+    def make(self, rank, legacy=False):
+        import types
+        from test_runner_adapters import PreparedRunner, make
+        from test_logits_frame_join import SamplingRunner
+        from test_runtime_candidate import Runner
+        runner=Runner() if legacy=='no_sample' else SamplingRunner() if legacy else PreparedRunner()
+        model=runner.model
+        model.lm_head=torch.nn.Linear(8,16,bias=False,dtype=torch.bfloat16)
+        model.lm_head.weight.requires_grad_(False)
+        model.lm_head.quant_method=type('UnquantizedEmbeddingMethod',(),{})()
+        model.lm_head.shard_indices=types.SimpleNamespace(org_vocab_start_index=16*rank,org_vocab_end_index=16*(rank+1))
+        model.config=types.SimpleNamespace(vocab_size=16)
+        class HeadModel(type(model)):
+            def compute_logits(self,x):return torch.nn.functional.linear(x,self.lm_head.weight)
+        model.__class__=HeadModel
+        runtime=make(runner,rank=rank,size=2,exchange=lambda row:[dict(row,rank=i) for i in (0,1)],mode='daily')
+        return runtime,types.SimpleNamespace(num_scheduled_tokens={'request':1})
+
+    def test_new_runner_weight_read_in_sample_and_nonowner_guard(self):
+        for rank in (0,1):
+            r,step=self.make(rank)
+            saved=r.model.lm_head.weight.detach().clone()
+            r.runner.execute_model(step);baseline=r.runner.sample_tokens().clone()
+            r.enable('b3.row12.vocabulary_collapse','owner',1);r.measurement=True
+            r.runner.execute_model(step)
+            self.assertEqual(r.status()['targets'][0]['consumed'],0)
+            self.assertFalse(r.frame_evidence.page()['complete'])
+            actual=r.runner.sample_tokens()
+            self.assertEqual(r.status()['targets'][0]['consumed'],1)
+            self.assertEqual(r.status()['targets'][0]['applied'],1 if rank==0 else 0)
+            self.assertTrue(r.frame_evidence.page()['complete'])
+            self.assertEqual(r.frame_evidence.page()['frames'][0]['target_count_delta'][0][1],1)
+            if rank==0:self.assertTrue(torch.equal(actual[:,10:13],torch.zeros_like(actual[:,10:13])))
+            else:self.assertTrue(torch.equal(actual,baseline))
+            self.assertTrue(r.clean('owner',1)['restored'])
+            self.assertTrue(torch.equal(saved,r.model.lm_head.weight))
+            r.runner.execute_model(step);self.assertTrue(torch.equal(r.runner.sample_tokens(),baseline))
+
+    def test_old_runner_execute_read_is_not_counted_twice(self):
+        r,step=self.make(0,legacy=True)
+        r.enable('b3.row12.vocabulary_collapse','owner',1);r.measurement=True
+        r.runner.execute_model(step)
+        self.assertEqual(r.status()['targets'][0]['consumed'],1)
+        r.runner.sample_tokens()
+        self.assertEqual(r.status()['targets'][0]['consumed'],1)
+        self.assertTrue(r.frame_evidence.page()['complete'])
+        self.assertTrue(r.clean('owner',1)['restored'])
+
+    def test_runner_without_sample_finishes_execute_frame(self):
+        r,step=self.make(0,legacy='no_sample')
+        r.enable('b3.row12.vocabulary_collapse','owner',1);r.measurement=True
+        r.runner.execute_model(step)
+        self.assertEqual(r.status()['targets'][0]['consumed'],1)
+        self.assertTrue(r.frame_evidence.page()['complete'])
+        self.assertTrue(r.clean('owner',1)['restored'])
+
 if __name__=='__main__':unittest.main()
