@@ -165,7 +165,7 @@ class RoleBinder:
             if actual is not obj:raise ValueError('B3_ROLE_LIVE_OBJECT_CHANGED')
             if selection is not None and id(obj) not in selection['allowed']:
                 if id(obj) not in selection['excluded']:raise ValueError('M2_COMPONENT_SELECTION_UNREVIEWED:'+path)
-                missing.append(dict(site=path,reason=selection['reason'],binding_progress='excluded',validated=False,qualification_granted=False))
+                missing.append(dict(site=path,reason=selection.get('reason_by_id',{}).get(id(obj),selection['reason']),binding_progress='excluded',validated=False,qualification_granted=False))
                 continue
             self._guard(kind,role,slot,path,obj)
             component=self.registry.bind(role,obj) if self.registry is not None else None

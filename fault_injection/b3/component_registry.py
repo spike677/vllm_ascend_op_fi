@@ -178,7 +178,11 @@ class ComponentRegistry:
 
     def selection_scope(self,role):
         rule=self.role(role)
-        if 'mla_local_projections' not in rule.get('model_wiring',{}).get('runtime_requirements',[]):return None
+        requirements=rule.get('model_wiring',{}).get('runtime_requirements',[])
+        if role=='attention.full_attention_backend' and 'qwen_attention_output' in requirements:
+            from .qwen_attention_protocol import output_selection
+            return output_selection(self)
+        if 'mla_local_projections' not in requirements:return None
         from .mla_local_protocol import selection
         return selection(self,role)
 

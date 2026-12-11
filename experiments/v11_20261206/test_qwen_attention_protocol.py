@@ -84,6 +84,40 @@ class Tests(unittest.TestCase):
             if case=='binding':impl.do_kv_cache_update=lambda *a:None
             with self.subTest(case=case),self.assertRaises(ValueError):check_kv(reg,d,r)
 
+    def test_output_layer_exclusions_preserve_dense_layer_and_strict_kv_cohort(self):
+        from fault_injection.b3.qwen_attention_protocol import check_kv,check_output,output_selection
+        for profile in ('026','qwen4'):
+            reg,d,r,p=fixture(profile)
+            attrs={'__module__':'vllm_ascend.attention.attention_v1'}
+            for name in ('forward','reshape_and_cache','do_kv_cache_update'):
+                def fn(self,*args,**kwargs):pass
+                fn.__module__=attrs['__module__'];fn.__qualname__='AscendAttentionBackendImpl.'+name;attrs[name]=fn
+            cls=type('AscendAttentionBackendImpl',(),attrs)
+            a=cls();b=cls();a.vllm_config=b.vllm_config=r.vllm_config
+            a.attn_type=b.attn_type='decoder';r.vllm_config.cache_config=NS(enable_prefix_caching=False)
+            r.vllm_config.kv_transfer_config=None
+            p.attn=NS(impl=a);other=type(p)();other.__dict__.update(p.__dict__);other.attn=NS(impl=b)
+            d.layers[1].layer_type='full_attention';d.layers[1].self_attn=other;d.config.layer_types[1]='full_attention'
+            reg.model.named_modules=lambda:[('a',p),('b',other)]
+            b.sliding_window=128
+            self.assertEqual(check_output(reg,d,r),[p])
+            selected=output_selection(reg)
+            self.assertEqual(selected['allowed'],{id(p.attn)})
+            self.assertEqual(selected['excluded'],{id(other.attn)})
+            self.assertIn('WINDOW',selected['reason_by_id'][id(other.attn)])
+            targets(reg,{'scope':'attention.full_attention_backend'},[('a.attn',p.attn)])
+            with self.assertRaisesRegex(ValueError,'TARGET_SET_CHANGED'):
+                targets(reg,{'scope':'attention.full_attention_backend'},[('a.attn',p.attn),('b.attn',other.attn)])
+            with self.assertRaisesRegex(ValueError,'WINDOW_OR_SINK'):check_kv(reg,d,r)
+            b.sliding_window=None;b.sinks=object()
+            self.assertIn('SINK',output_selection(reg)['reason_by_id'][id(other.attn)])
+            b.kv_sharing_target_layer_name='a'
+            with self.assertRaisesRegex(ValueError,'SHARED_CACHE'):check_output(reg,d,r)
+            b.kv_sharing_target_layer_name=None;b.do_kv_cache_update=lambda *args:None
+            with self.assertRaisesRegex(ValueError,'CALLABLE_CHANGED'):check_output(reg,d,r)
+            del b.do_kv_cache_update;a.sliding_window=128
+            with self.assertRaisesRegex(ValueError,'NO_REVIEWED_LAYER'):check_output(reg,d,r)
+
     def test_all_kv_variants_keep_exact_names_and_native_branch(self):
         for image,rules in REGISTRY['images'].items():
             clsname='vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration' if rules['profile']=='026' else 'vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration'
