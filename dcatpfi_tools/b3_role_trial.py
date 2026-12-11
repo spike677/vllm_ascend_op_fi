@@ -6,15 +6,19 @@ import time
 from .b3_inject_proof import by_rank, ProofRejected
 
 
-def kv_ledger_read_proven(status,site,applied,consumed):
+def kv_ledger_read_proven(status,site,applied,consumed,frame_record=None):
     # Prefill writes cache but can read its direct K argument; later decode
     # reads that cache. Equal write/read counts are not the KV contract.
     proofs=status.get('kv_restore_proofs',[])
     rows=[p for p in proofs if p.get('site')==site]
     requests=set(status.get('requests',[]))
+    from .b3_kv_frame_proof import request_writes
+    expected=request_writes(frame_record,status,site,applied,consumed)
+    from collections import Counter
+    joined=(expected is not None and Counter(p.get('request_id') for p in rows)==expected)
     return (applied>0 and consumed>0 and not status.get('kv_proof_records_dropped',0)
         and status.get('kv_proof_records_total')==len(proofs)
-        and len(rows)==applied and bool(requests)
+        and joined and bool(requests)
         and {p.get('request_id') for p in rows}==requests
         and all(p.get('boundary')=='ACTUAL_ENGINE_BEFORE_FREE'
             and p.get('generation') and p.get('bytes',0)>0
@@ -24,8 +28,12 @@ def kv_ledger_read_proven(status,site,applied,consumed):
         and all(len({p['generation'] for p in rows if p['request_id']==rid})==1 for rid in requests))
 
 
-def position_results(statuses,members,*,kind,recovery_proven):
-    rows=[]
+def position_results(statuses,members,*,kind,recovery_proven,frame_records=None):
+    rows=[];frames={}
+    if frame_records is not None:
+        if sorted(r['rank'] for r in frame_records)!=sorted(members):
+            raise ProofRejected('P3_KV_FRAME_MEMBERS')
+        frames={r['rank']:r for r in frame_records}
     for rank,status in by_rank(statuses,members).items():
         operations=status.get('consumer_operations',[])
         for target in status.get('targets',[]):
@@ -35,7 +43,7 @@ def position_results(statuses,members,*,kind,recovery_proven):
             changed=any(e.get('changed_elements',0)>0 for e in effects)
             nonowner=(kind=='weight' and status.get('vocabulary_guards',{}).get(site)=='TARGET_VOCAB_ROWS_OWNED_BY_OTHER_RANK' and a==0)
             hit=a>0 or nonowner
-            read=c>0 and f==0 and (kv_ledger_read_proven(status,site,a,c) if kind=='kv' else kind=='weight' or a==c)
+            read=c>0 and f==0 and (kv_ledger_read_proven(status,site,a,c,frames.get(rank)) if kind=='kv' else kind=='weight' or a==c)
             reason=('ENTRY_NOT_REACHED' if not hit else 'RUNTIME_FAILURE' if f else
                     'READ_NOT_CONFIRMED' if not read else 'VALUE_CHANGE_NOT_OBSERVED' if not changed and not nonowner else
                     'RECOVERY_NOT_PROVEN' if not recovery_proven else None)
@@ -91,7 +99,8 @@ async def trial_role(control,payload):
         # ordinary requests between validation and clean.
         cleanup=await control._verified_clean_locked({},started)
         recovered=cleanup.get('recovery_proven') is True and cleanup['exit_code']==0
-        positions=position_results(statuses,control.members,kind=definition['kind'],recovery_proven=recovered)
+        positions=position_results(statuses,control.members,kind=definition['kind'],recovery_proven=recovered,
+            frame_records=result.get('verification',{}).get('ranks') if definition['kind']=='kv' else None)
         status_map=by_rank(statuses,control.members)
         coverage=all([t['site'] for t in identities[r]['targets']]==[t['name'] for t in status_map[r].get('targets',[])] for r in control.members)
         if not coverage:

@@ -19,7 +19,7 @@ from torch.utils._python_dispatch import TorchDispatchMode, _disable_current_mod
 from . import primitives, generic
 from .group import Group, actual_group
 from .recipes import recipe, SemanticTargets, RECIPES
-from .storage import Snapshot, SlotLedger
+from .storage import Snapshot, SlotLedger, proof_limit_for_targets
 from .stack import StackAdapter
 from .acceptance_trace import supported as acceptance_supported
 
@@ -733,7 +733,7 @@ class Runtime:
 
     def _activate_kv(self, pairs):
         require(not self.kv_ledger or not self.kv_ledger.entries, 'B3_KV_LIVE_LEASES')
-        self.kv_ledger = SlotLedger(1 << 30,proof_limit=8192 if self.mode=='acceptance' else 256)
+        self.kv_ledger = SlotLedger(1 << 30,proof_limit=8192 if self.mode=='acceptance' else proof_limit_for_targets(len(self.targets)))
         self.kv_layouts = {}
         for name,module in pairs:
             impl = module.impl
