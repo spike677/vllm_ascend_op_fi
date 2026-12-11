@@ -1,4 +1,4 @@
-"""Live C26/C27/C29/C30 adapters for the unchanged c22 whole-region path."""
+"""Live C26/C27/C29/C30 adapters for the actual-geometry whole-region path."""
 import copy
 import hashlib
 import inspect
@@ -15,7 +15,8 @@ from .native_row26_join import review
 NAME='b3.row26.attention_destination'
 IDS=('C26','C27','C29','C30')
 LIBRARY_SHA='d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274'
-FROZEN={'row26':'2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b',
+FROZEN={'row26':'14e7dd79b382c2cb936718fa66a46bb8d821f8d0b1700b7e6417b4f1086be584',
+        'row26_geometry':'3644d34b3c20ae8e0bd097b1e5f3ff6fee275d181b109bd86fff5eb481db5dc3',
         'native':'bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81'}
 
 
@@ -23,7 +24,7 @@ class NativeRow26Contracts(AttentionContracts):
     target_name=NAME
 
     def begin(self,phase):
-        from . import native,row26
+        from . import native,row26,row26_geometry
         from fault_injection.engines.native_regions import NativeRegions
         r=self.runtime
         self.config=native.configuration()
@@ -32,7 +33,7 @@ class NativeRow26Contracts(AttentionContracts):
         try:
             norms={}
             frozen=[]
-            for name,module in (('native',native),('row26',row26)):
+            for name,module in (('native',native),('row26',row26),('row26_geometry',row26_geometry)):
                 path=inspect.getsourcefile(module)
                 require(hashlib.sha256(Path(path).read_bytes()).hexdigest()==FROZEN[name],'NATIVE26_FROZEN_'+name)
                 frozen.append(dict(source_path=path,source_sha256=FROZEN[name]))
@@ -50,6 +51,7 @@ class NativeRow26Contracts(AttentionContracts):
             o.native26_schemas={FIA}|{x.schema for x in RULES if 'npu_add_rms_norm_bias(' in x.schema}
             require(len(o.native26_schemas)==2,'NATIVE26_EXACT_OPERATOR_CONTRACTS')
             calls=Row26Calls(o,r,norms,baseline=phase!='fault')
+            self.geometries=copy.deepcopy(calls.geometries)
             o.alias_profile=calls;o.native_operator_result=calls.operator;calls.install()
             r.attention_contracts.observer=o
         except BaseException:
@@ -59,7 +61,7 @@ class NativeRow26Contracts(AttentionContracts):
     def stop(self):
         require(self.runtime.attention_contracts.observer is self.observer,'NATIVE26_OBSERVER_OWNER')
         report=super().stop();self.runtime.attention_contracts.observer=None
-        report.update(schema='dcat.native-row26-contract.v1',native_library=self.config)
+        report.update(schema='dcat.native-row26-contract.v2',native_library=self.config,geometries=self.geometries)
         report['sha256']=fingerprint({k:v for k,v in report.items() if k!='sha256'})
         return report
 
@@ -67,6 +69,8 @@ class NativeRow26Contracts(AttentionContracts):
         super().check_current(bound=bound)
         from .native import configuration
         require(configuration()==self.config==self.runtime.native_config,'NATIVE26_STARTUP_CHANGED')
+        from .row26_geometry import live
+        require({s:live(self.runtime,s) for s in self.layouts}==self.geometries,'NATIVE26_LIVE_GEOMETRY_CHANGED')
 
 
 def agree(runtime,packet):

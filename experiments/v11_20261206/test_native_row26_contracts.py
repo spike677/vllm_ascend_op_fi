@@ -22,6 +22,14 @@ class Native26BindingTests(unittest.TestCase):
         for change in (lambda rows:rows[:1],lambda rows:[rows[0],rows[0]],refused,changed):
             with self.assertRaises(ValueError):agree(self.runtime((0,1),change),dict(reason=None,frames='same',sources='same'))
 
+    def test_runtime_and_geometry_sources_are_pinned(self):
+        import hashlib,inspect
+        from pathlib import Path
+        from fault_injection.b3 import native,row26,row26_geometry
+        from fault_injection.b3.native_row26_contracts import FROZEN
+        for name,module in (('native',native),('row26',row26),('row26_geometry',row26_geometry)):
+            self.assertEqual(hashlib.sha256(Path(inspect.getsourcefile(module)).read_bytes()).hexdigest(),FROZEN[name])
+
     def test_only_existing_row26_contracts_and_name(self):
         required=set(REGISTRY['recipes'][NAME]['required_contract_ids'])
         self.assertEqual(required-set(IDS),{'C23','C36','C37','C38'})

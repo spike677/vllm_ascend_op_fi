@@ -3,20 +3,23 @@ import inspect
 import torch
 from torch.utils._python_dispatch import TorchDispatchMode, _disable_current_modes
 
-SOURCE_COLUMNS=3072
-RESIDUAL_COLUMNS=5120
+from .row26_geometry import live
 MAX_REGION_BYTES=1<<20
 MAX_LEASES=256
 MAX_TOTAL_BYTES=64<<20
 
 
-def maximum_rows(width=RESIDUAL_COLUMNS,element_bytes=2):
+def maximum_rows(width,element_bytes=2):
+    if type(width) is not int or width<1 or type(element_bytes) is not int or element_bytes<1:
+        raise ValueError("B3_ROW26_REGION_GEOMETRY")
     return min(MAX_TOTAL_BYTES//2,(MAX_LEASES//2)*MAX_REGION_BYTES)//(width*element_bytes)
 
 
 def prepare(runtime,site,proof,residual):
     """Validate the whole operation before any Native acquire or write."""
     if not isinstance(proof,dict):raise ValueError('B3_ROW26_FIA_PROOF_MISSING')
+    geometry=live(runtime,site)
+    source_columns=geometry['source_columns'];residual_columns=geometry['residual_columns']
     source=proof.get('tensor');count=proof.get('actual_tokens')
     if (proof.get('site')!=site or proof.get('sequence')!=runtime.sequence or
             proof.get('request_ids')!=list(runtime.request_ids)):
@@ -25,16 +28,16 @@ def prepare(runtime,site,proof,residual):
             not isinstance(residual,torch.Tensor) or source.ndim!=2 or residual.ndim!=2 or
             source.shape[0]!=count or residual.shape[0]!=count):
         raise ValueError('B3_ROW26_ACTUAL_TOKEN_ROWS_MISMATCH')
-    if (source.shape[1]!=SOURCE_COLUMNS or residual.shape[1]!=RESIDUAL_COLUMNS or
+    if (source.shape[1]!=source_columns or residual.shape[1]!=residual_columns or
             source.dtype!=torch.bfloat16 or residual.dtype!=torch.bfloat16 or
             source.device!=residual.device or not residual.is_contiguous() or
             source.untyped_storage().data_ptr()==residual.untyped_storage().data_ptr()):
         raise ValueError('B3_ROW26_PREFIX_LAYOUT_UNPROVEN')
     if count>maximum_rows(residual.shape[1],residual.element_size()) or runtime.native.count()!=0:
-        raise ValueError('B3_ROW26_REGION_BUDGET_MAX_ROWS_'+str(maximum_rows()))
+        raise ValueError('B3_ROW26_REGION_BUDGET_MAX_ROWS_'+str(maximum_rows(residual.shape[1],residual.element_size())))
     target=residual[:count]
     replacement=target.clone()
-    replacement[:,:SOURCE_COLUMNS].copy_(source)
+    replacement[:,:source_columns].copy_(source)
     return target,replacement
 
 
@@ -87,7 +90,7 @@ class ResidualMode(TorchDispatchMode):
             source=self.source.get('tensor') if isinstance(self.source,dict) else self.source
             mapping_diagnostic(self.r,self.site,source,self.residual,operator=str(func._schema),
                 matching_arguments=[f.name for f in matching],residual_full=tensor_geometry(self.residual),
-                fia_output=getattr(self.r,'native_fia_shapes',{}).get(self.site),reason=str(error),max_rows=maximum_rows())
+                fia_output=getattr(self.r,'native_fia_shapes',{}).get(self.site),reason=str(error),max_rows=maximum_rows(self.residual.shape[-1],self.residual.element_size()))
             self.r.failure=self.r.failure or str(error);self.r.counts[index,2].add_(1)
             return func(*args,**kwargs)
         with _disable_current_modes():

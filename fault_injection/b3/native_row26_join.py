@@ -50,6 +50,15 @@ def review(report):
     for e in events:
         if e['kind'].startswith('native26_'):groups.setdefault((e['frame'],e['site']),{}).setdefault(e['kind'],[]).append(e)
     sites=set(report['roles']['attention.full_attention_backend'])
+    from .row26_geometry import dimensions
+    from .row26 import maximum_rows
+    geometries=report.get('geometries')
+    if report.get('schema')=='dcat.native-row26-contract.v2':
+        require(isinstance(geometries,dict) and set(geometries)==sites,'NATIVE26_BOUND_GEOMETRIES_REQUIRED')
+        for geometry in geometries.values():dimensions(**geometry)
+    else:
+        require(report.get('schema') in (None,'dcat.native-row26-contract.v1') and geometries is None,'NATIVE26_GEOMETRY_SCHEMA_REQUIRED')
+        geometries={site:dict(source_columns=3072,residual_columns=5120) for site in sites}
     for (frame,site),g in groups.items():
         expected={'native26_fia','native26_norm_before','native26_norm_reader','native26_norm_after'}|({'native26_fault'} if fault else set())
         require(site in sites and set(g)==expected and all(len(v)==1 for v in g.values()),'NATIVE26_FRAME_CHAIN')
@@ -70,8 +79,13 @@ def review(report):
             and all(e['source_sequence']==f['sequence'] for e in (b,reader,a)),'NATIVE26_SAME_STEP_SOURCE_JOIN')
         require(f['sha256']==b['proof']['source_sha256'] and a['restored_sha256']==b['proof']['residual_sha256'],
             'NATIVE26_SOURCE_AND_RECOVERY')
-        require(b['proof']['source_columns']==3072 and b['proof']['residual_columns']==5120
-            and 0<f['rows']<=b['proof']['max_rows']==3276,'NATIVE26_PREFIX_LAYOUT')
+        geometry=geometries[site]
+        require(len(f['tensor'])==1 and len(b['target'])==1,'NATIVE26_TENSOR_RECORDS')
+        require(f['tensor'][0]['shape']==[f['rows'],geometry['source_columns']]
+            and b['target'][0]['shape']==[f['rows'],geometry['residual_columns']]
+            and f['tensor'][0]['dtype']==b['target'][0]['dtype']=='torch.bfloat16','NATIVE26_TENSOR_GEOMETRY')
+        require(all(b['proof'][k]==v for k,v in geometry.items())
+            and 0<f['rows']<=b['proof']['max_rows']==maximum_rows(geometry['residual_columns']),'NATIVE26_PREFIX_LAYOUT')
         if fault:
             e=g['native26_fault'];require(e['reference']==dict(b['proof'],replacement_sha256=e['reference']['replacement_sha256'])
                 and e['reader']==reader['reader'] and e['source_sequence']==f['sequence'],'NATIVE26_ACTUAL_FAULT_REFERENCE')
@@ -83,7 +97,7 @@ def review(report):
                 'NATIVE26_REAL_READER_BEFORE_RESTORE')
             require(all(n['kind']=='native_lease' and n['frame']==frame and n['requests']==f['requests'] for n in native),
                 'NATIVE26_LEASE_FRAME_JOIN')
-            native_proof=lease_chain(native,b['target'][0],f['rows']*5120*2)
+            native_proof=lease_chain(native,b['target'][0],f['rows']*geometry['residual_columns']*2)
         else:
             native_proof=None
             if 'private_probe' in b:

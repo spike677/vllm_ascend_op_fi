@@ -60,15 +60,15 @@ def check_kv(registry,decoder,runner,*,native=False):
 def check_output(registry,decoder,runner,*,native=False):
     parents=check_kv(registry,decoder,runner)
     if native:
-        from .row26 import SOURCE_COLUMNS,RESIDUAL_COLUMNS
+        from .row26_geometry import bound as geometry
         from .native import configuration
         for layer in decoder.layers:
             if layer.layer_type!='full_attention':continue
             parent=layer.self_attn;norm=getattr(layer,'post_attention_layernorm',None)
             weight=getattr(norm,'weight',None)
             heads=getattr(parent,'num_heads',None);head=getattr(parent,'head_dim',None)
-            require(type(heads) is int and type(head) is int and heads*head==SOURCE_COLUMNS,'NATIVE_FIA_WIDTH_UNREVIEWED')
-            require(isinstance(weight,torch.Tensor) and weight.ndim==1 and weight.numel()==RESIDUAL_COLUMNS and weight.dtype==torch.bfloat16,'NATIVE_RESIDUAL_WIDTH_UNREVIEWED')
+            actual=geometry(parent.attn,norm)
+            require(type(heads) is int and type(head) is int and heads*head==actual['source_columns'],'ACTUAL_PARENT_GEOMETRY')
             registry.source(type(norm))
         configuration()
     return parents

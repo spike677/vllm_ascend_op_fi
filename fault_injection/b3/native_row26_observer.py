@@ -14,6 +14,8 @@ class Row26Calls:
         from fault_injection.engines.native_regions import NativeRegions
         self.o,self.r,self.norms,self.baseline=observer,runtime,norms,baseline
         self.leases=NativeLeaseCalls(observer,runtime,NativeRegions)
+        from .row26_geometry import live
+        self.geometries={site:live(runtime,site) for site in norms}
         self.sources={};self.norm_stack=[];self.pending={};self.probed=set()
 
     def module_return(self,site,output):pass
@@ -34,7 +36,7 @@ class Row26Calls:
                     and mode.source['sequence']==self.r.sequence and mode.source['request_ids']==list(self.r.request_ids)
                     and mode.source['actual_tokens']==source['rows'],'NATIVE26_ACTUAL_PRODUCT_SOURCE')
                 with _disable_current_modes():
-                    proof=replacement(source['tensor'],mode.residual,v['replacement'])
+                    proof=replacement(source['tensor'],mode.residual,v['replacement'],self.geometries[mode.site])
                     consumed=reader(func._schema,v['args'],v.get('kwargs') or {},mode.residual,arg)
                     require(digest(v['saved'])==proof['residual_sha256'],'NATIVE26_RESTORED_SAVED_BYTES')
                 events=[e for e in self.o.events[begin['start']:] if e['kind']=='native_lease']
@@ -57,7 +59,7 @@ class Row26Calls:
             require(len(begins)==1 and begins[0]['boundary']=='compute','NATIVE26_FIA_COMPUTE_JOIN')
             begin=begins[0];site=begin['site'];count=begin['metadata']['num_actual_tokens']
             require(site in self.norms and site not in self.sources,'NATIVE26_REPEATED_FIA')
-            with _disable_current_modes():value=fia(result[0],count)
+            with _disable_current_modes():value=fia(result[0],count,self.geometries[site])
             event=dict(kind='native26_fia',frame=o.local.frame,site=site,rows=count,
                 boundary=boundary,tensor=o.values(value),sha256=digest(value),requests=list(self.r.request_ids))
             o.append(event);self.sources[site]=dict(event,tensor=value)
@@ -77,7 +79,7 @@ class Row26Calls:
                     require(not self.norm_stack and len(args)==2 and not kwargs,'NATIVE26_NORM_ARGUMENTS')
                     source=self.sources[site];require(source['frame']==o.local.frame,'NATIVE26_SOURCE_FRAME')
                     target=args[1]
-                    with _disable_current_modes():proof=residual(source['tensor'],target)
+                    with _disable_current_modes():proof=residual(source['tensor'],target,self.geometries[site])
                     event=dict(kind='native26_norm_before',frame=o.local.frame,site=site,proof=proof,
                         source_sequence=source['sequence'],target=o.values(target))
                     if self.baseline and site not in self.probed:

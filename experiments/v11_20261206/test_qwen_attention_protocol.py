@@ -98,16 +98,20 @@ class Tests(unittest.TestCase):
                 d=recipe('b3.row14.key_integer_quant.token_post')[0];d=dict(d,name='unknown.kv')
                 with self.assertRaisesRegex(ValueError,'VARIANT_COMPOSITION'):reg.preflight(d,[('parent.attn',object())])
 
-    def test_native_attention_existing_geometry_is_not_generalized(self):
+    def test_native_attention_actual_geometry_and_parent_agreement(self):
         from fault_injection.b3.qwen_attention_protocol import check_output
         reg,d,r,p=fixture();p.num_heads=12;p.head_dim=256
         d.layers[0].post_attention_layernorm=NS(weight=torch.ones(5120,dtype=torch.bfloat16))
+        p.attn=NS(impl=NS(num_heads=12,head_size=256))
         with patch('fault_injection.b3.qwen_attention_protocol.check_kv',return_value=[p]),patch('fault_injection.b3.native.configuration') as native:
             check_output(reg,d,r,native=True);native.assert_called_once()
             p.num_heads=6
-            with self.assertRaisesRegex(ValueError,'FIA_WIDTH'):check_output(reg,d,r,native=True)
+            with self.assertRaisesRegex(ValueError,'ACTUAL_PARENT_GEOMETRY'):check_output(reg,d,r,native=True)
             p.num_heads=12;d.layers[0].post_attention_layernorm.weight=torch.ones(4096,dtype=torch.bfloat16)
-            with self.assertRaisesRegex(ValueError,'RESIDUAL_WIDTH'):check_output(reg,d,r,native=True)
+            check_output(reg,d,r,native=True)
+            p.num_heads=6;p.attn.impl.num_heads=6;check_output(reg,d,r,native=True)
+            d.layers[0].post_attention_layernorm.weight=torch.ones(1024,dtype=torch.bfloat16)
+            with self.assertRaisesRegex(ValueError,'PREFIX_WIDTH'):check_output(reg,d,r,native=True)
             check_output(reg,d,r,native=False)
 
     def test_attention_output_three_named_gates(self):

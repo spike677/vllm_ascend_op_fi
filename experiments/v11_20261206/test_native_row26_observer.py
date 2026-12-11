@@ -24,7 +24,7 @@ class Backend:
 
 
 class Norm(torch.nn.Module):
-    def __init__(self,runtime,backend):super().__init__();self.r=runtime;self.backend=backend
+    def __init__(self,runtime,backend):super().__init__();self.r=runtime;self.backend=backend;self.weight=torch.nn.Parameter(torch.ones(5120,dtype=torch.bfloat16),requires_grad=False)
     def forward(self,x,residual):
         if self.r.owner is None:return add_norm(x,residual)[0]
         proof=dict(site='layer.self_attn.attn',sequence=self.r.sequence,request_ids=self.r.request_ids,
@@ -39,6 +39,8 @@ class Native26ObserverTests(unittest.TestCase):
             generation=1,in_step=True,sequence=1,request_ids=['p'],boot_id='boot',indices={site:0},
             counts=torch.zeros(1,3,dtype=torch.int64),failure=None)
         norm=Norm(r,backend);runner=types.SimpleNamespace(input_batch=types.SimpleNamespace(_req_ids=[],req_id_to_index={}))
+        r.modules={site:types.SimpleNamespace(impl=backend),'layer.self_attn':types.SimpleNamespace(num_heads=12,head_dim=256),
+            'layer.post_attention_layernorm':norm}
         o=AttentionObserver(torch.nn.Module(),runner,rank=0)
         o.configure([(site,backend,'writer',backend.forward),(site,backend,'compute',backend.forward_impl)],())
         calls=Row26Calls(o,r,{site:norm},baseline=not fault);o.alias_profile=calls;o.native_operator_result=calls.operator;calls.install()
@@ -64,7 +66,7 @@ class Native26ObserverTests(unittest.TestCase):
 
     def report(self,fault):
         o,_=self.exercise(fault)
-        r=dict(complete=not o.errors,errors=o.errors,phase='fault' if fault else 'baseline',
+        r=dict(schema='dcat.native-row26-contract.v2',geometries={'layer.self_attn.attn':dict(source_columns=3072,residual_columns=5120)},complete=not o.errors,errors=o.errors,phase='fault' if fault else 'baseline',
             roles={'attention.full_attention_backend':['layer.self_attn.attn']},
             pages=[o.page(c,256) for c in range(0,len(o.events),256)])
         r['sha256']=fingerprint(r)
@@ -76,6 +78,19 @@ class Native26ObserverTests(unittest.TestCase):
             self.assertEqual(len(result['proofs']),1)
             if fault:self.assertEqual(result['proofs'][0]['native']['bytes'],2*5120*2)
 
+    def test_old_report_supported_but_changed_geometry_rejected(self):
+        report=self.report(False);del report['schema'];del report['geometries']
+        report['sha256']=fingerprint({k:v for k,v in report.items() if k!='sha256'})
+        self.assertEqual(len(review(report)['proofs']),1)
+        for case in ('missing','width','extra','schema'):
+            report=self.report(False)
+            if case=='missing':report['geometries']={}
+            if case=='width':report['geometries']['layer.self_attn.attn']['residual_columns']=4096
+            if case=='extra':report['geometries']['foreign']=dict(source_columns=3072,residual_columns=5120)
+            if case=='schema':report['schema']='unknown'
+            report['sha256']=fingerprint({k:v for k,v in report.items() if k!='sha256'})
+            with self.subTest(case=case),self.assertRaises(ValueError):review(report)
+
     def test_missing_consumer_and_changed_region_rejected(self):
         r=self.report(True)
         for kind in ('native26_norm_reader','native_lease'):
@@ -86,6 +101,16 @@ class Native26ObserverTests(unittest.TestCase):
             page[key]=[e for e in page[key] if e['kind']!=kind]
             broken['sha256']=fingerprint({k:v for k,v in broken.items() if k!='sha256'})
             with self.assertRaises((ValueError,KeyError,IndexError)):review(broken)
+
+    def test_tensor_metadata_must_match_separately_bound_geometry(self):
+        for kind,field in (('native26_fia','tensor'),('native26_norm_before','target')):
+            report=self.report(False)
+            for page in report['pages']:
+                for event in page['events']:
+                    if event['kind']==kind:event[field][0]['shape'][1]//=2
+                page['sha256']=fingerprint({k:v for k,v in page.items() if k!='sha256'})
+            report['sha256']=fingerprint({k:v for k,v in report.items() if k!='sha256'})
+            with self.assertRaisesRegex(ValueError,'TENSOR_GEOMETRY'):review(report)
 
     def test_actual_compute_rows_cannot_use_stale_or_wrong_request(self):
         for rows in (dict(status='OBSERVED',request_ids=[],request_to_row={}),
