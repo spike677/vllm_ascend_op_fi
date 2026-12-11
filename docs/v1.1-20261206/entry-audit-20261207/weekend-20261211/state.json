@@ -1429,9 +1429,67 @@
     "report": "d-model-tokenizers-20261212.json"
   },
   "w78": {
-    "status": "PREPARING",
+    "status": "PARTIAL_PASS_INDEPENDENT_REVIEW",
     "line": "026 prefix first reasoned retry",
     "candidate": "p3-core-attention-effects-20261212",
-    "product_changed": false
+    "product_changed": false,
+    "controller_pid": 467661,
+    "prefix_business": {
+      "status": "PASSED",
+      "cached_tokens_before": [
+        0,
+        4608
+      ],
+      "cached_tokens_after_clean": 0,
+      "all_worker_audit_zero": true
+    },
+    "norm_positions": 256,
+    "refused_before_arm": [
+      "weight.requant_bias",
+      "logits.random"
+    ],
+    "closed": true,
+    "local_isolation_removed": true
+  },
+  "D_mla_new_reset": {
+    "status": "CPU_AND_INSTALLED_PASSED",
+    "source_commit": "27d9ccd05",
+    "targeted_cpu_tests": 28,
+    "candidate": "p3-core-mla-new-reset-20261212",
+    "device_verified": false,
+    "cpu": 1143,
+    "cpu_skipped": 4,
+    "installed": {
+      "026": {
+        "status": "PASSED",
+        "base": 17,
+        "core": 335,
+        "skipped": 0
+      },
+      "qwen4": {
+        "status": "PASSED",
+        "base": 17,
+        "core": 335,
+        "skipped": 0
+      }
+    },
+    "identity": {
+      "candidate": "p3-core-mla-new-reset-20261212",
+      "published": false,
+      "frozen": false,
+      "files": 631,
+      "source_manifest_sha256": "8cbb575980247ef4539107eabbb81db1c3eb918417846c6625f5dd90100b8b5b",
+      "wheel_sha256": "bfacf3b2b4516269e433e1c7b3f26cfcfcd9657a0e688cc9c47241e0a7d2ac2e",
+      "archive_sha256": "d09559b33347a74b1057c83d7f0f59b44e5bfda44135e54b8ed28ec237a299d3"
+    }
+  },
+  "w79": {
+    "status": "RUNNING",
+    "profile": "qwen4",
+    "model": "qwen38",
+    "prefix_caching": true,
+    "line": "new image prefix initial",
+    "candidate": "p3-core-attention-effects-20261212",
+    "controller_pid": 534047
   }
 }

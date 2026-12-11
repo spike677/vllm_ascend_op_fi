@@ -15,7 +15,7 @@ def main(revision,attempt='r1'):
     if attempt == 'r2':
         files.update({'test-fixtures.tar.gz':candidate/'test-fixtures.tar.gz',
                       'run_installed.py':ROOT/'tools/run_daily_installed.py'})
-    elif attempt == 'r3':
+    elif attempt in ('r3','r4'):
         files['daily_image_checks.py']=ROOT/'tools/daily_image_checks.py'
         if revision.startswith('p3-core-'):
             files['daily_image_checks.py']=ROOT/'tools/p3_core_image_checks.py'
@@ -57,7 +57,7 @@ cp /tmp/daily-fixtures/external026/model_runner_v1.py /tmp/.codex-tmp/v11-stack0
 cd /tmp
 ''').replace('python -P /tmp/daily-installed-check/source/experiments/v11_20261206/installed_check.py',
             'python -P /checker/run_installed.py')
-        elif attempt == 'r3':
+        elif attempt in ('r3','r4'):
             shell=shell.replace('python -P /tmp/daily-installed-check/source/experiments/v11_20261206/installed_check.py',
                                 'python -P /checker/daily_image_checks.py')
         (local/'run.sh').write_text(shell,encoding='utf-8',newline='\n')
