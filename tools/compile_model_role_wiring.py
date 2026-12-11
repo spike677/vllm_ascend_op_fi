@@ -51,4 +51,6 @@ def compile_wiring(image,roles,model_types,wiring_rows):
             ['real_lm_head_on_this_stage'])
     result[V2]=declarations
     source={r['path']:r['sha256'] for r in refs}
+    from v3_reviewed_wiring import augment
+    source.update(augment(image,roles,result))
     return result,source

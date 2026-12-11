@@ -1,0 +1,591 @@
+{
+  "model": "GLM-4-9B-0414",
+  "deployment": {
+    "tp": 2,
+    "enforce_eager": true,
+    "quantization": null
+  },
+  "metadata_sources": [
+    {
+      "path": "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\glm-metadata\\config.json",
+      "sha256": "98794d8150da03ca7baec63208584810d01caf43427e376071c00e770f4b4fa7"
+    },
+    {
+      "path": "docs\\v1.1-20261206\\entry-audit-20261207\\weekend-20261211\\glm-metadata\\weight-headers.json",
+      "sha256": "5a5f60b94cb34b2b42f978d40c56eefcb5efa421d237a86e727208840c7fbbb1"
+    }
+  ],
+  "records": [
+    {
+      "internal_name": "b3.row2.weight_requant",
+      "public_name": "weight.requant_bias",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Projection weight is BF16; implemented weight mutation requires INT8 or an existing W8A8 scale/derived-scale pair. LM-head vocabulary mutation is separate.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "public_name": "weight.sign_corruption",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Projection weight is BF16; implemented weight mutation requires INT8 or an existing W8A8 scale/derived-scale pair. LM-head vocabulary mutation is separate.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row3.activation_precision",
+      "public_name": "activation.swiglu_precision",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row6.position_clip",
+      "public_name": "rope.position_clip",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row7.projection_input_loss",
+      "public_name": "projection.input_attenuation",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Unquantized BF16 artifact/deployment has no dynamic INT8 producer/scale/QMM path required by this implementation.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "public_name": "mlp.contribution_loss",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row9.quant_saturation",
+      "public_name": "quant.saturation",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Unquantized BF16 artifact/deployment has no dynamic INT8 producer/scale/QMM path required by this implementation.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "public_name": "quant.batch_scale_crowding",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Unquantized BF16 artifact/deployment has no dynamic INT8 producer/scale/QMM path required by this implementation.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row10.scale_overestimate",
+      "public_name": "quant.scale_overestimate",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Unquantized BF16 artifact/deployment has no dynamic INT8 producer/scale/QMM path required by this implementation.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row11.activation_requant",
+      "public_name": "quant.activation_requant",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Unquantized BF16 artifact/deployment has no dynamic INT8 producer/scale/QMM path required by this implementation.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "public_name": "lm_head.vocabulary_collapse",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "public_name": "kv.key_quant.int4.token_post",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "public_name": "kv.key_quant.int4.head_post",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.token_pre",
+      "public_name": "kv.key_quant.int4.token_pre",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_pre",
+      "public_name": "kv.key_quant.int4.head_pre",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_pre",
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_pre",
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row15.alias_write_loss",
+      "public_name": "attention.alias_write_loss",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row16.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "candidate_negative": "ABSENT",
+      "reason": "Glm4ForCausalLM constructor contains only the language model and LM head; no visual tower or patch convolution.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row17.spatial_padding",
+      "public_name": "vision.spatial_padding",
+      "candidate_negative": "ABSENT",
+      "reason": "Glm4ForCausalLM constructor contains only the language model and LM head; no visual tower or patch convolution.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row17.visual_output_gain",
+      "public_name": "vision.output_gain",
+      "candidate_negative": "ABSENT",
+      "reason": "Glm4ForCausalLM constructor contains only the language model and LM head; no visual tower or patch convolution.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row18.norm_output",
+      "public_name": "norm.output_gain",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "NORM_STATIC_RUNTIME_JOINED_TRIAL_PENDING",
+      "runtime_source_commit": "c959bbb1a"
+    },
+    {
+      "internal_name": "b3.row19.accumulation_precision",
+      "public_name": "lm_head.accumulation_precision",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row20.input_buffer_swap",
+      "public_name": "projection.input_buffer_swap",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Unquantized BF16 artifact/deployment has no dynamic INT8 producer/scale/QMM path required by this implementation.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row20.visual_operand_quant",
+      "public_name": "vision.operand_quant",
+      "candidate_negative": "ABSENT",
+      "reason": "Glm4ForCausalLM constructor contains only the language model and LM head; no visual tower or patch convolution.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row20.visual_operand_cast",
+      "public_name": "vision.compute_precision",
+      "candidate_negative": "ABSENT",
+      "reason": "Glm4ForCausalLM constructor contains only the language model and LM head; no visual tower or patch convolution.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row21.weight_scale_corruption",
+      "public_name": "weight.scale_corruption",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Projection weight is BF16; implemented weight mutation requires INT8 or an existing W8A8 scale/derived-scale pair. LM-head vocabulary mutation is separate.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row22.position_row_swap",
+      "public_name": "rope.position_row_swap",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row23.nonfinite_projection",
+      "public_name": "projection.nonfinite",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "public_name": "sampling.noise_bias",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row26.attention_destination",
+      "public_name": "attention.destination_misdirect",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row28.attention_denominator_proxy",
+      "public_name": "attention.denominator_proxy",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row30.norm_variance_over",
+      "public_name": "norm.variance_over",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "NORM_STATIC_RUNTIME_JOINED_TRIAL_PENDING",
+      "runtime_source_commit": "c959bbb1a"
+    },
+    {
+      "internal_name": "b3.row30.norm_variance_under",
+      "public_name": "norm.variance_under",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "NORM_STATIC_RUNTIME_JOINED_TRIAL_PENDING",
+      "runtime_source_commit": "c959bbb1a"
+    },
+    {
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "public_name": "quant.scale_transfer_corruption",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Unquantized BF16 artifact/deployment has no dynamic INT8 producer/scale/QMM path required by this implementation.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row31.requant_path",
+      "public_name": "quant.requant_path",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Unquantized BF16 artifact/deployment has no dynamic INT8 producer/scale/QMM path required by this implementation.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row32.visual_input_quant",
+      "public_name": "vision.input_quant",
+      "candidate_negative": "ABSENT",
+      "reason": "Glm4ForCausalLM constructor contains only the language model and LM head; no visual tower or patch convolution.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row32.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "candidate_negative": "ABSENT",
+      "reason": "Glm4ForCausalLM constructor contains only the language model and LM head; no visual tower or patch convolution.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row37.rounding_bias",
+      "public_name": "quant.rounding_bias",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Unquantized BF16 artifact/deployment has no dynamic INT8 producer/scale/QMM path required by this implementation.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row38.communication_quant.entry",
+      "public_name": "comm.allreduce_quant.entry",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row38.communication_quant.native",
+      "public_name": "comm.allreduce_quant.native",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row39.accumulation_range",
+      "public_name": "matmul.accumulation_range",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Unquantized BF16 artifact/deployment has no dynamic INT8 producer/scale/QMM path required by this implementation.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "public_name": "kv.misdirect.in_block",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "public_name": "kv.misdirect.cross_block",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "public_name": "kv.tail_corruption",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.activation.bitflip_exponent",
+      "public_name": "activation.bitflip_exponent",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.activation.bitflip_sign",
+      "public_name": "activation.bitflip_sign",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.activation.inf",
+      "public_name": "activation.inf",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.activation.nan",
+      "public_name": "activation.nan",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.activation.precision",
+      "public_name": "activation.precision",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.activation.random",
+      "public_name": "activation.random",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.activation.zero",
+      "public_name": "activation.zero",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.kv.bitflip_exponent",
+      "public_name": "kv.bitflip_exponent",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.kv.bitflip_sign",
+      "public_name": "kv.bitflip_sign",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.kv.nan",
+      "public_name": "kv.nan",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.kv.precision",
+      "public_name": "kv.precision",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.kv.random",
+      "public_name": "kv.random",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.kv.zero",
+      "public_name": "kv.zero",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.logits.inf",
+      "public_name": "logits.inf",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.logits.nan",
+      "public_name": "logits.nan",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.logits.random",
+      "public_name": "logits.random",
+      "candidate_negative": null,
+      "reason": null,
+      "final_prediction": null,
+      "status": "ANALYSIS_PENDING"
+    },
+    {
+      "internal_name": "generic.weight.bitflip_sign",
+      "public_name": "weight.bitflip_sign",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Projection weight is BF16; implemented weight mutation requires INT8 or an existing W8A8 scale/derived-scale pair. LM-head vocabulary mutation is separate.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "generic.weight.precision",
+      "public_name": "weight.precision",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Projection weight is BF16; implemented weight mutation requires INT8 or an existing W8A8 scale/derived-scale pair. LM-head vocabulary mutation is separate.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "generic.weight.random",
+      "public_name": "weight.random",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Projection weight is BF16; implemented weight mutation requires INT8 or an existing W8A8 scale/derived-scale pair. LM-head vocabulary mutation is separate.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    },
+    {
+      "internal_name": "generic.weight.zero",
+      "public_name": "weight.zero",
+      "candidate_negative": "INCOMPATIBLE",
+      "reason": "Projection weight is BF16; implemented weight mutation requires INT8 or an existing W8A8 scale/derived-scale pair. LM-head vocabulary mutation is separate.",
+      "final_prediction": null,
+      "status": "SOURCE_EXCLUSION_COMPILED",
+      "evidence": "glm-negative-semantic-review-v3.json"
+    }
+  ],
+  "counts": {
+    "NORM_JOIN_COMPILED": 3,
+    "ANALYSIS_PENDING": 40,
+    "NEGATIVE_SOURCE_REVIEW_PENDING": 24
+  },
+  "frozen": false,
+  "ready_for_A4": false,
+  "qualification_granted": false
+}

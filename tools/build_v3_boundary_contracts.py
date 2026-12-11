@@ -33,6 +33,7 @@ def main(product):
     product=Path(product).resolve();sys.path.insert(0,str(product))
     from fault_injection.b3.recipes import recipe
     from fault_injection.b3.composition_gate import patterns_for_role
+    from fault_injection.b3.role_profiles import PROFILES
     source=DOC/'p3-base65-catalogue-20261210.json'
     catalogue=json.loads(source.read_bytes());rows=[]
     for row in catalogue['entries']:
@@ -52,6 +53,7 @@ def main(product):
         rows.append(dict(id=row['internal_name'],public_name=row['public_name'],internal_name=row['internal_name'],
             row=row['row'],role=row['component_role'],kind=definition['kind'],handler=definition['handler'],
             boundary_types=boundaries,composition_patterns=patterns_for_role(definition['scope']),
+            selection=PROFILES.get(definition['scope']),
             fidelity=row['fidelity'],required_conditions=row['required_conditions'],contract=contract_ref,
             recipe_sha256=sha(product/'fault_injection/b3/recipes.py')))
     assert len({r['internal_name'] for r in rows})==len(rows)

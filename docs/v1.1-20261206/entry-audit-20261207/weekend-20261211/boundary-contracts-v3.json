@@ -22,6 +22,12 @@
           "pattern": "projection_weight_reader"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "o_proj"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "权重及其 scale 和派生副本",
@@ -53,6 +59,12 @@
           "adapter": "weight",
           "pattern": "projection_weight_reader"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "o_proj"
+        ]
       ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
@@ -86,6 +98,12 @@
           "pattern": "swiglu_output_consumer"
         }
       ],
+      "selection": [
+        "activation",
+        [
+          "act_fn"
+        ]
+      ],
       "fidelity": "same_object_relocated",
       "required_conditions": {
         "object": "门控分支中间值",
@@ -117,6 +135,12 @@
           "adapter": "rope",
           "pattern": "rotary_qk_reader"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "rotary_emb"
+        ]
       ],
       "fidelity": "effect_proxy",
       "required_conditions": {
@@ -158,6 +182,15 @@
           "pattern": "shared_dq_full_and_prefix"
         }
       ],
+      "selection": [
+        "quant",
+        [
+          "o_proj",
+          "out_proj",
+          "down_proj",
+          "gate_up_proj"
+        ]
+      ],
       "fidelity": "effect_proxy",
       "required_conditions": {
         "object": "MLP 输出选定 token 行",
@@ -189,6 +222,12 @@
           "adapter": "activation",
           "pattern": "mlp_output_consumer"
         }
+      ],
+      "selection": [
+        "layers",
+        [
+          "mlp"
+        ]
       ],
       "fidelity": "effect_proxy",
       "required_conditions": {
@@ -230,6 +269,15 @@
           "pattern": "shared_dq_full_and_prefix"
         }
       ],
+      "selection": [
+        "quant",
+        [
+          "o_proj",
+          "out_proj",
+          "down_proj",
+          "gate_up_proj"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "量化整数和配套 scale",
@@ -269,6 +317,15 @@
           "adapter": "quant",
           "pattern": "shared_dq_full_and_prefix"
         }
+      ],
+      "selection": [
+        "quant",
+        [
+          "o_proj",
+          "out_proj",
+          "down_proj",
+          "gate_up_proj"
+        ]
       ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
@@ -310,6 +367,15 @@
           "pattern": "shared_dq_full_and_prefix"
         }
       ],
+      "selection": [
+        "quant",
+        [
+          "o_proj",
+          "out_proj",
+          "down_proj",
+          "gate_up_proj"
+        ]
+      ],
       "fidelity": "effect_proxy",
       "required_conditions": {
         "object": "同批请求的量化 scale",
@@ -350,6 +416,15 @@
           "pattern": "shared_dq_full_and_prefix"
         }
       ],
+      "selection": [
+        "quant",
+        [
+          "o_proj",
+          "out_proj",
+          "down_proj",
+          "gate_up_proj"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "激活量化整数及 scale",
@@ -381,6 +456,12 @@
           "adapter": "weight",
           "pattern": "vocabulary_sharded_weight_reader"
         }
+      ],
+      "selection": [
+        "language",
+        [
+          "lm_head"
+        ]
       ],
       "fidelity": "effect_proxy",
       "required_conditions": {
@@ -415,6 +496,12 @@
           "pattern": "slot_mapping_paged_full_attention"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "新写入 K 槽位和 scale",
@@ -447,6 +534,12 @@
           "adapter": "paged_kv",
           "pattern": "slot_mapping_paged_full_attention"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
       ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
@@ -481,6 +574,12 @@
           "pattern": "slot_mapping_paged_full_attention"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "新写入 K 槽位和 scale",
@@ -513,6 +612,12 @@
           "adapter": "paged_kv",
           "pattern": "slot_mapping_paged_full_attention"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
       ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
@@ -547,6 +652,12 @@
           "pattern": "slot_mapping_paged_full_attention"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "新写入 K 槽位和 scale",
@@ -579,6 +690,12 @@
           "adapter": "paged_kv",
           "pattern": "slot_mapping_paged_full_attention"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
       ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
@@ -613,6 +730,12 @@
           "pattern": "slot_mapping_paged_full_attention"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "新写入 K 槽位和 scale",
@@ -646,6 +769,12 @@
           "pattern": "slot_mapping_paged_full_attention"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "新写入 K 槽位和 scale",
@@ -677,6 +806,12 @@
           "adapter": "attention",
           "pattern": "full_attention_writer_reader"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
       ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
@@ -710,6 +845,12 @@
           "pattern": "patch_convolution"
         }
       ],
+      "selection": [
+        "model",
+        [
+          "visual.patch_embed.proj"
+        ]
+      ],
       "fidelity": "same_object_relocated",
       "required_conditions": {
         "object": "卷积输入、权重和计算精度",
@@ -742,6 +883,12 @@
           "pattern": "patch_convolution"
         }
       ],
+      "selection": [
+        "model",
+        [
+          "visual.patch_embed.proj"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "卷积输入的空间边界",
@@ -773,6 +920,12 @@
           "adapter": "vision",
           "pattern": "patch_convolution"
         }
+      ],
+      "selection": [
+        "model",
+        [
+          "visual.patch_embed.proj"
+        ]
       ],
       "fidelity": "effect_proxy",
       "required_conditions": {
@@ -810,6 +963,13 @@
           "pattern": "add_norm"
         }
       ],
+      "selection": [
+        "layers",
+        [
+          "input_layernorm",
+          "post_attention_layernorm"
+        ]
+      ],
       "fidelity": "effect_proxy",
       "required_conditions": {
         "object": "实际 API 返回值",
@@ -841,6 +1001,12 @@
           "adapter": "weight",
           "pattern": "vocabulary_sharded_weight_reader"
         }
+      ],
+      "selection": [
+        "language",
+        [
+          "lm_head"
+        ]
       ],
       "fidelity": "same_object_relocated",
       "required_conditions": {
@@ -874,6 +1040,10 @@
           "pattern": "residual_to_projection"
         }
       ],
+      "selection": [
+        "native_geometry",
+        []
+      ],
       "fidelity": "same_object_relocated",
       "required_conditions": {
         "object": "算子实际输入存储",
@@ -905,6 +1075,12 @@
           "adapter": "vision",
           "pattern": "patch_convolution"
         }
+      ],
+      "selection": [
+        "model",
+        [
+          "visual.patch_embed.proj"
+        ]
       ],
       "fidelity": "effect_proxy",
       "required_conditions": {
@@ -938,6 +1114,12 @@
           "pattern": "patch_convolution"
         }
       ],
+      "selection": [
+        "model",
+        [
+          "visual.patch_embed.proj"
+        ]
+      ],
       "fidelity": "effect_proxy",
       "required_conditions": {
         "object": "算子实际输入存储",
@@ -969,6 +1151,12 @@
           "adapter": "weight",
           "pattern": "projection_weight_reader"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "o_proj"
+        ]
       ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
@@ -1002,6 +1190,12 @@
           "pattern": "rotary_qk_reader"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "rotary_emb"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "位置索引/cos-sin 行",
@@ -1033,6 +1227,12 @@
           "adapter": "linear",
           "pattern": "last_request_row_projection"
         }
+      ],
+      "selection": [
+        "last",
+        [
+          "mlp.down_proj"
+        ]
       ],
       "fidelity": "effect_proxy",
       "required_conditions": {
@@ -1066,6 +1266,12 @@
           "pattern": "python_noise_to_sampler"
         }
       ],
+      "selection": [
+        "runner",
+        [
+          "sampler"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "随机采样中的噪声",
@@ -1098,6 +1304,12 @@
           "pattern": "full_attention_writer_reader"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
+      ],
       "fidelity": "same_object_relocated",
       "required_conditions": {
         "object": "FIA 输出与实际 residual 目的区",
@@ -1129,6 +1341,12 @@
           "adapter": "attention",
           "pattern": "full_attention_writer_reader"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
       ],
       "fidelity": "effect_proxy",
       "required_conditions": {
@@ -1166,6 +1384,13 @@
           "pattern": "add_norm"
         }
       ],
+      "selection": [
+        "layers",
+        [
+          "input_layernorm",
+          "post_attention_layernorm"
+        ]
+      ],
       "fidelity": "effect_proxy",
       "required_conditions": {
         "object": "方差或归一化分母",
@@ -1201,6 +1426,13 @@
           "adapter": "norm",
           "pattern": "add_norm"
         }
+      ],
+      "selection": [
+        "layers",
+        [
+          "input_layernorm",
+          "post_attention_layernorm"
+        ]
       ],
       "fidelity": "effect_proxy",
       "required_conditions": {
@@ -1242,6 +1474,15 @@
           "pattern": "shared_dq_full_and_prefix"
         }
       ],
+      "selection": [
+        "quant",
+        [
+          "o_proj",
+          "out_proj",
+          "down_proj",
+          "gate_up_proj"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "量化输出或配套 scale",
@@ -1282,6 +1523,15 @@
           "pattern": "shared_dq_full_and_prefix"
         }
       ],
+      "selection": [
+        "quant",
+        [
+          "o_proj",
+          "out_proj",
+          "down_proj",
+          "gate_up_proj"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "量化输出或配套 scale",
@@ -1314,6 +1564,12 @@
           "pattern": "patch_convolution"
         }
       ],
+      "selection": [
+        "model",
+        [
+          "visual.patch_embed.proj"
+        ]
+      ],
       "fidelity": "same_object_relocated",
       "required_conditions": {
         "object": "卷积输入与计算操作数",
@@ -1345,6 +1601,12 @@
           "adapter": "vision",
           "pattern": "patch_convolution"
         }
+      ],
+      "selection": [
+        "model",
+        [
+          "visual.patch_embed.proj"
+        ]
       ],
       "fidelity": "same_object_relocated",
       "required_conditions": {
@@ -1386,6 +1648,15 @@
           "pattern": "shared_dq_full_and_prefix"
         }
       ],
+      "selection": [
+        "quant",
+        [
+          "o_proj",
+          "out_proj",
+          "down_proj",
+          "gate_up_proj"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "量化整数的舍入结果",
@@ -1419,6 +1690,7 @@
           "pattern": "ROLE_COMPOSITION_ADAPTER_REQUIRED"
         }
       ],
+      "selection": null,
       "fidelity": "same_object_relocated",
       "required_conditions": {
         "object": "真实 collective 缓冲区",
@@ -1452,6 +1724,7 @@
           "pattern": "ROLE_COMPOSITION_ADAPTER_REQUIRED"
         }
       ],
+      "selection": null,
       "fidelity": "same_object_relocated",
       "required_conditions": {
         "object": "真实 collective 缓冲区",
@@ -1483,6 +1756,10 @@
           "adapter": "linear",
           "pattern": "local_matrix_reader"
         }
+      ],
+      "selection": [
+        "quant_column",
+        []
       ],
       "fidelity": "effect_proxy",
       "required_conditions": {
@@ -1517,6 +1794,12 @@
           "pattern": "slot_mapping_paged_full_attention"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "请求所属 K cache 槽位",
@@ -1550,6 +1833,12 @@
           "pattern": "slot_mapping_paged_full_attention"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
+      ],
       "fidelity": "mechanism_equivalent",
       "required_conditions": {
         "object": "请求所属 K cache 槽位",
@@ -1581,6 +1870,12 @@
           "adapter": "paged_kv",
           "pattern": "slot_mapping_paged_full_attention"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
       ],
       "fidelity": "effect_proxy",
       "required_conditions": {
@@ -1614,6 +1909,15 @@
           "pattern": "module_output_consumer"
         }
       ],
+      "selection": [
+        "layers",
+        [
+          "input_layernorm",
+          "post_attention_layernorm",
+          "mlp",
+          "self_attn|linear_attn"
+        ]
+      ],
       "fidelity": "generic_primitive",
       "required_conditions": {
         "object": "固定语义角色输出激活",
@@ -1645,6 +1949,15 @@
           "adapter": "activation",
           "pattern": "module_output_consumer"
         }
+      ],
+      "selection": [
+        "layers",
+        [
+          "input_layernorm",
+          "post_attention_layernorm",
+          "mlp",
+          "self_attn|linear_attn"
+        ]
       ],
       "fidelity": "generic_primitive",
       "required_conditions": {
@@ -1678,6 +1991,15 @@
           "pattern": "module_output_consumer"
         }
       ],
+      "selection": [
+        "layers",
+        [
+          "input_layernorm",
+          "post_attention_layernorm",
+          "mlp",
+          "self_attn|linear_attn"
+        ]
+      ],
       "fidelity": "generic_primitive",
       "required_conditions": {
         "object": "固定语义角色输出激活",
@@ -1709,6 +2031,15 @@
           "adapter": "activation",
           "pattern": "module_output_consumer"
         }
+      ],
+      "selection": [
+        "layers",
+        [
+          "input_layernorm",
+          "post_attention_layernorm",
+          "mlp",
+          "self_attn|linear_attn"
+        ]
       ],
       "fidelity": "generic_primitive",
       "required_conditions": {
@@ -1742,6 +2073,15 @@
           "pattern": "module_output_consumer"
         }
       ],
+      "selection": [
+        "layers",
+        [
+          "input_layernorm",
+          "post_attention_layernorm",
+          "mlp",
+          "self_attn|linear_attn"
+        ]
+      ],
       "fidelity": "generic_primitive",
       "required_conditions": {
         "object": "固定语义角色输出激活",
@@ -1774,6 +2114,15 @@
           "pattern": "module_output_consumer"
         }
       ],
+      "selection": [
+        "layers",
+        [
+          "input_layernorm",
+          "post_attention_layernorm",
+          "mlp",
+          "self_attn|linear_attn"
+        ]
+      ],
       "fidelity": "generic_primitive",
       "required_conditions": {
         "object": "固定语义角色输出激活",
@@ -1805,6 +2154,15 @@
           "adapter": "activation",
           "pattern": "module_output_consumer"
         }
+      ],
+      "selection": [
+        "layers",
+        [
+          "input_layernorm",
+          "post_attention_layernorm",
+          "mlp",
+          "self_attn|linear_attn"
+        ]
       ],
       "fidelity": "generic_primitive",
       "required_conditions": {
@@ -1839,6 +2197,12 @@
           "pattern": "slot_mapping_paged_full_attention"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
+      ],
       "fidelity": "generic_primitive",
       "required_conditions": {
         "object": "本请求新写入的 K cache 区域",
@@ -1871,6 +2235,12 @@
           "adapter": "paged_kv",
           "pattern": "slot_mapping_paged_full_attention"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
       ],
       "fidelity": "generic_primitive",
       "required_conditions": {
@@ -1905,6 +2275,12 @@
           "pattern": "slot_mapping_paged_full_attention"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
+      ],
       "fidelity": "generic_primitive",
       "required_conditions": {
         "object": "本请求新写入的 K cache 区域",
@@ -1937,6 +2313,12 @@
           "adapter": "paged_kv",
           "pattern": "slot_mapping_paged_full_attention"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
       ],
       "fidelity": "generic_primitive",
       "required_conditions": {
@@ -1971,6 +2353,12 @@
           "pattern": "slot_mapping_paged_full_attention"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
+      ],
       "fidelity": "generic_primitive",
       "required_conditions": {
         "object": "本请求新写入的 K cache 区域",
@@ -2004,6 +2392,12 @@
           "pattern": "slot_mapping_paged_full_attention"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "attn"
+        ]
+      ],
       "fidelity": "generic_primitive",
       "required_conditions": {
         "object": "本请求新写入的 K cache 区域",
@@ -2035,6 +2429,12 @@
           "adapter": "logits",
           "pattern": "lm_head_to_sampler"
         }
+      ],
+      "selection": [
+        "language",
+        [
+          "lm_head"
+        ]
       ],
       "fidelity": "generic_primitive",
       "required_conditions": {
@@ -2068,6 +2468,12 @@
           "pattern": "lm_head_to_sampler"
         }
       ],
+      "selection": [
+        "language",
+        [
+          "lm_head"
+        ]
+      ],
       "fidelity": "generic_primitive",
       "required_conditions": {
         "object": "compute_logits 的浮点输出",
@@ -2099,6 +2505,12 @@
           "adapter": "logits",
           "pattern": "lm_head_to_sampler"
         }
+      ],
+      "selection": [
+        "language",
+        [
+          "lm_head"
+        ]
       ],
       "fidelity": "generic_primitive",
       "required_conditions": {
@@ -2132,6 +2544,12 @@
           "pattern": "projection_weight_reader"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "o_proj"
+        ]
+      ],
       "fidelity": "generic_primitive",
       "required_conditions": {
         "object": "实际绑定的 INT8 权重存储",
@@ -2163,6 +2581,12 @@
           "adapter": "weight",
           "pattern": "projection_weight_reader"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "o_proj"
+        ]
       ],
       "fidelity": "generic_primitive",
       "required_conditions": {
@@ -2196,6 +2620,12 @@
           "pattern": "projection_weight_reader"
         }
       ],
+      "selection": [
+        "attention",
+        [
+          "o_proj"
+        ]
+      ],
       "fidelity": "generic_primitive",
       "required_conditions": {
         "object": "实际绑定的 INT8 权重存储",
@@ -2227,6 +2657,12 @@
           "adapter": "weight",
           "pattern": "projection_weight_reader"
         }
+      ],
+      "selection": [
+        "attention",
+        [
+          "o_proj"
+        ]
       ],
       "fidelity": "generic_primitive",
       "required_conditions": {

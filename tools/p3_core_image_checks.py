@@ -16,9 +16,12 @@ def main(root):
     except SystemExit as result:
         if result.code:raise
     start=time.monotonic();report=json.loads((root/'no-device.json').read_bytes())
-    suite=unittest.defaultTestLoader.loadTestsFromNames(TESTS);result=unittest.TextTestRunner(verbosity=2).run(suite)
+    selected=list(TESTS)
+    for module in ('test_matmul_sample','test_matmul_transport','test_composition_prediction','test_v3_generated_wiring'):
+        if (root/'source/experiments/v11_20261206'/ (module+'.py')).is_file():selected.append(module)
+    suite=unittest.defaultTestLoader.loadTestsFromNames(selected);result=unittest.TextTestRunner(verbosity=2).run(suite)
     report['p3_core']=dict(tests=result.testsRun,failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped),
-        seconds=time.monotonic()-start,test_selection=TESTS,archive_replay_scope='already covered locally; not copied into installed image')
+        seconds=time.monotonic()-start,test_selection=selected,archive_replay_scope='already covered locally; not copied into installed image')
     if not result.wasSuccessful() or result.skipped:report['status']='FAILED'
     report['source_imports'].update({n:getattr(m,'__file__',None) for n,m in sys.modules.items()
         if n.startswith(('fault_injection.','dcatpfi_tools.','demoncat.')) and getattr(m,'__file__',None) and root in Path(m.__file__).resolve().parents})

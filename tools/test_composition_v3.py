@@ -63,12 +63,43 @@ class Tests(unittest.TestCase):
         del args[3]['exclusion']['decisive_fact']
         with self.assertRaisesRegex(ValueError,'EXCLUSION_REASON'):compile_facts(*args)
 
+    def test_missing_producer_alternative_and_mutually_exclusive_edge_refused(self):
+        args=inputs();args[1]['calls'].append(dict(id='p2',source=args[1]['calls'][0]['source']))
+        args[3]['graph_sha256']=digest(args[1]);args[3]['boundaries']['module_output']['producer_calls']=['p','p2']
+        with self.assertRaisesRegex(ValueError,'UNCONSUMED_PRODUCER'):compile_facts(*args)
+        args=inputs();args[1]['calls'][0]['conditions']=['flag'];args[1]['calls'][1]['conditions']=['not (flag)']
+        args[3]['graph_sha256']=digest(args[1])
+        with self.assertRaisesRegex(ValueError,'MUTUALLY_EXCLUSIVE'):compile_facts(*args)
+
+    def test_selected_scope_cannot_be_silently_reduced(self):
+        args=inputs();args[0]['selection']=['layers',['input_norm','post_norm']]
+        args[3]['selection']=['layers',['input_norm']]
+        with self.assertRaisesRegex(ValueError,'SELECTION_COVERAGE'):compile_facts(*args)
+
     def test_cross_model_image_and_boundary_rejected(self):
         for field,value in [('implementation','different:LM'),('image_digest','other')]:
             args=inputs();args[3][field]=value
             with self.assertRaisesRegex(ValueError,'CORRESPONDENCE'):compile_facts(*args)
         args=inputs();args[0]['boundary_types'].append('kv_write')
         with self.assertRaisesRegex(ValueError,'BOUNDARY_MISSING'):compile_facts(*args)
+
+    def test_artifact_exclusion_bound_to_exact_context(self):
+        args=inputs();ref=dict(path='config.json',sha256='b'*64,kind='model_configuration')
+        context=dict(implementation='model:LM',image_digest='image',evidence=[ref],quantization=None)
+        args[3]['context_sha256']=digest(context)
+        args[3]['exclusion']=dict(state='INCOMPATIBLE',reason='BF16 artifact, INT8-only implementation',
+            decisive_fact='quantization=None; stored projection dtype=BF16',evidence=[ref])
+        self.assertEqual(compile_facts(*args,context)['conditions']['component_protocol']['state'],'INCOMPATIBLE')
+        with self.assertRaisesRegex(ValueError,'CONTEXT_REQUIRED'):compile_facts(*args)
+        context['quantization']='W8A8'
+        with self.assertRaisesRegex(ValueError,'CONTEXT_CHANGED'):compile_facts(*args,context)
+
+    def test_context_cannot_override_graph_or_cross_model(self):
+        for context,error in [
+            (dict(implementation='other',image_digest='image',evidence=[]),'CORRESPONDENCE'),
+            (dict(implementation='model:LM',image_digest='image',evidence=[dict(path='model.py',sha256='b'*64,kind='product_implementation')]),'IDENTITY_CONFLICT')]:
+            args=inputs();args[3]['context_sha256']=digest(context)
+            with self.assertRaisesRegex(ValueError,error):compile_facts(*args,context)
 
 
 if __name__=='__main__':unittest.main()

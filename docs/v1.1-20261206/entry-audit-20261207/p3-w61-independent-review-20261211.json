@@ -1,0 +1,226 @@
+{
+  "window": "w61",
+  "source_manifest_sha256": "e149a284e42d305ee42b9103ab8eef6af04b0136742f0cfc0d6431cfd36dad5e",
+  "candidate": "p3-core-head-sample-r1-20261211",
+  "context": {
+    "profile": "qwen4",
+    "model": "qwen4",
+    "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+    "files": {
+      "installed-identity.json": {
+        "sha256": "9bbec40eab29b05bb508a2de2bc2210198d29e794f456379d9d4424e091f6742",
+        "archive_path": "installed-identity.json"
+      },
+      "launch.json": {
+        "sha256": "7a994dbed8988617ad597e32db0244d7004a55d1ccde31d97e75dee28fd21749",
+        "archive_path": "launch.json"
+      },
+      "validation.json": {
+        "sha256": "9bbee05b6f883230c8c2da3896ff84a7fedc81d373d582b37a236e061a90463d",
+        "archive_path": "validation.json"
+      },
+      "controller-identity.json": {
+        "sha256": "9c945e3f180d9c17df4208430d12a8470e88fd7c67d91dfa075644b0d89d5e7b",
+        "archive_path": "controller-identity.json"
+      },
+      "actual-workers.json": {
+        "sha256": "98de78c847720ca758122ca26a431948f1b4e709c56a99e81129a57a9c066aad",
+        "archive_path": "actual-workers.json"
+      }
+    },
+    "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+  },
+  "roles": {
+    "results": [
+      {
+        "role": "decoder.input_and_post_attention_norm",
+        "public_name": "norm.output_gain",
+        "internal_name": "b3.row18.norm_output",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_UNRESOLVED\", \"B3_SEMANTIC_ROLE_UNRESOLVED\"]",
+        "receipt_sha256": "a71574c6a67e8d3e6b48458337f7f78077cd1b3ce56833fc30e750e634d4d6ba",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.swiglu_output",
+        "public_name": "activation.swiglu_precision",
+        "internal_name": "b3.row3.activation_precision",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"B3_MOE_ACTIVATION_ADAPTER_REQUIRED\", \"B3_MOE_ACTIVATION_ADAPTER_REQUIRED\"]",
+        "receipt_sha256": "bf90ee92d99eafd3a6133552132ee3acd7a86e98ee05805905b146a9d96a5f55",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.input_and_post_attention_norm",
+        "public_name": "norm.variance_over",
+        "internal_name": "b3.row30.norm_variance_over",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_UNRESOLVED\", \"B3_SEMANTIC_ROLE_UNRESOLVED\"]",
+        "receipt_sha256": "77ab913b84d798e4fa41c414a023065972b1be7ccd9000c39351a3c8d124438e",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.input_and_post_attention_norm",
+        "public_name": "norm.variance_under",
+        "internal_name": "b3.row30.norm_variance_under",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_UNRESOLVED\", \"B3_SEMANTIC_ROLE_UNRESOLVED\"]",
+        "receipt_sha256": "e9c40e0cca3b8559e860e121324a5e47da085715c91a686ad216ccd68b5362ad",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      },
+      {
+        "role": "decoder.mlp_output",
+        "public_name": "mlp.contribution_loss",
+        "internal_name": "b3.row7.mlp_contribution_loss",
+        "output_effect": {
+          "status": "NO_COMPARABLE_OUTPUT",
+          "nonfinite": null,
+          "task_correctness": "NOT_SCORED"
+        },
+        "status": "REFUSED",
+        "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.mlp_output:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock\", \"M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.mlp_output:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock\"]",
+        "receipt_sha256": "a495979c773b7dc1645284781116d96659fb9f8feff5bc355845c2f01f75ac5e",
+        "recovery_independently_proven": false,
+        "physical": null,
+        "recovery_method": null,
+        "unchanged_before_arm": true,
+        "rank_rejections": []
+      }
+    ],
+    "coverage_kind": "NAMED_VARIANTS",
+    "remaining_roles": {
+      "decoder.dynamic_quant_projection": [
+        "quant.batch_scale_crowding",
+        "quant.scale_overestimate",
+        "quant.activation_requant",
+        "quant.requant_path",
+        "quant.scale_transfer_corruption",
+        "quant.rounding_bias",
+        "projection.input_attenuation",
+        "quant.saturation"
+      ],
+      "decoder.lm_head": [
+        "lm_head.vocabulary_collapse",
+        "lm_head.accumulation_precision"
+      ],
+      "attention.new_key_all_layers": [
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.misdirect.cross_block",
+        "kv.misdirect.in_block",
+        "kv.tail_corruption",
+        "kv.bitflip_exponent",
+        "kv.bitflip_sign",
+        "kv.nan",
+        "kv.precision",
+        "kv.random",
+        "kv.zero"
+      ],
+      "attention.full_attention_backend": [
+        "attention.alias_write_loss",
+        "attention.destination_misdirect",
+        "attention.denominator_proxy"
+      ],
+      "vision.patch_conv3d": [
+        "vision.compute_precision",
+        "vision.spatial_padding",
+        "vision.output_gain",
+        "vision.compute_precision",
+        "vision.operand_quant",
+        "vision.compute_precision",
+        "vision.input_quant"
+      ],
+      "attention.output_projection": [
+        "weight.sign_corruption",
+        "weight.requant_bias",
+        "weight.scale_corruption",
+        "weight.bitflip_sign",
+        "weight.precision",
+        "weight.random",
+        "weight.zero"
+      ],
+      "decoder.native_residual_projection": [
+        "projection.input_buffer_swap"
+      ],
+      "attention.rope": [
+        "rope.position_row_swap",
+        "rope.position_clip"
+      ],
+      "decoder.final_mlp_output_projection.last_valid_token": [
+        "projection.nonfinite"
+      ],
+      "sampler.exponential_noise": [
+        "sampling.noise_bias"
+      ],
+      "tp.collective_buffers": [
+        "comm.allreduce_quant.entry",
+        "comm.allreduce_quant.native"
+      ],
+      "decoder.local_column_projection": [
+        "matmul.accumulation_range"
+      ],
+      "decoder.generic_activation": [
+        "activation.bitflip_exponent",
+        "activation.bitflip_sign",
+        "activation.inf",
+        "activation.nan",
+        "activation.precision",
+        "activation.random",
+        "activation.zero"
+      ],
+      "decoder.logits": [
+        "logits.inf",
+        "logits.nan",
+        "logits.random"
+      ]
+    },
+    "qualification_granted": false
+  },
+  "qualification_granted": false,
+  "teardown_failures": [],
+  "role_executed_count": 5,
+  "role_passed_count": 0,
+  "status": "COMPLETED_WITH_ROLE_FAILURES"
+}

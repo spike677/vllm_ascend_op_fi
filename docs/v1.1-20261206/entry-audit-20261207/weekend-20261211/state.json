@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T11:31:05.647753+00:00",
+  "updated_at": "2026-12-11T11:56:55.547612+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "IN_PROGRESS",
@@ -9,12 +9,9 @@
   "A5": "PENDING",
   "B": {
     "status": "RUNNING",
-    "window": "w60",
-    "candidate": "p3-core-head-sample-r1-20261211",
-    "names": [
-      "lm_head.vocabulary_collapse",
-      "lm_head.accumulation_precision"
-    ]
+    "window": "w62",
+    "stage": "logits",
+    "candidate": "p3-core-head-sample-r1-20261211"
   },
   "C2": "PENDING",
   "C3": "PENDING",
@@ -49,5 +46,38 @@
     "reason": "Tool indexed role name in legacy request set",
     "retry": "w60",
     "product_changed": false
+  },
+  "w60": {
+    "status": "COMPLETED_WITH_ROLE_FAILURES",
+    "passed": [
+      "lm_head.vocabulary_collapse"
+    ],
+    "refused": [
+      "lm_head.accumulation_precision"
+    ],
+    "recovery": "independent review proven for both; weight bytes checked",
+    "remaining_cause": "all_gather transport lineage and numeric change evidence missing for matmul"
+  },
+  "w61": {
+    "status": "CLOSED_REFUSED_BEFORE_WRITE",
+    "variants": 5,
+    "reason": [
+      "Norm role unresolved",
+      "MoE SwiGLU adapter missing",
+      "Qwen4 MoE output adapter missing"
+    ],
+    "originals_verified": true
+  },
+  "A2_progress": {
+    "glm_norm_variants": 3,
+    "glm_negative_variants": 24,
+    "glm_incomplete_variants": 40,
+    "images": 2,
+    "frozen": false
+  },
+  "matmul_fix": {
+    "commit": "64aa01553",
+    "targeted_cpu": 14,
+    "npu": "PENDING_NEW_CANDIDATE"
   }
 }

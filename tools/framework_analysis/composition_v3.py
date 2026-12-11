@@ -26,7 +26,7 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
-def compile_facts(contract, graph, specifications, review):
+def compile_facts(contract, graph, specifications, review, context=None):
     """Inputs are fixed graph/spec values and a source-reviewed semantic join.
 
     A review is immutable by digest, and keyed by contract + model + image.
@@ -38,6 +38,17 @@ def compile_facts(contract, graph, specifications, review):
     require(review['implementation'] == graph['root'], 'V3_MODEL_CORRESPONDENCE')
     require(review['image_digest'] == graph['image_digest'], 'V3_IMAGE_CORRESPONDENCE')
     source_files = dict(graph['source_files'])
+    if context is not None:
+        require(review.get('context_sha256') == digest(context), 'V3_CONTEXT_CHANGED')
+        require(context.get('implementation') == graph['root'] and
+                context.get('image_digest') == graph['image_digest'], 'V3_CONTEXT_CORRESPONDENCE')
+        for ref in context.get('evidence', []):
+            require(ref.get('kind') in ('model_configuration', 'artifact_header', 'product_implementation') and
+                    ref.get('path') and len(ref.get('sha256', '')) == 64, 'V3_CONTEXT_EVIDENCE')
+            previous = source_files.setdefault(ref['path'], ref['sha256'])
+            require(previous == ref['sha256'], 'V3_SOURCE_IDENTITY_CONFLICT')
+    else:
+        require(not review.get('context_sha256'), 'V3_CONTEXT_REQUIRED')
     specs = {s['component']: s for s in specifications
              if s['image_digest'] == graph['image_digest']}
     for s in specs.values():
@@ -60,6 +71,8 @@ def compile_facts(contract, graph, specifications, review):
         return facts
     required = contract['boundary_types']
     require(required and set(required) <= set(review['boundaries']), 'V3_REQUIRED_BOUNDARY_MISSING')
+    if contract.get('selection'):
+        require(review.get('selection') == contract['selection'], 'V3_SELECTION_COVERAGE')
     calls = {c['id']: c for c in graph['calls']}
     flow_keys = {(f['producer'], f['consumer'], f['variable']) for f in graph['data_flow']}
     citations = []
@@ -71,8 +84,9 @@ def compile_facts(contract, graph, specifications, review):
         require(all(spec.get(k) for k in ('boundary', 'producer', 'consumers', 'binding', 'recovery')), 'V3_S2_INCOMPLETE')
         require(item.get('component_entry') == spec['boundary'], 'V3_COMPONENT_ENTRY_MISMATCH')
         require(refs_valid(item.get('evidence', []), source_files), 'V3_WIRING_SOURCE')
-        producer = calls.get(item.get('producer_call'))
-        require(producer is not None, 'V3_PRODUCER_NOT_IN_GRAPH')
+        producers = item.get('producer_calls', [item.get('producer_call')])
+        require(producers and len(set(producers)) == len(producers) and
+                all(p in calls for p in producers), 'V3_PRODUCER_NOT_IN_GRAPH')
         consumers = item.get('consumer_calls', [])
         require(consumers and len(set(consumers)) == len(consumers) and
                 all(c in calls for c in consumers), 'V3_CONSUMER_NOT_IN_GRAPH')
@@ -92,18 +106,24 @@ def compile_facts(contract, graph, specifications, review):
                 require(exclusion.get('selector') and 'value' in exclusion and exclusion.get('reason') and
                         refs_valid(exclusion.get('evidence', []), source_files), 'V3_CONSUMER_BRANCH_UNPROVEN')
         require(joined == set(consumers), 'V3_UNMAPPED_CONSUMER')
+        used_producers = set()
         for consumer in consumers:
             edges = [e for e in item.get('edges', []) if e['consumer'] == consumer]
             require(edges, 'V3_CONSUMER_EDGE_MISSING')
             for edge in edges:
-                require(edge['producer'] == producer['id'], 'V3_EDGE_PRODUCER')
+                require(edge['producer'] in producers, 'V3_EDGE_PRODUCER')
+                used_producers.add(edge['producer'])
+                guards = set(calls[edge['producer']].get('conditions', [])) | set(calls[consumer].get('conditions', []))
+                require(not any('not (' + g + ')' in guards for g in guards), 'V3_EDGE_MUTUALLY_EXCLUSIVE')
                 if edge.get('kind') == 'LEXICAL_VALUE_FLOW':
                     require((edge['producer'], consumer, edge['variable']) in flow_keys, 'V3_EDGE_NOT_IN_GRAPH')
                 else:
                     require(edge.get('kind') == 'REVIEWED_INTERPROCEDURAL_JOIN' and
                             edge.get('argument_mapping') and edge.get('reason') and
                             refs_valid(edge.get('evidence', []), source_files), 'V3_INTERPROCEDURAL_JOIN_UNPROVEN')
-        citations.extend(spec['source_evidence'] + item['evidence'] + [producer['source']])
+        require(used_producers == set(producers), 'V3_UNCONSUMED_PRODUCER')
+        citations.extend(spec['source_evidence'] + item['evidence'])
+        citations.extend(calls[p]['source'] for p in producers)
         citations.extend(calls[c]['source'] for c in consumers)
     for key in CONDITIONS:
         proof = review.get('condition_reviews', {}).get(key, {})
@@ -120,9 +140,10 @@ def compile_facts(contract, graph, specifications, review):
     return facts
 
 
-def compile_prediction(contract, graph, specifications, review, adapters, predict):
-    facts = compile_facts(contract, graph, specifications, review)
+def compile_prediction(contract, graph, specifications, review, adapters, predict, context=None):
+    facts = compile_facts(contract, graph, specifications, review, context)
     result = predict(facts, adapters, fidelity=contract['fidelity'])
     return dict(result, contract_id=contract['id'], boundary_types=contract['boundary_types'],
         inputs_sha256=dict(graph=digest(graph), specifications=digest(specifications),
-                          contract=digest(contract), review=digest(review)))
+                          contract=digest(contract), review=digest(review),
+                          context=digest(context) if context is not None else None))
