@@ -1,0 +1,166 @@
+{
+  "entries": [
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "component": "GLM.selected_module_outputs",
+      "boundary": "forward returns of input_layernorm, post_attention_layernorm, self_attn and mlp in every decoder layer",
+      "producer": "Actual normalized hidden, attention projected output and dense MLP output; first tuple element only",
+      "consumers": [
+        "self.input_layernorm hidden output -> self.self_attn",
+        "self.post_attention_layernorm hidden output -> self.mlp",
+        "self.self_attn hidden output -> self.post_self_attn_layernorm",
+        "self.mlp hidden output -> self.post_mlp_layernorm"
+      ],
+      "returns": "Tensor or (hidden, residual); residual remains unchanged",
+      "binding": "After model construction and Ascend custom-op dispatch; exact source and bound callable on every Worker",
+      "recovery": "Remove private-output replacement hooks, drain requests and reset owned full-attention caches; rebuild if reset cannot be proven.",
+      "conditions": [
+        "Text GLM decoder with exact four selected module slots",
+        "eager; no unreviewed instance wrappers"
+      ],
+      "semantics": "Generic activation primitive at named module outputs; not an internal normalization or expert primitive.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "bdbbcb4e2985765e1fd172a40948c328f6518067f566a3ebbf2787aba5e93a15",
+          "start_line": 242,
+          "end_line": 271,
+          "excerpt_sha256": "5507b7ebc6c4b54c798c71d659e647026a715cbfc7590378f7f24830c3ec48b6"
+        },
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4Model.__init__",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "bdbbcb4e2985765e1fd172a40948c328f6518067f566a3ebbf2787aba5e93a15",
+          "start_line": 230,
+          "end_line": 233,
+          "excerpt_sha256": "e9e74232ad6e64da07053fc0058b91e9dacef942bd9566830adc4b3a143d30d2"
+        },
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "bdbbcb4e2985765e1fd172a40948c328f6518067f566a3ebbf2787aba5e93a15",
+          "start_line": 146,
+          "end_line": 187,
+          "excerpt_sha256": "8cf3cd6a8640def01e62fefc7eabbb5ca5c3b69614170b662aa970b949c66fc9"
+        },
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4DecoderLayer.forward",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "bdbbcb4e2985765e1fd172a40948c328f6518067f566a3ebbf2787aba5e93a15",
+          "start_line": 189,
+          "end_line": 213,
+          "excerpt_sha256": "fac70e21e913e8d483b8e0f8069b018e24767a0e412f2a34451bc4aa25ccea01"
+        },
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4Attention.forward",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "bdbbcb4e2985765e1fd172a40948c328f6518067f566a3ebbf2787aba5e93a15",
+          "start_line": 132,
+          "end_line": 142,
+          "excerpt_sha256": "a0f9f508aa380b8b43ea22ebbe884dbc58f5aea33b4bc2d1406f6935846b61ef"
+        },
+        {
+          "symbol": "vllm.model_executor.models.llama.LlamaMLP.forward",
+          "path": "vllm/model_executor/models/llama.py",
+          "sha256": "03ec84a266c202123bd5f66f5cb4fdbd9402a94b18db8f16cb9ad4795d07c410",
+          "start_line": 115,
+          "end_line": 119,
+          "excerpt_sha256": "c53e9215b55cc875797090fbca7049e97a96e43721225383cfaf5d1388f9e5c8"
+        },
+        {
+          "symbol": "vllm_ascend.ops.layernorm.AscendRMSNorm.forward_oot",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+          "start_line": 63,
+          "end_line": 86,
+          "excerpt_sha256": "811eb888354b3cf2dc68b9a780162270e360677d165f37c42d08e8aa238a0354"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "component": "GLM.selected_module_outputs",
+      "boundary": "forward returns of input_layernorm, post_attention_layernorm, self_attn and mlp in every decoder layer",
+      "producer": "Actual normalized hidden, attention projected output and dense MLP output; first tuple element only",
+      "consumers": [
+        "self.input_layernorm hidden output -> self.self_attn",
+        "self.post_attention_layernorm hidden output -> self.mlp",
+        "self.self_attn hidden output -> self.post_self_attn_layernorm",
+        "self.mlp hidden output -> self.post_mlp_layernorm"
+      ],
+      "returns": "Tensor or (hidden, residual); residual remains unchanged",
+      "binding": "After model construction and Ascend custom-op dispatch; exact source and bound callable on every Worker",
+      "recovery": "Remove private-output replacement hooks, drain requests and reset owned full-attention caches; rebuild if reset cannot be proven.",
+      "conditions": [
+        "Text GLM decoder with exact four selected module slots",
+        "eager; no unreviewed instance wrappers"
+      ],
+      "semantics": "Generic activation primitive at named module outputs; not an internal normalization or expert primitive.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "436547559400141ccda24c99bd918768a3007330e06572b65cf50aeafc4f92d2",
+          "start_line": 238,
+          "end_line": 276,
+          "excerpt_sha256": "c945f85d148075562222535431694812e5e4d958b7bde5d8e579911dc9971526"
+        },
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4Model.__init__",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "436547559400141ccda24c99bd918768a3007330e06572b65cf50aeafc4f92d2",
+          "start_line": 226,
+          "end_line": 229,
+          "excerpt_sha256": "e9e74232ad6e64da07053fc0058b91e9dacef942bd9566830adc4b3a143d30d2"
+        },
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "436547559400141ccda24c99bd918768a3007330e06572b65cf50aeafc4f92d2",
+          "start_line": 142,
+          "end_line": 183,
+          "excerpt_sha256": "8cf3cd6a8640def01e62fefc7eabbb5ca5c3b69614170b662aa970b949c66fc9"
+        },
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4DecoderLayer.forward",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "436547559400141ccda24c99bd918768a3007330e06572b65cf50aeafc4f92d2",
+          "start_line": 185,
+          "end_line": 209,
+          "excerpt_sha256": "fac70e21e913e8d483b8e0f8069b018e24767a0e412f2a34451bc4aa25ccea01"
+        },
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4Attention.forward",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "436547559400141ccda24c99bd918768a3007330e06572b65cf50aeafc4f92d2",
+          "start_line": 128,
+          "end_line": 138,
+          "excerpt_sha256": "a0f9f508aa380b8b43ea22ebbe884dbc58f5aea33b4bc2d1406f6935846b61ef"
+        },
+        {
+          "symbol": "vllm.model_executor.models.llama.LlamaMLP.forward",
+          "path": "vllm/model_executor/models/llama.py",
+          "sha256": "5e6c7eae19a50212820697811e555cac2225eda13814ef1fc19895451eb82ffe",
+          "start_line": 118,
+          "end_line": 122,
+          "excerpt_sha256": "e6a68f19bb91d79280eea9231cddb24ca2562b6af44cccf0f425276602774139"
+        },
+        {
+          "symbol": "vllm_ascend.ops.layernorm.AscendRMSNorm.forward_oot",
+          "path": "vllm_ascend/ops/layernorm.py",
+          "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86",
+          "start_line": 88,
+          "end_line": 112,
+          "excerpt_sha256": "cc357f7ba17c4985a3641cff5f10e6d71acb68e6be3b56147d5f7b8b85688211"
+        }
+      ],
+      "runtime_qualification": false
+    }
+  ],
+  "base_sha256": "6b935e4e053c172e96178ebb45f5bab6c3520ab3c2db55819888287d4b7696bc",
+  "qualification_granted": false
+}

@@ -1,5 +1,6 @@
 """Conservative constructor/call/data-flow graph; no model-name dispatch."""
 import ast
+from collections import Counter
 from p3_static_registry import walk_statements
 from .patches import PatchIndex
 from .factories import returns
@@ -85,9 +86,16 @@ def graph(source, implementation, *, class_budget=96, patches=()):
                 targets=stmt.targets if isinstance(stmt,ast.Assign) else [stmt.target] if isinstance(stmt,ast.AnnAssign) else []
                 target_names=[row for target in targets for row in outputs(target)]
                 local_calls=sorted((x for x in ast.walk(value) if isinstance(x,ast.Call)),key=lambda x:(x.lineno,x.col_offset))
+                starts=Counter((c.lineno,c.col_offset) for c in local_calls)
+                def identity(call):
+                    prefix=f'{method_id}:{call.lineno}:{call.col_offset}'
+                    # super().__init__() and super() start at the same column.
+                    # Their end positions distinguish actual nested call sites.
+                    return prefix+(f':{call.end_lineno}:{call.end_col_offset}'
+                        if starts[(call.lineno,call.col_offset)]>1 else '')
                 ids=[]
                 for call in local_calls:
-                    call_id=f'{method_id}:{call.lineno}:{call.col_offset}'
+                    call_id=identity(call)
                     callee=ast.unparse(call.func);ids.append(call_id)
                     options=options_for(callee)
                     resolutions=[dict(c, resolution=(dict(symbol=c['symbol'],status=c['status'])
@@ -141,7 +149,7 @@ def graph(source, implementation, *, class_budget=96, patches=()):
                                     relation='LEXICAL_VALUE_FLOW',runtime_join_required=True,
                                     representation='UNPROVEN',lifecycle='UNPROVEN'))
                 if isinstance(value,ast.Call):
-                    outer=f'{method_id}:{value.lineno}:{value.col_offset}'
+                    outer=identity(value)
                     for name, output_path in target_names:
                         if name.startswith('self.'):
                             options=options_for(ast.unparse(value.func))

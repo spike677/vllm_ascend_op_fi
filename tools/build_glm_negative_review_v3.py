@@ -21,11 +21,12 @@ def main(product):
     product=Path(product).resolve();sys.path.insert(0,str(product))
     from fault_injection.b3.composition_prediction import predict
     from fault_injection.b3.composition_gate import ADAPTERS
+    from fault_injection.b3.recipes import recipe
     cfgpath=OUT/'glm-metadata/config.json';headerpath=OUT/'glm-metadata/weight-headers.json'
     cfg=json.loads(cfgpath.read_bytes());headers=json.loads(headerpath.read_bytes())
     assert cfg['architectures']==['Glm4ForCausalLM'] and not cfg.get('quantization_config')
     assert set(headers['dtypes'])=={'BF16'} and headers['read_only'] is True
-    paths=[product/'fault_injection/b3'/n for n in ('weights.py','quant.py','role_binding.py','role_profiles.py')]
+    paths=[product/'fault_injection/b3'/n for n in ('weights.py','quant.py','role_binding.py','role_profiles.py','rope.py')]
     # These exact guards, not a model-name heuristic, make the exclusions decisive.
     assert 'weight.dtype == torch.int8' in paths[0].read_text()
     assert "type(scheme).__name__!='AscendW8A8DynamicLinearMethod'" in paths[1].read_text()
@@ -46,6 +47,7 @@ def main(product):
             artifact_verification='safetensors header only; full weight bytes not hashed')
         for contract in contracts:
             role=contract['role'];kind=contract['kind'];state=None
+            definition,_=recipe(contract['id'])
             if role=='vision.patch_conv3d':
                 state='ABSENT';reason='Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution.'
                 fact='Glm4ForCausalLM -> Glm4Model -> Glm4DecoderLayer; no visual subtree in this configured architecture.'
@@ -58,6 +60,9 @@ def main(product):
             elif kind in ('input','native_input') and role in ('decoder.dynamic_quant_projection','decoder.native_residual_projection'):
                 state='ADAPTER_MISSING';reason='The current role selector and provider target a reviewed INT8 quantization scheme; the mathematical perturbation itself is not declared impossible for BF16.'
                 fact='role_binding selects these roles only for reviewed dynamic-quant or observed INT8+scale matrix input. Neither exists with quantization=None.'
+            elif role=='attention.rope' or (kind=='kv' and definition.get('scale_source')=='pre'):
+                state='ADAPTER_MISSING';reason='GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer.'
+                fact='Glm4Attention calls rotary_emb(positions,q,k), is_neox_style=False. rope.validate requires the reviewed rope.attention source, and RopeMode intercepts triton_split_qkv_rmsnorm_mrope; no GLM path is implemented.'
             if state is None:continue
             review=dict(contract=contract['id'],graph_sha256=digest(graph),specifications_sha256=digest(specs),
                 implementation=graph['root'],image_digest=graph['image_digest'],context_sha256=digest(context),

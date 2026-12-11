@@ -9,7 +9,7 @@
 | A3 | Qwen3.8 双镜像、Qwen4 已有结果逐差异校准 | A2 后；只作回溯，不计预测准确率 |
 | A4 | V2-Lite、GLM-4-9B-0414、V4.1、GLM-5.1 独立冻结；待确认 ≤15% 且有具体选择条件 | A3 后；未满足时说明，不捏造模型对应；不打发布标签 |
 | A5 | 同粒度一致率、覆盖率、假阳性/假阴性及四类归因 | D 后；保留 v1/v2 原始预测 |
-| B | Qwen4 权重→激活/Norm代理→logits→QSA主/indexerKV→GDN→router，逐项读者/效果/恢复 | w60 LM-head 权重通过；w61 激活/Norm 适配拒绝，原件归档；w62 logits 运行中 |
+| B | Qwen4 权重→激活/Norm代理→logits→QSA主/indexerKV→GDN→router，逐项读者/效果/恢复 | w60 LM-head 权重通过；w61 激活/Norm 适配拒绝，原件归档；w62 三个 logits 变体通过；w63 LM-head 累加精度复测通过，继续 QSA/KV |
 | C2 | 全 Worker 控制与数据组分离、多请求行槽/账本、逐层排除；双镜像代表回归与审计表 | CPU 在 A 优先之下推进，卡上在 B 后 |
 | C3 | prefix clean 重置、宿主去 TP2 假设、26 真实几何；双镜像回归 | C2 后 |
 | D | V2-Lite 和 GLM 按 v3 预测逐项实测，保留失败首因 | A4 冻结后；不提前开新 V2 窗口 |

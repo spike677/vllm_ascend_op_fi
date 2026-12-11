@@ -19,6 +19,20 @@ class Tests(unittest.TestCase):
 
     def tree(self):return SourceTree(self.root,self.files)
 
+    def test_chained_nested_calls_have_unique_ids_and_outer_value_producer(self):
+        self.put('pkg','''class Model:
+ def forward(self,x):
+  y=factory().transform(x)
+  consume(y)
+''')
+        result=graph(self.tree(),'pkg.Model')
+        calls=result['calls'];self.assertEqual(len({c['id'] for c in calls}),len(calls))
+        outer=next(c for c in calls if c['callee']=='factory().transform')
+        inner=next(c for c in calls if c['callee']=='factory')
+        self.assertNotEqual(outer['id'],inner['id'])
+        edges=[e for e in result['data_flow'] if e['variable']=='y']
+        self.assertTrue(edges);self.assertTrue(all(e['producer']==outer['id'] for e in edges))
+
     def test_explicit_decoder_class_argument_is_traversed_not_activated(self):
         self.put('pkg','''class Decoder:
  def forward(self,x): return consume(x)

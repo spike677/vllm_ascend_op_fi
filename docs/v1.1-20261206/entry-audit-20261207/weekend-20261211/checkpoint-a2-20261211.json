@@ -1,0 +1,22 @@
+{
+  "scope": "A2 generic activation and architecture graph fixes",
+  "cpu": {
+    "framework_and_composition": 33,
+    "product_role_binding_and_composition": 38
+  },
+  "Qwen4_w63": {
+    "status": "PASSED",
+    "source_commit": "64aa01553",
+    "variant": "lm_head.accumulation_precision",
+    "independent_review": "../p3-w63-independent-review-20261211.json"
+  },
+  "claims": {
+    "A4_frozen": false,
+    "new_GLM_device_window": false,
+    "qualification_granted": false
+  },
+  "graph_corrections": [
+    "Nested factory call and outer call receive distinct IDs",
+    "New-image runner root follows NPUWorker._make_model_runner and retains NPUModelRunner.sample override"
+  ]
+}

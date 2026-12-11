@@ -17,8 +17,10 @@ DOC=ROOT/'docs/v1.1-20261206/entry-audit-20261207'
 
 def augment(image, roles, declarations):
     folder=DOC/'weekend-20261211'
-    review_path=folder/'glm-norm-semantic-review-v3.json'
-    if not review_path.exists():return {}
+    review_paths=[folder/name for name in ('glm-norm-semantic-review-v3.json','glm-mlp-semantic-review-v3.json',
+                                         'glm-activation-semantic-review-v3.json')]
+    review_paths=[p for p in review_paths if p.exists()]
+    if not review_paths:return {}
     contracts={r['id']:r for r in json.loads((folder/'boundary-contracts-v3.json').read_bytes())['contracts']}
     specs=json.loads((DOC/'p3-component-specs-20261210.json').read_bytes())['entries']
     archive=folder/'glm-source-graphs-r2.zip'
@@ -32,11 +34,20 @@ def augment(image, roles, declarations):
     # merely against hashes asserted by a review document.
     for relative,expected in graph['source_files'].items():
         assert hashlib.sha256((SOURCE/image/relative).read_bytes()).hexdigest()==expected
-    groups={};sources={}
-    for packet in json.loads(review_path.read_bytes())['results']:
+    groups={};sources={};variants={}
+    packets=[]
+    for review_path in review_paths:
+        data=json.loads(review_path.read_bytes());selected_specs=list(specs)
+        if data.get('specification_supplement'):
+            extra=json.loads((folder/data['specification_supplement']).read_bytes())
+            from framework_analysis.composition_v3 import digest
+            assert extra['base_sha256']==digest(specs),'V3_SUPPLEMENT_BASE_CHANGED'
+            selected_specs+=extra['entries']
+        packets.extend((review_path,selected_specs,p) for p in data['results'])
+    for review_path,selected_specs,packet in packets:
         if packet['image']!=image:continue
         review=packet['review'];contract=contracts[packet['internal_name']]
-        facts=compile_facts(contract,graph,specs,review)
+        facts=compile_facts(contract,graph,selected_specs,review)
         assert facts==packet['facts'],'V3_COMPILED_FACTS_DRIFT'
         assert all(p['state']=='MATCHED' for p in facts['conditions'].values()),'V3_ROLE_NOT_COMPOSABLE'
         role=contract['role'];assert role in roles
@@ -45,11 +56,32 @@ def augment(image, roles, declarations):
         proof=dict(conditions=facts['conditions'],source_evidence=review['source_evidence'],
             runtime_requirements=[],source_review_sha256=hashlib.sha256(review_path.read_bytes()).hexdigest(),
             binding_scope=review['selection'],qualification_granted=False)
+        if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation'):
+            components={b['component'] for b in review['boundaries'].values()}
+            proof['protocols']=[s for s in selected_specs if s['image']==image and s['component'] in components]
+            if role!='decoder.generic_activation':
+                proof['runtime_requirements']=['dense_unquantized_glm_mlp_helper' if image=='qwen4' else 'dense_unquantized_glm_mlp']
+            for spec in proof['protocols']:
+                for ref in spec['source_evidence']:
+                    assert hashlib.sha256((SOURCE/image/ref['path']).read_bytes()).hexdigest()==ref['sha256']
+                    sources[ref['path']]=ref['sha256']
+            if role in ('decoder.mlp_output','decoder.generic_activation'):
+                from framework_analysis.sources import SourceTree
+                from framework_analysis.profile_review import evidence
+                from prepare_p3_static_sources import LOCAL
+                tree=SourceTree(SOURCE/image,json.loads((LOCAL/image/'manifest.json').read_bytes())['files'])
+                names=['vllm.model_executor.models.llama.LlamaMLP']
+                if role=='decoder.generic_activation':names.append('vllm.model_executor.models.glm4.Glm4Attention')
+                for name in names:
+                    ref=evidence(tree,name)
+                    roles[role]['implementations'][name]=dict(family='mlp' if name.endswith('MLP') else 'attention',**ref)
         previous=groups.setdefault((model,role),proof)
         assert previous==proof,'V3_VARIANTS_REQUIRE_DIFFERENT_ROLE_PROOFS'
+        variants.setdefault((model,role),[]).append(contract['id'])
         for ref in review['source_evidence']:
             sources[ref['path']]=ref['sha256']
     for (model,role),proof in groups.items():
+        proof['reviewed_internal_names']=sorted(variants[(model,role)])
         current=declarations.setdefault(model,{})
         assert role not in current,'V3_OVERWRITE_EXISTING_REVIEW'
         current[role]=proof
