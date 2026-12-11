@@ -208,7 +208,7 @@ class Runtime:
             role_facts=candidate_facts(role_capture['events'],complete=role_capture['complete'],rank=self.rank)
         from .component_registry import ComponentRegistry
         import os
-        self.component_registry = (ComponentRegistry(os.environ.get('DCAT_IMAGE_DIGEST'),model=self.model)
+        self.component_registry = (ComponentRegistry(os.environ.get('DCAT_IMAGE_DIGEST'),model=self.model,runner=self.runner)
                                    if self.model_device.type == 'npu' else None)
         resolver = SemanticTargets(self.model, self.modules, self.runner, candidates=role_candidates,
                                    facts=role_facts, registry=self.component_registry)

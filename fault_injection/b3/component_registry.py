@@ -15,12 +15,13 @@ def qualified(cls):
 
 
 class ComponentRegistry:
-    def __init__(self, image_digest, *, model=None, registry=REGISTRY):
+    def __init__(self, image_digest, *, model=None, runner=None, registry=REGISTRY):
         self.image_digest = image_digest
         self.rules = registry['images'].get(image_digest)
         self.input_sha256 = dict(registry['input_sha256'])
         self.hashes = {}
         self.model = model
+        self.runner = runner
         self.model_checked = False
 
     def role(self, name):
@@ -48,6 +49,9 @@ class ComponentRegistry:
                     head=getattr(language,'lm_head',None)
                     if head is None or type(head).__name__=='PPMissingLayer':
                         raise UnreviewedPath('M2_LM_HEAD_NOT_ON_THIS_STAGE')
+                elif requirement=='glm_standard_head':
+                    from .head_protocol import check
+                    check(self,language,self.runner)
                 elif requirement=='glm_causal_full_attention':
                     from .paged_kv_protocol import check
                     check(self,decoder)

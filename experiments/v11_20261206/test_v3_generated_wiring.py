@@ -22,7 +22,7 @@ class Tests(unittest.TestCase):
 
     def test_glm_other_roles_are_not_promoted_by_model_presence(self):
         for image in REGISTRY['images'].values():
-            self.assertEqual(set(image['model_role_wiring'][MODEL]),{ROLE,'decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.new_key_all_layers'})
+            self.assertEqual(set(image['model_role_wiring'][MODEL]),{ROLE,'decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.new_key_all_layers','decoder.lm_head','decoder.logits'})
             wiring=image['model_role_wiring'][MODEL][ROLE]
             self.assertEqual(wiring['binding_scope'],['layers',['input_layernorm','post_attention_layernorm']])
             self.assertTrue(any(r['path'].endswith('/glm4.py') for r in wiring['source_evidence']))
