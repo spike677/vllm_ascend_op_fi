@@ -17,7 +17,7 @@ IDS=('C26','C27','C29','C30')
 LIBRARY_SHA='d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274'
 FROZEN={'row26':'d2dcf9a9d86d7716ba6fcf59d81119254932dbc4ecce386ad3227fa580c63fcf',
         'row26_geometry':'3644d34b3c20ae8e0bd097b1e5f3ff6fee275d181b109bd86fff5eb481db5dc3',
-        'native':'bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81'}
+        'native':'7d448c68053ad8c25dd95fc5fe6f401a869278e38c2d1daf3040286691d750a2'}
 
 
 class NativeRow26Contracts(AttentionContracts):
