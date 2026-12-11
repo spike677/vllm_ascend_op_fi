@@ -16,7 +16,13 @@ def check(registry,model,runner,*,tp_group=None,ascend_config=None,model_root=No
     head=getattr(model,'lm_head',None);processor=getattr(model,'logits_processor',None)
     require(head is not None and processor is not None,'REAL_COMPONENTS_REQUIRED')
     require(getattr(getattr(model,'config',None),'tie_word_embeddings',None) is False,'UNTIED_HEAD_REQUIRED')
-    require(getattr(processor,'logits_as_input',None) is False and getattr(processor,'head_dtype',None) is None,'DIRECT_PROJECTION_REQUIRED')
+    import torch
+    head_dtype=getattr(processor,'head_dtype',None)
+    model_dtype=getattr(getattr(cfg,'model_config',None),'dtype',None)
+    # The reviewed processor delegates to quant_method.apply for None OR a
+    # head dtype equal to the hidden-state dtype; cross-dtype projection stays closed.
+    require(getattr(processor,'logits_as_input',None) is False and
+            (head_dtype is None or head_dtype==model_dtype==torch.bfloat16),'DIRECT_PROJECTION_REQUIRED')
     require(getattr(processor,'soft_cap',None) is None and getattr(processor,'scale',None)==1.0,'SCORE_TRANSFORM_UNREVIEWED')
     require(getattr(processor,'use_all_gather',None) is True,'ALL_WORKER_LOGITS_REQUIRED')
     method=getattr(head,'quant_method',None)

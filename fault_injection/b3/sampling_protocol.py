@@ -18,12 +18,18 @@ def check(registry,runner,*,batch_invariant=None,ascend_config=None):
     require(type(sampler).__module__==module and type(sampler).__name__=='AscendSampler','V1_SAMPLER_REQUIRED')
     require(type(topk).__module__==module and type(topk).__name__=='AscendTopKTopPSampler','TOPK_IMPLEMENTATION_CHANGED')
     for obj in (sampler,topk):registry.source(type(obj))
-    for attr in ('forward','forward_native','_forward_method'):
+    custom_dispatch=hasattr(topk,'_forward_method')
+    for attr in (('forward','forward_native','_forward_method') if custom_dispatch else ('forward','forward_native')):
         fn=getattr(topk,attr,None);func=getattr(fn,'__func__',None)
         require(func is not None and getattr(fn,'__self__',None) is topk and
             inspect.getattr_static(type(topk),getattr(func,'__name__',''),None) is func,'CALLABLE_BINDING_CHANGED')
         registry.source(func)
-    require(topk._forward_method.__func__.__name__ in ('forward_native','forward_oot'),'DISPATCH_UNREVIEWED')
+    if custom_dispatch:
+        require(topk._forward_method.__func__.__name__ in ('forward_native','forward_oot'),'DISPATCH_UNREVIEWED')
+    else:
+        # Current TopKTopPSampler is nn.Module, whose constructor installs a
+        # plain bound native method. No wrapper/unwrapping exception is used.
+        require(topk.forward.__func__ is inspect.getattr_static(type(topk),'forward_native',None),'DISPATCH_UNREVIEWED')
     if batch_invariant is None:
         import vllm.envs as envs
         batch_invariant=envs.VLLM_BATCH_INVARIANT

@@ -25,6 +25,14 @@ def run(v,batch=False):
 
 
 class Tests(unittest.TestCase):
+    def test_nn_module_direct_native_binding_without_custom_dispatch(self):
+        v=fixture();obj=v[1].sampler.topk_topp_sampler
+        del obj._forward_method;obj.forward=obj.forward_native;run(v)
+        obj.forward=obj.forward_cuda
+        with self.assertRaisesRegex(UnreviewedPath,'DISPATCH'):run(v)
+        obj.forward=MethodType(lambda self,*args:args,obj)
+        with self.assertRaisesRegex(UnreviewedPath,'BINDING'):run(v)
+
     def test_native_and_oot_dispatch(self):
         v=fixture();run(v)
         v[1].sampler.topk_topp_sampler._forward_method=v[1].sampler.topk_topp_sampler.forward_native;run(v)

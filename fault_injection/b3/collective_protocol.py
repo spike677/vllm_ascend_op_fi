@@ -18,7 +18,18 @@ def check(registry,runner,group,*,actual_group=None):
         from vllm.distributed.parallel_state import get_tp_group
         actual_group=get_tp_group()
     require(group is actual_group,'ACTUAL_DATA_GROUP_REQUIRED')
-    require(type(group).__module__=='vllm.distributed.parallel_state' and type(group).__name__=='GroupCoordinator','GROUP_CLASS_UNREVIEWED')
+    cls=type(group)
+    standard=cls.__module__=='vllm.distributed.parallel_state' and cls.__name__=='GroupCoordinator'
+    patched=cls.__module__=='vllm_ascend.patch.worker.patch_distributed' and cls.__name__=='GroupCoordinatorPatch'
+    require(standard or patched,'GROUP_CLASS_UNREVIEWED')
+    if patched:
+        bases=cls.__bases__
+        require(len(bases)==1 and bases[0].__module__=='vllm.distributed.parallel_state' and bases[0].__name__=='GroupCoordinator','GROUP_BASE_UNREVIEWED')
+        # This source-pinned patch changes process-group initialization and
+        # release, but the all-reduce path must remain the inherited one.
+        for name in ('all_reduce','_all_reduce_out_place'):
+            require(inspect.getattr_static(cls,name,None) is inspect.getattr_static(bases[0],name,None),'GROUP_REDUCTION_OVERRIDE')
+        registry.source(bases[0])
     ranks=getattr(group,'ranks',None);size=getattr(group,'world_size',None);local=getattr(group,'rank_in_group',None)
     require(isinstance(ranks,(list,tuple)) and type(size) is int and size>1 and len(ranks)==size and len(set(ranks))==size and
             all(type(r) is int and r>=0 for r in ranks) and type(local) is int and 0<=local<size,'MEMBERS_REQUIRED')

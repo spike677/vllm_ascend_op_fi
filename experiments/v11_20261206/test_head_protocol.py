@@ -54,6 +54,15 @@ class Tests(unittest.TestCase):
         outer.language_model=language;outer.compute_logits=lambda x:x
         with self.assertRaisesRegex(UnreviewedPath,'WRAPPER_CALLABLE'):check_wrapped(r,language,w,tp_group=g,state_resolver=lambda cfg,model:type(w.model_state))
 
+    def test_equal_bf16_head_dtype_keeps_direct_projection(self):
+        import torch
+        for image in ('026','qwen4'):
+            v=fixture(image);v[1].logits_processor.head_dtype=torch.bfloat16
+            v[2].vllm_config.model_config=NS(dtype=torch.bfloat16);run(v)
+            for dtype in (torch.float16,torch.float32,None):
+                v[2].vllm_config.model_config.dtype=dtype
+                with self.assertRaisesRegex(UnreviewedPath,'DIRECT_PROJECTION'):run(v)
+
     def test_both_reviewed_branches(self):
         for image in ('026','qwen4'):run(fixture(image))
     def test_factory_or_logits_override_rejected(self):

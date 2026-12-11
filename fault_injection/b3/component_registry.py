@@ -17,7 +17,8 @@ def qualified(cls):
 class ComponentRegistry:
     def __init__(self, image_digest, *, model=None, runner=None, registry=REGISTRY):
         self.image_digest = image_digest
-        self.rules = registry['images'].get(image_digest)
+        from .component_source_repairs import supplement
+        self.rules = supplement(image_digest, registry['images'].get(image_digest))
         self.input_sha256 = dict(registry['input_sha256'])
         self.hashes = {}
         self.model = model

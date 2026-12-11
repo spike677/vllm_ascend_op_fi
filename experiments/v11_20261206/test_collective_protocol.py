@@ -21,6 +21,27 @@ def make():
 
 
 class CollectiveProtocolTests(unittest.TestCase):
+    def test_source_pinned_initialization_patch_preserves_inherited_reduction(self):
+        reg,runner,group=make();base=type(group)
+        cls=type('GroupCoordinatorPatch',(base,),dict(__module__='vllm_ascend.patch.worker.patch_distributed'))
+        patched=cls();patched.__dict__.update(group.__dict__)
+        protocol.check(reg,runner,patched,actual_group=patched)
+        self.assertEqual(reg.source.call_count,6)
+        cls.all_reduce=lambda self,x:x
+        with self.assertRaisesRegex(ValueError,'REDUCTION_OVERRIDE'):protocol.check(reg,runner,patched,actual_group=patched)
+
+    def test_source_supplement_is_exact_image_and_keeps_existing_pins(self):
+        from fault_injection.b3.component_source_repairs import SOURCES,supplement
+        for image,additions in SOURCES.items():
+            original={'sources':{'existing.py':'f'*64}};updated=supplement(image,original)
+            self.assertEqual(original,{'sources':{'existing.py':'f'*64}})
+            self.assertEqual(updated['sources']['existing.py'],'f'*64)
+            for name,digest in additions.items():self.assertEqual(updated['sources'][name],digest)
+            first=next(iter(additions))
+            with self.assertRaisesRegex(ValueError,'CONFLICT'):supplement(image,{'sources':{first:'bad'}})
+        self.assertEqual(supplement('foreign',{'sources':{}}),{'sources':{}})
+        self.assertIsNone(supplement('foreign',None))
+
     def test_actual_noncontiguous_tp_members_and_inherited_communicator(self):
         reg,runner,group=make();protocol.check(reg,runner,group,actual_group=group)
         self.assertEqual(reg.source.call_count,5)
