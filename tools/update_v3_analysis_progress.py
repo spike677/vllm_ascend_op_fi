@@ -7,7 +7,7 @@ from build_glm_kv_review_v3 import OUT
 
 def main():
     names={c['id'] for c in json.loads((OUT/'boundary-contracts-v3.json').read_bytes())['contracts']}
-    groups=('negative','norm','mlp','activation','kv','head','attention','sampling','native-kv')
+    groups=('negative','norm','mlp','activation','kv','head','attention','sampling','native-kv','last-projection')
     images={i:dict(total_variants=len(names),compiled_by_group={},pending_analysis=[]) for i in ('026','qwen4')}
     inputs={};seen={i:set() for i in images}
     for group in groups:

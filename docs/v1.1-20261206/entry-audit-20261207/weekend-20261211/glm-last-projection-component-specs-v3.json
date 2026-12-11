@@ -1,0 +1,347 @@
+{
+  "entries": [
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "component": "GLM.final_projection",
+      "boundary": "last decoder LlamaMLP.down_proj first returned tensor; last actual request query row only",
+      "producer": "unquantized row-parallel down projection returns (hidden, bias); LlamaMLP returns hidden to its GLM caller",
+      "consumers": [
+        "Glm4DecoderLayer.post_mlp_layernorm consumes the returned dense MLP hidden tensor"
+      ],
+      "returns": "first tuple element replaced; bias and parameters preserved",
+      "binding": "source-pinned last decoder projection on PP1, eager DP1/PCP1/DCP1 and one request; real frame metadata checked before replacement",
+      "recovery": "Private output only; drain consumers, remove hook, reset contaminated full-attention request state or rebuild.",
+      "conditions": [
+        "actual_seq_lengths_q is one host integer equal to output rows",
+        "num_actual_tokens equals output rows",
+        "same decoder attention metadata key; one actual request ID"
+      ],
+      "semantics": "Positive infinity in a selected output row is an effect proxy, not an internal FP16 accumulation overflow.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "bdbbcb4e2985765e1fd172a40948c328f6518067f566a3ebbf2787aba5e93a15",
+          "start_line": 242,
+          "end_line": 271,
+          "excerpt_sha256": "5507b7ebc6c4b54c798c71d659e647026a715cbfc7590378f7f24830c3ec48b6"
+        },
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "bdbbcb4e2985765e1fd172a40948c328f6518067f566a3ebbf2787aba5e93a15",
+          "start_line": 146,
+          "end_line": 187,
+          "excerpt_sha256": "8cf3cd6a8640def01e62fefc7eabbb5ca5c3b69614170b662aa970b949c66fc9"
+        },
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4DecoderLayer.forward",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "bdbbcb4e2985765e1fd172a40948c328f6518067f566a3ebbf2787aba5e93a15",
+          "start_line": 189,
+          "end_line": 213,
+          "excerpt_sha256": "fac70e21e913e8d483b8e0f8069b018e24767a0e412f2a34451bc4aa25ccea01"
+        },
+        {
+          "symbol": "vllm.model_executor.models.llama.LlamaMLP.__init__",
+          "path": "vllm/model_executor/models/llama.py",
+          "sha256": "03ec84a266c202123bd5f66f5cb4fdbd9402a94b18db8f16cb9ad4795d07c410",
+          "start_line": 80,
+          "end_line": 113,
+          "excerpt_sha256": "fd4c0fe8905f387256731716833b2f726bd1e95b549dfcd44a2c6bc76993b206"
+        },
+        {
+          "symbol": "vllm.model_executor.models.llama.LlamaMLP.forward",
+          "path": "vllm/model_executor/models/llama.py",
+          "sha256": "03ec84a266c202123bd5f66f5cb4fdbd9402a94b18db8f16cb9ad4795d07c410",
+          "start_line": 115,
+          "end_line": 119,
+          "excerpt_sha256": "c53e9215b55cc875797090fbca7049e97a96e43721225383cfaf5d1388f9e5c8"
+        },
+        {
+          "path": "vllm/model_executor/models/llama.py",
+          "sha256": "03ec84a266c202123bd5f66f5cb4fdbd9402a94b18db8f16cb9ad4795d07c410",
+          "locations": [
+            {
+              "needle": "class LlamaMLP",
+              "lines": [
+                79
+              ]
+            },
+            {
+              "needle": "self.act_fn = SiluAndMul()",
+              "lines": [
+                113
+              ]
+            },
+            {
+              "needle": "x = self.act_fn(x)",
+              "lines": [
+                117
+              ]
+            },
+            {
+              "needle": "x, _ = self.down_proj(x)",
+              "lines": [
+                118
+              ]
+            }
+          ]
+        },
+        {
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "6e3153aa1500b3a6d03cd813f51a21ae9ba549c46df2363bc4db871c805a8b8e",
+          "locations": [
+            {
+              "needle": "class AscendSiluAndMul",
+              "lines": [
+                92,
+                98
+              ]
+            },
+            {
+              "needle": "torch_npu.npu_swiglu(x)",
+              "lines": [
+                94,
+                104
+              ]
+            }
+          ]
+        },
+        {
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "bdbbcb4e2985765e1fd172a40948c328f6518067f566a3ebbf2787aba5e93a15",
+          "locations": [
+            {
+              "needle": "from .llama import LlamaMLP as Glm4MLP",
+              "lines": [
+                46
+              ]
+            },
+            {
+              "needle": "hidden_states = self.mlp(hidden_states)",
+              "lines": [
+                210
+              ]
+            },
+            {
+              "needle": "hidden_states = self.post_mlp_layernorm(hidden_states)",
+              "lines": [
+                211
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionMetadataBuilder.build",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+          "start_line": 291,
+          "end_line": 395,
+          "excerpt_sha256": "cd4f1c1ea83cf51e6674a1aa1e9c0a4dad8dd07364b1cf8464db9664cd995f33"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "component": "GLM.final_projection",
+      "boundary": "last decoder LlamaMLP.down_proj first returned tensor; last actual request query row only",
+      "producer": "unquantized row-parallel down projection returns (hidden, bias); LlamaMLP returns hidden to its GLM caller",
+      "consumers": [
+        "Glm4DecoderLayer.post_mlp_layernorm consumes the returned dense MLP hidden tensor"
+      ],
+      "returns": "first tuple element replaced; bias and parameters preserved",
+      "binding": "source-pinned last decoder projection on PP1, eager DP1/PCP1/DCP1 and one request; real frame metadata checked before replacement",
+      "recovery": "Private output only; drain consumers, remove hook, reset contaminated full-attention request state or rebuild.",
+      "conditions": [
+        "actual_seq_lengths_q is one host integer equal to output rows",
+        "num_actual_tokens equals output rows",
+        "same decoder attention metadata key; one actual request ID"
+      ],
+      "semantics": "Positive infinity in a selected output row is an effect proxy, not an internal FP16 accumulation overflow.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "436547559400141ccda24c99bd918768a3007330e06572b65cf50aeafc4f92d2",
+          "start_line": 238,
+          "end_line": 276,
+          "excerpt_sha256": "c945f85d148075562222535431694812e5e4d958b7bde5d8e579911dc9971526"
+        },
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4DecoderLayer.__init__",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "436547559400141ccda24c99bd918768a3007330e06572b65cf50aeafc4f92d2",
+          "start_line": 142,
+          "end_line": 183,
+          "excerpt_sha256": "8cf3cd6a8640def01e62fefc7eabbb5ca5c3b69614170b662aa970b949c66fc9"
+        },
+        {
+          "symbol": "vllm.model_executor.models.glm4.Glm4DecoderLayer.forward",
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "436547559400141ccda24c99bd918768a3007330e06572b65cf50aeafc4f92d2",
+          "start_line": 185,
+          "end_line": 209,
+          "excerpt_sha256": "fac70e21e913e8d483b8e0f8069b018e24767a0e412f2a34451bc4aa25ccea01"
+        },
+        {
+          "symbol": "vllm.model_executor.models.llama.LlamaMLP.__init__",
+          "path": "vllm/model_executor/models/llama.py",
+          "sha256": "5e6c7eae19a50212820697811e555cac2225eda13814ef1fc19895451eb82ffe",
+          "start_line": 83,
+          "end_line": 116,
+          "excerpt_sha256": "fd4c0fe8905f387256731716833b2f726bd1e95b549dfcd44a2c6bc76993b206"
+        },
+        {
+          "symbol": "vllm.model_executor.models.llama.LlamaMLP.forward",
+          "path": "vllm/model_executor/models/llama.py",
+          "sha256": "5e6c7eae19a50212820697811e555cac2225eda13814ef1fc19895451eb82ffe",
+          "start_line": 118,
+          "end_line": 122,
+          "excerpt_sha256": "e6a68f19bb91d79280eea9231cddb24ca2562b6af44cccf0f425276602774139"
+        },
+        {
+          "path": "vllm/model_executor/models/llama.py",
+          "sha256": "5e6c7eae19a50212820697811e555cac2225eda13814ef1fc19895451eb82ffe",
+          "locations": [
+            {
+              "needle": "class LlamaMLP",
+              "lines": [
+                82
+              ]
+            },
+            {
+              "needle": "self.act_fn = SiluAndMul()",
+              "lines": [
+                116
+              ]
+            },
+            {
+              "needle": "maybe_fused_act_quant(self.act_fn, x, self.down_proj)",
+              "lines": [
+                120
+              ]
+            },
+            {
+              "needle": "x, _ = self.down_proj(x)",
+              "lines": [
+                121
+              ]
+            }
+          ]
+        },
+        {
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "ade25ace4722c1ae01c684fc914135c2ef6bbd901958afa5e83614d86e30271d",
+          "locations": [
+            {
+              "needle": "class AscendSiluAndMul",
+              "lines": [
+                37,
+                43
+              ]
+            },
+            {
+              "needle": "torch_npu.npu_swiglu(x)",
+              "lines": [
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "path": "vllm/model_executor/models/glm4.py",
+          "sha256": "436547559400141ccda24c99bd918768a3007330e06572b65cf50aeafc4f92d2",
+          "locations": [
+            {
+              "needle": "from .llama import LlamaMLP as Glm4MLP",
+              "lines": [
+                46
+              ]
+            },
+            {
+              "needle": "hidden_states = self.mlp(hidden_states)",
+              "lines": [
+                206
+              ]
+            },
+            {
+              "needle": "hidden_states = self.post_mlp_layernorm(hidden_states)",
+              "lines": [
+                207
+              ]
+            }
+          ]
+        },
+        {
+          "path": "vllm/model_executor/layers/fusion/fused_act_quant.py",
+          "sha256": "496cb2c9c750ece72d8e63a25ffbf6e51bee9ab1401ed1a72b056e6a879e3e96",
+          "locations": [
+            {
+              "needle": "key = get_input_quant_key(linear)",
+              "lines": [
+                276
+              ]
+            },
+            {
+              "needle": "if key is not None:",
+              "lines": [
+                277
+              ]
+            },
+            {
+              "needle": "return act_fn(x)",
+              "lines": [
+                283
+              ]
+            }
+          ]
+        },
+        {
+          "path": "vllm/model_executor/layers/fusion/quant_activation.py",
+          "sha256": "f35b857ae2959091972ec4269a155caeeeb1d6e33c10336346b78d5d06a15529",
+          "locations": [
+            {
+              "needle": "return getattr(layer, \"_input_quant_key\", None)",
+              "lines": [
+                86
+              ]
+            }
+          ]
+        },
+        {
+          "path": "vllm_ascend/ops/linear.py",
+          "sha256": "6cc82934522e4d3ebb62fcf2ce8281e0e9d1a0c0c1a1a9a628b599a325f6c58b",
+          "locations": [
+            {
+              "needle": "if quant_config is None:",
+              "lines": [
+                177
+              ]
+            },
+            {
+              "needle": "AscendUnquantizedLinearMethod()",
+              "lines": [
+                178
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "vllm_ascend.attention.attention_v1.AscendAttentionMetadataBuilder.build",
+          "path": "vllm_ascend/attention/attention_v1.py",
+          "sha256": "6e664a8d04fa4d4581c18cef22a811143b1098f930f2cac99bafd281e7f8d52e",
+          "start_line": 333,
+          "end_line": 463,
+          "excerpt_sha256": "0c8e58b4439ef07e79d698abf43809e0e4e5396b5ad7b171dab64eab6094abac"
+        }
+      ],
+      "runtime_qualification": false
+    }
+  ],
+  "base_sha256": "6b935e4e053c172e96178ebb45f5bab6c3520ab3c2db55819888287d4b7696bc",
+  "qualification_granted": false
+}

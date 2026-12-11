@@ -20,7 +20,8 @@ def augment(image, roles, declarations):
     review_paths=[folder/name for name in ('glm-norm-semantic-review-v3.json','glm-mlp-semantic-review-v3.json',
                                          'glm-activation-semantic-review-v3.json','glm-kv-semantic-review-v3.json',
                                          'glm-head-semantic-review-v3.json','glm-attention-semantic-review-v3.json',
-                                         'glm-sampling-semantic-review-v3.json','glm-native-kv-semantic-review-v3.json')]
+                                         'glm-sampling-semantic-review-v3.json','glm-native-kv-semantic-review-v3.json',
+                                         'glm-last-projection-semantic-review-v3.json')]
     review_paths=[p for p in review_paths if p.exists()]
     if not review_paths:return {}
     contracts={r['id']:r for r in json.loads((folder/'boundary-contracts-v3.json').read_bytes())['contracts']}
@@ -71,9 +72,9 @@ def augment(image, roles, declarations):
             runtime_requirements=[],source_review_sha256=hashlib.sha256(review_path.read_bytes()).hexdigest(),
             binding_scope=review['selection'],qualification_granted=False)
         if review.get('runtime_requirement'):
-            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling','glm_native_vtail')
+            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling','glm_native_vtail','glm_last_projection')
             proof['runtime_requirements']=[review['runtime_requirement']]
-        if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.full_attention_backend') or review.get('runtime_requirement')=='glm_native_vtail':
+        if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.full_attention_backend') or review.get('runtime_requirement') in ('glm_native_vtail','glm_last_projection'):
             components={b['component'] for b in review['boundaries'].values()}
             proof['protocols']=[s for s in selected_specs if s['image']==image and s['component'] in components]
             if role in ('decoder.mlp_output','decoder.swiglu_output'):
