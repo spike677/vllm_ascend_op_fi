@@ -12,6 +12,18 @@ def collect(runtime,definition,pairs):
     for site,module in pairs:
         value=dict(common)
         if kind=='vocabulary':
+            if definition['scope']=='sampler.exponential_noise':
+                # Noise consumes gathered probabilities. Its module does not
+                # own a vocabulary shard; read the actual producer LM head.
+                require(module is runtime.runner.sampler,'SHARD_SAMPLER_IDENTITY')
+                language=getattr(runtime.model,'language_model',runtime.model)
+                head=getattr(language,'lm_head',None)
+                require(head is not None,'SHARD_SAMPLER_HEAD_REQUIRED')
+                proof=runtime.component_registry.bind('decoder.logits',head)
+                names=[name for name,obj in runtime.modules.items() if obj is head]
+                require(len(names)==1,'SHARD_SAMPLER_HEAD_IDENTITY')
+                value.update(operand_layout='gathered_vocabulary_noise',producer_site=names[0],producer_binding=proof)
+                module=head
             shard=module.shard_indices;total=getattr(module,'org_vocab_size',None)
             require(type(total) is int and total>0,'SHARD_VOCABULARY_ACTUAL_SIZE_REQUIRED')
             value.update(vocabulary_size=total,start=min(shard.org_vocab_start_index,total),end=min(shard.org_vocab_end_index,total))

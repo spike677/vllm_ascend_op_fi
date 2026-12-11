@@ -75,3 +75,42 @@ class PreEnableTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls,[]);self.assertIsNone(control.active)
 
 if __name__=='__main__':unittest.main()
+
+
+class LiveBoundaryRegressionTests(unittest.TestCase):
+    def test_rope_shared_cache_uses_distinct_parent_boundaries(self):
+        from types import SimpleNamespace as NS
+        from unittest.mock import patch
+        from fault_injection.b3.component_registry import ComponentRegistry
+        ref=dict(path='rope.py',sha256='a'*64)
+        proof=dict(producer='qkv',consumers=['q','k'],boundary='parent.forward',binding='after_load',recovery='private',source_evidence=[ref])
+        shared=object();p0=NS(rotary_emb=shared);p1=NS(rotary_emb=shared)
+        model=NS(named_modules=lambda:[('a',p0),('b',p1)])
+        registry=ComponentRegistry('x',model=model)
+        with patch.object(registry,'role',return_value={'protocols':[proof]}),patch.object(registry,'source',return_value=ref):
+            good=registry.preflight({'scope':'attention.rope'},[('a.rotary_emb',shared),('b.rotary_emb',shared)])
+            self.assertTrue(good['eligible_for_role_trial'])
+            bad=registry.preflight({'scope':'attention.rope'},[('a.rotary_emb',shared),('a.rotary_emb',shared)])
+            self.assertIn('unique_boundary',bad['missing'])
+            p1.rotary_emb=object()
+            bad=registry.preflight({'scope':'attention.rope'},[('a.rotary_emb',shared),('b.rotary_emb',shared)])
+            self.assertIn('unique_boundary',bad['missing'])
+            other=registry.preflight({'scope':'decoder.logits'},[('a',shared),('b',shared)])
+            self.assertIn('unique_boundary',other['missing'])
+
+    def test_sampling_uses_real_lm_head_shard_not_sampler_attributes(self):
+        from types import SimpleNamespace as NS
+        from unittest.mock import Mock
+        from fault_injection.b3.sharding_facts import collect
+        sampler=object()
+        head=NS(org_vocab_size=19,shard_indices=NS(org_vocab_start_index=10,org_vocab_end_index=20))
+        registry=NS(bind=Mock(return_value={'source':'reviewed'}))
+        r=NS(rank=5,group=NS(members=(3,5)),runner=NS(sampler=sampler),
+             model=NS(lm_head=head),modules={'lm_head':head},component_registry=registry)
+        d=dict(sharding='vocabulary',scope='sampler.exponential_noise')
+        result=collect(r,d,[('@runner.sampler',sampler)])['sites']['@runner.sampler']
+        self.assertEqual((result['start'],result['end']),(10,19))
+        self.assertEqual(result['producer_site'],'lm_head')
+        self.assertEqual(result['operand_layout'],'gathered_vocabulary_noise')
+        registry.bind.assert_called_once_with('decoder.logits',head)
+        with self.assertRaisesRegex(ValueError,'SAMPLER_IDENTITY'):collect(r,d,[('@runner.sampler',object())])

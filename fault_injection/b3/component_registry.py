@@ -63,9 +63,18 @@ class ComponentRegistry:
             from .shared_prepared_runtime import groups
             names={name for name,_ in pairs}
             sharing=all(not (names & set(p['consumers'])) or set(p['consumers'])<=names for p in groups(self.model,self))
+        unique=bool(pairs) and len({id(obj) for _,obj in pairs})==len(pairs)
+        if role=='attention.rope':
+            # Cached rotary objects may be shared. The reviewed injector pins
+            # distinct attention-parent forwards, not the shared cache object.
+            modules=dict(self.model.named_modules()) if self.model is not None else {}
+            parents=[modules.get(path.rsplit('.',1)[0]) for path,_ in pairs]
+            unique=bool(pairs) and len({id(parent) for parent in parents})==len(pairs) and all(
+                parent is not None and getattr(parent,'rotary_emb',None) is obj
+                for parent,(_,obj) in zip(parents,pairs))
         result=from_protocols(definition,rule,model_evidence=model_refs,
             patterns=patterns_for_role(role),adapters=ADAPTERS,sharing_proven=sharing,
-            targets_unique=bool(pairs) and len({id(obj) for _,obj in pairs})==len(pairs),
+            targets_unique=unique,
             model_wiring=rule.get('model_wiring'))
         return result
 
