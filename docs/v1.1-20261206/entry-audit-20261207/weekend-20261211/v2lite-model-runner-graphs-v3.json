@@ -1,0 +1,429 @@
+{
+  "status": "SOURCE_GRAPH_NOT_PREDICTION",
+  "artifact_metadata": {
+    "model_path": "/home/haoran/models/DeepSeek-V2-Lite-W8A8",
+    "exists": true,
+    "files": [
+      {
+        "name": ".download.log",
+        "size": 900156
+      },
+      {
+        "name": ".download_source_manifest.json",
+        "size": 3443
+      },
+      {
+        "name": ".download_verification.json",
+        "size": 3196
+      },
+      {
+        "name": ".msc",
+        "size": 1249
+      },
+      {
+        "name": ".mv",
+        "size": 36
+      },
+      {
+        "name": "README.md",
+        "size": 1429
+      },
+      {
+        "name": "config.json",
+        "size": 1657
+      },
+      {
+        "name": "configuration.json",
+        "size": 48
+      },
+      {
+        "name": "configuration_deepseek.py",
+        "size": 10338
+      },
+      {
+        "name": "generation_config.json",
+        "size": 181
+      },
+      {
+        "name": "quant_model_description.json",
+        "size": 1155138
+      },
+      {
+        "name": "quant_model_weight_w8a8_dynamic-00001-of-00004.safetensors",
+        "size": 5366764280
+      },
+      {
+        "name": "quant_model_weight_w8a8_dynamic-00002-of-00004.safetensors",
+        "size": 5368233168
+      },
+      {
+        "name": "quant_model_weight_w8a8_dynamic-00003-of-00004.safetensors",
+        "size": 5368233688
+      },
+      {
+        "name": "quant_model_weight_w8a8_dynamic-00004-of-00004.safetensors",
+        "size": 1111707400
+      },
+      {
+        "name": "quant_model_weight_w8a8_dynamic.safetensors.index.json",
+        "size": 1873247
+      },
+      {
+        "name": "tokenization_deepseek_fast.py",
+        "size": 1368
+      },
+      {
+        "name": "tokenizer.json",
+        "size": 4607451
+      },
+      {
+        "name": "tokenizer_config.json",
+        "size": 1279
+      }
+    ],
+    "metadata": {
+      "config.json": {
+        "sha256": "229913ea2a346ccdb571bb3cb23414ca3a0ee1a9455fe88a15a5788bc837cb75"
+      },
+      "quant_model_description.json": {
+        "sha256": "f798a018107d9c2e05ee6a488733d9d28157cf6bcbc8b6ea4bf7842b0bf819b9"
+      }
+    }
+  },
+  "archive_sha256": "227f8e1f3005294ab3e32ace4d34b7664a03eead6a5f829ade13cf6577d693a9",
+  "graphs": {
+    "026": {
+      "sha256": "a726f5e644f47a4358ffdbed4807cf3b3e804a596db5f2374db5a97ef15fbc6b",
+      "calls": 7311,
+      "classes": 209,
+      "source_files": 290,
+      "implementation": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM",
+      "registry_candidates": [
+        {
+          "implementation": "vllm.model_executor.models.deepseek_v2:DeepseekV2ForCausalLM",
+          "origin": "upstream",
+          "conditions": [],
+          "activation": [],
+          "path": "vllm/model_executor/models/registry.py",
+          "sha256": "27f6675a032ba82780c4b6038c05e6aad3988879b44f3582f6d5a273847da2f0",
+          "resolution": {
+            "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM",
+            "module": "vllm.model_executor.models.deepseek_v2",
+            "local_name": "DeepseekV2ForCausalLM",
+            "kind": "ClassDef",
+            "status": "RESOLVED_SOURCE",
+            "path": "vllm/model_executor/models/deepseek_v2.py",
+            "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+            "line": 1783,
+            "end_line": 1909
+          }
+        }
+      ],
+      "model_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1783,
+          "end_line": 1909,
+          "excerpt_sha256": "6b0af697c69083082418fca6a43b6fe63524a2cdad3dfd334cae64044f870913"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1796,
+          "end_line": 1845,
+          "excerpt_sha256": "4b794a2d5ca77dd3f7f5039d8929b197e7940932aac3a3aeaa8edadacc56719d"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1888,
+          "end_line": 1893,
+          "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+        }
+      ],
+      "unresolved": [
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "torch.nn.Module",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "typing.Protocol",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "torch.nn.Identity",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "torch.nn.Parameter",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "abc.ABC",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "typing.NamedTuple",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "enum.Enum",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "AttentionMetadataBuilder[GDNAttentionMetadata]",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "VllmModel[T_co]",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "Protocol[T_co]",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "GRAPH_CLASS_BUDGET",
+          "remaining_symbols": [
+            "abc.ABC",
+            "msgspec.Struct",
+            "torch.nn.Module",
+            "typing.NamedTuple",
+            "vllm.compilation.breakable_cudagraph.BreakableCUDAGraphCapture",
+            "vllm.compilation.breakable_cudagraph._BreakableEntry",
+            "vllm.compilation.cuda_graph.CUDAGraphEntry",
+            "vllm.compilation.passes.inductor_pass.CallableInductorPass",
+            "vllm.compilation.passes.inductor_pass.InductorPass",
+            "vllm.config.compilation.PassConfig",
+            "vllm.config.kv_transfer.KVTransferConfig",
+            "vllm.config.utils.Range",
+            "vllm.distributed.eplb.eplb_communicator.EplbCommunicator",
+            "vllm.distributed.eplb.eplb_communicator.TorchDistGlooStagedEplbCommunicator",
+            "vllm.distributed.eplb.eplb_communicator.TorchDistNcclEplbCommunicator",
+            "vllm.distributed.eplb.eplb_state.EplbLayerState",
+            "vllm.distributed.eplb.eplb_state.EplbModelState",
+            "vllm.distributed.eplb.eplb_state.EplbStats",
+            "vllm.distributed.parallel_state.GroupCoordinator",
+            "vllm.forward_context.DPMetadata",
+            "vllm.forward_context.ForwardContext",
+            "vllm.lora.worker_manager.WorkerLoRAManager",
+            "vllm.model_executor.layers.quantization.input_quant_fp8.QuantFP8",
+            "vllm.model_executor.layers.quantization.utils.quant_utils.GroupShape",
+            "vllm.model_executor.models.deepseek_v2.DeepseekV32IndexerCache",
+            "vllm.model_executor.offloader.prefetch.StaticBufferPool",
+            "vllm.model_executor.offloader.prefetch._ModuleOffloader",
+            "vllm.utils.torch_utils.LayerName",
+            "vllm.v1.outputs.LogprobsLists",
+            "vllm.v1.pool.metadata.PoolingCursor",
+            "vllm.v1.sample.logits_processor.interface.BatchUpdate",
+            "vllm.v1.worker.block_table.BlockTable",
+            "vllm.v1.worker.encoder_cudagraph.BudgetGraphMetadata",
+            "vllm.v1.worker.gpu_ubatch_wrapper.CUDAGraphMetaData",
+            "vllm.v1.worker.gpu_ubatch_wrapper.SMControlContextManager",
+            "vllm.v1.worker.gpu_ubatch_wrapper.UbatchMetadata",
+            "vllm_ascend.attention.attention_mask.AttentionMaskBuilder",
+            "vllm_ascend.model_executor.offloader.prefetch._ModuleOffloader",
+            "vllm_ascend.spec_decode.utils.SlidingWindowAdapter",
+            "vllm_ascend.worker.block_table.BlockTable"
+          ]
+        }
+      ],
+      "semantic_joins": "PENDING_SOURCE_REVIEW"
+    },
+    "qwen4": {
+      "sha256": "80da417c63575637f4c602229537422ed19cbb79dae839bd176ee1589516a42d",
+      "calls": 5730,
+      "classes": 207,
+      "source_files": 331,
+      "implementation": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM",
+      "registry_candidates": [
+        {
+          "implementation": "vllm.model_executor.models.deepseek_v2:DeepseekV2ForCausalLM",
+          "origin": "upstream",
+          "conditions": [],
+          "activation": [],
+          "path": "vllm/model_executor/models/registry.py",
+          "sha256": "73b8092fbbda99fe0a743ebcd5c091f529dff77c3587aab3c6e4266ee27ca3f6",
+          "resolution": {
+            "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM",
+            "module": "vllm.model_executor.models.deepseek_v2",
+            "local_name": "DeepseekV2ForCausalLM",
+            "kind": "ClassDef",
+            "status": "RESOLVED_SOURCE",
+            "path": "vllm/model_executor/models/deepseek_v2.py",
+            "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+            "line": 1801,
+            "end_line": 1932
+          }
+        }
+      ],
+      "model_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1801,
+          "end_line": 1932,
+          "excerpt_sha256": "11ead5b988e4ae56604e18a8e8bd4bc2702dc471f8fe13b14e3962a32965f718"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1814,
+          "end_line": 1868,
+          "excerpt_sha256": "17a2aca3c9e574057ed5c31267dda0d766e7881ec7d5593dff532a3b2d0e6229"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.compute_logits",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1911,
+          "end_line": 1916,
+          "excerpt_sha256": "4ca44da9e3b22f1535f767bfbf9d4dd96ede35b77f44c220ab3dce724300ff9e"
+        }
+      ],
+      "unresolved": [
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "torch.nn.Module",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "typing.Protocol",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "torch.nn.Identity",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "torch.nn.Parameter",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "CLASS_RESOLUTION_INCOMPLETE",
+          "resolution": {
+            "symbol": "abc.ABC",
+            "status": "SOURCE_NOT_IN_SNAPSHOT"
+          }
+        },
+        {
+          "reason": "GRAPH_CLASS_BUDGET",
+          "remaining_symbols": [
+            "abc.ABC",
+            "msgspec.Struct",
+            "typing.NamedTuple",
+            "typing.Protocol",
+            "vllm.compilation.breakable_cudagraph.BreakableCUDAGraphWrapper",
+            "vllm.distributed.aux_output_connector.connector.AuxRequestOutput",
+            "vllm.distributed.aux_output_connector.routed_experts.RoutedExpertsBuffer",
+            "vllm.distributed.aux_output_connector.store.BackgroundBlockObjectStore",
+            "vllm.distributed.aux_output_connector.store.BlockObjectStore",
+            "vllm.distributed.aux_output_connector.worker.PendingAuxOutput",
+            "vllm.distributed.aux_output_connector.worker._WorkerRequestState",
+            "vllm.distributed.eplb.eplb_communicator.NixlEplbCommunicator",
+            "vllm.distributed.eplb.eplb_communicator.SymmMemEplbCommunicator",
+            "vllm.distributed.eplb.eplb_communicator.TorchDistGlooStagedEplbCommunicator",
+            "vllm.distributed.eplb.eplb_communicator.TorchDistNcclEplbCommunicator",
+            "vllm.distributed.eplb.eplb_communicator.TorchDistXCCLStagedEplbCommunicator",
+            "vllm.distributed.eplb.eplb_state.EplbLayerState",
+            "vllm.distributed.eplb.eplb_state.EplbModelState",
+            "vllm.distributed.eplb.eplb_utils.CpuGpuEvent",
+            "vllm.distributed.eplb.policy.AbstractEplbPolicy",
+            "vllm.distributed.eplb.policy.abstract.AbstractEplbPolicy",
+            "vllm.distributed.eplb.policy.abstract.EplbStats",
+            "vllm.lora.worker_manager.WorkerLoRAManager",
+            "vllm.model_executor.layers.fused_moe.routed_experts_capturer.RoutedExpertsCapturer",
+            "vllm.model_executor.models.interfaces_base.VllmModel",
+            "vllm.model_executor.offloader.prefetch.StaticBufferPool",
+            "vllm.model_executor.offloader.prefetch._ModuleOffloader",
+            "vllm.multimodal.cache.base.MultiModalProcessorOnlyCache",
+            "vllm.utils.extensible_tensor._VirtualBuffer",
+            "vllm.v1.attention.backends.mamba_attn.BaseMambaAttentionMetadata",
+            "vllm.v1.core.single_type_kv_cache_manager._HiSparseAuxiliaryManager",
+            "vllm.v1.kv_cache_interface.KVCacheSpec",
+            "vllm.v1.outputs.AsyncModelRunnerOutput",
+            "vllm.v1.outputs.KVConnectorOutput",
+            "vllm.v1.outputs.LogprobsLists",
+            "vllm.v1.pool.metadata.PoolingCursor",
+            "vllm.v1.serial_utils.PydanticMsgspecMixin",
+            "vllm.v1.watermarking.prfs.base.WatermarkPRF",
+            "vllm.v1.watermarking.watermarker.DraftContextState",
+            "vllm.v1.worker.gpu.attn_utils.FastPrefillBatchMetadata",
+            "vllm.v1.worker.gpu.buffer_utils.UvaBuffer",
+            "vllm.v1.worker.gpu.buffer_utils.UvaBufferPool",
+            "vllm.v1.worker.gpu.cudagraph_utils.AttentionState",
+            "vllm.v1.worker.gpu.cudagraph_utils.BatchExecutionDescriptor",
+            "vllm.v1.worker.gpu.mm.rope.RopeState",
+            "vllm.v1.worker.gpu.model_states.interface.ModelSpecificAttnMetadata",
+            "vllm.v1.worker.gpu.model_states.interface.ModelState",
+            "vllm.v1.worker.gpu.model_states.mm_pruning.MultiModalPruner",
+            "vllm.v1.worker.gpu.model_states.prompt_embeds.PromptEmbedsState",
+            "vllm.v1.worker.gpu.sample.logits_processor.interface.LogitsProcessor",
+            "vllm_ascend.ascend_config.StairConfig",
+            "vllm_ascend.distributed.eplb.eplb_communicator.AscendHixlEplbCommunicator",
+            "vllm_ascend.distributed.eplb.eplb_communicator._HixlSession",
+            "vllm_ascend.distributed.eplb.placement.PlacementExporter",
+            "vllm_ascend.distributed.eplb.policy.PreparedLoadStats",
+            "vllm_ascend.distributed.eplb.policy.stair.LayerPlan",
+            "vllm_ascend.distributed.eplb.policy.stair.PlacementImbalance",
+            "vllm_ascend.distributed.eplb.policy.stair.PlacementPlan",
+            "vllm_ascend.distributed.eplb.policy.stair.StairPlan",
+            "vllm_ascend.distributed.eplb.policy.stair._PlacementDecision",
+            "vllm_ascend.model_executor.offloader.prefetch._ModuleOffloader",
+            "vllm_ascend.patch.worker.patch_uva.UvaBufferWrapper"
+          ]
+        }
+      ],
+      "semantic_joins": "PENDING_SOURCE_REVIEW"
+    }
+  },
+  "graph_does_not_imply_semantic_support": true,
+  "qualification_granted": false
+}

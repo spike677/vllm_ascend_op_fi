@@ -21,7 +21,8 @@ def augment(image, roles, declarations):
                                          'glm-activation-semantic-review-v3.json','glm-kv-semantic-review-v3.json',
                                          'glm-head-semantic-review-v3.json','glm-attention-semantic-review-v3.json',
                                          'glm-sampling-semantic-review-v3.json','glm-native-kv-semantic-review-v3.json',
-                                         'glm-last-projection-semantic-review-v3.json')]
+                                         'glm-last-projection-semantic-review-v3.json',
+                                         'v2lite-head-semantic-review-v3.json','v2lite-norm-semantic-review-v3.json')]
     review_paths=[p for p in review_paths if p.exists()]
     if not review_paths:return {}
     contracts={r['id']:r for r in json.loads((folder/'boundary-contracts-v3.json').read_bytes())['contracts']}
@@ -72,7 +73,7 @@ def augment(image, roles, declarations):
             runtime_requirements=[],source_review_sha256=hashlib.sha256(review_path.read_bytes()).hexdigest(),
             binding_scope=review['selection'],qualification_granted=False)
         if review.get('runtime_requirement'):
-            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling','glm_native_vtail','glm_last_projection')
+            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling','glm_native_vtail','glm_last_projection','ordinary_standard_head','mla_decoder_norm')
             proof['runtime_requirements']=[review['runtime_requirement']]
         if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.full_attention_backend') or review.get('runtime_requirement') in ('glm_native_vtail','glm_last_projection'):
             components={b['component'] for b in review['boundaries'].values()}
@@ -114,6 +115,13 @@ def augment(image, roles, declarations):
                 reviewed_internal_names=sorted(variants),protocols=list(protocols.values()),
                 variant_wiring={n:dict(p,reviewed_internal_names=[n]) for n,p in sorted(variants.items())})
         current=declarations.setdefault(model,{})
-        assert role not in current,'V3_OVERWRITE_EXISTING_REVIEW'
+        if role in current:
+            # Replace only these explicitly re-reviewed M1 chains, recording
+            # their identity. Other role proofs must never be overwritten.
+            assert model=='vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM'
+            assert role in ('decoder.lm_head','decoder.logits','decoder.input_and_post_attention_norm')
+            assert 'source_review_sha256' not in current[role] and 'variant_wiring' not in current[role]
+            from framework_analysis.composition_v3 import digest
+            proof['supersedes_m1_wiring_sha256']=digest(current[role])
         current[role]=proof
     return sources

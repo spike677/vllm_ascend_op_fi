@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T13:17:21.056665+00:00",
+  "updated_at": "2026-12-11T13:41:23.671958+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "IN_PROGRESS",
@@ -12,7 +12,7 @@
     "last_window": "w63",
     "next_stage": "QSA main and indexer KV source review"
   },
-  "C2": "PENDING",
+  "C2": "CONTROL_TOPOLOGY_CPU_PASSED_REMAINING_IN_PROGRESS",
   "C3": "PENDING",
   "D": "WAIT_A4",
   "E": {
@@ -101,7 +101,23 @@
     "glm_last_projection_variants": 1,
     "last_projection_runtime_commit": "9fde45d3812997ec312723e0ba3ef2df9d062eab",
     "full_cpu": 1018,
-    "full_cpu_skips": 4
+    "full_cpu_skips": 4,
+    "v2lite": {
+      "compiled": {
+        "026": 36,
+        "qwen4": 37
+      },
+      "total_per_image": 67,
+      "positive_variants": 8,
+      "negative_counts": {
+        "026": 28,
+        "qwen4": 29
+      },
+      "runtime_commit": "9d246816b854b705138d9c02ea9a0afc8cc68471",
+      "cpu": 1033,
+      "cpu_skips": 4,
+      "frozen": false
+    }
   },
   "matmul_fix": {
     "commit": "64aa01553",
@@ -130,5 +146,11 @@
     "originals_verified": true,
     "independent_review": true,
     "window_closed": true
+  },
+  "C2_control": {
+    "source_commit": "4621931559f5ac0750aa4a432e34f75aa245183d",
+    "cpu": 1026,
+    "skipped": 4,
+    "npu": "PENDING_DUAL_IMAGE_REGRESSION"
   }
 }
