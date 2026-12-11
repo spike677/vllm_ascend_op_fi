@@ -1,0 +1,64 @@
+{
+  "status": "PASSED",
+  "cases": [
+    {
+      "exit_code": 0,
+      "seconds": 9.677445508976234,
+      "timed_out": false,
+      "tokens": 4680,
+      "model": "v2lite",
+      "image": "026",
+      "proof_manifest_sha256": "428a41090ed4ad31da65df76c19dd379304db9837fc40950a409be5259052b98",
+      "token_ids_sha256": "58887b1531d2f09c8141d14a86ba35575680e3fa155692f1f2aa3849e7fd5b8b",
+      "config_sha256": "229913ea2a346ccdb571bb3cb23414ca3a0ee1a9455fe88a15a5788bc837cb75",
+      "vocabulary_size": 100002,
+      "prior_success_token_ids_unchanged": true
+    },
+    {
+      "exit_code": 0,
+      "seconds": 32.623783213988645,
+      "timed_out": false,
+      "tokens": 4680,
+      "model": "v2lite",
+      "image": "qwen4",
+      "proof_manifest_sha256": "b362b13711ac9b24367167339db5bd2d84291dfb89f9a957429dc48573a1e7d4",
+      "token_ids_sha256": "58887b1531d2f09c8141d14a86ba35575680e3fa155692f1f2aa3849e7fd5b8b",
+      "config_sha256": "229913ea2a346ccdb571bb3cb23414ca3a0ee1a9455fe88a15a5788bc837cb75",
+      "vocabulary_size": 100002,
+      "prior_success_token_ids_unchanged": true
+    },
+    {
+      "exit_code": 0,
+      "seconds": 10.781243417004589,
+      "timed_out": false,
+      "tokens": 4673,
+      "model": "glm",
+      "image": "026",
+      "proof_manifest_sha256": "32de6c7a373cf23fbbb5332539aaa678aea83f4a4672e63a4b96628eb16e4d40",
+      "token_ids_sha256": "579420e87fe29834264892f094317e7e14c6152b0c822df2f1d1fb45c6fcf5c4",
+      "config_sha256": "98794d8150da03ca7baec63208584810d01caf43427e376071c00e770f4b4fa7",
+      "vocabulary_size": 151343
+    },
+    {
+      "exit_code": 0,
+      "seconds": 32.96257207400049,
+      "timed_out": false,
+      "tokens": 4673,
+      "model": "glm",
+      "image": "qwen4",
+      "proof_manifest_sha256": "1f5d8a6073fa210416a6cc55977536ee71c47b7456753e2e1a4148a9aa32fe7e",
+      "token_ids_sha256": "579420e87fe29834264892f094317e7e14c6152b0c822df2f1d1fb45c6fcf5c4",
+      "config_sha256": "98794d8150da03ca7baec63208584810d01caf43427e376071c00e770f4b4fa7",
+      "vocabulary_size": 151343,
+      "prior_success_token_ids_unchanged": true
+    }
+  ],
+  "cpu_tests": 10,
+  "tool_sha256": "c6c8a3333331315f37c87a9bb61cd58dd708418ceb4f304735a5886915aa0484",
+  "device_used": false,
+  "model_modified": false,
+  "first_failure": "GLM 026 validator called expensive tokenizer.__len__ once per token",
+  "diagnostic": "r2 repeated faulthandler traces at tokenization_utils_tokenizers.py:654 __len__; timeout 180 seconds; own container stopped, no deletion",
+  "fix": "Read vocabulary size once; same bounds and all token IDs unchanged",
+  "diagnostic_manifest_sha256": "bec682b5438d6824fbd422b7504956061e80ee13872803db5097f097341bd0b4"
+}

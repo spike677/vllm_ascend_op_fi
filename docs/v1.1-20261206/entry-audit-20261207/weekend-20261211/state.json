@@ -1408,7 +1408,7 @@
     ]
   },
   "w77": {
-    "status": "PREPARING",
+    "status": "FAILED_BEFORE_INJECTION",
     "profile": "026",
     "model": "qwen38",
     "prefix_caching": true,
@@ -1416,6 +1416,22 @@
       "weight.requant_bias",
       "norm.output_gain",
       "logits.random"
-    ]
+    ],
+    "controller_pid": 393512,
+    "candidate": "p3-core-attention-effects-20261212",
+    "reason": "1421-token probe below actual 1536-token cache block",
+    "closed": true,
+    "local_isolation_removed": true
+  },
+  "D_tokenizer_preflight": {
+    "status": "PASSED_DEVICELESS_FOUR_CASES",
+    "cpu_tests": 10,
+    "report": "d-model-tokenizers-20261212.json"
+  },
+  "w78": {
+    "status": "PREPARING",
+    "line": "026 prefix first reasoned retry",
+    "candidate": "p3-core-attention-effects-20261212",
+    "product_changed": false
   }
 }

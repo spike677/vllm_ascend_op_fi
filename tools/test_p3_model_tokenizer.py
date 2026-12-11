@@ -3,11 +3,16 @@ from pathlib import Path
 from p3_model_tokenizer import prepare,sha
 
 class Tokenizer:
-    def __init__(self,tokens):self.tokens=tokens
+    def __init__(self,tokens):self.tokens=tokens;self.length_calls=0
     def encode(self,text,add_special_tokens):assert text=='same source text' and add_special_tokens;return self.tokens
-    def __len__(self):return 128
+    def __len__(self):self.length_calls+=1;return 128
 
 class Tests(unittest.TestCase):
+    def test_vocabulary_size_read_once_not_once_per_token(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model,root=self.fixture(tmp);tokenizer=Tokenizer([7]*4200)
+            prepare(model,root,lambda *a,**k:tokenizer)
+            self.assertEqual(tokenizer.length_calls,1)
     def fixture(self,tmp):
         root=Path(tmp)/'evidence';root.mkdir();model=Path(tmp)/'model';model.mkdir()
         (model/'config.json').write_text('{}');(model/'tokenizer.json').write_text('{}')

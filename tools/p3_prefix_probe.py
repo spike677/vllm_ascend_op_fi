@@ -1,5 +1,5 @@
 """Non-injected business requests prove prefix reuse and post-clean invalidation."""
-import json
+import json,re
 from pathlib import Path
 from p3_live_checks import actual_members,audit_members
 
@@ -14,11 +14,17 @@ def run(w,m,root,phase):
     root=Path(root)
     if phase=='before':
         body=dict(model='acceptance',prompt='C3 prefix-cache boundary check. '+
-            'The archive contains a blue notebook and a red pencil. '*128+
+            'The archive contains a blue notebook and a red pencil. '*512+
             'Reply with the word blue.',max_tokens=4,temperature=0,seed=42)
+        blocks=[int(v) for v in re.findall(r'Setting attention block size to (\d+) tokens',(root/'server.log').read_text(errors='replace'))]
+        assert blocks,'C3_PREFIX_ACTUAL_BLOCK_SIZE_MISSING'
+        tokenized=w.request('/tokenize',dict(model='acceptance',prompt=body['prompt'],add_special_tokens=True),timeout=60)
+        w.save('prefix-business-tokenize.json',tokenized)
+        count=tokenized['count'];block=max(blocks)
+        assert type(count) is int and count==len(tokenized['tokens']) and 2*block<count<=8188,'C3_PREFIX_PROMPT_BLOCK_OR_CONTEXT'
         first=w.request('/v1/completions',body,timeout=180)
         second=w.request('/v1/completions',body,timeout=180)
-        record=dict(injection=False,request=body,responses=[first,second],cached_tokens=[cached(first),cached(second)])
+        record=dict(injection=False,request=body,responses=[first,second],cached_tokens=[cached(first),cached(second)],prompt_tokens=count,block_size=block)
         w.save('prefix-business-before.json',record)
         assert record['cached_tokens'][1]>0,'C3_PREFIX_REUSE_NOT_OBSERVED'
     else:
