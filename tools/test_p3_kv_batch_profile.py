@@ -9,7 +9,7 @@ from p3_role_profiles import configure
 
 class Tests(unittest.TestCase):
     def test_only_selected_key_quant_uses_original_b8(self):
-        selected=['kv.key_quant.int4.head_post']
+        selected=['kv.key_quant.int4.head_post','kv.key_quant.int4.token_post']
         registry=REGISTRY['recipes']
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)

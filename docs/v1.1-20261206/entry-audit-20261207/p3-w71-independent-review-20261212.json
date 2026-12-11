@@ -1,0 +1,57 @@
+{
+  "window": "w71",
+  "source_manifest_sha256": "17effe9216284ce945741c75138345a79c9e7ea57fbc577a41429b8b0413c7af",
+  "candidate": "p3-core-c2-kv-r1-20261212",
+  "context": {
+    "profile": "026",
+    "model": "qwen38",
+    "criteria": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+    "files": {
+      "installed-identity.json": {
+        "sha256": "298f41228cd8cf5fcdc999ff3e03d41471f81f9691b18f4f3b2dfc5055d27d9f",
+        "archive_path": "installed-identity.json"
+      },
+      "launch.json": {
+        "sha256": "4df59da41e95e1e7e52a9215248a70a69a55796b5c7e5007ac30466931c4afcc",
+        "archive_path": "launch.json"
+      },
+      "validation.json": {
+        "sha256": "7fbccd9942cd2c7b68266834e1c84ee65ef97e45e333af8e6883f77b966716d9",
+        "archive_path": "validation.json"
+      },
+      "controller-identity.json": {
+        "sha256": "994b10ff17bded70f0b98c13ca6922a131fc54be7de18bd6b523b33d3b1992cd",
+        "archive_path": "controller-identity.json"
+      },
+      "actual-workers.json": {
+        "sha256": "00359b4bf81a80ecc78578f2687e93e22b0ea7be703790e093cf873cabc54657",
+        "archive_path": "actual-workers.json"
+      }
+    },
+    "request_set": "installed validation.json per recipe; not interchangeable with historical daily 16-request cycles"
+  },
+  "roles": {
+    "results": [],
+    "coverage_kind": "INTERRUPTED_ROLE_WINDOW",
+    "remaining_roles": {},
+    "qualification_granted": false
+  },
+  "qualification_granted": false,
+  "status": "INTERRUPTED_PARTIAL_EVIDENCE",
+  "first_error": "RuntimeError:P3_TRIAL_RECOVERY_UNAVAILABLE:EngineCore encountered an issue. See stack trace (above) for the root cause.",
+  "role_executed_count": 1,
+  "role_passed_count": 0,
+  "not_passed": [
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "public_name": "kv.key_quant.int4.head_post",
+      "exit_code": 5,
+      "code": "EngineCore encountered an issue. See stack trace (above) for the root cause.",
+      "recovery_required": true,
+      "receipt_sha256": "a742d5e581cb5bad6d7f1695bbcecff6f2ba2e20564255cda46cc1c70a355c3c",
+      "status": "NOT_PASSED"
+    }
+  ],
+  "final_service_recovery_proven": false,
+  "remaining_execution_required": true
+}

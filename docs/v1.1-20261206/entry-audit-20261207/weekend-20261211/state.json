@@ -1,11 +1,11 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T18:22:44.768784+00:00",
+  "updated_at": "2026-12-11T19:16:34.664962+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
-  "A2": "IN_PROGRESS",
-  "A3": "CALIBRATION_IN_PROGRESS_QSA_BRANCH_REFUSALS_UNATTRIBUTED",
-  "A4": "IDENTITIES_CORRECTED_V41_GLM51_SEMANTIC_REVIEWS_PENDING_NOT_FROZEN",
+  "A2": "COMPLETED_SHARED_V3_GATE",
+  "A3": "ATTRIBUTED_EXCEPT_THREE_INCOMPLETE_QWEN4_ORIGINALS",
+  "A4": "FROZEN_PROSPECTIVE_V3",
   "A5": "PENDING",
   "B": {
     "status": "IN_PROGRESS",
@@ -37,7 +37,7 @@
   },
   "C2": "CONTROL_TOPOLOGY_CPU_PASSED_REMAINING_IN_PROGRESS",
   "C3": "IN_PROGRESS",
-  "D": "WAIT_A4",
+  "D": "A4_PREREQUISITE_MET_WAIT_C2_C3_ORDER",
   "E": {
     "status": "030_POST2_A3_PULL_TIMEOUT_NO_DELETION",
     "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a3-r1",
@@ -882,13 +882,13 @@
       "V3_SOURCE_NEGATIVE": 1
     },
     "qwen4/qwen4": {
-      "named_observations": 22,
+      "named_observations": 34,
       "INCOMPLETE_OBSERVATION": 3,
-      "V3_SOURCE_JOIN": 17,
-      "inherited_gate_contradictions": 13,
-      "v3_calibration_complete": 12,
+      "V3_SOURCE_JOIN": 29,
+      "inherited_gate_contradictions": 25,
+      "v3_calibration_complete": 31,
       "OBSERVED_OPEN": 6,
-      "OBSERVED_CLOSED_BEFORE_WRITE": 13,
+      "OBSERVED_CLOSED_BEFORE_WRITE": 25,
       "LEGACY_SHARED_M1_NOT_V3_SEMANTIC_JOIN": 5,
       "V3_SOURCE_NEGATIVE": 5
     }
@@ -1010,11 +1010,17 @@
     "model": "qwen38",
     "controller_sha256": "895df3823de4fe8d4a3d80a260c82bd319314c81cfe9bb42fb515a0b07f292bc",
     "source_manifest_sha256": "c3596ff8b38a3fd0fad51aaee5d0bde9e4dc5386ad3186cc181962e9f276caa4",
-    "status": "STARTING",
+    "status": "FAILED_ENGINE_EXIT",
     "validation_line": "C2_KV_MULTI_REQUEST_026_INITIAL",
-    "window_closed": false,
-    "isolation_removed": false,
-    "qualification_granted": false
+    "window_closed": true,
+    "isolation_removed": true,
+    "qualification_granted": false,
+    "elapsed_seconds": 423.2514592310181,
+    "recovery_proven": false,
+    "reason": "B3_KV_REAL_CACHE_CONSUMER_MISSING at actual before_free on both ranks; engine exited",
+    "review_sha256": "b5158ceaa7177b95c7d2869df284119c84ff00716cfd81837aec19de3192f49e",
+    "source_fix_candidate": "4d1a5c81",
+    "retry_allowed": true
   },
   "a4_final_candidate": {
     "candidate": "p3-core-a4-final-20261212",
@@ -1034,6 +1040,245 @@
         "skipped": 0
       }
     },
+    "qualification_granted": false
+  },
+  "A4_freeze": {
+    "path": "docs/v1.1-20261206/entry-audit-20261207/composition-predictions-v3-20261212",
+    "commit": "dec3d2d89",
+    "source_commit": "35dd10806a131f0cc3c097d0c7aa8d8b0f8fb493",
+    "manifest_sha256": "9e72554d3a7b2f16920d43f85980a396555b532f654f6013f8f411f13576c3d4",
+    "models": [
+      {
+        "model": "glm",
+        "image": "026",
+        "total": 67,
+        "counts": {
+          "EXPECTED_OPEN": 36,
+          "EXPECTED_CLOSED": 31
+        },
+        "unknown_fraction": 0.0,
+        "freeze_threshold_passed": true
+      },
+      {
+        "model": "glm",
+        "image": "qwen4",
+        "total": 67,
+        "counts": {
+          "EXPECTED_OPEN": 35,
+          "EXPECTED_CLOSED": 32
+        },
+        "unknown_fraction": 0.0,
+        "freeze_threshold_passed": true
+      },
+      {
+        "model": "v2lite",
+        "image": "026",
+        "total": 67,
+        "counts": {
+          "EXPECTED_OPEN": 36,
+          "EXPECTED_CLOSED": 31
+        },
+        "unknown_fraction": 0.0,
+        "freeze_threshold_passed": true
+      },
+      {
+        "model": "v2lite",
+        "image": "qwen4",
+        "total": 67,
+        "counts": {
+          "EXPECTED_OPEN": 35,
+          "EXPECTED_CLOSED": 32
+        },
+        "unknown_fraction": 0.0,
+        "freeze_threshold_passed": true
+      },
+      {
+        "model": "glm51",
+        "image": "026",
+        "total": 67,
+        "counts": {
+          "EXPECTED_OPEN": 8,
+          "EXPECTED_CLOSED": 59
+        },
+        "unknown_fraction": 0.0,
+        "freeze_threshold_passed": true
+      },
+      {
+        "model": "glm51",
+        "image": "qwen4",
+        "total": 67,
+        "counts": {
+          "EXPECTED_OPEN": 7,
+          "EXPECTED_CLOSED": 60
+        },
+        "unknown_fraction": 0.0,
+        "freeze_threshold_passed": true
+      },
+      {
+        "model": "deepseek_v41",
+        "image": "026",
+        "total": 67,
+        "counts": {
+          "EXPECTED_CLOSED": 67
+        },
+        "unknown_fraction": 0.0,
+        "freeze_threshold_passed": true
+      },
+      {
+        "model": "deepseek_v41",
+        "image": "qwen4",
+        "total": 67,
+        "counts": {
+          "EXPECTED_OPEN": 2,
+          "EXPECTED_CLOSED": 65
+        },
+        "unknown_fraction": 0.0,
+        "freeze_threshold_passed": true
+      }
+    ],
+    "qualification_granted": false,
+    "new_v2_glm_npu_windows_allowed": true
+  },
+  "C2_attention": {
+    "source_commit": "ee16f443",
+    "cpu_tests": 21,
+    "npu": "PENDING",
+    "scope": "Qwen attention output per-layer window/sink exclusion; unknown callable/shared cache and complete KV cohort remain guarded"
+  },
+  "C2_kv_retry_candidate": {
+    "candidate": "p3-core-c2-kv-r1-20261212",
+    "published": false,
+    "frozen": false,
+    "files": 626,
+    "source_manifest_sha256": "17effe9216284ce945741c75138345a79c9e7ea57fbc577a41429b8b0413c7af",
+    "wheel_sha256": "bc7a8680c26f2e8978b1e2db3b4f8a5b4971c9d55e48cd9ea34f489d73b83551",
+    "archive_sha256": "116a9008aa3b6eb01f64fb09722a4e264f8708f7e0fbc8c877f73f081f114093",
+    "source_commit": "4d1a5c81",
+    "cpu_tests": 1125,
+    "cpu_skips": 4,
+    "installed": {
+      "026": {
+        "status": "PASSED",
+        "sha256": "1a4ce376cdcd0f66e7eea8f497a43373a8551cb4598ce075b60f420e21e09139",
+        "base": 17,
+        "skipped": 0
+      },
+      "qwen4": {
+        "status": "PASSED",
+        "sha256": "ba993158b8bf96c36f771b919262107fb0bd8ed3c2fd3250d0963ab28690f283",
+        "base": 17,
+        "skipped": 0
+      }
+    }
+  },
+  "w71": {
+    "status": "FAILED",
+    "started_at": "2026-12-11T19:01:04.092350+00:00",
+    "container": "dcat-daily-w71",
+    "source_manifest_sha256": "17effe9216284ce945741c75138345a79c9e7ea57fbc577a41429b8b0413c7af",
+    "candidate": "p3-core-c2-kv-r1-20261212",
+    "profile": "026",
+    "model": "qwen38",
+    "window_closed": true,
+    "isolation_removed": true,
+    "max_window_seconds": 7200,
+    "fault_active": false,
+    "completed": [],
+    "failed_items": [],
+    "cards": [
+      2,
+      5
+    ],
+    "measure_validation4": false,
+    "group": "kv_batch",
+    "planned_names": [],
+    "remaining_names": [],
+    "heartbeat": "2026-12-11T19:08:03.436474+00:00",
+    "elapsed_seconds": 419.3441453569976,
+    "role_only": true,
+    "output_recovery_policy": "PLAN-v1.1: one warmup + three independent clean observations; no NLL interval",
+    "output_calibration": "performed by installed host before first injection; no extra cold-start requests",
+    "available_names": 39,
+    "step1_seconds": 343.5777085169975,
+    "phase": "role_trial",
+    "selected_role_names": [
+      "kv.key_quant.int4.head_post"
+    ],
+    "item": "kv.key_quant.int4.head_post",
+    "first_error": "RuntimeError:P3_TRIAL_RECOVERY_UNAVAILABLE:EngineCore encountered an issue. See stack trace (above) for the root cause.",
+    "ended_at": "2026-12-11T19:08:03.436448+00:00",
+    "validation_line": "C2_KV_MULTI_REQUEST_026_REASONED_RETRY",
+    "retry_of": "w70",
+    "qualification_granted": false
+  },
+  "C3_prefix": {
+    "status": "CPU_TARGETED_PASSED_NOT_NPU_VERIFIED",
+    "tests": 24,
+    "scope": "daily host; prefix cold validation and standard all-worker clean reset; persistent KV reuse remains rejected",
+    "source_commit": "ae67dfff",
+    "launcher_preflight": "PASSED_FLAG_ONLY_DIFFERENCE"
+  },
+  "C2_kv_final_candidate": {
+    "candidate": "p3-core-c2-final-20261212",
+    "published": false,
+    "frozen": false,
+    "files": 627,
+    "source_manifest_sha256": "5a0207053185406e93b74ed9385f6b90b317c3b2c427133cfcb40891e24113f4",
+    "wheel_sha256": "03f1411ee297e408ad3e158fbf34d7d3b0b0eaa24396a5aa32b08784d28a94af",
+    "archive_sha256": "01600f76c0a20761c0cb50b24914da6605f35ae4dc2280ba0da196a93ce5bdc8",
+    "source_commit": "e2fb7778edbb8d0d64e2be30eae64c8f8830eb22",
+    "cpu_tests": 1134,
+    "cpu_skips": 4,
+    "installed": {
+      "026": {
+        "status": "PASSED",
+        "base": 17,
+        "core": 314,
+        "skipped": 0,
+        "sha256": "995b5f21f3e9d838b1f498c9f9636c576f16c5ac5477cb5ded8ff5d0b352947c"
+      },
+      "qwen4": {
+        "status": "PASSED",
+        "base": 17,
+        "core": 314,
+        "skipped": 0,
+        "sha256": "543096461df04cf395673cdcfd224cbf7f3b0bd55d7405c7e879bf71901ba3b1"
+      }
+    },
+    "next_window": "w72",
+    "remaining_retries": 0,
+    "remaining_rebuilds": 0
+  },
+  "w72": {
+    "status": "STARTING",
+    "started_at": "2026-12-11T19:15:43.363495+00:00",
+    "container": "dcat-daily-w72",
+    "source_manifest_sha256": "5a0207053185406e93b74ed9385f6b90b317c3b2c427133cfcb40891e24113f4",
+    "candidate": "p3-core-c2-final-20261212",
+    "profile": "026",
+    "model": "qwen38",
+    "window_closed": false,
+    "isolation_removed": false,
+    "max_window_seconds": 7200,
+    "fault_active": false,
+    "completed": [],
+    "failed_items": [],
+    "cards": [
+      2,
+      5
+    ],
+    "measure_validation4": false,
+    "group": "kv_batch",
+    "planned_names": [],
+    "remaining_names": [],
+    "heartbeat": "2026-12-11T19:16:21.072335+00:00",
+    "elapsed_seconds": 37.70887942699483,
+    "role_only": true,
+    "validation_line": "C2_KV_MULTI_REQUEST_026_FINAL_REBUILD",
+    "rebuild_of": [
+      "w70",
+      "w71"
+    ],
     "qualification_granted": false
   }
 }

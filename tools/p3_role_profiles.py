@@ -43,7 +43,7 @@ def configure(root,records,registry,*,window_policy=False,selected_names=None,kv
             'b8' if entry['public_name']=='quant.batch_scale_crowding' else
             '8k' if entry['public_name']=='rope.position_clip' and '8k' in profiles else 'text')
     if kv_batch:
-        assert selected_names and set(selected_names)<= {'kv.key_quant.int4.head_post','kv.key_quant.fp8_coarse.token_post'},'C2_KV_BATCH_EXPLICIT_SCOPE'
+        assert selected_names and set(selected_names)<= {'kv.key_quant.int4.head_post','kv.key_quant.int4.token_post','kv.key_quant.fp8_coarse.token_post'},'C2_KV_BATCH_EXPLICIT_SCOPE'
         for name,entry in registry.items():
             if entry['public_name'] in selected_names:
                 definition,_=recipe(name)

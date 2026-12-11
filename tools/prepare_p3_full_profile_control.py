@@ -22,9 +22,9 @@ def main():
     parser.add_argument('--start',action='store_true');parser.add_argument('--measure',action='store_true');parser.add_argument('--names',nargs='+')
     parser.add_argument('--group',choices=['r1','variants','roles','isolated','kv_batch','weights','logits','communication','attention'],default='r1')
     parser.add_argument('--model',choices=['qwen38','qwen4','v2lite'],default='qwen38')
-    parser.add_argument('--candidate',default='p3-core-r3-20261210');args=parser.parse_args()
+    parser.add_argument('--prefix-cache',action='store_true');parser.add_argument('--candidate',default='p3-core-r3-20261210');args=parser.parse_args()
     if args.group=='kv_batch':
-        assert args.model=='qwen38' and args.names and set(args.names)<= {'kv.key_quant.int4.head_post','kv.key_quant.fp8_coarse.token_post'},'C2_KV_BATCH_EXPLICIT_SCOPE'
+        assert args.model=='qwen38' and args.names and set(args.names)<= {'kv.key_quant.int4.head_post','kv.key_quant.int4.token_post','kv.key_quant.fp8_coarse.token_post'},'C2_KV_BATCH_EXPLICIT_SCOPE'
     from p3_model_window import select
     select(args.model,args.profile,args.names)
     assert args.candidate not in ('p3-core-r7-20261210','p3-core-r7b-20261210','p3-core-r8c-20261210'),'WITHDRAWN_CANDIDATE'
@@ -108,11 +108,11 @@ else:p.write_text(json.dumps(overlay,indent=2)+'\\n')
 result=dict(prepared=True,home_free_bytes=shutil.disk_usage('/home').free,started=False)
 '''
     if args.start:
-        code+='window='+repr(args.window)+'; profile='+repr(args.profile)+'; measure='+repr(args.measure)+'; names='+repr(args.names)+'; model='+repr(args.model)+'\n'
+        code+='window='+repr(args.window)+'; profile='+repr(args.profile)+'; measure='+repr(args.measure)+'; names='+repr(args.names)+'; model='+repr(args.model)+'; prefix_cache='+repr(args.prefix_cache)+'\n'
         code+='''assert not (base/window).exists(),'WINDOW_EXISTS'
 with (controller/(window+'-controller.log')).open('x') as log:
- child=subprocess.Popen(['python3',str(controller/'daily_window.py'),window,profile,'measure' if measure else 'plain',','.join(names) if names else '',group,revision,candidate_manifest,model],stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
-result.update(started=True,controller_pid=child.pid,window=window,profile=profile,measure_validation4=measure,group=group,candidate=revision,model=model)
+ child=subprocess.Popen(['python3',str(controller/'daily_window.py'),window,profile,'measure' if measure else 'plain',','.join(names) if names else '',group,revision,candidate_manifest,model,'prefix' if prefix_cache else 'no-prefix'],stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+result.update(started=True,controller_pid=child.pid,window=window,profile=profile,measure_validation4=measure,group=group,candidate=revision,model=model,prefix_caching=prefix_cache)
 '''
     code+='result.update(controller_sha256='+repr(digest)+',source_manifest_sha256='+repr(MANIFEST)+')\n'
     code+='(controller/'+repr(args.window+'-launch.json')+').write_text(json.dumps(result,indent=2)+"\\n");print(json.dumps(result))'

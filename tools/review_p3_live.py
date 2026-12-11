@@ -41,7 +41,13 @@ def review_positions(reply,bindings,kind,members=(0,1)):
                 assert any(e.get('changed_elements',0)>0 for e in target.get('effect',[])),'ROLE_KV_EFFECT'
                 all_proofs=status['kv_restore_proofs'];proofs=[p for p in all_proofs if p['site']==r['site']]
                 assert status['kv_proof_records_dropped']==0 and status['kv_proof_records_total']==len(all_proofs),'ROLE_KV_PROOF_COVERAGE'
-                assert len(proofs)==r['applied'] and set(status['requests'])=={p['request_id'] for p in proofs},'ROLE_KV_WRITE_COVERAGE'
+                records=reply['inject'].get('verification',{}).get('ranks',[])
+                if records:
+                    from review_kv_frames import check
+                    check(records,status,r,proofs,members)
+                else:
+                    assert len(status['requests'])==1 and len(proofs)==r['applied'],'ROLE_KV_WRITE_COVERAGE'
+                assert set(status['requests'])=={p['request_id'] for p in proofs},'ROLE_KV_WRITE_COVERAGE'
                 for p in proofs:
                     assert p['generation'] and p['consumer_reads']>0 and p['bytes']>0,'ROLE_KV_READER'
                     assert p['boundary']=='ACTUAL_ENGINE_BEFORE_FREE' and len(p['before_sha256'])==64 and p['before_sha256']==p['restored_sha256'],'ROLE_KV_RESTORE'

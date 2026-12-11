@@ -80,7 +80,7 @@ def verify_cycle(stages,query,audits,group='r1',name=None,verification=None):
     assert sorted(r['rank'] for r in audits)==[0,1],'AUDIT_RANK_SET'
 
 
-def run(number, profile="qwen4", with_measure=False, requested_names=None, group='r1', revision='daily-r1-20261209', manifest=SHA, model='qwen38'):
+def run(number, profile="qwen4", with_measure=False, requested_names=None, group='r1', revision='daily-r1-20261209', manifest=SHA, model='qwen38', prefix_cache=False):
     global IMAGE,CANDIDATE,SHA
     require_revision=revision.replace("-","").isalnum() and revision==revision.lower()
     assert require_revision and len(manifest)==64 and set(manifest)<=set("0123456789abcdef"),"CANDIDATE_ARGUMENT_INVALID"
@@ -97,7 +97,7 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
     name='dcat-daily-'+number;start=time.monotonic();stopped={};done=threading.Event();process=None;watcher=None
     lock=threading.RLock();state=dict(status='PRECHECK',started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
         container=name,source_manifest_sha256=SHA,candidate=revision,profile=profile,model=model,window_closed=False,isolation_removed=False,
-        max_window_seconds=7200,fault_active=False,completed=[],failed_items=[],cards=[2,5],measure_validation4=with_measure,group=group)
+        max_window_seconds=7200,fault_active=False,completed=[],failed_items=[],cards=[2,5],measure_validation4=with_measure,group=group,prefix_caching=prefix_cache)
     def save(status=None,**kw):
         with lock:
             if status is not None:state['status']=status
@@ -325,7 +325,7 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
 
         args=['--model','/model','--served-model-name','acceptance','--host','127.0.0.1','--port',str(PORT),
             '--dtype','bfloat16','--quantization','ascend','--tensor-parallel-size','2','--distributed-executor-backend','mp',
-            '--enforce-eager','--no-enable-prefix-caching','--limit-mm-per-prompt','{"image":1,"video":0}','--max-model-len','8192',
+            '--enforce-eager','--enable-prefix-caching' if prefix_cache else '--no-enable-prefix-caching','--limit-mm-per-prompt','{"image":1,"video":0}','--max-model-len','8192',
             '--max-num-seqs','8','--max-num-batched-tokens','8192','--gpu-memory-utilization','0.8','--seed','42',
             '--trust-remote-code','--worker-extension-cls','demoncat.runtime.vllm_ascend.worker_extension.b3_extension.B3Extension']
         shell='''set -euo pipefail
@@ -445,4 +445,4 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
     return state['status'] in ('PASSED','WINDOW_BUDGET_CHECKPOINT')
 
 
-if __name__=='__main__':raise SystemExit(not run(sys.argv[1],sys.argv[2],len(sys.argv)>3 and sys.argv[3]=='measure',sys.argv[4].split(',') if len(sys.argv)>4 and sys.argv[4] else None,sys.argv[5] if len(sys.argv)>5 else 'r1',sys.argv[6] if len(sys.argv)>6 else 'daily-r1-20261209',sys.argv[7] if len(sys.argv)>7 else SHA,sys.argv[8] if len(sys.argv)>8 else 'qwen38'))
+if __name__=='__main__':raise SystemExit(not run(sys.argv[1],sys.argv[2],len(sys.argv)>3 and sys.argv[3]=='measure',sys.argv[4].split(',') if len(sys.argv)>4 and sys.argv[4] else None,sys.argv[5] if len(sys.argv)>5 else 'r1',sys.argv[6] if len(sys.argv)>6 else 'daily-r1-20261209',sys.argv[7] if len(sys.argv)>7 else SHA,sys.argv[8] if len(sys.argv)>8 else 'qwen38',len(sys.argv)>9 and sys.argv[9]=='prefix'))

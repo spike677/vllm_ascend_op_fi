@@ -38,6 +38,24 @@ class ReviewTests(unittest.TestCase):
             if mode=='unchanged':v['targets'][0]['effect']=[]
             with self.assertRaises(AssertionError):review_positions(bad,b,'kv')
 
+    def test_kv_batch_proofs_are_counted_per_request_per_writer_frame(self):
+        from review_kv_frames import check
+        status={'requests':['a','b']};position=dict(rank=0,site='x',applied=2,consumed=2,failed=0)
+        records=[dict(rank=i,frames=2,targets=[dict(name='x')],frame_records=[
+            dict(sequence=1,scheduled={'a':4},target_count_delta=[[1,1,0]]),
+            dict(sequence=2,scheduled={'a':1,'b':3},target_count_delta=[[1,1,0]])]) for i in (0,1)]
+        proofs=[dict(request_id=r) for r in ('a','a','b')]
+        check(records,status,position,proofs,(0,1))
+        for mode in ('missing','duplicate','rank','count','sequence','no_frames'):
+            rec=copy.deepcopy(records);p=copy.deepcopy(proofs)
+            if mode=='missing':p.pop()
+            if mode=='duplicate':p[2]['request_id']='a'
+            if mode=='rank':rec[1]['frame_records'][1]['scheduled']={'a':2}
+            if mode=='count':rec[0]['frame_records'][1]['target_count_delta']=[[0,1,0]]
+            if mode=='sequence':rec[0]['frame_records'][1]['sequence']=1
+            if mode=='no_frames':rec[0]['frame_records']=[]
+            with self.subTest(mode=mode),self.assertRaises(AssertionError):check(rec,status,position,p,(0,1))
+
     def test_nonowner_only_weights(self):
         r,b=self.fixture();r['positions'][0].update(applied=0,guarded_nonowner=True,value_changed=False)
         self.assertEqual(review_positions(r,b,'weight'),2)
