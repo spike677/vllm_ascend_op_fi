@@ -6,7 +6,7 @@ def require(ok,code):
     if not ok:raise UnreviewedPath('M2_HEAD_'+code)
 
 
-def check(registry,model,runner,*,tp_group=None,ascend_config=None):
+def check(registry,model,runner,*,tp_group=None,ascend_config=None,model_root=None,state_resolver=None):
     require(runner is not None,'RUNNER_REQUIRED')
     cfg=getattr(runner,'vllm_config',None);parallel=getattr(cfg,'parallel_config',None)
     require(parallel is not None and all(getattr(parallel,n,None)==1 for n in
@@ -31,8 +31,23 @@ def check(registry,model,runner,*,tp_group=None,ascend_config=None):
         require(getattr(getattr(head,'parallel_mode',None),'name',None)=='STANDARD','STANDARD_TP_REQUIRED')
         require(all(getattr(head,n,None) is None for n in ('token_exchange_group','output_reduce_group','output_gather_group')),'COMPOSED_HEAD_UNREVIEWED')
         state=getattr(runner,'model_state',None)
-        require(type(state).__name__=='DefaultModelState' and type(state).__module__=='vllm.v1.worker.gpu.model_states.default','DEFAULT_MODEL_STATE_REQUIRED')
-        require(getattr(state,'model',None) is model,'MODEL_STATE_BINDING_CHANGED')
+        expected_root=model if model_root is None else model_root
+        if state_resolver is None:
+            from vllm_ascend.worker.v2.model_states import _resolve_ascend_model_state_cls
+            state_resolver=_resolve_ascend_model_state_cls
+        registry.source(state_resolver)
+        allowed={'vllm_ascend.worker.v2.model_states.default.AscendModelState'} if model_root is None else {
+            'vllm_ascend.worker.v2.model_states.mamba_hybrid.AscendMambaHybridModelState',
+            'vllm.models.qwen4_exp.amd.model_state.Qwen4ExpModelState'}
+        require(type(state).__module__+'.'+type(state).__name__ in allowed,'MODEL_STATE_ADAPTER_REQUIRED')
+        require(type(state) is state_resolver(cfg,expected_root),'MODEL_STATE_FACTORY_CHANGED')
+        import inspect
+        method=getattr(state,'compute_sample_logits',None);function=getattr(method,'__func__',None)
+        require(function is not None and getattr(method,'__self__',None) is state and
+                function is inspect.getattr_static(type(state),'compute_sample_logits',None) and
+                function.__module__=='vllm.v1.worker.gpu.model_states.interface' and
+                function.__qualname__=='ModelState.compute_sample_logits','MODEL_STATE_LOGITS_OVERRIDE')
+        require(getattr(state,'model',None) is (model if model_root is None else model_root),'MODEL_STATE_BINDING_CHANGED')
         registry.source(type(state));registry.source(state.compute_sample_logits)
     else:
         require(getattr(head,'comm_group',None) is tp_group,'STANDARD_TP_REQUIRED')
@@ -40,3 +55,17 @@ def check(registry,model,runner,*,tp_group=None,ascend_config=None):
             from vllm_ascend.ascend_config import get_ascend_config
             ascend_config=get_ascend_config()
         require(getattr(ascend_config,'enable_reduce_sample',None) is False,'REDUCE_SAMPLE_UNREVIEWED')
+
+
+def check_wrapped(registry,model,runner,**kwargs):
+    """A reviewed Qwen wrapper owns ModelState; its language child owns the head."""
+    import inspect
+    outer=registry.model
+    require(outer is not model and getattr(outer,'language_model',None) is model,'WRAPPER_CHILD_CHANGED')
+    for obj in (outer,model):
+        method=getattr(obj,'compute_logits',None)
+        function=getattr(method,'__func__',None)
+        declared=inspect.getattr_static(type(obj),'compute_logits',None)
+        require(function is not None and getattr(method,'__self__',None) is obj and function is declared,'WRAPPER_CALLABLE_CHANGED')
+        registry.source(type(obj));registry.source(function)
+    check(registry,model,runner,model_root=outer,**kwargs)

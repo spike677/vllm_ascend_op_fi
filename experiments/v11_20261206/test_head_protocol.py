@@ -10,7 +10,9 @@ def fixture(image='026'):
     head=NS(quant_method=method,weight=NS(dtype='torch.bfloat16'),tp_size=2,tp_rank=0,comm_group=group,parallel_mode=NS(name='STANDARD'))
     processor=NS(logits_as_input=False,head_dtype=None,soft_cap=None,scale=1.,use_all_gather=True)
     model=NS(lm_head=head,logits_processor=processor,config=NS(tie_word_embeddings=False))
-    state=type('DefaultModelState',(),{'__module__':'vllm.v1.worker.gpu.model_states.default','compute_sample_logits':lambda self,x:x})()
+    def compute_sample_logits(self,x):return x
+    compute_sample_logits.__module__='vllm.v1.worker.gpu.model_states.interface';compute_sample_logits.__qualname__='ModelState.compute_sample_logits'
+    state=type('AscendModelState',(),{'__module__':'vllm_ascend.worker.v2.model_states.default','compute_sample_logits':compute_sample_logits})()
     state.model=model
     cfg=NS(parallel_config=NS(pipeline_parallel_size=1,prefill_context_parallel_size=1,decode_context_parallel_size=1),speculative_config=None)
     runner=NS(vllm_config=cfg,batch_sharder=None,model_state=state)
@@ -19,12 +21,49 @@ def fixture(image='026'):
 
 
 def run(values):
-    r,m,w,g,c=values;check(r,m,w,tp_group=g,ascend_config=c)
+    r,m,w,g,c=values;check(r,m,w,tp_group=g,ascend_config=c,state_resolver=lambda cfg,model:type(w.model_state))
 
 
 class Tests(unittest.TestCase):
+    def test_wrapped_model_state_uses_outer_model_identity(self):
+        from fault_injection.b3.head_protocol import check_wrapped
+        for image in ('026','qwen4'):
+            r,m,w,g,c=fixture(image)
+            class Language:
+                def compute_logits(self,x):return x
+            class Wrapper:
+                def compute_logits(self,x):return self.language_model.compute_logits(x)
+            language=Language();language.__dict__.update(m.__dict__)
+            wrapper=Wrapper();wrapper.language_model=language;r.model=wrapper
+            w.model_state=type('AscendMambaHybridModelState',(type(w.model_state),),{'__module__':'vllm_ascend.worker.v2.model_states.mamba_hybrid'})();w.model_state.model=wrapper
+            check_wrapped(r,language,w,tp_group=g,ascend_config=c,state_resolver=lambda cfg,model:type(w.model_state))
+            if image=='qwen4':
+                w.model_state.model=language
+                with self.assertRaisesRegex(UnreviewedPath,'MODEL_STATE_BINDING'):check_wrapped(r,language,w,tp_group=g,state_resolver=lambda cfg,model:type(w.model_state))
+
+    def test_wrapper_child_and_instance_override_refused(self):
+        from fault_injection.b3.head_protocol import check_wrapped
+        r,m,w,g,c=fixture('qwen4')
+        class Language:
+            def compute_logits(self,x):return x
+        class Wrapper:
+            def compute_logits(self,x):return self.language_model.compute_logits(x)
+        language=Language();language.__dict__.update(m.__dict__);outer=Wrapper();outer.language_model=language;r.model=outer;w.model_state=type('AscendMambaHybridModelState',(type(w.model_state),),{'__module__':'vllm_ascend.worker.v2.model_states.mamba_hybrid'})();w.model_state.model=outer
+        outer.language_model=m
+        with self.assertRaisesRegex(UnreviewedPath,'WRAPPER_CHILD'):check_wrapped(r,language,w,tp_group=g,state_resolver=lambda cfg,model:type(w.model_state))
+        outer.language_model=language;outer.compute_logits=lambda x:x
+        with self.assertRaisesRegex(UnreviewedPath,'WRAPPER_CALLABLE'):check_wrapped(r,language,w,tp_group=g,state_resolver=lambda cfg,model:type(w.model_state))
+
     def test_both_reviewed_branches(self):
         for image in ('026','qwen4'):run(fixture(image))
+    def test_factory_or_logits_override_rejected(self):
+        r,m,w,g,c=fixture('qwen4')
+        with self.assertRaisesRegex(UnreviewedPath,'FACTORY_CHANGED'):
+            check(r,m,w,tp_group=g,state_resolver=lambda cfg,model:object)
+        w.model_state.compute_sample_logits=lambda x:x
+        with self.assertRaisesRegex(UnreviewedPath,'LOGITS_OVERRIDE'):
+            check(r,m,w,tp_group=g,state_resolver=lambda cfg,model:type(w.model_state))
+
     def test_processor_shortcuts_rejected(self):
         for key,value in [('logits_as_input',True),('head_dtype','fp32'),('soft_cap',2.),('scale',.5),('use_all_gather',False)]:
             with self.subTest(key=key):

@@ -68,6 +68,9 @@ class ComponentRegistry:
                 elif requirement=='mla_decoder_norm':
                     from .mla_norm_protocol import check
                     check(self,decoder,self.runner)
+                elif requirement=='qwen_wrapped_standard_head':
+                    from .head_protocol import check_wrapped
+                    check_wrapped(self,language,self.runner)
                 elif requirement in ('glm_standard_head','ordinary_standard_head'):
                     from .head_protocol import check
                     check(self,language,self.runner)

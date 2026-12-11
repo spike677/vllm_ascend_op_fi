@@ -45,6 +45,18 @@ class RegistryTests(unittest.TestCase):
                     for field in ('boundary','conditions','returns','producer','consumers','recovery','source_evidence'):
                         self.assertTrue(protocol[field],field)
 
+    def test_qwen_head_proof_does_not_bless_other_roles(self):
+        for image in REGISTRY['images'].values():
+            models=image['model_role_wiring']
+            names=['vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration'] if image['profile']=='026' else ['vllm_ascend.models.qwen3_5_vl.AscendQwen3_5ForConditionalGeneration','vllm_ascend.models.qwen4_exp.model.AscendQwen4ExpForConditionalGeneration']
+            for name in names:
+                head=models[name]['decoder.lm_head'];norm=models[name]['decoder.input_and_post_attention_norm']
+                self.assertEqual(head['runtime_requirements'],['qwen_wrapped_standard_head'])
+                self.assertIn('source_review_sha256',head)
+                self.assertIsNot(head,norm)
+                self.assertNotIn('qwen_wrapped_standard_head',norm['runtime_requirements'])
+                self.assertEqual(set(head['reviewed_internal_names']),{'b3.row12.vocabulary_collapse','b3.row19.accumulation_precision'})
+
     def test_bind_actual_object_without_executing_forward(self):
         result=fixture().bind('norm',ReviewedNorm())
         self.assertEqual(result['type'],qualified(ReviewedNorm))
