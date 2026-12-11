@@ -22,7 +22,7 @@ class Tests(unittest.TestCase):
 
     def test_glm_other_roles_are_not_promoted_by_model_presence(self):
         for image in REGISTRY['images'].values():
-            self.assertEqual(set(image['model_role_wiring'][MODEL]),{ROLE,'decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.new_key_all_layers','decoder.lm_head','decoder.logits'})
+            self.assertEqual(set(image['model_role_wiring'][MODEL]),{ROLE,'decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.new_key_all_layers','decoder.lm_head','decoder.logits','attention.full_attention_backend'})
             wiring=image['model_role_wiring'][MODEL][ROLE]
             self.assertEqual(wiring['binding_scope'],['layers',['input_layernorm','post_attention_layernorm']])
             self.assertTrue(any(r['path'].endswith('/glm4.py') for r in wiring['source_evidence']))
@@ -46,6 +46,14 @@ class Tests(unittest.TestCase):
             self.assertEqual(len(wiring['reviewed_internal_names']),12)
             self.assertFalse(any(n.endswith('_pre') or 'row41' in n for n in wiring['reviewed_internal_names']))
             self.assertEqual(wiring['runtime_requirements'],['glm_causal_full_attention'])
+
+    def test_attention_output_review_does_not_promote_native_destination(self):
+        for image in REGISTRY['images'].values():
+            wiring=image['model_role_wiring'][MODEL]['attention.full_attention_backend']
+            self.assertEqual(wiring['reviewed_internal_names'],['b3.row15.alias_write_loss','b3.row28.attention_denominator_proxy'])
+            self.assertEqual(wiring['runtime_requirements'],['glm_causal_full_attention'])
+            self.assertEqual(wiring['protocols'][0]['component'],'GLM.full_attention_output')
+            self.assertIn('not an internal denominator replay',wiring['protocols'][0]['semantics'])
 
     def test_variant_review_is_exact_and_precedes_composition(self):
         from unittest.mock import patch
