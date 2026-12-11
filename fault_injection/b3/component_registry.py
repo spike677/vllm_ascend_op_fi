@@ -56,6 +56,12 @@ class ComponentRegistry:
                 elif requirement=='glm_v1_sampling':
                     from .sampling_protocol import check
                     check(self,self.runner)
+                elif requirement=='mla_module_outputs':
+                    from .mla_module_protocol import check
+                    check(self,decoder,self.runner)
+                elif requirement=='mla_projection_weight':
+                    from .mla_weight_protocol import check
+                    check(self,decoder,self.runner)
                 elif requirement=='mla_decoder_norm':
                     from .mla_norm_protocol import check
                     check(self,decoder,self.runner)
