@@ -1745,7 +1745,13 @@
     "local_isolation_removed": true,
     "passed": 13,
     "recovered_validation_failures": 11,
-    "elapsed_seconds": 367.329885463987
+    "elapsed_seconds": 367.329885463987,
+    "counts": {
+      "PASSED": 13,
+      "FAILED": 11,
+      "REFUSED_BEFORE_ARM": 0,
+      "UNRESOLVED": 0
+    }
   },
   "w85": {
     "status": "INDEPENDENTLY_REVIEWED",
@@ -1862,7 +1868,13 @@
     "prior_window": "w83",
     "closed": true,
     "local_isolation_removed": true,
-    "elapsed_seconds": 297.9403817639977
+    "elapsed_seconds": 297.9403817639977,
+    "counts": {
+      "PASSED": 3,
+      "FAILED": 0,
+      "REFUSED_BEFORE_ARM": 0,
+      "UNRESOLVED": 0
+    }
   },
   "D_head_group_repair": {
     "status": "CPU_AND_INSTALLED_PASSED",
@@ -1870,10 +1882,10 @@
     "source_commit": "4cefd1b9",
     "cpu_tests": 1152,
     "cpu_skipped": 4,
-    "device_verified": false
+    "device_verified": true
   },
   "w87": {
-    "status": "RUNNING",
+    "status": "PASSED_INDEPENDENT_REVIEW",
     "model": "v2lite",
     "profile": "qwen4",
     "candidate": "p3-core-head-group-20261212",
@@ -1893,6 +1905,38 @@
     "line": "D new image MoE activation consumer and standard TP head repairs",
     "retry_used": 1,
     "rebuild_used": 0,
-    "prior_window": "w85"
+    "prior_window": "w85",
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 344.803763014992,
+    "counts": {
+      "PASSED": 10,
+      "FAILED": 0,
+      "REFUSED_BEFORE_ARM": 0,
+      "UNRESOLVED": 0
+    }
+  },
+  "w88": {
+    "prepared": true,
+    "home_free_bytes": 95792230400,
+    "started": true,
+    "controller_pid": 1075866,
+    "window": "w88",
+    "profile": "026",
+    "measure_validation4": false,
+    "group": "variants",
+    "candidate": "p3-core-head-group-20261212",
+    "model": "v2lite",
+    "prefix_caching": false,
+    "controller_sha256": "16d7be63d6b09eb0ebb67f6ab23c81fa8103fb2bbc1399d8b8a80ee0797873a7",
+    "source_manifest_sha256": "7f013a6e3a55e85b2d0a7ab79d380791aa3b4baf3eb9dd1917026d4ae9f647f3",
+    "status": "RUNNING",
+    "names": [
+      "comm.allreduce_quant.native"
+    ],
+    "line": "D old image dedicated Native HCCL preload retry",
+    "retry_used": 1,
+    "rebuild_used": 0,
+    "prior_window": "w81"
   }
 }
