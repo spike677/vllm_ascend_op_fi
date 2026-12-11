@@ -56,7 +56,10 @@ class ComponentRegistry:
                 elif requirement=='glm_v1_sampling':
                     from .sampling_protocol import check
                     check(self,self.runner)
-                elif requirement=='glm_standard_head':
+                elif requirement=='mla_decoder_norm':
+                    from .mla_norm_protocol import check
+                    check(self,decoder,self.runner)
+                elif requirement in ('glm_standard_head','ordinary_standard_head'):
                     from .head_protocol import check
                     check(self,language,self.runner)
                 elif requirement=='glm_last_projection':
