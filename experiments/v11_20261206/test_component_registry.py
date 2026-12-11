@@ -50,6 +50,15 @@ class RegistryTests(unittest.TestCase):
         self.assertFalse(result['qualification_granted'])
         self.assertEqual(result['protocols'],['Norm.residual_branches'])
 
+    def test_old_image_uses_imported_mlp_and_sampler_base_source(self):
+        old = next(v for v in REGISTRY['images'].values() if v['profile'] == '026')
+        new = next(v for v in REGISTRY['images'].values() if v['profile'] == 'qwen4')
+        self.assertIn('vllm.model_executor.models.qwen2_moe.Qwen2MoeMLP',
+                      old['roles']['decoder.generic_activation']['implementations'])
+        self.assertIn('vllm/v1/sample/sampler.py', old['sources'])
+        self.assertIn('vllm.model_executor.models.qwen3_moe.Qwen3MoeMLP',
+                      new['roles']['decoder.generic_activation']['implementations'])
+
     def test_reviewed_sampler_binds_call_and_sample_without_module_forward(self):
         r=fixture(ReviewedSampler)
         r.rules['roles']['norm']['implementations'][qualified(ReviewedSampler)]['callable_attributes']=('__call__','sample')
