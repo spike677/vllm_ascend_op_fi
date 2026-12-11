@@ -1,25 +1,47 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T16:10:46.439018+00:00",
+  "updated_at": "2026-12-11T16:27:05.333009+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "IN_PROGRESS",
-  "A3": "IN_PROGRESS_SOURCE_CONTRADICTIONS_AND_HEAD_JOINS_REVIEWED",
-  "A4": "PENDING",
+  "A3": "SOURCE_CALIBRATION_COMPLETE_WITH_THREE_INCOMPLETE_ORIGINALS",
+  "A4": "TWO_MODELS_READY_TWO_IDENTITY_GAPS_NOT_FROZEN",
   "A5": "PENDING",
   "B": {
     "status": "IN_PROGRESS",
-    "last_window": "w63",
-    "next_stage": "QSA main and indexer KV source review"
+    "last_window": "w64",
+    "next_stage": "Qwen4 MoE output and HC proxy source/runtime review",
+    "hc_moe_candidate": {
+      "revision": "p3-core-hc-moe-r2-20261212",
+      "source_commit": "992060cf",
+      "status": "NPU_W64_RUNNING",
+      "cpu": 1090,
+      "skipped": 4,
+      "installed": {
+        "026": {
+          "base": 17,
+          "core": 233,
+          "errors": 0,
+          "sha256": "9ed495b3c7d4d845ed28b70851d42acdf498a57ab143050a9de848fef3b2b667"
+        },
+        "qwen4": {
+          "base": 17,
+          "core": 233,
+          "errors": 0,
+          "sha256": "3395a5c41c9504c1cd5e3a08467c0ffd26c3238dbe7b0538778e7832809e43fb"
+        }
+      }
+    }
   },
   "C2": "CONTROL_TOPOLOGY_CPU_PASSED_REMAINING_IN_PROGRESS",
   "C3": "PENDING",
   "D": "WAIT_A4",
   "E": {
-    "status": "030_POST2_A3_PULLING",
+    "status": "030_POST2_A3_PULL_TIMEOUT_NO_DELETION",
     "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a3-r1",
     "pid": 2369725,
-    "existing_data_deleted": false
+    "existing_data_deleted": false,
+    "reason": "Registry layer retries reached 7200-second bound; no image extracted"
   },
   "reservation": {
     "pid": 1153272,
@@ -680,5 +702,19 @@
       "GLM-5.1 actual config to Glm5Next registry/source mapping"
     ],
     "new_v2_glm_npu_windows_allowed": false
+  },
+  "w64": {
+    "prepared": true,
+    "home_free_bytes": 106852470784,
+    "started": true,
+    "controller_pid": 3086138,
+    "window": "w64",
+    "profile": "qwen4",
+    "measure_validation4": false,
+    "group": "variants",
+    "candidate": "p3-core-hc-moe-r2-20261212",
+    "model": "qwen4",
+    "controller_sha256": "6e654bed3e1c4dd1262acb941b73af798c41b6f57a6bd07341fd5401b2dde1f3",
+    "source_manifest_sha256": "6f43988d02b6d9b559cebbc446411672c434e14d1ccab7cd73e69bdad4dbea5e"
   }
 }

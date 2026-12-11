@@ -27,7 +27,7 @@ def augment(image, roles, declarations):
                                          'v2lite-activation-semantic-review-v3.json','v2lite-collective-semantic-review-v3.json','v2lite-local-semantic-review-v3.json',
                                          'qwen38-head-semantic-review-v3.json','qwen4-head-semantic-review-v3.json','qwen-dense-semantic-review-v3.json',
                                          'qwen-activation-semantic-review-v3.json','qwen-projection-semantic-review-v3.json',
-                                         'qwen38-collective-semantic-review-v3.json','qwen38-sampling-semantic-review-v3.json','qwen-rope-semantic-review-v3.json','qwen-kv-semantic-review-v3.json','qwen-vision-semantic-review-v3.json','qwen-attention-output-semantic-review-v3.json','qwen-local-semantic-review-v3.json','qwen-qsa-semantic-review-v3.json')]
+                                         'qwen38-collective-semantic-review-v3.json','qwen38-sampling-semantic-review-v3.json','qwen-rope-semantic-review-v3.json','qwen-kv-semantic-review-v3.json','qwen-vision-semantic-review-v3.json','qwen-attention-output-semantic-review-v3.json','qwen-local-semantic-review-v3.json','qwen-qsa-semantic-review-v3.json','qwen-hc-semantic-review-v3.json')]
     review_paths=[p for p in review_paths if p.exists()]
     if not review_paths:return {}
     contracts={r['id']:r for r in json.loads((folder/'boundary-contracts-v3.json').read_bytes())['contracts']}
@@ -80,7 +80,7 @@ def augment(image, roles, declarations):
             binding_scope=review['selection'],qualification_granted=False)
         if review.get('coverage'):proof['coverage']=review['coverage']
         if review.get('runtime_requirement'):
-            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling','glm_native_vtail','glm_last_projection','ordinary_standard_head','mla_decoder_norm','mla_projection_weight','mla_module_outputs','mla_local_projections','qwen_wrapped_standard_head','qwen_dense_decoder','qwen_standard_projections','qwen_fused_rope','qwen_full_attention_kv','qwen_visual_patch','qwen_attention_output','qwen_local_projections','qwen_qsa_shared_quant')
+            assert review['runtime_requirement'] in ('glm_causal_full_attention','glm_standard_head','glm_v1_sampling','glm_native_vtail','glm_last_projection','ordinary_standard_head','mla_decoder_norm','mla_projection_weight','mla_module_outputs','mla_local_projections','qwen_wrapped_standard_head','qwen_dense_decoder','qwen_standard_projections','qwen_fused_rope','qwen_full_attention_kv','qwen_visual_patch','qwen_attention_output','qwen_local_projections','qwen_qsa_shared_quant','qwen_hc_moe_output')
             proof['runtime_requirements']=[review['runtime_requirement']]
         if role in ('decoder.mlp_output','decoder.swiglu_output','decoder.generic_activation','attention.full_attention_backend') or review.get('runtime_requirement') in ('glm_native_vtail','glm_last_projection','mla_projection_weight','mla_local_projections'):
             components={b['component'] for b in review['boundaries'].values()}
@@ -98,6 +98,8 @@ def augment(image, roles, declarations):
                 tree=SourceTree(SOURCE/image,json.loads((LOCAL/image/'manifest.json').read_bytes())['files'])
                 if review.get('runtime_requirement')=='qwen_dense_decoder':
                     names=['vllm.model_executor.models.qwen2_moe.Qwen2MoeMLP' if image=='026' else 'vllm.model_executor.models.qwen3_moe.Qwen3MoeMLP']
+                elif review.get('runtime_requirement')=='qwen_hc_moe_output':
+                    names=['vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock']
                 elif review.get('runtime_requirement')=='mla_module_outputs':
                     names=['vllm.model_executor.models.deepseek_v2.DeepseekV2MLP','vllm.model_executor.models.deepseek_v2.DeepseekV2MoE']
                     if role=='decoder.generic_activation':names.append('vllm.model_executor.models.deepseek_v2.DeepseekV2MLAAttention')
