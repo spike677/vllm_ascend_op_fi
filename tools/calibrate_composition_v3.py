@@ -37,6 +37,9 @@ def proof_quality(wiring):
 def attribute(row,correction):
     code=row.get('code') or ' '.join(str(r.get('code')) for r in row.get('rank_rejections',[]))
     if 'M2_VARIANT_COMPOSITION_REVIEW_REQUIRED:None' in code:return 'ADAPTER_DEFECT_RUNTIME_VARIANT_NAME_OMITTED'
+    if 'M2_QSA_QUANT_PARENT_COHORT_CHANGED' in code:return 'ADAPTER_DEFECT_RAW_CONFIG_LABEL_USED_FOR_NORMALIZED_QSA_COHORT'
+    if 'M2_COMPONENT_IMPLEMENTATION_UNREVIEWED' in code and 'quantization/method_adapters.py' in code:return 'ADAPTER_DEFECT_QUANT_DISPATCH_SOURCE_PIN_OMITTED'
+    if 'M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.mlp_output:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock' in code:return 'ADAPTER_DEFECT_QWEN_MOE_IMPLEMENTATION_DECLARATION_OMITTED'
     if 'shard_indices' in code:return 'ADAPTER_DEFECT_SAMPLER_ROUTED_THROUGH_HEAD_GUARD'
     if "['unique_boundary']" in code:return 'ADAPTER_DEFECT_SHARED_ROTARY_OBJECT_VS_DISTINCT_PARENT'
     if correction:return 'PREDICTOR_LEGACY_WIRING_OVERGENERALIZATION'

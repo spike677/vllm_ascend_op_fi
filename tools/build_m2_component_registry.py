@@ -87,6 +87,10 @@ def compile_rules(product):
                      'vllm/model_executor/layers/activation.py'):
             if (SOURCE / image / path).is_file():
                 sources[path] = sha(SOURCE / image / path)
+        if image=='qwen4':
+            from review_linear_method_adapter import review
+            wrapper=review(SOURCE/image/'vllm_ascend/quantization/method_adapters.py')
+            sources[wrapper['path']]=wrapper['sha256']
         types = {}
         effective_types = dict(TYPES)
         if image == '026':

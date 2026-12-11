@@ -28,6 +28,8 @@ class Tests(unittest.TestCase):
     def test_adapter_bug_not_relabelled_as_model_inapplicability(self):
         self.assertEqual(attribute({'code':"'AscendSampler' object has no attribute 'shard_indices'"},None),'ADAPTER_DEFECT_SAMPLER_ROUTED_THROUGH_HEAD_GUARD')
         self.assertEqual(attribute({'code':'unreviewed'},None),'REQUIRES_SOURCE_ATTRIBUTION')
+        self.assertEqual(attribute({'code':'M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:/actual/vllm_ascend/quantization/method_adapters.py'},None),'ADAPTER_DEFECT_QUANT_DISPATCH_SOURCE_PIN_OMITTED')
+        self.assertEqual(attribute({'code':'M2_QSA_QUANT_PARENT_COHORT_CHANGED'},None),'ADAPTER_DEFECT_RAW_CONFIG_LABEL_USED_FOR_NORMALIZED_QSA_COHORT')
 
     def test_reviewed_negative_is_separate_from_a_positive_runtime_join(self):
         negative={'prediction':{'state':'EXPECTED_CLOSED'}}

@@ -76,7 +76,7 @@ def main(product,out):
     base=read(DOC/'p3-component-specs-20261210.json')['entries'];summaries=[];records={};manifest={}
     for p in sorted((product/'fault_injection/b3').glob('*.py')):manifest[str(p.relative_to(product)).replace('\\','/')]=sha(p)
     write(out/'product-b3-manifest.json',manifest)
-    for model in ('glm','v2lite','glm51'):
+    for model in ('glm','v2lite','glm51','deepseek_v41'):
         rows={image:[] for image in ('026','qwen4')}
         for path,data in reviews_for(model):
             specs=list(base)
@@ -111,19 +111,30 @@ def main(product,out):
                 key=model+'-'+image+'/'+contract['id']+'.json'
                 records[key]=dict(prediction=prediction,review=review,context=context,graph_identity=graph_identity,source_review=dict(path=path.name,sha256=sha(path)),runtime_static_gate=runtime)
                 rows[image].append(dict(internal_name=contract['id'],public_name=contract['public_name'],role=contract['role'],state=prediction['state'],confidence=prediction['confidence'],fidelity=prediction['fidelity'],conditions={k:dict(state=v['state'],reason=v.get('reason')) for k,v in prediction['conditions'].items()},branches=prediction['branches'],runtime_requirement=prediction['runtime_requirement'],coverage=prediction['coverage'],proof_member=key,proof_sha256=digest(records[key]),qualification_granted=False))
+        if model=='deepseek_v41':
+            from v41_registry_exclusion_v3 import registry_proof,predict_unavailable
+            meta=read(REV/'a4-corrected-identities-20261212.json')['models']['deepseek_v41-qwen4']['metadata']
+            proof=registry_proof(meta['config']);assert not rows['026']
+            write(out/'deepseek_v41-026-environment-proof.json',proof)
+            for contract in contracts.values():
+                prediction=predict_unavailable(contract,proof,predict,ADAPTERS)
+                key=model+'-026/'+contract['id']+'.json'
+                records[key]=dict(prediction=prediction,environment_proof=proof,graph_identity=None,runtime_static_gate=prediction['static_gate'])
+                rows['026'].append(dict(internal_name=contract['id'],public_name=contract['public_name'],role=contract['role'],state=prediction['state'],confidence=prediction['confidence'],fidelity=prediction['fidelity'],conditions={k:dict(state=v['state'],reason=v.get('reason')) for k,v in prediction['conditions'].items()},branches=[],runtime_requirement=prediction['runtime_requirement'],coverage=prediction['coverage'],proof_member=key,proof_sha256=digest(records[key]),qualification_granted=False))
         for image,items in rows.items():
             counts=require_coverage(items,contracts)
-            model_config=(REV/'glm-metadata/config.json' if model=='glm' else REV/'glm51-public-metadata/config.json' if model=='glm51' else ROOT/'.codex-tmp/v2lite-prediction-20261211/config.json')
+            model_config=(REV/'glm-metadata/config.json' if model=='glm' else REV/'glm51-public-metadata/config.json' if model=='glm51' else Path(meta['artifact_variants']['w4a8']['evidence'][0]['path']) if model=='deepseek_v41' else ROOT/'.codex-tmp/v2lite-prediction-20261211/config.json')
             identity=dict(model_config_sha256=sha(model_config),quantization=None if model in ('glm','glm51') else 'ascend W8A8 artifact',model_bytes_hashed=False)
             if model=='glm':identity['weight_header_sha256']=sha(REV/'glm-metadata/weight-headers.json')
             elif model=='v2lite':identity['quant_model_description_sha256']=sha(ROOT/'.codex-tmp/v2lite-prediction-20261211/quant_model_description.json')
-            else:identity.update(scope='official BF16 configuration; no CLI quantization override',metadata_receipt_sha256=sha(REV/'glm51-public-metadata/receipt.json'))
+            elif model=='glm51':identity.update(scope='official BF16 configuration; no CLI quantization override',metadata_receipt_sha256=sha(REV/'glm51-public-metadata/receipt.json'))
+            else:identity.update(quantization='archived W4A8/W8A8; predictions common to both',scope=meta['identity_scope'],artifact_metadata=meta['artifact_variants'],environment_scope='native vLLM + ascend_model only; no external registration or remote code; sequence-parallel MoE disabled')
             write(out/(model+'-'+image+'.json'),dict(status='PREVIEW_NOT_FROZEN',model=model,image=image,identity=identity,deployment=dict(tp=2,eager=True,pipeline_parallel=1,data_parallel=1,pcp=1,dcp=1,speculative=False),rows=items,counts=counts,qualification_granted=False))
             summaries.append(dict(model=model,image=image,total=len(items),counts=counts,unknown_fraction=counts.get('DYNAMIC_BRANCH',0)/len(items),freeze_threshold_passed=True))
     archive=out/'proofs.zip'
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:
         for key,record in sorted(records.items()):z.writestr(key,json.dumps(record,sort_keys=True,separators=(',',':'))+'\n')
-    identity_gaps=[dict(id='deepseek_v41',status='SOURCE_ANALYSIS_INCOMPLETE_NOT_A_PREDICTION',identity_receipt='a4-corrected-identities-20261212.json',missing=['026 registry exclusion proof','remaining new-image per-variant source reviews'],counts=None,unknown_fraction=None,freeze_threshold_passed=False)]
+    identity_gaps=[]
     write(out/'summary.json',dict(status='PREVIEW_NOT_FROZEN',models=summaries,model_identity_gaps=identity_gaps,proofs_sha256=sha(archive),product_b3_manifest_sha256=sha(out/'product-b3-manifest.json'),v1_v2_unchanged=True,new_runtime_results_obtained=False,all_four_models_ready=not identity_gaps,qualification_granted=False))
     write(out/'SHA256SUMS.json',{p.name:sha(p) for p in sorted(out.iterdir()) if p.is_file() and p.name!='SHA256SUMS.json'})
     print(json.dumps(dict(models=summaries,model_identity_gaps=len(identity_gaps),all_four_models_ready=not identity_gaps)))

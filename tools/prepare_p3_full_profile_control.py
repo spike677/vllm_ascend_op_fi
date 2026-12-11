@@ -20,9 +20,11 @@ def main():
     global CANDIDATE,MANIFEST
     parser=argparse.ArgumentParser();parser.add_argument('window');parser.add_argument('profile',choices=['qwen4','026'])
     parser.add_argument('--start',action='store_true');parser.add_argument('--measure',action='store_true');parser.add_argument('--names',nargs='+')
-    parser.add_argument('--group',choices=['r1','variants','roles','isolated','weights','logits','communication','attention'],default='r1')
+    parser.add_argument('--group',choices=['r1','variants','roles','isolated','kv_batch','weights','logits','communication','attention'],default='r1')
     parser.add_argument('--model',choices=['qwen38','qwen4','v2lite'],default='qwen38')
     parser.add_argument('--candidate',default='p3-core-r3-20261210');args=parser.parse_args()
+    if args.group=='kv_batch':
+        assert args.model=='qwen38' and args.names and set(args.names)<= {'kv.key_quant.int4.head_post','kv.key_quant.fp8_coarse.token_post'},'C2_KV_BATCH_EXPLICIT_SCOPE'
     from p3_model_window import select
     select(args.model,args.profile,args.names)
     assert args.candidate not in ('p3-core-r7-20261210','p3-core-r7b-20261210','p3-core-r8c-20261210'),'WITHDRAWN_CANDIDATE'
@@ -33,7 +35,7 @@ def main():
     identity=json.loads((CANDIDATE/'prepare.json').read_bytes());MANIFEST=identity['source_manifest_sha256']
     assert identity['candidate']==args.candidate and sha(CANDIDATE/'input.tar.gz')==identity['archive_sha256']
     if args.names:
-        if args.group in ('roles','isolated','variants'):
+        if args.group in ('roles','isolated','variants','kv_batch'):
             allowed=json.loads((ROOT/'docs/v1.1-20261206/entry-audit-20261207/p3-base65-catalogue-20261210.json').read_bytes())['names']
         elif args.group in ('r1','variants'):
             from review_daily_window import NAMES
@@ -86,7 +88,7 @@ for name,expected in helpers.items():assert hashlib.sha256((controller/name).rea
 (controller/'helper-manifest.json').write_text(json.dumps(helpers,sort_keys=True,indent=2)+'\\n')
 import sys
 sys.path[:0]=[str(controller),str(candidate/'source/experiments/v11_20261206'),str(candidate/'source')]
-if group not in ('r1','variants','roles','isolated'):
+if group not in ('r1','variants','roles','isolated','kv_batch'):
  import daily_group_cases
  assert daily_group_cases.names(group)
 (controller/'measurement-manifest.json').write_text(json.dumps(measurement,sort_keys=True,indent=2)+'\\n')

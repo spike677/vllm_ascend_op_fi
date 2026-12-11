@@ -87,7 +87,7 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
     CANDIDATE=BASE/(revision+"-daily-install-r3")/"candidate";SHA=manifest
     assert profile in ("qwen4","026")
     assert revision not in ('p3-core-r7-20261210','p3-core-r7b-20261210'),'WITHDRAWN_RANGE_POLICY_CANDIDATE'
-    assert group in ('r1','variants','roles','isolated','weights','logits','communication','attention'),'DAILY_PROFILE_NOT_WIRED'
+    assert group in ('r1','variants','roles','isolated','kv_batch','weights','logits','communication','attention'),'DAILY_PROFILE_NOT_WIRED'
     if profile=="026":IMAGE="sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702"
     from p3_model_window import select,configure_args,record
     model_path=select(model,profile,requested_names)
@@ -150,16 +150,16 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
     helper_hashes=json.loads((helper_dir/'helper-manifest.json').read_bytes())
     for rel,expected in helper_hashes.items():assert digest(helper_dir/rel)==expected,'CONTROLLER_HELPER_SHA:'+rel
     write(root/'controller-identity.json',dict(controller_sha256=digest(__file__),helpers=helper_hashes))
-    if group in ('r1','variants','roles','isolated'):names=tuple(m.NAMES)+tuple(q.NAMES)
+    if group in ('r1','variants','roles','isolated','kv_batch'):names=tuple(m.NAMES)+tuple(q.NAMES)
     else:
         import daily_group_cases as grouped
         names=grouped.names(group)
     if requested_names is not None:
-        allowed={v['public_name'] for v in REGISTRY['recipes'].values()} if group in ('roles','isolated','variants') else set(names)
+        allowed={v['public_name'] for v in REGISTRY['recipes'].values()} if group in ('roles','isolated','variants','kv_batch') else set(names)
         assert requested_names and len(set(requested_names))==len(requested_names) and set(requested_names)<=allowed,'UNKNOWN_OR_DUPLICATE_CASE'
         # Role trials select their actual request through the sealed validation
         # profile. Public role names are not keys in the old 21-case originals.
-        if group not in ('roles','isolated','variants'):names=tuple(requested_names)
+        if group not in ('roles','isolated','variants','kv_batch'):names=tuple(requested_names)
     save(planned_names=list(names),remaining_names=list(names),measure_validation4=with_measure)
     def control(action):
         value=w.request('/b3/control',dict(action=action),timeout=180);w.save(action+'-last.json',value)
@@ -307,18 +307,18 @@ def run(number, profile="qwen4", with_measure=False, requested_names=None, group
         assert all('No running processes found in NPU %s'%i in npu for i in (2,5)),'NPU_NOT_IDLE'
         from p3_request_originals import load as load_request_originals
         all_records=(load_request_originals(helper_dir)
-                     if group in ('r1','variants','roles','isolated') else grouped.originals(group))
+                     if group in ('r1','variants','roles','isolated','kv_batch') else grouped.originals(group))
         records={n:all_records[n] for n in names};w.save('c22-originals.json',records)
         first=dict(records[names[0]]['requests'][0]);first.pop('return_token_ids',None)
         profiles={'text':dict(endpoint='completion',timeout_seconds=120,request=first)}
-        if group in ('r1','variants','roles','isolated'):
+        if group in ('r1','variants','roles','isolated','kv_batch'):
             batch=dict(all_records['quant.batch_scale_crowding']['requests'][0]);batch.pop('return_token_ids',None)
             profiles['b8']=dict(endpoint='completion',timeout_seconds=120,request=batch)
         selected={v['public_name']:k for k,v in REGISTRY['recipes'].items() if v['public_name'] in names}
         validation=dict(schema='dcat.inject-validation.v1',profiles=profiles,
             recipes={selected[n]:'b8' if records[n]['batch'] else 'text' for n in names})
         import p3_role_profiles
-        validation_sha=p3_role_profiles.configure(root,all_records,REGISTRY['recipes'],window_policy=True,selected_names=requested_names)
+        validation_sha=p3_role_profiles.configure(root,all_records,REGISTRY['recipes'],window_policy=True,selected_names=requested_names,kv_batch=group=='kv_batch')
         native=BASE/'b2-screenshot-r2-20261205/release/native/libdcat_postwrite.so'
         assert digest(native)==p3_role_profiles.NATIVE_SHA,'NATIVE_ARTIFACT_CHANGED'
         save(role_only=True,planned_names=[],remaining_names=[])
@@ -402,7 +402,7 @@ exec python -P -m dcatpfi_tools.b3_serve "$@"
                 import p3_isolated_trials
                 p3_isolated_trials.run(w,m,REGISTRY['recipes'],remaining,save,root,helper_dir/'p3-isolated-plan.json')
             else:
-                p3_live_checks.run(w,m,q,REGISTRY['recipes'],remaining,first,save,root,helper_dir/'p3-target-reference.json',per_variant=group=='variants',model=model)
+                p3_live_checks.run(w,m,q,REGISTRY['recipes'],remaining,first,save,root,helper_dir/'p3-target-reference.json',per_variant=group in ('variants','kv_batch'),model=model)
             names=()
             durations=[]
             for index,public in enumerate(names):

@@ -21,7 +21,7 @@ def merge_provenance(path,previous):
     path.write_text(json.dumps(merged,indent=2)+'\n')
     return merged
 
-def configure(root,records,registry,*,window_policy=False,selected_names=None):
+def configure(root,records,registry,*,window_policy=False,selected_names=None,kv_batch=False):
     from p3_request_originals import validation_files
     from fault_injection.b3.recipes import recipe
     from dcatpfi_tools.b3_validation_requests import ValidationRequests
@@ -42,6 +42,14 @@ def configure(root,records,registry,*,window_policy=False,selected_names=None):
         mapping[name]=('vision' if definition['scope']=='vision.patch_conv3d' else
             'b8' if entry['public_name']=='quant.batch_scale_crowding' else
             '8k' if entry['public_name']=='rope.position_clip' and '8k' in profiles else 'text')
+    if kv_batch:
+        assert selected_names and set(selected_names)<= {'kv.key_quant.int4.head_post','kv.key_quant.fp8_coarse.token_post'},'C2_KV_BATCH_EXPLICIT_SCOPE'
+        for name,entry in registry.items():
+            if entry['public_name'] in selected_names:
+                definition,_=recipe(name)
+                assert definition['kind']=='kv' and definition['handler']=='key_quant'
+                mapping[name]='b8'
+        assert len(profiles['b8']['request']['prompt'])==8,'C2_KV_BATCH_REQUESTS'
     value=dict(schema='dcat.inject-validation.v1',profiles=profiles,recipes=mapping)
     path=Path(root)/'validation.json';path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8',newline='\n')
     digest=hashlib.sha256(path.read_bytes()).hexdigest();plans=ValidationRequests(path,digest,None)

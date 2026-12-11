@@ -894,10 +894,10 @@
     }
   },
   "A4_partial_exclusions": {
-    "deepseek_v41/qwen4": 29,
+    "deepseek_v41/qwen4": 65,
     "glm51/026": 59,
     "glm51/qwen4": 60,
-    "status": "PARTIAL_NOT_FROZEN",
+    "status": "FOUR_MODEL_REVIEW_RECOMPILE_PENDING",
     "source_commit": "d8bbe66e",
     "unreviewed_not_counted_as_dynamic": true
   },
@@ -963,13 +963,18 @@
     "model": "qwen4",
     "controller_sha256": "6e654bed3e1c4dd1262acb941b73af798c41b6f57a6bd07341fd5401b2dde1f3",
     "source_manifest_sha256": "7402ba612ea70885c7f1c451eae9e14aad8dd0a522775ac47e8941a6e13527bd",
-    "status": "STARTING",
+    "status": "REFUSED_BEFORE_ARM",
     "validation_line": "QSA_QUANT_PROJECTIONS_FINAL_REBUILD",
     "rebuild_of": "w67",
     "retry_of": "w68",
-    "window_closed": false,
-    "isolation_removed": false,
-    "further_retry_allowed": false
+    "window_closed": true,
+    "isolation_removed": true,
+    "further_retry_allowed": false,
+    "elapsed_seconds": 623.8561401539773,
+    "reason": "M2_COMPONENT_IMPLEMENTATION_UNREVIEWED:quantization/method_adapters.py",
+    "variants_refused": 6,
+    "review_sha256": "fb60ea9a1d99c898284195f51e8e74b495dcc369f94d9c500163e0e449fb354a",
+    "qualification_granted": false
   },
   "qsa_live_label_candidate": {
     "source_commit": "5b28b7ec1",
@@ -989,7 +994,46 @@
         "skipped": 0
       }
     },
-    "npu_status": "RUNNING",
+    "npu_status": "REFUSED_BEFORE_ARM",
+    "qualification_granted": false
+  },
+  "w70": {
+    "prepared": true,
+    "home_free_bytes": 105113169920,
+    "started": true,
+    "controller_pid": 3980294,
+    "window": "w70",
+    "profile": "026",
+    "measure_validation4": false,
+    "group": "kv_batch",
+    "candidate": "p3-core-a4-final-20261212",
+    "model": "qwen38",
+    "controller_sha256": "895df3823de4fe8d4a3d80a260c82bd319314c81cfe9bb42fb515a0b07f292bc",
+    "source_manifest_sha256": "c3596ff8b38a3fd0fad51aaee5d0bde9e4dc5386ad3186cc181962e9f276caa4",
+    "status": "STARTING",
+    "validation_line": "C2_KV_MULTI_REQUEST_026_INITIAL",
+    "window_closed": false,
+    "isolation_removed": false,
+    "qualification_granted": false
+  },
+  "a4_final_candidate": {
+    "candidate": "p3-core-a4-final-20261212",
+    "source_commit": "35dd10806",
+    "source_manifest_sha256": "c3596ff8b38a3fd0fad51aaee5d0bde9e4dc5386ad3186cc181962e9f276caa4",
+    "cpu_passed": 1124,
+    "cpu_service_skips": 4,
+    "installed": {
+      "026": {
+        "base": 17,
+        "core": 310,
+        "skipped": 0
+      },
+      "qwen4": {
+        "base": 17,
+        "core": 310,
+        "skipped": 0
+      }
+    },
     "qualification_granted": false
   }
 }

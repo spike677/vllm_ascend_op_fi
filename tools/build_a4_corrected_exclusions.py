@@ -41,6 +41,21 @@ def decision(c,model,image):
         return 'ADAPTER_MISSING','The installed MLA rotary adapter resolves a different backend owner chain.','The model calls self.mla_attn; mla_rope.backend resolves parent.attn.impl. The fallback fused attention source is not admitted for DeepseekV2. Row6 has no MLA position_clip handler. Rotary encoding exists; its current numeric provider is missing.'
     if model=='glm51' and c['id']=='b3.row20.input_buffer_swap':
         return 'ADAPTER_MISSING','The Native input provider has no reviewed GLM-DSA decoder residual contract.','The inherited DeepseekV2DecoderLayer is rejected by the actual native.decoder source contract probe. Width compatibility does not establish the residual buffer consumer/lifecycle proof.'
+    if model=='deepseek_v41':
+        if role=='attention.output_projection':
+            return 'ADAPTER_MISSING','The named output-projection selector does not describe the V4.1 low-rank output chain.','V4.1 owns wo_a and wo_b, not o_proj. Both use return_bias=False and the parent executes dsa_v41_forward. Existing projection preflight requires a tuple-returning ordinary output projection and reviewed reader ownership; mapping wo_b by name alone does not prove it.'
+        if role in ('decoder.dynamic_quant_projection','decoder.local_column_projection'):
+            return 'ADAPTER_MISSING','The current DQ/QMM cohort adapter does not cover V4.1 attention or fused shared experts.','Attention uses wq_a/wq_b/wkv/wo_a/wo_b with return_bias=False, outside the ordinary tuple-returning projection contract. All decoder MLPs are MoE; shared experts can enter A8_INT_FUSED, A8_MXFP_FUSED or LINEAR_WRAPPER. The MLA local adapter explicitly excludes shared experts, and its direct-Q condition conflicts with q_lora_rank=1280. Neither W4A8 nor W8A8 metadata supplies the missing fused consumer/lifetime adapter.'
+        if role=='decoder.swiglu_output':
+            return 'ADAPTER_MISSING','The selected V4.1 shared activation is clamped and can be bypassed by fused execution.','The configuration swiglu_limit=10 selects SiluAndMulWithClamp, whereas the current activation protocol admits SiluAndMul/AscendSiluAndMul. Shared-expert execution can bypass the Python activation. A plain SwiGLU output hook is not this execution boundary.'
+        if role in ('decoder.input_and_post_attention_norm','decoder.generic_activation','decoder.mlp_output'):
+            return 'ADAPTER_MISSING','V4.1 DSA and HC readers require their own numeric consumption and recovery adapter.','Input Norm feeds vllm::dsa_v41_forward and attention/MoE outputs feed _C_ascend::npu_hc_post. Neither opaque reader is in the current daily reader families. The Qwen HC protocol binds AscendTextGatedResidual and Qwen4ExpDecoderLayer, not V4.1 HC pre/post operators; the MLA protocol binds a different backend. Real RMSNorm/MoE modules exist, but their current reader and lifetime proofs do not compose.'
+        if role in ('decoder.lm_head','decoder.logits'):
+            return 'ADAPTER_MISSING','The real EngramModelState is outside the current head-state adapter.','V4.1 selects EngramModelState through get_model_state_cls. head_protocol permits AscendModelState for an unwrapped model or the two Qwen hybrid states for a language wrapper. Inherited logits computation alone does not prove Engram execution completion and lookback/replay cleanup; the explicit MODEL_STATE_ADAPTER_REQUIRED guard rejects this composition.'
+        if role=='attention.rope':
+            return 'ADAPTER_MISSING','The V4.1 rotary encoding is inside the DSA projection/cache chain.','V4.1 uses ComplexExpRotaryEmbedding and dsa_attn, unlike the current Qwen fused rotary or parent.attn.impl MLA adapters. The actual V4.1 source fails the rope.attention source contract; changing its complex rotation or position clipping needs a separate provider.'
+        if c['id']=='b3.row20.input_buffer_swap':
+            return 'ADAPTER_MISSING','The Native input adapter does not establish the V4.1 HC residual buffer contract.','The actual V4.1 decoder source is rejected by native.decoder. HC transforms the hyper-connection residual around attention and MoE; matching hidden width alone cannot establish a safe input-buffer swap.'
     if kind=='sampling' and image=='qwen4':
         return 'ADAPTER_MISSING','The V2 sampler lacks the reviewed Python exponential-noise operand.','sampling.validate explicitly rejects the V2 sampler for this variant; a logits edit is a different mechanism.'
     return None
@@ -54,7 +69,7 @@ def main(product):
     archive=OUT/receipt['archive']['path'];assert sha(archive)==receipt['archive']['sha256']
     contracts=read(OUT/'boundary-contracts-v3.json')['contracts']
     specs=read(OUT.parent/'p3-component-specs-20261210.json')['entries']
-    product_names=('attention.py','runtime.py','vision.py','role_profiles.py','role_binding.py','weights.py','sampling.py','mla_component_reader.py','mla_norm_protocol.py','mla_module_protocol.py','mla_local_protocol.py','mla_rope.py','native.py','stack.py','reviewed_source_contracts.py','reviewed_source_contracts_030.py','reviewed_source_contracts_qwen4.py')
+    product_names=('attention.py','runtime.py','vision.py','role_profiles.py','role_binding.py','weights.py','sampling.py','mla_component_reader.py','mla_norm_protocol.py','mla_module_protocol.py','mla_local_protocol.py','mla_rope.py','native.py','stack.py','reviewed_source_contracts.py','reviewed_source_contracts_030.py','reviewed_source_contracts_qwen4.py','head_protocol.py','qwen_projection_protocol.py','qwen_hc_protocol.py','daily_consumers.py','operator_readers.py')
     product_text={n:(product/'fault_injection/b3'/n).read_text(encoding='utf8') for n in product_names}
     assert "type(impl).__name__!='AscendAttentionBackendImpl'" in product_text['attention.py']
     assert "weight.ndim!=5" in product_text['vision.py']
@@ -76,6 +91,9 @@ def main(product):
             if model=='glm51':
                 tree=SourceTree(SOURCE/image,read(LOCAL/image/'manifest.json')['files'])
                 g=compose(g,[calls(tree,'vllm_ascend.ops.mla.AscendMultiHeadLatentAttention.__init__',g['image_digest'])])
+            else:
+                tree=SourceTree(SOURCE/image,read(LOCAL/image/'manifest.json')['files'])
+                g=compose(g,[calls(tree,'vllm_ascend.ops.fused_moe.shared_experts.AscendSharedExperts._finish_shared_mlp',g['image_digest'])])
             for path,h in g['source_files'].items():assert sha(SOURCE/image/path)==h
             graph_payloads[key+'.json']=(json.dumps(g,sort_keys=True,separators=(',',':'))+'\n').encode()
             prefix='vllm_ascend/models/deepseek_v41/'
@@ -104,6 +122,22 @@ def main(product):
                 assert 'self.proj = nn.Linear(3 * config.vision_patch_size**2, config.vision_dim)' in text
                 text=(SOURCE/image/(prefix+'model.py')).read_text(encoding='utf8')
                 assert 'self.mlp = DeepseekV41MoE(' in text and 'self.v41_impl = get_v41_cp_classes()[1](' in text
+                assert cfg['text_config']['q_lora_rank']==1280 and cfg['text_config']['swiglu_limit']==10
+                assert 'self.act_fn = SiluAndMulWithClamp(swiglu_limit)' in text
+                assert 'return EngramModelState' in text and 'self.wo_b = RowParallelLinear(' in text
+                assert 'torch.ops.vllm.dsa_v41_forward(' in text and 'torch.ops._C_ascend.npu_hc_post(' in text
+                assert 'return_bias=False' in text and 'self.o_proj =' not in text
+                assert "getattr(module,'return_bias',None) is True" in product_text['qwen_projection_protocol.py']
+                assert 'EngramModelState' not in product_text['head_protocol.py']
+                assert all(name not in product_text['daily_consumers.py']+product_text['operator_readers.py'] for name in ('dsa_v41_forward','npu_hc_post'))
+                shared_path='vllm_ascend/ops/fused_moe/shared_experts.py'
+                shared=(SOURCE/image/shared_path).read_text(encoding='utf8')
+                assert all(name in shared for name in ('A8_INT_FUSED','A8_MXFP_FUSED','_finish_linear_wrapped_mlp'))
+                framework_refs.append(dict(path=shared_path,sha256=sha(SOURCE/image/shared_path)))
+                from fault_injection.b3.stack import StackAdapter
+                for source_key in ('native.decoder','rope.attention'):
+                    probe=StackAdapter().check_source(source_key,SOURCE/image/(prefix+'model.py'))
+                    assert not probe.get('admissible',False),(image,source_key,probe)
             refs=product_refs+[dict(path=str(config_path),sha256=sha(config_path),kind='model_configuration')]
             context=dict(implementation=g['root'],image_digest=g['image_digest'],evidence=refs,
                 deployment=dict(tp=2,pp=1,dp=1,pcp=1,dcp=1,eager=True,speculative=False,
