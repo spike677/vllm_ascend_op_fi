@@ -13,7 +13,7 @@ class ReviewTests(unittest.TestCase):
 
     def test_unreviewed_roles_do_not_become_negative_predictions(self):
         for model in ('glm51','deepseek_v41'):
-            for role in ('decoder.logits','decoder.lm_head','tp.collective_buffers','decoder.input_and_post_attention_norm'):
+            for role in ('decoder.logits','decoder.lm_head','tp.collective_buffers'):
                 self.assertIsNone(decision(dict(id='not-reviewed',role=role,kind='unreviewed'),model,'026'))
 
     def test_visual_absence_and_incompatible_visual_operator_are_distinct(self):

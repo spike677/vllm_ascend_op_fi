@@ -31,8 +31,16 @@ def decision(c,model,image):
         return 'ADAPTER_MISSING','The final layer has no direct mlp.down_proj for this exact variant.','The final layer is routed MoE and owns experts/shared experts. The named selector is last-layer mlp.down_proj; an expert projection or whole combined output cannot be substituted silently.'
     if model=='glm51' and role in ('decoder.dynamic_quant_projection','decoder.local_column_projection'):
         return 'INCOMPATIBLE','The declared official BF16 configuration has no W8A8 DQ/QMM boundary.','This prediction explicitly assumes no CLI quantization override. The named providers select actual INT8 weights and scales and require a reviewed quantization method; the unquantized linear cannot satisfy that operand contract.'
-    if model=='glm51' and c['id'] in ('b3.row2.weight_requant','b3.row2.weight_bit_corruption','b3.row21.weight_scale_corruption'):
-        return 'INCOMPATIBLE','The named quantized-weight variant does not apply to unquantized BF16 weights.','The declared profile has no quantization configuration or CLI override. weights.prepare requires INT8 for these named weight edits and the scale-corruption path requires actual quantization scales.'
+    if model=='glm51' and (c['id'] in ('b3.row2.weight_requant','b3.row2.weight_bit_corruption','b3.row21.weight_scale_corruption') or c['id'].startswith('generic.weight.')):
+        return 'INCOMPATIBLE','The current projection-weight variants require INT8 storage, absent in the declared BF16 profile.','weights.activate requires INT8 in its common projection-weight branch, including generic weight handlers; only vocabulary_zero has a distinct floating-point path. The scale-corruption variant also requires actual quantization scales. No CLI quantization override is assumed.'
+    if model=='glm51' and role in ('decoder.input_and_post_attention_norm','decoder.generic_activation','decoder.mlp_output'):
+        return 'ADAPTER_MISSING','The current MLA module/Norm reader adapter explicitly excludes sparse MLA.','The configuration index_topk selects is_sparse=True and Ascend passes this into use_sparse. mla_norm_protocol and mla_module_protocol delegate to dense_layer, which requires owner.use_sparse is False. A shared DeepseekV2 class name does not supply sparse indexer consumer or recovery evidence; this is an adapter gap, not absence of Norm or MoE.'
+    if model=='glm51' and role=='decoder.swiglu_output':
+        return 'ADAPTER_MISSING','The current MLA SwiGLU selector requires dense MLA, direct Q and W8A8 projection readers.','GLM-5.1 has real dense-layer SwiGLU operators, but mla_local_protocol delegates to the non-sparse module adapter, requires q_lora_rank=None and actual W8A8 projections. The selected configuration is sparse MLA, q_lora_rank=2048 and BF16. The existing selector cannot grant this named variant.'
+    if model=='glm51' and role=='attention.rope':
+        return 'ADAPTER_MISSING','The installed MLA rotary adapter resolves a different backend owner chain.','The model calls self.mla_attn; mla_rope.backend resolves parent.attn.impl. The fallback fused attention source is not admitted for DeepseekV2. Row6 has no MLA position_clip handler. Rotary encoding exists; its current numeric provider is missing.'
+    if model=='glm51' and c['id']=='b3.row20.input_buffer_swap':
+        return 'ADAPTER_MISSING','The Native input provider has no reviewed GLM-DSA decoder residual contract.','The inherited DeepseekV2DecoderLayer is rejected by the actual native.decoder source contract probe. Width compatibility does not establish the residual buffer consumer/lifecycle proof.'
     if kind=='sampling' and image=='qwen4':
         return 'ADAPTER_MISSING','The V2 sampler lacks the reviewed Python exponential-noise operand.','sampling.validate explicitly rejects the V2 sampler for this variant; a logits edit is a different mechanism.'
     return None
@@ -46,13 +54,16 @@ def main(product):
     archive=OUT/receipt['archive']['path'];assert sha(archive)==receipt['archive']['sha256']
     contracts=read(OUT/'boundary-contracts-v3.json')['contracts']
     specs=read(OUT.parent/'p3-component-specs-20261210.json')['entries']
-    product_names=('attention.py','runtime.py','vision.py','role_profiles.py','role_binding.py','weights.py','sampling.py')
+    product_names=('attention.py','runtime.py','vision.py','role_profiles.py','role_binding.py','weights.py','sampling.py','mla_component_reader.py','mla_norm_protocol.py','mla_module_protocol.py','mla_local_protocol.py','mla_rope.py','native.py','stack.py','reviewed_source_contracts.py','reviewed_source_contracts_030.py','reviewed_source_contracts_qwen4.py')
     product_text={n:(product/'fault_injection/b3'/n).read_text(encoding='utf8') for n in product_names}
     assert "type(impl).__name__!='AscendAttentionBackendImpl'" in product_text['attention.py']
     assert "weight.ndim!=5" in product_text['vision.py']
     assert "('last', ('mlp.down_proj',))" in product_text['role_profiles.py']
     assert 'weight.dtype == torch.int8' in product_text['weights.py']
     assert 'B3_V2_SAMPLER_NO_PYTHON_NOISE_OPERAND' in product_text['sampling.py']
+    assert 'owner.use_sparse is False' in product_text['mla_component_reader.py']
+    assert 'dense_layer(owner,profile)' in product_text['mla_norm_protocol.py']
+    assert 'check_mla(registry,decoder,runner)' in product_text['mla_module_protocol.py']
     product_refs=[dict(path=str(product/'fault_injection/b3'/n),sha256=sha(product/'fault_injection/b3'/n),kind='product_implementation') for n in product_names]
     results=[];pending=[];graph_payloads={}
     with zipfile.ZipFile(archive) as z:
@@ -75,7 +86,16 @@ def main(product):
                 assert cfg['architectures']==['GlmMoeDsaForCausalLM'] and cfg['index_topk']==2048
                 assert cfg['num_hidden_layers']>cfg['first_k_dense_replace'] and cfg['moe_layer_freq']==1
                 assert cfg['dtype']=='bfloat16' and not cfg.get('quantization_config')
+                assert cfg['q_lora_rank']==2048
+                assert "getattr(decoder.config,'q_lora_rank',False) is None" in product_text['mla_local_protocol.py']
+                assert "getattr(parent,'attn',None)" in product_text['mla_rope.py']
+                from fault_injection.b3.stack import StackAdapter
+                for source_key in ('native.decoder','rope.attention'):
+                    probe=StackAdapter().check_source(source_key,SOURCE/image/paths[0])
+                    assert not probe.get('admissible',False),(image,source_key,probe)
+
                 text=(SOURCE/image/paths[0]).read_text(encoding='utf8')
+                assert 'self.mla_attn =' in text
                 assert 'self.is_v32 = hasattr(config, "index_topk")' in text and 'is_sparse=self.is_v32' in text
                 assert 'use_sparse=mla_modules.is_sparse' in (SOURCE/image/paths[1]).read_text(encoding='utf8')
             else:

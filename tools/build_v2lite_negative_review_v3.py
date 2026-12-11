@@ -22,7 +22,7 @@ def main(product):
     files={n:(product/'fault_injection/b3'/n).read_text(encoding='utf8') for n in ('attention.py','runtime.py','row26.py','sampling.py','role_profiles.py','native.py','mla_rope.py','rope.py','stack.py','reviewed_source_contracts.py','reviewed_source_contracts_030.py')}
     assert "type(impl).__name__!='AscendAttentionBackendImpl'" in files['attention.py']
     assert "type(getattr(m, 'impl', None)).__name__ == 'AscendAttentionBackendImpl'" in files['runtime.py']
-    assert 'RESIDUAL_COLUMNS=5120' in files['row26.py']
+    assert "from .row26_geometry import live" in files['row26.py']
     assert "('last', ('mlp.down_proj',))" in files['role_profiles.py']
     refs=[dict(path=str(p.resolve()),sha256=hashlib.sha256(p.read_bytes()).hexdigest(),kind=kind)
         for p,kind in [(metadata/'config.json','model_configuration'),(metadata/'quant_model_description.json','model_configuration')]
@@ -49,12 +49,9 @@ def main(product):
                 if role=='vision.patch_conv3d':
                     state='ABSENT';reason='The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution.'
                     fact='The model constructor creates a decoder, LM head and logits processor; no visual tower exists in this configuration.'
-                elif kind in ('kv','alias','attention','native_kv'):
+                elif kind in ('kv','alias','attention','native_kv','native_attention'):
                     state='ADAPTER_MISSING';reason='This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider.'
                     fact='use_mla=True selects DeepseekV2MLAAttention and its latent wrapper. Runtime KV requires AscendAttentionBackendImpl; attention.validate makes the same exact-type check for alias, output proxy and Native tail. Resetting MLA state is not a numeric MLA fault provider.'
-                elif c['id']=='b3.row26.attention_destination':
-                    state='ADAPTER_MISSING';reason='Current Native residual destination geometry is fixed at 5120 columns; this artifact uses 2048.'
-                    fact='row26.prepare checks residual.shape[1] against RESIDUAL_COLUMNS=5120. Model hidden_size is 2048; a dynamic geometry implementation and reader proof are still needed.'
                 elif role=='attention.rope':
                     from fault_injection.b3.stack import StackAdapter
                     assert "getattr(parent,'attn',None)" in files['mla_rope.py']

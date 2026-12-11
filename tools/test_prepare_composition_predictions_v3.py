@@ -1,8 +1,21 @@
 import unittest
+import json
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+from prepare_composition_predictions_v3 import reviews_for
 from prepare_composition_predictions_v3 import require_coverage
 
 
 class CoverageTests(unittest.TestCase):
+    def test_glm_prefix_does_not_import_glm51_reviews(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            for name in ('glm-head','glm51-head','v2lite-head'):
+                (root/(name+'-semantic-review-v3.json')).write_text(json.dumps({'results':[], 'name':name}))
+            with patch('prepare_composition_predictions_v3.REV',root):
+                self.assertEqual([data['name'] for _,data in reviews_for('glm')],['glm-head'])
+
     def test_missing_or_duplicate_rows_are_not_closed_predictions(self):
         with self.assertRaisesRegex(ValueError,'VARIANT_COVERAGE'):
             require_coverage([dict(internal_name='a',state='EXPECTED_CLOSED')],{'a','b'})

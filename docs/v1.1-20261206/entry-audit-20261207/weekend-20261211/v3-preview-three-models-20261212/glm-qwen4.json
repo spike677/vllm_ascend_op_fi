@@ -1,0 +1,2439 @@
+{
+  "status": "PREVIEW_NOT_FROZEN",
+  "model": "glm",
+  "image": "qwen4",
+  "identity": {
+    "model_config_sha256": "98794d8150da03ca7baec63208584810d01caf43427e376071c00e770f4b4fa7",
+    "quantization": null,
+    "model_bytes_hashed": false,
+    "weight_header_sha256": "5a5f60b94cb34b2b42f978d40c56eefcb5efa421d237a86e727208840c7fbbb1"
+  },
+  "deployment": {
+    "tp": 2,
+    "eager": true,
+    "pipeline_parallel": 1,
+    "data_parallel": 1,
+    "pcp": 1,
+    "dcp": 1,
+    "speculative": false
+  },
+  "rows": [
+    {
+      "internal_name": "generic.activation.bitflip_exponent",
+      "public_name": "activation.bitflip_exponent",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Exact GLM modules return Tensor or hidden/residual tuple; existing transient hook replaces only hidden."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Each of the four selected outputs has its immediate numeric consumer explicitly mapped; the two input-Norm branches converge on self_attn."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Private replacement output, no parameter or residual write. Shared temporary use is confined to this forward."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select every layer and exactly input_layernorm, post_attention_layernorm, mlp and self_attn. Post-self-attention and post-MLP norms are consumers, not additional targets."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output replacement hooks, drain requests and reset owned full-attention caches; rebuild if reset cannot be proven."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.activation.bitflip_exponent.json",
+      "proof_sha256": "7c7ae305fa6d855b11faa5e0def323000c70bef4249f0542a6d8e52f4f81ebb8",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.bitflip_sign",
+      "public_name": "activation.bitflip_sign",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Exact GLM modules return Tensor or hidden/residual tuple; existing transient hook replaces only hidden."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Each of the four selected outputs has its immediate numeric consumer explicitly mapped; the two input-Norm branches converge on self_attn."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Private replacement output, no parameter or residual write. Shared temporary use is confined to this forward."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select every layer and exactly input_layernorm, post_attention_layernorm, mlp and self_attn. Post-self-attention and post-MLP norms are consumers, not additional targets."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output replacement hooks, drain requests and reset owned full-attention caches; rebuild if reset cannot be proven."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.activation.bitflip_sign.json",
+      "proof_sha256": "8d374c14e8d4345b4581e95ebdc8eff3dba72ed62a8bcca044ddfce8c6af10be",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.inf",
+      "public_name": "activation.inf",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Exact GLM modules return Tensor or hidden/residual tuple; existing transient hook replaces only hidden."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Each of the four selected outputs has its immediate numeric consumer explicitly mapped; the two input-Norm branches converge on self_attn."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Private replacement output, no parameter or residual write. Shared temporary use is confined to this forward."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select every layer and exactly input_layernorm, post_attention_layernorm, mlp and self_attn. Post-self-attention and post-MLP norms are consumers, not additional targets."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output replacement hooks, drain requests and reset owned full-attention caches; rebuild if reset cannot be proven."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.activation.inf.json",
+      "proof_sha256": "8a3bcb396d9961c0adbc73d34bf87e400198e337acd94a34d1ef4d34e2c60bd7",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.nan",
+      "public_name": "activation.nan",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Exact GLM modules return Tensor or hidden/residual tuple; existing transient hook replaces only hidden."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Each of the four selected outputs has its immediate numeric consumer explicitly mapped; the two input-Norm branches converge on self_attn."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Private replacement output, no parameter or residual write. Shared temporary use is confined to this forward."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select every layer and exactly input_layernorm, post_attention_layernorm, mlp and self_attn. Post-self-attention and post-MLP norms are consumers, not additional targets."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output replacement hooks, drain requests and reset owned full-attention caches; rebuild if reset cannot be proven."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.activation.nan.json",
+      "proof_sha256": "3f0f621c42b81da66544a7f15c7992ea35f5ca2fa938bfe004e558e1496e427f",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.precision",
+      "public_name": "activation.precision",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Exact GLM modules return Tensor or hidden/residual tuple; existing transient hook replaces only hidden."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Each of the four selected outputs has its immediate numeric consumer explicitly mapped; the two input-Norm branches converge on self_attn."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Private replacement output, no parameter or residual write. Shared temporary use is confined to this forward."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select every layer and exactly input_layernorm, post_attention_layernorm, mlp and self_attn. Post-self-attention and post-MLP norms are consumers, not additional targets."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output replacement hooks, drain requests and reset owned full-attention caches; rebuild if reset cannot be proven."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.activation.precision.json",
+      "proof_sha256": "5aed34b0ec135b379ebfc1d0537384f6b7f6b9237d9b2bc592081d1ca18d9605",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.random",
+      "public_name": "activation.random",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Exact GLM modules return Tensor or hidden/residual tuple; existing transient hook replaces only hidden."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Each of the four selected outputs has its immediate numeric consumer explicitly mapped; the two input-Norm branches converge on self_attn."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Private replacement output, no parameter or residual write. Shared temporary use is confined to this forward."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select every layer and exactly input_layernorm, post_attention_layernorm, mlp and self_attn. Post-self-attention and post-MLP norms are consumers, not additional targets."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output replacement hooks, drain requests and reset owned full-attention caches; rebuild if reset cannot be proven."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.activation.random.json",
+      "proof_sha256": "3110f43af338318c876899f8bdaaa58a33e2768803dbfcd70225c036e2e89253",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.zero",
+      "public_name": "activation.zero",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Exact GLM modules return Tensor or hidden/residual tuple; existing transient hook replaces only hidden."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Each of the four selected outputs has its immediate numeric consumer explicitly mapped; the two input-Norm branches converge on self_attn."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Private replacement output, no parameter or residual write. Shared temporary use is confined to this forward."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select every layer and exactly input_layernorm, post_attention_layernorm, mlp and self_attn. Post-self-attention and post-MLP norms are consumers, not additional targets."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output replacement hooks, drain requests and reset owned full-attention caches; rebuild if reset cannot be proven."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.activation.zero.json",
+      "proof_sha256": "20e5ce266e3e4e2718c075a784aa5d3a8c53abcce097efbeaa5d4f6f79216ae4",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row15.alias_write_loss",
+      "public_name": "attention.alias_write_loss",
+      "role": "attention.full_attention_backend",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "FIA output written into a view of the caller-owned output buffer; direct and opaque dispatch enter the same backend"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Glm4Attention.o_proj consumes Attention returned output"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Caller-owned temporary base/view is identified by allocation, pointer, offset and span. Alias writes a private copy and preserves the original base; denominator proxy replaces a fresh output. Neither mutates model weights."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every selected GLM self_attn.attn; exact backend and bound callables. Alternative direct/opaque dispatch is checked at the actual writer, not counted twice."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove hooks and private output leases; drain readers, reset contaminated request caches or rebuild when reset cannot be proven."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row15.alias_write_loss.json",
+      "proof_sha256": "5be7d18180cc3134fa6ccf31555866a5d47c7cd21b6d0e0c231afaa799649665",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row28.attention_denominator_proxy",
+      "public_name": "attention.denominator_proxy",
+      "role": "attention.full_attention_backend",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "FIA output written into a view of the caller-owned output buffer; direct and opaque dispatch enter the same backend"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Glm4Attention.o_proj consumes Attention returned output"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Caller-owned temporary base/view is identified by allocation, pointer, offset and span. Alias writes a private copy and preserves the original base; denominator proxy replaces a fresh output. Neither mutates model weights."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every selected GLM self_attn.attn; exact backend and bound callables. Alternative direct/opaque dispatch is checked at the actual writer, not counted twice."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove hooks and private output leases; drain readers, reset contaminated request caches or rebuild when reset cannot be proven."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row28.attention_denominator_proxy.json",
+      "proof_sha256": "30a7f6eb6292337d1ecca58aca25388b37200ef2ac870c370094662d422bd326",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row38.communication_quant.entry",
+      "public_name": "comm.allreduce_quant.entry",
+      "role": "tp.collective_buffers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Actual GroupCoordinator, standard NPU communicator and process group form one reviewed TP reduction chain; BF16/eager, DBO and alternative quantized reduction disabled."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Local projection contribution enters actual TP peers and returns to the original numeric caller. This does not claim all model communications, EP routing, reduce-scatter or point-to-point coverage."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Entry and Native providers pass a private full buffer. Original caller storage is preserved; every actual data-group member agrees on shape, dtype, recipe and sequence before the collective."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Exactly @tp for the actual get_tp_group object; all-worker RPC membership is tracked separately from per-step TP membership. A world/control group must never replace the data group."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Complete synchronous reduction; restore original entry wrapper and release private/Native buffers. All-worker control receipts and boot identities are mandatory. Unknown collective completion requires instance recovery, not replay."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row38.communication_quant.entry.json",
+      "proof_sha256": "14f0991e8fa01ee3eab6c6d40788df3030cd3c7ab997fb4ff39eae8246c27166",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row38.communication_quant.native",
+      "public_name": "comm.allreduce_quant.native",
+      "role": "tp.collective_buffers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Actual GroupCoordinator, standard NPU communicator and process group form one reviewed TP reduction chain; BF16/eager, DBO and alternative quantized reduction disabled."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Local projection contribution enters actual TP peers and returns to the original numeric caller. This does not claim all model communications, EP routing, reduce-scatter or point-to-point coverage."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Entry and Native providers pass a private full buffer. Original caller storage is preserved; every actual data-group member agrees on shape, dtype, recipe and sequence before the collective."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Exactly @tp for the actual get_tp_group object; all-worker RPC membership is tracked separately from per-step TP membership. A world/control group must never replace the data group."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Complete synchronous reduction; restore original entry wrapper and release private/Native buffers. All-worker control receipts and boot identities are mandatory. Unknown collective completion requires instance recovery, not replay."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row38.communication_quant.native.json",
+      "proof_sha256": "bb80aec17396193bb3396b8eed565b7f3cf6a2af60ff45d91b62474e2a5278e4",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "public_name": "lm_head.vocabulary_collapse",
+      "role": "decoder.lm_head",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The GLM artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row12.vocabulary_collapse.json",
+      "proof_sha256": "56a950cd076787a242a5dd94922dab168f9eb55b7748b7a6516217527ffee536",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row19.accumulation_precision",
+      "public_name": "lm_head.accumulation_precision",
+      "role": "decoder.lm_head",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The GLM artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row19.accumulation_precision.json",
+      "proof_sha256": "01842d121f35df9a431d0c46b0001ba01012f8ebc3ba6e2df29e1090bba76a9c",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.logits.inf",
+      "public_name": "logits.inf",
+      "role": "decoder.logits",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The GLM artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.logits.inf.json",
+      "proof_sha256": "dfee1fe98cd717f1bcd66126d27cafe3c413f243a9399e5c7d8d326bbf6d3c8d",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.logits.nan",
+      "public_name": "logits.nan",
+      "role": "decoder.logits",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The GLM artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.logits.nan.json",
+      "proof_sha256": "56da0b6140b6a97bfead6904c6eeb71cefea45068bc86eaa615e2ba19827010b",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.logits.random",
+      "public_name": "logits.random",
+      "role": "decoder.logits",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The GLM artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.logits.random.json",
+      "proof_sha256": "adeb5a3e5f4265540707904d3042c56e5f5369661d66f8126a31a8fb03298136",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "public_name": "kv.key_quant.int4.token_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly constructs ordinary causal Attention; its post-RoPE K/V feed the reviewed Ascend full-attention cache backend."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Both actual writer entries update the same key/value cache fields used by eager FIA and PA. Prefill may consume direct operands; decode/cache-read evidence remains mandatory."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "No KV sharing target, sink, sliding window, speculative branch or context parallelism. A per-request slot ledger records storage, allocation generation, actual written slots and later legal rewrites."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every GLM self_attn.attn instance is selected. Cache tensors, BF16 ND layout, actual writer arguments and request slot mapping are verified before mutation."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Use the existing per-request lease ledger: drain readers, restore owned original slots only while allocation/writer generation still matches, verify bytes, release leases; reset contaminated full-attention request state or rebuild if reset is unavailable."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row14.key_integer_quant.token_post.json",
+      "proof_sha256": "174dd66c3c8bfa70a3b3015e2909b29898138fb0453b3b9fe910b3b3dbcad869",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "public_name": "kv.key_quant.int4.head_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly constructs ordinary causal Attention; its post-RoPE K/V feed the reviewed Ascend full-attention cache backend."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Both actual writer entries update the same key/value cache fields used by eager FIA and PA. Prefill may consume direct operands; decode/cache-read evidence remains mandatory."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "No KV sharing target, sink, sliding window, speculative branch or context parallelism. A per-request slot ledger records storage, allocation generation, actual written slots and later legal rewrites."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every GLM self_attn.attn instance is selected. Cache tensors, BF16 ND layout, actual writer arguments and request slot mapping are verified before mutation."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Use the existing per-request lease ledger: drain readers, restore owned original slots only while allocation/writer generation still matches, verify bytes, release leases; reset contaminated full-attention request state or rebuild if reset is unavailable."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row14.key_integer_quant.head_post.json",
+      "proof_sha256": "428e655c7064d75faaebf4085bc2b4ed58a1c7db446743e97fcb874d6c1696cd",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly constructs ordinary causal Attention; its post-RoPE K/V feed the reviewed Ascend full-attention cache backend."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Both actual writer entries update the same key/value cache fields used by eager FIA and PA. Prefill may consume direct operands; decode/cache-read evidence remains mandatory."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "No KV sharing target, sink, sliding window, speculative branch or context parallelism. A per-request slot ledger records storage, allocation generation, actual written slots and later legal rewrites."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every GLM self_attn.attn instance is selected. Cache tensors, BF16 ND layout, actual writer arguments and request slot mapping are verified before mutation."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Use the existing per-request lease ledger: drain readers, restore owned original slots only while allocation/writer generation still matches, verify bytes, release leases; reset contaminated full-attention request state or rebuild if reset is unavailable."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row14.key_floating_quant.token_post.json",
+      "proof_sha256": "e78767fa5d451a6d20c553b1c973eae6c640fc73810bc16687b731a5b65aef8f",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly constructs ordinary causal Attention; its post-RoPE K/V feed the reviewed Ascend full-attention cache backend."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Both actual writer entries update the same key/value cache fields used by eager FIA and PA. Prefill may consume direct operands; decode/cache-read evidence remains mandatory."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "No KV sharing target, sink, sliding window, speculative branch or context parallelism. A per-request slot ledger records storage, allocation generation, actual written slots and later legal rewrites."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every GLM self_attn.attn instance is selected. Cache tensors, BF16 ND layout, actual writer arguments and request slot mapping are verified before mutation."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Use the existing per-request lease ledger: drain readers, restore owned original slots only while allocation/writer generation still matches, verify bytes, release leases; reset contaminated full-attention request state or rebuild if reset is unavailable."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row14.key_floating_quant.head_post.json",
+      "proof_sha256": "87fefc854db90dd5aaa38f48f77ea3877c8ff9dfb91c62173d98c8c1e0bc72fc",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "public_name": "kv.misdirect.in_block",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly constructs ordinary causal Attention; its post-RoPE K/V feed the reviewed Ascend full-attention cache backend."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Both actual writer entries update the same key/value cache fields used by eager FIA and PA. Prefill may consume direct operands; decode/cache-read evidence remains mandatory."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "No KV sharing target, sink, sliding window, speculative branch or context parallelism. A per-request slot ledger records storage, allocation generation, actual written slots and later legal rewrites."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every GLM self_attn.attn instance is selected. Cache tensors, BF16 ND layout, actual writer arguments and request slot mapping are verified before mutation."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Use the existing per-request lease ledger: drain readers, restore owned original slots only while allocation/writer generation still matches, verify bytes, release leases; reset contaminated full-attention request state or rebuild if reset is unavailable."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row40.kv_misdirect.in_block.json",
+      "proof_sha256": "b466ccb84f43da4a963a65a0bd73e143330a435462660df08505fe188147a9f1",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "public_name": "kv.misdirect.cross_block",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly constructs ordinary causal Attention; its post-RoPE K/V feed the reviewed Ascend full-attention cache backend."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Both actual writer entries update the same key/value cache fields used by eager FIA and PA. Prefill may consume direct operands; decode/cache-read evidence remains mandatory."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "No KV sharing target, sink, sliding window, speculative branch or context parallelism. A per-request slot ledger records storage, allocation generation, actual written slots and later legal rewrites."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every GLM self_attn.attn instance is selected. Cache tensors, BF16 ND layout, actual writer arguments and request slot mapping are verified before mutation."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Use the existing per-request lease ledger: drain readers, restore owned original slots only while allocation/writer generation still matches, verify bytes, release leases; reset contaminated full-attention request state or rebuild if reset is unavailable."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row40.kv_misdirect.cross_block.json",
+      "proof_sha256": "220516f98e03b95ab69695a0a69e1a012ac205ffebb9192310fcdbd28e9e2ef7",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.bitflip_exponent",
+      "public_name": "kv.bitflip_exponent",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly constructs ordinary causal Attention; its post-RoPE K/V feed the reviewed Ascend full-attention cache backend."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Both actual writer entries update the same key/value cache fields used by eager FIA and PA. Prefill may consume direct operands; decode/cache-read evidence remains mandatory."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "No KV sharing target, sink, sliding window, speculative branch or context parallelism. A per-request slot ledger records storage, allocation generation, actual written slots and later legal rewrites."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every GLM self_attn.attn instance is selected. Cache tensors, BF16 ND layout, actual writer arguments and request slot mapping are verified before mutation."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Use the existing per-request lease ledger: drain readers, restore owned original slots only while allocation/writer generation still matches, verify bytes, release leases; reset contaminated full-attention request state or rebuild if reset is unavailable."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.kv.bitflip_exponent.json",
+      "proof_sha256": "cd2eb41ba9f6c7aa907595f53523a67795adc8d5a448f81e250b5706a800b5da",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.bitflip_sign",
+      "public_name": "kv.bitflip_sign",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly constructs ordinary causal Attention; its post-RoPE K/V feed the reviewed Ascend full-attention cache backend."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Both actual writer entries update the same key/value cache fields used by eager FIA and PA. Prefill may consume direct operands; decode/cache-read evidence remains mandatory."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "No KV sharing target, sink, sliding window, speculative branch or context parallelism. A per-request slot ledger records storage, allocation generation, actual written slots and later legal rewrites."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every GLM self_attn.attn instance is selected. Cache tensors, BF16 ND layout, actual writer arguments and request slot mapping are verified before mutation."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Use the existing per-request lease ledger: drain readers, restore owned original slots only while allocation/writer generation still matches, verify bytes, release leases; reset contaminated full-attention request state or rebuild if reset is unavailable."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.kv.bitflip_sign.json",
+      "proof_sha256": "94b951ccb43d5fe9ce22e2e54c12ed2f1482a90c87990a1041fec2ab0e5e8cff",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.nan",
+      "public_name": "kv.nan",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly constructs ordinary causal Attention; its post-RoPE K/V feed the reviewed Ascend full-attention cache backend."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Both actual writer entries update the same key/value cache fields used by eager FIA and PA. Prefill may consume direct operands; decode/cache-read evidence remains mandatory."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "No KV sharing target, sink, sliding window, speculative branch or context parallelism. A per-request slot ledger records storage, allocation generation, actual written slots and later legal rewrites."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every GLM self_attn.attn instance is selected. Cache tensors, BF16 ND layout, actual writer arguments and request slot mapping are verified before mutation."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Use the existing per-request lease ledger: drain readers, restore owned original slots only while allocation/writer generation still matches, verify bytes, release leases; reset contaminated full-attention request state or rebuild if reset is unavailable."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.kv.nan.json",
+      "proof_sha256": "87dbfe8fc6d5b5c053554cd30ff89b02d35b051f96344e31e468192827b92eba",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.precision",
+      "public_name": "kv.precision",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly constructs ordinary causal Attention; its post-RoPE K/V feed the reviewed Ascend full-attention cache backend."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Both actual writer entries update the same key/value cache fields used by eager FIA and PA. Prefill may consume direct operands; decode/cache-read evidence remains mandatory."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "No KV sharing target, sink, sliding window, speculative branch or context parallelism. A per-request slot ledger records storage, allocation generation, actual written slots and later legal rewrites."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every GLM self_attn.attn instance is selected. Cache tensors, BF16 ND layout, actual writer arguments and request slot mapping are verified before mutation."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Use the existing per-request lease ledger: drain readers, restore owned original slots only while allocation/writer generation still matches, verify bytes, release leases; reset contaminated full-attention request state or rebuild if reset is unavailable."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.kv.precision.json",
+      "proof_sha256": "de02f9ce07b80a7c5a5ebc00daa29cc6d0e61142ab49986b7a3472ad94696e8a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.random",
+      "public_name": "kv.random",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly constructs ordinary causal Attention; its post-RoPE K/V feed the reviewed Ascend full-attention cache backend."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Both actual writer entries update the same key/value cache fields used by eager FIA and PA. Prefill may consume direct operands; decode/cache-read evidence remains mandatory."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "No KV sharing target, sink, sliding window, speculative branch or context parallelism. A per-request slot ledger records storage, allocation generation, actual written slots and later legal rewrites."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every GLM self_attn.attn instance is selected. Cache tensors, BF16 ND layout, actual writer arguments and request slot mapping are verified before mutation."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Use the existing per-request lease ledger: drain readers, restore owned original slots only while allocation/writer generation still matches, verify bytes, release leases; reset contaminated full-attention request state or rebuild if reset is unavailable."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.kv.random.json",
+      "proof_sha256": "33700933575be9ab351a9f828faa7917806b80a4eff9993a8f51f9f570c4c18b",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.zero",
+      "public_name": "kv.zero",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly constructs ordinary causal Attention; its post-RoPE K/V feed the reviewed Ascend full-attention cache backend."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Both actual writer entries update the same key/value cache fields used by eager FIA and PA. Prefill may consume direct operands; decode/cache-read evidence remains mandatory."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "No KV sharing target, sink, sliding window, speculative branch or context parallelism. A per-request slot ledger records storage, allocation generation, actual written slots and later legal rewrites."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Every GLM self_attn.attn instance is selected. Cache tensors, BF16 ND layout, actual writer arguments and request slot mapping are verified before mutation."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Use the existing per-request lease ledger: drain readers, restore owned original slots only while allocation/writer generation still matches, verify bytes, release leases; reset contaminated full-attention request state or rebuild if reset is unavailable."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_causal_full_attention",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.kv.zero.json",
+      "proof_sha256": "6a87f6b5ac8531c2786bd58f6177d0badd71d48a233adfed3cec128db8e7d9bd",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row23.nonfinite_projection",
+      "public_name": "projection.nonfinite",
+      "role": "decoder.final_mlp_output_projection.last_valid_token",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "unquantized row-parallel down projection returns (hidden, bias); LlamaMLP returns hidden to its GLM caller"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Glm4DecoderLayer.post_mlp_layernorm consumes the returned dense MLP hidden tensor"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only a private output clone is modified. The projection weight, optional bias and residual state remain untouched."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Exactly the last decoder down_proj; actual query boundary and actual token count must both equal output row count before selecting [-1]. Padding and synthetic request tails are rejected."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private output only; drain consumers, remove hook, reset contaminated full-attention request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_last_projection",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row23.nonfinite_projection.json",
+      "proof_sha256": "2fd4fe356e0de7d05d0c33eaca1c7eb9e18d32ca9dbdc7bb663bd41cb4bf05ec",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row3.activation_precision",
+      "public_name": "activation.swiglu_precision",
+      "role": "decoder.swiglu_output",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly imports and constructs dense LlamaMLP; it creates SiluAndMul and down_proj, not fused experts."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "gate_up output -> npu_swiglu result; down_proj consumes activated local intermediate; source-reviewed unquantized down_proj does not advertise an input quant key, so the fusion helper calls the actual act_fn and returns its Tensor."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "One selected output per actual dense module invocation; replacement does not mutate input, parameters or residual."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Existing full per-layer selector is retained; actual module identity, effective callable and source must match before a role trial."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private replacement output only; remove hooks, drain requests and reset affected cache state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row3.activation_precision.json",
+      "proof_sha256": "a97fa9abd50c6c3f0e4bc6130919ec7ddcfc2eaa82ed5238445e6f15b3512273",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "public_name": "mlp.contribution_loss",
+      "role": "decoder.mlp_output",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "GLM explicitly imports and constructs dense LlamaMLP; it creates SiluAndMul and down_proj, not fused experts."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "down_proj projected and reduced output; caller post_mlp_layernorm consumes MLP output; source-reviewed unquantized down_proj does not advertise an input quant key, so the fusion helper calls the actual act_fn and returns its Tensor."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "One selected output per actual dense module invocation; replacement does not mutate input, parameters or residual."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Existing full per-layer selector is retained; actual module identity, effective callable and source must match before a role trial."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private replacement output only; remove hooks, drain requests and reset affected cache state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row7.mlp_contribution_loss.json",
+      "proof_sha256": "915bc4c0e866c8a8c563077d3ba8010f6496babdfc15ec063967942ea437cd42",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "public_name": "kv.tail_corruption",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "reshape_and_cache writes the current request value row; engine notice and writer-byte comparison prove the selected slot"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "eager FIA reads the exact same V-cache allocation through value argument and non-null block table"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only one current-request V row is leased. Slot generation and actual writer bytes must agree; the original row is restored immediately after its reader."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Exact value cache pointer/span, current engine page ticket, one decode token and per-head tail; no substitution of a K-cache or full prefill row."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Lease the current V row, zero last 32 columns of every local head, execute the real FIA reader once, mark consumed, restore exact bytes and release the Native region; drain/reset request state."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "glm_native_vtail",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row41.kv_tail_corruption.json",
+      "proof_sha256": "d421571b6de54fb4a88797c167fe9c4676126f4766edd64938ddaeca8f6c199e",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row2.weight_requant",
+      "public_name": "weight.requant_bias",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row2.weight_requant.json",
+      "proof_sha256": "3932e37ccc823bdc7a601e69c4bf043583f629e6ad3de1ab86d0ba62ef90241d",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "public_name": "weight.sign_corruption",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row2.weight_bit_corruption.json",
+      "proof_sha256": "5cd69974a2511166dd001b555d9a0f2cd8caf84175aa127313596a779bd6edd5",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row6.position_clip",
+      "public_name": "rope.position_clip",
+      "role": "attention.rope",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row6.position_clip.json",
+      "proof_sha256": "c3bb3befe39e0ec87ac5fa7bab4185b73e7816ee34cf5beda0db89166ff0b44a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row7.projection_input_loss",
+      "public_name": "projection.input_attenuation",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current role selector and provider target a reviewed INT8 quantization scheme; the mathematical perturbation itself is not declared impossible for BF16."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current role selector and provider target a reviewed INT8 quantization scheme; the mathematical perturbation itself is not declared impossible for BF16."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current role selector and provider target a reviewed INT8 quantization scheme; the mathematical perturbation itself is not declared impossible for BF16."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current role selector and provider target a reviewed INT8 quantization scheme; the mathematical perturbation itself is not declared impossible for BF16."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current role selector and provider target a reviewed INT8 quantization scheme; the mathematical perturbation itself is not declared impossible for BF16."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row7.projection_input_loss.json",
+      "proof_sha256": "206d4939e6a9b0f5315010bec7f0ba5c942f581b7505681302466b29ebc399d9",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row9.quant_saturation",
+      "public_name": "quant.saturation",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row9.quant_saturation.json",
+      "proof_sha256": "334ad67bed3f095376379d6f7e57ef67af45457c4f6a3ee9b9ec55bf442d7d0d",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "public_name": "quant.batch_scale_crowding",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row10.batch_scale_crowding.json",
+      "proof_sha256": "fde6cb6cd3b4a1c452d3972ea54ec316cba9ea47dcd0cd54dce1058813d76ded",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row10.scale_overestimate",
+      "public_name": "quant.scale_overestimate",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row10.scale_overestimate.json",
+      "proof_sha256": "ad7e022dcaab9d1c09b5d5b3325206bc882f8d48697b4fd0b32278c009e5e010",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row11.activation_requant",
+      "public_name": "quant.activation_requant",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row11.activation_requant.json",
+      "proof_sha256": "26db995bd5c8d308a516e7ac975c9a5cb94609010962643cc0d9a893cd2929be",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.token_pre",
+      "public_name": "kv.key_quant.int4.token_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row14.key_integer_quant.token_pre.json",
+      "proof_sha256": "4c41245e7437eb4db82040761e2d6eecfcedb69de5f9d1771141a12f2f4dbf4b",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_pre",
+      "public_name": "kv.key_quant.int4.head_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row14.key_integer_quant.head_pre.json",
+      "proof_sha256": "9638212e023b8e58c13c48efc0dc34a5661ed515c8e01f21211c51f725563cd9",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_pre",
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row14.key_floating_quant.token_pre.json",
+      "proof_sha256": "a677e871b82defe4cf16394c92278d5b6258df909d579b7ae519b1e8111b6174",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_pre",
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row14.key_floating_quant.head_pre.json",
+      "proof_sha256": "a7df959d86f7f70e00449c34729de5267261da2e6908c4f5e503be5a22fe3d7b",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row16.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row16.visual_compute_precision.json",
+      "proof_sha256": "1b428b9939e865e5454d434bc7fbb38fc0f8abeeb87cd3a1ce36aa4106700aa6",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row17.spatial_padding",
+      "public_name": "vision.spatial_padding",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row17.spatial_padding.json",
+      "proof_sha256": "4b88e2be574834a752f043fe23c2f2d84b3d9c1d758819849867eb54f0f4e7f9",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row17.visual_output_gain",
+      "public_name": "vision.output_gain",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row17.visual_output_gain.json",
+      "proof_sha256": "be3c07c96243745686dfdf52ae0e178aee695bf938f283b3c5c6ac10814d09c5",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row20.input_buffer_swap",
+      "public_name": "projection.input_buffer_swap",
+      "role": "decoder.native_residual_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current role selector and provider target a reviewed INT8 quantization scheme; the mathematical perturbation itself is not declared impossible for BF16."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current role selector and provider target a reviewed INT8 quantization scheme; the mathematical perturbation itself is not declared impossible for BF16."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current role selector and provider target a reviewed INT8 quantization scheme; the mathematical perturbation itself is not declared impossible for BF16."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current role selector and provider target a reviewed INT8 quantization scheme; the mathematical perturbation itself is not declared impossible for BF16."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current role selector and provider target a reviewed INT8 quantization scheme; the mathematical perturbation itself is not declared impossible for BF16."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row20.input_buffer_swap.json",
+      "proof_sha256": "8cefaaef318a93b61876ff5e1900b66496e9a7c98478486f02bc3d4e103912f4",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row20.visual_operand_quant",
+      "public_name": "vision.operand_quant",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row20.visual_operand_quant.json",
+      "proof_sha256": "bc69ebfb8b26460099f8feaf0acdfbd5e3effdf016cd18adef5b9adbeefa2cef",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row20.visual_operand_cast",
+      "public_name": "vision.compute_precision",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row20.visual_operand_cast.json",
+      "proof_sha256": "3f1b5dd590c670510302207b1ec70f3d4c459eabe68bc47adfb234517a6a534a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row21.weight_scale_corruption",
+      "public_name": "weight.scale_corruption",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row21.weight_scale_corruption.json",
+      "proof_sha256": "6b903eb2a8feda4faaf80f24735e47481830a0833edcc62e04f5027f656902ff",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row22.position_row_swap",
+      "public_name": "rope.position_row_swap",
+      "role": "attention.rope",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "GLM uses standalone partial rotary embedding; the current provider handles reviewed Qwen fused rotary or MLA, not this standalone producer."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row22.position_row_swap.json",
+      "proof_sha256": "c62249879a56a7ca34359c0921e7b4b0388e026931a9e1321efeb774fd16e76e",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "public_name": "sampling.noise_bias",
+      "role": "sampler.exponential_noise",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The reviewed new-image V2 sampler creates categorical noise inside its kernel; the current Python exponential-noise provider explicitly rejects it."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The reviewed new-image V2 sampler creates categorical noise inside its kernel; the current Python exponential-noise provider explicitly rejects it."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The reviewed new-image V2 sampler creates categorical noise inside its kernel; the current Python exponential-noise provider explicitly rejects it."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The reviewed new-image V2 sampler creates categorical noise inside its kernel; the current Python exponential-noise provider explicitly rejects it."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The reviewed new-image V2 sampler creates categorical noise inside its kernel; the current Python exponential-noise provider explicitly rejects it."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row24.sampling_noise_bias.json",
+      "proof_sha256": "2982715c39f224b0e181bf386777a16a126fa8ec7de9033d024e989ee41be7d8",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row26.attention_destination",
+      "public_name": "attention.destination_misdirect",
+      "role": "attention.full_attention_backend",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Actual geometry is now supported, but Native residual source validation has no GLM decoder contract."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Actual geometry is now supported, but Native residual source validation has no GLM decoder contract."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Actual geometry is now supported, but Native residual source validation has no GLM decoder contract."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Actual geometry is now supported, but Native residual source validation has no GLM decoder contract."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Actual geometry is now supported, but Native residual source validation has no GLM decoder contract."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row26.attention_destination.json",
+      "proof_sha256": "9ee91750b63b8a3ef10e5f7efc4f19223d4d85d226c1dcd14eddac754202138c",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "public_name": "quant.scale_transfer_corruption",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row31.scale_transfer_corruption.json",
+      "proof_sha256": "5a5e0141732a0f2a25315e21271f55350df64ee1cfc5777cb262cf337d8c3e10",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row31.requant_path",
+      "public_name": "quant.requant_path",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row31.requant_path.json",
+      "proof_sha256": "bb05594ca60d3521e008b8c56808f6ebe6a6374683af232cb2a891c67d98e9ee",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row32.visual_input_quant",
+      "public_name": "vision.input_quant",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row32.visual_input_quant.json",
+      "proof_sha256": "b4f8df87f345215223db543903af244420f71514e1524f4fdb27d0eebbf8314e",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row32.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "Configured Glm4ForCausalLM constructs a text decoder and LM head, with no vision tower or patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row32.visual_compute_precision.json",
+      "proof_sha256": "5f078e5f699d81787be363a085f4cb9631637cbf018f5b0a7408e8658536de09",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row37.rounding_bias",
+      "public_name": "quant.rounding_bias",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row37.rounding_bias.json",
+      "proof_sha256": "a13dffaeae4ca6871ed4980c153a2b0d76ae5ffc147f4b0da5cf9b0a4f29f38f",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row39.accumulation_range",
+      "public_name": "matmul.accumulation_range",
+      "role": "decoder.local_column_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Named primitive requires the Ascend W8A8 dynamic DQ/QMM path, absent in this unquantized BF16 deployment."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row39.accumulation_range.json",
+      "proof_sha256": "d2ddf3f9a0dfcc1218d12d8d76ffe9ca6bf670ca9f401d34354de9371c2f7930",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.bitflip_sign",
+      "public_name": "weight.bitflip_sign",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.weight.bitflip_sign.json",
+      "proof_sha256": "383144a0345302a618d6986a7a8786d5f244a501fe7a110511909252eb8b0f3b",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.precision",
+      "public_name": "weight.precision",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.weight.precision.json",
+      "proof_sha256": "5855893107905ac1792b668ef5cf3fd78183936e92f0f2b301e4667eff36058f",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.random",
+      "public_name": "weight.random",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.weight.random.json",
+      "proof_sha256": "a268d636c690445eab3eecec45ad56f30d0ace1f15096ce8befa1c4a0b5be28c",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.zero",
+      "public_name": "weight.zero",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "producer_consumer": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "sharing": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "unique_boundary": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        },
+        "lifecycle_recovery": {
+          "state": "INCOMPATIBLE",
+          "reason": "Current projection-weight implementation requires INT8 weights or W8A8 scale storage; this artifact and unquantized deployment use BF16."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/generic.weight.zero.json",
+      "proof_sha256": "eec4b45858ba0898a11c4ff41e45d5a76bbe1c56d851d628b72682c86261352c",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row18.norm_output",
+      "public_name": "norm.output_gain",
+      "role": "decoder.input_and_post_attention_norm",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "RMSNorm calls are ordinary and residual-add branches of the reviewed Ascend Norm protocol; only normalized activation is replaced."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Input Norm hidden output is passed to self_attn; post-attention Norm hidden output is passed to mlp. The residual branch remains separately carried and unmodified."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Selected Norm modules are separately constructed in each decoder layer. Returned faulty hidden activation is private; original residual is preserved."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select exactly input_layernorm and post_attention_layernorm in each actual decoder layer. Extra post_self_attn_layernorm and post_mlp_layernorm are excluded by this contract."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private Norm output ends with its consuming forward. Removing hooks restores future calls; contaminated request caches require scheduler drain and reviewed request-state reset or a whole-instance rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row18.norm_output.json",
+      "proof_sha256": "9c2661626750f3240b4feedab01f989fc6c54f06a4b727ae15bf3e14b393a877",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row30.norm_variance_over",
+      "public_name": "norm.variance_over",
+      "role": "decoder.input_and_post_attention_norm",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "RMSNorm calls are ordinary and residual-add branches of the reviewed Ascend Norm protocol; only normalized activation is replaced."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Input Norm hidden output is passed to self_attn; post-attention Norm hidden output is passed to mlp. The residual branch remains separately carried and unmodified."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Selected Norm modules are separately constructed in each decoder layer. Returned faulty hidden activation is private; original residual is preserved."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select exactly input_layernorm and post_attention_layernorm in each actual decoder layer. Extra post_self_attn_layernorm and post_mlp_layernorm are excluded by this contract."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private Norm output ends with its consuming forward. Removing hooks restores future calls; contaminated request caches require scheduler drain and reviewed request-state reset or a whole-instance rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row30.norm_variance_over.json",
+      "proof_sha256": "9ea6e50133940f12394ee03956e4187ca2247a98d9f79a9002eafb3bf7038b50",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row30.norm_variance_under",
+      "public_name": "norm.variance_under",
+      "role": "decoder.input_and_post_attention_norm",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "RMSNorm calls are ordinary and residual-add branches of the reviewed Ascend Norm protocol; only normalized activation is replaced."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Input Norm hidden output is passed to self_attn; post-attention Norm hidden output is passed to mlp. The residual branch remains separately carried and unmodified."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Selected Norm modules are separately constructed in each decoder layer. Returned faulty hidden activation is private; original residual is preserved."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select exactly input_layernorm and post_attention_layernorm in each actual decoder layer. Extra post_self_attn_layernorm and post_mlp_layernorm are excluded by this contract."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private Norm output ends with its consuming forward. Removing hooks restores future calls; contaminated request caches require scheduler drain and reviewed request-state reset or a whole-instance rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "glm-qwen4/b3.row30.norm_variance_under.json",
+      "proof_sha256": "1c9054d002daa0400d5bc9f10cff35d089473b4ad745e5feccbc81d3e2dd334a",
+      "qualification_granted": false
+    }
+  ],
+  "counts": {
+    "EXPECTED_OPEN": 35,
+    "EXPECTED_CLOSED": 32
+  },
+  "qualification_granted": false
+}

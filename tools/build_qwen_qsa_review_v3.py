@@ -1,4 +1,5 @@
-"""Qwen4 shared DQ main/full + indexer/prefix joins, without trial promotion."""
+"""Qwen4 separate and fused QSA projection joins, without trial promotion."""
+import ast
 import copy
 import hashlib
 import json
@@ -23,15 +24,19 @@ def main():
     quant=json.loads((ROOT/'.codex-tmp/p3-deployment-inputs-20261210/new_model/quant_model_description.json').read_bytes())
     expected={f'model.language_model.layers.{i}.self_attn.{p}.weight' for i,k in enumerate(cfg['layer_types']) if k=='full_attention' for p in ('q_proj','k_proj','v_proj','indexer.index_qk_proj')}
     assert {k for k,v in quant.items() if k.endswith('.weight') and v=='W8A8_DYNAMIC'}==expected
+    model_source=SOURCE/image/'vllm/models/qwen4_exp/amd/model.py'
+    module=ast.parse(model_source.read_bytes())
+    labels=next(ast.literal_eval(n.value) for n in module.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='_QSA_LAYER_TYPES' for t in n.targets))
+    assert labels==('qwen_sparse_attention','indexed_attention')
     root='vllm_ascend.models.qwen4_exp.model.AscendQwen4ExpForConditionalGeneration'
     ns='vllm_ascend.models.qwen4_exp.qsa.';helper='vllm_ascend.models.qwen4_exp.qsa_projection_quant.'
     parent=ns+'AscendQwen4ExpQSAAttention';side=ns+'AscendQSAIndexer';transaction=ns+'_qsa_shared_dynamic_quant_with_output'
     scheme='vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod'
     upstream='vllm.models.qwen4_exp.amd.qsa.Qwen4ExpQSAAttention'
-    symbols=[parent+'.__init__',parent+'.forward',parent+'._run_qsa',parent+'._project_qkv_gate',side+'.forward',side+'.project_qk',transaction,
+    symbols=[ns+'AscendQwen4ExpQSAQKVIndexerLinear.__init__',parent+'._project_qkv_indexer_gate',parent+'.__init__',parent+'.forward',parent+'._run_qsa',parent+'._project_qkv_gate',side+'.forward',side+'.project_qk',transaction,
         helper+'prepare_qsa_dynamic_quant',helper+'qsa_dynamic_quant_prefix',helper+'can_reuse_qsa_dynamic_quant',helper+'can_fuse_qsa_separate_projection_prepare',
         scheme+'.prepare_input_for_overlap',scheme+'.apply',upstream+'.forward','vllm.model_executor.models.qwen3_next.Qwen3NextAttention._project_qkv_gate']
-    refs=[evidence(tree,s) for s in symbols+[root,'vllm.models.qwen4_exp.amd.qsa_indexer.QSAIndexer.__init__','vllm_ascend.ops.linear.AscendQKVParallelLinear.forward','vllm_ascend.ops.linear.AscendReplicatedLinear.forward']]
+    refs=[evidence(tree,s) for s in symbols+[root,'vllm.models.qwen4_exp.amd.model.Qwen4ExpDecoderLayer.__init__','vllm.models.qwen4_exp.amd.qsa_indexer.QSAIndexer.__init__','vllm_ascend.ops.linear.AscendQKVParallelLinear.forward','vllm_ascend.ops.linear.AscendReplicatedLinear.forward']]
     refs.append(evidence(tree,'vllm_ascend.patch.platform.patch_qwen4_config.Qwen4MoeConfig.from_dict'))
     g=dict(root=root,image_digest=IMAGES[image],source_files={},classes=[],calls=[],data_flow=[])
     slices={s:calls(tree,s,IMAGES[image]) for s in symbols};g=compose(g,list(slices.values()))
@@ -54,16 +59,22 @@ def main():
         edge(ordinary,qmm,{'own DQ pair':'x1,pertoken_scale'},'Long/non-shareable fallback uses separate ordinary DQ calls; same-frame pair checks remain mandatory.'),
         edge(normalmain,ordinary,{'hidden_states':'scheme input'},'The upstream separate projection branch remains an ordinary source-bound QKV call.'),
         edge(normalside,ordinary,{'hidden_states[:actual_rows]':'scheme input'},'The separate indexer branch quantizes its own real-token prefix.')]
+    fused=one(transaction,'layer.qkv_proj')
+    fused_reader=one(parent+'._run_qsa','self._project_qkv_indexer_gate')
+    fused_numeric=one(parent+'._project_qkv_indexer_gate','torch.ops.vllm.triton_split_qkv_indexer_qk_rmsnorm_mrope_with_gate_out')
+    edges += [edge(fused,ordinary,{'hidden_states':'one fused linear DQ input'},'When fuse_indexer_projection is true the source calls one widened linear; no separate indexer projection remains.'),
+        edge(qmm,fused_reader,{'QMM result':'main QKV and replicated indexer columns in fused_projection'},'The actual widened matrix returns all four shards once; _run_qsa passes it to the fused splitter.'),
+        edge(fused_reader,fused_numeric,{'projection':'projection tensor, positions and source-owned Norm/RoPE parameters'},'The split/Norm/RoPE kernel produces main QKV and indexer QK from exact checked column partitions; this is one numeric QMM reader, not two.') ]
     edges += [edge(qmm,r,{'QMM result':'QKV gate/Norm/RoPE or indexer Q/K split'},'Both numerical output paths feed the existing QSA and indexer calculations; no model values are reconstructed.') for r in readers]
-    consumer_groups=[('shared DQ preparation',[prepare]),('main full-row matrix reader',[main,qmm]),('indexer prefix matrix reader',[prefix,sidecall,qmm]),('independent DQ fallback',[ordinary]),('main and indexer output consumers',readers)]
-    spec=dict(image=image,image_digest=IMAGES[image],role=role,component='QSA.shared_INT8_pair',boundary='unfused QSA qkv plus indexer.index_qk pair on each full-attention layer',producer='main prepare_input_for_overlap DQ or each separate fallback DQ',consumers=[s for s,_ in consumer_groups],returns='full main projection and real-row indexer prefix',binding='actual QSA parent aliases, no fused-indexer/PCP/LoRA/speculation; exact complete cohort',recovery='Private packet replacements only; ledger closes after both numeric readers; drain and reset main/indexer/GDN request state or rebuild, unproven recovery isolates.',conditions=['BF16 eager INT8 two-projection layout','runtime row/prefix and frame-owner checks; separate long-input fallback remains independently checked'],semantics='Six shared-input quantization variants only; no generic input-loss or output-requant claim.',source_evidence=refs,runtime_qualification=False)
+    consumer_groups=[('fused combined projection and split reader',[fused_reader,fused_numeric]),('shared DQ preparation',[prepare]),('main full-row matrix reader',[main,qmm]),('indexer prefix matrix reader',[prefix,sidecall,qmm]),('independent DQ fallback',[ordinary]),('main and indexer output consumers',readers)]
+    spec=dict(image=image,image_digest=IMAGES[image],role=role,component='QSA.shared_INT8_pair',boundary='each live qwen_sparse_attention/indexed_attention QSA: one fused QKV+indexer linear or complete separate main/indexer pair',producer='one fused ordinary DQ/QMM, shared main preparation, or independent fallback DQ',consumers=[s for s,_ in consumer_groups],returns='fused main/indexer column result or separate full main and real-row indexer prefix',binding='live normalized layer labels must match the source constructor, not serialized full_attention; actual per-layer QSA aliases and fusion flag; exact local/global fused partitions or complete separate pair; no PCP/LoRA/speculation',recovery='Private packet replacements only; ledger closes after both numeric readers; drain and reset main/indexer/GDN request state or rebuild, unproven recovery isolates.',conditions=['BF16 eager INT8; source-proven fused or separate projection layout','runtime row/prefix and frame-owner checks; separate long-input fallback remains independently checked'],semantics='Six shared-input quantization variants only; no generic input-loss or output-requant claim.',source_evidence=refs,runtime_qualification=False)
     base=json.loads((DOC/'p3-component-specs-20261210.json').read_bytes())['entries'];specs=base+[spec]
-    meanings=dict(component_protocol=spec['producer'],producer_consumer='Main full rows and indexer real-row prefix consume the same packet exactly once; ordinary fallback consumes independent packets.',sharing='SharedPreparedLedger keys owner, generation, frame and requests, validates exact tensor views and full/prefix cohort, transforms the shared pair once.',unique_boundary=spec['binding'],lifecycle_recovery=spec['recovery'])
+    meanings=dict(component_protocol=spec['producer'],producer_consumer='Fused mode uses one QMM then the actual main/indexer split consumer; separate mode uses complete full/prefix readers of one packet or independent fallback packets.',sharing='Fused mode uses a private ordinary DQ pair for one widened numeric reader; separate mode uses SharedPreparedLedger owner/generation/frame/request and full/prefix proofs, transforming shared packets once.',unique_boundary=spec['binding'],lifecycle_recovery=spec['recovery'])
     checks={k:dict(state='MATCHED',reason=v,evidence=refs,confidence='MEDIUM') for k,v in meanings.items()}
     checks['sharing'].update(storage_owners=['call-local main packet and bounded prefix view','unchanged independent main/indexer weights'],alias_policy='one transform, both registered consumers, no original weights or hidden-state writes')
-    checks['unique_boundary'].update(binding_phase=spec['binding'],target_identity_rule='every full-attention QSA contributes exactly main and indexer objects; no partial group')
+    checks['unique_boundary'].update(binding_phase=spec['binding'],target_identity_rule='every source-normalized QSA layer contributes exactly its actual fused object or complete separate pair; global/local output partitions and all actual targets match')
     checks['lifecycle_recovery'].update(lifetime='model frame plus downstream request state',recovery_action=spec['recovery'],recovery_owner='shared packet owner and all-worker reset owner')
-    producers=[producer,prepare,prefix,main,sidecall,qmm,ordinary,normalmain,normalside]
+    producers=[producer,prepare,prefix,main,sidecall,qmm,ordinary,normalmain,normalside,fused,fused_reader]
     item=dict(component=spec['component'],component_entry=spec['boundary'],evidence=refs,producer_calls=[c['id'] for c in producers],consumer_calls=list(dict.fromkeys(c['id'] for _,cs in consumer_groups for c in cs)),consumer_mapping=[dict(spec_consumer=s,calls=[c['id'] for c in cs]) for s,cs in consumer_groups],edges=edges)
     results=[]
     for c in contracts:

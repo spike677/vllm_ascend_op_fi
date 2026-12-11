@@ -5,24 +5,41 @@
       "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
       "role": "decoder.dynamic_quant_projection",
       "component": "QSA.shared_INT8_pair",
-      "boundary": "unfused QSA qkv plus indexer.index_qk pair on each full-attention layer",
-      "producer": "main prepare_input_for_overlap DQ or each separate fallback DQ",
+      "boundary": "each live qwen_sparse_attention/indexed_attention QSA: one fused QKV+indexer linear or complete separate main/indexer pair",
+      "producer": "one fused ordinary DQ/QMM, shared main preparation, or independent fallback DQ",
       "consumers": [
+        "fused combined projection and split reader",
         "shared DQ preparation",
         "main full-row matrix reader",
         "indexer prefix matrix reader",
         "independent DQ fallback",
         "main and indexer output consumers"
       ],
-      "returns": "full main projection and real-row indexer prefix",
-      "binding": "actual QSA parent aliases, no fused-indexer/PCP/LoRA/speculation; exact complete cohort",
+      "returns": "fused main/indexer column result or separate full main and real-row indexer prefix",
+      "binding": "live normalized layer labels must match the source constructor, not serialized full_attention; actual per-layer QSA aliases and fusion flag; exact local/global fused partitions or complete separate pair; no PCP/LoRA/speculation",
       "recovery": "Private packet replacements only; ledger closes after both numeric readers; drain and reset main/indexer/GDN request state or rebuild, unproven recovery isolates.",
       "conditions": [
-        "BF16 eager INT8 two-projection layout",
+        "BF16 eager INT8; source-proven fused or separate projection layout",
         "runtime row/prefix and frame-owner checks; separate long-input fallback remains independently checked"
       ],
       "semantics": "Six shared-input quantization variants only; no generic input-loss or output-requant claim.",
       "source_evidence": [
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa.AscendQwen4ExpQSAQKVIndexerLinear.__init__",
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 148,
+          "end_line": 157,
+          "excerpt_sha256": "d7ad1ab4f0a77db9d18771dec6e43a4d6883e474d335eee4eb1ad60eec375598"
+        },
+        {
+          "symbol": "vllm_ascend.models.qwen4_exp.qsa.AscendQwen4ExpQSAAttention._project_qkv_indexer_gate",
+          "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+          "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "start_line": 1481,
+          "end_line": 1508,
+          "excerpt_sha256": "18cc68b2c24f7243e03a7193ee81bf7c061e5204b0677c859d40613edcc78463"
+        },
         {
           "symbol": "vllm_ascend.models.qwen4_exp.qsa.AscendQwen4ExpQSAAttention.__init__",
           "path": "vllm_ascend/models/qwen4_exp/qsa.py",
@@ -150,6 +167,14 @@
           "start_line": 278,
           "end_line": 307,
           "excerpt_sha256": "25777ea215259bd3b9d5a2fd264a610f9cfd8c3a29c60ea83c2d34de21950eca"
+        },
+        {
+          "symbol": "vllm.models.qwen4_exp.amd.model.Qwen4ExpDecoderLayer.__init__",
+          "path": "vllm/models/qwen4_exp/amd/model.py",
+          "sha256": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+          "start_line": 185,
+          "end_line": 272,
+          "excerpt_sha256": "fb70fed6129d6ba7b7a022bb175ccb5477c9e7e38314695a1dabefbeced863f5"
         },
         {
           "symbol": "vllm.models.qwen4_exp.amd.qsa_indexer.QSAIndexer.__init__",

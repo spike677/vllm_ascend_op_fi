@@ -22,7 +22,7 @@ def augment(image, roles, declarations):
                                          'glm-head-semantic-review-v3.json','glm-attention-semantic-review-v3.json',
                                          'glm-sampling-semantic-review-v3.json','glm-native-kv-semantic-review-v3.json',
                                          'glm-last-projection-semantic-review-v3.json','glm-collective-semantic-review-v3.json',
-                                         'v2lite-head-semantic-review-v3.json','v2lite-norm-semantic-review-v3.json',
+                                         'v2lite-head-semantic-review-v3.json','v2lite-norm-semantic-review-v3.json','glm51-head-semantic-review-v3.json','glm51-sampling-semantic-review-v3.json','glm51-collective-semantic-review-v3.json',
                                          'v2lite-weight-semantic-review-v3.json','v2lite-sampling-semantic-review-v3.json',
                                          'v2lite-activation-semantic-review-v3.json','v2lite-collective-semantic-review-v3.json','v2lite-local-semantic-review-v3.json',
                                          'qwen38-head-semantic-review-v3.json','qwen4-head-semantic-review-v3.json','qwen-dense-semantic-review-v3.json',
@@ -110,6 +110,16 @@ def augment(image, roles, declarations):
                 for name in names:
                     ref=evidence(tree,name)
                     roles[role]['implementations'][name]=dict(family='mlp' if name.endswith(('MLP','MoE')) else 'attention',**ref)
+        if review.get('runtime_requirement')=='qwen_qsa_shared_quant':
+            from framework_analysis.sources import SourceTree
+            from framework_analysis.profile_review import evidence
+            from prepare_p3_static_sources import LOCAL
+            tree=SourceTree(SOURCE/image,json.loads((LOCAL/image/'manifest.json').read_bytes())['files'])
+            name='vllm_ascend.models.qwen4_exp.qsa.AscendQwen4ExpQSAQKVIndexerLinear'
+            ref=evidence(tree,name)
+            roles[role]['implementations'][name]=dict(family='linear',**ref)
+            components={b['component'] for b in review['boundaries'].values()}
+            proof['protocols']=[s for s in selected_specs if s['image']==image and s['component'] in components]
         variants=groups.setdefault((model,role),{})
         assert contract['id'] not in variants,'V3_DUPLICATE_VARIANT_REVIEW'
         variants[contract['id']]=proof

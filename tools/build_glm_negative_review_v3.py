@@ -26,7 +26,7 @@ def main(product):
     cfg=json.loads(cfgpath.read_bytes());headers=json.loads(headerpath.read_bytes())
     assert cfg['architectures']==['Glm4ForCausalLM'] and not cfg.get('quantization_config')
     assert set(headers['dtypes'])=={'BF16'} and headers['read_only'] is True
-    paths=[product/'fault_injection/b3'/n for n in ('weights.py','quant.py','role_binding.py','role_profiles.py','rope.py','sampling.py','composition_gate.py','row26.py')]
+    paths=[product/'fault_injection/b3'/n for n in ('weights.py','quant.py','role_binding.py','role_profiles.py','rope.py','sampling.py','composition_gate.py','row26.py','native.py','stack.py','reviewed_source_contracts.py','reviewed_source_contracts_030.py','reviewed_source_contracts_qwen4.py')]
     # These exact guards, not a model-name heuristic, make the exclusions decisive.
     assert 'weight.dtype == torch.int8' in paths[0].read_text()
     assert "type(scheme).__name__!='AscendW8A8DynamicLinearMethod'" in paths[1].read_text()
@@ -68,10 +68,12 @@ def main(product):
                 state='ADAPTER_MISSING';reason='The reviewed new-image V2 sampler creates categorical noise inside its kernel; the current Python exponential-noise provider explicitly rejects it.'
                 fact='sampling.validate rejects vllm.v1.worker.gpu.sample.sampler.Sampler before install. Changing logits or seed is not an equivalent exponential-noise boundary.'
             elif contract['id']=='b3.row26.attention_destination':
-                code=(product/'fault_injection/b3/row26.py').read_text()
-                assert 'RESIDUAL_COLUMNS=5120' in code and cfg['hidden_size']==4096
-                state='ADAPTER_MISSING';reason='Current Native destination mapping fixes residual width at 5120; GLM residual width is 4096. C3 must replace the fixed geometry before this role can run.'
-                fact='row26.prepare requires residual.shape[1] == RESIDUAL_COLUMNS (5120), while this model configuration declares hidden_size=4096. Native ABI availability does not remove that explicit rejection.'
+                from fault_injection.b3.stack import StackAdapter
+                assert 'from .row26_geometry import live' in (product/'fault_injection/b3/row26.py').read_text()
+                probe=StackAdapter().check_source('native.decoder',SOURCE/image/'vllm/model_executor/models/glm4.py')
+                assert not probe.get('admissible',False)
+                state='ADAPTER_MISSING';reason='Actual geometry is now supported, but Native residual source validation has no GLM decoder contract.'
+                fact='C3 removed the 5120 width constant. native.validate_residual_sources still checks every decoder forward against native.decoder; the current GLM source probe rejects. Native FIA capture and residual-consumer lifecycle must be reviewed before this variant can run.'
             # Communication currently bypasses Runtime's composition preflight.
             # A missing predictor pattern is therefore NOT evidence that live
             # communication is closed. Keep it pending until C2 joins the gates.

@@ -1,0 +1,2439 @@
+{
+  "status": "PREVIEW_NOT_FROZEN",
+  "model": "v2lite",
+  "image": "qwen4",
+  "identity": {
+    "model_config_sha256": "229913ea2a346ccdb571bb3cb23414ca3a0ee1a9455fe88a15a5788bc837cb75",
+    "quantization": "ascend W8A8 artifact",
+    "model_bytes_hashed": false,
+    "quant_model_description_sha256": "f798a018107d9c2e05ee6a488733d9d28157cf6bcbc8b6ea4bf7842b0bf819b9"
+  },
+  "deployment": {
+    "tp": 2,
+    "eager": true,
+    "pipeline_parallel": 1,
+    "data_parallel": 1,
+    "pcp": 1,
+    "dcp": 1,
+    "speculative": false
+  },
+  "rows": [
+    {
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "public_name": "mlp.contribution_loss",
+      "role": "decoder.mlp_output",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Source-defined DeepseekV2MLP, DeepseekV2MoE, MLA attention and Norm return protocols match the private-output injector; select exact declared slots."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Every selected output is linked to its next numeric consumer, including next-layer and final Norm. The full MoE return is observed after the expert dispatcher; no claim about expert-internal SwiGLU."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only newly returned hidden values are substituted; the original residual and parameters are preserved. No sequence repartition or auxiliary consumer branch is enabled."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "All actual decoder layers and exact module classes/callables; require full PP1 layer span and BF16, with no ambiguous partial layer selection."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output hooks, drain readers and reset downstream MLA cache through its reviewed owner or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_module_outputs",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row7.mlp_contribution_loss.json",
+      "proof_sha256": "87483e9f56a77c8ef77d25fdd59b43287b5e019d10658f5f27d61b9f114ef436",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.bitflip_exponent",
+      "public_name": "activation.bitflip_exponent",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Source-defined DeepseekV2MLP, DeepseekV2MoE, MLA attention and Norm return protocols match the private-output injector; select exact declared slots."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Every selected output is linked to its next numeric consumer, including next-layer and final Norm. The full MoE return is observed after the expert dispatcher; no claim about expert-internal SwiGLU."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only newly returned hidden values are substituted; the original residual and parameters are preserved. No sequence repartition or auxiliary consumer branch is enabled."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "All actual decoder layers and exact module classes/callables; require full PP1 layer span and BF16, with no ambiguous partial layer selection."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output hooks, drain readers and reset downstream MLA cache through its reviewed owner or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_module_outputs",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.activation.bitflip_exponent.json",
+      "proof_sha256": "1870348e732f0ddfb5b9068fd763c36038fc25c23c346af293b98ed26eb2b4cd",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.bitflip_sign",
+      "public_name": "activation.bitflip_sign",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Source-defined DeepseekV2MLP, DeepseekV2MoE, MLA attention and Norm return protocols match the private-output injector; select exact declared slots."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Every selected output is linked to its next numeric consumer, including next-layer and final Norm. The full MoE return is observed after the expert dispatcher; no claim about expert-internal SwiGLU."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only newly returned hidden values are substituted; the original residual and parameters are preserved. No sequence repartition or auxiliary consumer branch is enabled."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "All actual decoder layers and exact module classes/callables; require full PP1 layer span and BF16, with no ambiguous partial layer selection."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output hooks, drain readers and reset downstream MLA cache through its reviewed owner or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_module_outputs",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.activation.bitflip_sign.json",
+      "proof_sha256": "9ce9f05f55408b754cecc5882b598b94fa49e4b08fae9fb282a22a03ddda84ee",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.inf",
+      "public_name": "activation.inf",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Source-defined DeepseekV2MLP, DeepseekV2MoE, MLA attention and Norm return protocols match the private-output injector; select exact declared slots."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Every selected output is linked to its next numeric consumer, including next-layer and final Norm. The full MoE return is observed after the expert dispatcher; no claim about expert-internal SwiGLU."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only newly returned hidden values are substituted; the original residual and parameters are preserved. No sequence repartition or auxiliary consumer branch is enabled."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "All actual decoder layers and exact module classes/callables; require full PP1 layer span and BF16, with no ambiguous partial layer selection."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output hooks, drain readers and reset downstream MLA cache through its reviewed owner or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_module_outputs",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.activation.inf.json",
+      "proof_sha256": "f81d2b80a9aba105669213fc8e5fc8ff1f79a7fe52d50bbfbdde89e40abf94b0",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.nan",
+      "public_name": "activation.nan",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Source-defined DeepseekV2MLP, DeepseekV2MoE, MLA attention and Norm return protocols match the private-output injector; select exact declared slots."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Every selected output is linked to its next numeric consumer, including next-layer and final Norm. The full MoE return is observed after the expert dispatcher; no claim about expert-internal SwiGLU."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only newly returned hidden values are substituted; the original residual and parameters are preserved. No sequence repartition or auxiliary consumer branch is enabled."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "All actual decoder layers and exact module classes/callables; require full PP1 layer span and BF16, with no ambiguous partial layer selection."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output hooks, drain readers and reset downstream MLA cache through its reviewed owner or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_module_outputs",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.activation.nan.json",
+      "proof_sha256": "56c6a05585420e94a8b89d864ff96b03156117d3f3f283dab7312a1ea6e36f98",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.precision",
+      "public_name": "activation.precision",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Source-defined DeepseekV2MLP, DeepseekV2MoE, MLA attention and Norm return protocols match the private-output injector; select exact declared slots."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Every selected output is linked to its next numeric consumer, including next-layer and final Norm. The full MoE return is observed after the expert dispatcher; no claim about expert-internal SwiGLU."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only newly returned hidden values are substituted; the original residual and parameters are preserved. No sequence repartition or auxiliary consumer branch is enabled."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "All actual decoder layers and exact module classes/callables; require full PP1 layer span and BF16, with no ambiguous partial layer selection."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output hooks, drain readers and reset downstream MLA cache through its reviewed owner or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_module_outputs",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.activation.precision.json",
+      "proof_sha256": "391e1e7435fc628f78d204bec35fdf707241087faf96586a08c98fe7d5517e2d",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.random",
+      "public_name": "activation.random",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Source-defined DeepseekV2MLP, DeepseekV2MoE, MLA attention and Norm return protocols match the private-output injector; select exact declared slots."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Every selected output is linked to its next numeric consumer, including next-layer and final Norm. The full MoE return is observed after the expert dispatcher; no claim about expert-internal SwiGLU."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only newly returned hidden values are substituted; the original residual and parameters are preserved. No sequence repartition or auxiliary consumer branch is enabled."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "All actual decoder layers and exact module classes/callables; require full PP1 layer span and BF16, with no ambiguous partial layer selection."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output hooks, drain readers and reset downstream MLA cache through its reviewed owner or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_module_outputs",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.activation.random.json",
+      "proof_sha256": "8b094c71d07073383220629e82fbc6a4e80b406324fc05ca86d4c6c00cc7a547",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.activation.zero",
+      "public_name": "activation.zero",
+      "role": "decoder.generic_activation",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Source-defined DeepseekV2MLP, DeepseekV2MoE, MLA attention and Norm return protocols match the private-output injector; select exact declared slots."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Every selected output is linked to its next numeric consumer, including next-layer and final Norm. The full MoE return is observed after the expert dispatcher; no claim about expert-internal SwiGLU."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only newly returned hidden values are substituted; the original residual and parameters are preserved. No sequence repartition or auxiliary consumer branch is enabled."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "All actual decoder layers and exact module classes/callables; require full PP1 layer span and BF16, with no ambiguous partial layer selection."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Remove private-output hooks, drain readers and reset downstream MLA cache through its reviewed owner or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_module_outputs",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.activation.zero.json",
+      "proof_sha256": "80b9524630d44da1fa96d465af2b0ae32fed6fabe6ae8f20f592ed4445aae919",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row38.communication_quant.entry",
+      "public_name": "comm.allreduce_quant.entry",
+      "role": "tp.collective_buffers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Actual GroupCoordinator, standard NPU communicator and process group form one reviewed TP reduction chain; BF16/eager, DBO and alternative quantized reduction disabled."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Local projection contribution enters actual TP peers and returns to the original numeric caller. This does not claim all model communications, EP routing, reduce-scatter or point-to-point coverage."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Entry and Native providers pass a private full buffer. Original caller storage is preserved; every actual data-group member agrees on shape, dtype, recipe and sequence before the collective."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Exactly @tp for the actual get_tp_group object; all-worker RPC membership is tracked separately from per-step TP membership. A world/control group must never replace the data group."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Complete synchronous reduction; restore original entry wrapper and release private/Native buffers. All-worker control receipts and boot identities are mandatory. Unknown collective completion requires instance recovery, not replay."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row38.communication_quant.entry.json",
+      "proof_sha256": "bc4fc9ba15c53e9485f4091d2ec4bbb1285804e88067589f76112108e5085258",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row38.communication_quant.native",
+      "public_name": "comm.allreduce_quant.native",
+      "role": "tp.collective_buffers",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Actual GroupCoordinator, standard NPU communicator and process group form one reviewed TP reduction chain; BF16/eager, DBO and alternative quantized reduction disabled."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Local projection contribution enters actual TP peers and returns to the original numeric caller. This does not claim all model communications, EP routing, reduce-scatter or point-to-point coverage."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Entry and Native providers pass a private full buffer. Original caller storage is preserved; every actual data-group member agrees on shape, dtype, recipe and sequence before the collective."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Exactly @tp for the actual get_tp_group object; all-worker RPC membership is tracked separately from per-step TP membership. A world/control group must never replace the data group."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Complete synchronous reduction; restore original entry wrapper and release private/Native buffers. All-worker control receipts and boot identities are mandatory. Unknown collective completion requires instance recovery, not replay."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row38.communication_quant.native.json",
+      "proof_sha256": "34bca3805fb9ed02482255d9cfbec44e4199ec83bc8e359e60b4610163257872",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "public_name": "lm_head.vocabulary_collapse",
+      "role": "decoder.lm_head",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "V2-Lite constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The V2-Lite artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "ordinary_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row12.vocabulary_collapse.json",
+      "proof_sha256": "87ab9b506d5c06f59b86133c5974f4eb3359ecdfdbbf724578bd706e073c1ae4",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row19.accumulation_precision",
+      "public_name": "lm_head.accumulation_precision",
+      "role": "decoder.lm_head",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "V2-Lite constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The V2-Lite artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "ordinary_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row19.accumulation_precision.json",
+      "proof_sha256": "8979d20c627590d31c6eec8cb7488f1a31661120001da8dbef3321b1f80f2082",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.logits.inf",
+      "public_name": "logits.inf",
+      "role": "decoder.logits",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "V2-Lite constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The V2-Lite artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "ordinary_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.logits.inf.json",
+      "proof_sha256": "5c6de5d2f867ccb6de542afc69441a007e723fdcfb78f4e9016778da0272e2d9",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.logits.nan",
+      "public_name": "logits.nan",
+      "role": "decoder.logits",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "V2-Lite constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The V2-Lite artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "ordinary_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.logits.nan.json",
+      "proof_sha256": "39bd405748732a7215bd8f754a49ae9492969ab961746bbae8e13af18ff05bf8",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.logits.random",
+      "public_name": "logits.random",
+      "role": "decoder.logits",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "V2-Lite constructs untied ParallelLMHead and LogitsProcessor; BF16 unquantized standard TP projection feeds full-vocabulary sampling."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Unquantized local matrix result enters actual standard TP gather, vocab trim and optional score transforms; model compute_logits result enters the same-request sampler and logprob return."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "The V2-Lite artifact declares untied embeddings. Weight rows are owned by actual vocabulary shards; private matmul/logits replacements do not change parameters. Zero local target rows is allowed only with exact ownership proof."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One real LM head on PP1; ordinary standard-TP group and full-vocabulary path, no fine-grained/PCP head or batch-sharded sampling. Actual bound callables and source are checked."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Weights use exact region snapshot, actual matrix reader and byte restoration. Private logits/matmul replacements end after sampling. Drain and reset downstream request state or rebuild when required."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "ordinary_standard_head",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.logits.random.json",
+      "proof_sha256": "a43bde25ea2e3635b644b42851b354beeeff6905dd90226f0ee09988161d6a37",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row3.activation_precision",
+      "public_name": "activation.swiglu_precision",
+      "role": "decoder.swiglu_output",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "dense gate_up -> AscendSiluAndMul -> private activated Tensor"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "dense down_proj input"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only private operands/results; distinct live scheme instances and parameter storage. Shared expert components are excluded before binding because their executor may bypass these Python boundaries."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select only proved dense MLP and MLA q/o projections. Exact candidate set is rechecked at preflight; all excluded shared components are reported individually."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_local_projections",
+      "coverage": "DENSE_MLP_AND_ATTENTION_ONLY_SHARED_AND_ROUTED_EXPERTS_EXCLUDED",
+      "proof_member": "v2lite-qwen4/b3.row3.activation_precision.json",
+      "proof_sha256": "becf94422c73f9c23f0e9224f989a029cb733d45ce6160efa359454cbe912df1",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row7.projection_input_loss",
+      "public_name": "projection.input_attenuation",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "one DQ from dense MLP or actual MLA o_proj input"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "one unchunked QMM consumes exact INT8 and scale views; numeric caller consumes QMM output"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only private operands/results; distinct live scheme instances and parameter storage. Shared expert components are excluded before binding because their executor may bypass these Python boundaries."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select only proved dense MLP and MLA q/o projections. Exact candidate set is rechecked at preflight; all excluded shared components are reported individually."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_local_projections",
+      "coverage": "DENSE_MLP_AND_ATTENTION_ONLY_SHARED_AND_ROUTED_EXPERTS_EXCLUDED",
+      "proof_member": "v2lite-qwen4/b3.row7.projection_input_loss.json",
+      "proof_sha256": "67de8b7bb28b8a247a62d647f93eb55287540ec8146cfaa2d9e9797a522cc3a0",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row9.quant_saturation",
+      "public_name": "quant.saturation",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "one DQ from dense MLP or actual MLA o_proj input"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "one unchunked QMM consumes exact INT8 and scale views; numeric caller consumes QMM output"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only private operands/results; distinct live scheme instances and parameter storage. Shared expert components are excluded before binding because their executor may bypass these Python boundaries."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select only proved dense MLP and MLA q/o projections. Exact candidate set is rechecked at preflight; all excluded shared components are reported individually."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_local_projections",
+      "coverage": "DENSE_MLP_AND_ATTENTION_ONLY_SHARED_AND_ROUTED_EXPERTS_EXCLUDED",
+      "proof_member": "v2lite-qwen4/b3.row9.quant_saturation.json",
+      "proof_sha256": "84539b4cd1709fab3bd0ac0debd42055d916c6e3600e040731446b4315989b07",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "public_name": "quant.batch_scale_crowding",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "one DQ from dense MLP or actual MLA o_proj input"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "one unchunked QMM consumes exact INT8 and scale views; numeric caller consumes QMM output"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only private operands/results; distinct live scheme instances and parameter storage. Shared expert components are excluded before binding because their executor may bypass these Python boundaries."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select only proved dense MLP and MLA q/o projections. Exact candidate set is rechecked at preflight; all excluded shared components are reported individually."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_local_projections",
+      "coverage": "DENSE_MLP_AND_ATTENTION_ONLY_SHARED_AND_ROUTED_EXPERTS_EXCLUDED",
+      "proof_member": "v2lite-qwen4/b3.row10.batch_scale_crowding.json",
+      "proof_sha256": "c739b9a12bf6698f25391c4141d39b64e9137c906384aa0b9f3c4576caa35fb1",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row10.scale_overestimate",
+      "public_name": "quant.scale_overestimate",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "one DQ from dense MLP or actual MLA o_proj input"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "one unchunked QMM consumes exact INT8 and scale views; numeric caller consumes QMM output"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only private operands/results; distinct live scheme instances and parameter storage. Shared expert components are excluded before binding because their executor may bypass these Python boundaries."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select only proved dense MLP and MLA q/o projections. Exact candidate set is rechecked at preflight; all excluded shared components are reported individually."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_local_projections",
+      "coverage": "DENSE_MLP_AND_ATTENTION_ONLY_SHARED_AND_ROUTED_EXPERTS_EXCLUDED",
+      "proof_member": "v2lite-qwen4/b3.row10.scale_overestimate.json",
+      "proof_sha256": "463116dc8f466418b2bbd5a0770edc2371ce80e34d7451f10ecf12b7fad8e6d5",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row11.activation_requant",
+      "public_name": "quant.activation_requant",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "one DQ from dense MLP or actual MLA o_proj input"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "one unchunked QMM consumes exact INT8 and scale views; numeric caller consumes QMM output"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only private operands/results; distinct live scheme instances and parameter storage. Shared expert components are excluded before binding because their executor may bypass these Python boundaries."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select only proved dense MLP and MLA q/o projections. Exact candidate set is rechecked at preflight; all excluded shared components are reported individually."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_local_projections",
+      "coverage": "DENSE_MLP_AND_ATTENTION_ONLY_SHARED_AND_ROUTED_EXPERTS_EXCLUDED",
+      "proof_member": "v2lite-qwen4/b3.row11.activation_requant.json",
+      "proof_sha256": "24f8afe6cc8ce1f19acceea2cfa10c017b1ecc7fe9c5148853ccfd9717a04f16",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "public_name": "quant.scale_transfer_corruption",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "one DQ from dense MLP or actual MLA o_proj input"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "one unchunked QMM consumes exact INT8 and scale views; numeric caller consumes QMM output"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only private operands/results; distinct live scheme instances and parameter storage. Shared expert components are excluded before binding because their executor may bypass these Python boundaries."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select only proved dense MLP and MLA q/o projections. Exact candidate set is rechecked at preflight; all excluded shared components are reported individually."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_local_projections",
+      "coverage": "DENSE_MLP_AND_ATTENTION_ONLY_SHARED_AND_ROUTED_EXPERTS_EXCLUDED",
+      "proof_member": "v2lite-qwen4/b3.row31.scale_transfer_corruption.json",
+      "proof_sha256": "f7d62accc5341b9ad3bf78f1fe0170927802d156e5acfdf9f7e104ec756b49dd",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row31.requant_path",
+      "public_name": "quant.requant_path",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "one DQ from dense MLP or actual MLA o_proj input"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "one unchunked QMM consumes exact INT8 and scale views; numeric caller consumes QMM output"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only private operands/results; distinct live scheme instances and parameter storage. Shared expert components are excluded before binding because their executor may bypass these Python boundaries."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select only proved dense MLP and MLA q/o projections. Exact candidate set is rechecked at preflight; all excluded shared components are reported individually."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_local_projections",
+      "coverage": "DENSE_MLP_AND_ATTENTION_ONLY_SHARED_AND_ROUTED_EXPERTS_EXCLUDED",
+      "proof_member": "v2lite-qwen4/b3.row31.requant_path.json",
+      "proof_sha256": "e7db266ada5c66e7ebc3eea5d66bdda089f81bd1a06b4db9f26717e80fae7c47",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row37.rounding_bias",
+      "public_name": "quant.rounding_bias",
+      "role": "decoder.dynamic_quant_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "one DQ from dense MLP or actual MLA o_proj input"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "one unchunked QMM consumes exact INT8 and scale views; numeric caller consumes QMM output"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only private operands/results; distinct live scheme instances and parameter storage. Shared expert components are excluded before binding because their executor may bypass these Python boundaries."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select only proved dense MLP and MLA q/o projections. Exact candidate set is rechecked at preflight; all excluded shared components are reported individually."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_local_projections",
+      "coverage": "DENSE_MLP_AND_ATTENTION_ONLY_SHARED_AND_ROUTED_EXPERTS_EXCLUDED",
+      "proof_member": "v2lite-qwen4/b3.row37.rounding_bias.json",
+      "proof_sha256": "08ff037f5a61dc01ca90582c6b05dce691a9e2dae316bb3ce2115a1e4d8e7513",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row39.accumulation_range",
+      "public_name": "matmul.accumulation_range",
+      "role": "decoder.local_column_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "actual local INT8 matrix and scales"
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "q_proj result reaches Q transform; dense gate_up result reaches SwiGLU"
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Only private operands/results; distinct live scheme instances and parameter storage. Shared expert components are excluded before binding because their executor may bypass these Python boundaries."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Select only proved dense MLP and MLA q/o projections. Exact candidate set is rechecked at preflight; all excluded shared components are reported individually."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_local_projections",
+      "coverage": "DENSE_MLP_AND_ATTENTION_ONLY_SHARED_AND_ROUTED_EXPERTS_EXCLUDED",
+      "proof_member": "v2lite-qwen4/b3.row39.accumulation_range.json",
+      "proof_sha256": "1f80826186a12a387982307025ab9769f4610d98cfa6e49ba61cb5d34046fb6a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row6.position_clip",
+      "public_name": "rope.position_clip",
+      "role": "attention.rope",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA rotary provider resolves parent.attn.impl; these images instantiate the new parent.mla_attn wrapper chain."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA rotary provider resolves parent.attn.impl; these images instantiate the new parent.mla_attn wrapper chain."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA rotary provider resolves parent.attn.impl; these images instantiate the new parent.mla_attn wrapper chain."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA rotary provider resolves parent.attn.impl; these images instantiate the new parent.mla_attn wrapper chain."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA rotary provider resolves parent.attn.impl; these images instantiate the new parent.mla_attn wrapper chain."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row6.position_clip.json",
+      "proof_sha256": "a1e84f6a85ebb6669eb60078f28780af845cf8fe0d505f77443f3d7809311977",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "public_name": "kv.key_quant.int4.token_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row14.key_integer_quant.token_post.json",
+      "proof_sha256": "1c5a254dbc38e00b848ddcef5c2ce32dba732e5b3d6446e978565a1e3d75dec4",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "public_name": "kv.key_quant.int4.head_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row14.key_integer_quant.head_post.json",
+      "proof_sha256": "e02a3b8862f6ee9fd03d296319b1154a6cc74bf4f3c19bb21905ef2e2e2f1d41",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row14.key_floating_quant.token_post.json",
+      "proof_sha256": "8f33cc455396fcbf2a275e6a2f9ef4cf58072331292c15645af48809acb4a25a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row14.key_floating_quant.head_post.json",
+      "proof_sha256": "95b4cd4e9a5ee84ca88662f8875fdadc9c13f1f5a72bae569428df8dd0181057",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.token_pre",
+      "public_name": "kv.key_quant.int4.token_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row14.key_integer_quant.token_pre.json",
+      "proof_sha256": "56841c1b5d9bc0646a48124b0e676a2e291c1910ede6724c09fa4b4ab91ca411",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_pre",
+      "public_name": "kv.key_quant.int4.head_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row14.key_integer_quant.head_pre.json",
+      "proof_sha256": "25ddbe14d14a4a37a1013608713aaf0b03843fe660b3c44c91746a5d68b617be",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_pre",
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row14.key_floating_quant.token_pre.json",
+      "proof_sha256": "3959f25b907ee0faccce7739e814e6c0ef78037ea72a1250fd590acf2542d1c3",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_pre",
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row14.key_floating_quant.head_pre.json",
+      "proof_sha256": "6481820dcea4f62798f04a952d49671507e7883b1113771b6bcfe4d8158fc4da",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row15.alias_write_loss",
+      "public_name": "attention.alias_write_loss",
+      "role": "attention.full_attention_backend",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row15.alias_write_loss.json",
+      "proof_sha256": "5db4ffca2cc18204044b7d75e5705f316f871f81e01947e9e247f31847fabb45",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row16.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row16.visual_compute_precision.json",
+      "proof_sha256": "4433c87676999564e4af21b43e6b03f458bd57ca159c8386f58e50dcf671cb16",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row17.spatial_padding",
+      "public_name": "vision.spatial_padding",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row17.spatial_padding.json",
+      "proof_sha256": "ac55e4028488baa84ee7c1dca06892489581a9de2a18b4b76b86a57783f75eb8",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row17.visual_output_gain",
+      "public_name": "vision.output_gain",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row17.visual_output_gain.json",
+      "proof_sha256": "ccd3f332cee84ca5a86df345d5453f8ea84c64ea790d7bac79c2af27e5d43667",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row20.input_buffer_swap",
+      "public_name": "projection.input_buffer_swap",
+      "role": "decoder.native_residual_projection",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Native input substitution requires an actual decoder residual contract; the current contract alternatives do not include DeepseekV2DecoderLayer."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Native input substitution requires an actual decoder residual contract; the current contract alternatives do not include DeepseekV2DecoderLayer."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Native input substitution requires an actual decoder residual contract; the current contract alternatives do not include DeepseekV2DecoderLayer."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Native input substitution requires an actual decoder residual contract; the current contract alternatives do not include DeepseekV2DecoderLayer."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "Native input substitution requires an actual decoder residual contract; the current contract alternatives do not include DeepseekV2DecoderLayer."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row20.input_buffer_swap.json",
+      "proof_sha256": "414302d3078edb11f3b2e138cab76acd8d13d0bb779fc48b291a277287649262",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row20.visual_operand_quant",
+      "public_name": "vision.operand_quant",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row20.visual_operand_quant.json",
+      "proof_sha256": "fe5699b3a20dcd9c5fa744cc4ac895a0357f2078eac2f6e205bbe5c27fd1a17c",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row20.visual_operand_cast",
+      "public_name": "vision.compute_precision",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row20.visual_operand_cast.json",
+      "proof_sha256": "e1f1af2ce0bdaf3f140f0349ec7c40c7a21bb2a29428da94dafff4eef011ac72",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row22.position_row_swap",
+      "public_name": "rope.position_row_swap",
+      "role": "attention.rope",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA rotary provider resolves parent.attn.impl; these images instantiate the new parent.mla_attn wrapper chain."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA rotary provider resolves parent.attn.impl; these images instantiate the new parent.mla_attn wrapper chain."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA rotary provider resolves parent.attn.impl; these images instantiate the new parent.mla_attn wrapper chain."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA rotary provider resolves parent.attn.impl; these images instantiate the new parent.mla_attn wrapper chain."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The current MLA rotary provider resolves parent.attn.impl; these images instantiate the new parent.mla_attn wrapper chain."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row22.position_row_swap.json",
+      "proof_sha256": "7a5a6766c2f7726f06b3f6630e36e5927d0948acd24e7405ce688b6c4bf6bbe2",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row23.nonfinite_projection",
+      "public_name": "projection.nonfinite",
+      "role": "decoder.final_mlp_output_projection.last_valid_token",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The final decoder layer is routed MoE, with no single mlp.down_proj matching this named variant."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The final decoder layer is routed MoE, with no single mlp.down_proj matching this named variant."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The final decoder layer is routed MoE, with no single mlp.down_proj matching this named variant."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The final decoder layer is routed MoE, with no single mlp.down_proj matching this named variant."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The final decoder layer is routed MoE, with no single mlp.down_proj matching this named variant."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row23.nonfinite_projection.json",
+      "proof_sha256": "f42448dcb27c49fd85d26f9e425d4bf39772e4b8c288c450ff68972b77da7c3c",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "public_name": "sampling.noise_bias",
+      "role": "sampler.exponential_noise",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The new-image V2 sampler has no reviewed Python exponential-noise operand for the current provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The new-image V2 sampler has no reviewed Python exponential-noise operand for the current provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The new-image V2 sampler has no reviewed Python exponential-noise operand for the current provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The new-image V2 sampler has no reviewed Python exponential-noise operand for the current provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "The new-image V2 sampler has no reviewed Python exponential-noise operand for the current provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row24.sampling_noise_bias.json",
+      "proof_sha256": "dc728b2f03c622656dc53c8f6a450d0b74b208b08d0997c917523a60a2b9d81e",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row26.attention_destination",
+      "public_name": "attention.destination_misdirect",
+      "role": "attention.full_attention_backend",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row26.attention_destination.json",
+      "proof_sha256": "b7291b276f2b68ffa40cad613f74ef2d2a2c9eb6b2b4d65f13144c0d71d605b6",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row28.attention_denominator_proxy",
+      "public_name": "attention.denominator_proxy",
+      "role": "attention.full_attention_backend",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row28.attention_denominator_proxy.json",
+      "proof_sha256": "4438ba8e5e11072f26e24221e1874215631caff989dc27bc8b9fa0a9c9c1ebae",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row32.visual_input_quant",
+      "public_name": "vision.input_quant",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row32.visual_input_quant.json",
+      "proof_sha256": "98ab96f9a1bca43910f7605ce1300c09098514f9f0bd94008a7ad6311589b79e",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row32.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "role": "vision.patch_conv3d",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "same_object_relocated",
+      "conditions": {
+        "component_protocol": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "producer_consumer": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "sharing": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "unique_boundary": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        },
+        "lifecycle_recovery": {
+          "state": "ABSENT",
+          "reason": "The selected DeepseekV2ForCausalLM text architecture has no visual patch convolution."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row32.visual_compute_precision.json",
+      "proof_sha256": "d03e6027552389e227ae04735d505f9a8445b23ffa39af58f46ca78f1e82034a",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "public_name": "kv.misdirect.in_block",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row40.kv_misdirect.in_block.json",
+      "proof_sha256": "c706f01eb59e4a0daaaac6b1a1001fdd9cd48b16a1636a3b6f4402217c52b518",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "public_name": "kv.misdirect.cross_block",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row40.kv_misdirect.cross_block.json",
+      "proof_sha256": "131e55f8fd4be3b5ac9ea228fb39969e810f44e56cdd08be749898c8954e37cb",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "public_name": "kv.tail_corruption",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row41.kv_tail_corruption.json",
+      "proof_sha256": "b91551fe61fe551d13079ccf223674e6384c1cfdfe78f55baf713ea3cdb7c797",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.bitflip_exponent",
+      "public_name": "kv.bitflip_exponent",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.kv.bitflip_exponent.json",
+      "proof_sha256": "6c0372dd84420fbfb1c40f6baa8fbeb50d906e33bd0579943a67a06045b693c5",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.bitflip_sign",
+      "public_name": "kv.bitflip_sign",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.kv.bitflip_sign.json",
+      "proof_sha256": "210714c2fa81d227374d6f127f55e2dc3f562955bcc2997123538e43e8015a4b",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.nan",
+      "public_name": "kv.nan",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.kv.nan.json",
+      "proof_sha256": "d968cd925cec64f59a1bc574fed3f83580daca0a999a67616f215ab3bbc715e1",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.precision",
+      "public_name": "kv.precision",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.kv.precision.json",
+      "proof_sha256": "d1e40a9606a585ef6e167cb12f9987908a08e75201a2ce5cb687f289b1a45226",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.random",
+      "public_name": "kv.random",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.kv.random.json",
+      "proof_sha256": "46ec6356200a95eca6cdaa5e8763863de36b0ca677308a594b0dbf54e6076eeb",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.kv.zero",
+      "public_name": "kv.zero",
+      "role": "attention.new_key_all_layers",
+      "state": "EXPECTED_CLOSED",
+      "confidence": "HIGH",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "producer_consumer": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "sharing": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "unique_boundary": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        },
+        "lifecycle_recovery": {
+          "state": "ADAPTER_MISSING",
+          "reason": "This configured MLA backend is not the ordinary full-attention backend required by the current KV/alias/attention provider."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": null,
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.kv.zero.json",
+      "proof_sha256": "bc17905863c691c48dc3cd2a22c2cbfa733f95996a22ac0299f329bb1405247b",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row18.norm_output",
+      "public_name": "norm.output_gain",
+      "role": "decoder.input_and_post_attention_norm",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "The decoder constructs two RMSNorm modules; plain and residual-add returns use the reviewed normalized-output protocol."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "On the explicit MLA, non-sequence-parallel branch, normalized input hidden states feed self_attn/MLA; normalized post-attention hidden states feed the dense or routed MoE MLP. Residual is carried separately."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Each selected decoder Norm has its own module. Replace only a private normalized-hidden output and preserve the residual tuple element and parameters."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Exact input_layernorm and post_attention_layernorm slots in every actual decoder layer. Source, callable and no-sequence-parallel requirements are checked; MLA q/kv internal Norms are not silently included."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Drain the real request; remove output replacement and reset the MLA cache through its reviewed state owner, or rebuild if state reset is unsupported. Shape-only cache clearing is insufficient."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_decoder_norm",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row18.norm_output.json",
+      "proof_sha256": "1811115336f982cd9c15d44d46370e2b9d160cf609860524bc4844e080d02478",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row30.norm_variance_over",
+      "public_name": "norm.variance_over",
+      "role": "decoder.input_and_post_attention_norm",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "The decoder constructs two RMSNorm modules; plain and residual-add returns use the reviewed normalized-output protocol."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "On the explicit MLA, non-sequence-parallel branch, normalized input hidden states feed self_attn/MLA; normalized post-attention hidden states feed the dense or routed MoE MLP. Residual is carried separately."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Each selected decoder Norm has its own module. Replace only a private normalized-hidden output and preserve the residual tuple element and parameters."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Exact input_layernorm and post_attention_layernorm slots in every actual decoder layer. Source, callable and no-sequence-parallel requirements are checked; MLA q/kv internal Norms are not silently included."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Drain the real request; remove output replacement and reset the MLA cache through its reviewed state owner, or rebuild if state reset is unsupported. Shape-only cache clearing is insufficient."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_decoder_norm",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row30.norm_variance_over.json",
+      "proof_sha256": "aa7ba6e3e88f745a1620ba4dca5d0b453166731a3f92be93f1bce4f9a2e2aee3",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row30.norm_variance_under",
+      "public_name": "norm.variance_under",
+      "role": "decoder.input_and_post_attention_norm",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "effect_proxy",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "The decoder constructs two RMSNorm modules; plain and residual-add returns use the reviewed normalized-output protocol."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "On the explicit MLA, non-sequence-parallel branch, normalized input hidden states feed self_attn/MLA; normalized post-attention hidden states feed the dense or routed MoE MLP. Residual is carried separately."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Each selected decoder Norm has its own module. Replace only a private normalized-hidden output and preserve the residual tuple element and parameters."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "Exact input_layernorm and post_attention_layernorm slots in every actual decoder layer. Source, callable and no-sequence-parallel requirements are checked; MLA q/kv internal Norms are not silently included."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Drain the real request; remove output replacement and reset the MLA cache through its reviewed state owner, or rebuild if state reset is unsupported. Shape-only cache clearing is insufficient."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_decoder_norm",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row30.norm_variance_under.json",
+      "proof_sha256": "599f2c2dc4decc295c6a94f7b643e500f398be72e34bd8fb747c4acfdfdc189c",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row2.weight_requant",
+      "public_name": "weight.requant_bias",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Loaded W8A8 dynamic local projection storage and existing snapshot-based weight injector match; live dtype, scheme, format and budget checks remain mandatory."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Constructor, MLAModules alias, dense MLA backend, ordinary RowParallelLinear and QMM are explicitly joined; the inactive DeepseekV2Attention MHA path is not used as evidence."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Projection aliases must refer to one module, deduplicated by object. Reject cross-layer shared storage. Scale and derived FP32 representation share restoration ownership; only actual QMM operands count as readers."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One actual o_proj in each decoder layer; no OTP/custom operator, weight-switch or chunk branch. Runtime compares object aliases and selected bound methods."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Snapshot exact weight storage or both scale representations; drain all readers, restore exact bytes and reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_projection_weight",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row2.weight_requant.json",
+      "proof_sha256": "9a5f95c2a0e1778e6fe4f84b542c250310c49025f280febc4226bed3e79c8a50",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "public_name": "weight.sign_corruption",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Loaded W8A8 dynamic local projection storage and existing snapshot-based weight injector match; live dtype, scheme, format and budget checks remain mandatory."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Constructor, MLAModules alias, dense MLA backend, ordinary RowParallelLinear and QMM are explicitly joined; the inactive DeepseekV2Attention MHA path is not used as evidence."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Projection aliases must refer to one module, deduplicated by object. Reject cross-layer shared storage. Scale and derived FP32 representation share restoration ownership; only actual QMM operands count as readers."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One actual o_proj in each decoder layer; no OTP/custom operator, weight-switch or chunk branch. Runtime compares object aliases and selected bound methods."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Snapshot exact weight storage or both scale representations; drain all readers, restore exact bytes and reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_projection_weight",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row2.weight_bit_corruption.json",
+      "proof_sha256": "b22a00128633699e4c145df21dcc9c83815e3c491344b75f12c1a6e80614c95e",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "b3.row21.weight_scale_corruption",
+      "public_name": "weight.scale_corruption",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "mechanism_equivalent",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Loaded W8A8 dynamic local projection storage and existing snapshot-based weight injector match; live dtype, scheme, format and budget checks remain mandatory."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Constructor, MLAModules alias, dense MLA backend, ordinary RowParallelLinear and QMM are explicitly joined; the inactive DeepseekV2Attention MHA path is not used as evidence."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Projection aliases must refer to one module, deduplicated by object. Reject cross-layer shared storage. Scale and derived FP32 representation share restoration ownership; only actual QMM operands count as readers."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One actual o_proj in each decoder layer; no OTP/custom operator, weight-switch or chunk branch. Runtime compares object aliases and selected bound methods."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Snapshot exact weight storage or both scale representations; drain all readers, restore exact bytes and reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_projection_weight",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/b3.row21.weight_scale_corruption.json",
+      "proof_sha256": "bf5e243280702a77c847a2cf53ede2400bb2ba804e26494ace7b16ef27dd4675",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.bitflip_sign",
+      "public_name": "weight.bitflip_sign",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Loaded W8A8 dynamic local projection storage and existing snapshot-based weight injector match; live dtype, scheme, format and budget checks remain mandatory."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Constructor, MLAModules alias, dense MLA backend, ordinary RowParallelLinear and QMM are explicitly joined; the inactive DeepseekV2Attention MHA path is not used as evidence."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Projection aliases must refer to one module, deduplicated by object. Reject cross-layer shared storage. Scale and derived FP32 representation share restoration ownership; only actual QMM operands count as readers."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One actual o_proj in each decoder layer; no OTP/custom operator, weight-switch or chunk branch. Runtime compares object aliases and selected bound methods."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Snapshot exact weight storage or both scale representations; drain all readers, restore exact bytes and reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_projection_weight",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.weight.bitflip_sign.json",
+      "proof_sha256": "1a09d449cee28d49da8886021f740300eec724597486e0d5051e5cdd0dc595a1",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.precision",
+      "public_name": "weight.precision",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Loaded W8A8 dynamic local projection storage and existing snapshot-based weight injector match; live dtype, scheme, format and budget checks remain mandatory."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Constructor, MLAModules alias, dense MLA backend, ordinary RowParallelLinear and QMM are explicitly joined; the inactive DeepseekV2Attention MHA path is not used as evidence."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Projection aliases must refer to one module, deduplicated by object. Reject cross-layer shared storage. Scale and derived FP32 representation share restoration ownership; only actual QMM operands count as readers."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One actual o_proj in each decoder layer; no OTP/custom operator, weight-switch or chunk branch. Runtime compares object aliases and selected bound methods."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Snapshot exact weight storage or both scale representations; drain all readers, restore exact bytes and reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_projection_weight",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.weight.precision.json",
+      "proof_sha256": "780ef709f72a297ddad4e7157647ca3806d9fbffdf573fe4a03addb83a6bda7f",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.random",
+      "public_name": "weight.random",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Loaded W8A8 dynamic local projection storage and existing snapshot-based weight injector match; live dtype, scheme, format and budget checks remain mandatory."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Constructor, MLAModules alias, dense MLA backend, ordinary RowParallelLinear and QMM are explicitly joined; the inactive DeepseekV2Attention MHA path is not used as evidence."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Projection aliases must refer to one module, deduplicated by object. Reject cross-layer shared storage. Scale and derived FP32 representation share restoration ownership; only actual QMM operands count as readers."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One actual o_proj in each decoder layer; no OTP/custom operator, weight-switch or chunk branch. Runtime compares object aliases and selected bound methods."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Snapshot exact weight storage or both scale representations; drain all readers, restore exact bytes and reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_projection_weight",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.weight.random.json",
+      "proof_sha256": "5868c0902e8d9337d7c934a2c02619c13d1023074051cbbaeb777f763d961b46",
+      "qualification_granted": false
+    },
+    {
+      "internal_name": "generic.weight.zero",
+      "public_name": "weight.zero",
+      "role": "attention.output_projection",
+      "state": "EXPECTED_OPEN",
+      "confidence": "MEDIUM",
+      "fidelity": "generic_primitive",
+      "conditions": {
+        "component_protocol": {
+          "state": "MATCHED",
+          "reason": "Loaded W8A8 dynamic local projection storage and existing snapshot-based weight injector match; live dtype, scheme, format and budget checks remain mandatory."
+        },
+        "producer_consumer": {
+          "state": "MATCHED",
+          "reason": "Constructor, MLAModules alias, dense MLA backend, ordinary RowParallelLinear and QMM are explicitly joined; the inactive DeepseekV2Attention MHA path is not used as evidence."
+        },
+        "sharing": {
+          "state": "MATCHED",
+          "reason": "Projection aliases must refer to one module, deduplicated by object. Reject cross-layer shared storage. Scale and derived FP32 representation share restoration ownership; only actual QMM operands count as readers."
+        },
+        "unique_boundary": {
+          "state": "MATCHED",
+          "reason": "One actual o_proj in each decoder layer; no OTP/custom operator, weight-switch or chunk branch. Runtime compares object aliases and selected bound methods."
+        },
+        "lifecycle_recovery": {
+          "state": "MATCHED",
+          "reason": "Snapshot exact weight storage or both scale representations; drain all readers, restore exact bytes and reset downstream request state or rebuild."
+        }
+      },
+      "branches": [],
+      "runtime_requirement": "mla_projection_weight",
+      "coverage": "EXACT_CONTRACT_SELECTION",
+      "proof_member": "v2lite-qwen4/generic.weight.zero.json",
+      "proof_sha256": "f8cb55d42eb8c66fba06a333d1f3c9ebd5541cabcc7dacb1edf2d27bfce6744d",
+      "qualification_granted": false
+    }
+  ],
+  "counts": {
+    "EXPECTED_OPEN": 35,
+    "EXPECTED_CLOSED": 32
+  },
+  "qualification_granted": false
+}

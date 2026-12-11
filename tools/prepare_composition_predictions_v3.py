@@ -25,7 +25,11 @@ def write(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encod
 
 
 def graph_for(model,data,image):
-    if data.get('graph_archive'):
+    if data.get('corrected_exclusions'):
+        bundle=data['graph_archive'];archive=REV/bundle['path']
+        assert sha(archive)==bundle['sha256'],'PREVIEW_ARCHIVE_DRIFT'
+        member=model+'-'+image+'.json';expected=bundle['members'][member]
+    elif data.get('graph_archive'):
         archive=REV/data['graph_archive'];receipt=read(REV/data['graph_receipt'])
         assert sha(archive)==receipt['archive_sha256'],'PREVIEW_ARCHIVE_DRIFT'
         member=image+'.json';expected=receipt['graphs'][image]['sha256']
@@ -40,6 +44,15 @@ def graph_for(model,data,image):
     g=json.loads(raw)
     for relative,h in g['source_files'].items():assert sha(SOURCE/image/relative)==h,'PREVIEW_FRAMEWORK_SOURCE_DRIFT'
     return g,dict(path=archive.name,sha256=sha(archive),member=member,member_sha256=expected)
+
+
+def reviews_for(model):
+    # Exact model prefix: glm51 packets must never enter the GLM-4 ledger.
+    for path in sorted(REV.glob(model+'-*-semantic-review-v3.json')):
+        yield path,read(path)
+    if model in ('glm51','deepseek_v41'):
+        path=REV/'a4-corrected-exclusions-20261212.json';data=read(path)
+        yield path,dict(data,corrected_exclusions=True,results=[p for p in data['results'] if p['model']==model])
 
 
 def require_coverage(rows,contracts):
@@ -63,10 +76,10 @@ def main(product,out):
     base=read(DOC/'p3-component-specs-20261210.json')['entries'];summaries=[];records={};manifest={}
     for p in sorted((product/'fault_injection/b3').glob('*.py')):manifest[str(p.relative_to(product)).replace('\\','/')]=sha(p)
     write(out/'product-b3-manifest.json',manifest)
-    for model in ('glm','v2lite'):
+    for model in ('glm','v2lite','glm51'):
         rows={image:[] for image in ('026','qwen4')}
-        for path in sorted(REV.glob(model+'*-semantic-review-v3.json')):
-            data=read(path);specs=list(base)
+        for path,data in reviews_for(model):
+            specs=list(base)
             if data.get('specification_supplement'):
                 supplement=read(REV/data['specification_supplement']);assert supplement['base_sha256']==digest(base);specs+=supplement['entries']
             graphs={}
@@ -100,20 +113,17 @@ def main(product,out):
                 rows[image].append(dict(internal_name=contract['id'],public_name=contract['public_name'],role=contract['role'],state=prediction['state'],confidence=prediction['confidence'],fidelity=prediction['fidelity'],conditions={k:dict(state=v['state'],reason=v.get('reason')) for k,v in prediction['conditions'].items()},branches=prediction['branches'],runtime_requirement=prediction['runtime_requirement'],coverage=prediction['coverage'],proof_member=key,proof_sha256=digest(records[key]),qualification_granted=False))
         for image,items in rows.items():
             counts=require_coverage(items,contracts)
-            model_config=REV/'glm-metadata/config.json' if model=='glm' else ROOT/'.codex-tmp/v2lite-prediction-20261211/config.json'
-            identity=dict(model_config_sha256=sha(model_config),quantization=None if model=='glm' else 'ascend W8A8 artifact',model_bytes_hashed=False)
+            model_config=(REV/'glm-metadata/config.json' if model=='glm' else REV/'glm51-public-metadata/config.json' if model=='glm51' else ROOT/'.codex-tmp/v2lite-prediction-20261211/config.json')
+            identity=dict(model_config_sha256=sha(model_config),quantization=None if model in ('glm','glm51') else 'ascend W8A8 artifact',model_bytes_hashed=False)
             if model=='glm':identity['weight_header_sha256']=sha(REV/'glm-metadata/weight-headers.json')
-            else:identity['quant_model_description_sha256']=sha(ROOT/'.codex-tmp/v2lite-prediction-20261211/quant_model_description.json')
+            elif model=='v2lite':identity['quant_model_description_sha256']=sha(ROOT/'.codex-tmp/v2lite-prediction-20261211/quant_model_description.json')
+            else:identity.update(scope='official BF16 configuration; no CLI quantization override',metadata_receipt_sha256=sha(REV/'glm51-public-metadata/receipt.json'))
             write(out/(model+'-'+image+'.json'),dict(status='PREVIEW_NOT_FROZEN',model=model,image=image,identity=identity,deployment=dict(tp=2,eager=True,pipeline_parallel=1,data_parallel=1,pcp=1,dcp=1,speculative=False),rows=items,counts=counts,qualification_granted=False))
             summaries.append(dict(model=model,image=image,total=len(items),counts=counts,unknown_fraction=counts.get('DYNAMIC_BRANCH',0)/len(items),freeze_threshold_passed=True))
     archive=out/'proofs.zip'
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:
         for key,record in sorted(records.items()):z.writestr(key,json.dumps(record,sort_keys=True,separators=(',',':'))+'\n')
-    identity_gaps=[]
-    for path in sorted((DOC/'composition-predictions-v1-20261211').glob('*.json')):
-        old=read(path)
-        if old.get('unconfirmed_correspondence'):
-            identity_gaps.append(dict(id=old['id'],implementation=old['implementation'],model_deployment_config_sha256=old.get('model_deployment_config_sha256'),missing=old['unconfirmed_correspondence'],status='ANALYSIS_INCOMPLETE_NOT_A_PREDICTION',counts=None,unknown_fraction=None,freeze_threshold_passed=False))
+    identity_gaps=[dict(id='deepseek_v41',status='SOURCE_ANALYSIS_INCOMPLETE_NOT_A_PREDICTION',identity_receipt='a4-corrected-identities-20261212.json',missing=['026 registry exclusion proof','remaining new-image per-variant source reviews'],counts=None,unknown_fraction=None,freeze_threshold_passed=False)]
     write(out/'summary.json',dict(status='PREVIEW_NOT_FROZEN',models=summaries,model_identity_gaps=identity_gaps,proofs_sha256=sha(archive),product_b3_manifest_sha256=sha(out/'product-b3-manifest.json'),v1_v2_unchanged=True,new_runtime_results_obtained=False,all_four_models_ready=not identity_gaps,qualification_granted=False))
     write(out/'SHA256SUMS.json',{p.name:sha(p) for p in sorted(out.iterdir()) if p.is_file() and p.name!='SHA256SUMS.json'})
     print(json.dumps(dict(models=summaries,model_identity_gaps=len(identity_gaps),all_four_models_ready=not identity_gaps)))

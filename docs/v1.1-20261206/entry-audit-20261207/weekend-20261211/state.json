@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-12T01:52:56.431350+08:00",
+  "updated_at": "2026-12-11T18:22:44.768784+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "IN_PROGRESS",
@@ -809,14 +809,15 @@
     "review_sha256": "43311286066d860b59f20d22d7c0be50a05c96fea7dff0ce71059f45a6a60314",
     "variants_refused": 6,
     "recovery_claim": "No writes: refusal before arm; no numeric fault recovery claimed",
-    "retry_started": false
+    "retry_started": true
   },
   "qsa_recovery_budget": {
     "initial_window": "w67",
-    "remaining_reasoned_retries": 1,
-    "remaining_rebuilds": 1,
-    "reasoned_retry": null,
-    "rebuild": null
+    "remaining_reasoned_retries": 0,
+    "remaining_rebuilds": 0,
+    "reasoned_retry": "w68",
+    "rebuild": "w69",
+    "automatic_further_retry": false
   },
   "C2_batch": {
     "status": "CPU_AND_BOTH_IMAGE_INSTALL_PASSED_NPU_PENDING",
@@ -894,10 +895,101 @@
   },
   "A4_partial_exclusions": {
     "deepseek_v41/qwen4": 29,
-    "glm51/026": 40,
-    "glm51/qwen4": 41,
+    "glm51/026": 59,
+    "glm51/qwen4": 60,
     "status": "PARTIAL_NOT_FROZEN",
-    "source_commit": "b7d15a83",
+    "source_commit": "d8bbe66e",
     "unreviewed_not_counted_as_dynamic": true
+  },
+  "w68": {
+    "prepared": true,
+    "home_free_bytes": 105620303872,
+    "started": true,
+    "controller_pid": 3718149,
+    "window": "w68",
+    "profile": "qwen4",
+    "measure_validation4": false,
+    "group": "variants",
+    "candidate": "p3-core-qsa-fused-r1-20261212",
+    "model": "qwen4",
+    "controller_sha256": "6e654bed3e1c4dd1262acb941b73af798c41b6f57a6bd07341fd5401b2dde1f3",
+    "source_manifest_sha256": "214e71434abdece7cc5952515ac8ea018304989ef1b9960a0b52d08d87bb1cf7",
+    "status": "REFUSED_BEFORE_ARM",
+    "validation_line": "QSA_QUANT_PROJECTIONS_REASONED_RETRY",
+    "retry_of": "w67",
+    "window_closed": true,
+    "isolation_removed": true,
+    "elapsed_seconds": 624.6393720590277,
+    "reason": "M2_QSA_QUANT_PARENT_COHORT_CHANGED",
+    "variants_refused": 6,
+    "review_sha256": "47e163aaf2f3dfb91eef3b125ae03344a60f8eec178cabdf56baef69e09819bb",
+    "qualification_granted": false
+  },
+  "qsa_fused_candidate": {
+    "source_commit": "019c73aa",
+    "candidate": "p3-core-qsa-fused-r1-20261212",
+    "source_manifest_sha256": "214e71434abdece7cc5952515ac8ea018304989ef1b9960a0b52d08d87bb1cf7",
+    "cpu": 1121,
+    "skipped": 4,
+    "installed": {
+      "026": {
+        "base": 17,
+        "core": 307
+      },
+      "qwen4": {
+        "base": 17,
+        "core": 307
+      }
+    },
+    "npu_status": "REFUSED_BEFORE_ARM",
+    "qualification_granted": false
+  },
+  "A4_three_model_preview": {
+    "path": "v3-preview-three-models-20261212",
+    "status": "THREE_MODELS_RECOMPILED_NOT_FROZEN",
+    "remaining_model": "deepseek_v41",
+    "new_v2_glm_npu_windows_allowed": false
+  },
+  "w69": {
+    "prepared": true,
+    "home_free_bytes": 105368199168,
+    "started": true,
+    "controller_pid": 3841802,
+    "window": "w69",
+    "profile": "qwen4",
+    "measure_validation4": false,
+    "group": "variants",
+    "candidate": "p3-core-qsa-live-label-r2-20261212",
+    "model": "qwen4",
+    "controller_sha256": "6e654bed3e1c4dd1262acb941b73af798c41b6f57a6bd07341fd5401b2dde1f3",
+    "source_manifest_sha256": "7402ba612ea70885c7f1c451eae9e14aad8dd0a522775ac47e8941a6e13527bd",
+    "status": "STARTING",
+    "validation_line": "QSA_QUANT_PROJECTIONS_FINAL_REBUILD",
+    "rebuild_of": "w67",
+    "retry_of": "w68",
+    "window_closed": false,
+    "isolation_removed": false,
+    "further_retry_allowed": false
+  },
+  "qsa_live_label_candidate": {
+    "source_commit": "5b28b7ec1",
+    "candidate": "p3-core-qsa-live-label-r2-20261212",
+    "source_manifest_sha256": "7402ba612ea70885c7f1c451eae9e14aad8dd0a522775ac47e8941a6e13527bd",
+    "cpu": 1123,
+    "skipped": 4,
+    "installed": {
+      "026": {
+        "base": 17,
+        "core": 309,
+        "skipped": 0
+      },
+      "qwen4": {
+        "base": 17,
+        "core": 309,
+        "skipped": 0
+      }
+    },
+    "npu_status": "RUNNING",
+    "qualification_granted": false
   }
 }
