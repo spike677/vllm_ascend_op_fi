@@ -1,6 +1,6 @@
 {
-  "status": "INCOMPLETE_NOT_FROZEN",
-  "updated_at": "2026-12-11T14:06:35.235732+00:00",
+  "status": "SOURCE_REVIEW_COMPLETE_NOT_FROZEN",
+  "updated_at": "2026-12-11T14:24:54.822870+00:00",
   "models": {
     "V2-Lite": {
       "images": {
@@ -20,8 +20,10 @@
               "b3.row16.visual_compute_precision",
               "b3.row17.spatial_padding",
               "b3.row17.visual_output_gain",
+              "b3.row20.input_buffer_swap",
               "b3.row20.visual_operand_cast",
               "b3.row20.visual_operand_quant",
+              "b3.row22.position_row_swap",
               "b3.row23.nonfinite_projection",
               "b3.row26.attention_destination",
               "b3.row28.attention_denominator_proxy",
@@ -30,6 +32,7 @@
               "b3.row40.kv_misdirect.cross_block",
               "b3.row40.kv_misdirect.in_block",
               "b3.row41.kv_tail_corruption",
+              "b3.row6.position_clip",
               "generic.kv.bitflip_exponent",
               "generic.kv.bitflip_sign",
               "generic.kv.nan",
@@ -74,24 +77,22 @@
             "collective": [
               "b3.row38.communication_quant.entry",
               "b3.row38.communication_quant.native"
+            ],
+            "local": [
+              "b3.row10.batch_scale_crowding",
+              "b3.row10.scale_overestimate",
+              "b3.row11.activation_requant",
+              "b3.row3.activation_precision",
+              "b3.row31.requant_path",
+              "b3.row31.scale_transfer_corruption",
+              "b3.row37.rounding_bias",
+              "b3.row39.accumulation_range",
+              "b3.row7.projection_input_loss",
+              "b3.row9.quant_saturation"
             ]
           },
-          "pending_analysis": [
-            "b3.row10.batch_scale_crowding",
-            "b3.row10.scale_overestimate",
-            "b3.row11.activation_requant",
-            "b3.row20.input_buffer_swap",
-            "b3.row22.position_row_swap",
-            "b3.row3.activation_precision",
-            "b3.row31.requant_path",
-            "b3.row31.scale_transfer_corruption",
-            "b3.row37.rounding_bias",
-            "b3.row39.accumulation_range",
-            "b3.row6.position_clip",
-            "b3.row7.projection_input_loss",
-            "b3.row9.quant_saturation"
-          ],
-          "compiled_variants": 54
+          "pending_analysis": [],
+          "compiled_variants": 67
         },
         "qwen4": {
           "total_variants": 67,
@@ -109,8 +110,10 @@
               "b3.row16.visual_compute_precision",
               "b3.row17.spatial_padding",
               "b3.row17.visual_output_gain",
+              "b3.row20.input_buffer_swap",
               "b3.row20.visual_operand_cast",
               "b3.row20.visual_operand_quant",
+              "b3.row22.position_row_swap",
               "b3.row23.nonfinite_projection",
               "b3.row24.sampling_noise_bias",
               "b3.row26.attention_destination",
@@ -120,6 +123,7 @@
               "b3.row40.kv_misdirect.cross_block",
               "b3.row40.kv_misdirect.in_block",
               "b3.row41.kv_tail_corruption",
+              "b3.row6.position_clip",
               "generic.kv.bitflip_exponent",
               "generic.kv.bitflip_sign",
               "generic.kv.nan",
@@ -161,36 +165,35 @@
             "collective": [
               "b3.row38.communication_quant.entry",
               "b3.row38.communication_quant.native"
+            ],
+            "local": [
+              "b3.row10.batch_scale_crowding",
+              "b3.row10.scale_overestimate",
+              "b3.row11.activation_requant",
+              "b3.row3.activation_precision",
+              "b3.row31.requant_path",
+              "b3.row31.scale_transfer_corruption",
+              "b3.row37.rounding_bias",
+              "b3.row39.accumulation_range",
+              "b3.row7.projection_input_loss",
+              "b3.row9.quant_saturation"
             ]
           },
-          "pending_analysis": [
-            "b3.row10.batch_scale_crowding",
-            "b3.row10.scale_overestimate",
-            "b3.row11.activation_requant",
-            "b3.row20.input_buffer_swap",
-            "b3.row22.position_row_swap",
-            "b3.row3.activation_precision",
-            "b3.row31.requant_path",
-            "b3.row31.scale_transfer_corruption",
-            "b3.row37.rounding_bias",
-            "b3.row39.accumulation_range",
-            "b3.row6.position_clip",
-            "b3.row7.projection_input_loss",
-            "b3.row9.quant_saturation"
-          ],
-          "compiled_variants": 54
+          "pending_analysis": [],
+          "compiled_variants": 67
         }
       }
     }
   },
   "input_sha256": {
-    "v2lite-negative-semantic-review-v3.json": "fbad28239543190f8decf5f367978e03f26a46915450f8a275f4f7c9bb38fe80",
+    "v2lite-negative-semantic-review-v3.json": "b20165bde2843cece3a03ccb78983c8c5e8b930b355a58a6a837bac1fad3e15d",
     "v2lite-norm-semantic-review-v3.json": "c645bcf34579d1456f402728c4007100f0369c3a265d36b5de9fbbfa08404ac4",
     "v2lite-head-semantic-review-v3.json": "fdda439e5efcaa944efac8c820fd84541711c58308030ce982a2c9ae727a6039",
     "v2lite-weight-semantic-review-v3.json": "fe50c133507e385610de043482bbe00b603ffc3ae1bc4f5956dfb040ef5fa286",
     "v2lite-sampling-semantic-review-v3.json": "0facf80f5de02fdeaf0f972c998c44b33c9f321e1813314326311b41de8936db",
     "v2lite-activation-semantic-review-v3.json": "b9cf17b68b5896828ab554cad1c246956d600a9c6f527e12c5266dbd4a7cd4f4",
-    "v2lite-collective-semantic-review-v3.json": "dee66922114300ea48c594067b4d4a184bb9141ab402ea2f84169add6efb3c80"
+    "v2lite-collective-semantic-review-v3.json": "dee66922114300ea48c594067b4d4a184bb9141ab402ea2f84169add6efb3c80",
+    "v2lite-local-semantic-review-v3.json": "456a2c5aad7ada704c67a4ee0f9bd03cfa4fdaea7dabba430fc88d6f3798c760"
   },
   "incomplete_is_not_unknown_or_closed": true,
   "qualification_granted": false

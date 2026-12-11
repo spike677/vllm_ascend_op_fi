@@ -144,6 +144,9 @@ def compile_prediction(contract, graph, specifications, review, adapters, predic
     facts = compile_facts(contract, graph, specifications, review, context)
     result = predict(facts, adapters, fidelity=contract['fidelity'])
     return dict(result, contract_id=contract['id'], boundary_types=contract['boundary_types'],
+        coverage=review.get('coverage', 'EXACT_CONTRACT_SELECTION'),
+        selection=review.get('selection', contract.get('selection')),
+        runtime_requirement=review.get('runtime_requirement'),
         inputs_sha256=dict(graph=digest(graph), specifications=digest(specifications),
                           contract=digest(contract), review=digest(review),
                           context=digest(context) if context is not None else None))

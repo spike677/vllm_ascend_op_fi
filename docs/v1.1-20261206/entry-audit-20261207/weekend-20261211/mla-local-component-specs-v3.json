@@ -1,0 +1,676 @@
+{
+  "entries": [
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "component": "MLA.dense_swiglu",
+      "role": "decoder.swiglu_output",
+      "boundary": "actual dense-layer act_fn output",
+      "producer": "dense gate_up -> AscendSiluAndMul -> private activated Tensor",
+      "consumers": [
+        "dense down_proj input"
+      ],
+      "returns": "Tensor with source-defined tuple wrapper",
+      "binding": "after load/patches; exact model object aliases, callable sources, actual TP, per-component selection",
+      "recovery": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild.",
+      "conditions": [
+        "BF16 eager dense MLA, no sequence/context/pipeline/data parallel branch",
+        "ordinary non-custom TP linear, INT8 W8A8, unchunked",
+        "shared/routed experts excluded explicitly; never claim their internal activation or DQ was intercepted"
+      ],
+      "semantics": "Limited component coverage: dense MLP and attention projections only; shared expert executor can bypass Python linears.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 231,
+          "end_line": 268,
+          "excerpt_sha256": "9b2c327c305e05f972efe20c5401f57a66d3b74407ce0e77a43f0602526d8dcb"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 270,
+          "end_line": 274,
+          "excerpt_sha256": "ab63fe100a57275b33e8c6c5e893240f67db59f5a1d7d30e98e93939ae420993"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl._q_proj_and_k_up_proj",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545",
+          "start_line": 1122,
+          "end_line": 1134,
+          "excerpt_sha256": "62e2adffdabc285ca55b844a930ad88e761f2f2a28c9d747aa5ed43996d28cc6"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl.forward",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545",
+          "start_line": 2105,
+          "end_line": 2196,
+          "excerpt_sha256": "425f2a9f33dd5b82827561b1a14659a1bfbd59c870e24ee2b64e5fe619c77c0e"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.ColumnParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44",
+          "start_line": 560,
+          "end_line": 578,
+          "excerpt_sha256": "308fabe081224a58eafc09a982aac11fb31ddc1d73ea5f5ef33085fca446a56c"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.RowParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44",
+          "start_line": 1676,
+          "end_line": 1702,
+          "excerpt_sha256": "d90bdc0c707aa085d650177c867bcd21363d932c737bd89164a59301f35c24e0"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "path": "vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "start_line": 74,
+          "end_line": 124,
+          "excerpt_sha256": "cdbf51c7f9892a1b92960cc1d39f1d37f916574cebcf2906b87bccda7aa8b4cc"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MoE.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 278,
+          "end_line": 395,
+          "excerpt_sha256": "f618f9801ea6c53e7f75d08f3109354503916279cc2d728a6189074d404dc1ec"
+        },
+        {
+          "symbol": "vllm_ascend.ops.activation.AscendSiluAndMul.forward_oot",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "6e3153aa1500b3a6d03cd813f51a21ae9ba549c46df2363bc4db871c805a8b8e",
+          "start_line": 93,
+          "end_line": 95,
+          "excerpt_sha256": "4656a3d17e84866603449bae17695a339e22622ab011b8b61d8fe2e4d643c6ce"
+        },
+        {
+          "symbol": "vllm_ascend.ops.fused_moe.fused_moe.AscendMoERunner._forward_shared_experts",
+          "path": "vllm_ascend/ops/fused_moe/fused_moe.py",
+          "sha256": "b24da9cc65bbf7e2dbf6bfaee403435d88bbe125a9bd589e319988fc7be143a6",
+          "start_line": 823,
+          "end_line": 951,
+          "excerpt_sha256": "198ffc5e5aaf57eba54db9b036d149ad8b79808f20d1cf92baf3b2a96d9d73b7"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1796,
+          "end_line": 1845,
+          "excerpt_sha256": "4b794a2d5ca77dd3f7f5039d8929b197e7940932aac3a3aeaa8edadacc56719d"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "component": "MLA.ordinary_dynamic_quant",
+      "role": "decoder.dynamic_quant_projection",
+      "boundary": "selected ordinary linear scheme.apply DQ/QMM pair",
+      "producer": "one DQ from dense MLP or actual MLA o_proj input",
+      "consumers": [
+        "one unchunked QMM consumes exact INT8 and scale views",
+        "numeric caller consumes QMM output"
+      ],
+      "returns": "Tensor with source-defined tuple wrapper",
+      "binding": "after load/patches; exact model object aliases, callable sources, actual TP, per-component selection",
+      "recovery": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild.",
+      "conditions": [
+        "BF16 eager dense MLA, no sequence/context/pipeline/data parallel branch",
+        "ordinary non-custom TP linear, INT8 W8A8, unchunked",
+        "shared/routed experts excluded explicitly; never claim their internal activation or DQ was intercepted"
+      ],
+      "semantics": "Limited component coverage: dense MLP and attention projections only; shared expert executor can bypass Python linears.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 231,
+          "end_line": 268,
+          "excerpt_sha256": "9b2c327c305e05f972efe20c5401f57a66d3b74407ce0e77a43f0602526d8dcb"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 270,
+          "end_line": 274,
+          "excerpt_sha256": "ab63fe100a57275b33e8c6c5e893240f67db59f5a1d7d30e98e93939ae420993"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl._q_proj_and_k_up_proj",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545",
+          "start_line": 1122,
+          "end_line": 1134,
+          "excerpt_sha256": "62e2adffdabc285ca55b844a930ad88e761f2f2a28c9d747aa5ed43996d28cc6"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl.forward",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545",
+          "start_line": 2105,
+          "end_line": 2196,
+          "excerpt_sha256": "425f2a9f33dd5b82827561b1a14659a1bfbd59c870e24ee2b64e5fe619c77c0e"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.ColumnParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44",
+          "start_line": 560,
+          "end_line": 578,
+          "excerpt_sha256": "308fabe081224a58eafc09a982aac11fb31ddc1d73ea5f5ef33085fca446a56c"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.RowParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44",
+          "start_line": 1676,
+          "end_line": 1702,
+          "excerpt_sha256": "d90bdc0c707aa085d650177c867bcd21363d932c737bd89164a59301f35c24e0"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "path": "vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "start_line": 74,
+          "end_line": 124,
+          "excerpt_sha256": "cdbf51c7f9892a1b92960cc1d39f1d37f916574cebcf2906b87bccda7aa8b4cc"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MoE.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 278,
+          "end_line": 395,
+          "excerpt_sha256": "f618f9801ea6c53e7f75d08f3109354503916279cc2d728a6189074d404dc1ec"
+        },
+        {
+          "symbol": "vllm_ascend.ops.activation.AscendSiluAndMul.forward_oot",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "6e3153aa1500b3a6d03cd813f51a21ae9ba549c46df2363bc4db871c805a8b8e",
+          "start_line": 93,
+          "end_line": 95,
+          "excerpt_sha256": "4656a3d17e84866603449bae17695a339e22622ab011b8b61d8fe2e4d643c6ce"
+        },
+        {
+          "symbol": "vllm_ascend.ops.fused_moe.fused_moe.AscendMoERunner._forward_shared_experts",
+          "path": "vllm_ascend/ops/fused_moe/fused_moe.py",
+          "sha256": "b24da9cc65bbf7e2dbf6bfaee403435d88bbe125a9bd589e319988fc7be143a6",
+          "start_line": 823,
+          "end_line": 951,
+          "excerpt_sha256": "198ffc5e5aaf57eba54db9b036d149ad8b79808f20d1cf92baf3b2a96d9d73b7"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1796,
+          "end_line": 1845,
+          "excerpt_sha256": "4b794a2d5ca77dd3f7f5039d8929b197e7940932aac3a3aeaa8edadacc56719d"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "026",
+      "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "component": "MLA.local_column_qmm",
+      "role": "decoder.local_column_projection",
+      "boundary": "local q_proj and dense gate_up QMM output",
+      "producer": "actual local INT8 matrix and scales",
+      "consumers": [
+        "q_proj result reaches Q transform",
+        "dense gate_up result reaches SwiGLU"
+      ],
+      "returns": "Tensor with source-defined tuple wrapper",
+      "binding": "after load/patches; exact model object aliases, callable sources, actual TP, per-component selection",
+      "recovery": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild.",
+      "conditions": [
+        "BF16 eager dense MLA, no sequence/context/pipeline/data parallel branch",
+        "ordinary non-custom TP linear, INT8 W8A8, unchunked",
+        "shared/routed experts excluded explicitly; never claim their internal activation or DQ was intercepted"
+      ],
+      "semantics": "Limited component coverage: dense MLP and attention projections only; shared expert executor can bypass Python linears.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 231,
+          "end_line": 268,
+          "excerpt_sha256": "9b2c327c305e05f972efe20c5401f57a66d3b74407ce0e77a43f0602526d8dcb"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 270,
+          "end_line": 274,
+          "excerpt_sha256": "ab63fe100a57275b33e8c6c5e893240f67db59f5a1d7d30e98e93939ae420993"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl._q_proj_and_k_up_proj",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545",
+          "start_line": 1122,
+          "end_line": 1134,
+          "excerpt_sha256": "62e2adffdabc285ca55b844a930ad88e761f2f2a28c9d747aa5ed43996d28cc6"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl.forward",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545",
+          "start_line": 2105,
+          "end_line": 2196,
+          "excerpt_sha256": "425f2a9f33dd5b82827561b1a14659a1bfbd59c870e24ee2b64e5fe619c77c0e"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.ColumnParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44",
+          "start_line": 560,
+          "end_line": 578,
+          "excerpt_sha256": "308fabe081224a58eafc09a982aac11fb31ddc1d73ea5f5ef33085fca446a56c"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.RowParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44",
+          "start_line": 1676,
+          "end_line": 1702,
+          "excerpt_sha256": "d90bdc0c707aa085d650177c867bcd21363d932c737bd89164a59301f35c24e0"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "path": "vllm_ascend/quantization/methods/w8a8_dynamic.py",
+          "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+          "start_line": 74,
+          "end_line": 124,
+          "excerpt_sha256": "cdbf51c7f9892a1b92960cc1d39f1d37f916574cebcf2906b87bccda7aa8b4cc"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MoE.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 278,
+          "end_line": 395,
+          "excerpt_sha256": "f618f9801ea6c53e7f75d08f3109354503916279cc2d728a6189074d404dc1ec"
+        },
+        {
+          "symbol": "vllm_ascend.ops.activation.AscendSiluAndMul.forward_oot",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "6e3153aa1500b3a6d03cd813f51a21ae9ba549c46df2363bc4db871c805a8b8e",
+          "start_line": 93,
+          "end_line": 95,
+          "excerpt_sha256": "4656a3d17e84866603449bae17695a339e22622ab011b8b61d8fe2e4d643c6ce"
+        },
+        {
+          "symbol": "vllm_ascend.ops.fused_moe.fused_moe.AscendMoERunner._forward_shared_experts",
+          "path": "vllm_ascend/ops/fused_moe/fused_moe.py",
+          "sha256": "b24da9cc65bbf7e2dbf6bfaee403435d88bbe125a9bd589e319988fc7be143a6",
+          "start_line": 823,
+          "end_line": 951,
+          "excerpt_sha256": "198ffc5e5aaf57eba54db9b036d149ad8b79808f20d1cf92baf3b2a96d9d73b7"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+          "start_line": 1796,
+          "end_line": 1845,
+          "excerpt_sha256": "4b794a2d5ca77dd3f7f5039d8929b197e7940932aac3a3aeaa8edadacc56719d"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "component": "MLA.dense_swiglu",
+      "role": "decoder.swiglu_output",
+      "boundary": "actual dense-layer act_fn output",
+      "producer": "dense gate_up -> AscendSiluAndMul -> private activated Tensor",
+      "consumers": [
+        "dense down_proj input"
+      ],
+      "returns": "Tensor with source-defined tuple wrapper",
+      "binding": "after load/patches; exact model object aliases, callable sources, actual TP, per-component selection",
+      "recovery": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild.",
+      "conditions": [
+        "BF16 eager dense MLA, no sequence/context/pipeline/data parallel branch",
+        "ordinary non-custom TP linear, INT8 W8A8, unchunked",
+        "shared/routed experts excluded explicitly; never claim their internal activation or DQ was intercepted"
+      ],
+      "semantics": "Limited component coverage: dense MLP and attention projections only; shared expert executor can bypass Python linears.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 248,
+          "end_line": 285,
+          "excerpt_sha256": "9b2c327c305e05f972efe20c5401f57a66d3b74407ce0e77a43f0602526d8dcb"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 287,
+          "end_line": 291,
+          "excerpt_sha256": "ab63fe100a57275b33e8c6c5e893240f67db59f5a1d7d30e98e93939ae420993"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl._q_proj_and_k_up_proj",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "acec3a08b9f1d23ff0a45238bc1707dcdd91e5860e1320a7fd0c5d3574fc19c7",
+          "start_line": 1327,
+          "end_line": 1339,
+          "excerpt_sha256": "97a72bb49056589a3680a936cc623df09614c2d09f2eabcbf03121d1e52afcd6"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl.forward",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "acec3a08b9f1d23ff0a45238bc1707dcdd91e5860e1320a7fd0c5d3574fc19c7",
+          "start_line": 3663,
+          "end_line": 3823,
+          "excerpt_sha256": "817dedc29c21bee11d04ef01022a5bfcf854c2f9590dbc197731c9be75500ffb"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.ColumnParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0",
+          "start_line": 627,
+          "end_line": 646,
+          "excerpt_sha256": "4a9527741c2acac42af9a84d3a8ab1cbffac3d783d29bbee1fc0dc85f7d08b2a"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.RowParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0",
+          "start_line": 1868,
+          "end_line": 1895,
+          "excerpt_sha256": "fdd0bdadb8cf0e2e51f37b396fd67a0a645464f0df33badb2bdedc40d354200b"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "start_line": 114,
+          "end_line": 144,
+          "excerpt_sha256": "4b91f9ea821e0f78a0bca4bacbdc760cba72007d8f7e7bd8ee3b9c068edbf8e1"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MoE.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 295,
+          "end_line": 412,
+          "excerpt_sha256": "f7e2a989c4136789943cf675c8091e39785f539c82886d9b061b51249880faa3"
+        },
+        {
+          "symbol": "vllm_ascend.ops.activation.AscendSiluAndMul.forward_oot",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "ade25ace4722c1ae01c684fc914135c2ef6bbd901958afa5e83614d86e30271d",
+          "start_line": 38,
+          "end_line": 40,
+          "excerpt_sha256": "4656a3d17e84866603449bae17695a339e22622ab011b8b61d8fe2e4d643c6ce"
+        },
+        {
+          "symbol": "vllm_ascend.ops.fused_moe.shared_experts.AscendSharedExperts._select_mlp_path",
+          "path": "vllm_ascend/ops/fused_moe/shared_experts.py",
+          "sha256": "d8c966c74375c09a3524e2199a7b37b63197445e6b9dfef8fb2a550ea9f55c60",
+          "start_line": 1432,
+          "end_line": 1464,
+          "excerpt_sha256": "044acc2e4f369667984eaa92f23e23bec6d1accc6d0189e336e44605a162cd0f"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1814,
+          "end_line": 1868,
+          "excerpt_sha256": "17a2aca3c9e574057ed5c31267dda0d766e7881ec7d5593dff532a3b2d0e6229"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "component": "MLA.ordinary_dynamic_quant",
+      "role": "decoder.dynamic_quant_projection",
+      "boundary": "selected ordinary linear scheme.apply DQ/QMM pair",
+      "producer": "one DQ from dense MLP or actual MLA o_proj input",
+      "consumers": [
+        "one unchunked QMM consumes exact INT8 and scale views",
+        "numeric caller consumes QMM output"
+      ],
+      "returns": "Tensor with source-defined tuple wrapper",
+      "binding": "after load/patches; exact model object aliases, callable sources, actual TP, per-component selection",
+      "recovery": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild.",
+      "conditions": [
+        "BF16 eager dense MLA, no sequence/context/pipeline/data parallel branch",
+        "ordinary non-custom TP linear, INT8 W8A8, unchunked",
+        "shared/routed experts excluded explicitly; never claim their internal activation or DQ was intercepted"
+      ],
+      "semantics": "Limited component coverage: dense MLP and attention projections only; shared expert executor can bypass Python linears.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 248,
+          "end_line": 285,
+          "excerpt_sha256": "9b2c327c305e05f972efe20c5401f57a66d3b74407ce0e77a43f0602526d8dcb"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 287,
+          "end_line": 291,
+          "excerpt_sha256": "ab63fe100a57275b33e8c6c5e893240f67db59f5a1d7d30e98e93939ae420993"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl._q_proj_and_k_up_proj",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "acec3a08b9f1d23ff0a45238bc1707dcdd91e5860e1320a7fd0c5d3574fc19c7",
+          "start_line": 1327,
+          "end_line": 1339,
+          "excerpt_sha256": "97a72bb49056589a3680a936cc623df09614c2d09f2eabcbf03121d1e52afcd6"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl.forward",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "acec3a08b9f1d23ff0a45238bc1707dcdd91e5860e1320a7fd0c5d3574fc19c7",
+          "start_line": 3663,
+          "end_line": 3823,
+          "excerpt_sha256": "817dedc29c21bee11d04ef01022a5bfcf854c2f9590dbc197731c9be75500ffb"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.ColumnParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0",
+          "start_line": 627,
+          "end_line": 646,
+          "excerpt_sha256": "4a9527741c2acac42af9a84d3a8ab1cbffac3d783d29bbee1fc0dc85f7d08b2a"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.RowParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0",
+          "start_line": 1868,
+          "end_line": 1895,
+          "excerpt_sha256": "fdd0bdadb8cf0e2e51f37b396fd67a0a645464f0df33badb2bdedc40d354200b"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "start_line": 114,
+          "end_line": 144,
+          "excerpt_sha256": "4b91f9ea821e0f78a0bca4bacbdc760cba72007d8f7e7bd8ee3b9c068edbf8e1"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MoE.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 295,
+          "end_line": 412,
+          "excerpt_sha256": "f7e2a989c4136789943cf675c8091e39785f539c82886d9b061b51249880faa3"
+        },
+        {
+          "symbol": "vllm_ascend.ops.activation.AscendSiluAndMul.forward_oot",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "ade25ace4722c1ae01c684fc914135c2ef6bbd901958afa5e83614d86e30271d",
+          "start_line": 38,
+          "end_line": 40,
+          "excerpt_sha256": "4656a3d17e84866603449bae17695a339e22622ab011b8b61d8fe2e4d643c6ce"
+        },
+        {
+          "symbol": "vllm_ascend.ops.fused_moe.shared_experts.AscendSharedExperts._select_mlp_path",
+          "path": "vllm_ascend/ops/fused_moe/shared_experts.py",
+          "sha256": "d8c966c74375c09a3524e2199a7b37b63197445e6b9dfef8fb2a550ea9f55c60",
+          "start_line": 1432,
+          "end_line": 1464,
+          "excerpt_sha256": "044acc2e4f369667984eaa92f23e23bec6d1accc6d0189e336e44605a162cd0f"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1814,
+          "end_line": 1868,
+          "excerpt_sha256": "17a2aca3c9e574057ed5c31267dda0d766e7881ec7d5593dff532a3b2d0e6229"
+        }
+      ],
+      "runtime_qualification": false
+    },
+    {
+      "image": "qwen4",
+      "image_digest": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "component": "MLA.local_column_qmm",
+      "role": "decoder.local_column_projection",
+      "boundary": "local q_proj and dense gate_up QMM output",
+      "producer": "actual local INT8 matrix and scales",
+      "consumers": [
+        "q_proj result reaches Q transform",
+        "dense gate_up result reaches SwiGLU"
+      ],
+      "returns": "Tensor with source-defined tuple wrapper",
+      "binding": "after load/patches; exact model object aliases, callable sources, actual TP, per-component selection",
+      "recovery": "Private call-local operands/results; original weights unchanged; drain and remove owner hook, then reset downstream request state or rebuild.",
+      "conditions": [
+        "BF16 eager dense MLA, no sequence/context/pipeline/data parallel branch",
+        "ordinary non-custom TP linear, INT8 W8A8, unchunked",
+        "shared/routed experts excluded explicitly; never claim their internal activation or DQ was intercepted"
+      ],
+      "semantics": "Limited component coverage: dense MLP and attention projections only; shared expert executor can bypass Python linears.",
+      "source_evidence": [
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 248,
+          "end_line": 285,
+          "excerpt_sha256": "9b2c327c305e05f972efe20c5401f57a66d3b74407ce0e77a43f0602526d8dcb"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MLP.forward",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 287,
+          "end_line": 291,
+          "excerpt_sha256": "ab63fe100a57275b33e8c6c5e893240f67db59f5a1d7d30e98e93939ae420993"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl._q_proj_and_k_up_proj",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "acec3a08b9f1d23ff0a45238bc1707dcdd91e5860e1320a7fd0c5d3574fc19c7",
+          "start_line": 1327,
+          "end_line": 1339,
+          "excerpt_sha256": "97a72bb49056589a3680a936cc623df09614c2d09f2eabcbf03121d1e52afcd6"
+        },
+        {
+          "symbol": "vllm_ascend.attention.mla_v1.AscendMLAImpl.forward",
+          "path": "vllm_ascend/attention/mla_v1.py",
+          "sha256": "acec3a08b9f1d23ff0a45238bc1707dcdd91e5860e1320a7fd0c5d3574fc19c7",
+          "start_line": 3663,
+          "end_line": 3823,
+          "excerpt_sha256": "817dedc29c21bee11d04ef01022a5bfcf854c2f9590dbc197731c9be75500ffb"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.ColumnParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0",
+          "start_line": 627,
+          "end_line": 646,
+          "excerpt_sha256": "4a9527741c2acac42af9a84d3a8ab1cbffac3d783d29bbee1fc0dc85f7d08b2a"
+        },
+        {
+          "symbol": "vllm.model_executor.layers.linear.RowParallelLinear.forward",
+          "path": "vllm/model_executor/layers/linear.py",
+          "sha256": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0",
+          "start_line": 1868,
+          "end_line": 1895,
+          "excerpt_sha256": "fdd0bdadb8cf0e2e51f37b396fd67a0a645464f0df33badb2bdedc40d354200b"
+        },
+        {
+          "symbol": "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod.apply",
+          "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+          "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01",
+          "start_line": 114,
+          "end_line": 144,
+          "excerpt_sha256": "4b91f9ea821e0f78a0bca4bacbdc760cba72007d8f7e7bd8ee3b9c068edbf8e1"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2MoE.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 295,
+          "end_line": 412,
+          "excerpt_sha256": "f7e2a989c4136789943cf675c8091e39785f539c82886d9b061b51249880faa3"
+        },
+        {
+          "symbol": "vllm_ascend.ops.activation.AscendSiluAndMul.forward_oot",
+          "path": "vllm_ascend/ops/activation.py",
+          "sha256": "ade25ace4722c1ae01c684fc914135c2ef6bbd901958afa5e83614d86e30271d",
+          "start_line": 38,
+          "end_line": 40,
+          "excerpt_sha256": "4656a3d17e84866603449bae17695a339e22622ab011b8b61d8fe2e4d643c6ce"
+        },
+        {
+          "symbol": "vllm_ascend.ops.fused_moe.shared_experts.AscendSharedExperts._select_mlp_path",
+          "path": "vllm_ascend/ops/fused_moe/shared_experts.py",
+          "sha256": "d8c966c74375c09a3524e2199a7b37b63197445e6b9dfef8fb2a550ea9f55c60",
+          "start_line": 1432,
+          "end_line": 1464,
+          "excerpt_sha256": "044acc2e4f369667984eaa92f23e23bec6d1accc6d0189e336e44605a162cd0f"
+        },
+        {
+          "symbol": "vllm.model_executor.models.deepseek_v2.DeepseekV2ForCausalLM.__init__",
+          "path": "vllm/model_executor/models/deepseek_v2.py",
+          "sha256": "d38382ed5d9b152ee11bbaef91e1b112a171b9604b99a457d41093639f1fbec7",
+          "start_line": 1814,
+          "end_line": 1868,
+          "excerpt_sha256": "17a2aca3c9e574057ed5c31267dda0d766e7881ec7d5593dff532a3b2d0e6229"
+        }
+      ],
+      "runtime_qualification": false
+    }
+  ],
+  "base_sha256": "6b935e4e053c172e96178ebb45f5bab6c3520ab3c2db55819888287d4b7696bc",
+  "qualification_granted": false
+}

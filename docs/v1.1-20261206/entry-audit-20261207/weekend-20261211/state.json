@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T14:12:08.829224+00:00",
+  "updated_at": "2026-12-11T14:35:30.481591+00:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "IN_PROGRESS",
@@ -16,12 +16,10 @@
   "C3": "PENDING",
   "D": "WAIT_A4",
   "E": {
-    "status": "030_POST2_A2_PULLING",
-    "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a2-r2",
-    "pid": 1816157,
-    "existing_data_deleted": false,
-    "first_attempt": "FAILED_BEFORE_DOWNLOAD_OLD_DOCKER_PLATFORM_FLAG",
-    "retry_count": 1
+    "status": "030_POST2_A3_PULLING",
+    "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a3-r1",
+    "pid": 2369725,
+    "existing_data_deleted": false
   },
   "reservation": {
     "pid": 1153272,
@@ -376,8 +374,10 @@
                 "b3.row16.visual_compute_precision",
                 "b3.row17.spatial_padding",
                 "b3.row17.visual_output_gain",
+                "b3.row20.input_buffer_swap",
                 "b3.row20.visual_operand_cast",
                 "b3.row20.visual_operand_quant",
+                "b3.row22.position_row_swap",
                 "b3.row23.nonfinite_projection",
                 "b3.row26.attention_destination",
                 "b3.row28.attention_denominator_proxy",
@@ -386,6 +386,7 @@
                 "b3.row40.kv_misdirect.cross_block",
                 "b3.row40.kv_misdirect.in_block",
                 "b3.row41.kv_tail_corruption",
+                "b3.row6.position_clip",
                 "generic.kv.bitflip_exponent",
                 "generic.kv.bitflip_sign",
                 "generic.kv.nan",
@@ -430,24 +431,22 @@
               "collective": [
                 "b3.row38.communication_quant.entry",
                 "b3.row38.communication_quant.native"
+              ],
+              "local": [
+                "b3.row10.batch_scale_crowding",
+                "b3.row10.scale_overestimate",
+                "b3.row11.activation_requant",
+                "b3.row3.activation_precision",
+                "b3.row31.requant_path",
+                "b3.row31.scale_transfer_corruption",
+                "b3.row37.rounding_bias",
+                "b3.row39.accumulation_range",
+                "b3.row7.projection_input_loss",
+                "b3.row9.quant_saturation"
               ]
             },
-            "pending_analysis": [
-              "b3.row10.batch_scale_crowding",
-              "b3.row10.scale_overestimate",
-              "b3.row11.activation_requant",
-              "b3.row20.input_buffer_swap",
-              "b3.row22.position_row_swap",
-              "b3.row3.activation_precision",
-              "b3.row31.requant_path",
-              "b3.row31.scale_transfer_corruption",
-              "b3.row37.rounding_bias",
-              "b3.row39.accumulation_range",
-              "b3.row6.position_clip",
-              "b3.row7.projection_input_loss",
-              "b3.row9.quant_saturation"
-            ],
-            "compiled_variants": 54
+            "pending_analysis": [],
+            "compiled_variants": 67
           },
           "qwen4": {
             "total_variants": 67,
@@ -465,8 +464,10 @@
                 "b3.row16.visual_compute_precision",
                 "b3.row17.spatial_padding",
                 "b3.row17.visual_output_gain",
+                "b3.row20.input_buffer_swap",
                 "b3.row20.visual_operand_cast",
                 "b3.row20.visual_operand_quant",
+                "b3.row22.position_row_swap",
                 "b3.row23.nonfinite_projection",
                 "b3.row24.sampling_noise_bias",
                 "b3.row26.attention_destination",
@@ -476,6 +477,7 @@
                 "b3.row40.kv_misdirect.cross_block",
                 "b3.row40.kv_misdirect.in_block",
                 "b3.row41.kv_tail_corruption",
+                "b3.row6.position_clip",
                 "generic.kv.bitflip_exponent",
                 "generic.kv.bitflip_sign",
                 "generic.kv.nan",
@@ -517,33 +519,48 @@
               "collective": [
                 "b3.row38.communication_quant.entry",
                 "b3.row38.communication_quant.native"
+              ],
+              "local": [
+                "b3.row10.batch_scale_crowding",
+                "b3.row10.scale_overestimate",
+                "b3.row11.activation_requant",
+                "b3.row3.activation_precision",
+                "b3.row31.requant_path",
+                "b3.row31.scale_transfer_corruption",
+                "b3.row37.rounding_bias",
+                "b3.row39.accumulation_range",
+                "b3.row7.projection_input_loss",
+                "b3.row9.quant_saturation"
               ]
             },
-            "pending_analysis": [
-              "b3.row10.batch_scale_crowding",
-              "b3.row10.scale_overestimate",
-              "b3.row11.activation_requant",
-              "b3.row20.input_buffer_swap",
-              "b3.row22.position_row_swap",
-              "b3.row3.activation_precision",
-              "b3.row31.requant_path",
-              "b3.row31.scale_transfer_corruption",
-              "b3.row37.rounding_bias",
-              "b3.row39.accumulation_range",
-              "b3.row6.position_clip",
-              "b3.row7.projection_input_loss",
-              "b3.row9.quant_saturation"
-            ],
-            "compiled_variants": 54
+            "pending_analysis": [],
+            "compiled_variants": 67
           }
         }
       }
     }
   },
   "E_030post2_a2": {
-    "status": "S0_PC_VERIFIED_S1S2_RUNNING",
+    "status": "S0_S1_S2_PC_VERIFIED_NEW_E_ARTIFACTS_REMOVED",
     "files": 27366,
     "image_digest": "sha256:947ea1f45331b9a4a933f127ce21c97285d0d95b7c8e56c5abe66ce74fbcd766",
-    "remote_originals_retained": true
+    "remote_originals_retained": false,
+    "s2_scope": "postwrite only",
+    "old_data_touched": false
+  },
+  "E_030post2_a3": {
+    "status": "PULLING",
+    "started_at": "2026-12-11T14:15:36+00:00",
+    "deadline_seconds": 7200,
+    "controller_pid": 2369725
+  },
+  "A2_latest": {
+    "product_commit": "f3265423d",
+    "local_projection_commit": "a40d3872",
+    "cpu_tests": 1051,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "npu_verified": false
   }
 }

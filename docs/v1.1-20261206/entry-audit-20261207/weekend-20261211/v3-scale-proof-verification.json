@@ -1,0 +1,19 @@
+{
+  "status": "CPU_PASSED_NPU_PENDING",
+  "cpu_receipt_sha256": "de9e6056ab3360f6a2eb1d85807566e02253284959fb0b4b73ce1f48506fa698",
+  "tests": 1051,
+  "failures": 0,
+  "errors": 0,
+  "skips": 4,
+  "files": {
+    "fault_injection/b3/weight_trace.py": "cfd993deffb4aed26e2555f61e4bd077f7cf4f0b23853fad85e22ce056d7f285",
+    "fault_injection/b3/weights.py": "b8c97050f9c2df4e94188953449a64ec82db183f8887f45de8532a551c9cf9f6",
+    "experiments/b3_full_20261205/test_weight_trace.py": "c98fbf4be3ff35d9757f2dace5e2b3f0c0d90e64ebc71129d00af28d3c704478"
+  },
+  "count_basis": "owned_parameter_bundle",
+  "runtime_region_writes_per_bundle": 2,
+  "trace_reader": "actual BF16 primary scale operand only",
+  "companion": "FP32 derived copy independently checked for replacement and exact restoration; no invented numeric reader",
+  "existing_guard": "prepare_metadata rejects _chunk_size != 0",
+  "qualification_granted": false
+}

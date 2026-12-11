@@ -26,6 +26,14 @@ def inputs():
 
 
 class Tests(unittest.TestCase):
+    def test_prediction_keeps_reviewed_subset_and_live_requirement(self):
+        from framework_analysis.composition_v3 import compile_prediction
+        args=inputs();args[0]['fidelity']='MECHANISM_PROXY'
+        args[3].update(coverage='DENSE_ONLY_SHARED_EXCLUDED',runtime_requirement='live_subset_check')
+        result=compile_prediction(*args,{},lambda facts,adapters,**kw:dict(state='EXPECTED_OPEN'))
+        self.assertEqual(result['coverage'],'DENSE_ONLY_SHARED_EXCLUDED')
+        self.assertEqual(result['runtime_requirement'],'live_subset_check')
+
     def test_complete_join_has_five_independent_proofs(self):
         facts=compile_facts(*inputs())
         self.assertEqual(len(facts['conditions']),5)

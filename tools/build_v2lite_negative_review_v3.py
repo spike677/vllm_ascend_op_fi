@@ -19,7 +19,7 @@ def main(product):
     cfg=json.loads((metadata/'config.json').read_bytes())
     assert cfg['architectures']==['DeepseekV2ForCausalLM'] and cfg['hidden_size']==2048
     assert cfg['first_k_dense_replace']==1 and cfg['moe_layer_freq']==1 and cfg['n_routed_experts']==64
-    files={n:(product/'fault_injection/b3'/n).read_text(encoding='utf8') for n in ('attention.py','runtime.py','row26.py','sampling.py','role_profiles.py')}
+    files={n:(product/'fault_injection/b3'/n).read_text(encoding='utf8') for n in ('attention.py','runtime.py','row26.py','sampling.py','role_profiles.py','native.py','mla_rope.py','rope.py','stack.py','reviewed_source_contracts.py','reviewed_source_contracts_030.py')}
     assert "type(impl).__name__!='AscendAttentionBackendImpl'" in files['attention.py']
     assert "type(getattr(m, 'impl', None)).__name__ == 'AscendAttentionBackendImpl'" in files['runtime.py']
     assert 'RESIDUAL_COLUMNS=5120' in files['row26.py']
@@ -55,6 +55,20 @@ def main(product):
                 elif c['id']=='b3.row26.attention_destination':
                     state='ADAPTER_MISSING';reason='Current Native residual destination geometry is fixed at 5120 columns; this artifact uses 2048.'
                     fact='row26.prepare checks residual.shape[1] against RESIDUAL_COLUMNS=5120. Model hidden_size is 2048; a dynamic geometry implementation and reader proof are still needed.'
+                elif role=='attention.rope':
+                    from fault_injection.b3.stack import StackAdapter
+                    assert "getattr(parent,'attn',None)" in files['mla_rope.py']
+                    assert 'self.mla_attn =' in (SOURCE/image/'vllm/model_executor/models/deepseek_v2.py').read_text(encoding='utf-8')
+                    probe=StackAdapter().check_source('rope.attention',SOURCE/image/'vllm/model_executor/models/deepseek_v2.py')
+                    assert not probe.get('admissible',False)
+                    state='ADAPTER_MISSING';reason='The current MLA rotary provider resolves parent.attn.impl; these images instantiate the new parent.mla_attn wrapper chain.'
+                    fact='DeepseekV2MLAAttention.forward calls self.mla_attn. mla_rope.backend therefore cannot bind the current parent; fallback rope.validate rejects its non-Qwen fused attention source. Row6 additionally has no MLA position_clip implementation (only position_row_swap). This is a specific provider/layout gap, not absence of rotary position encoding.'
+                elif c['id']=='b3.row20.input_buffer_swap':
+                    from fault_injection.b3.stack import StackAdapter
+                    probe=StackAdapter().check_source('native.decoder',SOURCE/image/'vllm/model_executor/models/deepseek_v2.py')
+                    assert not probe.get('admissible',False)
+                    state='ADAPTER_MISSING';reason='Native input substitution requires an actual decoder residual contract; the current contract alternatives do not include DeepseekV2DecoderLayer.'
+                    fact='native.validate_residual_sources checks each decoder before installing the provider. The source contract alternatives require Qwen3NextDecoderLayer or AscendQwen3_5DecoderLayer. Reusing a width-compatible projection does not supply the missing residual lifecycle and row association proof.'
                 elif c['id']=='b3.row23.nonfinite_projection':
                     state='ADAPTER_MISSING';reason='The final decoder layer is routed MoE, with no single mlp.down_proj matching this named variant.'
                     fact='Layer 26 satisfies is_moe_layer (first dense replacement=1, frequency=1). DeepseekV2MoE owns experts/shared experts rather than a direct down_proj; the named selector is last layer mlp.down_proj. An expert-only subprojection cannot be silently substituted.'
