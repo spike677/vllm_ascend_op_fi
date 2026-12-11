@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-11T22:58:42.165597+00:00",
+  "updated_at": "2026-12-12T07:04:21.515530+08:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -53,7 +53,7 @@
   },
   "C2": "DUAL_IMAGE_ATTENTION_AND_ALL_WORKER_PASSED_NEW_IMAGE_BATCH_PASSED_026_BATCH_NOT_CLOSED",
   "C3": "DUAL_IMAGE_PREFIX_PROVEN_FOR_ADMITTED_REPRESENTATIVES",
-  "D": "BOTH_MODELS_BOTH_IMAGES_67_VARIANTS_OBSERVED_SCORED_WITH_REMAINING_FAILURES",
+  "D": "BOUNDED_VALIDATION_COMPLETE_WITH_EXPLICIT_FAILURES_AND_UNIMPLEMENTED_ITEMS",
   "E": {
     "status": "COMPLETED_S0_S1_S2_PC_VERIFIED",
     "remote": "/home/dcat-q38-full-20261201/weekend-20261211/image-030post2-a3-r2",
@@ -70,7 +70,7 @@
     "pid": 1153272,
     "end": "2026-12-14T09:00:00+08:00",
     "status": "RUNNING",
-    "last_snapshot": "reservation-snapshot-20261212-0352.json"
+    "last_snapshot": "reservation-snapshot-20261212-0700.json"
   },
   "release_tags": false,
   "latest_changed": false,
@@ -2196,13 +2196,25 @@
     }
   },
   "w98": {
-    "status": "STARTING_AFTER_E_COMPLETE",
+    "status": "PASSED_INDEPENDENT_REVIEW",
     "model": "glm",
     "profile": "026",
     "candidate": "p3-core-misdirect-effect-20261212",
     "names": [
       "kv.misdirect.in_block"
     ],
-    "reason": "One reasoned retry of w89: actual numerical write exists but EffectChanges was not connected. Measurement only; exact C21 pin updated."
-  }
+    "reason": "One reasoned retry of w89: actual numerical write exists but EffectChanges was not connected. Measurement only; exact C21 pin updated.",
+    "controller_pid": 1659295,
+    "closed": true,
+    "local_isolation_removed": true,
+    "elapsed_seconds": 205.8626148100011,
+    "counts": {
+      "PASSED": 1,
+      "FAILED": 0,
+      "REFUSED_BEFORE_ARM": 0,
+      "UNRESOLVED": 0
+    }
+  },
+  "current_window": null,
+  "report": "weekend-report-20261212.md"
 }
