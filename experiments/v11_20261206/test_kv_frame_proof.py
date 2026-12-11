@@ -1,7 +1,8 @@
 import copy
 import unittest
 from dcatpfi_tools.b3_role_trial import position_results
-from fault_injection.b3.storage import SlotLedger,proof_limit_for_targets
+from fault_injection.b3.storage import SlotLedger
+from fault_injection.b3.kv_proof_budget import proof_limit_for_targets
 
 class Tests(unittest.TestCase):
     def fixture(self):

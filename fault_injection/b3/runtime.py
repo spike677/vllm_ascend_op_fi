@@ -19,7 +19,8 @@ from torch.utils._python_dispatch import TorchDispatchMode, _disable_current_mod
 from . import primitives, generic
 from .group import Group, actual_group
 from .recipes import recipe, SemanticTargets, RECIPES
-from .storage import Snapshot, SlotLedger, proof_limit_for_targets
+from .storage import Snapshot, SlotLedger
+from .kv_proof_budget import proof_limit_for_targets
 from .stack import StackAdapter
 from .acceptance_trace import supported as acceptance_supported
 
