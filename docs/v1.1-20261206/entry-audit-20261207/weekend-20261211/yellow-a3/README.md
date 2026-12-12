@@ -16,15 +16,7 @@
 family=v4  # 下一组用 v41
 bash "start-$family.sh" plain
 # 同一容器的第二个终端
-python check-plain.py v4 evidence/v4-plain
+python check-plain.py "$family" "evidence/${family}-plain"
 ```
 
-核对健康、模型、推理原文及 SHA。完整停止本次裸服务，确认进程和监听退出。工具轮安装审查过的候选后执行，V4.1 的两处 v4 和输出目录同步换为 v41。
-
-```bash
-bash start-v4.sh tools
-# 第二个终端
-python check-plain.py v4 evidence/v4-tools
-```
-
-工具轮使用 b3_serve 提供控制入口，验证 8 个独立 rank 的组成员、V1 契约、控制和恢复后再试机制。缺任一 rank、状态不明或首轮推理失败，保存两次启动日志和原件，停止本项。预检只证明裸服务和扩展轮能推理。禁止把 124 的 TP2 结果写成 .87 的 TP8 验收。
+核对健康、模型、推理原文及 SHA。V4 请直接按 [专用验证单](V4.md) 使用 [验证包](v4-trial-r1.zip)，核对 [SHA256](v4-trial-r1.sha256) 后从裸服务开始。工具轮使用包内 start-extension-v4.sh 建立安装和模型身份，不单独调用 tools 模式。V4.1 先只验证裸服务，回传确认后再交验证包。所有结果均待 .87 独立验证。

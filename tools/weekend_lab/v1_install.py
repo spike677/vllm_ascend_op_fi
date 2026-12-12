@@ -4,7 +4,7 @@ def main(key):
     assert key in ('v1a','v1b','v4')
     m=identity(key)
     expected='9a7092b0a88a40692c6e4f7bae31dace61a01de7213ae94af909e597bdaa5ea6' if key=='v1b' else '7fdd01b9e77c69a93282a7ca8e63bd80f30b3781e85a62369264efd5c312f75e'
-    revision='k' if key!='v4' else 'i'
+    revision='k' if key!='v4' else 'l'
     old=ROOT/f'.codex-tmp/contracts-candidates/p3-core-idle-{revision}-20261212/daily-install-qwen4-r3'
     cmd=json.loads((old/'launch.json').read_bytes())['command']
     i=cmd.index('--name')

@@ -1,0 +1,23 @@
+{
+  "schema": "dcat.inject-validation.v1",
+  "profiles": {
+    "text": {
+      "endpoint": "completion",
+      "timeout_seconds": 120,
+      "request": {
+        "model": "acceptance",
+        "prompt": "2 + 2 =",
+        "max_tokens": 4,
+        "seed": 42,
+        "temperature": 0,
+        "logprobs": 5,
+        "ignore_eos": true
+      },
+      "recovery_check": "bitwise"
+    }
+  },
+  "recipes": {
+    "generic.logits.random": "text",
+    "b3.row38.communication_quant.entry": "text"
+  }
+}

@@ -167,3 +167,11 @@ P3 bf5c0183 新增官方 0.30 A3 和 0.32rc1 A3 的 stored_batch 入口与闭包
 - 官方 v0.30.0-a3 的 S0、S1、S2 已完成。与 post2 A3 同路径不变 27473，改动 26，前者独有 12，后者独有 13。V1 runner 和 6 个 LMCache 路径同 SHA，V4 model.py 的差异在 attention sinks 权重加载，post2 改经 weight_loader。未对比定制镜像。详见 v030-a3-vs-post2.json。
 
 - 0.32rc1 第二窗口 k，产品 bf223b290，清单 f17f23b5…。双 rank V1，2 个请求（包含产品验证）共 8 帧。每 rank 56 个目标各写入 8 次、消费 8 次、失败 0。相同四 token 问题与 0.30 的三组 choices 哈希一致，clean 后 owner 为空、活跃资源归零。仅证明公开 choices 和 logprobs 对照，不代表全词表 logits 或 TP8。0.30 的失败保持原判。
+
+### .87 验证包 · 12 月 12 日 19:00
+
+[验证单](yellow-a3/V4.md) · [离线包](yellow-a3/v4-trial-r1.zip) · [断网复核](yellow-a3/v4-trial-r1-offline.json) · [V4 预测](official-v4-forecast-r1.json) · [V4.1 预测](official-v41-forecast-r1.json)
+
+V4 候选 4b818d0b1，清单 9e775a90…，CPU 1184 项中 4 项依赖容器跳过，0 失败。两套旧镜像无设备检查退出 0，官方 0.30 A3 安装态 P3 343 项通过。124 按最终 ZIP 单独断网复核，核对 240 个安装模块、实际框架文件、C37、启动参数生成、11 个控制与 5 个证据模拟、缺件归档。ZIP SHA256 7e161ce5896d690d646383d6f6b24b0ea58bcbfa522692d1732994e1b77d1e16。无设备容器输出无法读取设备日志级别的提示，未挂卡或模型。
+
+65 个公开名称对应 67 个内部变体，当前对 V4 预测仅 logits.random 和 comm.allreduce_quant.entry 有试验入口。第 38 行只验证 TP all_reduce，不是 Native HCCL。其余项的阻塞原因逐项记录。V4.1 的 67 项当前候选均未接线，属于交付范围限制，不作为机制不可实现的结论。两套实际 config 和权重身份均待现场核对。未进行 .87 实测或确认资格，V4.1 只交裸服务预检，确认后再备扩展包。
