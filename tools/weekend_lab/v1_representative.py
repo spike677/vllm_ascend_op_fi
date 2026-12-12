@@ -3,6 +3,28 @@ import sys, json, hashlib
 from pathlib import Path
 
 NAME='b3.row18.norm_output'
+def verify_targets(status,clean):
+    for group in (status,clean):
+        if len(group['ranks'])!=2 or sorted(r['rank'] for r in group['ranks'])!=[0,1]:
+            raise ValueError('V1_MISSING_RANK')
+        for r in group['ranks']:
+            v=r['value']['final'] if group is clean else r['value']
+            if not r['ok'] or v['rank']!=r['rank'] or v['failure'] or v['recipe']['name']!=NAME:
+                raise ValueError('V1_RANK_FAILURE')
+            if v['request_count']!=2 or v['frame_count']!=8 or len(set(v['requests']))!=2:
+                raise ValueError('V1_REQUEST_COUNT_MISMATCH')
+            expected={f'model.layers.{i}.{role}' for i in range(28) for role in ('input_layernorm','post_attention_layernorm')}
+            if len(v['targets'])!=56 or {t['name'] for t in v['targets']}!=expected:
+                raise ValueError('V1_TARGET_COVERAGE')
+            for t in v['targets']:
+                if (t['applied'],t['consumed'],t['failed'])!=(8,8,0):
+                    raise ValueError('V1_TARGET_CONSUMER_UNPROVEN:'+t['name'])
+                if not any(e['changed_elements']>0 for e in t['effect']):
+                    raise ValueError('V1_TARGET_NO_EFFECT')
+        rows=[r['value']['final'] if group is clean else r['value'] for r in group['ranks']]
+        if rows[0]['requests']!=rows[1]['requests'] or rows[0]['recipe_sha256']!=rows[1]['recipe_sha256']:
+            raise ValueError('V1_RANK_DIVERGENCE')
+
 def representative(call,save,audit):
     from pathlib import Path
     def ctl(action,**payload):
@@ -43,6 +65,16 @@ def representative(call,save,audit):
     save('after-audit',audit())
     restored=infer('restored')
     save('comparison',dict(before_bind=plain,base=base,active=fault,restored=restored,qualification_granted=False))
+    observed=call('/collective_rpc',dict(method='demoncat_b3',args=['deployment_observation',{}],timeout=240))
+    save('observed',observed)
+    boots={r['rank']:r['value']['boot_id'] for r in ranks}
+    assert sorted(r['rank'] for r in observed['results'])==[0,1]
+    for r in observed['results']:
+        o=r['value']
+        assert r['ok'] and o['rank']==r['rank'] and o['boot_id']==boots[r['rank']]
+        assert o['protocol']=='stored_batch' and o['source']['status']=='SOURCE_PROVEN'
+        assert o['control']==[0,1] and o['qualification_granted'] is False
+    verify_targets(status,clean)
     assert restored==base and fault!=base
     assert sorted(r['rank'] for r in clean['ranks'] if r['ok'] and r['value']['restored'])==[0,1]
     assert sorted(r['rank'] for r in status['ranks'] if r['ok'] and not r['value']['failure'] and r['value']['frame_count']>=4)==[0,1]
@@ -56,8 +88,9 @@ def prepare(key,attempt,start):
     port=str({'v1a':19657,'v1b':19659}[key]+int(attempt[1])-1)
     parent=ROOT/'.codex-tmp/weekend-1212'
     orig=parent/'dcat-blue-qwen2-026-1212-t1-native'
-    candidate=ROOT/'.codex-tmp/contracts-candidates/p3-core-idle-g-20261212'
-    assert hashlib.sha256((candidate/'source-manifest.json').read_bytes()).hexdigest()=='4f481484321777262d033a7a27bf213b0e2b112c45fdb643ee6da62c2c21b787'
+    revision,sha='k','f17f23b56b4ed8356cf742ae3de7bc57bf565518b6a0984af5207b9e06edae76'
+    candidate=ROOT/f'.codex-tmp/contracts-candidates/p3-core-idle-{revision}-20261212'
+    assert hashlib.sha256((candidate/'source-manifest.json').read_bytes()).hexdigest()==sha
     assert [r['exit_code'] for r in json.loads((candidate/'daily-install-r3.json').read_bytes())]==[0,0]
     cmd=json.loads((orig/'launch.json').read_bytes())
     old=cmd[cmd.index('--name')+1]
@@ -86,7 +119,8 @@ def prepare(key,attempt,start):
            'v1_representative.py':Path(__file__).read_bytes()}
     if start:
         from image_stage import P
-        report=json.loads((P/('v1-install-'+key+'.json')).read_bytes())
+        report=json.loads((P/('v1-install-'+key+'-'+revision+'.json')).read_bytes())
+        assert report['source_manifest_sha256']==hashlib.sha256((candidate/'source-manifest.json').read_bytes()).hexdigest()
         assert report['image']==pinned['config_id'] and report['c37']['admissible']
         status=json.loads((P/(pinned['image'].split(':')[-1]+'-'+pinned['arm64_manifest_digest'][7:19]+'-s12-r1.json')).read_bytes())
         assert status['status']=='PASSED' and status['image_id']==pinned['config_id']

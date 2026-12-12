@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-12T18:24:58.964152+08:00",
+  "updated_at": "2026-12-12T18:50:21.870669+08:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -2215,7 +2215,7 @@
       "UNRESOLVED": 0
     }
   },
-  "current_window": "dcat-blue-v1a-qwen25-1212-r1",
+  "current_window": null,
   "report": "weekend-report-20261212.md",
   "extension": {
     "deadline": "2026-12-14T09:00:00+08:00",
@@ -2448,9 +2448,43 @@
       {
         "name": "dcat-blue-v1a-qwen25-1212-r1",
         "pid": 1362682,
-        "stage": "running",
-        "closed": false,
-        "reason": "Official v0.30.0 A2 TP2 V1, Qwen2.5 7B representative, C37 source and installed checks passed"
+        "stage": "FAILED",
+        "closed": true,
+        "reason": "Both ranks could start and serve, no dispatchers. 66 M2_SOFTWARE_STACK_ADAPTER_REQUIRED, one HCCL library SHA missing. No injection attempted.",
+        "seconds": 174.4,
+        "manifest": "a281bc6b58bb7d28115a3da7485900594e0e3d1f74942e4d8ae96df9a2ec2c01"
+      },
+      {
+        "name": "dcat-blue-v1b-qwen25-1212-r1",
+        "pid": 1437222,
+        "stage": "FAILED",
+        "closed": true,
+        "reason": "B3_HOST_RUNTIME_VERSION_UNREVIEWED:0.32.0+empty，启动时宿主入口拒绝，无注入",
+        "source_manifest_sha256": "693e5337ddf67ed22821160c3b6358f50401d8970fea4e80f0a2fbdf6dd9871d",
+        "seconds": 16.7,
+        "manifest": "a11ebd4fc40fd2366fec249c7f735954796ec03acc28ddb1ebd2a4c3ef2d238f"
+      },
+      {
+        "name": "dcat-blue-v1a-qwen25-1212-r2",
+        "pid": 1444966,
+        "stage": "FINISHED",
+        "closed": true,
+        "reason": "V1 C37 双 rank、真实回答变化和恢复已验证。每 rank 448 次改写，消费 0、失败 448，vllm::unquantized_gemm 源码未登记。按失败保留，复测次数已用完。",
+        "source_manifest_sha256": "693e5337ddf67ed22821160c3b6358f50401d8970fea4e80f0a2fbdf6dd9871d",
+        "seconds": 169.5,
+        "manifest": "9d5afdb0c2cc4a16df8069db8113521cea5fa90c9c16ec36bd65891c91540ff5",
+        "decision": "FAILED_CONSUMER_UNPROVEN"
+      },
+      {
+        "name": "dcat-blue-v1b-qwen25-1212-r2",
+        "pid": 1508461,
+        "stage": "FINISHED",
+        "closed": true,
+        "reason": "0.32rc1 V1 第18行、两 rank 源码证明/目标消费/业务效果/恢复均通过",
+        "source_manifest_sha256": "f17f23b56b4ed8356cf742ae3de7bc57bf565518b6a0984af5207b9e06edae76",
+        "seconds": 172.5,
+        "manifest": "056d0102982c5759807e18763527ff24c5ce6b300ca8f0b22957a34cef12d982",
+        "decision": "PASSED_REPRESENTATIVE"
       }
     ],
     "queue": {
@@ -2565,11 +2599,23 @@
         }
       ]
     },
-    "official_v1": {
+    "official_v1_first": {
       "candidate": "bf5c0183",
       "source_manifest": "4f481484321777262d033a7a27bf213b0e2b112c45fdb643ee6da62c2c21b787",
-      "v1a": "S0_S1_S2_C37_INSTALLED_PASSED_LIVE_STARTED",
-      "v1b": "COPY_LAYER_MATCH_ONLY"
+      "v1a": "MISSING_MODEL_ROLE_RULE_PRE_ENABLE",
+      "v1b": "S0_C37_INSTALLED_PASSED"
+    },
+    "official_v1": {
+      "candidate": "bf223b290",
+      "source_manifest": "f17f23b56b4ed8356cf742ae3de7bc57bf565518b6a0984af5207b9e06edae76",
+      "v1a": "FAILED_CONSUMER_UNPROVEN_i_OFFLINE_FIX_ONLY_k",
+      "v1b": "PASSED_REPRESENTATIVE_k",
+      "cpu": {
+        "tests": 1182,
+        "skipped": 4,
+        "failures": 0
+      },
+      "qualification_granted": false
     }
   },
   "active_plan_sha256": "b69a6c6dd5c9360d608b3143bca5e3f0a67f7309de447809736e0ff4a9215975"

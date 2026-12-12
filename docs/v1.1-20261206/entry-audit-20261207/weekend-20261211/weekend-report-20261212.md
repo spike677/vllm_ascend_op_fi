@@ -157,3 +157,13 @@ P3 bf5c0183 新增官方 0.30 A3 和 0.32rc1 A3 的 stored_batch 入口与闭包
 ### 官方 V1 镜像
 
 0.30 A2 与 A3 的源码层 model_runner_v1.py 同为 7fdd01b9…，0.32rc1 A2 与 A3 的 worker/v1/model_runner.py 同为 9a7092b0…。0.30 A2 镜像已有，27,365 文件 PC 校验通过，C37 安装态命中，17+342 项无设备检查通过，已启动 Qwen2.5 TP2。V4.1 A3 的校验归档保留，移除本轮 3 个已退出临时容器和临时镜像引用后 /home 剩余 87,443,607,552 字节。
+
+首轮 0.30 A2 服务启动后能推理，双 rank 均返回 66 个 M2_SOFTWARE_STACK_ADAPTER_REQUIRED 和一个 HCCL 库 SHA 缺失。未安装分派器，未发出 enable。Runner 源码契约只覆盖执行与采样入口，还需模型角色登记。只为两个固定 A2 镜像的 Qwen2ForCausalLM 绑定 row18 两个归一化位置，按同范围重建复测。
+
+### 官方 A2 V1 与 A3 静态差异
+
+- 0.30 第二窗口用 i。双 rank 的 stored_batch 和 C37 通过，基线及恢复 choices 同 SHA d5cbd668…，开启后从 Here is the sorted 变为 性价性价性价性价。两个 rank 都有 56 处 × 8 帧写入，消费为 0，失败各 448。工具仅查顶层 failure 导致进程 FINISHED，按原件判失败，不能计通过。清理后两 rank 活跃资源归零。该范围复测次数已用完。
+- 0.32rc1 首窗在服务启动拒绝 0.32.0+empty，未注入。新增宿主核查绑定官方配置 ID 和 8 个源码文件，启动后仍要求逐 rank 证明。
+- 官方 v0.30.0-a3 的 S0、S1、S2 已完成。与 post2 A3 同路径不变 27473，改动 26，前者独有 12，后者独有 13。V1 runner 和 6 个 LMCache 路径同 SHA，V4 model.py 的差异在 attention sinks 权重加载，post2 改经 weight_loader。未对比定制镜像。详见 v030-a3-vs-post2.json。
+
+- 0.32rc1 第二窗口 k，产品 bf223b290，清单 f17f23b5…。双 rank V1，2 个请求（包含产品验证）共 8 帧。每 rank 56 个目标各写入 8 次、消费 8 次、失败 0。相同四 token 问题与 0.30 的三组 choices 哈希一致，clean 后 owner 为空、活跃资源归零。仅证明公开 choices 和 logprobs 对照，不代表全词表 logits 或 TP8。0.30 的失败保持原判。

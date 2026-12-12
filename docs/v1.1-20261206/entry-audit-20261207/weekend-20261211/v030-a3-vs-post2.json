@@ -1,0 +1,344 @@
+{
+  "first": {
+    "image_id": "sha256:77aea90962507771cfaf5304c926ee3f3539907eb59d37edb560177e7e7b4033",
+    "repo_digest": "sha256:fae1284bda31842e712d203964f4dcefea9afe4deab20c5c4f6ae7a41ab5968c",
+    "manifest_sha256": "158af0cede0c44e1f9e8343888934b0d2c8e961c327dd4e6ffa289aa7f509107"
+  },
+  "second": {
+    "image_id": "sha256:c166fc9d54ac4445a75401cd8d18876a2f779dc0b910e69ac106177bb6c4c115",
+    "repo_digest": "sha256:a7ab08f1f7e8c668f7a373789ba5de4476d37f68f95b26724a18b6eff768ce37",
+    "manifest_sha256": "99eafc4a4ec8a4981af05ce58e196d0162e693506f0e1407d734e4340b155550"
+  },
+  "counts": {
+    "same": 27473,
+    "first_only": 12,
+    "second_only": 13,
+    "changed": 26
+  },
+  "focus": {
+    "vllm/distributed/kv_transfer/kv_connector/v1/lmcache_connector.py": {
+      "status": "same",
+      "first": "5991f9ff8832df32bd421eb67e48237270ea0a408180e523810bb43606acf8f3",
+      "second": "5991f9ff8832df32bd421eb67e48237270ea0a408180e523810bb43606acf8f3"
+    },
+    "vllm/distributed/kv_transfer/kv_connector/v1/lmcache_integration/__init__.py": {
+      "status": "same",
+      "first": "c53be9796e76cde637514bfc40a525d8c09bb2784b406cb516790d8285dfe433",
+      "second": "c53be9796e76cde637514bfc40a525d8c09bb2784b406cb516790d8285dfe433"
+    },
+    "vllm/distributed/kv_transfer/kv_connector/v1/lmcache_integration/multi_process_adapter.py": {
+      "status": "same",
+      "first": "6480d67b31ed603027a83edf327880a38aee45eaeee2da9a4efa93e95527c166",
+      "second": "6480d67b31ed603027a83edf327880a38aee45eaeee2da9a4efa93e95527c166"
+    },
+    "vllm/distributed/kv_transfer/kv_connector/v1/lmcache_integration/utils.py": {
+      "status": "same",
+      "first": "e204fa6a853ac9c122d7a4e9d146902230f81c48d4321ed5edfdbf979dd49ba2",
+      "second": "e204fa6a853ac9c122d7a4e9d146902230f81c48d4321ed5edfdbf979dd49ba2"
+    },
+    "vllm/distributed/kv_transfer/kv_connector/v1/lmcache_integration/vllm_v1_adapter.py": {
+      "status": "same",
+      "first": "e6fe55049c6b007248516d69640e2f3a4809f9d286091a1014ae0949987fa8f1",
+      "second": "e6fe55049c6b007248516d69640e2f3a4809f9d286091a1014ae0949987fa8f1"
+    },
+    "vllm/distributed/kv_transfer/kv_connector/v1/lmcache_mp_connector.py": {
+      "status": "same",
+      "first": "c712c386a7c57bf0355a1441ba574232c3aa5498fcb70713a2b3f5d18b64f9c1",
+      "second": "c712c386a7c57bf0355a1441ba574232c3aa5498fcb70713a2b3f5d18b64f9c1"
+    },
+    "vllm/entrypoints/launchers/api_server/entry.py": {
+      "status": "same",
+      "first": "db689f8486e5d2c9eb59d347e03a27ce837d014f8d3d7f84d55a0e382813ca84",
+      "second": "db689f8486e5d2c9eb59d347e03a27ce837d014f8d3d7f84d55a0e382813ca84"
+    },
+    "vllm/ir/ops/layernorm.py": {
+      "status": "same",
+      "first": "65d33dcb96404ddde273acf84ef901151a8155a2cffc144bdd0c49fe1d576a22",
+      "second": "65d33dcb96404ddde273acf84ef901151a8155a2cffc144bdd0c49fe1d576a22"
+    },
+    "vllm_ascend/_310p/ops/layernorm.py": {
+      "status": "same",
+      "first": "1d54fd243523c21378135bd14f58b4922b9b763beb3f300379449ae995ca5ead",
+      "second": "1d54fd243523c21378135bd14f58b4922b9b763beb3f300379449ae995ca5ead"
+    },
+    "vllm_ascend/models/deepseek_v4/model.py": {
+      "status": "changed",
+      "first": "e834918a8c9f9458452a437e8c4a66d25e76c816758358edf3eef06dc0588c71",
+      "second": "7fdfedc44a328fde9913b281cca36b13f70c6777b9762857ed5ff07626a842cd"
+    },
+    "vllm_ascend/models/deepseek_v41/model.py": {
+      "status": "same",
+      "first": "101f96b38e9fc47e7be147ddfe56976aee896867c73a33a7d95c3e3c833a6e91",
+      "second": "101f96b38e9fc47e7be147ddfe56976aee896867c73a33a7d95c3e3c833a6e91"
+    },
+    "vllm_ascend/ops/layernorm.py": {
+      "status": "same",
+      "first": "1770057c3cd170a7433910fc02db2a36bf0443eb218215a243db31761b95e4a6",
+      "second": "1770057c3cd170a7433910fc02db2a36bf0443eb218215a243db31761b95e4a6"
+    },
+    "vllm_ascend/worker/model_runner_v1.py": {
+      "status": "same",
+      "first": "7fdd01b9e77c69a93282a7ca8e63bd80f30b3781e85a62369264efd5c312f75e",
+      "second": "7fdd01b9e77c69a93282a7ca8e63bd80f30b3781e85a62369264efd5c312f75e"
+    }
+  },
+  "changes": {
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/include/aclnnop/aclnnInner_sparse_flash_attention.h": {
+      "status": "first_only",
+      "first": "10d487f5b4afb73efe59e6e583ff530a41a5d16c7fb2cbb6b89f97845e187c64",
+      "second": null
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/include/aclnnop/aclnnInner_sparse_flash_attention_vllm.h": {
+      "status": "second_only",
+      "first": null,
+      "second": "04a39f5264be38e3c7703edca27a512aa72bbaf241c3572c0966da8aafb4066e"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/include/aclnnop/aclnn_ops_transformer_custom.h": {
+      "status": "changed",
+      "first": "6dd5b0f91f788f8c6cbab6ceb507f1b57c9cb279b371771d8c87eba45088926c",
+      "second": "725ef0e1c93edb4e1490ee19c46d14e492e69ff7927c9cfb63aaff23244edf1b"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/include/aclnnop/aclnn_sparse_flash_attention.h": {
+      "status": "first_only",
+      "first": "60a105d83fa4e4d959d7e081ef5c098bd6dbfd896490b92a218fab7673c43069",
+      "second": null
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/include/aclnnop/aclnn_sparse_flash_attention_vllm.h": {
+      "status": "second_only",
+      "first": null,
+      "second": "c752e2865defcf028e381447a76306d7f01476243b5d3685873c00a46213143d"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/config/ascend910_93/aic-ascend910_93-ops-info.json": {
+      "status": "changed",
+      "first": "66c37f966684975a06c01fd424b592ff1e2a3c656896b74b5f7174067fe64025",
+      "second": "72d8b5aed1a45005d69c7185173ea5819a5c22d3285472f52a7df582441d21b2"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/ascendc/sparse_flash_attention/arch22/sparse_flash_attention_kernel_mla.h": {
+      "status": "first_only",
+      "first": "cec94843ad2144f80e5a504b33f92a682ba8908037435de65da26f5682ce7cdd",
+      "second": null
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/ascendc/sparse_flash_attention/arch22/sparse_flash_attention_service_cube_mla.h": {
+      "status": "first_only",
+      "first": "dbc124eb56d0e1a3bb625930fe66653246335e28dd5f490a25ec3713262550e7",
+      "second": null
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/ascendc/sparse_flash_attention/arch22/sparse_flash_attention_service_vector_mla.h": {
+      "status": "first_only",
+      "first": "5bef8d39f9949e3c4c372fd6eaf85a2e08ce0409fa4496043d6878a535f8ac82",
+      "second": null
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/ascendc/sparse_flash_attention/sparse_flash_attention_common.h": {
+      "status": "first_only",
+      "first": "a993dd4b25433ba43cb4b1af1178f412c3881e5e42d9c497ddd1aa4c6734d2c5",
+      "second": null
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/ascendc/sparse_flash_attention/sparse_flash_attention_template_tiling_key.h": {
+      "status": "first_only",
+      "first": "a9594eab83b8e3038a4a68f6ba1159078020cf6a725e84aa26eda687155d8163",
+      "second": null
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/ascendc/sparse_flash_attention_vllm/arch22/sparse_flash_attention_vllm_kernel_mla.h": {
+      "status": "second_only",
+      "first": null,
+      "second": "3879252811299ff0140dfddc7c02d7e2c06985577376d010e2c70358340bb4d7"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/ascendc/sparse_flash_attention_vllm/arch22/sparse_flash_attention_vllm_service_cube_mla.h": {
+      "status": "second_only",
+      "first": null,
+      "second": "bc2dde48f6a799acb3440bd404895512140e6f403bf5acd8706e28d0b2b95b85"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/ascendc/sparse_flash_attention_vllm/arch22/sparse_flash_attention_vllm_service_vector_mla.h": {
+      "status": "second_only",
+      "first": null,
+      "second": "1cab42b18acdf67c0ded7b604cfa0858a872e1d1d69b1492879d180b7f80b3ff"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/ascendc/sparse_flash_attention_vllm/sparse_flash_attention_vllm_common.h": {
+      "status": "second_only",
+      "first": null,
+      "second": "0ddb6b50d78ca7216b9c425153946cc53272b09bf8717a65e769a7403d41065e"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/ascendc/sparse_flash_attention_vllm/sparse_flash_attention_vllm_template_tiling_key.h": {
+      "status": "second_only",
+      "first": null,
+      "second": "1dd2e12df77c702b2859b6e682332662b1ee69e2b1de6e24e96faae3065687cc"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/dynamic/sparse_flash_attention.py": {
+      "status": "first_only",
+      "first": "f37b72d2ba88f2b0248bddcc422df252875774f2ea31cfea5830df46496b31b3",
+      "second": null
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/dynamic/sparse_flash_attention_vllm.py": {
+      "status": "second_only",
+      "first": null,
+      "second": "7fed19a66e751b55eee1efb0b30f2060e4093cf629554309c849d06c6e28794b"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/kernel/ascend910_93/sparse_flash_attention/SparseFlashAttention_04d19c29334449b1853b913ad67aa9d4.json": {
+      "status": "first_only",
+      "first": "06082cd128a2e1f12b55ead432094428d58a9849faef969b50b03934eceb0969",
+      "second": null
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/kernel/ascend910_93/sparse_flash_attention/SparseFlashAttention_2e25ad8fefac1f04c03bd78f2d2ab366.json": {
+      "status": "first_only",
+      "first": "b6063ea6ffcbce908d3d537675342a5bc11185bec05355c4a0626c28c64bc18b",
+      "second": null
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/kernel/ascend910_93/sparse_flash_attention_vllm/SparseFlashAttentionVllm_ca11fcc1674779105aba94eb75295dfb.json": {
+      "status": "second_only",
+      "first": null,
+      "second": "9f1adf1bd98773ce8aac078295ce876ca1840c0aa4e7950ee1d8e7d873494e19"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/kernel/ascend910_93/sparse_flash_attention_vllm/SparseFlashAttentionVllm_d3788ac7d518afb359a1a6fccfbe9da8.json": {
+      "status": "second_only",
+      "first": null,
+      "second": "99cc0280e388d7c80b390703ea740bbb2a243952de7793bd55592f4e380abb95"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/kernel/config/ascend910_93/binary_info_config.json": {
+      "status": "changed",
+      "first": "741d37bb69a3875f6110c8961d4ae9e4f3df7356bf90d8b1ba0e6642baf4a4ee",
+      "second": "6313e1e20cc3689fa294b2f2e3b79d1835980da53da1a0e2efe8079024a3f664"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/kernel/config/ascend910_93/sparse_flash_attention.json": {
+      "status": "first_only",
+      "first": "065f17b06653be5d7e28d2c5c4e50e2e4b48328f4d7593ae1bdce54acffc9882",
+      "second": null
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/kernel/config/ascend910_93/sparse_flash_attention_vllm.json": {
+      "status": "second_only",
+      "first": null,
+      "second": "99040b4b5b3acc3bb8acd2222d3c2c54bd1a70b9c479e0d58cc63c60d6e54bfb"
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_proto/inc/sparse_flash_attention_proto.h": {
+      "status": "first_only",
+      "first": "737ccfedd1e91848b3450e1a10a510441433993ea38e13554edb9bbec889a2eb",
+      "second": null
+    },
+    "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_proto/inc/sparse_flash_attention_vllm_proto.h": {
+      "status": "second_only",
+      "first": null,
+      "second": "30876dbc3648bb08976d541b8b4182e6566ac1460587e9dac663a466c890c683"
+    },
+    "vllm_ascend/_version.py": {
+      "status": "changed",
+      "first": "1656afa6f1e3e4462d3d79f3610a6887f69dc7f8cb3908864a450d0084b2c43d",
+      "second": "e5e0a8b3512c88a9a970735760c6c0aa8de2f5606f64e8434bf2118d998b294e"
+    },
+    "vllm_ascend/core/dyntra_lb_scheduler.py": {
+      "status": "changed",
+      "first": "250af569ff24fbad33d7fa84f2827ef4ac8d00a08b96a53222d6c065fe1f7c10",
+      "second": "24bc9558f5ea781b59a0e04875ab43195df5c2c66411a1a30eb4d5e63ad45014"
+    },
+    "vllm_ascend/device/hardware_profile.py": {
+      "status": "changed",
+      "first": "024ea110a1da68edd91658596b6e95e6e81230b3189f7abe6cabe460d34bd3d6",
+      "second": "ed2c019dd4a1a77924dc52323b3c140ac745f424d6270a332dfd6e3eaf4c001e"
+    },
+    "vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_connector.py": {
+      "status": "changed",
+      "first": "4e476a50afb5a7f13c274c071efc909ee823577383843b04e952bbdad21d1453",
+      "second": "5168e56a79927f16a10bdc545c9e6a3cfc257915f72cfb4b4bf7be92cc472368"
+    },
+    "vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_hybrid_connector.py": {
+      "status": "changed",
+      "first": "295ec806e3fef635fc2b20f7e43cc8a2b3e94278d814e8b65ec63acef92d8aa5",
+      "second": "dd56cdc68e0e5e442e96793a2b81f14c8ec4f23bf618014e25cd17a65895fb38"
+    },
+    "vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake_layerwise_connector.py": {
+      "status": "changed",
+      "first": "d732a0fd26254a2119af13465d84d3ce159e1954084a077e0ef1dd5d8d2afbf7",
+      "second": "2e098aac2a0d4bcf33f699716fa1f47324f1d1f6fde0374194c9283884b13562"
+    },
+    "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/ascend_store_connector.py": {
+      "status": "changed",
+      "first": "8787ebfb8dd0ba13e1665b3f824c87bba90cd0d5b1d5b6322f697352b5f02b56",
+      "second": "09f3e4e2be30dc06ee8d2932fd8acfb9c1eb6661afc8b510522df71be3d64462"
+    },
+    "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/base.py": {
+      "status": "changed",
+      "first": "ff32d128f01ad43deb522b30e38f298b3f95c75dfcf4dd60e2e496debb4d4de8",
+      "second": "dc49ca3142d393e2c5ca841fe73a1c816ac867d91e0d31049454fc82af5d63b7"
+    },
+    "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/memcache_backend.py": {
+      "status": "changed",
+      "first": "56431fe825ac0f9d878ed18287b47db90211665812957257ab87dc41bdc032ac",
+      "second": "7a2cdc78a7e3de12a6739202713f999bcf7aed8e1bd75fa918ffa4ca2b38614e"
+    },
+    "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/backend/mooncake_backend.py": {
+      "status": "changed",
+      "first": "d9be6bcf4df0da095e8c5614452bcd510356a1ce4c7cbf2ca824f82208f1bf2c",
+      "second": "747a6cc674af835b0342a6a026db4b8484b6c995eec742416f64d58fe7c95791"
+    },
+    "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/kv_transfer.py": {
+      "status": "changed",
+      "first": "e10b394bff0e0702ed61f0def9b9c5cfe5c2eb8cff6ecf8ed5650341753e8b4b",
+      "second": "9b7c605c2fa01beebb16e7ddd5dd7390766481694804cf359fd2bd62b8a79e16"
+    },
+    "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/metadata.py": {
+      "status": "changed",
+      "first": "f33da59499420b4031d8df810a3db4ef6daebe30049604a08b7e4df924e12296",
+      "second": "a23d1ce54c56936ac2dc96e52ef9acb416c982dc82236ffab09e1e873cc922e3"
+    },
+    "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_scheduler.py": {
+      "status": "changed",
+      "first": "3f86ffd1c165229f64a601db01561b789cd3d9ab27a93b5ccef374201730096d",
+      "second": "16e4d2b2eee8f39ea2661414ece2f2e03e30c18cb09a05872013734026b05244"
+    },
+    "vllm_ascend/distributed/kv_transfer/kv_pool/ascend_store/pool_worker.py": {
+      "status": "changed",
+      "first": "0bbfc8f5407e146c755a9ece49bb8e8816a6cf5701847c2987887f3585b576f5",
+      "second": "bad8fa1908633dc00709e7384ecfbc28cd86275746b27f08d3f86692ab9497ea"
+    },
+    "vllm_ascend/distributed/kv_transfer/utils/utils.py": {
+      "status": "changed",
+      "first": "2cf74ca0c1fb2a562e1f24d210cef8c4cb4562ce9b42d0ba45d8aa84d94b8546",
+      "second": "5d1b3a4f13a095b928eca8c1a42747f6caf60b618ba31d91f9ddfad1887572fc"
+    },
+    "vllm_ascend/models/deepseek_v4/dspark.py": {
+      "status": "changed",
+      "first": "24ab8bc1437ff69b6f80ed0624d032da0bb182d7e281a0d6026a072e97486dba",
+      "second": "70719efc3e5b062a2c781baaa8b1e8da2ba2b77cfda5a9306062dcc66763b9d5"
+    },
+    "vllm_ascend/models/deepseek_v4/model.py": {
+      "status": "changed",
+      "first": "e834918a8c9f9458452a437e8c4a66d25e76c816758358edf3eef06dc0588c71",
+      "second": "7fdfedc44a328fde9913b281cca36b13f70c6777b9762857ed5ff07626a842cd"
+    },
+    "vllm_ascend/models/deepseek_v4/mtp.py": {
+      "status": "changed",
+      "first": "65683ca8affc6a11f92c4c460eae588a108dabd871d7ecb8df764dfea3839cbe",
+      "second": "18b26a47da2d59a9bda2d43c49d5ae2a2bba1c9ca2da1a7148ce35c540b784f2"
+    },
+    "vllm_ascend/patch/platform/patch_balance_schedule.py": {
+      "status": "changed",
+      "first": "190626c663c03ff98f32a6edab7b279fd64dce4ad81900de614fc291c7dd618e",
+      "second": "53ea7a56106a1c350fb98b5d30f1b8a750426bc8d22242e62f512a825af35823"
+    },
+    "vllm_ascend/platform.py": {
+      "status": "changed",
+      "first": "1ffa999960bb178a1d9b95bf3240f8a0a9e3bb08558fe6e5233b10c2a676e476",
+      "second": "d5010939a8d50f3ecf6ba95ec837321fd14acf26b482aefe116948739929a927"
+    },
+    "vllm_ascend/quantization/__init__.py": {
+      "status": "changed",
+      "first": "4552e88419e09c634570e453e0225c7393dfa37a2bf0f00c7d8ff8278c7391f5",
+      "second": "2b382d61c42e5bf62cd3b044f7a1d021212afc7fca663da04bb6ccba577e28e8"
+    },
+    "vllm_ascend/quantization/configs/__init__.py": {
+      "status": "changed",
+      "first": "4430fe4c743296baa30c1468c20038c554247c193c3d49cb814ccbd904292ee5",
+      "second": "066a1bfb628633073b02e83b6d62b5b417499a079d041b77229d7e891a0f4191"
+    },
+    "vllm_ascend/quantization/configs/compressed_tensors_config.py": {
+      "status": "changed",
+      "first": "c2924a3e032c3191589c50c4ccabc6731bf2666bd9104b414fd85696a93a9c50",
+      "second": "0a266cf3db997b525d578a0725c7296520f9178ded4d5e8f349638a168500441"
+    },
+    "vllm_ascend/quantization/configs/mxfp4_config.py": {
+      "status": "second_only",
+      "first": null,
+      "second": "fa6ab0bc6b34cd45f4c71b11c522423a520daab940b9f35a48379d26f8e0ef5c"
+    }
+  },
+  "scope": "Only captured paths. No custom lmcache-plus or runtime dependency comparison.",
+  "qualification_granted": false
+}
