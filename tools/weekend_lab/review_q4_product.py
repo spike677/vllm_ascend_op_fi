@@ -51,6 +51,7 @@ def review(label):
             assert reset['prefix_cache_reset'] and reset['mode']=='STATE_RESET'
             audit_members(get('audit'),(0,1))
             trial.verify(status,component)
+            trial.verify(dict(ranks=[dict(row,value=row['value']['final']) for row in clean['ranks']]),component)
             on,active,off,workers=map(by_rank,(enabled['ranks'],status['ranks'],clean['ranks'],reset['workers']))
             ranks=[]
             for rank,r in sorted(active.items()):
@@ -84,7 +85,7 @@ def review(label):
                 fault=active_choice['text'],health=health['text'],choices_changed=active_choice!=plain[0],
                 recovery_method='STATE_RESET',audit='CLEAN',bitwise_proven=clean['health_check'].get('bitwise_proven'))
     assert set(result)==set(names)
-    out=dict(label=label,manifest=manifest,sha256=sha((root/'SHA256SUMS.json').read_bytes()),files=sums,
+    out=dict(label=label,controller_phase=read("state")["phase"],manifest=manifest,sha256=sha((root/'SHA256SUMS.json').read_bytes()),files=sums,
              rows=result,qualification_granted=False)
     (P/(label+'-review.json')).write_bytes((json.dumps(out,indent=2)+'\n').encode())
     print({k:v['status'] for k,v in result.items()})

@@ -32,7 +32,14 @@ def verify(status,mode):
                 assert event['rows']==2327 and event['written']['sha']!=event['before']['sha']
                 assert event['ids']['shape']==event['weights']['shape']==[2327,8]
                 assert event['reader']=='AscendFusedMoEMethod.apply' and event['output']['shape']==[2327,2048]
-            assert event['written']!=event['before'] and event['selection'] and event['output']
+                assert event['before']['shape']==event['written']['shape']==[2327,256]
+                assert event['ids']['dtype']=='torch.int32' and event['weights']['dtype']=='torch.float32'
+                ids=event['first_topk']
+                assert len(ids)==len(set(ids))==8 and all(0<=i<256 for i in ids)
+                assert all(len(bytes.fromhex(event[k]['sha']))==32 for k in ('ids','weights','output','before','written'))
+            else:
+                assert event['selection']
+            assert event['written']!=event['before'] and event['output']
             if mode=='raw':assert event['compression_sha'] and event['compression_slot']>0
             if mode in ('key','value'):assert event['before']==event['source']
 
