@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-12T17:09:45.670084+08:00",
+  "updated_at": "2026-12-12T17:57:30.600972+08:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -2215,7 +2215,7 @@
       "UNRESOLVED": 0
     }
   },
-  "current_window": "dcat-blue-q4-1212-router",
+  "current_window": "dcat-blue-idle-1212-extended-r2",
   "report": "weekend-report-20261212.md",
   "extension": {
     "deadline": "2026-12-14T09:00:00+08:00",
@@ -2354,8 +2354,76 @@
       {
         "name": "dcat-blue-q4-1212-router",
         "pid": 859688,
+        "stage": "FINISHED",
+        "closed": true,
+        "seconds": 635.3,
+        "manifest": "171b21ea335d8e94570b026cdac7366f5b29ceb8dbbef054af0e96796a0b0df4",
+        "reason": "Both ranks: four-step gate/selection/dispatch/expert join. 101 views per rank reset. Text unchanged, baseline logprob unstable."
+      },
+      {
+        "name": "dcat-blue-glm-1212-g3",
+        "pid": 935228,
+        "stage": "FINISHED",
+        "closed": true,
+        "seconds": 277.8,
+        "manifest": "889779a6f6f9894868cc76e8bb4110cb222b754311742ce9e02064a18f36e151",
+        "reason": "24 sampler reads joined to request and both ranks. All three clean checks bitwise equal."
+      },
+      {
+        "name": "dcat-blue-v2lite-qwen4-1212-t3",
+        "pid": 968469,
+        "stage": "FAILED",
+        "closed": true,
+        "seconds": 257.7,
+        "manifest": "e3ab440066074d52b195a55a513c29ca9e41380b7629cbafa64175e31d6387e6",
+        "reason": "15 remaining receipts, including row22 empty logits journal in fault and restored phases. Rebuild budget spent."
+      },
+      {
+        "name": "dcat-blue-glm-qwen4-1212-t3",
+        "pid": 1000266,
+        "stage": "FAILED",
+        "closed": true,
+        "seconds": 259.6,
+        "manifest": "9a30301c0eb0586f02a25eeef9280d13aff52420dbcb4738c1a3fb9856d11c34",
+        "reason": "13 refused before arm, row26 request join unproven, row22 not observed."
+      },
+      {
+        "name": "dcat-blue-qwen2-026-1212-cross",
+        "stage": "FINISHED",
+        "closed": true,
+        "seconds": 215.8,
+        "manifest": "88a10a6650eb2b61a43b6cf2409e24c00d831fd3494d7650d81f79b7c45e9ba0",
+        "reason": "Follow-up only: 56 sites changed, 224 writes, 168 consumers, 0 failures. Restored."
+      },
+      {
+        "name": "dcat-blue-idle-1212-reference-r1",
+        "pid": 1108818,
+        "stage": "FINISHED",
+        "closed": true,
+        "reason": "Qwen3.8 0.26 TP2 4/8 token, seven measured repeats after two warmups, deterministic choices + logprobs.",
+        "seconds": 354.7,
+        "manifest": "bcd330625cd064ee0fff42ea49debe9063648499477b13248996cb8c84a36534"
+      },
+      {
+        "name": "dcat-blue-idle-1212-extended-r1",
+        "pid": 1151982,
         "stage": "running",
-        "closed": false
+        "closed": false,
+        "reason": "0b69a06a idle/active/cleaned, same flags"
+      },
+      {
+        "name": "dcat-blue-idle-1212-extended-r1",
+        "closed": true,
+        "stage": "BLOCKED_BEFORE_CONTAINER",
+        "reason": "Port 19653 still in use. No container ID. Use a different loopback port.",
+        "controller_log_sha256": "9bd83fda0d64f4f6d2cac240e0c5767539b6a6db914ca3c1c5a8500cc2750a49"
+      },
+      {
+        "name": "dcat-blue-idle-1212-extended-r2",
+        "pid": 1171675,
+        "stage": "running",
+        "closed": false,
+        "reason": "same candidate, 19654 loopback after reference"
       }
     ],
     "queue": {
@@ -2415,6 +2483,60 @@
       ],
       "starts_after": "glm-qwen4-1212-t3",
       "purpose": "Post-score diagnostic only. Cross-block variant saw no second allocated block on text."
+    },
+    "v15": {
+      "priority": [
+        "idle",
+        "request_join",
+        "V4.1-A3",
+        "DP",
+        "Qwen4",
+        "v5",
+        "A5"
+      ],
+      "source": "0b69a06aa511d70c834d54f74788d9be4c0d2fca8b73e1ae612e6e083ebe4ce3",
+      "cpu": {
+        "total": 1177,
+        "skipped": 4,
+        "failed": 0
+      },
+      "v41": {
+        "arm64": "ceeb43a7cc175e24e30d3c74e269b85e7efaf68b1ee55e5661db6e3e7d025517",
+        "pc_verified_files": 27960
+      },
+      "product_commit": "6010816f4",
+      "installed": [
+        {
+          "image": "qwen4",
+          "exit_code": 0,
+          "seconds": 38.91791968100006,
+          "originals_sha256": "f3bf172bf63e2da61a15bd3d9192585bdedeb27728cc5f6662a7556de10b0ffd"
+        },
+        {
+          "image": "026",
+          "exit_code": 0,
+          "seconds": 17.13711393700214,
+          "originals_sha256": "c1a493a9bf91478941cd80ad394c73f66da0889fc021ec016fc996cfa9b57f10"
+        }
+      ],
+      "join_commit": "1751a4273",
+      "join_candidate": "868a93ddb67bcb6ee64d087642a58de7b76c97b778cf50b5790e689d2acd8ba2",
+      "join_cpu_total": 1178,
+      "join_cpu_skipped": 4,
+      "join_installed": [
+        {
+          "image": "qwen4",
+          "exit_code": 0,
+          "seconds": 38.71605432301294,
+          "originals_sha256": "41df41174b9cd89b461917e2465a6d3dd8c14a9fb5248b34707fc81afb1c4229"
+        },
+        {
+          "image": "026",
+          "exit_code": 0,
+          "seconds": 16.886990491009783,
+          "originals_sha256": "42dff5ec79a52c42cc4165d65f3f827a5e55802a12df3d6d30bd488721c390ac"
+        }
+      ]
     }
   }
 }

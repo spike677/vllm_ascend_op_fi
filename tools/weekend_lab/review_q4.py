@@ -73,7 +73,13 @@ def join(events,mode):
     assert mode=='router'
     a=x[1,'gate'];b=x[1,'topk'];d=x[1,'dispatch']
     assert b['indices']==d['indices'] and b['weights']==d['weights'] and d['rows']==x[1,'scheduled']['tokens']
-    return dict(changed=a['before']['sha']!=a['after']['sha'],layer=a['layer'],producer=a['producer'],reader=x[1,'routed']['reader'],dispatch_rows=d['rows'],topk=b['indices']['sha'],routed=d['routed']['sha'])
+    for t in range(1,5):
+        gate=x[t,'gate'];top=x[t,'topk'];dispatch=x[t,'dispatch']
+        assert gate['layer']==a['layer'] and gate['after']==top['scores']
+        assert top['indices']==dispatch['indices'] and top['weights']==dispatch['weights']
+        assert dispatch['rows']==x[t,'scheduled']['tokens']==top['indices']['shape'][0]
+        assert dispatch['routed']==x[t,'routed']['output']
+    return dict(experts_first_row=b['ids'],scores_shape=a['after']['shape'],joined_steps=4,changed=a['before']['sha']!=a['after']['sha'],layer=a['layer'],producer=a['producer'],reader=x[1,'routed']['reader'],dispatch_rows=d['rows'],topk=b['indices']['sha'],routed=d['routed']['sha'])
 
 def review(label):
     root=BASE/('dcat-blue-'+label)
@@ -86,6 +92,19 @@ def review(label):
         a=read(mode+'-result');reset=read(mode+'-reset')
         for audit in (a['audit'],reset['audit_before'],reset['audit_after']):audit_members(audit,(0,1))
         rec=dict(mode=mode,api_ok=a['restored'],exact=a.get('exact',a['restored']),ranks=[])
+        if label!='q4-1212-s1':
+            references=[read('baseline-%d-output'%j)['choices'] for j in range(3)]
+            produced=read(mode+'-output')['choices']
+            restored=read(mode+'-health-output')['choices']
+            for choices in references+[restored]:
+                assert len(choices)==1
+                scores=choices[0]['logprobs']['token_logprobs']
+                assert len(scores)==4 and all(math.isfinite(v) for v in scores)
+            assert all(ref==references[0] for ref in references)==a['stable']
+            assert (restored==references[0])==a['exact']
+            assert rec['api_ok'] and not a['qualification_granted']
+            rec.update(stable=a['stable'],baseline_text=[c[0]['text'] for c in references],
+                       fault_text=produced[0]['text'],health_text=restored[0]['text'])
         rows.append(rec)
         for r in read(mode+'-events'):
             rank=r['rank']
@@ -98,7 +117,9 @@ def review(label):
             try:
                 v=join(r['events'],mode);summary.update(v)
                 if mode=='control':controls[rank]=check_steps(r['events'])
-                if mode=='router':summary['topk_differs_from_control']=v['topk']!=controls[rank][1,'topk']['indices']['sha']
+                if mode=='router':
+                    summary['first_row_control']=controls[rank][1,'topk']['ids']
+                    summary['topk_differs_from_control']=v['topk']!=controls[rank][1,'topk']['indices']['sha']
                 if mode=='raw':
                     summary['next_group_changed']=v['compressed_sha']!=controls[rank][2,'compression']['sha']
                 if mode in ('key','value','ssm','conv'):

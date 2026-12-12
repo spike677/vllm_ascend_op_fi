@@ -26,22 +26,22 @@
 
 | 预计 | 内部变体 | 结果 | 改写 | 消费 | 数值变化 | 读取者或未通过原因 | 恢复 |
 |---|---|---|---:|---:|---|---|---|
-| 不可开 | b3.row2.weight_requant | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row2.weight_bit_corruption | 未运行 | — | — | — | — | — |
+| 不可开 | b3.row2.weight_requant | 改写前拒绝 | — | — | — | B3_WEIGHT_LAYOUT | — |
+| 不可开 | b3.row2.weight_bit_corruption | 改写前拒绝 | — | — | — | B3_WEIGHT_LAYOUT | — |
 | 不可开 | b3.row6.position_clip | 证据不全 | — | — | — | B3_RESULT_REQUEST_JOIN_UNPROVEN | 未证实，关停 |
-| 不可开 | b3.row9.quant_saturation | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row11.activation_requant | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row14.key_integer_quant.token_pre | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row14.key_floating_quant.head_pre | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row17.spatial_padding | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row20.input_buffer_swap | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row21.weight_scale_corruption | 未运行 | — | — | — | — | — |
+| 不可开 | b3.row9.quant_saturation | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | b3.row11.activation_requant | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | b3.row14.key_integer_quant.token_pre | 改写前拒绝 | — | — | — | B3_KV_STRIDED_ROUTE_UNREVIEWED | — |
+| 不可开 | b3.row14.key_floating_quant.head_pre | 改写前拒绝 | — | — | — | B3_KV_STRIDED_ROUTE_UNREVIEWED | — |
+| 不可开 | b3.row17.spatial_padding | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_UNRESOLVED | — |
+| 不可开 | b3.row20.input_buffer_swap | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | b3.row21.weight_scale_corruption | 改写前拒绝 | — | — | — | B3_WEIGHT_SCALE_TARGETS_INCOMPLETE | — |
 | 不可开 | b3.row22.position_row_swap | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row24.sampling_noise_bias | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row26.attention_destination | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row37.rounding_bias | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row39.accumulation_range | 未运行 | — | — | — | — | — |
-| 不可开 | generic.weight.zero | 未运行 | — | — | — | — | — |
+| 不可开 | b3.row24.sampling_noise_bias | 改写前拒绝 | — | — | — | B3_V2_SAMPLER_NO_PYTHON_NOISE_OPERAND | — |
+| 不可开 | b3.row26.attention_destination | 证据不全 | — | — | — | B3_RESULT_REQUEST_JOIN_UNPROVEN | 未证实，关停 |
+| 不可开 | b3.row37.rounding_bias | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | b3.row39.accumulation_range | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | generic.weight.zero | 改写前拒绝 | — | — | — | B3_WEIGHT_LAYOUT | — |
 
 ## qwen2-026 前瞻
 
@@ -140,19 +140,19 @@
 | 预计 | 内部变体 | 结果 | 改写 | 消费 | 数值变化 | 读取者或未通过原因 | 恢复 |
 |---|---|---|---:|---:|---|---|---|
 | 不可开 | b3.row6.position_clip | 证据不全 | — | — | — | B3_RESULT_REQUEST_JOIN_UNPROVEN | 未证实，关停 |
-| 不可开 | b3.row14.key_integer_quant.head_post | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row14.key_integer_quant.token_pre | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row14.key_floating_quant.head_pre | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row15.alias_write_loss | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row17.spatial_padding | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row20.input_buffer_swap | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row22.position_row_swap | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row23.nonfinite_projection | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row24.sampling_noise_bias | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row26.attention_destination | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row28.attention_denominator_proxy | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row40.kv_misdirect.in_block | 未运行 | — | — | — | — | — |
-| 不可开 | b3.row41.kv_tail_corruption | 未运行 | — | — | — | — | — |
-| 不可开 | generic.kv.nan | 未运行 | — | — | — | — | — |
-| 不可开 | generic.kv.zero | 未运行 | — | — | — | — | — |
+| 不可开 | b3.row14.key_integer_quant.head_post | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | b3.row14.key_integer_quant.token_pre | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | b3.row14.key_floating_quant.head_pre | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | b3.row15.alias_write_loss | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | b3.row17.spatial_padding | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_UNRESOLVED | — |
+| 不可开 | b3.row20.input_buffer_swap | 改写前拒绝 | — | — | — | B3_NATIVE_INPUT_LOCAL_WIDTH_UNPROVEN | — |
+| 不可开 | b3.row22.position_row_swap | 证据不全 | — | — | — | B3_RESULT_REQUEST_JOIN_UNPROVEN | 未证实，关停 |
+| 不可开 | b3.row23.nonfinite_projection | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_UNRESOLVED | — |
+| 不可开 | b3.row24.sampling_noise_bias | 改写前拒绝 | — | — | — | B3_V2_SAMPLER_NO_PYTHON_NOISE_OPERAND | — |
+| 不可开 | b3.row26.attention_destination | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | b3.row28.attention_denominator_proxy | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | b3.row40.kv_misdirect.in_block | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | b3.row41.kv_tail_corruption | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | generic.kv.nan | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
+| 不可开 | generic.kv.zero | 改写前拒绝 | — | — | — | B3_SEMANTIC_ROLE_EMPTY | — |
 

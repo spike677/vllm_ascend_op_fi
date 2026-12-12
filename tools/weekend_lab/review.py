@@ -2,10 +2,13 @@
 import sys,hashlib,json
 from archive import BASE,ROOT,sha
 import types
-candidate=ROOT/'.codex-tmp/contracts-candidates/p3-core-misdirect-effect-20261212'
+join_regression=__name__=='__main__' and len(sys.argv)==2 and sys.argv[1] in ('glm-qwen4-1212-join','v2lite-qwen4-1212-join')
+revision,seal=(('p3-core-idle-f-20261212','868a93ddb67bcb6ee64d087642a58de7b76c97b778cf50b5790e689d2acd8ba2')
+               if join_regression else ('p3-core-misdirect-effect-20261212','066ea045d627f3d537f6eddd10940bf46ce40b6455b256f1c98199abb5106a6e'))
+candidate=ROOT/'.codex-tmp/contracts-candidates'/revision
 source=candidate/'source'
 manifest=candidate/'source-manifest.json'
-assert sha(manifest.read_bytes())=='066ea045d627f3d537f6eddd10940bf46ce40b6455b256f1c98199abb5106a6e'
+assert sha(manifest.read_bytes())==seal
 for f,h in json.loads(manifest.read_bytes()).items():assert sha((source/f).read_bytes())==h,f
 for pkg in ('fault_injection','dcatpfi_tools'):
     assert pkg not in sys.modules
@@ -60,8 +63,13 @@ def sampling(root,n,x):
             assert e['consumer']==first['consumer'] and e['matched'] and e['input_ptr']>0
             assert len(e['sampled'])==len(e['request_ids'])==e['shape'][0]>0
             assert e['owner']==owner and e['request_ids'][0]
+            if x['exit_code']==0:
+                assert e['request_ids']==x['inject']['verification']['fault']['request_ids']
+                assert not e['pending']
             readers.add(first['consumer'])
-        details[str(rank)]=dict(calls=len(hits),joined=len(joined),sha256=sha(f.read_bytes()),impl=first['sha'])
+        details[str(rank)]=dict(sampled_tokens=[e['sampled'] for e in joined],calls=len(hits),joined=len(joined),sha256=sha(f.read_bytes()),impl=first['sha'])
+    if x['exit_code']==0:
+        assert len(details)==2 and details['0']['sampled_tokens']==details['1']['sampled_tokens']
     return sorted(readers),details
 
 def review(label):
@@ -70,7 +78,7 @@ def review(label):
     assert load(root/'state.json')['closed']
     for path,h in hashes.items():assert sha((root/path).read_bytes())==h,path
     candidate=load(root/'installed-identity.json')
-    assert candidate['source_manifest_sha256']=='066ea045d627f3d537f6eddd10940bf46ce40b6455b256f1c98199abb5106a6e'
+    assert candidate['source_manifest_sha256']==seal
     rows=[];members=(0,1)
     plan=load(root/'plan.json')
     if 'image' in plan:
@@ -117,7 +125,9 @@ def review(label):
         if x['exit_code']==0:
             review_positions(x,load(root/('binding-'+n+'.json')),kind,members)
             effect=output_effect(x)
-            data.update(outcome='PASSED',changed_answers=effect.get('changed_answers'))
+            data.update(outcome='PASSED',changed_answers=effect.get('changed_answers'),
+                        nonfinite=x['inject']['verification']['fault'].get('nonfinite'),
+                        bitwise=x['cleanup']['health_check'].get('bitwise_proven'))
             if not data['readers']:
                 boundary={'native_attention':'FIA → residual AddRMSNorm operator family',
                           'kv':'paged attention / KV lease ledger',

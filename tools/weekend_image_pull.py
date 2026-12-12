@@ -15,7 +15,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('metadata');p.add_argument('output');p.add_argument('--registry',choices=('quay.io','quay.nju.edu.cn'),default='quay.io');a=p.parse_args()
     m=json.loads(pathlib.Path(a.metadata).read_bytes());out=pathlib.Path(a.output)
     assert out.is_dir() and not (out/'state.json').exists()
-    assert m['image'] in ('quay.io/ascend/vllm-ascend:v0.30.0.post2','quay.io/ascend/vllm-ascend:v0.30.0.post2-a3')
+    assert m['image'] in ('quay.io/ascend/vllm-ascend:v0.30.0.post2','quay.io/ascend/vllm-ascend:v0.30.0.post2-a3','quay.io/ascend/vllm-ascend:v0.32.0rc1-a3','quay.io/ascend/vllm-ascend:v0.30.0.post2-a5')
     assert m['arm64_manifest_digest'].startswith('sha256:') and len(m['arm64_manifest_digest'])==71
     assert platform.machine() in ('aarch64','arm64'),'ARM64_HOST_REQUIRED'
     budget=max(64*GIB,4*m['compressed_layer_bytes'])

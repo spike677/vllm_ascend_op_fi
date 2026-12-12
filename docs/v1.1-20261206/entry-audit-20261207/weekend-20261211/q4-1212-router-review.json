@@ -1,0 +1,138 @@
+{
+  "label": "q4-1212-router",
+  "manifest": "171b21ea335d8e94570b026cdac7366f5b29ceb8dbbef054af0e96796a0b0df4",
+  "state": {
+    "phase": "FINISHED",
+    "elapsed": 635.321676935011,
+    "closed": true
+  },
+  "modes": [
+    {
+      "mode": "control",
+      "api_ok": true,
+      "exact": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "verified_views": 101,
+          "steps": 51,
+          "wrote": false,
+          "control": true,
+          "selected_group_zero": true
+        },
+        {
+          "rank": 1,
+          "verified_views": 101,
+          "steps": 51,
+          "wrote": false,
+          "control": true,
+          "selected_group_zero": true
+        }
+      ],
+      "stable": false,
+      "baseline_text": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "fault_text": " 4, ",
+      "health_text": " 4, "
+    },
+    {
+      "mode": "router",
+      "api_ok": true,
+      "exact": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "verified_views": 101,
+          "steps": 51,
+          "wrote": true,
+          "experts_first_row": [
+            40,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7
+          ],
+          "scores_shape": [
+            2327,
+            256
+          ],
+          "joined_steps": 4,
+          "changed": true,
+          "layer": "language_model.model.layers.0.mlp.experts",
+          "producer": "_apply_router_linear",
+          "reader": "AscendFusedMoEMethod",
+          "dispatch_rows": 2327,
+          "topk": "e4a7cf5500fbd24e662b8d0a43c9c6ceaf8e419533181878517edb0d696325e6",
+          "routed": "367e18622d004d19dca57f85e7c0fd149841a6e107362162f24e761115f8e8c1",
+          "first_row_control": [
+            40,
+            231,
+            22,
+            26,
+            86,
+            167,
+            131,
+            93
+          ],
+          "topk_differs_from_control": true,
+          "selected_group_zero": true
+        },
+        {
+          "rank": 1,
+          "verified_views": 101,
+          "steps": 51,
+          "wrote": true,
+          "experts_first_row": [
+            40,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7
+          ],
+          "scores_shape": [
+            2327,
+            256
+          ],
+          "joined_steps": 4,
+          "changed": true,
+          "layer": "language_model.model.layers.0.mlp.experts",
+          "producer": "_apply_router_linear",
+          "reader": "AscendFusedMoEMethod",
+          "dispatch_rows": 2327,
+          "topk": "e4a7cf5500fbd24e662b8d0a43c9c6ceaf8e419533181878517edb0d696325e6",
+          "routed": "d98d20dd004ffac6643f26f3920861016da3de34e9a8901bd54d6ad876b089c8",
+          "first_row_control": [
+            40,
+            231,
+            22,
+            26,
+            86,
+            167,
+            131,
+            93
+          ],
+          "topk_differs_from_control": true,
+          "selected_group_zero": true
+        }
+      ],
+      "stable": false,
+      "baseline_text": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "fault_text": " 4, ",
+      "health_text": " 4, "
+    }
+  ],
+  "qualification_granted": false
+}
