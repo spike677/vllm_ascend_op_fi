@@ -232,18 +232,23 @@ class PreparedBatchAdapter(RunnerAdapter):
 
     def logits(self, wrapped, original):
         def call(*args, **kwargs):
-            if getattr(self.runtime,'daily_suspended',False):return original(*args,**kwargs)
+            # Suspension disables mutation only. All peers still agree on the
+            # sampler frame and keep row evidence for the automatic clean.
             if not self.sampler_call:
                 # The reviewed prompt-logprob worker calls compute_logits again
                 # after sample(). It is not a sampler read or a request-row hit.
                 return original(*args, **kwargs)
             r = self.runtime
             reason = None
-            if r.owner is not None and r.recipe['kind'] in ('logits', 'matmul'):
+            if r.owner is not None and not getattr(r,'daily_suspended',False) and r.recipe['kind'] in ('logits', 'matmul'):
                 hidden = args[0] if args else kwargs.get('hidden_states')
                 if hidden is None or hidden.shape[0] != len(self.cached_rows['request_ids']):
                     reason = 'B3_PADDED_LOGITS_MUTATION_UNPROVEN'
-            self.agree(reason, self.cached_rows)
+            agreed = self.agree(reason, self.cached_rows)
+            if (agreed is False or not self.cached_rows or
+                    self.cached_rows.get('status') != 'OBSERVED'):
+                # Unknown rows cannot become measurement evidence.
+                return original(*args, **kwargs)
             return wrapped(*args, **kwargs)
         return call
 

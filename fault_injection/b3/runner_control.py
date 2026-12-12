@@ -149,7 +149,7 @@ def bind_daily_control(self, adapter):
     logits_original = self.model.compute_logits
 
     def logits(*args, **kwargs):
-        if self.owner is not None and self.recipe['kind']=='matmul':
+        if self.owner is not None and not self.daily_suspended and self.recipe['kind']=='matmul':
             from .matmul import HeadMode
             site,module=self.target_cache[self.recipe['name']][0]
             mode=HeadMode(self,site,module)

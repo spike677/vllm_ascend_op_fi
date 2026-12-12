@@ -51,3 +51,24 @@ class IdleControlTests(unittest.TestCase):
                 self.invoke(r)
             self.assertEqual(len(seen), 1)
             self.assertEqual(r.runner.model_calls, 0)
+
+    def test_suspended_sampler_retains_join_and_never_mutates(self):
+        from fault_injection.b3.daily_recovery import defer
+        seen = []
+        r = make(mode='daily', exchange=lambda x: seen.append(x) or [x])
+        r.measurement = True
+        baseline = self.invoke(r)
+        r.enable('b3.row18.norm_output', 'owner', 1)
+        seen.clear()
+        self.assertTrue(defer(r, 'first error'))
+        r.runner.execute_model(SimpleNamespace(num_scheduled_tokens={'x': 1}))
+        out = r.runner.sample_tokens()
+        self.assertEqual(len(seen), 7)
+        self.assertEqual(r.failure, 'first error')
+        self.assertTrue(torch.equal(out, baseline))
+        self.assertTrue(r.logits['x'][0]['request_row_join'])
+        self.assertEqual(r.counts.sum().item(), 0)
+        receipt = r.clean('owner', 1)
+        self.assertEqual(receipt['final']['failure'], 'first error')
+        self.assertTrue(torch.equal(self.invoke(r), baseline))
+        self.assertFalse(r.daily_suspended)
