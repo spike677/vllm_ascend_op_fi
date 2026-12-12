@@ -81,3 +81,27 @@ class ControlTopologyTests(unittest.TestCase):
         self.assertEqual(len(review_control_catalogue(rows,(3,7,11,15))),2)
         rows[3]['sites']={'different':rows[3]['sites'].pop('stage1.head')}
         with self.assertRaisesRegex(ValueError,'TARGET_SET_CHANGED'):review_control_catalogue(rows,(3,7,11,15))
+
+
+class DeploymentObservationTests(unittest.TestCase):
+    def test_eight_distinct_workers_and_independent_ep(self):
+        from fault_injection.b3.control_topology import deployment_observation
+        members=list(range(8))
+        for rank in members:
+            worker=types.SimpleNamespace(rank=rank)
+            proof={'checks': ['original']}
+            runtime=types.SimpleNamespace(rank=rank, worker=worker, control_members=members, boot_id=str(rank),
+                _identity_current=lambda:None, audit=lambda:{'rank':rank},
+                runner_adapter=types.SimpleNamespace(kind='stored_batch',source_proof=proof))
+            groups={'tp':{'value':{'members':members}}, 'ep':{'status':'unknown'}}
+            with patch('fault_injection.b3.capability_inventory.collect_topology',return_value=groups) as collect:
+                row=deployment_observation(runtime)
+                collect.assert_called_once_with(worker)
+            self.assertEqual(row['rank'],rank)
+            self.assertEqual(row['topology']['ep'],{'status':'unknown'})
+            row['source']['checks'].clear()
+            self.assertEqual(proof['checks'],['original'])
+            self.assertFalse(row['qualification_granted'])
+            def stale():raise ValueError('IDENTITY_CHANGED')
+            runtime._identity_current=stale
+            with self.assertRaisesRegex(ValueError,'IDENTITY_CHANGED'):deployment_observation(runtime)

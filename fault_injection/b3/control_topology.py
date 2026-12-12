@@ -51,3 +51,15 @@ def control_members(runtime):
     # Explicitly injected CPU runtimes and legacy fixtures have one data group.
     # Every real Runtime initializes control_members from actual_members.
     return tuple(getattr(runtime,'control_members',runtime.group.members))
+
+
+def deployment_observation(runtime):
+    """Snapshot the locally observed memberships and source proof at a control boundary."""
+    import copy
+    from .capability_inventory import collect_topology
+    runtime._identity_current()
+    adapter = runtime.runner_adapter
+    return dict(rank=runtime.rank, boot_id=runtime.boot_id,
+                control=list(runtime.control_members), topology=collect_topology(runtime.worker),
+                protocol=adapter.kind, source=copy.deepcopy(adapter.source_proof),
+                audit=runtime.audit(), qualification_granted=False)

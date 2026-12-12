@@ -45,6 +45,10 @@ class B3Extension:
                 # original enable name binds rollback to that attempted recipe.
                 identity=validate(runtime,payload.get('contract'),digest=digest)
             if action=='bootstrap':value=runtime.bootstrap()
+            elif action=='deployment_observation':
+                if payload:raise ValueError('B3_READ_ONLY_OBSERVATION_NO_ARGUMENTS')
+                from fault_injection.b3.control_topology import deployment_observation
+                value=deployment_observation(runtime)
             elif action=='enable':
                 if set(payload) not in ({'name','owner','generation','contract'},{'name','owner','generation','contract','target_filter'}):raise ValueError('B3_FIXED_RECIPE_ONLY')
                 value=runtime.enable(payload['name'],payload['owner'],payload['generation'],target_filter=payload.get('target_filter'))
