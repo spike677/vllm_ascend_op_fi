@@ -41,6 +41,29 @@ def automatic(root,x,n,members):
     physical_recovery(dict(exit_code=x['exit_code'],cleanup=c),ranks[0]['value']['recipe']['kind'],members)
     return [r['value'].get('failure') for r in ranks]
 
+def sampling(root,n,x):
+    from lab_sampler import FILES
+    readers=set()
+    details={}
+    members=[0,1]
+    ranks=x.get('inject',{}).get('ranks') or x.get('trial_statuses') or []
+    for rank in members:
+        f=root/('sampler-%d.jsonl'%rank)
+        if not f.exists():continue
+        first,*logs=map(json.loads,f.read_bytes().splitlines())
+        assert first['source_ok'] and any(first['source'].endswith('/'+k) and first['sha']==v for k,v in FILES.items())
+        hits=[e for e in logs if e.get('recipe')==n]
+        if not hits:continue
+        owner,=[r['value']['owner'] for r in ranks if r['rank']==rank]
+        joined=[e for e in hits if e['joined']]
+        for e in joined:
+            assert e['consumer']==first['consumer'] and e['matched'] and e['input_ptr']>0
+            assert len(e['sampled'])==len(e['request_ids'])==e['shape'][0]>0
+            assert e['owner']==owner and e['request_ids'][0]
+            readers.add(first['consumer'])
+        details[str(rank)]=dict(calls=len(hits),joined=len(joined),sha256=sha(f.read_bytes()),impl=first['sha'])
+    return sorted(readers),details
+
 def review(label):
     root=BASE/('dcat-blue-'+label)
     hashes=load(root/'SHA256SUMS.json')
@@ -59,7 +82,8 @@ def review(label):
         rows.append(data)
         if not p.exists():continue
         x=load(p)
-        data.update(receipt_sha256=hashes[p.name],code=x.get('code'),outcome='UNRESOLVED')
+        from role_trials import receipt_code
+        data.update(receipt_sha256=hashes[p.name],code=receipt_code(x),outcome='UNRESOLVED')
         audit=root/('audit-'+n+'.json')
         if not audit.exists():continue
         for v in load(audit).values():audit_members(v,members)
@@ -69,6 +93,12 @@ def review(label):
             readers=sorted({op['operator'] for r in positions for op in r.get('operations',[]) if op['numeric_consumer']}),
             reset=False)
         assert not x.get('qualification_granted') and not x.get('cache_hit')
+        if 'mode' not in plan and n.startswith('generic.logits.'):
+            extra,data['sampling']=sampling(root,n,x)
+            data['readers']=sorted(set(data['readers']).union(extra))
+        data['per_rank']=[dict(rank=i,sites=sum(r['rank']==i for r in positions),
+                    **{k:sum(r[k] for r in positions if r['rank']==i) for k in ('applied','consumed','failed')})
+                    for i in members]
         if x.get('state_unchanged') is True and x['exit_code'] and not positions and not x.get('recovery_required'):
             data['outcome']='REFUSED_BEFORE_ARM';continue
         if x.get('automatic_clean'):
@@ -84,7 +114,10 @@ def review(label):
         data.update(reset=True,outcome='FAILED',effect=output_effect(x)['status'])
         if x['exit_code']==0:
             review_positions(x,load(root/('binding-'+n+'.json')),kind,members)
-            data.update(outcome='PASSED')
+            effect=output_effect(x)
+            data.update(outcome='PASSED',changed_answers=effect.get('changed_answers'))
+            if 'sampling' in data:
+                data['sampling_boundary_proven']=all(data['sampling'].get(str(r['rank']),{}).get('joined')==r['consumed']>0 for r in data['per_rank'])
     out=dict(label=label,original_manifest=sha((root/'SHA256SUMS.json').read_bytes()),rows=rows,qualification_granted=False,
              mode=plan.get('mode','sampling'),forecast_sha=plan.get('frozen_sha256'))
     if plan.get('mode')=='--blue-holdout':out['score']=matrix(rows)

@@ -181,6 +181,18 @@ class Trial:
         for k in ('_select_experts','forward_impl'):self.pin(E,k,self.observe_expert)
 
 class BlueExtension(B3Extension):
+    def demoncat_b3(self,action,payload=None):
+        reply=B3Extension.demoncat_b3(self,action,payload)
+        if os.getenv('BLUE_LAB_MODE')=='--blue-force-trial' and action in ('enable','evidence','clean','request_state_reset','measurement'):
+            import json
+            r=self._b3_candidate
+            evidence=reply.get('value',{}).get('requests',{}) if action=='evidence' else {}
+            row=dict(action=action,rank=r.rank,owner=r.owner,sequence=r.sequence,measurement=r.measurement,
+                     requested=(payload or {}).get('request_id'),scheduled=list(r.request_ids),
+                     recent=list(r.logits)[-3:],returned=list(evidence),success=reply.get('ok'),reason=reply.get('code'))
+            with open('/evidence/request-join-%d.jsonl'%r.rank,'a') as f:f.write(json.dumps(row)+'\n')
+        return reply
+
     def _b3_runtime(self):
         initial=not hasattr(self,'_b3_candidate')
         mode=os.getenv('BLUE_LAB_MODE')

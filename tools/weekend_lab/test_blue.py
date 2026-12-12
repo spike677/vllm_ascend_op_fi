@@ -5,6 +5,13 @@ from prepare import sample,plan,ROOT
 from lab_sampler import FILES
 
 class TestPackage(unittest.TestCase):
+    def test_role_receipt(self):
+        from role_trials import receipt_code
+        x=dict(exit_code=4,ranks=[dict(rank=i,ok=False,code='B3_WEIGHT_LAYOUT') for i in (0,1)])
+        self.assertIn('B3_WEIGHT_LAYOUT',receipt_code(x))
+        x['ranks'].pop()
+        self.assertEqual(receipt_code(x),'MISSING_CONTROL_CODE')
+        self.assertEqual(receipt_code(dict(exit_code=0,code='P3_ROLE_VALIDATED')),'P3_ROLE_VALIDATED')
     def test_join(self):
         from score_extension import joined,diagnose
         rows=[dict(internal_name=str(i),state='EXPECTED_CLOSED') for i in range(4)]
@@ -48,6 +55,16 @@ class TestPackage(unittest.TestCase):
                 if k.endswith('.py'):compile(v,k,'exec')
             self.assertIn(b'DCAT_B3_PORT=19632',f['launch.sh'])
             self.assertEqual([s for s in json.loads(f['launch.json']) if s.startswith('/dev/davinci') and s[-1].isdigit()],['/dev/davinci2','/dev/davinci5'])
+    def test_indexer(self):
+        from archive import BASE
+        from review_q4 import check_steps
+        path=BASE/'dcat-blue-q4-1212-s2/control-events.json'
+        if not path.exists():self.skipTest('private index trace not mounted')
+        for field in ['raw_slots','compressed_slots']:
+            events=json.loads(path.read_bytes())[0]['events']
+            check_steps(events)
+            next(e for e in events if e['kind']=='index_write')[field][-2]+=1
+            self.assertRaises(AssertionError,check_steps,events)
     def test_dispatcher(self):
         import ast,types,sys,inspect
         from unittest.mock import patch

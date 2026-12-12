@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-12T16:41:02.894155+08:00",
+  "updated_at": "2026-12-12T16:57:09.739668+08:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -2215,7 +2215,7 @@
       "UNRESOLVED": 0
     }
   },
-  "current_window": "dcat-blue-glm-026-1212-t1",
+  "current_window": "dcat-blue-qwen2-026-1212-t2",
   "report": "weekend-report-20261212.md",
   "extension": {
     "deadline": "2026-12-14T09:00:00+08:00",
@@ -2243,8 +2243,8 @@
         "rebuild": 0
       },
       "diagnostic": {
-        "retry": 1,
-        "rebuild": 1
+        "retry": 0,
+        "rebuild": 0
       },
       "holdout": {
         "retry": 1,
@@ -2300,6 +2300,42 @@
       {
         "name": "dcat-blue-glm-026-1212-t1",
         "pid": 667435,
+        "stage": "FAILED",
+        "closed": true,
+        "seconds": 220.7,
+        "manifest": "fef108b9ffb69179bdd08916beb6f62a6914d556bc6dd892ad49425aec270dbf",
+        "reason": "12 receipts intact. Rank-only B3_WEIGHT_LAYOUT lacked top-level code. Tool stopped after clean audit."
+      },
+      {
+        "name": "dcat-blue-v2lite-qwen4-1212-t1",
+        "pid": 692122,
+        "stage": "FAILED",
+        "closed": true,
+        "seconds": 255.4,
+        "manifest": "70a301596b1bd9d36ddd82662b259f57c63f5dc6875514d6445b6b88bddef76a",
+        "reason": "8k validation and recovery lost request join. Dedicated instance closed; retain as unresolved."
+      },
+      {
+        "name": "dcat-blue-glm-026-1212-t2",
+        "pid": 724546,
+        "stage": "FINISHED",
+        "closed": true,
+        "seconds": 201.0,
+        "manifest": "32ffc057ba12ae452c3eb98bff2255ec91620c28ec7bb082a2b38199fe8ada98",
+        "reason": "3/3 missing receipts inspected, no repeated trials."
+      },
+      {
+        "name": "dcat-blue-glm-qwen4-1212-t2",
+        "pid": 748156,
+        "stage": "FAILED",
+        "closed": true,
+        "seconds": 266.0,
+        "manifest": "104ea9c8725201678174d3f5bb99de3e8a9b942dcab387779cf52dabf60968c6",
+        "reason": "8K baseline/result request evidence missing; dedicated service stopped."
+      },
+      {
+        "name": "dcat-blue-qwen2-026-1212-t2",
+        "pid": 780564,
         "stage": "running",
         "closed": false
       }
@@ -2316,7 +2352,8 @@
         "glm-qwen4-1212-t1",
         "qwen2-026-1212-t1",
         "qwen2-026-1212-t1-native"
-      ]
+      ],
+      "stop_after": "v2lite-qwen4-1212-t1"
     },
     "followups": [
       {
@@ -2333,6 +2370,25 @@
         "label": "glm-1212-g3",
         "reason": "bind dispatcher._impl with source and callable identity checks"
       }
-    ]
+    ],
+    "queue_d": {
+      "pid": 704457,
+      "items": [
+        "glm-026-1212-t2",
+        "glm-qwen4-1212-t2",
+        "qwen2-026-1212-t2",
+        "qwen2-026-1212-t1-native"
+      ],
+      "starts_after": "v2lite-qwen4-1212-t1"
+    },
+    "queue_e": {
+      "pid": 785002,
+      "items": [
+        "v2lite-qwen4-1212-t3",
+        "glm-qwen4-1212-t3"
+      ],
+      "starts_after": "glm-1212-g3",
+      "purpose": "Initial diagnostic attempt of remaining 15 per new-image model after 8K pre-arm join failure"
+    }
   }
 }

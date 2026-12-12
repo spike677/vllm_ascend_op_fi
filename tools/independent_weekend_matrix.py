@@ -30,6 +30,13 @@ def main():
                 for r in d[group]['rows']:
                     x=d['history'][r['internal_name']][index]
                     assert x['receipt_sha256']==r['receipt_sha256'] and x['status']==r['outcome']
+            index=json.loads((P/'first-attribution-index.json').read_bytes())
+            for r in d['first_attempt']['rows']:
+                if r.get('cause')=='not_yet_attributed':
+                    match=[z for z in index if z['combination']==key and z['variant']==r['internal_name'] and z['sha256']==r['receipt_sha256']]
+                    if match:
+                        z,=match
+                        r['cause']=z['cause']
             first=matrix(d['first_attempt']['rows']);last=matrix(d['latest_reviewed_attempt']['rows'])
             del last['agreement'],last['correct'],last['denominator']
             last['passed']=sum(c['PASSED'] for c in last['matrix'].values());last['observed']=d['latest_reviewed_attempt']['counts']['observed']

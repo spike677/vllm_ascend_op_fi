@@ -20,6 +20,22 @@ def check_steps(events):
         assert m['logical']==i['logical'] and m['rows']==i['rows']==[0]*n
         assert len(m['slots'])==n and m['slots']==[m['blocks'][p//m['page']]*m['page']+p%m['page'] for p in m['logical']]
         assert m['selected']==l['selected']
+        if 'compact' in m or (step,'selection') in indexed:assert m['compact']==indexed[step,'selection']['compact']
+        assert not l['fused']
+        ratio=i['ratio'];ring=i['raw_shape'][1];width=i['compressed_shape'][1]
+        assert ring==ratio and len(i['compressed_slots'])==len(i['raw_slots'])==n
+        assert i['logical']==list(range(i['logical'][0],i['logical'][0]+n))
+        if step>1:assert i['logical'][0]==indexed[step-1,'index_write']['logical'][-1]+1
+        for j,(pos,raw,compressed) in enumerate(zip(i['logical'],i['raw_slots'],i['compressed_slots'])):
+            assert raw==(i['raw_blocks'][0]*ring+pos%ring if j>=n-ring else -1)
+            if (pos+1)%ratio:
+                assert compressed==-1
+            else:
+                block,offset=divmod(pos//ratio,width)
+                assert 0<=compressed<i['compressed_shape'][0]*width and compressed%width==offset
+                # Only the first 8 physical blocks are present in the event.
+                if block<len(i['compressed_blocks']):
+                    assert compressed//width==i['compressed_blocks'][block]
         if (step,'topk') in indexed:assert indexed[step,'gate']['after']==indexed[step,'topk']['scores']
     return indexed
 
@@ -83,6 +99,14 @@ def review(label):
                 v=join(r['events'],mode);summary.update(v)
                 if mode=='control':controls[rank]=check_steps(r['events'])
                 if mode=='router':summary['topk_differs_from_control']=v['topk']!=controls[rank][1,'topk']['indices']['sha']
+                if mode=='raw':
+                    summary['next_group_changed']=v['compressed_sha']!=controls[rank][2,'compression']['sha']
+                if mode in ('key','value','ssm','conv'):
+                    k=(1,'gbsa') if mode in ('key','value') else (2,'gdn')
+                    summary['reader_output_differs']=v.get('consumer_output',v.get('output'))!=controls[rank][k]['output']['sha']
+                if mode!='control':
+                    assert r['wrote'] and summary['changed']
+                if label!='q4-1212-s1':summary['selected_group_zero']=0 in check_steps(r['events'])[1,'selection']['last']
                 if mode=='compressed':summary['selection_differs_from_control']=v['selected']!=controls[rank][1,'selection']['compact']['sha']
             except (AssertionError,KeyError,TypeError) as err:
                 summary['unresolved']=type(err).__name__+':'+str(err)
