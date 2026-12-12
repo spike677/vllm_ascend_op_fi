@@ -155,7 +155,7 @@ class RuntimeCandidateTests(unittest.TestCase):
         self.assertTrue(all(t['applied']==0 for t in r.status()['targets']))
 
     def test_logits_join_uses_actual_batch_order_and_strict_request_prefix(self):
-        r=self.make(members=(2,5));r.request_ids=['cmpl-a','cmpl-b']
+        r=self.make(members=(2,5));r.measurement=True;r.request_ids=['cmpl-a','cmpl-b']
         r.runner.input_batch.req_ids=['cmpl-b','cmpl-a']
         values=torch.ones(2,8);values[0,0]=float('nan')
         r.model.compute_logits(values)

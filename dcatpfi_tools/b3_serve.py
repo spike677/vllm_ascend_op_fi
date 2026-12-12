@@ -103,6 +103,10 @@ def install(api_server, *, error_protocol='vllm.entrypoints.openai.engine.protoc
                 if internal:raise ValueError('B3_GENERATION_REJECTED:'+str(result.model_dump()))
                 return JSONResponse(result.model_dump(),status_code=result.error.code),None
             body=result.model_dump()
+            if not internal and c.active is None and not getattr(c, 'public_measurement', False):
+                # A plain idle response is never evidence of a finite baseline.
+                json.dumps(body, allow_nan=False)
+                return body, []
             if not all(row['value'].get('model_step_observer',True) for row in c.catalogue):
                 if internal:raise ValueError('M2_MODEL_STEP_OBSERVER_UNAVAILABLE')
                 # An all-unknown environment exposes list/show and leaves

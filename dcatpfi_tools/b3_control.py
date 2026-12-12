@@ -107,6 +107,8 @@ class Control:
         if action not in ('enable','clean'):
             if action not in ('status','audit','evidence','measurement','score','acceptance_trace','frames'):raise ValueError('B3_UNKNOWN_CONTROL')
             rows=await self.rpc(action,payload)
+            if action == 'measurement' and checked(rows, self.members):
+                self.public_measurement = payload['enabled'] is True
             return dict(exit_code=0 if checked(rows,self.members) else 4,ranks=rows,elapsed_seconds=time.monotonic()-started)
         if self.gate.quarantined:
             return dict(exit_code=5,code='B3_SERVICE_ISOLATED_RESTART_REQUIRED',recovery_required=True)

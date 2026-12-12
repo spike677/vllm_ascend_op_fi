@@ -1,5 +1,6 @@
 """Runner protocol adapters, selected by interface facts and reviewed C37 source."""
 import weakref
+from .idle_control import idle, passthrough
 from .readonly_v2_rows import field, request_rows as prepared_rows, unknown
 from .stack import binding_observation
 
@@ -76,6 +77,10 @@ class PreparedBatchAdapter(RunnerAdapter):
                 'B3_RUNNER_NOT_DRAINED')
 
     def agree(self, reason, rows=None):
+        if idle(self.runtime):
+            if reason is not None:
+                raise ValueError(reason)
+            return True
         was_quarantined=self.runtime.quarantined
         try:return self._agree_strict(reason,rows)
         except ValueError as error:
@@ -143,6 +148,8 @@ class PreparedBatchAdapter(RunnerAdapter):
         r._pin(self.runner, 'prepare_inputs', prepare, permanent=True)
         sample_original = self.runner.sample
         def sampler(hidden_states, input_batch, *args, **kwargs):
+            if passthrough(r):
+                return sample_original(hidden_states, input_batch, *args, **kwargs)
             reason = None
             try:
                 require(self.sampling and input_batch is self.prepared, 'B3_SAMPLER_BATCH_CHANGED')

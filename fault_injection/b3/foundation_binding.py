@@ -104,10 +104,17 @@ def frame_proof(report):
             require(seq not in frames and event['scheduled'], 'FOUNDATION_FRAME_BEGIN')
             frames[seq] = dict(scheduled=event['scheduled'], ended=False, logits=False)
         if kind in ('execute_begin','execute_end'):
-            peers = event['metadata_replies']; members = report['members']
-            require(len(peers) == len(members) and {p['rank'] for p in peers} == set(members), 'FOUNDATION_FRAME_PEERS')
-            require(all(list(p['members']) == members and p['sequence'] == seq and p['owner'] is None
-                        and p['generation'] == 0 and not p['quarantined'] for p in peers), 'FOUNDATION_FRAME_IDENTITY')
+            # The control RPC in finalize() compares frame_sha256 across the
+            # exact worker set. No per-step peer data is synthesized.
+            if event.get('local_only') is True:
+                require(event['rank'] == report['rank'] and event['members'] == report['members']
+                        and event['boot_id'] == report['boot_id'] and event['quarantined'] is False
+                        and 'metadata_replies' not in event, 'FOUNDATION_FRAME_IDENTITY')
+            else:
+                peers = event['metadata_replies']; members = report['members']
+                require(len(peers) == len(members) and {p['rank'] for p in peers} == set(members), 'FOUNDATION_FRAME_PEERS')
+                require(all(list(p['members']) == members and p['sequence'] == seq and p['owner'] is None
+                            and p['generation'] == 0 and not p['quarantined'] for p in peers), 'FOUNDATION_FRAME_IDENTITY')
         if kind == 'execute_end':
             require(seq in frames and not event['failure'], 'FOUNDATION_FRAME_END')
             frames[seq]['ended'] = True
@@ -118,6 +125,7 @@ def frame_proof(report):
                 require(samples.get(seq) == ['sample_begin'] and not frames[seq]['logits'],
                         'FOUNDATION_PREPARED_LOGITS_ORDER')
             frames[seq]['logits'] = True
+            frames[seq]['row_order'] = list(event['batch_rows']['request_ids'])
         if kind in ('sample_begin','sample_end'):
             require(seq in frames and frames[seq]['ended'], 'FOUNDATION_SAMPLER_FRAME')
             require((protocol == 'prepared_batch' and kind == 'sample_begin') or frames[seq]['logits'],

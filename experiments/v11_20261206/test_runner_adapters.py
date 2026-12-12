@@ -117,7 +117,37 @@ class RunnerAdapterTests(unittest.TestCase):
                 if node.id == 'evidence_out':
                     node.id = 'out'
                 return node
-        new = Identity().visit(copy.deepcopy(new))
+        # Compare the active path with v1, after checking and removing only
+        # the explicit idle dispatch. test_idle_control exercises both branches.
+        class ActiveOnly(ast.NodeTransformer):
+            def visit_If(self, node):
+                if ast.unparse(node.test) in ('passthrough(self)', 'idle(self)'):
+                    assert len(node.body) == 1 and isinstance(node.body[0], ast.Return) and not node.orelse
+                    return None
+                return self.generic_visit(node)
+
+            def visit_FunctionDef(self, node):
+                if node.name in ('dispatch_sample', 'dispatch_logits'):
+                    key = node.name.split('_')[1]
+                    assert ast.unparse(node.body[0]) == f'call = {key}_original if passthrough(self) else checked_{key}'
+                    assert len(node.body) == 2 and ast.unparse(node.body[1]) == 'return call(*args, **kwargs)'
+                    return None
+                return self.generic_visit(node)
+
+            def visit_Assign(self, node):
+                key = ast.unparse(node.targets[0])
+                if key in ('raw_execute', 'checked_logits', 'checked_sample'):
+                    assert ast.unparse(node.value) == dict(raw_execute='self.runner.execute_model',
+                        checked_logits='adapter.logits(logits, logits_original)', checked_sample='adapter.sample(sample)')[key]
+                    return None
+                return self.generic_visit(node)
+
+            def visit_Name(self, node):
+                if node.id in ('dispatch_sample', 'dispatch_logits', 'raw_execute'):
+                    return ast.parse(dict(dispatch_sample='sample',dispatch_logits='logits',
+                        raw_execute='self.runner.execute_model')[node.id],mode='eval').body
+                return node
+        new = Identity().visit(ActiveOnly().visit(copy.deepcopy(new)))
         new.name = old.name
         new.args = copy.deepcopy(old.args)
         self.assertEqual(ast.dump(new), ast.dump(old))
@@ -179,6 +209,7 @@ class RunnerAdapterTests(unittest.TestCase):
     def test_one_rank_wrong_rows_both_refuse_before_model(self):
         exchange = Round(2)
         rs = [make(rank=i, size=2, exchange=exchange.exchange) for i in range(2)]
+        for r in rs: r.enable('b3.row18.norm_output', 'owner', 1)
         rs[1].runner.break_rows = True
         def run(r):
             return outcome(lambda: r.runner.execute_model(types.SimpleNamespace(num_scheduled_tokens={'a': 1})))
@@ -191,6 +222,7 @@ class RunnerAdapterTests(unittest.TestCase):
     def test_rank_local_slots_may_differ_but_logical_rows_agree(self):
         exchange = Round(2)
         rs = [make(rank=i, size=2, exchange=exchange.exchange) for i in range(2)]
+        for r in rs: r.enable('b3.row18.norm_output', 'owner', 1)
         rs[1].runner.slot_offset = 50
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
             list(pool.map(lambda r: r.runner.execute_model(types.SimpleNamespace(num_scheduled_tokens={'a': 1})), rs))
@@ -213,6 +245,7 @@ class RunnerAdapterTests(unittest.TestCase):
     def test_sample_frame_mismatch_all_ranks_refuse(self):
         exchange = Round(2)
         rs = [make(rank=i, size=2, exchange=exchange.exchange) for i in range(2)]
+        for r in rs: r.enable('b3.row18.norm_output', 'owner', 1)
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
             list(pool.map(lambda r: r.runner.execute_model(types.SimpleNamespace(num_scheduled_tokens={'a': 1})), rs))
             rs[1].runner.execute_model_state.input_batch = None
@@ -222,6 +255,7 @@ class RunnerAdapterTests(unittest.TestCase):
 
     def test_missing_rank_never_accepts(self):
         r = make(size=2)
+        r.enable('b3.row18.norm_output', 'owner', 1)
         with self.assertRaises(ValueError):
             r.runner.execute_model(types.SimpleNamespace(num_scheduled_tokens={'a': 1}))
         self.assertTrue(r.quarantined)

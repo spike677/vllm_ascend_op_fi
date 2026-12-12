@@ -3,16 +3,22 @@ import contextlib
 import torch
 from torch.utils._python_dispatch import _disable_current_modes
 from . import generic
+from .idle_control import idle, local_step, passthrough
 
 def bind_daily_control(self, adapter):
     from .runtime import Consumption, require, pointer
-    original = adapter.execute(self.runner.execute_model)
+    raw_execute = self.runner.execute_model
+    original = adapter.execute(raw_execute)
 
     def execute(scheduler, *args, **kwargs):
+        if passthrough(self):
+            return raw_execute(scheduler, *args, **kwargs)
         # The hybrid scheduler may emit empty housekeeping steps. They do
         # not execute the model and must not add TP observation collectives.
         if not scheduler.num_scheduled_tokens:
             return original(scheduler, *args, **kwargs)
+        if idle(self):
+            return local_step(self, original, scheduler, *args, **kwargs)
         # Fixed boundaries run on both ranks, including while quarantined.
         self.sequence += 1
         ids = list(scheduler.num_scheduled_tokens)
@@ -135,7 +141,11 @@ def bind_daily_control(self, adapter):
                 if before is not None and not failed:
                     self.frame_evidence.finish_sample(rank=self.rank,sequence=self.sequence,owner=self.owner,
                         generation=self.generation,counts_before=before,counts=self.counts,failure=self.failure)
-        self._pin(self.runner, 'sample_tokens', adapter.sample(sample), permanent=True)
+        checked_sample = adapter.sample(sample)
+        def dispatch_sample(*args, **kwargs):
+            call = sample_original if passthrough(self) else checked_sample
+            return call(*args, **kwargs)
+        self._pin(self.runner, 'sample_tokens', dispatch_sample, permanent=True)
     logits_original = self.model.compute_logits
 
     def logits(*args, **kwargs):
@@ -195,7 +205,11 @@ def bind_daily_control(self, adapter):
                     while len(self.logits)>256:self.logits.pop(next(iter(self.logits)))
         if self.logits_contracts is not None:self.logits_contracts.capture_logits(out)
         return out
-    self._pin(self.model, 'compute_logits', adapter.logits(logits, logits_original), permanent=True)
+    checked_logits = adapter.logits(logits, logits_original)
+    def dispatch_logits(*args, **kwargs):
+        call = logits_original if passthrough(self) else checked_logits
+        return call(*args, **kwargs)
+    self._pin(self.model, 'compute_logits', dispatch_logits, permanent=True)
 
 
 
