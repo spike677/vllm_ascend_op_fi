@@ -4,17 +4,18 @@ from generate_p3_framework_read_rules import IMAGES
 from lab_registry import verify
 P=ROOT/'docs/v1.1-20261206/entry-audit-20261207/weekend-20261211'
 def build(model,profile,name):
-    hold=model=='qwen2'
+    hold=model in ('qwen2','qwen3')
     mode='--blue-holdout' if hold else '--blue-force-trial'
-    w={('glm','026'):'w89',('glm','qwen4'):'w94',('v2lite','026'):'w81',('v2lite','qwen4'):'w87',('qwen2','026'):'w89'}[model,profile]
+    w={('glm','026'):'w89',('glm','qwen4'):'w94',('v2lite','026'):'w81',('v2lite','qwen4'):'w87',('qwen2','026'):'w89',('qwen3','026'):'w89'}[model,profile]
     f=plan(name,w)
     pred=P/'holdout-qwen2-026-v4.json' if hold else P.parent/f'composition-predictions-v3-20261212/{model}-{profile}.json'
+    if model=='qwen3':pred=P/'holdout-qwen3-026-v5.json'
     data=json.loads(pred.read_bytes())
     orig=ROOT/f'.codex-tmp/p3-live-20261210/{w}/originals/{w}'
     cmd=json.loads(f['launch.json'])
     assert IMAGES[profile] in cmd
     if hold:
-        assert hashlib.sha256(pred.read_bytes()).hexdigest()=='999c72ef0c78e6b3751faf449ff1cb25d7b784e18895fe4ecfd4ca479c9a90ed'
+        assert hashlib.sha256(pred.read_bytes()).hexdigest()==('fbfbb49ec311c4d34c1bf5b81212957c1cb6a314b60c365605dcdc7e3262750a' if model=='qwen3' else '999c72ef0c78e6b3751faf449ff1cb25d7b784e18895fe4ecfd4ca479c9a90ed')
         cmd[cmd.index('/home/worker-positive-20261117/models/GLM-4-9B-0414:/model:ro')]=data['model']+':/model:ro'
         rows=data['rows'];config=data['config_sha256']
         f['model-selection.json']=json.dumps(dict(config_sha256=config,model=model)).encode()
@@ -48,6 +49,16 @@ def build(model,profile,name):
         v['recipes']['b3.row6.position_clip']='8k'
         f['validation.json']=json.dumps(v).encode()
         f['rope8k-tokenize-request.json']=templates['rope8k-tokenize-request.json'].encode()
+    if model=='qwen3':
+        v=json.loads(f['validation.json'])
+        v['recipes']['b3.row40.kv_misdirect.cross_block']='8k'
+        assert v['profiles']['8k']['recovery_check']=='engineering_observed_clean'
+        f['validation.json']=json.dumps(v).encode()
+        port='19672' if name.endswith('-native') else '19671'
+        cmd[cmd.index('--port')+1]=port
+        f['launch.sh']=f['launch.sh'].replace(b'DCAT_B3_PORT=19632',b'DCAT_B3_PORT='+port.encode())
+        assert port.encode() in f['launch.sh']
+        f['fia_reader.py']=(ROOT/'tools/weekend_lab/fia_reader.py').read_bytes()
     f['launch.sh']=f['launch.sh'].replace(b'--blue-state-trial',mode.encode())
     f['launch.json']=json.dumps(cmd,indent=2).encode()
     job=dict(mode=mode,model=model,image=IMAGES[profile],config_sha256=config,rows=rows,
@@ -69,6 +80,11 @@ def build(model,profile,name):
 if __name__=='__main__':
     model,profile,action=sys.argv[1:]
     name=f'dcat-blue-{model}-{profile}-1212-t1'
+    if model=='qwen3':
+        name=name.replace('1212-t1','1212-v5')
+        if action=='--blue-holdout-native':
+            name+='-native'
+            action='--blue-holdout'
     f=build(model,profile,name)
     print(name,len(json.loads(f['plan.json'])['rows']))
     if action==json.loads(f['plan.json'])['mode']:upload(name,f)

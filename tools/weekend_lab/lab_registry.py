@@ -18,6 +18,10 @@ def setup(mode):
     verify(mode,plan,hashlib.sha256(Path('/model/config.json').read_bytes()).hexdigest(),os.environ['DCAT_IMAGE_DIGEST'])
     roles={r['role'] for r in plan['rows']}
     names={r['internal_name'] for r in plan['rows']}
+    if plan.get('model')=='qwen3':
+        assert mode=='--blue-holdout'
+        from fia_reader import observe
+        observe()
     class Lab(c.ComponentRegistry):
         def __init__(self,*args,**kwargs):
             super().__init__(*args,**kwargs)
@@ -27,6 +31,15 @@ def setup(mode):
             path='vllm/model_executor/models/qwen2.py'
             digest=plan['source'][path]
             self.rules['sources'][path]=digest
+            if plan.get('model')=='qwen3':
+                q3='vllm/model_executor/models/qwen3.py'
+                self.rules['sources'][q3]=plan['source'][q3]
+                assert c.qualified(type(self.model))=='vllm.model_executor.models.qwen3.Qwen3ForCausalLM'
+                self.source(type(self.model),expected=plan['source'][q3])
+                for role in ('decoder.mlp_output','decoder.generic_activation'):
+                    self.rules['roles'][role]['implementations']['vllm.model_executor.models.qwen2.Qwen2MLP']=dict(sha256=digest)
+                self.rules['roles']['decoder.generic_activation']['implementations']['vllm.model_executor.models.qwen3.Qwen3Attention']=dict(sha256=plan['source'][q3])
+                return
             assert c.qualified(type(self.model))=='vllm.model_executor.models.qwen2.Qwen2ForCausalLM'
             self.source(type(self.model),expected=digest)
             for role,classes in [('decoder.mlp_output',['Qwen2MLP']),('decoder.generic_activation',['Qwen2Attention','Qwen2MLP'])]:
