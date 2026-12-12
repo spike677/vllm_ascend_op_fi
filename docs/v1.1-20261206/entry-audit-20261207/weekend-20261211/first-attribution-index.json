@@ -1,0 +1,932 @@
+[
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row7.mlp_contribution_loss",
+    "window": "w81",
+    "rank_evidence": false,
+    "outcome": "UNRESOLVED",
+    "cause": null,
+    "detail": "Validation tool installed a full-attention KV barrier on MLA before the first request; fixed in w82 without changing product gates.",
+    "sha256": "2d6f332389957f1a7223aaa4e5d9db73e54a2ae9dff378e11ba54cb4c83a0cf4"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "generic.activation.nan",
+    "window": "w82",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "component_specification",
+    "detail": "Simultaneous writes include already-NaN/zero downstream values; no-change positions fail the numeric-change criterion. New-image MoE consumption has an additional adapter gap. Isolated-site measurement is a separate scope.",
+    "sha256": "fca6fe148e59346509283c9fd331c0999155b89537253d282c3399f032004034"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "generic.activation.zero",
+    "window": "w82",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "component_specification",
+    "detail": "Simultaneous writes include already-NaN/zero downstream values; no-change positions fail the numeric-change criterion. New-image MoE consumption has an additional adapter gap. Isolated-site measurement is a separate scope.",
+    "sha256": "a690b6aeac4de65d24e9228c8fc8bf00b724014c41720644491be3b193bc7bdd"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row38.communication_quant.entry",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "8c0a857e325ccaeb8e69e9a6d28355d502f87af09b28d6cb51446c7b421c1256"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row38.communication_quant.native",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "environment_difference",
+    "detail": "The trial did not preload the required SHA-pinned Native HCCL library; the no-device preload checks and device retry remain separate evidence.",
+    "sha256": "89ad214ffb8926aeb1626a36485114a2161d1f56331068ec3311af9a9f02a336"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row12.vocabulary_collapse",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "5958088e8a78a3f61c581b1c26dfe29292af1138629270c956e8e855f886742e"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row19.accumulation_precision",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "d7213ec578837276197afd946fa732af1d5bcf75c70828f4715ab8b89e9ebf05"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "generic.logits.inf",
+    "window": "w82",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "80507e9394f1fecdea9bbf8d96d3533bbb3ae3077cf040a9f870cf8c534f83d8"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "generic.logits.nan",
+    "window": "w82",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "03c971ac25fd937b91c9a1a958dd5e74153bbfbaad37340e11e352fb79db49b3"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "generic.logits.random",
+    "window": "w82",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "3b9065cd0170fdbd602c00789682359ef338bbb8ba5e768346e9b1cdc6e0920e"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row3.activation_precision",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "cbaa2c1868220968ef96f59570a7e9a8094dad7dce665f3161ad5d4d3b0c6b88"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row7.projection_input_loss",
+    "window": "w82",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "0d54b1695541f37fa96e37d481b31756a9fb5422a0f12dc6d42eaf66db3a089b"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row9.quant_saturation",
+    "window": "w82",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "970250a655f21628076fa4a5d8b9eaaa6d216c6bbeefb9d3afc1299ec02e1652"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row10.batch_scale_crowding",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "0ec049cdd9092c3e7ba581f93ac2ab9aa3bb3e60ccc25d62004eed66ccacd9e4"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row10.scale_overestimate",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "daeac807a9953077f47a371c70ca6860d6b387e9e129410df5125cd5de7ed1ce"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row11.activation_requant",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "8d1884d4c3b7def046f3658488e051cd015b534cf982e9486f4a4c9c8e87c869"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row31.scale_transfer_corruption",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "34fec93a8c0cb349142d9e96a9af8a353efa4f366b7c7f79f654527367db085e"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row31.requant_path",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "bad364a9c9000fc6a96f769dc7e5db33b99f777049abed4da39176fb8a03261f"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row37.rounding_bias",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "94ed9af6487ddf587aa3d4aa2480add7f373c637118096b15410966e8ee3c4f8"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row39.accumulation_range",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "3b24819cff9754bcfe3f8219142c9f37c81438ae639104271909167a14e79224"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row24.sampling_noise_bias",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "2cd4c4a596ececb16ecdfde4bee6d38759cfcc8e8bd81f55e3f92cc583ac508a"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row2.weight_requant",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "bcae27e276c6cee6866169081af085792302710c2b436dc008479036762cab1b"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row2.weight_bit_corruption",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "b512e4362d3db7820cadb9aa8c72275c6a8dc21d0b770f79ef163d37a284bbf7"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "b3.row21.weight_scale_corruption",
+    "window": "w81",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "0d026cca08eee64bb658ad9a96a5e583b4b3286eceb1ad96d5cc8240544cfad1"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "generic.weight.bitflip_sign",
+    "window": "w82",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "dc876a2bac2be185900c5f814350ca7d67af08617fa100d9d1b18c0dc995a4e0"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "generic.weight.precision",
+    "window": "w82",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "986115f9eb7190d1604df556d79d7832e61a9ea5ca44cf362f04e17da0e2eaf2"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "generic.weight.random",
+    "window": "w82",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "1684a27250dcea7dc3ec18cc318ce99e1a8b368fd5c6ad38bd03019576013e74"
+  },
+  {
+    "combination": "v2lite-026",
+    "variant": "generic.weight.zero",
+    "window": "w82",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "3d0f3bc877798361823102c20e1dce38ac83b742e2b3dcb29875aabecb7ca0e5"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.activation.bitflip_exponent",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "cb29ef4f5361d5e3744be77491fac4585269a668f8ffc6844a429b9929a66684"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.activation.bitflip_sign",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "c1301902e065d6211acb7a3166061b548a7b574482453f09778cbc539bf427b7"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.activation.inf",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "33139252e3e9240dcea66899f5f475520042e90b2aa9b17b521180d14ac358db"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.activation.nan",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "component_specification",
+    "detail": "Simultaneous writes include already-NaN/zero downstream values; no-change positions fail the numeric-change criterion. New-image MoE consumption has an additional adapter gap. Isolated-site measurement is a separate scope.",
+    "sha256": "71ca7b3a2d6c62b850506d36af1729c370bc5e7f6ad1527ad7f46004f9b7b382"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.activation.precision",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "8eb62f3a68dc30192de2baee18d90cb87bee319be2547b618518a7d9a6f80e5c"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.activation.random",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "261890529d3a54a347c17fbc1203a0a69ef1ad62162cc0cb7bfbf438cbdc27e6"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.activation.zero",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "component_specification",
+    "detail": "Simultaneous writes include already-NaN/zero downstream values; no-change positions fail the numeric-change criterion. New-image MoE consumption has an additional adapter gap. Isolated-site measurement is a separate scope.",
+    "sha256": "37c5462d6efd297a3be6d203123e474ee421e63552a6cf71a2bc1c4d0e71d971"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "b3.row38.communication_quant.native",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "environment_difference",
+    "detail": "The trial did not preload the required SHA-pinned Native HCCL library; the no-device preload checks and device retry remain separate evidence.",
+    "sha256": "5e4a6061477dce6eacfebacd5d4d607d0a5b161bcff9026a75507107cc381cd3"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "b3.row12.vocabulary_collapse",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "6835cec77736aabc53ea9bffaa3297f123fea5b1f277d5920d5272994e34b70c"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "b3.row19.accumulation_precision",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "6648eae7f59130a721830f83bcfd17f80fe83e7fef61d572d0cf1497d5590b4e"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.logits.inf",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "175559ba4c4756dc2a61e26e0640c2807318201a2b5603fbb6449e8592dc4293"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.logits.nan",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "2d79bea464fabd4d8f0dc3a67165e6af0cb1880b569e29b7f713b16a9363e4e0"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.logits.random",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "69c4961b704d26454609294032d31d3f1147b2fc911f79abe282c04087fff9e8"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "b3.row7.projection_input_loss",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "9d8f992ede5a27db4d49f1298e118c8c0563e8b8de0f59f1c59478f6a33dd029"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "b3.row31.requant_path",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "06731d83cf844d8ff43d6acde6d74f4446795f0c88e898d9e2dd373c06f2545b"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "b3.row39.accumulation_range",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "e5b871cbb4ce6fbeffce3b17ecb895bf324e7ea1ab11ab5430b7e3def4a079f5"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "b3.row18.norm_output",
+    "window": "w83",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "08b7b94c4691db1a98d77fc67ec9566aec22de5c2a7623f4878a5f53a9ae9f7a"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "b3.row30.norm_variance_over",
+    "window": "w83",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "67036c2937ea67a2a60e5126fe9eb65c7c59e81dc35b5fb06a63cd9c194f2132"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "b3.row30.norm_variance_under",
+    "window": "w83",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "853ed0ec4ba8a73d46935aa852b9e905d15dad24de62a94b5c547ad70e245251"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "b3.row2.weight_requant",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "b73c8859700a59fd99cad6138718e00619c652edb20cb95b07f09ce9f3dca012"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "b3.row2.weight_bit_corruption",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "5300edbcd79a01b2551c0fafb5c9af275d4e872efb78997335c33d6f0595df89"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "b3.row21.weight_scale_corruption",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "02145ebda1bed4b52903c955a7030da7ce1cb762d65d33f138462a7828b79bae"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.weight.bitflip_sign",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "dbc2f3d6ffb168000bf423a3fd28b76083e6fd8eecbecd69e7447c64cf5c4dd9"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.weight.precision",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "7b6990a8399d2d59490aada0d47c1e949f7c4e1b63a3bcdd4d19db03a1d6cf8b"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.weight.random",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "1ce4e04feafad69839bb8ddc967bd82beeb745c60605ff34a311a6621b2a129a"
+  },
+  {
+    "combination": "v2lite-qwen4",
+    "variant": "generic.weight.zero",
+    "window": "w85",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Exact runtime binding or numeric-consumer evidence was missing; see original per-rank rejection and per-site receipt. Restoration alone is not injection validation.",
+    "sha256": "fa37548c007c5f646dc15bdaf20fa14246fcb4c1097bade3882de5e6851d6dee"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "generic.activation.bitflip_exponent",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Old-image actual unquantized_gemm source SHA absent from exact reviewed reader whitelist. 496bf84b added reviewed byte identity; same 11 variants passed independently in w92.",
+    "sha256": "86c8024e1295964cac62f737b2d64c6557660496a86413bd5d6f371e172beef3"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "generic.activation.bitflip_sign",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Old-image actual unquantized_gemm source SHA absent from exact reviewed reader whitelist. 496bf84b added reviewed byte identity; same 11 variants passed independently in w92.",
+    "sha256": "2783d37f549d5291f4471f9a405bf09cc0e02e4a5b11281666a57d56fbd232f0"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "generic.activation.inf",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Old-image actual unquantized_gemm source SHA absent from exact reviewed reader whitelist. 496bf84b added reviewed byte identity; same 11 variants passed independently in w92.",
+    "sha256": "0af38ea7f0070dd618e7af5f8bc6eb74518fc8e06fa605f6e99a61694381f38f"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "generic.activation.nan",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "w89 Norm positions lack numeric-consumer proof on the old-image GEMM source; downstream simultaneous NaN/zero sites also lack an additional value change. w92 repaired the source pin for its explicitly rerun 11 items only; it does not qualify these two unrerun variants.",
+    "sha256": "b2bde0a04bd44ab7bc50ec2f74066a8f88a1230fc22fce11e8a48e6027c917cb"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "generic.activation.precision",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Old-image actual unquantized_gemm source SHA absent from exact reviewed reader whitelist. 496bf84b added reviewed byte identity; same 11 variants passed independently in w92.",
+    "sha256": "3d533a67713e6cd4614f41466699ad736fbff122986efd0028a9afffd2e96eb9"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "generic.activation.random",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Old-image actual unquantized_gemm source SHA absent from exact reviewed reader whitelist. 496bf84b added reviewed byte identity; same 11 variants passed independently in w92.",
+    "sha256": "f3535562339deb54de75efd864288dcb2a8926ef67b5d0b80dd3c12963971d6b"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "generic.activation.zero",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "w89 Norm positions lack numeric-consumer proof on the old-image GEMM source; downstream simultaneous NaN/zero sites also lack an additional value change. w92 repaired the source pin for its explicitly rerun 11 items only; it does not qualify these two unrerun variants.",
+    "sha256": "487ea67a4b0c992eea8a8f10e4de0d470a1db37786232a82ef7e4eb13360a79c"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "b3.row15.alias_write_loss",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Old-image actual unquantized_gemm source SHA absent from exact reviewed reader whitelist. 496bf84b added reviewed byte identity; same 11 variants passed independently in w92.",
+    "sha256": "79b539ede6e2c1b22e0268ee06d782f3815d07fb551b9458f728fecfddf31e48"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "b3.row28.attention_denominator_proxy",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Old-image actual unquantized_gemm source SHA absent from exact reviewed reader whitelist. 496bf84b added reviewed byte identity; same 11 variants passed independently in w92.",
+    "sha256": "8c4e24fc781373fccea1fa7b028278fb41a915912f6bb6ec134441de5e695e92"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "b3.row38.communication_quant.native",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "environment_difference",
+    "detail": "Mixed-variant queue does not preload Native HCCL library; exact dedicated library deployment required. No compatibility claim from missing-library refusal.",
+    "sha256": "168b1e64ad242a8f730f9f25e137e9bc348ff5369573e38a10c8614851d4b27f"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "b3.row19.accumulation_precision",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Actual trace shows VERIFIED_TP_HEAD_GATHER followed by aten::alias only; neither is a numeric consumer. GLM processor scale=1 adds no numeric score transform inside this observation boundary. Sampling consumer lineage remains unproven; do not count transport as consumption. No repeat is scheduled without a reviewed boundary repair.",
+    "sha256": "9f3849e3a5bbbda9e5e4ba5b7e37189365f22809fc363f83d605197a2bcd9617"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "b3.row40.kv_misdirect.in_block",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Both ranks have 40 sites with applied=4, consumed=3, failed=0 and restoration proved, but no value-change observation. Current kv_misdirect.call and misdirect_trace record separate write/ownership evidence and do not feed EffectChanges. Missing numeric measurement integration remains a failed P3 validation, not proof the fault had no effect.",
+    "sha256": "a66ba0efbb4f087917afaf267a5ef7e876fa7f3867676b0db4d03bea6eb4b37d"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "b3.row40.kv_misdirect.cross_block",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "UNRESOLVED",
+    "cause": null,
+    "detail": null,
+    "sha256": "3366203738bb6e28e6d054a35b8e49f054cc527514849f067833449282b15df1"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "b3.row23.nonfinite_projection",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Frozen deployment omitted max_num_seqs and marked this path open without its live single-request configuration predicate. Actual fixed all-variant deployment uses max_num_seqs=8 and correctly refuses M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED before writes. Preserve prediction discrepancy; do not broaden gate.",
+    "sha256": "c13e01462c681597b86248e6206053071261de64842bc3920d8b8aef64755f01"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "b3.row3.activation_precision",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Old-image actual unquantized_gemm source SHA absent from exact reviewed reader whitelist. 496bf84b added reviewed byte identity; same 11 variants passed independently in w92.",
+    "sha256": "c9e8f590605133dc0dea9f115a188c5b6a5d6fe3ce4e33213f57a79c510ead4f"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "b3.row41.kv_tail_corruption",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "not_yet_attributed",
+    "detail": null,
+    "sha256": "cdd59e64f81a40afa9ef7dfa6167ecdd2e8770dba8c090a0a905eaf860a1a68a"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "b3.row18.norm_output",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Old-image actual unquantized_gemm source SHA absent from exact reviewed reader whitelist. 496bf84b added reviewed byte identity; same 11 variants passed independently in w92.",
+    "sha256": "15aaf8139c2f33ece19969729fbf0e577f7be961a6f2f22ad137374067b28267"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "b3.row30.norm_variance_over",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Old-image actual unquantized_gemm source SHA absent from exact reviewed reader whitelist. 496bf84b added reviewed byte identity; same 11 variants passed independently in w92.",
+    "sha256": "e743f7a84d25d58c6f7708371638a1b3ec95140b66c78cfd09e3a9e916969842"
+  },
+  {
+    "combination": "glm-026",
+    "variant": "b3.row30.norm_variance_under",
+    "window": "w89",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Old-image actual unquantized_gemm source SHA absent from exact reviewed reader whitelist. 496bf84b added reviewed byte identity; same 11 variants passed independently in w92.",
+    "sha256": "3727ff0b2defd969fb10cfdbdd2e1fe8f3a947d00702d7e25d5bc0ecada83877"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "generic.activation.nan",
+    "window": "w94",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "component_specification",
+    "detail": "All target positions report four applied and consumed events with zero runtime failures, but some positions have no observed value change. All-sites simultaneous injection does not prove independent effects at every downstream site. Per-position effect requirement is retained.",
+    "sha256": "ebca398a072ebe2824ca5969e37ef86c84aa9f5c4afc3823af00b028cd38cecc"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "generic.activation.zero",
+    "window": "w94",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "component_specification",
+    "detail": "All target positions report four applied and consumed events with zero runtime failures, but some positions have no observed value change. All-sites simultaneous injection does not prove independent effects at every downstream site. Per-position effect requirement is retained.",
+    "sha256": "a61c0efc5aa7aacb94e59d9f52afa69b15e0ec86a7ad3913b9d7997d65b4f1a6"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "b3.row38.communication_quant.native",
+    "window": "w91",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "environment_difference",
+    "detail": "Mixed-variant queue does not preload Native HCCL library; exact dedicated library deployment required. No compatibility claim from missing-library refusal.",
+    "sha256": "f92b35654de819a56681554a2d8fd750d551f9ede9b11c7482b482d6966dfeb8"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "b3.row19.accumulation_precision",
+    "window": "w91",
+    "rank_evidence": false,
+    "outcome": "UNRESOLVED",
+    "cause": null,
+    "detail": "Actual trace shows VERIFIED_TP_HEAD_GATHER followed by aten::alias only; neither is a numeric consumer. GLM processor scale=1 adds no numeric score transform inside this observation boundary. Sampling consumer lineage remains unproven; do not count transport as consumption. No repeat is scheduled without a reviewed boundary repair.",
+    "sha256": "752710d4af00b253c392800669039f921aff4d501c49c093da8e7cc6326a54f6"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "generic.logits.inf",
+    "window": "w94",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Both ranks apply four changes at lm_head but prove zero numerical consumers and four failed reads. Restoration is proven. Actual sampler consumer boundary is not instrumented; transport/copy cannot substitute for that proof.",
+    "sha256": "7357457b49217d7a0b4ba7c85b699f4a2bc43078c0429b7e59118d93f5d479e9"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "generic.logits.nan",
+    "window": "w94",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Both ranks apply four changes at lm_head but prove zero numerical consumers and four failed reads. Restoration is proven. Actual sampler consumer boundary is not instrumented; transport/copy cannot substitute for that proof.",
+    "sha256": "687b2b2255acd87ae1df7f85580647dd8b1378a3cc77c6d3855c34c79e22246e"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "generic.logits.random",
+    "window": "w94",
+    "rank_evidence": true,
+    "outcome": "FAILED",
+    "cause": "adapter_defect",
+    "detail": "Both ranks apply four changes at lm_head but prove zero numerical consumers and four failed reads. Restoration is proven. Actual sampler consumer boundary is not instrumented; transport/copy cannot substitute for that proof.",
+    "sha256": "6627a70bbbb1c17dfbacee8723435adf0899b9e561b0aa34b1b55d5a87b1a20b"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "b3.row14.key_integer_quant.head_post",
+    "window": "w91",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Frozen predictor omitted live strided-cache restriction. Existing provider explicitly supports only integer token-post on reviewed padded pages; other routes refuse before arm. No broadened route is included in this repair.",
+    "sha256": "85fa719f2e63a3d0a9d5c4a06ecfaf85d0e65f25f66645cd01d581698529daa0"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "b3.row14.key_floating_quant.token_post",
+    "window": "w91",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Frozen predictor omitted live strided-cache restriction. Existing provider explicitly supports only integer token-post on reviewed padded pages; other routes refuse before arm. No broadened route is included in this repair.",
+    "sha256": "9dacc1f3a04289eb5b044ad80a0c90888fa3feb4b24ebbe86cc56b25fc96543b"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "b3.row14.key_floating_quant.head_post",
+    "window": "w91",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Frozen predictor omitted live strided-cache restriction. Existing provider explicitly supports only integer token-post on reviewed padded pages; other routes refuse before arm. No broadened route is included in this repair.",
+    "sha256": "05b80788d9b6b923807874d9738afdfa4e7d1f9d55f349bc9ffa9bce13af6360"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "b3.row40.kv_misdirect.in_block",
+    "window": "w91",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Frozen predictor omitted live strided-cache restriction. Existing provider explicitly supports only integer token-post on reviewed padded pages; other routes refuse before arm. No broadened route is included in this repair.",
+    "sha256": "d8cd3443ad78724061ca12d5fc8537d75bcd46f86c6fd9d62a71de765c970a36"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "b3.row40.kv_misdirect.cross_block",
+    "window": "w91",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Frozen predictor omitted live strided-cache restriction. Existing provider explicitly supports only integer token-post on reviewed padded pages; other routes refuse before arm. No broadened route is included in this repair.",
+    "sha256": "369d7e5ec05570cbf818b79ca905d1ffda4e2138f3e5f5402f96d754f2bbda58"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "generic.kv.bitflip_exponent",
+    "window": "w94",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Both ranks reject B3_KV_STRIDED_ROUTE_UNREVIEWED before writes; frozen predictor omitted the generic KV adapter stride contract. Native V-tail physical-slot repair does not qualify generic KV.",
+    "sha256": "da0c57485f5340d5a4c284cded25be4eb47dd0807537523fc40912d45e86c6a3"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "generic.kv.bitflip_sign",
+    "window": "w94",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Both ranks reject B3_KV_STRIDED_ROUTE_UNREVIEWED before writes; frozen predictor omitted the generic KV adapter stride contract. Native V-tail physical-slot repair does not qualify generic KV.",
+    "sha256": "460e0686d38c6b3d151845d923066fb777db54dfda08a0af81cf97c89c0dabe8"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "generic.kv.nan",
+    "window": "w94",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Both ranks reject B3_KV_STRIDED_ROUTE_UNREVIEWED before writes; frozen predictor omitted the generic KV adapter stride contract. Native V-tail physical-slot repair does not qualify generic KV.",
+    "sha256": "1d392f239cc2887faa6251d6800c86d6f86b4ef777df7f489239c177003d925a"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "generic.kv.precision",
+    "window": "w94",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Both ranks reject B3_KV_STRIDED_ROUTE_UNREVIEWED before writes; frozen predictor omitted the generic KV adapter stride contract. Native V-tail physical-slot repair does not qualify generic KV.",
+    "sha256": "8345d1894e53d9155688dc3e52a6071bf4ba57e018a53f9269d7dc444d30f323"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "generic.kv.random",
+    "window": "w94",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Both ranks reject B3_KV_STRIDED_ROUTE_UNREVIEWED before writes; frozen predictor omitted the generic KV adapter stride contract. Native V-tail physical-slot repair does not qualify generic KV.",
+    "sha256": "77536eb858b4a7e2ff034969eb1a40dc64fcd11b020c8ee7138364467a6dd1ea"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "generic.kv.zero",
+    "window": "w94",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Both ranks reject B3_KV_STRIDED_ROUTE_UNREVIEWED before writes; frozen predictor omitted the generic KV adapter stride contract. Native V-tail physical-slot repair does not qualify generic KV.",
+    "sha256": "9ce873327af8b19d0fbe3a8bc31b40b7c289e044ea09432e1f6ec27cca0e75d3"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "b3.row23.nonfinite_projection",
+    "window": "w91",
+    "rank_evidence": true,
+    "outcome": "REFUSED_BEFORE_ARM",
+    "cause": "component_specification",
+    "detail": "Frozen deployment omitted max_num_seqs and marked this path open without its live single-request configuration predicate. Actual fixed all-variant deployment uses max_num_seqs=8 and correctly refuses M2_LAST_PROJECTION_SINGLE_REQUEST_REQUIRED before writes. Preserve prediction discrepancy; do not broaden gate.",
+    "sha256": "07b8656df318e99fd1b8d9800099959dc6ad97843bb04f74819e44ac76a69f3a"
+  },
+  {
+    "combination": "glm-qwen4",
+    "variant": "b3.row41.kv_tail_corruption",
+    "window": "w91",
+    "rank_evidence": false,
+    "outcome": "UNRESOLVED",
+    "cause": null,
+    "detail": "Both Workers raised at runtime.py:797: whole-cache view on physically strided V pages. Engine exited, so restoration is unproven. Slot-view repair 790a59388 and exact dependency pins a409dac8 are pending live retry.",
+    "sha256": "fd8b27024ed58e4d93b9458c67643e52db60c5b859974b2711063738abca9b84"
+  }
+]

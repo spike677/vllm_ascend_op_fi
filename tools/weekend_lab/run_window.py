@@ -54,7 +54,8 @@ def run():
     assert all(valid(y) for y in [warm]+refs)
     base=refs[0];stable=all(y==base for y in refs)
     save('pre-arm',dict(stable=stable,criterion='bitwise' if stable else 'observed_fluctuation_function_check',surface='API choices with logprobs',qualification_granted=False))
-    for mode in ['control','value','key','compressed','raw','ssm','conv','router']:
+    modes=['control','router'] if name.endswith('-router') else ['control','value','key','compressed','raw','ssm','conv','router']
+    for mode in modes:
         a=audit()
         installed=rpc('blue_state',mode);save(mode+'-arm',installed)
         boots={str(r['rank']):r['boot'] for r in installed}

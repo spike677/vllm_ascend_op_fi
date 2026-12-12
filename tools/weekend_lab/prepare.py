@@ -34,7 +34,7 @@ def plan(name,w):
     cmd[2:2]=['--cidfile',path+'/container.id']
     cmd[next(i for i,v in enumerate(cmd) if v.endswith(':/evidence'))]=path+':/evidence'
     cmd[next(i for i,v in enumerate(cmd) if v.endswith(':/candidate:ro'))]='/home/dcat-q38-full-20261201/p3-core-misdirect-effect-20261212-daily-install-r3/candidate:/candidate:ro'
-    port={'dcat-blue-q4-1212-s2':'19633','dcat-blue-glm-1212-g2':'19634'}.get(name,'19632')
+    port={'dcat-blue-glm-1212-g3':'19642','dcat-blue-q4-1212-router':'19641','dcat-blue-q4-1212-s2':'19633','dcat-blue-glm-1212-g2':'19634'}.get(name,'19632')
     cmd[cmd.index('--port')+1]=port
     files['launch.sh']=files['launch.sh'].replace(b'DCAT_B3_PORT=19596',b'DCAT_B3_PORT='+port.encode()).replace(b'exec python -P -m dcatpfi_tools.b3_serve',b'export PYTHONPATH=/evidence:${PYTHONPATH:-}\nexec python -P -m blue_server --blue-state-trial')
     files['launch.json']=json.dumps(cmd,indent=2).encode()

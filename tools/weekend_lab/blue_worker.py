@@ -132,7 +132,7 @@ class Trial:
         x=old(obj,*a,**kw)
         if not self.target('router',obj):return x
         assert x.is_floating_point() and x.ndim==2
-        if not hasattr(self,'expert'):
+        if 'expert' not in vars(self):
             self.expert=obj.routed_experts
             self.pin(self.expert.quant_method,'apply',self.dispatch)
         before=info(x)
@@ -147,7 +147,7 @@ class Trial:
             self.note('dispatch',indices=info(kw['topk_ids']),weights=info(kw['topk_weights']),
                 routed=info(ret.routed_out),rows=int(kw['x'].shape[0]))
         return ret
-    def expert(self,old,obj,*a,**kw):
+    def observe_expert(self,old,obj,*a,**kw):
         if obj is not getattr(self,'expert',None):return old(obj,*a,**kw)
         ret=old(obj,*a,**kw)
         if old.__name__=='_select_experts':
@@ -155,7 +155,7 @@ class Trial:
             self.note('topk',scores=info(kw['router_logits']),ids=seq(i[0]),indices=info(i),weights=info(w))
         else:
             import torch
-            self.note('routed',reader=type(obj.quant_method).__name__,output=info(ret) if torch.is_tensor(ret) else str(type(ret)))
+            self.note('routed',reader=type(obj.quant_method).__name__,output=info(ret if torch.is_tensor(ret) else ret[0]))
         return ret
     def install(self):
         from vllm_ascend.attention.gdn import AscendGatedDeltaNetAttention as G
@@ -178,7 +178,7 @@ class Trial:
         self.pin(I,'_select',self.select)
         self.pin(A,'_dispatch_qsa',self.main)
         for k in ('_compute_router_logits','_apply_router_linear'):self.pin(R,k,self.gate)
-        for k in ('_select_experts','forward_impl'):self.pin(E,k,self.expert)
+        for k in ('_select_experts','forward_impl'):self.pin(E,k,self.observe_expert)
 
 class BlueExtension(B3Extension):
     def _b3_runtime(self):

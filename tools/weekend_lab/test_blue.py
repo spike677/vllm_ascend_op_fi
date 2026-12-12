@@ -5,6 +5,24 @@ from prepare import sample,plan,ROOT
 from lab_sampler import FILES
 
 class TestPackage(unittest.TestCase):
+    def test_join(self):
+        from score_extension import joined,diagnose
+        rows=[dict(internal_name=str(i),state='EXPECTED_CLOSED') for i in range(4)]
+        results=[dict(internal_name=str(i),prediction='EXPECTED_CLOSED',outcome=s,applied=1,consumed=1,changed=True,reset=True)
+                 for i,s in enumerate(['PASSED','FAILED','REFUSED_BEFORE_ARM'])]
+        observations=joined(rows,[dict(rows=results)])
+        self.assertEqual(diagnose(observations),dict(diagnostic_denominator=2,false_refusals=['0'],
+            failed_after_hit=['1'],stopped_before_write=['2'],incomplete=['3']))
+        with self.assertRaises(AssertionError):joined(rows,[dict(rows=results)]*2)
+    def test_tampered_control(self):
+        from review_q4 import check_steps
+        from archive import BASE
+        path=BASE/'dcat-blue-q4-1212-s1/control-events.json'
+        if not path.exists():self.skipTest('private control trace not mounted')
+        events=json.loads(path.read_bytes())[0]['events']
+        check_steps(events)
+        next(x for x in events if x['kind']=='gbsa')['slots'][0]+=1
+        with self.assertRaises(AssertionError):check_steps(events)
     def test_dedicated(self):
         self.assertRaises(ValueError,verify,None,{},'','')
         for model in ('v2lite','glm'):
@@ -30,6 +48,25 @@ class TestPackage(unittest.TestCase):
                 if k.endswith('.py'):compile(v,k,'exec')
             self.assertIn(b'DCAT_B3_PORT=19632',f['launch.sh'])
             self.assertEqual([s for s in json.loads(f['launch.json']) if s.startswith('/dev/davinci') and s[-1].isdigit()],['/dev/davinci2','/dev/davinci5'])
+    def test_dispatcher(self):
+        import ast,types,sys,inspect
+        from unittest.mock import patch
+        from lab_sampler import resolve
+        path=ROOT.parents[1]/'.codex-tmp/p3-static-src-20261210/qwen4/vllm/triton_utils/dispatcher.py'
+        module=types.ModuleType('vllm.triton_utils.dispatcher')
+        module.__file__=str(path)
+        tree=ast.parse(path.read_bytes())
+        tree.body=[x for x in tree.body if getattr(x,'name','') in ('KernelOverride','_kernel_arg_names')]
+        module.__dict__.update(inspect=inspect,Any=object,Callable=__import__('typing').Callable)
+        with patch.dict(sys.modules,{module.__name__:module}):
+            exec(compile(tree,str(path),'exec'),vars(module))
+            impl=lambda x:x+1
+            fn=module.KernelOverride(lambda x:x,impl)
+            self.assertIs(resolve(fn),impl)
+            self.assertEqual(fn(6),7)
+            fn.func=lambda x:x
+            self.assertRaises(AssertionError,resolve,fn)
+            self.assertRaises(AssertionError,resolve,object())
     def test_sampling_sources(self):
         for k,v in FILES.items():
             path=ROOT.parents[1]/'.codex-tmp/p3-static-src-20261210/qwen4'/k

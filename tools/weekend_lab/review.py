@@ -1,11 +1,46 @@
 """Offline independent check. Never reissues a failed attempt."""
 import sys,hashlib,json
 from archive import BASE,ROOT,sha
-sys.path.insert(0,str(ROOT/'.codex-tmp/contracts-candidates/p3-core-misdirect-effect-20261212/source'))
+import types
+candidate=ROOT/'.codex-tmp/contracts-candidates/p3-core-misdirect-effect-20261212'
+source=candidate/'source'
+manifest=candidate/'source-manifest.json'
+assert sha(manifest.read_bytes())=='066ea045d627f3d537f6eddd10940bf46ce40b6455b256f1c98199abb5106a6e'
+for f,h in json.loads(manifest.read_bytes()).items():assert sha((source/f).read_bytes())==h,f
+for pkg in ('fault_injection','dcatpfi_tools'):
+    assert pkg not in sys.modules
+    module=types.ModuleType(pkg);module.__path__=[str(source/pkg)]
+    sys.modules[pkg]=module
+sys.path.insert(0,str(source))
 from review_p3_live import review_cleanup,review_positions,output_effect
 from p3_live_checks import audit_members
 from independent_weekend_matrix import P,matrix
 def load(p):return json.loads(p.read_bytes())
+def automatic(root,x,n,members):
+    # Exception receipts omit the request-state reset token. Recheck the
+    # observable clean/output boundary without manufacturing a reset proof.
+    from dcatpfi_tools.b3_window_recovery import calibrate,assess
+    from dcatpfi_tools.b3_window_validation import identity
+    from dcatpfi_tools.b3_validation_requests import ValidationRequests
+    from p3_live_checks import physical_recovery
+    v=x['verification'];c=v['cleanup']
+    assert x['exit_code']==4 and x['service_healthy'] and x['recovery_proven']
+    assert c['exit_code']==0 and sorted(r['rank'] for r in c['ranks'])==list(members)
+    assert all(r['ok'] and r['value']['restored'] for r in c['ranks'])
+    audit_members(v['audit']['ranks'],members)
+    plan=ValidationRequests(root/'validation.json',sha((root/'validation.json').read_bytes()),None).plan(n)
+    key=identity(plan,types.SimpleNamespace(members=members,catalogue=load(root/'bootstrap.json')['ranks']))
+    envelope=v['calibration']
+    assert calibrate(envelope['warmup'],envelope['baselines'],key,members)==envelope
+    assert v['baseline']==envelope['baselines'][0]
+    check=assess(v['restored'],envelope,key,members,phase='restored')
+    assert check['passed']
+    ranks=x['trial_statuses'] or [dict(rank=r['rank'],value=r['value']['final']) for r in c['ranks']]
+    assert sorted(r['rank'] for r in ranks)==list(members)
+    assert all(r['value']['recipe']['name']==n for r in ranks)
+    physical_recovery(dict(exit_code=x['exit_code'],cleanup=c),ranks[0]['value']['recipe']['kind'],members)
+    return [r['value'].get('failure') for r in ranks]
+
 def review(label):
     root=BASE/('dcat-blue-'+label)
     hashes=load(root/'SHA256SUMS.json')
@@ -36,6 +71,10 @@ def review(label):
         assert not x.get('qualification_granted') and not x.get('cache_hit')
         if x.get('state_unchanged') is True and x['exit_code'] and not positions and not x.get('recovery_required'):
             data['outcome']='REFUSED_BEFORE_ARM';continue
+        if x.get('automatic_clean'):
+            causes=automatic(root,x,n,members)
+            data.update(outcome='FAILED',rank_failure=causes,clean_audit_and_output=True,reset=None)
+            continue
         if (x.get('cleanup') or {}).get('exit_code')!=0:continue
         ranks=x['inject']['ranks']
         assert sorted(r['rank'] for r in ranks)==[0,1]

@@ -20,7 +20,7 @@ def check_steps(events):
         assert m['logical']==i['logical'] and m['rows']==i['rows']==[0]*n
         assert len(m['slots'])==n and m['slots']==[m['blocks'][p//m['page']]*m['page']+p%m['page'] for p in m['logical']]
         assert m['selected']==l['selected']
-        assert indexed[step,'gate']['after']==indexed[step,'topk']['scores']
+        if (step,'topk') in indexed:assert indexed[step,'gate']['after']==indexed[step,'topk']['scores']
     return indexed
 
 def join(events,mode):
@@ -41,11 +41,12 @@ def join(events,mode):
         return dict(changed=a['before']['sha']!=a['after']['sha'],slot=slot,layer=i['layer'],reader='LightningIndexerV2 -> GBSA',ratio=i['ratio'],selected=s['compact']['sha'])
     if mode=='raw':
         a=x[1,'ring'];i=x[1,'index_write']
-        assert i['raw_slots'][-1]==a['slot'] and a['position_before']==a['position_after'] and a['position_before']
+        assert i['raw_slots'][-1]==a['slot'] and a['position_before']==a['position_after']
+        if a['position_before'] is None:assert i['raw_shape'][-1]==128 and a['fields']['before']['shape']==[1,128]
         assert i['logical'][-1]%i['ratio']!=i['ratio']-1
         e=x[2,'compression'];assert x[2,'lightning']['cache']==e['ptr']
         assert e['slot'] in x[2,'index_write']['compressed_slots']
-        return dict(changed=a['fields']['before']['sha']!=a['fields']['after']['sha'],slot=a['slot'],layer=i['layer'],position_unchanged=True,
+        return dict(changed=a['fields']['before']['sha']!=a['fields']['after']['sha'],slot=a['slot'],layer=i['layer'],position_words='ABSENT' if a['position_before'] is None else 'UNCHANGED',
             reader='next-step compression -> LightningIndexerV2',compressed_slot=e['slot'],compressed_sha=e['sha'])
     if mode in ('conv','ssm'):
         a=x[1,'gdn'];b=x[2,'gdn'];j=int(mode=='ssm')

@@ -1,0 +1,244 @@
+{
+  "label": "q4-1212-s2",
+  "manifest": "dcd7ae7b32a368402880a3cb472852ead4906029163ff82cfa790d5f8c03ca89",
+  "state": {
+    "phase": "FINISHED",
+    "elapsed": 647.18990300101,
+    "closed": true
+  },
+  "modes": [
+    {
+      "mode": "control",
+      "api_ok": true,
+      "exact": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": false,
+          "control": true
+        },
+        {
+          "rank": 1,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": false,
+          "control": true
+        }
+      ]
+    },
+    {
+      "mode": "value",
+      "api_ok": true,
+      "exact": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "changed": true,
+          "layer": "language_model.model.layers.3.self_attn.attn",
+          "reader": "QSA._dispatch_qsa/GBSA",
+          "slot": 4630,
+          "writer": "do_kv_cache_update",
+          "consumer_output": "66f0a5a2b4103a13550b48d669eec9ce2d46ca1497f83c35a2e190ac26c51d38"
+        },
+        {
+          "rank": 1,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "changed": true,
+          "layer": "language_model.model.layers.3.self_attn.attn",
+          "reader": "QSA._dispatch_qsa/GBSA",
+          "slot": 4630,
+          "writer": "do_kv_cache_update",
+          "consumer_output": "ccf7cf58ae7dbf173d82e790b05b49225202d8f0007fdf3c30c4b6bd71f47d61"
+        }
+      ]
+    },
+    {
+      "mode": "key",
+      "api_ok": true,
+      "exact": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "changed": true,
+          "layer": "language_model.model.layers.3.self_attn.attn",
+          "reader": "QSA._dispatch_qsa/GBSA",
+          "slot": 4630,
+          "writer": "do_kv_cache_update",
+          "consumer_output": "c78c6154b32a06e86c8abe3cd6140c7845d2842bf13798c11eb6b36e99fcc0b3"
+        },
+        {
+          "rank": 1,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "changed": true,
+          "layer": "language_model.model.layers.3.self_attn.attn",
+          "reader": "QSA._dispatch_qsa/GBSA",
+          "slot": 4630,
+          "writer": "do_kv_cache_update",
+          "consumer_output": "660a558cd8df1e29a0720b09a336f0c48c10670217c96b0cb8a0c172ce8ee9b5"
+        }
+      ]
+    },
+    {
+      "mode": "compressed",
+      "api_ok": true,
+      "exact": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "changed": true,
+          "slot": 576,
+          "layer": "language_model.model.layers.3.self_attn.indexer.raw_key_cache",
+          "reader": "LightningIndexerV2 -> GBSA",
+          "ratio": 4,
+          "selected": "d0b3f3bae57fd61cb64369df38fe5172a6877e5df723630b2fb503356c14fc9a",
+          "selection_differs_from_control": true
+        },
+        {
+          "rank": 1,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "changed": true,
+          "slot": 576,
+          "layer": "language_model.model.layers.3.self_attn.indexer.raw_key_cache",
+          "reader": "LightningIndexerV2 -> GBSA",
+          "ratio": 4,
+          "selected": "d0b3f3bae57fd61cb64369df38fe5172a6877e5df723630b2fb503356c14fc9a",
+          "selection_differs_from_control": true
+        }
+      ]
+    },
+    {
+      "mode": "raw",
+      "api_ok": true,
+      "exact": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "changed": true,
+          "slot": 6,
+          "layer": "language_model.model.layers.3.self_attn.indexer.raw_key_cache",
+          "position_words": "ABSENT",
+          "reader": "next-step compression -> LightningIndexerV2",
+          "compressed_slot": 1157,
+          "compressed_sha": "2be80f5da40de71bd65016bc9cb34bc8da128496743a57e443ea2a657dd27a64"
+        },
+        {
+          "rank": 1,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "changed": true,
+          "slot": 6,
+          "layer": "language_model.model.layers.3.self_attn.indexer.raw_key_cache",
+          "position_words": "ABSENT",
+          "reader": "next-step compression -> LightningIndexerV2",
+          "compressed_slot": 1157,
+          "compressed_sha": "2be80f5da40de71bd65016bc9cb34bc8da128496743a57e443ea2a657dd27a64"
+        }
+      ]
+    },
+    {
+      "mode": "conv",
+      "api_ok": true,
+      "exact": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "changed": true,
+          "slot": 5,
+          "layer": "language_model.model.layers.0.linear_attn",
+          "reader": "GDN._forward_core decode",
+          "after": "0dcf36967b9899ea70cc098fe800acf391bddbeea6a4e7cddc12d7b93aef18ea",
+          "output": "057a6817cf84cf76c0ce50dc49ad7a8402cea0e30948fc60b3f33677231eb729"
+        },
+        {
+          "rank": 1,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "changed": true,
+          "slot": 5,
+          "layer": "language_model.model.layers.0.linear_attn",
+          "reader": "GDN._forward_core decode",
+          "after": "a65bd8801b7b7e39dd7ef1090b8a8ced3a25e2435d883fe220ed4e7fe009fd42",
+          "output": "a5039c9e4bb36fb1f510fef910504830f0e70f160c1c6e4707bee6277e00917a"
+        }
+      ]
+    },
+    {
+      "mode": "ssm",
+      "api_ok": true,
+      "exact": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "changed": true,
+          "slot": 5,
+          "layer": "language_model.model.layers.0.linear_attn",
+          "reader": "GDN._forward_core decode",
+          "after": "a329a611d7883f4eccebaf3b3e307f8f3e2682bacf43aa10186eeaa6632e9d63",
+          "output": "1dd299099f4935ace37495d37fc2f1e10f5c845e1c5a9e8271edff7b80e2fc6d"
+        },
+        {
+          "rank": 1,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "changed": true,
+          "slot": 5,
+          "layer": "language_model.model.layers.0.linear_attn",
+          "reader": "GDN._forward_core decode",
+          "after": "3d12529f3017c2f30a53e8186ed7f0ad8c5303b7a062db2e4a1630b260005622",
+          "output": "2194353a8b9f378a1fba8f9f0aa88bdb6b99ad7e597b757da1b7130159edb76a"
+        }
+      ]
+    },
+    {
+      "mode": "router",
+      "api_ok": true,
+      "exact": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "unresolved": "KeyError:(1, 'topk')"
+        },
+        {
+          "rank": 1,
+          "verified_views": 101,
+          "steps": 39,
+          "wrote": true,
+          "unresolved": "KeyError:(1, 'topk')"
+        }
+      ]
+    }
+  ],
+  "qualification_granted": false
+}

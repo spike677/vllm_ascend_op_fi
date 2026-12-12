@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-12T16:24:33.860198+08:00",
+  "updated_at": "2026-12-12T16:41:02.894155+08:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -2215,7 +2215,7 @@
       "UNRESOLVED": 0
     }
   },
-  "current_window": "dcat-blue-q4-1212-s2",
+  "current_window": "dcat-blue-glm-026-1212-t1",
   "report": "weekend-report-20261212.md",
   "extension": {
     "deadline": "2026-12-14T09:00:00+08:00",
@@ -2235,12 +2235,12 @@
         "rebuild": 1
       },
       "router": {
-        "retry": 1,
+        "retry": 0,
         "rebuild": 1
       },
       "glm_sampling": {
         "retry": 0,
-        "rebuild": 1
+        "rebuild": 0
       },
       "diagnostic": {
         "retry": 1,
@@ -2273,8 +2273,35 @@
       {
         "name": "dcat-blue-q4-1212-s2",
         "pid": 536669,
-        "stage": "starting",
-        "reason": "Three independent clean observations per original plan, actual GDN class binding, distinct port. No new product admission."
+        "stage": "FINISHED",
+        "reason": "6 verified joins and resets. Top-k capture missing in router.",
+        "closed": true,
+        "seconds": 647.2,
+        "manifest": "dcd7ae7b32a368402880a3cb472852ead4906029163ff82cfa790d5f8c03ca89"
+      },
+      {
+        "name": "dcat-blue-glm-1212-g2",
+        "pid": 614073,
+        "stage": "FAILED",
+        "closed": true,
+        "seconds": 236.4,
+        "manifest": "a0e7b75400db11c3047b05c1e0e713ffe36d4b6d063310782fb28a812118e12d",
+        "reason": "KernelOverride lookup failed before trial."
+      },
+      {
+        "name": "dcat-blue-v2lite-026-1212-t1",
+        "pid": 641818,
+        "stage": "FINISHED",
+        "closed": true,
+        "seconds": 212.9,
+        "manifest": "fc4df9dbcf4c5fbbe62fdae41a4d2272db4fdb36c61e5a991bbe8417e17427ea",
+        "reason": "13 refused before arm, 2 armed without a write. Automatic clean and output verified."
+      },
+      {
+        "name": "dcat-blue-glm-026-1212-t1",
+        "pid": 667435,
+        "stage": "running",
+        "closed": false
       }
     ],
     "queue": {
@@ -2290,6 +2317,22 @@
         "qwen2-026-1212-t1",
         "qwen2-026-1212-t1-native"
       ]
-    }
+    },
+    "followups": [
+      {
+        "queue": "b",
+        "pid": 633288,
+        "after": "qwen2-026-1212-t1-native",
+        "label": "q4-1212-router",
+        "reason": "probe method shadowed pinned expert"
+      },
+      {
+        "queue": "c",
+        "pid": 662255,
+        "after": "q4-1212-router",
+        "label": "glm-1212-g3",
+        "reason": "bind dispatcher._impl with source and callable identity checks"
+      }
+    ]
   }
 }
