@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-12T19:57:50.032800+08:00",
+  "updated_at": "2026-12-12T20:21:19.573977+08:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -2215,7 +2215,7 @@
       "UNRESOLVED": 0
     }
   },
-  "current_window": "dcat-blue-qwen3-026-1212-activation-r2",
+  "current_window": null,
   "report": "weekend-report-20261212.md",
   "extension": {
     "deadline": "2026-12-14T09:00:00+08:00",
@@ -2538,9 +2538,11 @@
       {
         "name": "dcat-blue-qwen3-026-1212-activation-r2",
         "pid": 1955742,
-        "stage": "running",
-        "closed": false,
-        "reason": "Qwen3 7 项被拒的激活类单次复测，绑定已审查的 Qwen3Attention 类补丁。不改首轮。"
+        "stage": "FINISHED",
+        "closed": true,
+        "reason": "已核验 7 项各 2 rank × 28 处 Qwen3Attention 类补丁。5 项通过，NaN 和 zero 并非每处都引起新的值变化。复测预算用完。",
+        "seconds": 225.8,
+        "manifest": "005804d209fd76029b9afbdc8fc18ef477d68523630245e769cecc01c7313bd7"
       }
     ],
     "queue": {
@@ -2732,6 +2734,25 @@
       "forecast": "fbfbb49ec311c4d34c1bf5b81212957c1cb6a314b60c365605dcdc7e3262750a",
       "proof": "prospective-v4-v5.json",
       "qualification_granted": false
+    },
+    "post2_a5": {
+      "pid": 1983816,
+      "status": "PC_VERIFIED_RETIRED",
+      "s3": false,
+      "digest": "sha256:a163eeea83b58f0ceb35a7db17680af06941a54fbb4905ea0640ad46322d4226",
+      "image": "sha256:d123d58e4d98e17afc477c3b9af7fee549d0f23c4de6ab070bb8cfa8ce657c1b",
+      "free_before": 84892123136,
+      "free_after_pull": 57218625536,
+      "pull_seconds": 285.61,
+      "unpacked_bytes": 26803457689,
+      "devices": [],
+      "S1": "6/6 imports and 9 schemas",
+      "S2": {
+        "libdcat_postwrite.so": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+        "libb3_hccl_quant.so": "2d0480efea58bc42fff1fd28b6bd370ef289f35fb37d460c94097d3a9f445bb3"
+      },
+      "S3": null,
+      "free_after_cleanup": 84798189568
     }
   },
   "active_plan_sha256": "b69a6c6dd5c9360d608b3143bca5e3f0a67f7309de447809736e0ff4a9215975"

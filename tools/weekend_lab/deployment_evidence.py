@@ -112,7 +112,7 @@ def main():
                             'A3',read(pred)['model'],pred,gap='Missing .87 bare service and eight-worker runtime evidence'))
     for chip,key,folder in [('A2','947ea1f45331',OLD),('A3','a7ab08f1f7e8',P),('A5','a163eeea83b5',P)]:
         if not list(folder.glob('*'+key+'*s1*2-r1.json')):continue
-        rows.append(grouped(image('*'+key,folder),chip,None,gap='Stack check only; no model assigned'))
+        rows.append(grouped(image('*'+key,folder,'cann921-a5-s2.json' if chip=='A5' and (P/'cann921-a5-s2.json').exists() else None),chip,None,gap='Stack check only; no model assigned'))
     assert len({(r['image_id'],r['platform'],r['model']) for r in rows})==len(rows)
     out=dict(scope='Development snapshots. Three frozen prediction labels and five observation outcomes retained separately.',
              qualification_granted=False,rows=rows)

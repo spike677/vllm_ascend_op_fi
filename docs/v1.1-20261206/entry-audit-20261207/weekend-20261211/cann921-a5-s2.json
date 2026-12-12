@@ -1,0 +1,370 @@
+{
+  "schema": "dcat.native-build-readonly.v1",
+  "npu_verified": false,
+  "qualification_granted": false,
+  "model_loaded": false,
+  "commands": [
+    {
+      "args": [
+        "uname",
+        "-m"
+      ],
+      "returncode": 0,
+      "stdout": "aarch64\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "g++",
+        "--version"
+      ],
+      "returncode": 0,
+      "stdout": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "bash",
+        "-lc",
+        "command -v bisheng && bisheng --version"
+      ],
+      "returncode": 0,
+      "stdout": "/usr/local/Ascend/cann-9.2.1/bin/bisheng\n2026-10-23T10:55:39+08:00 clang version 15.0.5 (clang-5c68a1cb1231 flang-5c68a1cb1231)\nTarget: aarch64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/Ascend/cann-9.2.1/bin\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "bash",
+        "-lc",
+        "command -v ccec && ccec --version"
+      ],
+      "returncode": 0,
+      "stdout": "/usr/local/Ascend/cann-9.2.1/bin/ccec\n2026-10-23T10:55:39+08:00 clang version 15.0.5 (clang-5c68a1cb1231 flang-5c68a1cb1231)\nTarget: aarch64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/Ascend/cann-9.2.1/bin\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-pthread",
+        "-I/usr/local/Ascend/cann-9.2.1/include",
+        "/work/src/postwrite/test_bound_addresses.cpp",
+        "-o",
+        "/output/build/test_bound_addresses"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/output/build/test_bound_addresses"
+      ],
+      "returncode": 0,
+      "stdout": "{\"status\":\"PASS_CPU_EXISTING_LINKED_ADDRESSES_ONLY\",\"actual_npu_calls\":0}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-pthread",
+        "-I/usr/local/Ascend/cann-9.2.1/include",
+        "/work/src/postwrite/test_original_snapshot.cpp",
+        "-o",
+        "/output/build/test_original_snapshot"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/output/build/test_original_snapshot"
+      ],
+      "returncode": 0,
+      "stdout": "{\"status\":\"PASS_CPU_LEASE_ORIGINAL_DIAGNOSTIC\",\"npu_compute\":false}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-pthread",
+        "-I/usr/local/Ascend/cann-9.2.1/include",
+        "/work/src/postwrite/test_stream_regions.cpp",
+        "-o",
+        "/output/build/test_stream_regions"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/output/build/test_stream_regions"
+      ],
+      "returncode": 0,
+      "stdout": "{\"status\":\"PASS_CPU_STREAM_OBJECT_REGIONS\",\"actual_npu_calls\":0}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-pthread",
+        "-I/usr/local/Ascend/cann-9.2.1/include",
+        "-fPIC",
+        "-shared",
+        "/work/src/postwrite/postwrite.cpp",
+        "-L/usr/local/Ascend/cann-9.2.1/lib64",
+        "-lascendcl",
+        "-Wl,-soname,libdcat_postwrite.so",
+        "-o",
+        "/output/build/libdcat_postwrite.so"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-pthread",
+        "-I/usr/local/Ascend/cann-9.2.1/include",
+        "-fPIC",
+        "-shared",
+        "/work/src/hccl_quant.cpp",
+        "-L/usr/local/Ascend/cann-9.2.1/lib64",
+        "-lascendcl",
+        "-ldl",
+        "-o",
+        "/output/build/libb3_hccl_quant.so"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "nm",
+        "-D",
+        "--defined-only",
+        "/output/build/libdcat_postwrite.so"
+      ],
+      "returncode": 0,
+      "stdout": "0000000000003930 W _ZNSt12_Vector_baseImSaImEED1Ev\n0000000000003930 W _ZNSt12_Vector_baseImSaImEED2Ev\n0000000000003780 W _ZNSt12_Vector_baseItSaItEED1Ev\n0000000000003780 W _ZNSt12_Vector_baseItSaItEED2Ev\n00000000000037a0 W _ZNSt6vectorItSaItEE17_M_default_appendEm\n0000000000001d90 T dcat_pw_abi\n0000000000003150 T dcat_pw_apply\n0000000000002090 T dcat_pw_copy_original_v1\n00000000000023e0 T dcat_pw_copy_region_v2\n0000000000001e50 T dcat_pw_lease_byte_capacity\n0000000000001e40 T dcat_pw_lease_capacity\n0000000000001da0 T dcat_pw_linked_address_v1\n0000000000001fa0 T dcat_pw_live\n0000000000003120 T dcat_pw_open\n0000000000003130 T dcat_pw_open_stream_v2\n0000000000001e60 T dcat_pw_read_span\n0000000000002970 T dcat_pw_release\n0000000000002740 T dcat_pw_restore\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "readelf",
+        "-h",
+        "/output/build/libdcat_postwrite.so"
+      ],
+      "returncode": 0,
+      "stdout": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              DYN (Shared object file)\n  Machine:                           AArch64\n  Version:                           0x1\n  Entry point address:               0x0\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          27296 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         7\n  Size of section headers:           64 (bytes)\n  Number of section headers:         28\n  Section header string table index: 27\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/local/python3.12.16/bin/python",
+        "-I",
+        "-c",
+        "import ctypes,json,sys; l=ctypes.CDLL(sys.argv[1]); print(json.dumps({'symbols':[s for s in sys.argv[2:] if hasattr(l,s)],'functions_called':False}))",
+        "/output/build/libdcat_postwrite.so",
+        "dcat_pw_abi",
+        "dcat_pw_open",
+        "dcat_pw_apply",
+        "dcat_pw_restore",
+        "dcat_pw_release",
+        "dcat_pw_live",
+        "dcat_pw_open_stream_v2",
+        "dcat_pw_copy_region_v2"
+      ],
+      "returncode": 0,
+      "stdout": "{\"symbols\": [\"dcat_pw_abi\", \"dcat_pw_open\", \"dcat_pw_apply\", \"dcat_pw_restore\", \"dcat_pw_release\", \"dcat_pw_live\", \"dcat_pw_open_stream_v2\", \"dcat_pw_copy_region_v2\"], \"functions_called\": false}\nFailed to obtain the console log level. The possible causes are as follows:\n1. Different containers share the same device;\n2. Failed to open the character device when interacting with the OS kernel;\n3. Failed to obtain the number of devices.\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "nm",
+        "-D",
+        "--defined-only",
+        "/output/build/libb3_hccl_quant.so"
+      ],
+      "returncode": 0,
+      "stdout": "00000000000019f0 T HcclAllReduce\n0000000000001e40 W _ZNSt6vectorItSaItEE17_M_default_appendEm\n0000000000001e20 W _ZNSt6vectorItSaItEED1Ev\n0000000000001e20 W _ZNSt6vectorItSaItEED2Ev\n00000000000017c4 T b3_hccl_arm\n0000000000001924 T b3_hccl_buffer_bytes\n0000000000001940 T b3_hccl_changed\n0000000000001970 T b3_hccl_copy_quantized\n0000000000001880 T b3_hccl_disarm\n0000000000001960 T b3_hccl_error\n0000000000001950 T b3_hccl_scale\n0000000000001870 T b3_hccl_state\n0000000000001614 T b3_quant_bf16\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "readelf",
+        "-h",
+        "/output/build/libb3_hccl_quant.so"
+      ],
+      "returncode": 0,
+      "stdout": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              DYN (Shared object file)\n  Machine:                           AArch64\n  Version:                           0x1\n  Entry point address:               0x0\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          18280 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         7\n  Size of section headers:           64 (bytes)\n  Number of section headers:         28\n  Section header string table index: 27\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/local/python3.12.16/bin/python",
+        "-I",
+        "-c",
+        "import ctypes,json,sys; l=ctypes.CDLL(sys.argv[1]); print(json.dumps({'symbols':[s for s in sys.argv[2:] if hasattr(l,s)],'functions_called':False}))",
+        "/output/build/libb3_hccl_quant.so",
+        "b3_hccl_arm",
+        "b3_hccl_state",
+        "b3_hccl_buffer_bytes",
+        "b3_hccl_copy_quantized",
+        "b3_hccl_error",
+        "b3_hccl_changed",
+        "b3_hccl_scale",
+        "b3_hccl_disarm"
+      ],
+      "returncode": 0,
+      "stdout": "{\"symbols\": [\"b3_hccl_arm\", \"b3_hccl_state\", \"b3_hccl_buffer_bytes\", \"b3_hccl_copy_quantized\", \"b3_hccl_error\", \"b3_hccl_changed\", \"b3_hccl_scale\", \"b3_hccl_disarm\"], \"functions_called\": false}\nFailed to obtain the console log level. The possible causes are as follows:\n1. Different containers share the same device;\n2. Failed to open the character device when interacting with the OS kernel;\n3. Failed to obtain the number of devices.\n",
+      "stderr": ""
+    }
+  ],
+  "toolkit": "/usr/local/Ascend/cann-9.2.1",
+  "architecture": "aarch64",
+  "gcc": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "bisheng": "/usr/local/Ascend/cann-9.2.1/bin/bisheng\n2026-10-23T10:55:39+08:00 clang version 15.0.5 (clang-5c68a1cb1231 flang-5c68a1cb1231)\nTarget: aarch64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/Ascend/cann-9.2.1/bin\n",
+  "ccec": "/usr/local/Ascend/cann-9.2.1/bin/ccec\n2026-10-23T10:55:39+08:00 clang version 15.0.5 (clang-5c68a1cb1231 flang-5c68a1cb1231)\nTarget: aarch64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/Ascend/cann-9.2.1/bin\n",
+  "hccl_version_headers": [
+    {
+      "path": "/usr/local/Ascend/cann-9.2.1/aarch64-linux/include/version/hccl_version.h",
+      "sha256": "75a582fe9c0430d67e36f20aaa4b58119d1240c95cebbdd982d6fbccffe9f75a",
+      "text": "#ifndef HCCL_VERSION_H\n#define HCCL_VERSION_H\n\n#define HCCL_VERSION_STR \"9.2.1\"\n#define HCCL_MAJOR 9\n#define HCCL_MINOR 2\n#define HCCL_PATCH 1\n#define HCCL_PRERELEASE \"\"\n#define HCCL_VERSION_NUM ((9 * 10000000) + (2 * 100000) + (1 * 1000))\n#define HCCL_TIMESTAMP 0\n\n#endif /* HCCL_VERSION_H */\n"
+    }
+  ],
+  "toolkit_install_records": [
+    {
+      "path": "/usr/local/Ascend/cann-9.2.1/aarch64-linux/ascend_toolkit_install.info",
+      "sha256": "9961bd6d08464e61386b799e75f98f25106f8f5ac78dd5bfb0913cd03ef9930a",
+      "text": "package_name=Ascend-cann-toolkit\nversion=9.2.1\ninnerversion=V100R001C12SPC002B201\ncompatible_version=[V100R001C15],[V100R001C23],[V100R001C10],[V100R001C11],[V100R001C12]\narch=aarch64\nos=linux\npath=/usr/local/Ascend/cann-9.2.1\n"
+    }
+  ],
+  "source_files": {
+    "hccl_quant.cpp": "c3ffe10ccd34bbd7cf4a61d605aed975a0f2fb6bb298d0c0434dedbf265e3a5f",
+    "postwrite/postwrite.cpp": "06f908d2d46c9a0ac0af290d559ff75ec1eb1b5c9d5ffb1c784c20c077698ec2",
+    "postwrite/postwrite.h": "d5981e69442673bd0d6b1570eb53fb2ae1a5a29e2881bbbe4eff0253ebbeb68c",
+    "postwrite/test_bound_addresses.cpp": "85dbc7368f85634306ccbae9f9baa68c988463aea4befaa92b34d47d8db0d23f",
+    "postwrite/test_stream_regions.cpp": "ee4e1acfb596b1e6f31d59072b5d5c39ba0a2e36f30500e9843e2d99cd3d3b2f",
+    "postwrite/test_original_snapshot.cpp": "e527304e75c25ca827bac57eb1f2dd1de91a8a3bdd43fa4ba43efb3f4ae2ff7f"
+  },
+  "artifacts": {
+    "libdcat_postwrite.so": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+    "libb3_hccl_quant.so": "2d0480efea58bc42fff1fd28b6bd370ef289f35fb37d460c94097d3a9f445bb3"
+  },
+  "status": "COMPILE_AND_NO_DEVICE_CHECK_PASSED",
+  "seconds": 50.925212331989314,
+  "pc_verified": true,
+  "archive_sha256": "339050443c4d8b025d300e3a007566d795139fb79e7d1cbf89fbd3f384dd0d96",
+  "image_id": "sha256:d123d58e4d98e17afc477c3b9af7fee549d0f23c4de6ab070bb8cfa8ce657c1b",
+  "remote_directory": "/home/dcat-q38-full-20261201/weekend-20261211/cann921-a5-s2-r1",
+  "source_commit": "9b4701ebc56e655ed687b3a1ea9d69b648484c79",
+  "existing_image_deleted": false,
+  "symbol_probe": {
+    "devices": [],
+    "kernel_called": false,
+    "qualification_granted": false,
+    "modules": {
+      "torch": {
+        "path": "/usr/local/python3.12.16/lib/python3.12/site-packages/torch/__init__.py",
+        "sha256": "51c90fe34a7cf869517d1bab4cd114498790e169ec668f1a154c35ec64117a5e",
+        "device_type": null
+      },
+      "torch_npu": {
+        "path": "/usr/local/python3.12.16/lib/python3.12/site-packages/torch_npu/__init__.py",
+        "sha256": "322a9fd43cb381effe571ccd37307a4aadae52a7cd76075de7b4e2a7b38fac5d",
+        "device_type": null
+      },
+      "cann_ops_transformer": {
+        "path": "/usr/local/Ascend/ascend-toolkit/latest/python/site-packages/cann_ops_transformer/__init__.py",
+        "sha256": "cd60c29a125cfbf351c3f5a38529ca922aa93db9996721d947f3ffb532c2193d",
+        "device_type": null
+      },
+      "vllm_ascend._build_info": {
+        "path": "/vllm-workspace/vllm-ascend/vllm_ascend/_build_info.py",
+        "sha256": "400710a4a11d4920f95a73ac0af41a5e2f70bb2c5369c545c02cd4c48d209755",
+        "device_type": "A5"
+      }
+    },
+    "schemas": {
+      "cann_ops_transformer::sparse_flash_mla": {
+        "status": "SCHEMA_RESOLVED",
+        "signatures": {
+          "default": "cann_ops_transformer::sparse_flash_mla(Tensor q, *, Tensor? ori_kv=None, Tensor? cmp_kv=None, Tensor? ori_sparse_indices=None, Tensor? cmp_sparse_indices=None, Tensor? ori_block_table=None, Tensor? cmp_block_table=None, Tensor? cu_seqlens_q=None, Tensor? cu_seqlens_ori_kv=None, Tensor? cu_seqlens_cmp_kv=None, Tensor? seqused_q=None, Tensor? seqused_ori_kv=None, Tensor? seqused_cmp_kv=None, Tensor? cmp_residual_kv=None, Tensor? ori_topk_length=None, Tensor? cmp_topk_length=None, Tensor? sinks=None, Tensor? metadata=None, float softmax_scale=1., int cmp_ratio=1, int ori_mask_mode=0, int cmp_mask_mode=0, int ori_win_left=-1, int ori_win_right=-1, str layout_q=\"BSND\", str layout_kv=\"BSND\", int topk_value_mode=1, bool return_softmax_lse=False) -> (Tensor, Tensor)"
+        }
+      },
+      "cann_ops_transformer::sparse_flash_mla_metadata": {
+        "status": "SCHEMA_RESOLVED",
+        "signatures": {
+          "default": "cann_ops_transformer::sparse_flash_mla_metadata(int num_heads_q, int num_heads_kv, int head_dim, *, Tensor? cu_seqlens_q=None, Tensor? cu_seqlens_ori_kv=None, Tensor? cu_seqlens_cmp_kv=None, Tensor? seqused_q=None, Tensor? seqused_ori_kv=None, Tensor? seqused_cmp_kv=None, Tensor? cmp_residual_kv=None, Tensor? ori_topk_length=None, Tensor? cmp_topk_length=None, int? batch_size=None, int? max_seqlen_q=None, int? max_seqlen_ori_kv=None, int? max_seqlen_cmp_kv=None, int? ori_topk=None, int? cmp_topk=None, int? cmp_ratio=None, int? ori_mask_mode=None, int? cmp_mask_mode=None, int? ori_win_left=None, int? ori_win_right=None, str? layout_q=None, str? layout_kv=None, bool? has_ori_kv=None, bool? has_cmp_kv=None) -> Tensor"
+        }
+      },
+      "npu::npu_fused_infer_attention_score": {
+        "status": "SCHEMA_RESOLVED",
+        "signatures": {
+          "default": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+          "out": "npu::npu_fused_infer_attention_score.out(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False, Tensor? workspace=None, Tensor[] out) -> (Tensor, Tensor)"
+        }
+      },
+      "npu::npu_dynamic_block_quant": {
+        "status": "SCHEMA_RESOLVED",
+        "signatures": {
+          "default": "npu::npu_dynamic_block_quant(Tensor x, *, float min_scale=0., str round_mode=\"rint\", int dst_type=1, int row_block_size=1, int col_block_size=128, float dst_type_max=0.) -> (Tensor y, Tensor scale)"
+        }
+      },
+      "npu::npu_scatter_nd_update_": {
+        "status": "SCHEMA_RESOLVED",
+        "signatures": {
+          "default": "npu::npu_scatter_nd_update_(Tensor(a!) input, Tensor indices, Tensor updates) -> Tensor(a!)"
+        }
+      },
+      "npu::npu_interleave_rope": {
+        "status": "SCHEMA_RESOLVED",
+        "signatures": {
+          "default": "npu::npu_interleave_rope(Tensor x, Tensor cos, Tensor sin) -> Tensor"
+        }
+      },
+      "npu::npu_add_rms_norm": {
+        "status": "SCHEMA_RESOLVED",
+        "signatures": {
+          "default": "npu::npu_add_rms_norm(Tensor x1, Tensor x2, Tensor gamma, float epsilon=9.9999999999999995e-07) -> (Tensor, Tensor, Tensor)"
+        }
+      },
+      "npu::npu_quant_matmul": {
+        "status": "SCHEMA_RESOLVED",
+        "signatures": {
+          "default": "npu::npu_quant_matmul(Tensor x1, Tensor x2, Tensor scale, *, Tensor? offset=None, Tensor? pertoken_scale=None, Tensor? bias=None, int? output_dtype=None, int? x1_dtype=None, int? x2_dtype=None, int? pertoken_scale_dtype=None, int? scale_dtype=None, int[]? group_sizes=None, Tensor? y_scale=None) -> Tensor"
+        }
+      },
+      "npu::npu_moe_distribute_dispatch_v2": {
+        "status": "SCHEMA_RESOLVED",
+        "signatures": {
+          "default": "npu::npu_moe_distribute_dispatch_v2(Tensor x, Tensor expert_ids, str group_ep, int ep_world_size, int ep_rank_id, int moe_expert_num, *, Tensor? scales=None, Tensor? x_active_mask=None, Tensor? expert_scales=None, Tensor? elastic_info=None, Tensor? performance_info=None, str group_tp=\"\", int tp_world_size=0, int tp_rank_id=0, int expert_shard_type=0, int shared_expert_num=1, int shared_expert_rank_num=0, int quant_mode=0, int global_bs=0, int expert_token_nums_type=1, str comm_alg=\"\", int zero_expert_num=0, int copy_expert_num=0, int const_expert_num=0, int? y_dtype=None, int? x_dtype=None, int? scales_dtype=None) -> (Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, Tensor)"
+        }
+      }
+    }
+  }
+}
