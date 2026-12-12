@@ -1,0 +1,721 @@
+{
+  "scope": "Development snapshots. Three frozen prediction labels and five observation outcomes retained separately.",
+  "qualification_granted": false,
+  "rows": [
+    {
+      "image_id": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "digest": "sha256:7265a3a08bba26b9376a4d577015ac8d459675fb3c1eec89aef6d9a19ac219d9",
+      "S0": 25377,
+      "S1": {
+        "torch": "PASSED",
+        "torch_npu": "PASSED",
+        "transformers": "PASSED",
+        "vllm": "PASSED",
+        "vllm_ascend": "PASSED",
+        "plugins": "PASSED"
+      },
+      "S2": {
+        "postwrite": "PASSED"
+      },
+      "proofs": [
+        {
+          "path": "plan-v1.4-proposal-20261211/v0.26.0rc1-7265a3a08bba-r4-pc.json",
+          "sha256": "971169add62c78e31fc76acaf05d9e0d61fd5adae80300d710c74eedc12626bb"
+        },
+        {
+          "path": "plan-v1.4-proposal-20261211/v0.26.0rc1-7265a3a08bba-checks-r1.json",
+          "sha256": "10918052a09fe84e3099e262d5482b808efb7f583f19fd070ae905d2d08f5f7f"
+        }
+      ],
+      "free_after_cleanup": null,
+      "disk_gap": "No image-specific cleanup reading",
+      "platform": "A2",
+      "model": "glm",
+      "forecast": {
+        "proof": {
+          "path": "composition-predictions-v3-20261212/glm-026.json",
+          "sha256": "4719d87d06f2acd02130fe156b8b08daee5cad7455f4fc3d792c245ec8c533ad"
+        },
+        "states": {
+          "EXPECTED_OPEN": 36,
+          "EXPECTED_CLOSED": 31,
+          "DYNAMIC_BRANCH": 0
+        },
+        "unique_public": 65
+      },
+      "S3": {
+        "proof": {
+          "path": "weekend-20261211/glm-026-v3-score.json",
+          "sha256": "1d1dcafa5f73e4221e31cf246a598a876eab0474593e0419d6fac94087ffb0cd"
+        },
+        "first": {
+          "EXPECTED_OPEN": {
+            "PASSED": 17,
+            "FAILED": 16,
+            "REFUSED_BEFORE_ARM": 2,
+            "UNRESOLVED": 1,
+            "NOT_OBSERVED": 0
+          },
+          "EXPECTED_CLOSED": {
+            "PASSED": 0,
+            "FAILED": 0,
+            "REFUSED_BEFORE_ARM": 31,
+            "UNRESOLVED": 0,
+            "NOT_OBSERVED": 0
+          },
+          "DYNAMIC_BRANCH": {
+            "PASSED": 0,
+            "FAILED": 0,
+            "REFUSED_BEFORE_ARM": 0,
+            "UNRESOLVED": 0,
+            "NOT_OBSERVED": 0
+          }
+        }
+      },
+      "gap": "First attempts only; per-role follow-ups separate"
+    },
+    {
+      "image_id": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "digest": null,
+      "S0": null,
+      "S1": null,
+      "S2": {
+        "libdcat_postwrite.so": "COMPILE_AND_NO_DEVICE_CHECK_PASSED",
+        "libb3_hccl_quant.so": "COMPILE_AND_NO_DEVICE_CHECK_PASSED"
+      },
+      "proofs": [
+        {
+          "path": "weekend-20261211/cann93-s2.json",
+          "sha256": "7c68d11b6ba82934e6c9b651d66046e7d8897a1943a827a1901e2681d71b1b61"
+        }
+      ],
+      "free_after_cleanup": null,
+      "disk_gap": "Existing image retained",
+      "identity_gap": "Local image ID; no matched registry manifest in this batch",
+      "platform": "A2",
+      "model": "glm",
+      "forecast": {
+        "proof": {
+          "path": "composition-predictions-v3-20261212/glm-qwen4.json",
+          "sha256": "41c285e2b48165c8a9d6edc4a3f15bb6e4ee9431096301b1cadb48856ac23202"
+        },
+        "states": {
+          "EXPECTED_OPEN": 35,
+          "EXPECTED_CLOSED": 32,
+          "DYNAMIC_BRANCH": 0
+        },
+        "unique_public": 65
+      },
+      "S3": {
+        "proof": {
+          "path": "weekend-20261211/glm-qwen4-v3-score.json",
+          "sha256": "a1f9d90196ccfefee415a5274c66817b69e39c2bbffb8e36357f7491751ea5e2"
+        },
+        "first": {
+          "EXPECTED_OPEN": {
+            "PASSED": 15,
+            "FAILED": 5,
+            "REFUSED_BEFORE_ARM": 13,
+            "UNRESOLVED": 2,
+            "NOT_OBSERVED": 0
+          },
+          "EXPECTED_CLOSED": {
+            "PASSED": 0,
+            "FAILED": 0,
+            "REFUSED_BEFORE_ARM": 32,
+            "UNRESOLVED": 0,
+            "NOT_OBSERVED": 0
+          },
+          "DYNAMIC_BRANCH": {
+            "PASSED": 0,
+            "FAILED": 0,
+            "REFUSED_BEFORE_ARM": 0,
+            "UNRESOLVED": 0,
+            "NOT_OBSERVED": 0
+          }
+        }
+      },
+      "gap": "First attempts only; per-role follow-ups separate"
+    },
+    {
+      "image_id": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "digest": "sha256:7265a3a08bba26b9376a4d577015ac8d459675fb3c1eec89aef6d9a19ac219d9",
+      "S0": 25377,
+      "S1": {
+        "torch": "PASSED",
+        "torch_npu": "PASSED",
+        "transformers": "PASSED",
+        "vllm": "PASSED",
+        "vllm_ascend": "PASSED",
+        "plugins": "PASSED"
+      },
+      "S2": {
+        "postwrite": "PASSED"
+      },
+      "proofs": [
+        {
+          "path": "plan-v1.4-proposal-20261211/v0.26.0rc1-7265a3a08bba-r4-pc.json",
+          "sha256": "971169add62c78e31fc76acaf05d9e0d61fd5adae80300d710c74eedc12626bb"
+        },
+        {
+          "path": "plan-v1.4-proposal-20261211/v0.26.0rc1-7265a3a08bba-checks-r1.json",
+          "sha256": "10918052a09fe84e3099e262d5482b808efb7f583f19fd070ae905d2d08f5f7f"
+        }
+      ],
+      "free_after_cleanup": null,
+      "disk_gap": "No image-specific cleanup reading",
+      "platform": "A2",
+      "model": "v2lite",
+      "forecast": {
+        "proof": {
+          "path": "composition-predictions-v3-20261212/v2lite-026.json",
+          "sha256": "027497f50a7b40eb9feb8cd8474106d4a70d192deb4f360fc6fe8401fe0c4c2f"
+        },
+        "states": {
+          "EXPECTED_OPEN": 36,
+          "EXPECTED_CLOSED": 31,
+          "DYNAMIC_BRANCH": 0
+        },
+        "unique_public": 65
+      },
+      "S3": {
+        "proof": {
+          "path": "weekend-20261211/v2lite-026-v3-score.json",
+          "sha256": "fce94fa69c7521da2e02f84f1cc30a4a0e570a08d6be0cec15f1e870a2a1babf"
+        },
+        "first": {
+          "EXPECTED_OPEN": {
+            "PASSED": 8,
+            "FAILED": 2,
+            "REFUSED_BEFORE_ARM": 25,
+            "UNRESOLVED": 1,
+            "NOT_OBSERVED": 0
+          },
+          "EXPECTED_CLOSED": {
+            "PASSED": 0,
+            "FAILED": 0,
+            "REFUSED_BEFORE_ARM": 31,
+            "UNRESOLVED": 0,
+            "NOT_OBSERVED": 0
+          },
+          "DYNAMIC_BRANCH": {
+            "PASSED": 0,
+            "FAILED": 0,
+            "REFUSED_BEFORE_ARM": 0,
+            "UNRESOLVED": 0,
+            "NOT_OBSERVED": 0
+          }
+        }
+      },
+      "gap": "First attempts only; per-role follow-ups separate"
+    },
+    {
+      "image_id": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "digest": null,
+      "S0": null,
+      "S1": null,
+      "S2": {
+        "libdcat_postwrite.so": "COMPILE_AND_NO_DEVICE_CHECK_PASSED",
+        "libb3_hccl_quant.so": "COMPILE_AND_NO_DEVICE_CHECK_PASSED"
+      },
+      "proofs": [
+        {
+          "path": "weekend-20261211/cann93-s2.json",
+          "sha256": "7c68d11b6ba82934e6c9b651d66046e7d8897a1943a827a1901e2681d71b1b61"
+        }
+      ],
+      "free_after_cleanup": null,
+      "disk_gap": "Existing image retained",
+      "identity_gap": "Local image ID; no matched registry manifest in this batch",
+      "platform": "A2",
+      "model": "v2lite",
+      "forecast": {
+        "proof": {
+          "path": "composition-predictions-v3-20261212/v2lite-qwen4.json",
+          "sha256": "1902cf74541a9c488523630c923abc4abdf75ba61cdf51e7090e554486cdcc37"
+        },
+        "states": {
+          "EXPECTED_OPEN": 35,
+          "EXPECTED_CLOSED": 32,
+          "DYNAMIC_BRANCH": 0
+        },
+        "unique_public": 65
+      },
+      "S3": {
+        "proof": {
+          "path": "weekend-20261211/v2lite-qwen4-v3-score.json",
+          "sha256": "acd51c672b61921ba214aa1da7d8aecf194a4bb17283d42fa240537037e1f47a"
+        },
+        "first": {
+          "EXPECTED_OPEN": {
+            "PASSED": 9,
+            "FAILED": 20,
+            "REFUSED_BEFORE_ARM": 6,
+            "UNRESOLVED": 0,
+            "NOT_OBSERVED": 0
+          },
+          "EXPECTED_CLOSED": {
+            "PASSED": 0,
+            "FAILED": 0,
+            "REFUSED_BEFORE_ARM": 32,
+            "UNRESOLVED": 0,
+            "NOT_OBSERVED": 0
+          },
+          "DYNAMIC_BRANCH": {
+            "PASSED": 0,
+            "FAILED": 0,
+            "REFUSED_BEFORE_ARM": 0,
+            "UNRESOLVED": 0,
+            "NOT_OBSERVED": 0
+          }
+        }
+      },
+      "gap": "First attempts only; per-role follow-ups separate"
+    },
+    {
+      "image_id": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "digest": "sha256:7265a3a08bba26b9376a4d577015ac8d459675fb3c1eec89aef6d9a19ac219d9",
+      "S0": 25377,
+      "S1": {
+        "torch": "PASSED",
+        "torch_npu": "PASSED",
+        "transformers": "PASSED",
+        "vllm": "PASSED",
+        "vllm_ascend": "PASSED",
+        "plugins": "PASSED"
+      },
+      "S2": {
+        "postwrite": "PASSED"
+      },
+      "proofs": [
+        {
+          "path": "plan-v1.4-proposal-20261211/v0.26.0rc1-7265a3a08bba-r4-pc.json",
+          "sha256": "971169add62c78e31fc76acaf05d9e0d61fd5adae80300d710c74eedc12626bb"
+        },
+        {
+          "path": "plan-v1.4-proposal-20261211/v0.26.0rc1-7265a3a08bba-checks-r1.json",
+          "sha256": "10918052a09fe84e3099e262d5482b808efb7f583f19fd070ae905d2d08f5f7f"
+        }
+      ],
+      "free_after_cleanup": null,
+      "disk_gap": "No image-specific cleanup reading",
+      "platform": "A2",
+      "model": "Qwen2.5-7B",
+      "forecast": {
+        "proof": {
+          "path": "weekend-20261211/holdout-qwen2-026-v4.json",
+          "sha256": "999c72ef0c78e6b3751faf449ff1cb25d7b784e18895fe4ecfd4ca479c9a90ed"
+        },
+        "states": {
+          "EXPECTED_OPEN": 36,
+          "EXPECTED_CLOSED": 31,
+          "DYNAMIC_BRANCH": 0
+        },
+        "unique_public": 65
+      },
+      "S3": {
+        "proof": {
+          "path": "weekend-20261211/weekend-independent-live.json",
+          "sha256": "2fab9f883320490a975a57e67c35c2765649367a7941fd7beb716ad1cc7b0420"
+        },
+        "first": {
+          "EXPECTED_OPEN": {
+            "PASSED": 32,
+            "FAILED": 4
+          },
+          "EXPECTED_CLOSED": {
+            "REFUSED_BEFORE_ARM": 26,
+            "FAILED": 4,
+            "PASSED": 1
+          },
+          "DYNAMIC_BRANCH": {}
+        }
+      },
+      "gap": "Only role trials"
+    },
+    {
+      "image_id": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "digest": "sha256:7265a3a08bba26b9376a4d577015ac8d459675fb3c1eec89aef6d9a19ac219d9",
+      "S0": 25377,
+      "S1": {
+        "torch": "PASSED",
+        "torch_npu": "PASSED",
+        "transformers": "PASSED",
+        "vllm": "PASSED",
+        "vllm_ascend": "PASSED",
+        "plugins": "PASSED"
+      },
+      "S2": {
+        "postwrite": "PASSED"
+      },
+      "proofs": [
+        {
+          "path": "plan-v1.4-proposal-20261211/v0.26.0rc1-7265a3a08bba-r4-pc.json",
+          "sha256": "971169add62c78e31fc76acaf05d9e0d61fd5adae80300d710c74eedc12626bb"
+        },
+        {
+          "path": "plan-v1.4-proposal-20261211/v0.26.0rc1-7265a3a08bba-checks-r1.json",
+          "sha256": "10918052a09fe84e3099e262d5482b808efb7f583f19fd070ae905d2d08f5f7f"
+        }
+      ],
+      "free_after_cleanup": null,
+      "disk_gap": "No image-specific cleanup reading",
+      "platform": "A2",
+      "model": "Qwen3-0.6B",
+      "forecast": {
+        "proof": {
+          "path": "weekend-20261211/holdout-qwen3-026-v5.json",
+          "sha256": "fbfbb49ec311c4d34c1bf5b81212957c1cb6a314b60c365605dcdc7e3262750a"
+        },
+        "states": {
+          "EXPECTED_OPEN": 32,
+          "EXPECTED_CLOSED": 35,
+          "DYNAMIC_BRANCH": 0
+        },
+        "unique_public": 65
+      },
+      "S3": {
+        "proof": {
+          "path": "weekend-20261211/prospective-v4-v5.json",
+          "sha256": "457cfe83c9779e7b840a2764d128fac445fb01713ce4d9e7d271f54eae05e51b"
+        },
+        "first": {
+          "EXPECTED_OPEN": {
+            "PASSED": 24,
+            "FAILED": 0,
+            "REFUSED_BEFORE_ARM": 8,
+            "UNRESOLVED": 0,
+            "NOT_OBSERVED": 0
+          },
+          "EXPECTED_CLOSED": {
+            "PASSED": 0,
+            "FAILED": 4,
+            "REFUSED_BEFORE_ARM": 31,
+            "UNRESOLVED": 0,
+            "NOT_OBSERVED": 0
+          },
+          "DYNAMIC_BRANCH": {
+            "PASSED": 0,
+            "FAILED": 0,
+            "REFUSED_BEFORE_ARM": 0,
+            "UNRESOLVED": 0,
+            "NOT_OBSERVED": 0
+          }
+        }
+      },
+      "gap": "Only role trials"
+    },
+    {
+      "image_id": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "digest": null,
+      "S0": null,
+      "S1": null,
+      "S2": {
+        "libdcat_postwrite.so": "COMPILE_AND_NO_DEVICE_CHECK_PASSED",
+        "libb3_hccl_quant.so": "COMPILE_AND_NO_DEVICE_CHECK_PASSED"
+      },
+      "proofs": [
+        {
+          "path": "weekend-20261211/cann93-s2.json",
+          "sha256": "7c68d11b6ba82934e6c9b651d66046e7d8897a1943a827a1901e2681d71b1b61"
+        }
+      ],
+      "free_after_cleanup": null,
+      "disk_gap": "Existing image retained",
+      "identity_gap": "Local image ID; no matched registry manifest in this batch",
+      "platform": "A2",
+      "model": "Qwen4",
+      "forecast": null,
+      "S3": {
+        "gdn-r2": {
+          "proof": {
+            "path": "weekend-20261211/q4-1212-product-gdn-r2-review.json",
+            "sha256": "260ddd558caa883f8590fd0b5e18127010fe12ec112aac9f993ef84bff1a0230"
+          },
+          "controller": "FINISHED",
+          "counts": {
+            "PASSED_ROLE_TRIAL": 2
+          }
+        },
+        "qsa-r1": {
+          "proof": {
+            "path": "weekend-20261211/q4-1212-product-qsa-r1-review.json",
+            "sha256": "ca8aeba2eae36b2a89bb585adb09fdaedc91a01dad3edd540012c6d0fe7d87d1"
+          },
+          "controller": "FAILED",
+          "counts": {
+            "PASSED_ROLE_TRIAL": 5
+          }
+        }
+      },
+      "gap": "Single-request engineering reset; no causal text change established",
+      "forecast_gap": "No independent frozen 67-row forecast for this tuple"
+    },
+    {
+      "image_id": "sha256:74224d25260decde6abdd26c6ebc383faadbaf792115631bdbe966793742c4db",
+      "digest": "sha256:61584d790fa3668e7c43f0eb50a3e3a86d94b3eed15bce5ac82391ed383df229",
+      "S0": 27365,
+      "S1": {
+        "torch": "PASSED",
+        "torch_npu": "PASSED",
+        "transformers": "PASSED",
+        "vllm": "PASSED",
+        "vllm_ascend": "PASSED",
+        "plugins": "PASSED"
+      },
+      "S2": {
+        "postwrite": "PASSED"
+      },
+      "proofs": [
+        {
+          "path": "weekend-20261211/v0.30.0-61584d790fa3-s0-r1-pc.json",
+          "sha256": "4ea45104f2568cfb9ffbb6b98281e122b0a1b69e35e2683742fb3d3141e31519"
+        },
+        {
+          "path": "weekend-20261211/v0.30.0-61584d790fa3-s12-r1.json",
+          "sha256": "769f7bcd88c11f0115e8ad49dfbb6df0763465a211b7d7f8abb5ee9466e529f4"
+        }
+      ],
+      "free_after_cleanup": null,
+      "disk_gap": "No image-specific cleanup reading",
+      "platform": "A2",
+      "model": "Qwen2.5-7B",
+      "forecast": null,
+      "S3": {
+        "proof": {
+          "path": "weekend-20261211/v1a-qwen25-r2-review.json",
+          "sha256": "fdb2ebce92e2fc576259ae319071de3a04220bf4c830dced27d618ccd84a04f9"
+        },
+        "representative": "FAILED_CONSUMER_UNPROVEN_i_OFFLINE_FIX_ONLY_k"
+      },
+      "gap": "V1 TP2 representative only",
+      "forecast_gap": "No independent frozen 67-row forecast for this tuple"
+    },
+    {
+      "image_id": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "digest": "sha256:2bb711fb505c388b03107fa032d2964389229f3701dd3ea02ae7e2257db77d75",
+      "S0": 27814,
+      "S1": {
+        "torch": "PASSED",
+        "torch_npu": "PASSED",
+        "transformers": "PASSED",
+        "vllm": "PASSED",
+        "vllm_ascend": "PASSED",
+        "plugins": "PASSED"
+      },
+      "S2": {
+        "postwrite": "PASSED"
+      },
+      "proofs": [
+        {
+          "path": "weekend-20261211/v0.32.0rc1-2bb711fb505c-s0-r1-pc.json",
+          "sha256": "1f1c866fd5d2916f0d77da5f69d574359afae811052bfa9cae4d96674043450c"
+        },
+        {
+          "path": "weekend-20261211/v0.32.0rc1-2bb711fb505c-s12-r1.json",
+          "sha256": "05a936bc4918c3df90d323b2547d5cde08ef2fc1e61ade9bc99848ea136544dd"
+        }
+      ],
+      "free_after_cleanup": null,
+      "disk_gap": "No image-specific cleanup reading",
+      "platform": "A2",
+      "model": "Qwen2.5-7B",
+      "forecast": null,
+      "S3": {
+        "proof": {
+          "path": "weekend-20261211/v1b-qwen25-r2-review.json",
+          "sha256": "0a9713d09073fdd8606cbf305d99714e6b4d505d7489aff98e7b07414d24aa69"
+        },
+        "representative": "PASSED_REPRESENTATIVE_k"
+      },
+      "gap": "V1 TP2 representative only",
+      "forecast_gap": "No independent frozen 67-row forecast for this tuple"
+    },
+    {
+      "image_id": "sha256:77aea90962507771cfaf5304c926ee3f3539907eb59d37edb560177e7e7b4033",
+      "digest": "sha256:fae1284bda31842e712d203964f4dcefea9afe4deab20c5c4f6ae7a41ab5968c",
+      "S0": 27511,
+      "S1": {
+        "torch": "PASSED",
+        "torch_npu": "PASSED",
+        "transformers": "PASSED",
+        "vllm": "PASSED",
+        "vllm_ascend": "PASSED",
+        "plugins": "PASSED"
+      },
+      "S2": {
+        "postwrite": "PASSED"
+      },
+      "proofs": [
+        {
+          "path": "weekend-20261211/v0.30.0-a3-fae1284bda31-s0-r1-pc.json",
+          "sha256": "b31154b1e355ef7959bce8ff017f76f2b3a6c2f698ff2a2fb2bec875bffdbd71"
+        },
+        {
+          "path": "weekend-20261211/v0.30.0-a3-fae1284bda31-s12-r1.json",
+          "sha256": "16303df349ace4f44940daf748d96cd8a324e1492fe9b5df9ef3cb06c7784f67"
+        }
+      ],
+      "free_after_cleanup": null,
+      "disk_gap": "No image-specific cleanup reading",
+      "platform": "A3",
+      "model": "DeepSeek-V4-Flash-0731-w8a8",
+      "forecast": {
+        "proof": {
+          "path": "weekend-20261211/official-v4-forecast-r1.json",
+          "sha256": "ef95798c2026522f17ce9f440d75bed2dcb65936816d58ca8b9be29fa182a3e6"
+        },
+        "states": {
+          "EXPECTED_OPEN": 2,
+          "EXPECTED_CLOSED": 65,
+          "DYNAMIC_BRANCH": 0
+        },
+        "unique_public": 65
+      },
+      "S3": null,
+      "gap": "Missing .87 bare service and eight-worker runtime evidence"
+    },
+    {
+      "image_id": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "digest": "sha256:ceeb43a7cc175e24e30d3c74e269b85e7efaf68b1ee55e5661db6e3e7d025517",
+      "S0": 27960,
+      "S1": {
+        "torch": "PASSED",
+        "torch_npu": "PASSED",
+        "transformers": "PASSED",
+        "vllm": "PASSED",
+        "vllm_ascend": "PASSED",
+        "plugins": "PASSED"
+      },
+      "S2": {
+        "postwrite": "PASSED",
+        "libdcat_postwrite.so": "COMPILE_AND_NO_DEVICE_CHECK_PASSED",
+        "libb3_hccl_quant.so": "COMPILE_AND_NO_DEVICE_CHECK_PASSED"
+      },
+      "proofs": [
+        {
+          "path": "weekend-20261211/v0.32.0rc1-a3-ceeb43a7cc17-s0-r1-pc.json",
+          "sha256": "9110e5dc9f86edd04304fcd16c03bb786b8a78c2a39d34855e9f85dd57bbd39e"
+        },
+        {
+          "path": "weekend-20261211/v0.32.0rc1-a3-ceeb43a7cc17-s12-r1.json",
+          "sha256": "bd639fe076a2c2a67ef43207c491c2ab52cfb19a81046670a019ff66e94041e2"
+        },
+        {
+          "path": "weekend-20261211/cann921-s2.json",
+          "sha256": "bbc7e59730fa9d907e5f25a6af372e3ffdb40ccb9772f503836290186c4ca049"
+        }
+      ],
+      "free_after_cleanup": [
+        {
+          "source": {
+            "path": "weekend-20261211/v0.32.0rc1-a3-ceeb43a7cc17-cleanup.json",
+            "sha256": "f6d154b6e85be986e6c217b1e3adf1e2702ba56eed711e22fadc243c6008e358"
+          },
+          "bytes": 87443607552
+        }
+      ],
+      "disk_gap": null,
+      "platform": "A3",
+      "model": "DeepSeek-V4.1-Flash-1017-w4a8",
+      "forecast": {
+        "proof": {
+          "path": "weekend-20261211/official-v41-forecast-r1.json",
+          "sha256": "19621e9b3c79045c7894667cf76ab9ae3ab2ebb1897c4c2b53ef59232ed69974"
+        },
+        "states": {
+          "EXPECTED_OPEN": 0,
+          "EXPECTED_CLOSED": 67,
+          "DYNAMIC_BRANCH": 0
+        },
+        "unique_public": 65
+      },
+      "S3": null,
+      "gap": "Missing .87 bare service and eight-worker runtime evidence"
+    },
+    {
+      "image_id": "sha256:53f366a5aefaf30ea5f1a2e32fd80c99a843daa65b1ea71c899159a838265bdd",
+      "digest": "sha256:947ea1f45331b9a4a933f127ce21c97285d0d95b7c8e56c5abe66ce74fbcd766",
+      "S0": 27366,
+      "S1": {
+        "torch": "PASSED",
+        "torch_npu": "PASSED",
+        "transformers": "PASSED",
+        "vllm": "PASSED",
+        "vllm_ascend": "PASSED",
+        "plugins": "PASSED"
+      },
+      "S2": {
+        "postwrite": "PASSED"
+      },
+      "proofs": [
+        {
+          "path": "plan-v1.4-proposal-20261211/v0.30.0.post2-947ea1f45331-weekend-s0-r1-pc.json",
+          "sha256": "b1466e2d85b944cfb00d97eb49c82b195b5d9697f9728b63aae29efa54ac0032"
+        },
+        {
+          "path": "plan-v1.4-proposal-20261211/v0.30.0.post2-947ea1f45331-weekend-s1s2-r1.json",
+          "sha256": "57ccebed81b044d46f8e3de1b39cfc4578f8011807c00d0f4e54e1f8b66b1daf"
+        }
+      ],
+      "free_after_cleanup": [
+        {
+          "source": {
+            "path": "plan-v1.4-proposal-20261211/v0.30.0.post2-947ea1f45331-cleanup.json",
+            "sha256": "9b818b1c9407592fca073118cb35929940060ab510fbe83a49ee5b585bd89548"
+          },
+          "bytes": 107171463168
+        }
+      ],
+      "disk_gap": null,
+      "platform": "A2",
+      "model": null,
+      "forecast": null,
+      "S3": null,
+      "gap": "Stack check only; no model assigned",
+      "forecast_gap": "No independent frozen 67-row forecast for this tuple"
+    },
+    {
+      "image_id": "sha256:c166fc9d54ac4445a75401cd8d18876a2f779dc0b910e69ac106177bb6c4c115",
+      "digest": "sha256:a7ab08f1f7e8c668f7a373789ba5de4476d37f68f95b26724a18b6eff768ce37",
+      "S0": 27512,
+      "S1": {
+        "torch": "PASSED",
+        "torch_npu": "PASSED",
+        "transformers": "PASSED",
+        "vllm": "PASSED",
+        "vllm_ascend": "PASSED",
+        "plugins": "PASSED"
+      },
+      "S2": {
+        "postwrite": "PASSED"
+      },
+      "proofs": [
+        {
+          "path": "weekend-20261211/v0.30.0.post2-a3-a7ab08f1f7e8-weekend-s0-r1-pc.json",
+          "sha256": "9a9b8b16e93dad96c3c12e364dabce84d2a20276ce543b865bcafbd979a46fa7"
+        },
+        {
+          "path": "weekend-20261211/v0.30.0.post2-a3-a7ab08f1f7e8-weekend-s1s2-r1.json",
+          "sha256": "25db6fab709759c6979f6c6923b22b9b75d5e1f6ca43961ab720ea5b18301874"
+        }
+      ],
+      "free_after_cleanup": [
+        {
+          "source": {
+            "path": "weekend-20261211/v0.30.0.post2-a3-a7ab08f1f7e8-cleanup.json",
+            "sha256": "f2316d129adb3104cda30d91972a1c428f78a97defdf6ce92b715365b58e80c2"
+          },
+          "bytes": 89443151872
+        }
+      ],
+      "disk_gap": null,
+      "platform": "A3",
+      "model": null,
+      "forecast": null,
+      "S3": null,
+      "gap": "Stack check only; no model assigned",
+      "forecast_gap": "No independent frozen 67-row forecast for this tuple"
+    }
+  ]
+}

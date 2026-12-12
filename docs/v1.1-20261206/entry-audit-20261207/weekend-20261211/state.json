@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-12T19:47:43.591468+08:00",
+  "updated_at": "2026-12-12T19:57:50.032800+08:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -2215,7 +2215,7 @@
       "UNRESOLVED": 0
     }
   },
-  "current_window": "dcat-blue-qwen3-026-1212-v5",
+  "current_window": "dcat-blue-qwen3-026-1212-activation-r2",
   "report": "weekend-report-20261212.md",
   "extension": {
     "deadline": "2026-12-14T09:00:00+08:00",
@@ -2520,9 +2520,27 @@
       {
         "name": "dcat-blue-qwen3-026-1212-v5",
         "pid": 1889637,
+        "stage": "FINISHED",
+        "closed": true,
+        "reason": "66 项已审，23 通过，39 改写前拒绝，4 失败。保留首次结果。第26行实机通过，另核对逐事件记录。",
+        "seconds": 363.2,
+        "manifest": "07475df8173df587e2e51767046dafb997aac82711be0c425c1483667c7ba00b"
+      },
+      {
+        "name": "dcat-blue-qwen3-026-1212-v5-native",
+        "pid": 1931532,
+        "stage": "FINISHED",
+        "closed": true,
+        "reason": "原生 HCCL 通过。清理审计通过，容器结束时 Python resource_tracker 发出回收信号量和共享内存提示，未据此宣称系统资源无残留。",
+        "seconds": 184.2,
+        "manifest": "32bbeba378eed491ccaafca6eeab2599196b5e80b8c1ef73a9cdcc790fadf040"
+      },
+      {
+        "name": "dcat-blue-qwen3-026-1212-activation-r2",
+        "pid": 1955742,
         "stage": "running",
         "closed": false,
-        "reason": "冻结 v5 的 Qwen3-0.6B 首次 66 项观测"
+        "reason": "Qwen3 7 项被拒的激活类单次复测，绑定已审查的 Qwen3Attention 类补丁。不改首轮。"
       }
     ],
     "queue": {
@@ -2687,6 +2705,32 @@
       "manifest": "a5d0a2a8f1ea9280e64ceca749e38d31857673fa662383e6d8ad2d0ed806da85",
       "trials": 7,
       "negative_replay_refused": 22,
+      "qualification_granted": false
+    },
+    "prospective_v5": {
+      "assessment": {
+        "matrix": {
+          "EXPECTED_OPEN": {
+            "REFUSED_BEFORE_ARM": 8,
+            "PASSED": 24
+          },
+          "EXPECTED_CLOSED": {
+            "REFUSED_BEFORE_ARM": 31,
+            "FAILED": 4
+          },
+          "DYNAMIC_BRANCH": {}
+        },
+        "excluded_shared_refusals": 31,
+        "correct": 24,
+        "denominator": 32,
+        "agreement": 0.75,
+        "causes": {
+          "implementation": 7,
+          "knowledge": 1
+        }
+      },
+      "forecast": "fbfbb49ec311c4d34c1bf5b81212957c1cb6a314b60c365605dcdc7e3262750a",
+      "proof": "prospective-v4-v5.json",
       "qualification_granted": false
     }
   },

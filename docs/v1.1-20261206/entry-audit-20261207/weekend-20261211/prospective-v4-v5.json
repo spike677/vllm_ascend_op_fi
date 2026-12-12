@@ -1,0 +1,2190 @@
+{
+  "forecast": "fbfbb49ec311c4d34c1bf5b81212957c1cb6a314b60c365605dcdc7e3262750a",
+  "first_attempt": true,
+  "qualification_granted": false,
+  "qwen2_v4": {
+    "matrix": {
+      "EXPECTED_OPEN": {
+        "PASSED": 32,
+        "FAILED": 4
+      },
+      "EXPECTED_CLOSED": {
+        "REFUSED_BEFORE_ARM": 26,
+        "FAILED": 4,
+        "PASSED": 1
+      },
+      "DYNAMIC_BRANCH": {}
+    },
+    "excluded_shared_refusals": 26,
+    "correct": 32,
+    "denominator": 37,
+    "agreement": 0.8648648648648649,
+    "causes": {
+      "knowledge": 4,
+      "implementation": 1
+    }
+  },
+  "qwen3_v5": {
+    "matrix": {
+      "EXPECTED_OPEN": {
+        "REFUSED_BEFORE_ARM": 8,
+        "PASSED": 24
+      },
+      "EXPECTED_CLOSED": {
+        "REFUSED_BEFORE_ARM": 31,
+        "FAILED": 4
+      },
+      "DYNAMIC_BRANCH": {}
+    },
+    "excluded_shared_refusals": 31,
+    "correct": 24,
+    "denominator": 32,
+    "agreement": 0.75,
+    "causes": {
+      "implementation": 7,
+      "knowledge": 1
+    }
+  },
+  "fia": {
+    "proven": true,
+    "ranks": [
+      {
+        "rank": 0,
+        "count": 112,
+        "trace_sha256": "f85aee296afb43e20745b34cdeb390d4ce865af68c0a3fc46de8c2079cdf29ca",
+        "width": 1024,
+        "writer": {
+          "npu::npu_fused_infer_attention_score": 112
+        },
+        "reader": {
+          "_C_ascend::npu_add_rms_norm_bias": 112
+        }
+      },
+      {
+        "rank": 1,
+        "count": 112,
+        "trace_sha256": "25452eab900f77e7c607da2a29a690d33f35d40481024dc9dcd94398a574e56b",
+        "width": 1024,
+        "writer": {
+          "npu::npu_fused_infer_attention_score": 112
+        },
+        "reader": {
+          "_C_ascend::npu_add_rms_norm_bias": 112
+        }
+      }
+    ]
+  },
+  "rows": [
+    {
+      "internal_name": "generic.activation.bitflip_exponent",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "dda5e414560cde962ee6a53db70f52d9cfff59b51736df63f774f8ce4271244e",
+      "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\", \"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ],
+      "cause": "adapter_defect",
+      "attribution_reason": "Qwen3Attention.forward has a reviewed vendor class patch with a different function name. Original registry could not bind it; retry scored separately."
+    },
+    {
+      "internal_name": "generic.activation.bitflip_sign",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "857717ae5e52bbeeccc762c449485c29657659b30665a287c3a659fe4ca01ea9",
+      "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\", \"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ],
+      "cause": "adapter_defect",
+      "attribution_reason": "Qwen3Attention.forward has a reviewed vendor class patch with a different function name. Original registry could not bind it; retry scored separately."
+    },
+    {
+      "internal_name": "generic.activation.inf",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "9501c13edde4abb8ccfacecdfd68a7a800a50a2680cda213ecb1065980d364e1",
+      "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\", \"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ],
+      "cause": "adapter_defect",
+      "attribution_reason": "Qwen3Attention.forward has a reviewed vendor class patch with a different function name. Original registry could not bind it; retry scored separately."
+    },
+    {
+      "internal_name": "generic.activation.nan",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "7389da1c3c6557261cec4640943dd8d07bb4606768de7845a80106abe035accf",
+      "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\", \"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ],
+      "cause": "adapter_defect",
+      "attribution_reason": "Qwen3Attention.forward has a reviewed vendor class patch with a different function name. Original registry could not bind it; retry scored separately."
+    },
+    {
+      "internal_name": "generic.activation.precision",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "a0114b284b216c6f71725ef2bd847397353f4cd1a2ab63845e069a7595395084",
+      "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\", \"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ],
+      "cause": "adapter_defect",
+      "attribution_reason": "Qwen3Attention.forward has a reviewed vendor class patch with a different function name. Original registry could not bind it; retry scored separately."
+    },
+    {
+      "internal_name": "generic.activation.random",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "0f9ea46b986b74d3601725561aa2070fce4554c01abc4af18812104b228a2ac0",
+      "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\", \"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ],
+      "cause": "adapter_defect",
+      "attribution_reason": "Qwen3Attention.forward has a reviewed vendor class patch with a different function name. Original registry could not bind it; retry scored separately."
+    },
+    {
+      "internal_name": "generic.activation.zero",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "acdd902ca6770597745f2333af36e314d0c67184402fc149eea49153d77cd700",
+      "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\", \"M2_COMPONENT_CALLABLE_BINDING_CHANGED:forward\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ],
+      "cause": "adapter_defect",
+      "attribution_reason": "Qwen3Attention.forward has a reviewed vendor class patch with a different function name. Original registry could not bind it; retry scored separately."
+    },
+    {
+      "internal_name": "b3.row15.alias_write_loss",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "eec18c631d946ec933a4a8633358e9ee2877190d228918c44a77ab76727aa9e1",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 224,
+      "failed": 0,
+      "readers": [
+        "vllm::unquantized_gemm"
+      ],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 112,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 112,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true
+    },
+    {
+      "internal_name": "b3.row28.attention_denominator_proxy",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "0483976f56d0f5d7fa9d15aae7303ed48d154b55d3857f9ce9ae5be48347abf5",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 56,
+      "consumed": 56,
+      "failed": 0,
+      "readers": [
+        "vllm::unquantized_gemm"
+      ],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 28,
+          "consumed": 28,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 28,
+          "consumed": 28,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true
+    },
+    {
+      "internal_name": "b3.row38.communication_quant.entry",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "9c0b758a70c6c725579d1b4694ad3df89b3b4ac777c6c8e38531615c39be6f52",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 456,
+      "consumed": 456,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 1,
+          "applied": 228,
+          "consumed": 228,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 1,
+          "applied": 228,
+          "consumed": 228,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "TP2 all_reduce entry"
+    },
+    {
+      "internal_name": "b3.row38.communication_quant.native",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "895f8ec582b4a9d74daf758005dfe2e0fc8f40284861e839e1cc02c75598f7fb",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 456,
+      "consumed": 456,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 1,
+          "applied": 228,
+          "consumed": 228,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 1,
+          "applied": 228,
+          "consumed": 228,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "HCCL all_reduce"
+    },
+    {
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "e37e3291568b16e92128d9299248a213b98a118fa7c316b9b084ba57309f29a9",
+      "code": "B3_NOT_APPLICABLE:[\"M2_HEAD_UNTIED_HEAD_REQUIRED\", \"M2_HEAD_UNTIED_HEAD_REQUIRED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row19.accumulation_precision",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "7b4f657f3b007b6eef71ece88a1aef0543ddd356497c08280710289839ff4c6b",
+      "code": "B3_NOT_APPLICABLE:[\"M2_HEAD_UNTIED_HEAD_REQUIRED\", \"M2_HEAD_UNTIED_HEAD_REQUIRED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "generic.logits.inf",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "d466e94fa6d3f00bcd814f08be412bae17d9b7031809148a2c604d2d5a48e323",
+      "code": "B3_NOT_APPLICABLE:[\"M2_HEAD_UNTIED_HEAD_REQUIRED\", \"M2_HEAD_UNTIED_HEAD_REQUIRED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "generic.logits.nan",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "6a4fd48404697fc4eaa519a14d62a44502702977f26acc5d18915ca9ee248a32",
+      "code": "B3_NOT_APPLICABLE:[\"M2_HEAD_UNTIED_HEAD_REQUIRED\", \"M2_HEAD_UNTIED_HEAD_REQUIRED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "generic.logits.random",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "778a0047f020f80248e3ca7d85a70207ba17458dde8f867c2dc729414fe6e126",
+      "code": "B3_NOT_APPLICABLE:[\"M2_HEAD_UNTIED_HEAD_REQUIRED\", \"M2_HEAD_UNTIED_HEAD_REQUIRED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "092c37e3da8c2c865a331666e85e09cbbd1b0d5cbceb398fc07204bbbc8471cb",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 168,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "paged attention / KV lease ledger"
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "ece67a788a9f1830a6399b18f7ea1b35a8c286fa19be556ef85f2520792897e5",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 168,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "paged attention / KV lease ledger"
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "24706b8a223ac5bce236241c0256afe0868c176fa4f44aa56967a6473807e5ef",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 168,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "paged attention / KV lease ledger"
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "14bc01337d37d84c2056c273e434e995435271106220a4df8bc669ae4228618d",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 168,
+      "consumed": 112,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 84,
+          "consumed": 56,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 84,
+          "consumed": 56,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "paged attention / KV lease ledger"
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "f16d28120dd8070fdeaadf760890a9e83f87018b5cbd771be03e171a72cc9046",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 168,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "paged attention / KV lease ledger"
+    },
+    {
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "b6fcead5fa237c8a447833aeb7c3e52389ad121ab925348bd7778588cbdd3c4b",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 168,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "paged attention / KV lease ledger"
+    },
+    {
+      "internal_name": "generic.kv.bitflip_exponent",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "d097ae619e13d63422759cc97089a360943e206905d468c542177c483e88bd0b",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 168,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        }
+      ],
+      "effect": "NO_COMPARABLE_OUTPUT",
+      "changed_answers": null,
+      "nonfinite": true,
+      "bitwise": true,
+      "reader_boundary": "paged attention / KV lease ledger"
+    },
+    {
+      "internal_name": "generic.kv.bitflip_sign",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "f050a4a6e145723acb0440a517d12517c708759179ab284aed0d21bcdf4884f6",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 168,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 0,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "paged attention / KV lease ledger"
+    },
+    {
+      "internal_name": "generic.kv.nan",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "326e3b049e0cf0998521c836189371a6096658e645d55bf8fbeab86537adb9e8",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 168,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        }
+      ],
+      "effect": "NO_COMPARABLE_OUTPUT",
+      "changed_answers": null,
+      "nonfinite": true,
+      "bitwise": true,
+      "reader_boundary": "paged attention / KV lease ledger"
+    },
+    {
+      "internal_name": "generic.kv.precision",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "948a326e71eabf79d754ba6ddfcbaa4360d28f8f4a23b9c6df78577260235229",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 112,
+      "consumed": 56,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 56,
+          "consumed": 28,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 56,
+          "consumed": 28,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "paged attention / KV lease ledger"
+    },
+    {
+      "internal_name": "generic.kv.random",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "46c4664f880f14b1894afc22e6030d070a913c22116e163ccb1738989fdbfe8e",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 168,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "paged attention / KV lease ledger"
+    },
+    {
+      "internal_name": "generic.kv.zero",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "c863917c9bec79811a84cc599ed1a775ad639d9c09f625283f97c8074e052427",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 168,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 84,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "paged attention / KV lease ledger"
+    },
+    {
+      "internal_name": "b3.row23.nonfinite_projection",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "6969a4b7584b346cb0bdf0ecf6c86ba851944f766d916e72888fc384cc11ebed",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 8,
+      "consumed": 8,
+      "failed": 0,
+      "readers": [
+        "_C_ascend::npu_add_rms_norm_bias"
+      ],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 1,
+          "applied": 4,
+          "consumed": 4,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 1,
+          "applied": 4,
+          "consumed": 4,
+          "failed": 0
+        }
+      ],
+      "effect": "NO_COMPARABLE_OUTPUT",
+      "changed_answers": null,
+      "nonfinite": true,
+      "bitwise": true
+    },
+    {
+      "internal_name": "b3.row3.activation_precision",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "8b6e818e4cdcf6257f9290868a8834276c776278ac575d7441ae4e2dadfa0fce",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 224,
+      "failed": 0,
+      "readers": [
+        "vllm::unquantized_gemm"
+      ],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 112,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 112,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 0,
+      "nonfinite": false,
+      "bitwise": true
+    },
+    {
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "26b5548fbc1b0e824b80e37a4206ed0b24d2da03aa2673f7480ecccd145de904",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 224,
+      "failed": 0,
+      "readers": [
+        "_C_ascend::npu_add_rms_norm_bias"
+      ],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 112,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 112,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true
+    },
+    {
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "4cb3eb4d532f78b3ad6ba28ee1985dc88474bc3a70d478d4c9cc5a5bc21372d5",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 168,
+      "consumed": 168,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 84,
+          "consumed": 84,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 84,
+          "consumed": 84,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 0,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "FIA value cache"
+    },
+    {
+      "internal_name": "b3.row2.weight_requant",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "5340c5d37d57366b48fce093a5ce309170b0732f2bfac1ab21cd0196c0efbf3e",
+      "code": "B3_NOT_APPLICABLE:[\"B3_WEIGHT_LAYOUT\", \"B3_WEIGHT_LAYOUT\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "845ea0a9ed4fcc9f822b42422d6e02e01c288890adbb10cff7a54657e4963319",
+      "code": "B3_NOT_APPLICABLE:[\"B3_WEIGHT_LAYOUT\", \"B3_WEIGHT_LAYOUT\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row6.position_clip",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "031d2074199e425f616dda3cb54967e5e94b7c09d3b50ba99c9f99d01d422cd0",
+      "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_CLASS_ADAPTER_REQUIRED:attention.rope:vllm_ascend.ops.rotary_embedding.AscendRotaryEmbedding\", \"M2_COMPONENT_CLASS_ADAPTER_REQUIRED:attention.rope:vllm_ascend.ops.rotary_embedding.AscendRotaryEmbedding\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row7.projection_input_loss",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "ec7073423ac84cb32a8b674f1aab98f7cc912e751c8f54fda281937bd75208b6",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_EMPTY\", \"B3_SEMANTIC_ROLE_EMPTY\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row9.quant_saturation",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "225d60649d30c6d3aecc89c1ed0562a7e43f6abb46a83ef95e9f1ecc127ea4df",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_EMPTY\", \"B3_SEMANTIC_ROLE_EMPTY\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "cc2f0177ba1a653f41773dc42a04cbd2e8feddbc67a3d32e85280b0e3e67c468",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_EMPTY\", \"B3_SEMANTIC_ROLE_EMPTY\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row10.scale_overestimate",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "24e2acd88ed230d4fe0c57b5326b156710bba1bba4e78b0cc8227a152822dad0",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_EMPTY\", \"B3_SEMANTIC_ROLE_EMPTY\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row11.activation_requant",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "6b2064fc6f05e057de8624e906137c4038b471f40dee6fbc255ee7d2640b84bc",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_EMPTY\", \"B3_SEMANTIC_ROLE_EMPTY\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.token_pre",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "FAILED",
+      "receipt_sha256": "7d2af04e2b91b366d65b951dd2b6eb70b5fb37904e02ce218ffcaf2d8e8d4c40",
+      "code": "M2_RUNTIME_FAILURE",
+      "changed": false,
+      "applied": 0,
+      "consumed": 168,
+      "failed": 448,
+      "readers": [],
+      "reset": null,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 0,
+          "consumed": 84,
+          "failed": 224
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 0,
+          "consumed": 84,
+          "failed": 224
+        }
+      ],
+      "rank_failure": [
+        "B3_PRE_ROPE_WRITER_JOIN_UNPROVEN",
+        "B3_PRE_ROPE_WRITER_JOIN_UNPROVEN"
+      ],
+      "clean_audit_and_output": true,
+      "diagnosis": "No proven pre-rotary writer. No injection. Do not count as agreement."
+    },
+    {
+      "internal_name": "b3.row14.key_integer_quant.head_pre",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "FAILED",
+      "receipt_sha256": "612735e9735ad2d85034bc9687c3be8c8ec8e2a866d763a888c5cb74bede5cac",
+      "code": "M2_RUNTIME_FAILURE",
+      "changed": false,
+      "applied": 0,
+      "consumed": 168,
+      "failed": 448,
+      "readers": [],
+      "reset": null,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 0,
+          "consumed": 84,
+          "failed": 224
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 0,
+          "consumed": 84,
+          "failed": 224
+        }
+      ],
+      "rank_failure": [
+        "B3_PRE_ROPE_WRITER_JOIN_UNPROVEN",
+        "B3_PRE_ROPE_WRITER_JOIN_UNPROVEN"
+      ],
+      "clean_audit_and_output": true,
+      "diagnosis": "No proven pre-rotary writer. No injection. Do not count as agreement."
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.token_pre",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "FAILED",
+      "receipt_sha256": "2da07f10d9895fdc23a7470c2c9347f8cbd4b4ff5c797bcd368943b8045627bf",
+      "code": "M2_RUNTIME_FAILURE",
+      "changed": false,
+      "applied": 0,
+      "consumed": 168,
+      "failed": 448,
+      "readers": [],
+      "reset": null,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 0,
+          "consumed": 84,
+          "failed": 224
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 0,
+          "consumed": 84,
+          "failed": 224
+        }
+      ],
+      "rank_failure": [
+        "B3_PRE_ROPE_WRITER_JOIN_UNPROVEN",
+        "B3_PRE_ROPE_WRITER_JOIN_UNPROVEN"
+      ],
+      "clean_audit_and_output": true,
+      "diagnosis": "No proven pre-rotary writer. No injection. Do not count as agreement."
+    },
+    {
+      "internal_name": "b3.row14.key_floating_quant.head_pre",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "FAILED",
+      "receipt_sha256": "9db65b492a8dea0fb19fba8bbb868f5f81afbc1422e0362ddf2b6c9767e3f275",
+      "code": "M2_RUNTIME_FAILURE",
+      "changed": false,
+      "applied": 0,
+      "consumed": 168,
+      "failed": 448,
+      "readers": [],
+      "reset": null,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 0,
+          "consumed": 84,
+          "failed": 224
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 0,
+          "consumed": 84,
+          "failed": 224
+        }
+      ],
+      "rank_failure": [
+        "B3_PRE_ROPE_WRITER_JOIN_UNPROVEN",
+        "B3_PRE_ROPE_WRITER_JOIN_UNPROVEN"
+      ],
+      "clean_audit_and_output": true,
+      "diagnosis": "No proven pre-rotary writer. No injection. Do not count as agreement."
+    },
+    {
+      "internal_name": "b3.row16.visual_compute_precision",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "e8fe47708846d57b6dfe9574713ed550d0e51bb398497e0b209ae912bb96cf73",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_UNRESOLVED\", \"B3_SEMANTIC_ROLE_UNRESOLVED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row17.spatial_padding",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "f2eee05be1e5fc5c288a94af7eedbe3842ed1cc31c422499d811c3cfb5930b6e",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_UNRESOLVED\", \"B3_SEMANTIC_ROLE_UNRESOLVED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row17.visual_output_gain",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "c39c8a84f9c2e770ab2d2af55542144f70a2286c1ed59e00c89193b2db59f08c",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_UNRESOLVED\", \"B3_SEMANTIC_ROLE_UNRESOLVED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row20.input_buffer_swap",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "dbd563be507392f1c632c9a361fcb108dc534672261f9ed93e399e0c8df956a2",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_EMPTY\", \"B3_SEMANTIC_ROLE_EMPTY\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row20.visual_operand_quant",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "a78e41b051fb3aa635e5dcf7d2d51ac8c114bb529b83bb5342d77e04564f6bec",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_UNRESOLVED\", \"B3_SEMANTIC_ROLE_UNRESOLVED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row20.visual_operand_cast",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "807d3ff0a3a04d10504d83c3fed3a2ee120a2f9dde6e0be8360393745f13c3bc",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_UNRESOLVED\", \"B3_SEMANTIC_ROLE_UNRESOLVED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row21.weight_scale_corruption",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "b3657fdb8756ffb018395afed426bd69acf76a510da99af998c382c3994da1e5",
+      "code": "B3_NOT_APPLICABLE:[\"B3_WEIGHT_LAYOUT\", \"B3_WEIGHT_LAYOUT\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row22.position_row_swap",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "b953fb8c070f1e3142ce3776e4742f4cc9c29eda6f3cd5909d544fcedcd52329",
+      "code": "B3_NOT_APPLICABLE:[\"M2_COMPONENT_CLASS_ADAPTER_REQUIRED:attention.rope:vllm_ascend.ops.rotary_embedding.AscendRotaryEmbedding\", \"M2_COMPONENT_CLASS_ADAPTER_REQUIRED:attention.rope:vllm_ascend.ops.rotary_embedding.AscendRotaryEmbedding\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row26.attention_destination",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "7338778ae393d9275fbfbd8900adc5e86cf78ae758c3f3eb8deac8407e153440",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 224,
+      "consumed": 224,
+      "failed": 0,
+      "readers": [],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 112,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 28,
+          "applied": 112,
+          "consumed": 112,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true,
+      "reader_boundary": "FIA \u2192 residual AddRMSNorm operator family"
+    },
+    {
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "f1956146e91c00df429584ec807f9bce75fcb00ab5404c7fce247c1047c44f31",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_EMPTY\", \"B3_SEMANTIC_ROLE_EMPTY\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row31.requant_path",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "7630a4ba64df3aba4462e3736051655266783e29ec943124bb79a34cfdc79268",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_EMPTY\", \"B3_SEMANTIC_ROLE_EMPTY\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row32.visual_input_quant",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "a2c11cf4ca30a7b4c03a0c42287ad665ea3c414d62c0d017675a6e610094f5cc",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_UNRESOLVED\", \"B3_SEMANTIC_ROLE_UNRESOLVED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row32.visual_compute_precision",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "c403b6f9c24b509aa4a98b2f534bd6f9302d2ed97773e398d8d4fb920da824c9",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_UNRESOLVED\", \"B3_SEMANTIC_ROLE_UNRESOLVED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row37.rounding_bias",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "1679fdfe38f12735262359bbbf6b4622881a79cae5f89421baf07ecc1ddb0b6f",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_EMPTY\", \"B3_SEMANTIC_ROLE_EMPTY\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row39.accumulation_range",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "17d50b3872227069e725cee31c250a8d6d00cdfd19ec616460fd112094c47431",
+      "code": "B3_NOT_APPLICABLE:[\"B3_SEMANTIC_ROLE_EMPTY\", \"B3_SEMANTIC_ROLE_EMPTY\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "generic.weight.bitflip_sign",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "5c89dcdca5b02f5c8fec2ca7efdfdc30494005d123b983bc5cb2ca5d595bd10b",
+      "code": "B3_NOT_APPLICABLE:[\"B3_WEIGHT_LAYOUT\", \"B3_WEIGHT_LAYOUT\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "generic.weight.precision",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "98c937a9650b4749d978025ae9acb9e4e2b3feae717460a749e5053cc5c0d9c3",
+      "code": "B3_NOT_APPLICABLE:[\"B3_WEIGHT_LAYOUT\", \"B3_WEIGHT_LAYOUT\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "generic.weight.random",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "df6d73514c039ada4b6b34ece31f121f29cc28d8f4d848db429a12dc150e6b4f",
+      "code": "B3_NOT_APPLICABLE:[\"B3_WEIGHT_LAYOUT\", \"B3_WEIGHT_LAYOUT\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "generic.weight.zero",
+      "prediction": "EXPECTED_CLOSED",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "feb93e3a218dcdd7e6d81a6dc23e4f4753b9c6ea62521495b040d7d1b041a2ab",
+      "code": "B3_NOT_APPLICABLE:[\"B3_WEIGHT_LAYOUT\", \"B3_WEIGHT_LAYOUT\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "internal_name": "b3.row18.norm_output",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "46652e3c3ed45b54208585708f3ad9601d8faa4dd5673bcf9af6e3d3dda9b75a",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 448,
+      "consumed": 448,
+      "failed": 0,
+      "readers": [
+        "vllm::unquantized_gemm"
+      ],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 56,
+          "applied": 224,
+          "consumed": 224,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 56,
+          "applied": 224,
+          "consumed": 224,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true
+    },
+    {
+      "internal_name": "b3.row30.norm_variance_over",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "33264be2795f3ee121f8c3be5a915c21bc52658af445369d1d0c2d20cb55642b",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 448,
+      "consumed": 448,
+      "failed": 0,
+      "readers": [
+        "vllm::unquantized_gemm"
+      ],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 56,
+          "applied": 224,
+          "consumed": 224,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 56,
+          "applied": 224,
+          "consumed": 224,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true
+    },
+    {
+      "internal_name": "b3.row30.norm_variance_under",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "PASSED",
+      "receipt_sha256": "67b641394715a84a30194eda59e3de42b6e41c84f876eedadfe52ad6cfb94da2",
+      "code": "P3_ROLE_VALIDATED",
+      "changed": true,
+      "applied": 448,
+      "consumed": 448,
+      "failed": 0,
+      "readers": [
+        "vllm::unquantized_gemm"
+      ],
+      "reset": true,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 56,
+          "applied": 224,
+          "consumed": 224,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 56,
+          "applied": 224,
+          "consumed": 224,
+          "failed": 0
+        }
+      ],
+      "effect": "OUTPUT_OBSERVED",
+      "changed_answers": 1,
+      "nonfinite": false,
+      "bitwise": true
+    },
+    {
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "prediction": "EXPECTED_OPEN",
+      "outcome": "REFUSED_BEFORE_ARM",
+      "receipt_sha256": "e5f6f07898cf380fff85ed20b840fc1f1a02b67a2c4241dd0f76d9567295c755",
+      "code": "B3_NOT_APPLICABLE:[\"M2_HEAD_UNTIED_HEAD_REQUIRED\", \"M2_HEAD_UNTIED_HEAD_REQUIRED\"]",
+      "changed": false,
+      "applied": 0,
+      "consumed": 0,
+      "failed": 0,
+      "readers": [],
+      "reset": false,
+      "per_rank": [
+        {
+          "rank": 0,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "sites": 0,
+          "applied": 0,
+          "consumed": 0,
+          "failed": 0
+        }
+      ],
+      "cause": "predictor_rule",
+      "attribution_reason": "v5 checked the sampler but omitted head_protocol.check requiring tie_word_embeddings=False."
+    }
+  ]
+}

@@ -54,6 +54,19 @@ GLM 0.26 第 12 项返回双 rank 的 B3_WEIGHT_LAYOUT，汇总工具索取顶�
 
 ## 前瞻测试
 
+### 两组独立首次结果
+
+[逐项评分和算子证明](prospective-v4-v5.json) · [Qwen3 主窗口](qwen3-026-1212-v5-review.json) · [Qwen3 Native](qwen3-026-1212-v5-native-review.json)。每组 67 个内部变体。分母为预计可开且首次已有结论的项，加上预计关闭但实际通过的项。同一门禁拒绝、关闭项无有效写入、动态分支和未完成项不作命中。
+
+| 组合 | 预计可开（通过 / 失败 / 改写前拒绝） | 预计关闭（通过 / 失败 / 改写前拒绝） | 首次符合率 |
+|---|---|---|---|
+| Qwen2.5 v4 | 32 / 4 / 0 | 1 / 4 / 26 | 32/37 (86.5%) |
+| Qwen3 v5 | 24 / 0 / 8 | 0 / 4 / 31 | 24/32 (75.0%) |
+
+第 26 行在 Qwen2.5 上被误判关闭。Qwen3 按本地 8 头 × 128 列与残差宽度 1024 相等预测可开。两张卡各观察到 28 层 × 4 帧的 npu_fused_infer_attention_score → npu_add_rms_norm_bias，逐条核对请求、层、帧、实际行数、BF16 和租约归零。第 40 行按冻结计划使用长请求。没有对一次改写重复评分。
+
+Qwen3 的 8 个误判中，7 个通用激活项在两张卡上均被 forward 绑定检查拒绝。镜像内 vllm_ascend/patch/worker/patch_qwen3vl.py 第 70 行将 Qwen3Attention.forward 设为 forward_with_split_qkv_rmsnorm_mrope。原绑定逻辑依照函数名查找类成员，无法匹配这项赋值。第 24 行遗漏 head_protocol.py 第 18 行要求的非共享词表条件。另有 4 个预期关闭的旋转前 K 项，两张卡均报 B3_PRE_ROPE_WRITER_JOIN_UNPROVEN，写入 0，已清理。它们没有证明真正注入。
+
 冻结提交 d0c791ac。Qwen2.5-7B-Instruct（Qwen2ForCausalLM）采用 0.26、BF16、TP2。28 个注意力头和 4 个 KV 头均可二分，14.18 GiB 权重分片齐全。模型所属架构未参与 v3 调整。按 Qwen2 源码和未量化部署条件，[v4](holdout-qwen2-026-v4.json) 预计可开 36 项、不可开 31 项，无 UNKNOWN。已实机启动。首轮 [66 项主窗口](qwen2-026-1212-t2-review.json)和 [Native 独立窗口](qwen2-026-1212-t1-native-review.json)均完成，未改预测。
 
 [124 本地模型清单](holdout-models.json)中，已有 TP2 实测的是 Qwen3.8、Qwen4、V2-Lite 和 GLM-4。另有 Qwen3-0.6B、Qwen3-VL-2B、Qwen2.5-7B 和 DeepSeek-R1-Distill-Qwen-32B-W8A8，按分片和头数初筛可试，启动结果待确认。SmolLM2 的 9 个头不满足 TP2 均分。MiniCPM 缺两个权重分片。
