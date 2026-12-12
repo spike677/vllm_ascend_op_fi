@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from prepare_ca66_v1_no_device import ROOT,remote
 P=ROOT/'docs/v1.1-20261206/entry-audit-20261207/weekend-20261211'
-TAGS={'v41':'v0.32.0rc1-a3','a5':'v0.30.0.post2-a5'}
+TAGS={'v4':'v0.30.0-a3','v1a':'v0.30.0','v1b':'v0.32.0rc1','v41':'v0.32.0rc1-a3','a5':'v0.30.0.post2-a5'}
 
 def identity(key):
     tag=TAGS[key]

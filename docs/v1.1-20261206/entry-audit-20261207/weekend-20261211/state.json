@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-12T18:08:20.378693+08:00",
+  "updated_at": "2026-12-12T18:24:58.964152+08:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -2215,7 +2215,7 @@
       "UNRESOLVED": 0
     }
   },
-  "current_window": "dcat-blue-v2lite-qwen4-1212-join",
+  "current_window": "dcat-blue-v1a-qwen25-1212-r1",
   "report": "weekend-report-20261212.md",
   "extension": {
     "deadline": "2026-12-14T09:00:00+08:00",
@@ -2430,8 +2430,27 @@
       {
         "name": "dcat-blue-v2lite-qwen4-1212-join",
         "pid": 1247144,
+        "stage": "FINISHED",
+        "closed": true,
+        "seconds": 265.8,
+        "manifest": "eea695e8c40c79b3097b3b3fed548ab8294bd9dd93c6c3e26ed4eb91ed674552",
+        "reason": "Both rank journals complete 12/12. 22 and 6 refused missing fused RoPE writer proof, restored. Not fault passes."
+      },
+      {
+        "name": "dcat-blue-glm-qwen4-1212-join",
+        "pid": 1278904,
+        "stage": "FINISHED",
+        "closed": true,
+        "seconds": 280.4,
+        "manifest": "7cfbf5e989cd78ea7838cd1ddf745bf0edec36c9287ee2d763374a8d46e63e7d",
+        "reason": "14/14 evidence calls joined per rank; 6/22 fused RoPE and 26 native FIA unproven; all refused and recovered"
+      },
+      {
+        "name": "dcat-blue-v1a-qwen25-1212-r1",
+        "pid": 1362682,
         "stage": "running",
-        "closed": false
+        "closed": false,
+        "reason": "Official v0.30.0 A2 TP2 V1, Qwen2.5 7B representative, C37 source and installed checks passed"
       }
     ],
     "queue": {
@@ -2545,6 +2564,13 @@
           "originals_sha256": "42dff5ec79a52c42cc4165d65f3f827a5e55802a12df3d6d30bd488721c390ac"
         }
       ]
+    },
+    "official_v1": {
+      "candidate": "bf5c0183",
+      "source_manifest": "4f481484321777262d033a7a27bf213b0e2b112c45fdb643ee6da62c2c21b787",
+      "v1a": "S0_S1_S2_C37_INSTALLED_PASSED_LIVE_STARTED",
+      "v1b": "COPY_LAYER_MATCH_ONLY"
     }
-  }
+  },
+  "active_plan_sha256": "b69a6c6dd5c9360d608b3143bca5e3f0a67f7309de447809736e0ff4a9215975"
 }

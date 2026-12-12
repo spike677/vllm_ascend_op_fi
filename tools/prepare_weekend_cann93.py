@@ -4,8 +4,12 @@ from prepare_ca66_v1_no_device import ROOT,IMAGE,remote
 
 def sha(p):return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
 
-def main():
-    local=ROOT/'.codex-tmp/weekend-cann93-s2-r1';local.mkdir(exist_ok=False)
+def main(version="93"):
+    assert version in ("93","921")
+    image=IMAGE if version=="93" else "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c"
+    toolkit="9.3.0.P253" if version=="93" else "9.2.1"
+    key="cann"+version
+    local=ROOT/f'.codex-tmp/weekend-{key}-s2-r1';local.mkdir(exist_ok=False)
     product=pathlib.Path('D:/DemonCATPFI/worktrees/p3-daily-20261210/demoncatpfi')
     git=['git','--work-tree=.','-c','core.bare=false'];revision=subprocess.check_output(git+['rev-parse','HEAD'],cwd=product,text=True).strip()
     sources={}
@@ -21,18 +25,19 @@ def main():
     with tarfile.open(local/'input.tar.gz','w:gz') as t:
         for n,p in sources.items():t.add(p,arcname=n)
         t.add(local/'inputs.json',arcname='inputs.json')
-    base='/home/dcat-q38-full-20261201/weekend-20261211/cann93-s2-r1'
+    base=f'/home/dcat-q38-full-20261201/weekend-20261211/{key}-s2-r1'
     code="import pathlib,subprocess,json,shutil\nassert shutil.disk_usage('/home').free>=15*1024**3\n"
     code+="assert not subprocess.check_output(['docker','ps','--filter','label=owner=demoncat','--format','{{.Names}}']).strip(),'ACTIVE_DEVICE_WINDOW'\n"
     code+="assert not any(x.startswith('dcat-') for x in subprocess.check_output(['docker','ps','--format','{{.Names}}']).decode().splitlines()),'ACTIVE_NAMED_WINDOW'\n"
-    code+='image=json.loads(subprocess.check_output(["docker","image","inspect",'+repr(IMAGE)+']))[0]\n'
-    code+='assert image["Id"]=='+repr(IMAGE)+' and image["Architecture"]=="arm64"\n'
+    code+='image=json.loads(subprocess.check_output(["docker","image","inspect",'+repr(image)+']))[0]\n'
+    code+='assert image["Id"]=='+repr(image)+' and image["Architecture"]=="arm64"\n'
     code+='p=pathlib.Path('+repr(base)+');p.mkdir(exist_ok=False);(p/"image.json").write_text(json.dumps({k:image[k] for k in ("Id","RepoDigests","Architecture")},indent=2))\n'
     remote(code)
     subprocess.run(['scp',str(local/'input.tar.gz'),'npu-dual:'+base+'/input.tar.gz'],check=True,capture_output=True)
     shell='export ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.3.0.P253; export LD_LIBRARY_PATH=/usr/local/Ascend/cann-9.3.0.P253/lib64:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64/common:${LD_LIBRARY_PATH:-}; exec python -I /work/probe.py'
-    name='dcat-weekend-cann93-s2-r1'
-    cmd=['docker','run','--runtime','runc','--name',name,'--label','owner=demoncat','--network','none','--cpus','2','--memory','6g','-v','/dev/null:/etc/ld.so.preload:ro','-v','/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro','-v',base+'/input:/work:ro','-v',base+'/output:/output','--entrypoint','bash',IMAGE,'-c',shell]
+    shell=shell.replace("9.3.0.P253",toolkit).replace("exec python -I /work/probe.py","exec python -I /work/probe.py "+version)
+    name=f'dcat-weekend-{key}-s2-r1'
+    cmd=['docker','run','--runtime','runc','--name',name,'--label','owner=demoncat','--network','none','--cpus','2','--memory','6g','-v','/dev/null:/etc/ld.so.preload:ro','-v','/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro','-v',base+'/input:/work:ro','-v',base+'/output:/output','--entrypoint','bash',image,'-c',shell]
     code='import pathlib,subprocess,json,hashlib,tarfile,time\np=pathlib.Path('+repr(base)+')\n'
     code+='assert hashlib.sha256((p/"input.tar.gz").read_bytes()).hexdigest()=='+repr(sha(local/'input.tar.gz'))+'\n'
     code+='(p/"input").mkdir();(p/"output").mkdir();tarfile.open(p/"input.tar.gz").extractall(p/"input",filter="data")\n'
@@ -48,10 +53,13 @@ def main():
     receipt=json.loads(remote(code));(local/'transfer.json').write_text(json.dumps(receipt,indent=2))
     archive=local/'originals.tar.gz';subprocess.run(['scp','npu-dual:'+receipt['path'],str(archive)],check=True,capture_output=True);assert sha(archive)==receipt['sha256']
     with tarfile.open(archive) as t:t.extractall(local/'originals',filter='data')
-    root=local/'originals/cann93-s2-r1'
+    root=local/f'originals/{key}-s2-r1'
     for n,h in json.loads((root/'SHA256SUMS.json').read_bytes()).items():assert sha(root/n)==h,n
-    result=json.loads((root/'output/build/build.json').read_bytes());result.update(pc_verified=True,archive_sha256=receipt['sha256'],image_id=IMAGE,remote_directory=base,source_commit=revision,existing_image_deleted=False)
-    out=ROOT/'docs/v1.1-20261206/entry-audit-20261207/weekend-20261211/cann93-s2.json';out.write_text(json.dumps(result,indent=2)+'\n')
+    result=json.loads((root/'output/build/build.json').read_bytes());result.update(pc_verified=True,archive_sha256=receipt['sha256'],image_id=image,remote_directory=base,source_commit=revision,existing_image_deleted=False)
+    out=ROOT/f'docs/v1.1-20261206/entry-audit-20261207/weekend-20261211/{key}-s2.json';out.write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({k:result.get(k) for k in ('status','error','toolkit','seconds','artifacts','pc_verified','archive_sha256')}))
 
-if __name__=='__main__':main()
+    assert result['status']=='COMPILE_AND_NO_DEVICE_CHECK_PASSED'
+if __name__=='__main__':
+    import sys
+    main(*sys.argv[1:])

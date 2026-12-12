@@ -1,4 +1,4 @@
-"""CANN 9.3 S2 build only: no devices, models, ACL calls or qualification."""
+"""CANN 9.3 or 9.2.1 S2 build only: no devices, models, ACL calls or qualification."""
 import ctypes,hashlib,json,os,pathlib,subprocess,sys,time,traceback
 ROOT=pathlib.Path('/work');OUT=pathlib.Path('/output/build');OUT.mkdir(exist_ok=False)
 started=time.monotonic();commands=[]
@@ -24,10 +24,12 @@ try:
  # installation record; preserve HCCL headers as ABI evidence separately.
  records=list(toolkit.glob('**/ascend_toolkit_install.info'))
  report['toolkit_install_records']=[dict(path=str(p),sha256=sha(p),text=p.read_text()) for p in records]
- def sdk93(p):
+ target=sys.argv[1] if len(sys.argv)>1 else '93'
+ assert target in ('93','921')
+ def sdk(p):
   fields=dict(line.split('=',1) for line in p.read_text().splitlines() if '=' in line)
-  return fields.get('package_name')=='Ascend-cann-toolkit' and fields.get('version','').startswith('9.3.') and pathlib.Path(fields.get('path','')).resolve()==toolkit
- if not any(sdk93(p) for p in records):raise RuntimeError('CANN_9_3_INSTALL_RECORD_UNPROVEN')
+  return fields.get('package_name')=='Ascend-cann-toolkit' and (fields.get('version','').startswith('9.3.') if target=='93' else fields.get('version')=='9.2.1') and pathlib.Path(fields.get('path','')).resolve()==toolkit
+ if not any(sdk(p) for p in records):raise RuntimeError('CANN_'+target+'_INSTALL_RECORD_UNPROVEN')
  report['source_files']={str(p.relative_to(ROOT/'src')):sha(p) for p in (ROOT/'src').rglob('*') if p.is_file()}
  common=['g++','-std=c++17','-O2','-Wall','-Wextra','-pthread','-I'+str(toolkit/'include')]
  native=ROOT/'src/postwrite';lib=toolkit/'lib64'
