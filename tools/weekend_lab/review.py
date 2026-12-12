@@ -85,7 +85,9 @@ def review(label):
         from role_trials import receipt_code
         data.update(receipt_sha256=hashes[p.name],code=receipt_code(x),outcome='UNRESOLVED')
         audit=root/('audit-'+n+'.json')
-        if not audit.exists():continue
+        if not audit.exists():
+            data.update(recovery_required=x.get('recovery_required'),cleanup_error=x.get('cleanup_error'),reset=None)
+            continue
         for v in load(audit).values():audit_members(v,members)
         positions=x.get('positions') or []
         data.update(changed=any(r['value_changed'] for r in positions),applied=sum(r['applied'] for r in positions),
@@ -116,11 +118,21 @@ def review(label):
             review_positions(x,load(root/('binding-'+n+'.json')),kind,members)
             effect=output_effect(x)
             data.update(outcome='PASSED',changed_answers=effect.get('changed_answers'))
+            if not data['readers']:
+                boundary={'native_attention':'FIA → residual AddRMSNorm operator family',
+                          'kv':'paged attention / KV lease ledger',
+                          'weight':'lm_head local vocabulary projection' if n=='b3.row12.vocabulary_collapse' else 'parameter reader',
+                          'communication':'TP2 all_reduce entry' if not n.endswith('.native') else 'HCCL all_reduce',
+                          'sampling':'runner.sampler noise operand','native_kv':'FIA value cache'}
+                data['reader_boundary']=boundary.get(kind,kind)
             if 'sampling' in data:
                 data['sampling_boundary_proven']=all(data['sampling'].get(str(r['rank']),{}).get('joined')==r['consumed']>0 for r in data['per_rank'])
     out=dict(label=label,original_manifest=sha((root/'SHA256SUMS.json').read_bytes()),rows=rows,qualification_granted=False,
              mode=plan.get('mode','sampling'),forecast_sha=plan.get('frozen_sha256'))
-    if plan.get('mode')=='--blue-holdout':out['score']=matrix(rows)
+    if plan.get('mode')=='--blue-holdout':
+        out['first_attempt']=plan.get('is_first_attempt',True)
+        if out['first_attempt']:out['score']=matrix(rows)
+        else:out['previous_receipt_sha']=plan['previous_receipt_sha']
     (P/(label+'-review.json')).write_bytes((json.dumps(out,indent=2)+'\n').encode())
     from collections import Counter
     print(label,Counter(d['outcome'] for d in rows))

@@ -19,8 +19,21 @@ class TestPackage(unittest.TestCase):
                  for i,s in enumerate(['PASSED','FAILED','REFUSED_BEFORE_ARM'])]
         observations=joined(rows,[dict(rows=results)])
         self.assertEqual(diagnose(observations),dict(diagnostic_denominator=2,false_refusals=['0'],
-            failed_after_hit=['1'],stopped_before_write=['2'],incomplete=['3']))
+            failed_after_hit=['1'],armed_no_write=[],stopped_before_write=['2'],incomplete=['3']))
         with self.assertRaises(AssertionError):joined(rows,[dict(rows=results)]*2)
+    def test_holdout_score(self):
+        from score_extension import aggregate
+        v=aggregate()['qwen2-026']
+        self.assertEqual(v['assessment']['correct'],32)
+        self.assertEqual(v['assessment']['denominator'],37)
+        self.assertEqual(v['assessment']['excluded_shared_refusals'],26)
+        self.assertEqual(v['assessment']['causes'],{'knowledge':4,'implementation':1})
+        self.assertEqual(len(v['rows']),67)
+    def test_no_credit_for_no_write(self):
+        from score_extension import diagnose
+        d=diagnose([dict(internal_name='a',prediction='EXPECTED_CLOSED',outcome='FAILED',applied=0,clean_audit_and_output=True)])
+        self.assertEqual(d['armed_no_write'],['a'])
+        self.assertEqual(d['diagnostic_denominator'],0)
     def test_tampered_control(self):
         from review_q4 import check_steps
         from archive import BASE
