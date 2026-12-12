@@ -1,6 +1,6 @@
 {
   "schema": "dcat.weekend-state.v1",
-  "updated_at": "2026-12-12T20:21:19.573977+08:00",
+  "updated_at": "2026-12-12T20:39:10.048356+08:00",
   "plan_sha256": "79a8cc0ce1ccd2314c41654b7259a06dfa803cafd8f0c8f46e5d6816acf98685",
   "A1": "COMPLETED",
   "A2": "COMPLETED_SHARED_V3_GATE",
@@ -2268,7 +2268,8 @@
         "name": "dcat-blue-glm-1212-g1",
         "stage": "PRELAUNCH_PORT_BUSY",
         "closed": true,
-        "pid": 524084
+        "pid": 524084,
+        "controller_log_sha256": "bb789dff5673c58aa0fd0d89c8a5fc2f6ea0fb56016595565d6f005b164eae9c"
       },
       {
         "name": "dcat-blue-q4-1212-s2",
@@ -2406,17 +2407,12 @@
       },
       {
         "name": "dcat-blue-idle-1212-extended-r1",
-        "pid": 1151982,
-        "stage": "running",
-        "closed": false,
-        "reason": "0b69a06a idle/active/cleaned, same flags"
-      },
-      {
-        "name": "dcat-blue-idle-1212-extended-r1",
         "closed": true,
         "stage": "BLOCKED_BEFORE_CONTAINER",
         "reason": "Port 19653 still in use. No container ID. Use a different loopback port.",
-        "controller_log_sha256": "9bd83fda0d64f4f6d2cac240e0c5767539b6a6db914ca3c1c5a8500cc2750a49"
+        "controller_log_sha256": "9bd83fda0d64f4f6d2cac240e0c5767539b6a6db914ca3c1c5a8500cc2750a49",
+        "pid": 1151982,
+        "initial_reason": "0b69a06a idle/active/cleaned, same flags"
       },
       {
         "name": "dcat-blue-idle-1212-extended-r2",
@@ -2543,6 +2539,25 @@
         "reason": "已核验 7 项各 2 rank × 28 处 Qwen3Attention 类补丁。5 项通过，NaN 和 zero 并非每处都引起新的值变化。复测预算用完。",
         "seconds": 225.8,
         "manifest": "005804d209fd76029b9afbdc8fc18ef477d68523630245e769cecc01c7313bd7"
+      },
+      {
+        "name": "dcat-blue-v41-1212-micro-r1",
+        "pid": 2132299,
+        "stage": "FAILED",
+        "closed": true,
+        "reason": "A2 V1 TP2/EP2 W4A8 四层 dummy，64+4 成功。1184 prefill 在 dsa_v41.py:712 SWA replay 索引 OOM，申请 4.29 GiB，剩余 3.60，KV 池预算 9.14。保留首次失败。",
+        "seconds": 188.9,
+        "manifest": "ca87e0d86843fdf6b515d627b2b1d3110d6acdfa25f63007ea36244247975aec"
+      },
+      {
+        "name": "dcat-blue-v41-1212-micro-r2",
+        "pid": 2171608,
+        "stage": "FINISHED",
+        "closed": true,
+        "reason": "仅下调显存预算 0.87 → 0.64，SWA replay OOM 未再出现。64/1184 输入逐 token 相符，均生成 4 token，健康通过，已释放。仅四层 dummy，未校准真实模型。",
+        "seconds": 171.0,
+        "manifest": "cd16c73666123950f6456462fa60fd95f23411525567b659cdeebb96eadb0359",
+        "review": "v41-micro-review.json"
       }
     ],
     "queue": {
@@ -2753,6 +2768,21 @@
       },
       "S3": null,
       "free_after_cleanup": 84798189568
+    },
+    "v41_micro": {
+      "trials": 2,
+      "review": "v41-micro-review.json",
+      "scope": "A2_V1_TP2_EP2_W4A8_DUMMY",
+      "status": "SWA_OOM_THEN_PASSED",
+      "real_weight_calibration": false
+    },
+    "control_grid": {
+      "review": "control-grid-cpu.json",
+      "scope": "CPU_ONLY",
+      "positive": 10,
+      "wheel_reject": 40,
+      "fixture_only_reject": 76,
+      "dp_live": false
     }
   },
   "active_plan_sha256": "b69a6c6dd5c9360d608b3143bca5e3f0a67f7309de447809736e0ff4a9215975"
