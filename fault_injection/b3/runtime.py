@@ -267,7 +267,7 @@ class Runtime:
                                   'weight_scale', 'vocabulary_zero', 'position_clip', 'position_row_swap',
                                   'accumulation_precision', 'accumulation_range', 'denominator64', 'noise_bias',
                                   'compute_precision', 'operand_cast', 'padding', 'operand_quant', 'input_quant', 'misdirect', 'alias',
-                                  'input_buffer_swap', 'attention_destination', 'kv_tail', 'communication_quant'}
+                                  'input_buffer_swap', 'attention_destination', 'kv_tail', 'communication_quant', 'gdn_slot_zero', 'qsa_slot_zero', 'q4_router_noise'}
                 require(definition['handler'] in ready_handlers, 'B3_HANDLER_IMPLEMENTATION_PENDING:' + definition['handler'])
                 require(self.mode!='acceptance' or acceptance_supported(definition),
                         'B3_ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING')
@@ -284,7 +284,10 @@ class Runtime:
                     from .unreviewed_path import UnreviewedPath
                     raise UnreviewedPath(applicability['reason'])
                 require(applicability['applicable'], applicability.get('reason', 'B3_ENVIRONMENT_NOT_APPLICABLE'))
-                if definition['kind']=='communication':
+                if definition['kind']=='q4_state':
+                    from .q4_state import resolve
+                    pairs=resolve(self,definition)
+                elif definition['kind']=='communication':
                     from .communication import actual,NativeHCCL
                     if self.comm_group is None:self.comm_group=actual(self)
                     if definition['route']=='native' and self.hccl_native is None:
@@ -349,7 +352,11 @@ class Runtime:
                     validate_residual_sources(self)
                 composition=None
                 if self.component_registry is not None:
-                    composition=self.component_registry.preflight(definition,pairs)
+                    if definition['kind']=='q4_state':
+                        from .q4_state import preflight
+                        composition=preflight(self.component_registry,definition,pairs)
+                    else:
+                        composition=self.component_registry.preflight(definition,pairs)
                     if not composition['eligible_for_role_trial']:
                         raise ValueError('COMPOSITION_PREREQUISITES_MISSING:'+str(composition['missing']))
                 partition=None
@@ -718,6 +725,9 @@ class Runtime:
                 pass  # Dispatchers were installed once; owner/indices activate them.
             elif definition['kind'].startswith('native_'):
                 self.native=self.native_factory(self.native_config,owner,generation)
+            elif definition['kind']=='q4_state':
+                from .q4_state import activate
+                activate(self,pairs)
             elif definition['kind'] == 'weight':
                 from .weights import activate
                 activate(self, pairs)
@@ -956,6 +966,7 @@ class Runtime:
             hook.remove()
         self.fence()
         previous = self.status()
+        self.__dict__.pop('state_events',None)
         self.method_pins.clear()
         self.hooks.clear()
         self.snapshots.clear()
@@ -1047,7 +1058,8 @@ class Runtime:
                     kv_restore_proofs=self.kv_ledger.proofs if self.kv_ledger else [],
                     kv_proof_records_total=self.kv_ledger.proof_records_total if self.kv_ledger else 0,
                     kv_proof_records_dropped=self.kv_ledger.proof_records_dropped if self.kv_ledger else 0,
-                    native_mapping_diagnostics=self.native_mapping_diagnostics)
+                    native_mapping_diagnostics=self.native_mapping_diagnostics,
+                    **({'state_events':list(self.state_events)} if hasattr(self,'state_events') else {}))
 
     def score(self, request_id, position, token_id):
         from .measurement import score_record

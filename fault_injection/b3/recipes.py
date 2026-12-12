@@ -1,5 +1,6 @@
 """Fixed, versioned pilot recipes. No user-supplied tensor addresses or code."""
 import hashlib
+import os
 import json
 from .catalogue import LIBRARY
 from .generic import RECIPES as GENERIC
@@ -30,6 +31,15 @@ for _name, _recipe in GENERIC.items():
         sharding={'weight': 'row_sharded', 'activation': 'replicated', 'kv': 'kv_head',
                   'logits': 'vocabulary'}[_target], snapshot_cap_bytes=1 << 30,
         generic_recipe_sha256=_recipe.sha256)
+
+
+if os.environ.get('DCAT_QWEN4_STATE_TRIAL')=='single-request-v1':
+    from .q4_state import TRIALS
+    from .q4_qsa import TRIALS as QSA_TRIALS
+    from .q4_router import TRIALS as ROUTER_TRIALS
+    RECIPES.update(ROUTER_TRIALS)
+    RECIPES.update(TRIALS)
+    RECIPES.update(QSA_TRIALS)
 
 
 def recipe(name):

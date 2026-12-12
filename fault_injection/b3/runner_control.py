@@ -51,6 +51,8 @@ def bind_daily_control(self, adapter):
             frame_record=self.frame_evidence.begin(rank=self.rank,sequence=self.sequence,owner=self.owner,
                 generation=self.generation,recipe_sha256=self.recipe_sha256,scheduled=scheduler.num_scheduled_tokens,
                 counts=self.counts,skipped=getattr(self,'skipped_batch_frames',0))
+        if self.owner is not None and self.recipe.get('kind')=='q4_state':
+            self.state_scheduled=dict(scheduler.num_scheduled_tokens)
         self.in_step = True
         try:
             with (self.module_contracts.scope(scheduler) if self.module_contracts is not None else contextlib.nullcontext()), \
@@ -81,6 +83,7 @@ def bind_daily_control(self, adapter):
             self.failure = self.failure or type(exc).__name__ + ':' + str(exc)
             raise
         finally:
+            self.__dict__.pop('state_scheduled',None)
             self.in_step = False
             if frame_record is not None:
                 self.frame_evidence.finish(frame_record,self.counts,getattr(self,'skipped_batch_frames',0),failure=self.failure)

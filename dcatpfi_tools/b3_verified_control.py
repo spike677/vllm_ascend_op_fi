@@ -105,6 +105,8 @@ class VerifiedControl(Control):
         try:
             definition, digest = self.selected(payload['name'])
             plan = self.validation.plan(payload['name'])
+            if definition.get('kind')=='q4_state' and plan.get('recovery_check')!='engineering_observed_clean':
+                raise ValueError('Q4_STATE_RESET_REQUIRED')
             if (plan.get('recovery_check')=='engineering_observed_clean' or self.prefix_reset is not None) and not callable(self.state_recovery):
                 raise ValueError('P3_REVIEWED_STATE_RECOVERY_ADAPTER_REQUIRED')
         except (ValueError, KeyError) as error:
@@ -148,7 +150,7 @@ class VerifiedControl(Control):
             evidence = proof(statuses=statuses, frames=await self.pages(), members=self.members,
                 owner=self.owner, generation=self.generation, recipe=definition, digest=digest,
                 request_ids=fault['request_ids'], initial=initial['ranks'],
-                allow_unproven=type(self) is VerifiedControl)
+                allow_unproven=type(self) is VerifiedControl and definition.get('kind')!='q4_state')
             if type(self) is VerifiedControl:
                 from .b3_daily_consumer_result import finalize
                 evidence = finalize(evidence, baseline, fault, self.members)

@@ -5,6 +5,7 @@ import hashlib
 import json
 import time
 import uuid
+import os
 
 
 class OtherControllerPaused(RuntimeError):
@@ -48,6 +49,21 @@ class Ingress:
                     self.closing=False;self.condition.notify_all()
 
 
+def complete_catalogue(sets):
+    if not sets or any(names!=sets[0] for names in sets):return False
+    if os.environ.get('DCAT_QWEN4_STATE_TRIAL')!='single-request-v1':
+        return len(sets[0])==67
+    from fault_injection.b3.catalogue import LIBRARY
+    from fault_injection.b3.generic import RECIPES as generic
+    from fault_injection.b3.q4_state import TRIALS
+    from fault_injection.b3.q4_qsa import TRIALS as qsa
+    from fault_injection.b3.q4_router import TRIALS as router
+    base=set(LIBRARY)|set(generic)
+    extra=set(TRIALS)|set(qsa)|set(router)
+    return (os.environ.get('DCAT_B3_AUTHORITY')=='dedicated-candidate' and len(base)==67
+            and len(extra)==7 and not base&extra and sets[0]==base|extra)
+
+
 class Control:
     def __init__(self,rpc,pause,resume,*,members,mode='daily'):
         if mode not in ('daily','acceptance') or not members or len(set(members))!=len(members):
@@ -68,7 +84,7 @@ class Control:
                 if any(not isinstance(r['value'].get('boot_id'),str) or not r['value']['boot_id'] for r in rows):
                     raise RuntimeError('B3_STARTUP_BOOT_ID_REQUIRED')
                 sets=[set(r['value']['recipes']) for r in rows]
-                if any(names!=sets[0] for names in sets) or len(sets[0])!=67:
+                if not complete_catalogue(sets):
                     raise RuntimeError('B3_COMPLETE_CATALOGUE_RANK_MISMATCH')
                 self.catalogue=rows;self.configure_seconds=time.monotonic()-started
         return dict(exit_code=0,ranks=self.catalogue,configure_seconds=self.configure_seconds,

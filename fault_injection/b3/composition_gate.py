@@ -8,6 +8,9 @@ import re
 CONDITIONS=('component_protocol','producer_consumer','sharing','unique_boundary','lifecycle_recovery')
 
 PATTERNS={
+ 'moe.router.layer0':('moe',('router_gate_to_expert_dispatch',)),
+ 'qsa.layer3':('qsa',('unfused_qsa_private_page',)),
+ 'gdn.layer0':('gdn',('prefill_private_slot_to_first_decode',)),
  'tp.collective_buffers':('communication',('actual_tp_all_reduce_buffer',)),
  'decoder.input_and_post_attention_norm':('norm',('plain_norm','add_norm')),
  'decoder.input_and_post_attention_norm.last_four_comparison':('norm',('plain_norm','add_norm')),
