@@ -1,0 +1,92 @@
+"""Check per-rank writer -> live view -> reader joins before reporting any Qwen4 hits."""
+import sys,json,math
+from archive import BASE,sha
+from independent_weekend_matrix import P
+from p3_live_checks import audit_members
+
+def check_steps(events):
+    indexed={}
+    for event in events:
+        key=event['step'],event['kind']
+        assert key not in indexed,key
+        indexed[key]=event
+    active=[e for e in events if e['kind']=='scheduled']
+    assert len(active)==4 and len({e['request'] for e in active})==1 and active[0]['request']
+    req=active[0]['request']
+    for step in range(1,5):
+        assert all(e['request']==req for e in events if e['step']==step)
+        n=indexed[step,'scheduled']['tokens']
+        i=indexed[step,'index_write'];m=indexed[step,'gbsa'];l=indexed[step,'lightning']
+        assert m['logical']==i['logical'] and m['rows']==i['rows']==[0]*n
+        assert len(m['slots'])==n and m['slots']==[m['blocks'][p//m['page']]*m['page']+p%m['page'] for p in m['logical']]
+        assert m['selected']==l['selected']
+        assert indexed[step,'gate']['after']==indexed[step,'topk']['scores']
+    return indexed
+
+def join(events,mode):
+    x=check_steps(events)
+    if mode=='control':return dict(control=True)
+    if mode in ('value','key'):
+        m=x[1,'gbsa'];s=x[1,'store'];a=m['fields'][mode]
+        assert m['k']==s['k'] and m['v']==s['v'] and s['slot']==m['slots'][-1]
+        assert s['source']==s['written'] and s['written'][int(mode=='value')]==a['before']['sha']
+        assert x[1,'selection']['compact']==m['compact']
+        return dict(changed=a['before']['sha']!=a['after']['sha'],layer=m['layer'],reader='QSA._dispatch_qsa/GBSA',slot=s['slot'],writer='do_kv_cache_update',consumer_output=m['output']['sha'])
+    if mode=='compressed':
+        l=x[1,'lightning'];i=x[1,'index_write'];s=x[1,'selection'];m=x[1,'gbsa']
+        assert x[1,'compression']['ptr']==l['cache'] and s['compact']==m['compact']
+        slot=l['fields']['block']*i['compressed_shape'][1]
+        assert slot in i['compressed_slots']
+        a=l['fields']['key']
+        return dict(changed=a['before']['sha']!=a['after']['sha'],slot=slot,layer=i['layer'],reader='LightningIndexerV2 -> GBSA',ratio=i['ratio'],selected=s['compact']['sha'])
+    if mode=='raw':
+        a=x[1,'ring'];i=x[1,'index_write']
+        assert i['raw_slots'][-1]==a['slot'] and a['position_before']==a['position_after'] and a['position_before']
+        assert i['logical'][-1]%i['ratio']!=i['ratio']-1
+        e=x[2,'compression'];assert x[2,'lightning']['cache']==e['ptr']
+        assert e['slot'] in x[2,'index_write']['compressed_slots']
+        return dict(changed=a['fields']['before']['sha']!=a['fields']['after']['sha'],slot=a['slot'],layer=i['layer'],position_unchanged=True,
+            reader='next-step compression -> LightningIndexerV2',compressed_slot=e['slot'],compressed_sha=e['sha'])
+    if mode in ('conv','ssm'):
+        a=x[1,'gdn'];b=x[2,'gdn'];j=int(mode=='ssm')
+        assert a['slot']==b['slot'] and a['layer']==b['layer']
+        assert a['after'][j]==b['before'][j]==b['injection'][mode]['before']
+        y=b['injection'][mode]
+        return dict(changed=y['before']['sha']!=y['after']['sha'],slot=a['slot'],layer=a['layer'],reader='GDN._forward_core decode',after=b['after'][j]['sha'],output=b['output']['sha'])
+    assert mode=='router'
+    a=x[1,'gate'];b=x[1,'topk'];d=x[1,'dispatch']
+    assert b['indices']==d['indices'] and b['weights']==d['weights'] and d['rows']==x[1,'scheduled']['tokens']
+    return dict(changed=a['before']['sha']!=a['after']['sha'],layer=a['layer'],producer=a['producer'],reader=x[1,'routed']['reader'],dispatch_rows=d['rows'],topk=b['indices']['sha'],routed=d['routed']['sha'])
+
+def review(label):
+    root=BASE/('dcat-blue-'+label)
+    def read(k):return json.loads((root/(k+'.json')).read_bytes())
+    assert read('state')['closed']
+    for path,h in read('SHA256SUMS').items():assert sha((root/path).read_bytes())==h,path
+    rows=[];controls={}
+    for mode in ('control','value','key','compressed','raw','conv','ssm','router'):
+        if not (root/(mode+'-result.json')).is_file():continue
+        a=read(mode+'-result');reset=read(mode+'-reset')
+        for audit in (a['audit'],reset['audit_before'],reset['audit_after']):audit_members(audit,(0,1))
+        rec=dict(mode=mode,api_ok=a['restored'],exact=a.get('exact',a['restored']),ranks=[])
+        rows.append(rec)
+        for r in read(mode+'-events'):
+            rank=r['rank']
+            z,=[t['value'] for t in reset['reset'] if t['rank']==rank]
+            assert r['pins']==0 and r['boot']==z['boot_id']==a['boots'][str(rank)]
+            assert z['request_state_resolved'] and z['evidence']['all_views_zero_verified'] and z['evidence']['prefix_invalidated']
+            assert not z['evidence']['old_snapshot_written']
+            summary=dict(rank=rank,verified_views=z['evidence']['views'],steps=len(r['events']),wrote=r['wrote'])
+            rec['ranks'].append(summary)
+            try:
+                v=join(r['events'],mode);summary.update(v)
+                if mode=='control':controls[rank]=check_steps(r['events'])
+                if mode=='router':summary['topk_differs_from_control']=v['topk']!=controls[rank][1,'topk']['indices']['sha']
+                if mode=='compressed':summary['selection_differs_from_control']=v['selected']!=controls[rank][1,'selection']['compact']['sha']
+            except (AssertionError,KeyError,TypeError) as err:
+                summary['unresolved']=type(err).__name__+':'+str(err)
+        assert sorted(x['rank'] for x in rec['ranks'])==[0,1]
+    out=dict(label=label,manifest=sha((root/'SHA256SUMS.json').read_bytes()),state=read('state'),modes=rows,qualification_granted=False)
+    (P/(label+'-review.json')).write_bytes((json.dumps(out,indent=2)+'\n').encode())
+    print([(r['mode'],r['api_ok'],[x.get('unresolved',x.get('changed')) for x in r['ranks']]) for r in rows])
+if __name__=='__main__':review(sys.argv[1])
