@@ -12,8 +12,8 @@ def main():
     ap.add_argument('--port',type=int)
     a=ap.parse_args()
     a.output.mkdir(parents=True,exist_ok=False)
-    base='http://127.0.0.1:'+str(a.port or (8900 if a.family=='v41' else 8000))
-    name='ds'+a.family
+    base='http://127.0.0.1:'+str(a.port or (8020 if a.family=='v41' else 19350))
+    name='dsv41-w4a8-1017' if a.family=='v41' else 'acceptance'
     hashes={}
     def save(key,b):
         (a.output/key).write_bytes(b)

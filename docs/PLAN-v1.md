@@ -189,7 +189,7 @@ CPU 侧完成 Qwen3.8、Qwen4、DeepSeek V4.1 的源码对照，限时一天，�
 4. [黄区启动预检](v1.1-20261206/entry-audit-20261207/weekend-20261211/yellow-a3/README.md)。现场原脚本优先，先验证裸服务能启动、推理，再加载本扩展。第一批先 V4 后 V4.1，仅选预测可开且已有适配器的代表项和全体控制。Norm、通用激活、logits、W8A8、HCCL 是待核对范围。
    - V4 0731 W8A8 dynamic 沿用 v4-readonly/run_server.sh，eager、同步、无前缀缓存，无投机配置；4096 上下文，单序列。工具阶段仅替换旧扩展。组件存在不代表运行时启用。
    - V4.1 1017 W4A8 以 start_dsv41_w4a8_nolmc_8card.sh 为准。保留 Engram CPU offload、32768 上下文和 16 序列。改 eager，去 FULL_DECODE_ONLY 和 DSpark spec5，显式同步、关闭前缀缓存。先独立确认能启动。
-5. V4 实际镜像 v0.30.0-a3-lmcache-plus，固定身份并与 post2 A3 比对。未启用 KV connector；若启用须跟踪转存副本与失效。补编 CANN 9.2.1 HCCL 并做 S2。V4.1 使用 v0.32.0rc1-a3。分别依据实包生成 V1 C37 和逐变体预测，冻结在故障实测前。单列 W4A8 打包权重、INT8 Engram 和主机卸载、CSA2、FP4 主 KV、mHC、CED、视觉、SWA bounded replay、MoE 与路由的复用边界。可选 dummy 需同时包含编解码、CSA2 和 MoE，先评估资源并用真实模型校准。
+5. V4 目标为官方 v0.30.0-a3（非 post2），arm64 sha256:fae1284bda31842e712d203964f4dcefea9afe4deab20c5c4f6ae7a41ab5968c。历史 lmcache-plus 只作配置来源，不取该镜像，不宣称兼容。未启用 KV connector；若启用须跟踪转存副本与失效。补编 CANN 9.2.1 HCCL 并做 S2。V4.1 使用 v0.32.0rc1-a3。分别依据实包生成 V1 C37 和逐变体预测，冻结在故障实测前。单列 W4A8 打包权重、INT8 Engram 和主机卸载、CSA2、FP4 主 KV、mHC、CED、视觉、SWA bounded replay、MoE 与路由的复用边界。可选 dummy 需同时包含编解码、CSA2 和 MoE，先评估资源并用真实模型校准。
 6. Qwen4 六类状态和 router 接入公共产品适配器，通过正式入口复测，逐项验证消费者、数值、精确可恢复范围及清理后新请求。单独实验包装不能代替。
 7. 另选未参与修正的异构模型。纠正第 26 行对架构名的过严限制，核对真实 FIA 到 AddRMSNorm 的几何与消费，先冻结 v5 再上卡。与 Qwen2.5 分组发布首次混淆矩阵。共享门禁拒绝不计分，未完成和动态选择单列；继续抽查误拒。回顾性调整和前瞻结果分开。
 8. A5 只查 `v0.30.0.post2-a5` arm64。按第 8 节比对 post2 A3 硬件分支、算子、Native/SFA、量化和 KV，列可复用、需修改、缺设备证据及验收项。按项记录 S1、S2，不授予平台级结论。
@@ -204,6 +204,8 @@ CPU 侧完成 Qwen3.8、Qwen4、DeepSeek V4.1 的源码对照，限时一天，�
 - 周一 09:00 汇报开头依次列 Qwen2.5、空闲开销、黄区包、A5 进度。工具和证据推开发分支，未完成的如实列出。历史计划和证据不改写。
 
 ## 修订记录
+
+- 2026-12-12 18:00 负责人补充更正：V4 统一采用普通官方 0.30 A3，保留现场拓扑、V1 runner 与参数。
 
 - v1.5（2026-12-12 18:00）合并 v1.4、周末计划、空闲通信、V4.1 组件范围及黄区部署更正，现场记录优先于官方示例。依据 D:/CodexArchives/20261212/record-fef791b1/ 内 记录.txt SHA256 01650b228e61b513f559a34142342ba6fdde1a67feabc76b21a4f7d04669063f，附件原文.txt SHA256 610dcb04851df5a0c7bb8d2d9d043b79f3773b4ff83de3470487903be69d7d53。执行次序见第 6 节。
 
