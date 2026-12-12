@@ -15,7 +15,8 @@ SOURCES = {
 def supplement(image,rules):
     if rules is None:
         from .official_v1_norm import reviewed
-        return reviewed(image)
+        from .official_v4 import reviewed as v4
+        return reviewed(image) or v4(image)
     if image not in SOURCES:return rules
     sources=dict(rules['sources'])
     for path,digest in SOURCES.get(image,{}).items():

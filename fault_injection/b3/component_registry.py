@@ -46,7 +46,10 @@ class ComponentRegistry:
             for requirement in declaration.get('runtime_requirements',[]):
                 language=getattr(self.model,'language_model',self.model)
                 decoder=getattr(language,'model',language)
-                if requirement=='norm_sequence_parallel_disabled':
+                if requirement=='v4_eager_v1':
+                    from .official_v4 import check
+                    check(self,name)
+                elif requirement=='norm_sequence_parallel_disabled':
                     layers=list(getattr(decoder,'layers',[]))
                     if not layers or any(getattr(layer,'use_sequence_parallel_moe',None) is not False for layer in layers):
                         raise UnreviewedPath('M2_NORM_SEQUENCE_PARALLEL_COMPOSITION_REQUIRED')
