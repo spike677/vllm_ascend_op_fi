@@ -28,3 +28,23 @@ class OfficialV1Tests(unittest.TestCase):
             with self.assertRaisesRegex(UnreviewedPath,'SOURCE_CHANGED'):reg.role(ROLE)
             reg.model=object()
             with self.assertRaisesRegex(UnreviewedPath,'COMPOSITION_REVIEW_REQUIRED'):reg.role(ROLE)
+
+
+import unittest
+
+
+class GemmConsumerTest(unittest.TestCase):
+    def test_reader_requires_source_and_exact_operands(self):
+        from types import SimpleNamespace as Obj
+        from unittest.mock import patch
+        from fault_injection.b3 import reviewed_component_readers as readers
+        name='vllm::unquantized_gemm'
+        schema=Obj(name=name,arguments=[Obj(name=n,has_default_value=lambda n=n:n=='bias',default_value=None)
+                                        for n in ('x','weight','bias')])
+        x,w=object(),object()
+        with patch.object(readers,'source_matches',return_value=False):
+            self.assertIsNone(readers.select(Obj(),schema,(x,w),{}))
+        with patch.object(readers,'source_matches',return_value=True):
+            self.assertEqual(readers.select(Obj(),schema,(x,w),{}),(x,w,None))
+            self.assertEqual(readers.weight_arguments(Obj(),schema,(x,w),{}),(w,))
+            self.assertIsNone(readers.select(Obj(),schema,(x,w),{'output':x}))

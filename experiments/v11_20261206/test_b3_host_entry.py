@@ -18,6 +18,28 @@ def modules():
 
 
 class HostEntryTests(unittest.TestCase):
+    def test_032_official_image_and_api_bytes_are_both_required(self):
+        import tempfile, hashlib
+        from pathlib import Path
+        from unittest.mock import patch
+        from dcatpfi_tools import b3_host_entry as h
+        table, _, entry = modules()
+        with tempfile.TemporaryDirectory() as tmp, patch.dict('os.environ', {'DCAT_IMAGE_DIGEST':'unknown'}):
+            with self.assertRaisesRegex(ValueError, 'IMAGE_UNREVIEWED'):
+                api_components('0.32.0+empty', table.__getitem__)
+            with self.assertRaisesRegex(ValueError, 'VERSION_UNREVIEWED'):
+                api_components('0.32.0+other', table.__getitem__)
+            root = Path(tmp)
+            with patch.object(h, 'V1_032_FILES', {'app.py':hashlib.sha256(b'ok').hexdigest()}), patch(
+                    'importlib.util.find_spec',return_value=types.SimpleNamespace(origin=str(root/'__init__.py'))):
+                for image in h.V1_032_IMAGES:
+                    with patch.dict('os.environ', {'DCAT_IMAGE_DIGEST':image}):
+                        (root/'app.py').write_bytes(b'changed')
+                        with self.assertRaisesRegex(ValueError, 'SOURCE_CHANGED'):
+                            api_components('0.32.0+empty', table.__getitem__)
+                        (root/'app.py').write_bytes(b'ok')
+                        self.assertIs(api_components('0.32.0+empty', table.__getitem__)[0], entry)
+
     def test_026_preserves_original_functions_and_protocol(self):
         table, old, _ = modules(); calls = []
         def load(name): calls.append(name); return table[name]
