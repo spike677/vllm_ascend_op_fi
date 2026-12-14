@@ -195,6 +195,22 @@ def build(model):
         if q and i==8:r.update(gap='本部署 PCP 未开启，预填充恢复行未出现',next='独立 PCP 配置，核对 hidden_restore_idx 与实际 padding')
         if q and i==34:r.update(gap='eager 已禁用图编译，显式融合的实际调用仍待核对',next='对照实际 dispatch、形状和融合开关')
         if q and i in (8,24,28,33,34):r['evidence'].insert(0,'q4-scope17.md')
+        scan=OUT/'dcat-blue-1214-q4-qspec-r2-review.json'
+        if q and i in (24,34) and scan.exists():
+            run=load(scan)['observations']['24']['observe']['end']
+            assert len(run)==2 and all(not w['writes'] and w['restored'] for w in run)
+            assert all([a['forward_index'] for a in w['random_calls']]==list(range(1,9)) for w in run)
+            assert all(w['sampling_function']['source_sha256']=='bb47a7b5285fe266a3119b254ed53dd6bb0eead44e1d37f991e9b772b30ecf3a'
+                       and w['sampling_function']['name']=='_categorical_sample_main' for w in run)
+            r['evidence'].append(scan.name)
+            if i==24:r.update(position='V2 sampler 的 KernelOverride',blue='贪心与随机各 4 步，两 rank 皆为 categorical',
+                gap='实际后端按累计概率选取，无逐词指数噪声除法',
+                next='仅切换至约定指数噪声实现后另验，保留现有部署')
+            if i==34 and all(not w['ops'] for w in run):
+                r.update(blue='各 8 次前向，监测名单无命中',gap='eager 已关图编译，调度清单空，未排除隐藏融合')
+        if q and i==33:
+            r.update(gap='单页 decode 位置 23–25，未得当前归并 ABI 和跨块条件')
+            r['evidence'].append('dcat-blue-1214-q4-qspec-r1-review.json')
         if q and i==23 and r['injection_proven']:
             r.update(method='实际词表投影输出置 Inf，核对聚合后对应列',conclusion='效果代理')
         if q and i==28 and r['injection_proven']:

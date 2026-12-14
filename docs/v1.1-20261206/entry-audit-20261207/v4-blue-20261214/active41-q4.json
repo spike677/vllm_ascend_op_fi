@@ -815,20 +815,21 @@
       "a3": "无现场回执",
       "answer_changed": false,
       "applicability": "需核实",
-      "blue": "尚无闭环证据",
+      "blue": "贪心与随机各 4 步，两 rank 皆为 categorical",
       "conclusion": null,
       "conformance": "未验证",
       "evidence": [
-        "q4-scope17.md"
+        "q4-scope17.md",
+        "dcat-blue-1214-q4-qspec-r2-review.json"
       ],
       "fault": "采样指数噪声偏差",
-      "gap": "在采样指数噪声源引入偏差",
+      "gap": "实际后端按累计概率选取，无逐词指数噪声除法",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
       "method": "固定随机种子，核对指数噪声除法和采样 token",
-      "next": "固定随机种子，核对指数噪声除法和采样 token",
-      "position": "随机采样中的噪声",
+      "next": "仅切换至约定指数噪声实现后另验，保留现有部署",
+      "position": "V2 sampler 的 KernelOverride",
       "recovery": "未验证",
       "recovery_proven": false,
       "resource_state": {
@@ -1053,10 +1054,11 @@
       "conclusion": null,
       "conformance": "未验证",
       "evidence": [
-        "q4-scope17.md"
+        "q4-scope17.md",
+        "dcat-blue-1214-q4-qspec-r1-review.json"
       ],
       "fault": "paged decode 累加故障",
-      "gap": "Source105 的真实 Worker 单点有效果和恢复，不能外推到当前镜像、形状和完整层集",
+      "gap": "单页 decode 位置 23–25，未得当前归并 ABI 和跨块条件",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
@@ -1073,14 +1075,15 @@
       "a3": "无现场回执",
       "answer_changed": false,
       "applicability": "需核实",
-      "blue": "尚无闭环证据",
+      "blue": "各 8 次前向，监测名单无命中",
       "conclusion": null,
       "conformance": "未验证",
       "evidence": [
-        "q4-scope17.md"
+        "q4-scope17.md",
+        "dcat-blue-1214-q4-qspec-r2-review.json"
       ],
       "fault": "图融合相关错误的有限精度代理",
-      "gap": "eager 已禁用图编译，显式融合的实际调用仍待核对",
+      "gap": "eager 已关图编译，调度清单空，未排除隐藏融合",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
