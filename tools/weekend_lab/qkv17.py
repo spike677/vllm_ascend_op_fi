@@ -103,7 +103,7 @@ class QKV:
             assert __debug__ and os.environ.get('DCAT_POSITION_ADMIN')=='qkv17'
             assert hashlib.sha256(Path('/evidence/qkv17.py').read_bytes()).hexdigest()==plan
             cfg=self.model_runner.vllm_config
-            assert cfg.scheduler_config.max_num_seqs==1 and cfg.model_config.enforce_eager
+            assert cfg.scheduler_config.max_num_seqs==(8 if mode==10 else 1) and cfg.model_config.enforce_eager
             assert not cfg.cache_config.enable_prefix_caching and str(cfg.model_config.model)=='/model'
             tp=get_tp_group()
             r.update(tp=list(tp.ranks),tp_rank=int(tp.rank_in_group),ep_enabled=bool(cfg.parallel_config.enable_expert_parallel))
@@ -152,7 +152,10 @@ class QKV:
             ev=dict(owner=owner,site=site,mode=mode,reads=0,writes=0,calls=0,changed=0,steps=[])
             pins,snaps=Pins(),[]
             self._qkv17=ev,pins,snaps
-            if mode in (15,26):
+            if mode==10:
+                import qbatch17
+                qbatch17.install(self.model_runner,m,ev,pins,action=='inject')
+            elif mode in (15,26):
                 import qstorage17
                 fn=qstorage17.detach if mode==15 else qstorage17.destination
                 fn(self.model_runner.model.get_submodule(site),ev,pins,action=='inject')

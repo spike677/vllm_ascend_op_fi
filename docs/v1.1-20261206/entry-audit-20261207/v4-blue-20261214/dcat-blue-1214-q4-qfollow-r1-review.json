@@ -1,0 +1,58 @@
+{
+  "failure": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-q4-qfollow-r1/run_window.py\", line 156, in main\n    assert proc.poll() is None,'SERVER_EXIT'\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: SERVER_EXIT\n",
+  "host_signal_evidence": {
+    "file": "dcat-blue-1214-q4-qfollow-r1-signals.json",
+    "removed": true,
+    "sha256": "0a16e65ff6b9516255ab78456d469d3a8197b029cc83f2e2256cd45a53bcef2b",
+    "targets": [
+      1116048,
+      1116049
+    ]
+  },
+  "identity": {
+    "model_artifact_manifest_sha256": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+    "software": {
+      "torch": "2.10.0+cpu",
+      "torch-npu": "2.10.0.post7",
+      "transformers": "5.19.0",
+      "vllm": "0.1.dev1+g65ada0c40.empty",
+      "vllm-ascend": "0.1.dev7496+g1557e5b95"
+    },
+    "source_manifest_sha256": "a5d0a2a8f1ea9280e64ceca749e38d31857673fa662383e6d8ad2d0ed806da85"
+  },
+  "manifest_sha256": "6908d45135473f09e3d431cb906f13f1c65283dbd87009d3b5b6631048d2ddd8",
+  "pids": {},
+  "qualification_granted": false,
+  "rows": {},
+  "site": "language_model.model.layers.3.self_attn.qkv_proj",
+  "state": {
+    "closed": true,
+    "elapsed": 200.7882566670305,
+    "phase": "FAILED"
+  },
+  "window": "dcat-blue-1214-q4-qfollow-r1",
+  "worker_exits": {
+    "deaths": {
+      "272": {
+        "parent": "223",
+        "process_state": "R",
+        "signal": 9,
+        "time": "2026-12-14T20:04:09.471324+08:00"
+      },
+      "273": {
+        "parent": "223",
+        "process_state": "Z",
+        "signal": 9,
+        "time": "2026-12-14T20:04:09.973060+08:00"
+      }
+    },
+    "last_memory": {
+      "memory/memory.failcnt": "0",
+      "memory/memory.limit_in_bytes": "274877906944",
+      "memory/memory.max_usage_in_bytes": "7675772928"
+    },
+    "source": "targeted signal_generate trace",
+    "startup_log_sha256": "a92095d86f73d573b18bb670c1683ae4627f886115941b740403326e25672619",
+    "status": "before_warm"
+  }
+}

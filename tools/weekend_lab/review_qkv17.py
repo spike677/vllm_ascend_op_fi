@@ -28,6 +28,17 @@ def review(rev):
                 out['worker_exits']=dict(deaths=deaths,last_memory=samples[-1]['memory'],
                     status='before_warm' if 'warm.json' not in sums else 'after_warm',
                     source='unknown',startup_log_sha256=sums['startup17.jsonl'])
+    trace=OUT/(name+'-signals.json')
+    if trace.exists():
+        record=json.loads(trace.read_bytes())
+        assert record['removed'] is True and record['name']==name
+        assert len(set(record['workers']))==2 and record['started']<record['ended']
+        assert all(e['target'] in record['workers'] and e['signal']==9 for e in record['signals'])
+        if record['signals']:
+            if 'worker_exits' in out:
+                out['worker_exits']['source']='targeted signal_generate trace'
+        out['host_signal_evidence']=dict(file=trace.name,sha256=sha(trace.read_bytes()),
+            targets=sorted(set(e['target'] for e in record['signals'])),removed=record['removed'])
     def choice(tag):
         x,=read(tag)['choices']
         assert len(x['logprobs']['tokens'])==len(x['logprobs']['token_logprobs'])==4
@@ -47,8 +58,12 @@ def review(rev):
         k=str(i)+'-'
         if k+'before.json' not in sums:continue
         if any(w.get('error') for w in read(k+'before')):
-            out['rows'][i]=dict(accepted=False,refusal=read(k+'before'),description='初始审计失败，未改写',
-                gap='未启用 EP 时错误核对了底层 EP 通信组',next='按启动配置核对 TP 组、rank 和 EP 开关')
+            prior=read(k+'before')
+            first=next(w['error'] for w in prior if w.get('error'))
+            ep=rev=='qkv-r1' and 'get_ep_group' in first
+            out['rows'][i]=dict(accepted=False,refusal=prior,description='初始审计失败，未改写',
+                gap='未启用 EP 时错误核对了底层 EP 通信组' if ep else first.strip().splitlines()[-1],
+                next='按启动配置核对 TP 组、rank 和 EP 开关' if ep else '核对首个审计异常及实际身份')
             continue
         ranks(k+'before')
         if k+'refusal.json' in sums:
@@ -64,7 +79,9 @@ def review(rev):
                 gap=errors[0],next='改用 named_parameters 保留重复别名检查' if 'remove_duplicate' in errors[0] else '按拒绝记录核对入口')
             continue
         if k+'inject-comparison.json' not in sums:
-            out['rows'][i]=dict(accepted=False,description='观测未完成或未到达读者',gap='未取得改写和消费证明',next='核对 DQ 来源及 QMM 实际签名')
+            last={t:read(k+t) for t in ('observe-close','observe-audit','inject-close','inject-audit') if k+t+'.json' in sums}
+            out['rows'][i]=dict(accepted=False,description='观测未完成或未到达读者',evidence=last,gap='未取得完整改写和消费证明',
+                next='核对 DQ 来源及 QMM 实际签名' if i in (2,21,9,11,20,31,37) else '核对该层写入与实际消费路径')
             continue
         checks=ranks(k+'preflight')
         site=checks[0]['site']

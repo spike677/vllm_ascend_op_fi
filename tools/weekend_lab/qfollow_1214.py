@@ -12,6 +12,16 @@ def build(model,rev,rows):
     plan['rows']=rows
     files['qkv-site.json']=pack(plan)
     files['qstorage17.py']=(D/'qstorage17.py').read_bytes()
+    if rev=='qfollow-r3':
+        # Keep a single question. Change the context, not the fault recipe.
+        packet=json.loads(files['request.json'])
+        packet['prompt']='A blue notebook, a red pencil and a small map. '*4+'Sort integers 91, 17, 63, 4, 28. Answer:'
+        files['request.json']=pack(packet)
+        single='A blue notebook, a red pencil and a small map. '*420+'Sort integers 91, 17, 63, 4, 28. Answer:'
+        files['long-prompt.json']=pack(single)
+        old_line=b"req['prompt']=req['prompt']*2"
+        assert files['run_window.py'].count(old_line)==1
+        files['run_window.py']=files['run_window.py'].replace(old_line,b"req['prompt']=json.loads(Path('long-prompt.json').read_bytes())")
     return name,files,pin
 
 if __name__=='__main__':

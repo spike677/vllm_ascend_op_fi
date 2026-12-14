@@ -184,3 +184,67 @@ class Roles(unittest.TestCase):
             self.assertTrue((y==(2 if mode=='inject' else 1)).all())
             self.assertEqual(ev['writes'],int(mode=='inject'))
             self.assertEqual(ev['reads'],int(mode!='misbound'))
+
+    def test_int8_actual_qmm_inputs(self):
+        from types import SimpleNamespace as NS
+        from qkv_1214 import ROOT
+        from dcatpfi_tools.address_ranges import overlap
+        src=ROOT/'.codex-tmp/contracts-candidates/p3-core-idle-n-20261212/source/fault_injection/b3/primitives.py'
+        primitives=dict(torch=torch)
+        exec('def activation_quant'+src.read_text().split('def activation_quant',1)[1].split('\ndef ',1)[0],primitives)
+        api=NS()
+        env=dict(hashlib=hashlib,torch=torch,torch_npu=api,activation_quant=primitives['activation_quant'],overlap=overlap)
+        extract('routing_probe.py','def digest','def install',env)
+        extract('projection_probe.py','def same','class Projection',env)
+        extract('qkv17.py','HANDLERS=','class QKV',env)
+        src=torch.arange(-4096,4096).float().view(4,2048)/50
+        m=NS(weight=torch.ones(2048,5,dtype=torch.int8),weight_scale=torch.ones(5,dtype=torch.bfloat16))
+        api.npu_dynamic_quant=lambda x:(x.round().to(torch.int8),torch.ones(4))
+        observed=[]
+        def matmul(x,w,s,pertoken_scale):
+            observed.append((x.clone(),pertoken_scale.clone()))
+            return (x.float()@w.float())*s*pertoken_scale[:,None]
+        api.npu_quant_matmul=matmul
+        for i in (9,11,31,37,20):
+            for phase in ('detached','observed','injected'):
+                pins=env['Pins']()
+                e=dict(calls=0,writes=0,changed=0,steps=[],reads=0)
+                env['install'](e,pins,[],m,i,phase!='observed')
+                q,ps=api.npu_dynamic_quant(src)
+                before=q.clone()
+                api.npu_quant_matmul(q.clone() if phase=='detached' else q,m.weight,m.weight_scale,pertoken_scale=ps)
+                pins.remove()
+                self.assertTrue(torch.equal(q,before))
+                self.assertEqual(e['reads'],int(phase!='detached'))
+                self.assertEqual(e['writes'],int(phase=='injected'))
+                seen,scale=observed[-1]
+                self.assertEqual(not torch.equal(seen,before) or not torch.equal(scale,ps),phase=='injected')
+                if i==20 and phase=='injected':self.assertTrue(torch.equal(seen[-1],before[-2]))
+
+    def test_long_prompt_single_question(self):
+        from qfollow_1214 import build
+        _,files,_=build('q4','qfollow-r3',[2,6])
+        short=json.loads(files['request.json'])['prompt']
+        long=json.loads(files['long-prompt.json'])
+        self.assertEqual(short.count('Answer:'),1)
+        self.assertEqual(long.count('Answer:'),1)
+        self.assertTrue(long.endswith(short))
+        self.assertNotIn(b"req['prompt']*2",files['run_window.py'])
+        compile(files['run_window.py'],'run_window.py','exec')
+
+    def test_batch_actual_schedule(self):
+        from qbatch_1214 import build
+        env={}
+        extract('qbatch17.py','def schedule','def install',env)
+        checked=env['schedule']
+        rows=dict(status='OBSERVED',token_row_status='OBSERVED',request_ids=['x','y'],token_row_ranges={'x':[0,5],'y':[5,8]})
+        self.assertEqual(checked(rows,{'x':5,'y':3})['count'],8)
+        self.assertIsNone(checked(rows,{'x':5,'y':4}))
+        self.assertIsNone(checked(rows,{'x':5}))
+        self.assertIsNone(checked({**rows,'request_ids':['x']},{'x':5}))
+        self.assertIsNone(checked({**rows,'token_row_ranges':{'x':[0,5],'y':[6,9]}},{'x':5,'y':3}))
+        _,files,_=build('q4','qbatch-test')
+        self.assertEqual(json.loads(files['qkv-site.json'])['rows'],[10])
+        self.assertEqual(len(set(json.loads(files['request.json'])['prompt'])),8)
+        for k,b in files.items():
+            if k.endswith('.py'):compile(b,k,'exec')

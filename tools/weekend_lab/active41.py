@@ -42,6 +42,9 @@ def build(model):
     assert kit['completed'] and product['complete']
     cases={x['row']:x for x in load(OUT/'increment/v41.json')['cases']}
     assert set(cases)==set(map(int,kit['rows']))
+    # Chronology is explicit. Alphabetical order used to put qfollow before the original qkv refusals.
+    reviews=[f for group in ('qkv','qroles','qfollow') for f in sorted(
+        OUT.glob('dcat-blue-1214-q4-'+group+'-r*-review.json'),key=lambda p:int(p.stem.split('-')[-2][1:]))]
     rows=[]
     for i,(c,l) in enumerate(zip(contracts,library),1):
         assert c['row']==l['row']==i
@@ -132,7 +135,7 @@ def build(model):
             reason='独立工具接口和可读缓冲证据未到'
         elif i==41:reason='历史映射已撤销，尚缺原文对应关系'
         if q:
-            for f in sorted([*OUT.glob('dcat-blue-1214-q4-qkv-r*-review.json'),*OUT.glob('dcat-blue-1214-q4-qroles-r*-review.json'),*OUT.glob('dcat-blue-1214-q4-qfollow-r*-review.json')]):
+            for f in reviews:
                 result=load(f)['rows'].get(str(i))
                 if not result:continue
                 evidence.append(f.name)
