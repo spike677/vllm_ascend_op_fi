@@ -1,0 +1,714 @@
+{
+  "capabilities": {
+    "CANN_MEGAMOE": {
+      "A2": false,
+      "A3": true,
+      "declared": true
+    },
+    "CANN_MEGAMOE_SHARED_EXPERT_FUSION": {
+      "A2": false,
+      "A3": false,
+      "declared": false
+    },
+    "GRAPH_MM_REDUCE_SCATTER_FUSION": {
+      "A2": true,
+      "A3": true,
+      "declared": true
+    },
+    "MC2_FULLMESH_V2_COMM": {
+      "A2": false,
+      "A3": true,
+      "declared": true
+    },
+    "MM_REDUCE_SCATTER_BF16": {
+      "A2": false,
+      "A3": false,
+      "declared": false
+    },
+    "MOE_DISPATCH_EXTRA_ARGS": {
+      "A2": false,
+      "A3": true,
+      "declared": true
+    },
+    "NPU_TOP_K_TOP_P": {
+      "A2": false,
+      "A3": false,
+      "declared": false
+    },
+    "RMS_NORM_CAST": {
+      "A2": true,
+      "A3": true,
+      "declared": true
+    }
+  },
+  "deployment": {
+    "async_scheduling": false,
+    "context": 32768,
+    "dp": 1,
+    "eager": true,
+    "ep": 8,
+    "max_num_seqs": 16,
+    "prefix_cache": false,
+    "runner": "V1",
+    "speculative": false,
+    "tp": 8
+  },
+  "device_verified": false,
+  "expected_open": {},
+  "family": "v41",
+  "forecast": "19621e9b3c79045c7894667cf76ab9ae3ab2ebb1897c4c2b53ef59232ed69974",
+  "identity": {
+    "image_id": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+    "manifest_sha256": "18cbcc7dba1ad181ae1d1abef9a08cb9aaaabdc721851ad3f73fef442d3835ce",
+    "repo_digest": "sha256:ceeb43a7cc175e24e30d3c74e269b85e7efaf68b1ee55e5661db6e3e7d025517"
+  },
+  "policies": {
+    "cpu_binding_mode": [
+      "CPUBindingMode.TOPO_AFFINITY",
+      "CPUBindingMode.GLOBAL_SLICE"
+    ],
+    "device_addressing_mode": [
+      "DeviceAddressingMode.DIRECT",
+      "DeviceAddressingMode.DUAL_CHIP_CARD"
+    ],
+    "moe_comm_policy": [
+      "MoECommPolicy.CAPACITY_AND_EXPERT_DENSITY",
+      "MoECommPolicy.FUSED_OR_CAPACITY"
+    ]
+  },
+  "profile_lines": [
+    297,
+    314
+  ],
+  "qualification_granted": false,
+  "source_branches": {
+    "vllm_ascend/ascend_config.py": {
+      "lines": {
+        "42": [
+          "is_mega_moe_supported"
+        ],
+        "444": [
+          "enable_fused_mc2"
+        ],
+        "450": [
+          "enable_shared_expert_dp"
+        ],
+        "614": [
+          "enable_fused_mc2"
+        ],
+        "645": [
+          "enable_shared_expert_dp"
+        ],
+        "674": [
+          "enable_fused_mc2"
+        ],
+        "677": [
+          "enable_fused_mc2"
+        ],
+        "679": [
+          "enable_fused_mc2"
+        ],
+        "756": [
+          "enable_shared_expert_dp"
+        ],
+        "757": [
+          "enable_shared_expert_dp"
+        ],
+        "802": [
+          "enable_fused_mc2"
+        ],
+        "807": [
+          "enable_fused_mc2",
+          "is_mega_moe_supported"
+        ],
+        "808": [
+          "enable_fused_mc2"
+        ],
+        "809": [
+          "enable_fused_mc2"
+        ],
+        "811": [
+          "enable_fused_mc2"
+        ],
+        "814": [
+          "enable_fused_mc2"
+        ],
+        "817": [
+          "enable_fused_mc2",
+          "is_mega_moe_supported"
+        ],
+        "818": [
+          "enable_fused_mc2"
+        ],
+        "820": [
+          "enable_fused_mc2"
+        ],
+        "955": [
+          "MC2_FULLMESH_V2_COMM"
+        ],
+        "976": [
+          "enable_fused_mc2"
+        ],
+        "979": [
+          "enable_fused_mc2"
+        ],
+        "1017": [
+          "enable_shared_expert_dp"
+        ],
+        "1265": [
+          "MC2_FULLMESH_V2_COMM"
+        ]
+      },
+      "sha256": "6d66c2606b44e707436873e7e10a484b68de768ab3b3773da507dc7b6f3d89d9"
+    },
+    "vllm_ascend/ascend_forward_context.py": {
+      "lines": {
+        "13": [
+          "is_mega_moe_supported"
+        ],
+        "101": [
+          "use_cann_megamoe"
+        ],
+        "104": [
+          "is_mega_moe_supported"
+        ],
+        "105": [
+          "CANN_MEGAMOE"
+        ],
+        "106": [
+          "enable_fused_mc2"
+        ],
+        "183": [
+          "use_cann_megamoe"
+        ],
+        "198": [
+          "mmrs_fusion"
+        ],
+        "200": [
+          "mmrs_fusion"
+        ],
+        "264": [
+          "use_cann_megamoe"
+        ],
+        "280": [
+          "enable_fused_mc2"
+        ],
+        "340": [
+          "use_cann_megamoe"
+        ],
+        "342": [
+          "enable_fused_mc2"
+        ],
+        "359": [
+          "enable_fused_mc2"
+        ],
+        "360": [
+          "is_mega_moe_supported"
+        ],
+        "423": [
+          "moe_comm_policy"
+        ],
+        "433": [
+          "moe_comm_policy"
+        ],
+        "436": [
+          "moe_comm_policy"
+        ],
+        "446": [
+          "moe_comm_policy"
+        ],
+        "465": [
+          "mmrs_fusion"
+        ]
+      },
+      "sha256": "bbdc8f9114cd1e47bfc68035491bc4831c314ffccd64b4059c93b4a3b9b2e880"
+    },
+    "vllm_ascend/compilation/graph_fusion_pass_manager.py": {
+      "lines": {
+        "76": [
+          "GRAPH_MM_REDUCE_SCATTER_FUSION"
+        ]
+      },
+      "sha256": "4712b6b2dfa52fca20989fe57e99cda3a1536a53988f7680ab358bbe047ab79d"
+    },
+    "vllm_ascend/compilation/passes/mm_reduce_scatter_fusion_pass.py": {
+      "lines": {
+        "142": [
+          "npu_mm_reduce_scatter_base"
+        ],
+        "211": [
+          "npu_mm_reduce_scatter_base"
+        ],
+        "261": [
+          "npu_mm_reduce_scatter_base"
+        ]
+      },
+      "sha256": "5e67e099d20e82ef9490ada2f3c29abafa61dc25f5daa73d1c45ad186773903f"
+    },
+    "vllm_ascend/cpu_binding.py": {
+      "lines": {
+        "519": [
+          "cpu_binding_mode"
+        ],
+        "736": [
+          "device_addressing_mode"
+        ]
+      },
+      "sha256": "66ac806269a9e8ff4b9d4043673d364001806141c658245654809065c1b81149"
+    },
+    "vllm_ascend/device/device_op.py": {
+      "lines": {
+        "69": [
+          "RMS_NORM_CAST"
+        ],
+        "70": [
+          "npu_rms_norm_cast"
+        ],
+        "288": [
+          "npu_mm_reduce_scatter_base"
+        ],
+        "302": [
+          "npu_mm_reduce_scatter_base"
+        ],
+        "1254": [
+          "npu_mm_reduce_scatter_base"
+        ],
+        "1272": [
+          "npu_mm_reduce_scatter_base"
+        ]
+      },
+      "sha256": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d"
+    },
+    "vllm_ascend/device/hardware.py": {
+      "lines": {
+        "26": [
+          "AscendDeviceType.A2"
+        ],
+        "27": [
+          "AscendDeviceType.A3"
+        ],
+        "29": [
+          "AscendDeviceType.A2"
+        ],
+        "30": [
+          "AscendDeviceType.A2"
+        ],
+        "31": [
+          "AscendDeviceType.A2"
+        ],
+        "32": [
+          "AscendDeviceType.A2"
+        ],
+        "33": [
+          "AscendDeviceType.A2"
+        ],
+        "34": [
+          "AscendDeviceType.A2"
+        ],
+        "35": [
+          "AscendDeviceType.A3"
+        ],
+        "36": [
+          "AscendDeviceType.A3"
+        ],
+        "37": [
+          "AscendDeviceType.A3"
+        ],
+        "38": [
+          "AscendDeviceType.A3"
+        ],
+        "39": [
+          "AscendDeviceType.A3"
+        ],
+        "40": [
+          "AscendDeviceType.A3"
+        ],
+        "41": [
+          "AscendDeviceType.A3"
+        ],
+        "69": [
+          "AscendDeviceType.A2"
+        ],
+        "71": [
+          "AscendDeviceType.A3"
+        ]
+      },
+      "sha256": "be761ba81e6e08e526ce8bfb018074c3462a065f7892f4262f1f3618afd7d5d2"
+    },
+    "vllm_ascend/device/hardware_profile.py": {
+      "lines": {
+        "68": [
+          "CANN_MEGAMOE"
+        ],
+        "116": [
+          "GRAPH_MM_REDUCE_SCATTER_FUSION"
+        ],
+        "140": [
+          "MC2_FULLMESH_V2_COMM"
+        ],
+        "144": [
+          "MOE_DISPATCH_EXTRA_ARGS"
+        ],
+        "158": [
+          "RMS_NORM_CAST"
+        ],
+        "241": [
+          "cpu_binding_mode"
+        ],
+        "244": [
+          "device_addressing_mode"
+        ],
+        "246": [
+          "moe_comm_policy"
+        ],
+        "269": [
+          "GRAPH_MM_REDUCE_SCATTER_FUSION"
+        ],
+        "291": [
+          "MC2_FULLMESH_V2_COMM"
+        ],
+        "292": [
+          "RMS_NORM_CAST"
+        ],
+        "297": [
+          "AscendDeviceType.A2"
+        ],
+        "298": [
+          "AscendDeviceType.A2"
+        ],
+        "300": [
+          "cpu_binding_mode"
+        ],
+        "303": [
+          "device_addressing_mode"
+        ],
+        "305": [
+          "moe_comm_policy"
+        ],
+        "309": [
+          "RMS_NORM_CAST"
+        ],
+        "314": [
+          "AscendDeviceType.A3"
+        ],
+        "315": [
+          "AscendDeviceType.A3"
+        ],
+        "317": [
+          "cpu_binding_mode"
+        ],
+        "320": [
+          "device_addressing_mode"
+        ],
+        "322": [
+          "moe_comm_policy"
+        ],
+        "326": [
+          "CANN_MEGAMOE"
+        ],
+        "328": [
+          "MOE_DISPATCH_EXTRA_ARGS"
+        ],
+        "335": [
+          "cpu_binding_mode"
+        ],
+        "338": [
+          "device_addressing_mode"
+        ],
+        "340": [
+          "moe_comm_policy"
+        ],
+        "359": [
+          "cpu_binding_mode"
+        ],
+        "362": [
+          "device_addressing_mode"
+        ],
+        "364": [
+          "moe_comm_policy"
+        ],
+        "372": [
+          "CANN_MEGAMOE"
+        ],
+        "388": [
+          "GRAPH_MM_REDUCE_SCATTER_FUSION"
+        ],
+        "395": [
+          "MOE_DISPATCH_EXTRA_ARGS"
+        ]
+      },
+      "sha256": "eadfdcae29a72f4a07b7a57a2e3aaefcdd07c720524e8151a5b3400b8b715bd2"
+    },
+    "vllm_ascend/distributed/eplb/eplb_state.py": {
+      "lines": {
+        "192": [
+          "moe_comm_policy"
+        ],
+        "289": [
+          "moe_comm_policy"
+        ],
+        "297": [
+          "moe_comm_policy"
+        ],
+        "736": [
+          "moe_comm_policy"
+        ]
+      },
+      "sha256": "11153b8a3f809b6efd3ca0e008ebab45757b851c164aadeeaff6bf68360f2431"
+    },
+    "vllm_ascend/distributed/kv_transfer/sparse_kv_offload/sparse_kv_offload_manager.py": {
+      "lines": {
+        "1484": [
+          "AscendDeviceType.A3"
+        ]
+      },
+      "sha256": "ae37dae79901112248f780681097f216fbc302aec7aba0bac208569bacbba99b"
+    },
+    "vllm_ascend/eplb/adaptor/vllm_adaptor.py": {
+      "lines": {
+        "173": [
+          "enable_fused_mc2"
+        ]
+      },
+      "sha256": "c87ac39dcdf0348dc058abe6615ff67f9c2f39df72b120b8e884e58e824b1f7e"
+    },
+    "vllm_ascend/lora/fused_moe.py": {
+      "lines": {
+        "176": [
+          "enable_fused_mc2"
+        ],
+        "180": [
+          "enable_fused_mc2"
+        ]
+      },
+      "sha256": "ceeba93cab89ad293a43fb30f604e4a95b90638ddb0eb1866bb4cda2b72bb85d"
+    },
+    "vllm_ascend/lora/punica_npu.py": {
+      "lines": {
+        "59": [
+          "AscendDeviceType.A2",
+          "AscendDeviceType.A3"
+        ]
+      },
+      "sha256": "d86a18dd58132cddcf4b7477715655b0972473c03e585ce5e98c2d05f4624eb6"
+    },
+    "vllm_ascend/models/deepseek_v4/model.py": {
+      "lines": {
+        "775": [
+          "npu_rms_norm_cast"
+        ]
+      },
+      "sha256": "a84ce1eea1dbc8c3e47906c71af3de0d36b2e3bab49e84db6bff857bc51fe3b6"
+    },
+    "vllm_ascend/ops/fused_moe/eplb.py": {
+      "lines": {
+        "16": [
+          "moe_comm_policy"
+        ]
+      },
+      "sha256": "d6692c5af987939abe1a3779ce3c19d9907c1ce0109640081325e8479a961814"
+    },
+    "vllm_ascend/ops/fused_moe/moe_comm_method.py": {
+      "lines": {
+        "26": [
+          "is_mega_moe_supported"
+        ],
+        "302": [
+          "enable_fused_mc2"
+        ],
+        "303": [
+          "enable_fused_mc2",
+          "is_mega_moe_supported"
+        ],
+        "317": [
+          "enable_fused_mc2"
+        ],
+        "580": [
+          "enable_fused_mc2"
+        ],
+        "587": [
+          "enable_fused_mc2"
+        ],
+        "611": [
+          "enable_fused_mc2"
+        ]
+      },
+      "sha256": "5be213bfe265f8c6240fb111bbb2a0b1edfdf7920e3d5966a159651e13b3b494"
+    },
+    "vllm_ascend/ops/fused_moe/routed_experts.py": {
+      "lines": {
+        "33": [
+          "use_cann_megamoe"
+        ],
+        "122": [
+          "enable_fused_mc2"
+        ],
+        "123": [
+          "enable_fused_mc2"
+        ],
+        "124": [
+          "use_cann_megamoe"
+        ]
+      },
+      "sha256": "39adcab85a576c27b02d92dbf68837dd808b4b2ac1d76f7e95a4597ffc3b0982"
+    },
+    "vllm_ascend/ops/fused_moe/shared_experts.py": {
+      "lines": {
+        "132": [
+          "enable_shared_expert_dp"
+        ]
+      },
+      "sha256": "2892f5523cdbb3aba209654f2c9e0a8f5090406881dd94202a06b87ccc5f358a"
+    },
+    "vllm_ascend/ops/fused_moe/token_dispatcher.py": {
+      "lines": {
+        "121": [
+          "MOE_DISPATCH_EXTRA_ARGS",
+          "need_extra_args"
+        ],
+        "198": [
+          "need_extra_args"
+        ],
+        "331": [
+          "need_extra_args"
+        ]
+      },
+      "sha256": "1638f673bd4ed58af2e996c20a0197a076e5f6ba7420eba447f0ee75430d96a5"
+    },
+    "vllm_ascend/platform.py": {
+      "lines": {
+        "631": [
+          "enable_shared_expert_dp"
+        ],
+        "682": [
+          "use_cann_megamoe"
+        ],
+        "725": [
+          "mmrs_fusion"
+        ],
+        "727": [
+          "mmrs_fusion"
+        ],
+        "763": [
+          "use_cann_megamoe"
+        ],
+        "766": [
+          "mmrs_fusion"
+        ],
+        "1370": [
+          "enable_shared_expert_dp"
+        ],
+        "1403": [
+          "enable_shared_expert_dp"
+        ]
+      },
+      "sha256": "7f9fc00c62d1a5a6812cadf5a1cf256534cd93d5691e8d13ba7284d497a44750"
+    },
+    "vllm_ascend/quantization/methods/w4a4/w4a4_mxfp4.py": {
+      "lines": {
+        "28": [
+          "use_cann_megamoe"
+        ],
+        "342": [
+          "use_cann_megamoe"
+        ]
+      },
+      "sha256": "cbf45467019febc009d26d23492a7a4b5a7784a9f047725c58aa8558998bff0e"
+    },
+    "vllm_ascend/quantization/methods/w4a8/w4a8.py": {
+      "lines": {
+        "28": [
+          "use_cann_megamoe"
+        ],
+        "323": [
+          "use_cann_megamoe"
+        ]
+      },
+      "sha256": "8e189bbc84e741872cfcc3a1ddd01412fd508790784fbf9e083056eff42ad673"
+    },
+    "vllm_ascend/quantization/methods/w4a8/w4a8_mxfp4.py": {
+      "lines": {
+        "27": [
+          "use_cann_megamoe"
+        ],
+        "293": [
+          "use_cann_megamoe"
+        ]
+      },
+      "sha256": "fea30ebcd1b3b5753a49bbe378ca69d707473532adfb5ada3e6362ee6dd96775"
+    },
+    "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py": {
+      "lines": {
+        "28": [
+          "use_cann_megamoe"
+        ],
+        "293": [
+          "enable_fused_mc2"
+        ],
+        "306": [
+          "enable_fused_mc2"
+        ],
+        "320": [
+          "enable_fused_mc2"
+        ],
+        "325": [
+          "use_cann_megamoe"
+        ],
+        "363": [
+          "enable_fused_mc2"
+        ]
+      },
+      "sha256": "8314754de99ed2ad1be71e75a2ae25eade6db43ea1542b32c0ea76d207b27e9f"
+    },
+    "vllm_ascend/quantization/methods/w8a8/w8a8_mxfp8.py": {
+      "lines": {
+        "30": [
+          "use_cann_megamoe"
+        ],
+        "446": [
+          "use_cann_megamoe"
+        ]
+      },
+      "sha256": "3e4ee603a861b7bb9191fcbac115a2678fdf9a8b0dc5f3858251c1e3dd791ff9"
+    },
+    "vllm_ascend/utils.py": {
+      "lines": {
+        "41": [
+          "is_mega_moe_supported"
+        ],
+        "1042": [
+          "enable_shared_expert_dp"
+        ],
+        "1356": [
+          "is_mega_moe_supported"
+        ],
+        "1370": [
+          "use_cann_megamoe"
+        ],
+        "1373": [
+          "use_cann_megamoe"
+        ]
+      },
+      "sha256": "3f4a97c258cdbb2067867846c1d4943f8dac7f3c8a8a789b4a8c8a5dffb924c8"
+    },
+    "vllm_ascend/worker/v1/model_runner.py": {
+      "lines": {
+        "259": [
+          "use_cann_megamoe"
+        ],
+        "893": [
+          "use_cann_megamoe"
+        ]
+      },
+      "sha256": "9a7092b0a88a40692c6e4f7bae31dace61a01de7213ae94af909e597bdaa5ea6"
+    },
+    "vllm_ascend/worker/v2/eplb.py": {
+      "lines": {
+        "96": [
+          "moe_comm_policy"
+        ]
+      },
+      "sha256": "77142af403aa1b5d6a5541d60efc3d535862a4b8453ee71189946f211b34b24f"
+    }
+  }
+}

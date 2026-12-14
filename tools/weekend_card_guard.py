@@ -45,9 +45,9 @@ def main():
     previous=set()
     while time.time()<END and not (root/'STOP').exists():
         try:
-            ids=run(['docker','ps','-q']).split(); inventory=[]
-            from p3_docker_inventory import inspect_listed
-            inventory,vanished=inspect_listed(ids)
+            from card_scan import inventory as checked_inventory
+            inventory,vanished=checked_inventory()
+            if vanished:record(dict(event='EXITED_DURING_SCAN',count=len(vanished)))
             processes=[]
             for p in Path('/proc').iterdir():
                 if not p.name.isdigit() or int(p.name)==os.getpid():continue
@@ -56,9 +56,7 @@ def main():
                     if set(info['cards'])&CARDS:processes.append(info)
                 except (FileNotFoundError,ProcessLookupError):pass
             associated=set();seen=set()
-            for item in inventory:
-                top=run(['docker','top',item['Id'],'-eo','pid'])
-                pids={int(v) for v in top.split() if v.isdigit()}
+            for item,pids in inventory:
                 holders=[p for p in processes if item['Id'] in p['cgroup'] or p['pid'] in pids]
                 associated.update(p['pid'] for p in holders)
                 action=decide(item,{c for p in holders for c in p['cards']})
@@ -95,9 +93,12 @@ def main():
             previous=seen
             status=dict(status='RUNNING',pid=os.getpid(),at=datetime.datetime.now(datetime.timezone.utc).isoformat(),expires_at=END,cards=sorted(CARDS),exceptions=sorted(seen))
         except Exception as e:
+            from card_scan import alert
+            alert(root,e)
             record(dict(event='SCAN_FAILED',error=repr(e)))
             status=dict(status='DEGRADED',pid=os.getpid(),error=repr(e),expires_at=END)
         (root/'status.json').write_text(json.dumps(status,indent=2)+'\n')
+        if status['status']=='DEGRADED':raise SystemExit(5)
         if a.once:break
         time.sleep(3)
     record(dict(event='END',pid=os.getpid()))
