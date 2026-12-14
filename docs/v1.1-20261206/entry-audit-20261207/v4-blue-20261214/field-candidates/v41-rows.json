@@ -1,0 +1,248 @@
+[
+  {
+    "gap": "",
+    "row": 1,
+    "scope": "配置类",
+    "variant": null
+  },
+  {
+    "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
+    "row": 2,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": "ds.row2.indexer_requant"
+  },
+  {
+    "gap": "尚缺完整量化部署和现场解析规则",
+    "row": 3,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": null
+  },
+  {
+    "gap": "",
+    "row": 4,
+    "scope": "配置类",
+    "variant": null
+  },
+  {
+    "gap": "",
+    "row": 5,
+    "scope": "配置类",
+    "variant": null
+  },
+  {
+    "gap": "选错 cos/sin 行更接近错误读取，clip 只覆盖边界位置",
+    "row": 6,
+    "scope": "未验证",
+    "variant": null
+  },
+  {
+    "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
+    "row": 7,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": "b3.row7.mlp_contribution_loss"
+  },
+  {
+    "gap": "本次 PCP 未打开，未执行 hidden_restore_idx 的 index_select",
+    "row": 8,
+    "scope": "未验证",
+    "variant": null
+  },
+  {
+    "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
+    "row": 9,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": "b3.row9.quant_saturation"
+  },
+  {
+    "gap": "尺度偏大，未证明跨请求共享",
+    "row": 10,
+    "scope": "代理，未证实多请求共享尺度",
+    "variant": "b3.row10.scale_overestimate"
+  },
+  {
+    "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
+    "row": 11,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": "b3.row11.activation_requant"
+  },
+  {
+    "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
+    "row": 12,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": "b3.row12.vocabulary_collapse"
+  },
+  {
+    "gap": "尚缺完整量化部署和现场解析规则",
+    "row": 13,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": "ds.row13.router_quant_noise"
+  },
+  {
+    "gap": "真实部署尚待验证",
+    "row": 14,
+    "scope": "旋转后 SWA 联合 KV 末 64 维量化",
+    "variant": "ds41.swa.rotary_tail"
+  },
+  {
+    "gap": "保留别名关系对照并检查真实写回丢失",
+    "row": 15,
+    "scope": "未验证",
+    "variant": null
+  },
+  {
+    "gap": "视觉塔使用 Linear PatchEmbed，CPU 记录为 addmm。当前实例为纯文本",
+    "row": 16,
+    "scope": "未验证",
+    "variant": null
+  },
+  {
+    "gap": "视觉塔使用 Linear PatchEmbed，CPU 记录为 addmm。当前实例为纯文本",
+    "row": 17,
+    "scope": "未验证",
+    "variant": null
+  },
+  {
+    "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
+    "row": 18,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": "b3.row18.norm_output"
+  },
+  {
+    "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
+    "row": 19,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": "b3.row19.accumulation_precision"
+  },
+  {
+    "gap": "真实部署尚待验证",
+    "row": 20,
+    "scope": "索引投影实际 QMM 输入末行替换为前一行",
+    "variant": "ds41.indexer.previous_input"
+  },
+  {
+    "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
+    "row": 21,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": "ds.row21.indexer_scale"
+  },
+  {
+    "gap": "尚缺完整量化部署和现场解析规则",
+    "row": 22,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": null
+  },
+  {
+    "gap": "投影输出非有限，未证明内部累加溢出",
+    "row": 23,
+    "scope": "代理，未证实乘加内部溢出",
+    "variant": "b3.row23.nonfinite_projection"
+  },
+  {
+    "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
+    "row": 24,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": "b3.row24.sampling_noise_bias"
+  },
+  {
+    "gap": "负责人决定不支持独立 HCCL 故障工具",
+    "row": 25,
+    "scope": "负责人决定不支持",
+    "variant": null
+  },
+  {
+    "gap": "选择 FIA 目的区，需追踪真实消费",
+    "row": 26,
+    "scope": "未验证",
+    "variant": null
+  },
+  {
+    "gap": "随对应行验收",
+    "row": 27,
+    "scope": "复用第 15 行",
+    "variant": null
+  },
+  {
+    "gap": "直接重复 softmax 分母贡献比缩放输出更贴近原故障",
+    "row": 28,
+    "scope": "未验证",
+    "variant": null
+  },
+  {
+    "gap": "蓝区实测硬件为 A2，目标专有分支不适用",
+    "row": 29,
+    "scope": "硬件不适用",
+    "variant": null
+  },
+  {
+    "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
+    "row": 30,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": "b3.row30.norm_variance_under"
+  },
+  {
+    "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
+    "row": 31,
+    "scope": "仅验证小样所列位置和方法",
+    "variant": "b3.row31.scale_transfer_corruption"
+  },
+  {
+    "gap": "视觉塔使用 Linear PatchEmbed，CPU 记录为 addmm。当前实例为纯文本",
+    "row": 32,
+    "scope": "未验证",
+    "variant": null
+  },
+  {
+    "gap": "Source105 的真实 Worker 单点有效果和恢复，不能外推到当前镜像、形状和完整层集",
+    "row": 33,
+    "scope": "未验证",
+    "variant": null
+  },
+  {
+    "gap": "eager 关闭图编译。未排除底层显式融合",
+    "row": 34,
+    "scope": "未验证",
+    "variant": null
+  },
+  {
+    "gap": "随对应行验收",
+    "row": 35,
+    "scope": "复用第 28 行",
+    "variant": null
+  },
+  {
+    "gap": "",
+    "row": 36,
+    "scope": "配置类",
+    "variant": null
+  },
+  {
+    "gap": "真实部署尚待验证",
+    "row": 37,
+    "scope": "同尺度改向下舍入，不等同于历史负数截零",
+    "variant": "ds41.indexer.fixed_scale_floor"
+  },
+  {
+    "gap": "TP 入口已验证，B.3 为 INT2，原库要求 INT8。缺原精度库与 HCCL 调用实测",
+    "row": 38,
+    "scope": "TP 入口量化，Native 待验",
+    "variant": "b3.row38.communication_quant.entry"
+  },
+  {
+    "gap": "选累加范围异常，输出非有限不证明内部溢出",
+    "row": 39,
+    "scope": "未验证",
+    "variant": null
+  },
+  {
+    "gap": "真实部署尚待验证",
+    "row": 40,
+    "scope": "私有页内交换 62 和 63 槽",
+    "variant": "ds41.swa.private_slot_swap"
+  },
+  {
+    "gap": "历史 K/V 末列与输入替换的对应关系待核",
+    "row": 41,
+    "scope": "私有 SWA 联合 KV 末列清零",
+    "variant": "ds41.swa.last_column"
+  }
+]

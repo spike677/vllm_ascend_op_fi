@@ -38,3 +38,12 @@ class Field(unittest.TestCase):
             a=artifacts(root)
             f.write_bytes(b'changed')
             self.assertNotEqual(a,artifacts(root))
+
+    def test_pid_resolution(self):
+        from q4_field17 import associate
+        smi='| 4 0 | 801 | worker | 14000 | NA |\n| 2 0 | 803 | worker | 14000 | NA |'
+        lookup={801:201,803:200}
+        rows=associate(self.workers,lookup,smi)
+        self.assertEqual([r['device'] for r in rows],['/dev/davinci2','/dev/davinci4'])
+        for s in ['',smi+smi,smi.splitlines()[0]]:
+            with self.assertRaises(ValueError):associate(self.workers,lookup,s)

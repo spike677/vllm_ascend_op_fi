@@ -1,0 +1,312 @@
+{
+  "archive": "d7f82d3f6743c84ea2ed36d7a1eed13dd38ac25f2191ae04a5884e6511f0097b",
+  "identity": {
+    "host": {
+      "api_pid": 2254960,
+      "container_id": "88633f63950137e0ab028e6ee29033f6d2e6600c56e7054ab6d728f2a38ec0fc",
+      "devices": [
+        "/dev/davinci2",
+        "/dev/davinci5"
+      ],
+      "expected_tag": "quay.io/ascend/vllm-ascend:qwen4-35b-a3b",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "launch": {
+        "argv_sha256": "6a62be21b4b7320bb30dd0036afc26654d5f993f48570bb1e84a22d52b24b1b3",
+        "eager": true,
+        "ep": false,
+        "extension": "q4_worker17.Field",
+        "host": "127.0.0.1",
+        "max_len": "8192",
+        "max_seqs": "1",
+        "model": "/model",
+        "port": "19667",
+        "quantization": "ascend",
+        "tp": 2
+      },
+      "launch_ref": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "matches_blue_artifacts": true,
+      "model_artifact_manifest_sha256": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+      "qualification_granted": false,
+      "started": "2026-12-14T14:15:02.852826763Z"
+    },
+    "input_sha256": "ba75690e1b3d11c670c5f0903d52f842dec05f8a508839d5ebb711030c4a59ed",
+    "profile": [
+      2,
+      3,
+      9,
+      14,
+      15,
+      18,
+      20,
+      22,
+      26,
+      30,
+      31,
+      40,
+      41,
+      6
+    ],
+    "workers": [
+      {
+        "boot": "a4060ab73115fdf677313edacf51368a",
+        "device": "/dev/davinci2",
+        "ep": [
+          0
+        ],
+        "ep_enabled": false,
+        "hardware": "Ascend910B4",
+        "host_pid": 2270366,
+        "idle": true,
+        "logical": 0,
+        "max_seqs": 1,
+        "model_artifact_manifest_sha256": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "pid": 268,
+        "rank": 0,
+        "tp": [
+          0,
+          1
+        ],
+        "tp_rank": 0
+      },
+      {
+        "boot": "7e5de1d4ce78e8ee043a2dc927c1df65",
+        "device": "/dev/davinci5",
+        "ep": [
+          1
+        ],
+        "ep_enabled": false,
+        "hardware": "Ascend910B4",
+        "host_pid": 2270367,
+        "idle": true,
+        "logical": 1,
+        "max_seqs": 1,
+        "model_artifact_manifest_sha256": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "pid": 269,
+        "rank": 1,
+        "tp": [
+          0,
+          1
+        ],
+        "tp_rank": 1
+      }
+    ]
+  },
+  "manifest": "2999df860ef9af35f44ad06c4deab846d9c4868929087e26c8c5a6f7690a566e",
+  "package_sha256": "abe06137c1f597b4fa85cc87dfc30c8f11e572ed502550a4e7b2ace2bcee16c6",
+  "qualification_granted": false,
+  "receipts": {
+    "inject": [
+      {
+        "calls": 4,
+        "changed": 151546,
+        "ep": [
+          0
+        ],
+        "ep_enabled": false,
+        "idle": false,
+        "mode": 18,
+        "owner": "field-3e604debd09b438c-18-inject",
+        "pid": 268,
+        "proof": [],
+        "rank": 0,
+        "reads": 4,
+        "restored": true,
+        "site": "language_model.model.layers.3.self_attn.q_norm",
+        "steps": [
+          {
+            "output": "8b514151b56819ce0b79f67f693b5c636e803b588cf4b8358abcdd226b65f1b8",
+            "reader": "rotary_emb"
+          },
+          {
+            "output": "f302a383d96010b20bda306a137fd492f4d212122c1719b5b2f7f99680170fac",
+            "reader": "rotary_emb"
+          },
+          {
+            "output": "aa1e2085d31e8d4f5a19b63ad26ca0a128c32548120018b4571cfc1f2933e99e",
+            "reader": "rotary_emb"
+          },
+          {
+            "output": "9de5402e690925cdee89934df2c0373c14d4b2732ee7f1cde2143a29f91ebe08",
+            "reader": "rotary_emb"
+          }
+        ],
+        "tp": [
+          0,
+          1
+        ],
+        "tp_rank": 0,
+        "writes": 4
+      },
+      {
+        "calls": 4,
+        "changed": 151549,
+        "ep": [
+          1
+        ],
+        "ep_enabled": false,
+        "idle": false,
+        "mode": 18,
+        "owner": "field-3e604debd09b438c-18-inject",
+        "pid": 269,
+        "proof": [],
+        "rank": 1,
+        "reads": 4,
+        "restored": true,
+        "site": "language_model.model.layers.3.self_attn.q_norm",
+        "steps": [
+          {
+            "output": "8ba7df37746500960ed76132286cf820cb91401103ecbe3ba8615f4a79396c5e",
+            "reader": "rotary_emb"
+          },
+          {
+            "output": "d4748da1c6396e0122e8f2fc72a55afe63ca2c11bb37a1d31242004e00f161db",
+            "reader": "rotary_emb"
+          },
+          {
+            "output": "27b885d5fc961ab731f3dca8c5a394991c9e803a1d7f806cfc0b6b825f9f7e93",
+            "reader": "rotary_emb"
+          },
+          {
+            "output": "5364a951843d8bccaf8db4f6c8919c9116f4eef4015bc1aeba68a13c2daa2bfd",
+            "reader": "rotary_emb"
+          }
+        ],
+        "tp": [
+          0,
+          1
+        ],
+        "tp_rank": 1,
+        "writes": 4
+      }
+    ],
+    "observe": [
+      {
+        "calls": 4,
+        "changed": 0,
+        "ep": [
+          0
+        ],
+        "ep_enabled": false,
+        "idle": false,
+        "mode": 18,
+        "owner": "field-3e604debd09b438c-18-observe",
+        "pid": 268,
+        "proof": [],
+        "rank": 0,
+        "reads": 4,
+        "restored": true,
+        "site": "language_model.model.layers.3.self_attn.q_norm",
+        "steps": [
+          {
+            "output": "6ac58f4aea76523a6a75c2a351e222183c35f51a5f3f50e8cb9eb38ee1d2467e",
+            "reader": "rotary_emb"
+          },
+          {
+            "output": "ad3f8a2f3b765dc02a4a939ec4bb6b0b5bf39d66164513f7082407a49b647dfe",
+            "reader": "rotary_emb"
+          },
+          {
+            "output": "1bceb89dca49ffad5782ac00fcd4c57e0a67207766824105bec553014f579d9d",
+            "reader": "rotary_emb"
+          },
+          {
+            "output": "bb6cfb9fe49faa4c65e3fc93750bb48328dcd2ca30c51443e19239f695598379",
+            "reader": "rotary_emb"
+          }
+        ],
+        "tp": [
+          0,
+          1
+        ],
+        "tp_rank": 0,
+        "writes": 0
+      },
+      {
+        "calls": 4,
+        "changed": 0,
+        "ep": [
+          1
+        ],
+        "ep_enabled": false,
+        "idle": false,
+        "mode": 18,
+        "owner": "field-3e604debd09b438c-18-observe",
+        "pid": 269,
+        "proof": [],
+        "rank": 1,
+        "reads": 4,
+        "restored": true,
+        "site": "language_model.model.layers.3.self_attn.q_norm",
+        "steps": [
+          {
+            "output": "1257d4db3a676916cf9aa0b0b936a0624feb1d2c00ce30a3bb985441c17b255d",
+            "reader": "rotary_emb"
+          },
+          {
+            "output": "8668ee678a004f36c09055ea31b1cef2a727b1eb35a21077e55a4ad1c65e0b1d",
+            "reader": "rotary_emb"
+          },
+          {
+            "output": "7bade67dbdea9856adb749225e99fe1697dc1632641215f71a89463c4100dbcd",
+            "reader": "rotary_emb"
+          },
+          {
+            "output": "d369a3edf5345b30846d9c2b6e5c89a876e16505cafea62b24ab7a056954d307",
+            "reader": "rotary_emb"
+          }
+        ],
+        "tp": [
+          0,
+          1
+        ],
+        "tp_rank": 1,
+        "writes": 0
+      }
+    ]
+  },
+  "tokens": {
+    "18-inject": [
+      220,
+      19,
+      11,
+      220
+    ],
+    "18-inject-health": [
+      220,
+      19,
+      11,
+      220
+    ],
+    "18-observe": [
+      220,
+      19,
+      11,
+      220
+    ],
+    "18-observe-health": [
+      220,
+      19,
+      11,
+      220
+    ],
+    "base0": [
+      220,
+      19,
+      11,
+      220
+    ],
+    "base1": [
+      220,
+      19,
+      11,
+      220
+    ],
+    "base2": [
+      220,
+      19,
+      11,
+      220
+    ]
+  },
+  "window": "dcat-blue-1214-q4-fieldtrial-r2"
+}

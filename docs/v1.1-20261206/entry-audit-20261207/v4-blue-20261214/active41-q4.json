@@ -4,8 +4,9 @@
     "原机理实现": 1,
     "复用第 15 行": 1,
     "复用第 28 行": 1,
+    "当前无法实现": 1,
     "效果代理": 2,
-    "未结论": 6,
+    "未结论": 5,
     "硬件不适用": 1,
     "配置类": 4,
     "限定范围实现": 24
@@ -87,7 +88,7 @@
     "original": 1,
     "proxy": 2,
     "recovered": 29,
-    "undecided": 6,
+    "undecided": 5,
     "yellow_executable": 0
   },
   "metrics": {
@@ -174,7 +175,6 @@
     ],
     "undecided": [
       8,
-      24,
       26,
       33,
       34,
@@ -814,9 +814,9 @@
     {
       "a3": "无现场回执",
       "answer_changed": false,
-      "applicability": "需核实",
+      "applicability": "当前 V2 categorical 采样分支无指数除法",
       "blue": "贪心与随机各 4 步，两 rank 皆为 categorical",
-      "conclusion": null,
+      "conclusion": "当前无法实现",
       "conformance": "未验证",
       "evidence": [
         "q4-scope17.md",
@@ -1271,7 +1271,7 @@
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
       "method": "V 末列置零，按 D032 核对",
-      "next": "补齐原始错误与当前 K 缓存尾列实现的对应证据，不套用第 20 行",
+      "next": "分别核对原文的 K 末列、V 末列与输入替换语义，禁止按相同编号推定对应",
       "position": "language_model.model.layers.3.self_attn",
       "recovery": "撤销、审计通过，回答恢复，概率有差异",
       "recovery_proven": true,

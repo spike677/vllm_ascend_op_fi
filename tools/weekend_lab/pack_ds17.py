@@ -60,9 +60,15 @@ def prepare():
 仅使用下文的 v41 命令。保留基础安装、身份核对、排空、核查、回传与失败隔离步骤。标识为 extra 的 6 项单独按行运行。13 检查非哈希路由，14、40 和 41 使用私有 SWA 输入页。第 41 行只记录联合 KV 末列。20 检查真实索引投影的供体行，37 使用原始尺度和向下舍入，该行替代旧包的复合干预。第 10、23 行只表示效果代理。原始 41 行的蓝区核对表见 rows.json。现场若模块、槽布局、设备或调度路径不同，停止该项，保留首次错误。
 
 ''' .encode()+extra['README.md'])
-    rows=json.loads((OUT/'active41-v41.json').read_bytes())['rows']
-    field={r['row']:r['variant'] for r in original['cases']}
-    extra['rows.json']=pack([dict(row=r['row'],variant=field.get(r['row']),scope=r['conformance'],gap=r['gap']) for r in rows])
+    # Later development coverage must not change the already tested ZIP.
+    frozen=(OUT/'field-candidates/v41-rows.json').read_bytes()
+    assert sha(frozen)=='e68e47f3ae462b7c0dcae7040e041b233233d41ce9636cdc02c7fa1c6419c484'
+    rows=json.loads(frozen)
+    assert [x['row'] for x in rows]==list(range(1,42))
+    field={r['row']:r['variant'] for r in rows if r['variant']}
+    assert len(original['cases'])==len(field)==20
+    assert field=={r['row']:r['variant'] for r in original['cases']}
+    extra['rows.json']=frozen
     for folder in [base,extra]:
         for k,v in folder.items():
             if k.endswith('.py'):compile(v,k,'exec')

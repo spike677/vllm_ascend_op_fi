@@ -230,6 +230,45 @@ def build(model):
         if q and i in (16,17,32) and r['injection_proven']:
             r.update(applicability='真实权重 TP2 图片',method={16:'卷积操作数降精度，以 FP16 执行',17:'卷积前左上补零',32:'仅输入经 E4M3 舍入'}[i])
         if q and i==10 and r['injection_proven']:r['applicability']='真实权重 TP2 B8'
+        if q and i==24 and scan.exists():
+            r.update(conclusion='当前无法实现',applicability='当前 V2 categorical 采样分支无指数除法')
+        if not q and i in (16,17,32):
+            vision=load(OUT/'vision-cpu.json')
+            assert vision['source_sha256'][1]=='b40a59a5a3bb8adf47cbcfaf024bc1d557db9dcf3ba89a519a6591f5906d9562'
+            assert vision['projection']['operator']==['aten::addmm'] and vision['exact_equal']
+            r.update(conclusion='模型不适用',applicability='仅限已核对的视觉塔卷积机理',
+                position='DeepseekV41PatchEmbed.proj',blue='CPU 图片预处理与投影，未做视觉 NPU 注入',
+                method='核对上游 patch 展平和 Linear 的真实调用',
+                gap='PatchEmbed 将图片块展平后用 Linear，未调用卷积，不适用于原卷积故障',
+                next='若现场有独立卷积实现，按真实算子重新核对',
+                conformance='卷积机理不适用，线性投影未计入')
+            r['evidence'].append('vision-cpu.json')
+        if not q:
+            trial=OUT/'dcat-blue-1214-v41-dsfield-r1-review.json'
+            if trial.exists():
+                doc17=load(trial)
+                assert doc17['completed'] and not doc17['qualification_granted']
+                sample=doc17['rows'].get(str(i))
+                if sample:
+                    r['yellow']+='。候选入口 site17.py --row '+str(i)
+                    r['evidence'].append(trial.name)
+                    if i==13:
+                        assert all(c['producer']==c['selected_input'] and not c['hash_routing'] and c['reads']==1
+                                   and c['writes']==1 and c['changed']>0 and c['ids'] and c['weights'] for c in sample['counts'])
+                        r.update(conclusion='限定范围实现',blue='量化小样双 rank 读取、选路、dispatch、恢复通过',
+                                 gap='仅确认非哈希路由输入改写与消费，真实专家分布待核',
+                                 next='A3 核对实际选路、派发和专家分片')
+            for f in sorted(OUT.glob('dcat-blue-1214-v41-dsrope-r*-review.json'),key=lambda x:int(x.stem.split('-')[-2][1:])):
+                proof=load(f)['rows'].get(str(i))
+                if not proof:continue
+                assert i in (6,15)
+                r.update(proof['axes'])
+                r.update(blue=proof['description'],position=proof['site'],method=proof['method'],
+                    gap=proof['gap'],conclusion='限定范围实现',applicability='四层量化小样 TP2/EP2，最大上下文 8192',
+                    next='独立验证现场分派、分片和恢复')
+                r['evidence'].append(f.name)
+        if i==41:
+            r['next']='分别核对原文的 K 末列、V 末列与输入替换语义，禁止按相同编号推定对应'
     assert len(rows)==41
     counts=dict(Counter(r['conclusion'] or '未结论' for r in rows))
     for k in ['原机理实现','限定范围实现','效果代理']:counts.setdefault(k,0)

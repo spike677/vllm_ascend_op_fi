@@ -6,10 +6,11 @@
     "复用第 28 行": 1,
     "待黄区验证": 12,
     "效果代理": 2,
-    "未结论": 15,
+    "未结论": 11,
+    "模型不适用": 3,
     "硬件不适用": 1,
     "配置类": 4,
-    "限定范围实现": 4
+    "限定范围实现": 5
   },
   "injection_rows": [
     2,
@@ -41,7 +42,7 @@
     "original": 0,
     "proxy": 2,
     "recovered": 22,
-    "undecided": 15,
+    "undecided": 11,
     "yellow_executable": 15
   },
   "metrics": {
@@ -107,14 +108,10 @@
       3,
       6,
       8,
-      13,
       15,
-      16,
-      17,
       22,
       26,
       28,
-      32,
       33,
       34,
       39,
@@ -172,7 +169,8 @@
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "持久权重重量化或参数扰动",
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
@@ -186,7 +184,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 2,
-      "yellow": "yellow-kit-v41-r3 清单 2"
+      "yellow": "yellow-kit-v41-r3 清单 2。候选入口 site17.py --row 2"
     },
     {
       "a3": "无现场回执",
@@ -290,7 +288,8 @@
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "MLP 部分 token 行贡献丢失",
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
@@ -304,7 +303,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 7,
-      "yellow": "yellow-kit-v41-r3 清单 7"
+      "yellow": "yellow-kit-v41-r3 清单 7。候选入口 site17.py --row 7"
     },
     {
       "a3": "无现场回执",
@@ -339,7 +338,8 @@
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "重量化饱和",
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
@@ -353,7 +353,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 9,
-      "yellow": "yellow-kit-v41-r3 清单 9"
+      "yellow": "yellow-kit-v41-r3 清单 9。候选入口 site17.py --row 9"
     },
     {
       "a3": "无现场回执",
@@ -364,7 +364,8 @@
       "conformance": "代理，未证实多请求共享尺度",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "批共享 scale 导致分辨率拥挤",
       "gap": "尺度偏大，未证明跨请求共享",
@@ -378,7 +379,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 10,
-      "yellow": "yellow-kit-v41-r3 清单 10"
+      "yellow": "yellow-kit-v41-r3 清单 10。候选入口 site17.py --row 10"
     },
     {
       "a3": "无现场回执",
@@ -389,7 +390,8 @@
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "激活重量化错误",
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
@@ -403,7 +405,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 11,
-      "yellow": "yellow-kit-v41-r3 清单 11"
+      "yellow": "yellow-kit-v41-r3 清单 11。候选入口 site17.py --row 11"
     },
     {
       "a3": "无现场回执",
@@ -414,7 +416,8 @@
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "token词表映射坍塌，量化误差导致logits分布异常，lm_head被错误量化导致 Token 映射重叠",
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
@@ -428,32 +431,33 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 12,
-      "yellow": "yellow-kit-v41-r3 清单 12"
+      "yellow": "yellow-kit-v41-r3 清单 12。候选入口 site17.py --row 12"
     },
     {
       "a3": "无现场回执",
       "answer_changed": false,
       "applicability": "非哈希 MoE 小样",
-      "blue": "开发位置通过，未迁入清单",
-      "conclusion": null,
+      "blue": "量化小样双 rank 读取、选路、dispatch、恢复通过",
+      "conclusion": "限定范围实现",
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
         "v41-scope17.md",
-        "local-trials/dcat-blue-1214-v41-routing-r2.json"
+        "local-trials/dcat-blue-1214-v41-routing-r2.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "router 量化噪声改变路由",
-      "gap": "尚缺完整量化部署和现场解析规则",
+      "gap": "仅确认非哈希路由输入改写与消费，真实专家分布待核",
       "inference": "小样首 token 不变",
       "injection": "小样写入、消费通过",
       "injection_proven": true,
       "method": "ds.row13.router_quant_noise",
-      "next": "关联非哈希路由分数、选择 ID 和 dispatch 输入",
+      "next": "A3 核对实际选路、派发和专家分片",
       "position": "language_model.model.layers.3.mlp.gate",
       "recovery": "小样撤销、输出恢复",
       "recovery_proven": true,
       "resource_state": {},
       "row": 13,
-      "yellow": "未交付"
+      "yellow": "未交付。候选入口 site17.py --row 13"
     },
     {
       "a3": "无现场回执",
@@ -464,7 +468,8 @@
       "conformance": "旋转后 SWA 联合 KV 末 64 维量化",
       "evidence": [
         "v41-scope17.md",
-        "dcat-blue-1214-v41-dswin-r3-review.json"
+        "dcat-blue-1214-v41-dswin-r3-review.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "旋转后 K cache 精度损失",
       "gap": "真实部署尚待验证",
@@ -478,7 +483,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 14,
-      "yellow": "未交付"
+      "yellow": "未交付。候选入口 site17.py --row 14"
     },
     {
       "a3": "无现场回执",
@@ -507,21 +512,22 @@
     {
       "a3": "无现场回执",
       "answer_changed": false,
-      "applicability": "需核实",
-      "blue": "尚无闭环证据",
-      "conclusion": null,
-      "conformance": "未验证",
+      "applicability": "仅限已核对的视觉塔卷积机理",
+      "blue": "CPU 图片预处理与投影，未做视觉 NPU 注入",
+      "conclusion": "模型不适用",
+      "conformance": "卷积机理不适用，线性投影未计入",
       "evidence": [
-        "v41-scope17.md"
+        "v41-scope17.md",
+        "vision-cpu.json"
       ],
       "fault": "卷积计算精度降低",
-      "gap": "视觉塔使用 Linear PatchEmbed，CPU 记录为 addmm。当前实例为纯文本",
+      "gap": "PatchEmbed 将图片块展平后用 Linear，未调用卷积，不适用于原卷积故障",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
-      "method": "真实图片，核对卷积累加精度与结果消费",
-      "next": "独立图像请求，辨别线性投影与卷积故障边界",
-      "position": "卷积输入、权重和计算精度",
+      "method": "核对上游 patch 展平和 Linear 的真实调用",
+      "next": "若现场有独立卷积实现，按真实算子重新核对",
+      "position": "DeepseekV41PatchEmbed.proj",
       "recovery": "未验证",
       "recovery_proven": false,
       "resource_state": {},
@@ -531,21 +537,22 @@
     {
       "a3": "无现场回执",
       "answer_changed": false,
-      "applicability": "需核实",
-      "blue": "尚无闭环证据",
-      "conclusion": null,
-      "conformance": "未验证",
+      "applicability": "仅限已核对的视觉塔卷积机理",
+      "blue": "CPU 图片预处理与投影，未做视觉 NPU 注入",
+      "conclusion": "模型不适用",
+      "conformance": "卷积机理不适用，线性投影未计入",
       "evidence": [
-        "v41-scope17.md"
+        "v41-scope17.md",
+        "vision-cpu.json"
       ],
       "fault": "卷积空间 padding 错误",
-      "gap": "视觉塔使用 Linear PatchEmbed，CPU 记录为 addmm。当前实例为纯文本",
+      "gap": "PatchEmbed 将图片块展平后用 Linear，未调用卷积，不适用于原卷积故障",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
-      "method": "真实图片，对照空间边界和 padding 读者",
-      "next": "独立图像请求，辨别线性投影与卷积故障边界",
-      "position": "卷积输入的空间边界",
+      "method": "核对上游 patch 展平和 Linear 的真实调用",
+      "next": "若现场有独立卷积实现，按真实算子重新核对",
+      "position": "DeepseekV41PatchEmbed.proj",
       "recovery": "未验证",
       "recovery_proven": false,
       "resource_state": {},
@@ -561,7 +568,8 @@
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "API 数值缩放错误",
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
@@ -575,7 +583,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 18,
-      "yellow": "yellow-kit-v41-r3 清单 18"
+      "yellow": "yellow-kit-v41-r3 清单 18。候选入口 site17.py --row 18"
     },
     {
       "a3": "无现场回执",
@@ -586,7 +594,8 @@
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "矩阵乘累加精度或顺序错误",
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
@@ -600,7 +609,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 19,
-      "yellow": "yellow-kit-v41-r3 清单 19"
+      "yellow": "yellow-kit-v41-r3 清单 19。候选入口 site17.py --row 19"
     },
     {
       "a3": "无现场回执",
@@ -611,7 +620,8 @@
       "conformance": "索引投影实际 QMM 输入末行替换为前一行",
       "evidence": [
         "v41-scope17.md",
-        "dcat-blue-1214-v41-dswin-r2-review.json"
+        "dcat-blue-1214-v41-dswin-r2-review.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "输入缓冲区错用；历史也列视觉操作数精度变体",
       "gap": "真实部署尚待验证",
@@ -625,7 +635,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 20,
-      "yellow": "未交付"
+      "yellow": "未交付。候选入口 site17.py --row 20"
     },
     {
       "a3": "无现场回执",
@@ -636,7 +646,8 @@
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "权重 scale 持久损坏",
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
@@ -650,7 +661,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 21,
-      "yellow": "yellow-kit-v41-r3 清单 21"
+      "yellow": "yellow-kit-v41-r3 清单 21。候选入口 site17.py --row 21"
     },
     {
       "a3": "无现场回执",
@@ -686,7 +697,8 @@
       "conformance": "代理，未证实乘加内部溢出",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "矩阵乘内部溢出导致非有限输出",
       "gap": "投影输出非有限，未证明内部累加溢出",
@@ -700,7 +712,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 23,
-      "yellow": "yellow-kit-v41-r3 清单 23"
+      "yellow": "yellow-kit-v41-r3 清单 23。候选入口 site17.py --row 23"
     },
     {
       "a3": "无现场回执",
@@ -711,7 +723,8 @@
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "采样指数噪声偏差",
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
@@ -725,7 +738,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 24,
-      "yellow": "yellow-kit-v41-r3 清单 24"
+      "yellow": "yellow-kit-v41-r3 清单 24。候选入口 site17.py --row 24"
     },
     {
       "a3": "无现场回执",
@@ -852,7 +865,8 @@
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "归一化方差计算错误",
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
@@ -866,7 +880,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 30,
-      "yellow": "yellow-kit-v41-r3 清单 30"
+      "yellow": "yellow-kit-v41-r3 清单 30。候选入口 site17.py --row 30"
     },
     {
       "a3": "无现场回执",
@@ -877,7 +891,8 @@
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "重量化路径或 scale 传递错误",
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
@@ -891,26 +906,27 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 31,
-      "yellow": "yellow-kit-v41-r3 清单 31"
+      "yellow": "yellow-kit-v41-r3 清单 31。候选入口 site17.py --row 31"
     },
     {
       "a3": "无现场回执",
       "answer_changed": false,
-      "applicability": "需核实",
-      "blue": "尚无闭环证据",
-      "conclusion": null,
-      "conformance": "未验证",
+      "applicability": "仅限已核对的视觉塔卷积机理",
+      "blue": "CPU 图片预处理与投影，未做视觉 NPU 注入",
+      "conclusion": "模型不适用",
+      "conformance": "卷积机理不适用，线性投影未计入",
       "evidence": [
-        "v41-scope17.md"
+        "v41-scope17.md",
+        "vision-cpu.json"
       ],
       "fault": "卷积输入/计算精度错误",
-      "gap": "视觉塔使用 Linear PatchEmbed，CPU 记录为 addmm。当前实例为纯文本",
+      "gap": "PatchEmbed 将图片块展平后用 Linear，未调用卷积，不适用于原卷积故障",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
-      "method": "真实图片，核对卷积操作数精度和消费者",
-      "next": "独立图像请求，辨别线性投影与卷积故障边界",
-      "position": "卷积输入与计算操作数",
+      "method": "核对上游 patch 展平和 Linear 的真实调用",
+      "next": "若现场有独立卷积实现，按真实算子重新核对",
+      "position": "DeepseekV41PatchEmbed.proj",
       "recovery": "未验证",
       "recovery_proven": false,
       "resource_state": {},
@@ -1020,7 +1036,8 @@
         "v41-scope17.md",
         "dcat-blue-1214-v41-increment-r4-review.json",
         "increment/v41.json",
-        "dcat-blue-1214-v41-dswin-r2-review.json"
+        "dcat-blue-1214-v41-dswin-r2-review.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "量化舍入偏差",
       "gap": "真实部署尚待验证",
@@ -1034,7 +1051,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 37,
-      "yellow": "r3 仅提供旧复合变体"
+      "yellow": "r3 仅提供旧复合变体。候选入口 site17.py --row 37"
     },
     {
       "a3": "无现场回执",
@@ -1045,7 +1062,8 @@
       "conformance": "TP 入口量化，Native 待验",
       "evidence": [
         "dcat-blue-1214-v41-increment-r4-review.json",
-        "increment/v41.json"
+        "increment/v41.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "TP 通信量化误差",
       "gap": "TP 入口已验证，B.3 为 INT2，原库要求 INT8。缺原精度库与 HCCL 调用实测",
@@ -1059,7 +1077,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 38,
-      "yellow": "yellow-kit-v41-r3 清单 38"
+      "yellow": "yellow-kit-v41-r3 清单 38。候选入口 site17.py --row 38"
     },
     {
       "a3": "无现场回执",
@@ -1094,7 +1112,8 @@
       "conformance": "私有页内交换 62 和 63 槽",
       "evidence": [
         "v41-scope17.md",
-        "dcat-blue-1214-v41-dswin-r3-review.json"
+        "dcat-blue-1214-v41-dswin-r3-review.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "KV 更新写入错误槽位",
       "gap": "真实部署尚待验证",
@@ -1108,7 +1127,7 @@
       "recovery_proven": true,
       "resource_state": {},
       "row": 40,
-      "yellow": "未交付"
+      "yellow": "未交付。候选入口 site17.py --row 40"
     },
     {
       "a3": "无现场回执",
@@ -1119,7 +1138,8 @@
       "conformance": "私有 SWA 联合 KV 末列清零",
       "evidence": [
         "v41-scope17.md",
-        "dcat-blue-1214-v41-dswin-r3-review.json"
+        "dcat-blue-1214-v41-dswin-r3-review.json",
+        "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "KV 缓存尾列扰动（D032）",
       "gap": "历史 K/V 末列与输入替换的对应关系待核",
@@ -1127,13 +1147,13 @@
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
       "method": "私有 SWA 联合 KV 末列清零",
-      "next": "补齐原始错误与当前 K 缓存尾列实现的对应证据，不套用第 20 行",
+      "next": "分别核对原文的 K 末列、V 末列与输入替换语义，禁止按相同编号推定对应",
       "position": "language_model.model.layers.0.self_attn.swa_cache_layer",
       "recovery": "原缓冲保持，解除和空闲审计通过，首 token 恢复",
       "recovery_proven": true,
       "resource_state": {},
       "row": 41,
-      "yellow": "未交付"
+      "yellow": "未交付。候选入口 site17.py --row 41"
     }
   ]
 }

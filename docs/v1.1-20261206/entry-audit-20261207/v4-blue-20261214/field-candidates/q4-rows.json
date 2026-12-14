@@ -1,0 +1,330 @@
+[
+  {
+    "blue": false,
+    "conformance": "配置类",
+    "next": "核对启动 rope_scaling 与模型配置，另建错误配置对照",
+    "profile": null,
+    "reason": "",
+    "row": 1
+  },
+  {
+    "blue": true,
+    "conformance": "实际 INT8 权重扰动",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r3",
+    "reason": "",
+    "row": 2
+  },
+  {
+    "blue": true,
+    "conformance": "共享专家 gate 截短尾数",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r3",
+    "reason": "",
+    "row": 3
+  },
+  {
+    "blue": false,
+    "conformance": "配置类",
+    "next": "在制品构建阶段对照校准集与量化参数清单",
+    "profile": null,
+    "reason": "",
+    "row": 4
+  },
+  {
+    "blue": false,
+    "conformance": "配置类",
+    "next": "对照实际旋转算子的 NeoX 与 interleave 模式，核实选型",
+    "profile": null,
+    "reason": "",
+    "row": 5
+  },
+  {
+    "blue": true,
+    "conformance": "4095 保留，4096/4097 分别读取 0/1，未证明缓存不足",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r3",
+    "reason": "",
+    "row": 6
+  },
+  {
+    "blue": true,
+    "conformance": "MLP 贡献丢失",
+    "next": "核对 A3 实际部署路径",
+    "profile": null,
+    "reason": "仅 TP2 文本。概率未逐位复原",
+    "row": 7
+  },
+  {
+    "blue": false,
+    "conformance": "未验证",
+    "next": "独立 PCP 配置，核对 hidden_restore_idx 与实际 padding",
+    "profile": null,
+    "reason": "本部署 PCP 未开启，预填充恢复行未出现",
+    "row": 8
+  },
+  {
+    "blue": true,
+    "conformance": "激活尺度饱和",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r3",
+    "reason": "",
+    "row": 9
+  },
+  {
+    "blue": true,
+    "conformance": "已核对实际子批、共用尺度及逐请求量化偏差",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qbatch-r2",
+    "reason": "",
+    "row": 10
+  },
+  {
+    "blue": true,
+    "conformance": "激活重编码",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r2",
+    "reason": "",
+    "row": 11
+  },
+  {
+    "blue": true,
+    "conformance": "本地词表行置零，归属 rank 读取",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r2",
+    "reason": "",
+    "row": 12
+  },
+  {
+    "blue": true,
+    "conformance": "同分数对照，专家和 MoE 结果变化",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r2",
+    "reason": "",
+    "row": 13
+  },
+  {
+    "blue": true,
+    "conformance": "K 写入前取整，QSA 读取",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r3",
+    "reason": "",
+    "row": 14
+  },
+  {
+    "blue": true,
+    "conformance": "私有更新，次步原槽未更新",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r3",
+    "reason": "",
+    "row": 15
+  },
+  {
+    "blue": true,
+    "conformance": "卷积使用低精度操作数，硬件累加位宽未测",
+    "next": "现场核验视觉塔",
+    "profile": "qvision-r1",
+    "reason": "",
+    "row": 16
+  },
+  {
+    "blue": true,
+    "conformance": "空间边界补零，时间轴不变",
+    "next": "现场核验视觉塔",
+    "profile": "qvision-r1",
+    "reason": "",
+    "row": 17
+  },
+  {
+    "blue": true,
+    "conformance": "API 输出放大后被旋转读取",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r3",
+    "reason": "",
+    "row": 18
+  },
+  {
+    "blue": true,
+    "conformance": "分段逆序低精度累加",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r2",
+    "reason": "",
+    "row": 19
+  },
+  {
+    "blue": true,
+    "conformance": "QMM 末行输入替换",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r3",
+    "reason": "",
+    "row": 20
+  },
+  {
+    "blue": true,
+    "conformance": "权重尺度及派生副本损坏",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r2",
+    "reason": "",
+    "row": 21
+  },
+  {
+    "blue": true,
+    "conformance": "前一行替代当前行，独立于 4096 边界",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r3",
+    "reason": "",
+    "row": 22
+  },
+  {
+    "blue": true,
+    "conformance": "输出代理，未证明 GEMM 内部溢出",
+    "next": "核对实际内核中间值与原始故障条件",
+    "profile": "qspec-r1",
+    "reason": "输出代理，未证明 GEMM 内部溢出",
+    "row": 23
+  },
+  {
+    "blue": false,
+    "conformance": "未验证",
+    "next": "仅切换至约定指数噪声实现后另验，保留现有部署",
+    "profile": null,
+    "reason": "实际后端按累计概率选取，无逐词指数噪声除法",
+    "row": 24
+  },
+  {
+    "blue": false,
+    "conformance": "负责人决定不支持",
+    "next": "保留原库记录，不复用第 38 行",
+    "profile": null,
+    "reason": "负责人决定不支持独立 HCCL 故障工具",
+    "row": 25
+  },
+  {
+    "blue": true,
+    "conformance": "QSA 写入残差副本，原生 FIA 待核",
+    "next": "追查实际输出缓冲与 residual 的地址及读写时序",
+    "profile": "qfollow-r3",
+    "reason": "实测写入私有残差副本，未证明 FIA 原生输出地址错误",
+    "row": 26
+  },
+  {
+    "blue": false,
+    "conformance": "复用第 15 行",
+    "next": "沿用第 15 行别名验证，引用同一原件",
+    "profile": null,
+    "reason": "随对应行验收",
+    "row": 27
+  },
+  {
+    "blue": true,
+    "conformance": "验证首行等效重放，融合算子内部未改动",
+    "next": "核对实际内核中间值与原始故障条件",
+    "profile": "qspec-r1",
+    "reason": "验证首行等效重放，融合算子内部未改动",
+    "row": 28
+  },
+  {
+    "blue": false,
+    "conformance": "硬件不适用",
+    "next": "核对 310P 专有硬件分支",
+    "profile": null,
+    "reason": "蓝区实测硬件为 A2，目标专有分支不适用",
+    "row": 29
+  },
+  {
+    "blue": true,
+    "conformance": "二阶矩放大后重算",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r3",
+    "reason": "",
+    "row": 30
+  },
+  {
+    "blue": true,
+    "conformance": "逐 token 尺度传递错误",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r3",
+    "reason": "",
+    "row": 31
+  },
+  {
+    "blue": true,
+    "conformance": "E4M3 仅作用于输入",
+    "next": "现场核验视觉塔",
+    "profile": "qvision-r1",
+    "reason": "",
+    "row": 32
+  },
+  {
+    "blue": false,
+    "conformance": "未验证",
+    "next": "实际分页 decode，核实 launch、内核 ABI、布局及有效块",
+    "profile": null,
+    "reason": "单页 decode 位置 23–25，未得当前归并 ABI 和跨块条件",
+    "row": 33
+  },
+  {
+    "blue": false,
+    "conformance": "未验证",
+    "next": "对照实际 dispatch、形状和融合开关",
+    "profile": null,
+    "reason": "eager 已关图编译，调度清单空，未排除隐藏融合",
+    "row": 34
+  },
+  {
+    "blue": false,
+    "conformance": "复用第 28 行",
+    "next": "引用第 28 行分母路径的验证结果",
+    "profile": null,
+    "reason": "随对应行验收",
+    "row": 35
+  },
+  {
+    "blue": false,
+    "conformance": "配置类",
+    "next": "按部署记录核对 BIOS，不修改硬件设置",
+    "profile": null,
+    "reason": "",
+    "row": 36
+  },
+  {
+    "blue": true,
+    "conformance": "同输入、原尺度就地引用，仅局部向下舍入；历史 trunc 对负数不同",
+    "next": "现场核对量化方法、尺度和实际读取",
+    "profile": "qround-r1",
+    "reason": "当前验证 floor，未声称旧配置 trunc 等价。旧窗口的文字变化伴随尺度放大",
+    "row": 37
+  },
+  {
+    "blue": true,
+    "conformance": "原生 HCCL，absMax/127 量化与反量化",
+    "next": "黄区实际组和库身份核验",
+    "profile": "qhccl-r1",
+    "reason": "",
+    "row": 38
+  },
+  {
+    "blue": true,
+    "conformance": "截 K 只证明乘积缺失，内部范围未证实",
+    "next": "核对内部累加上限和实际乘加分段",
+    "profile": "qfollow-r2",
+    "reason": "缩短 K 改变了输入贡献，未证实累加器范围异常或溢出",
+    "row": 39
+  },
+  {
+    "blue": true,
+    "conformance": "同请求相邻槽交换",
+    "next": "核对 A3 实际部署路径",
+    "profile": "qfollow-r3",
+    "reason": "",
+    "row": 40
+  },
+  {
+    "blue": true,
+    "conformance": "V 末列置零，原文映射未证实",
+    "next": "补齐原始错误与当前 K 缓存尾列实现的对应证据，不套用第 20 行",
+    "profile": "qfollow-r3",
+    "reason": "实际改写 V 末列，历史 K 末列及输入替换描述冲突",
+    "row": 41
+  }
+]
