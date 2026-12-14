@@ -125,8 +125,9 @@ def install(ev,pins,model,cfg,mode,live):
             y=base(*a,**kw)
             if a and 'x' in cache and same(a[0],cache['x']):hit('down_proj.forward')
             return y
-        pins.bind(torch.ops._C_ascend,'npu_dequant_swiglu_quant',fused)
-        pins.bind(torch_npu,'npu_quant_matmul',product)
+        if isinstance(getattr(shared.gate_up_proj,'weight_scale_fp32',None),torch.Tensor):
+            pins.bind(torch.ops._C_ascend,'npu_dequant_swiglu_quant',fused)
+            pins.bind(torch_npu,'npu_quant_matmul',product)
         pins.bind(shared.act_fn,'forward',act)
         pins.bind(shared.down_proj,'forward',down)
         return
@@ -199,5 +200,8 @@ class Paths:
                 self._routes14=ev,pins
                 install(ev,pins,self.model_runner.model,cfg.model_config.hf_text_config,mode,action=='inject')
                 r.update(ev)
-        except Exception:r['error']=traceback.format_exc()[-1500:]
+        except Exception as exc:
+            r['error']=traceback.format_exc()
+            frame=traceback.extract_tb(exc.__traceback__)[-1]
+            r['first_operation']=[frame.filename,frame.lineno,frame.name,frame.line]
         return r

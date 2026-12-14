@@ -114,5 +114,8 @@ class Projection:
             else:
                 assert action=='audit'
                 r['idle']=not hasattr(self,'_projection23')
-        except Exception:r['error']=traceback.format_exc()[-1500:]
+        except Exception as exc:
+            r['error']=traceback.format_exc()
+            frame=traceback.extract_tb(exc.__traceback__)[-1]
+            r['first_operation']=[frame.filename,frame.lineno,frame.name,frame.line]
         return r

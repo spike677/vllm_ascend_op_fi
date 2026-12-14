@@ -24,7 +24,10 @@ def review(rev):
     for key,target in plan['targets'].items():
         def load(action):return get(key+'-'+action)
         if key+'-comparison.json' not in sums:
-            result['pending'][key]=get('trial-failures').get(key,'未完成') if 'trial-failures.json' in sums else '未完成'
+            if 'excluded.json' in sums and key in get('excluded'):
+                result['pending'][key]=get('excluded')[key]
+            else:
+                result['pending'][key]=get('trial-failures').get(key,'未完成') if 'trial-failures.json' in sums else '未完成'
             continue
         for action in ('inject','query','clean'):
             doc=load(action)

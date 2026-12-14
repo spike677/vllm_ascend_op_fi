@@ -122,5 +122,6 @@ class Probe:
             s=self._trial_1214
             require(s.geometry==geometry and s.adapter.runner is self.model_runner,'WORKER_CHANGED')
             return s.handle(data)
-        except Exception:
-            return dict(rank=int(self.rank),ok=False,error=traceback.format_exc()[-1700:])
+        except Exception as exc:
+            from control import first_failure
+            return dict(rank=int(self.rank),ok=False,**first_failure(exc))

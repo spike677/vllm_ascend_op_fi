@@ -45,6 +45,14 @@ class LocalTrial(unittest.TestCase):
         snap=Box(tensor=tensor,storage=tensor.untyped_storage(),witness=witness,saved=old,size=size+1)
         with self.assertRaises(AssertionError):env['nz_requant'](snap,weight_requant)
         snap.size=size
+        witness.format=2
+        with self.assertRaises(AssertionError):env['nz_requant'](snap,weight_requant)
+        witness.format=29
+        with self.assertRaises(AssertionError):env['nz_requant'](snap,lambda x:x.roll(1))
+        snap.tensor=tensor.view(torch.uint8)
+        with self.assertRaises(AssertionError):env['nz_requant'](snap,weight_requant)
+        snap.tensor=tensor
+        self.assertEqual(witness.read(),old)
         with self.assertRaises(AssertionError):env['nz_requant'](snap,lambda x:x)
         count,sha=env['nz_requant'](snap,weight_requant)
         self.assertEqual(count,size*255//256)

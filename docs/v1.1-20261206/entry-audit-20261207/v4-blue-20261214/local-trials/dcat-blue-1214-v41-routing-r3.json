@@ -1,0 +1,885 @@
+{
+  "accepted": [
+    "ds.row22.rotary_q_previous",
+    "ds.row3.shared_activation_precision"
+  ],
+  "args": [
+    "--tensor-parallel-size",
+    "2",
+    "--enable-expert-parallel",
+    "--distributed-executor-backend",
+    "mp",
+    "--dtype",
+    "bfloat16",
+    "--load-format",
+    "dummy",
+    "--skip-tokenizer-init",
+    "--quantization",
+    "ascend",
+    "--language-model-only",
+    "--enforce-eager",
+    "--no-enable-prefix-caching",
+    "--no-async-scheduling",
+    "--block-size",
+    "128",
+    "--max-model-len",
+    "2048",
+    "--max-num-seqs",
+    "1",
+    "--max-num-batched-tokens",
+    "2048",
+    "--gpu-memory-utilization",
+    "0.64",
+    "--seed",
+    "42",
+    "--worker-extension-cls",
+    "routing_probe.Paths"
+  ],
+  "build": {
+    "address_ranges.py": "15f3537caa369551643bfdb8a27358739d22bad58cad44c9fc862890b7b58c47",
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "control.py": "d0c283007d35a4a83288bca06ce815acc8fdb5cf004474312273ce717d665a62",
+    "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl": "1a2e4980686198917a16eaf27a31b3280d6398a960a445ec106e0280bc97e245",
+    "demoncat_fault39_core-0.3.0rc8-py3-none-any.whl": "d4d10a34601eaa562ed0e917bbcd084317ab68119a6fde6fe9c2b0dfb6bacbfd",
+    "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+    "demoncatpfi-0.4.0rc8-py3-none-any.whl": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8",
+    "geometry.py": "6b1a5d3283f0777cc8af5c191760d62ca6da3cf12a7776a2f7243227b8a42a9c",
+    "launch.sh": "821851ee27ce742d91e906f377aedc52f9414501baf7138b2590beb070494aa2",
+    "path-scope.json": "721b57e8e467bce60eba32983001e0d2e4152da558ab037685155a47dd41efe3",
+    "projection_probe.py": "f7f0aece6c01719023d51861a7430e202168fbf26f8893cd99de8cd3e9880bfe",
+    "quant_model_description.json": "aeda6a55426fc6a936f3b1b3a17243e30637b221fd7726a463a667f802ef7b00",
+    "routing_probe.py": "748d5699a3bb6b17af00b45ccfb225063f3f9cf8ce619380c54cc69503530c97",
+    "service.sh": "92f0439270b6c8662f61824e7e3e32418244269985a511020fc3dbc4faba129e",
+    "trial_worker.py": "879de8327f9a0cbe26a6e77df8eaa86d3f2ed180fbc64369634e4761b539d03c",
+    "trial_worker41.py": "4de77f57b56e09a741a81c81072af0b99327ebdb758a1a714fa251be35710f6f"
+  },
+  "closed": true,
+  "elapsed": 164.16556265199324,
+  "failures": [],
+  "identity": "6db04a1835a30931fe1793375b31aad4b58ac73e476aec0b466b4f230d2af0bb",
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "input_sha256": "6343bc39e4d5b3d9e7f1431a6ab1bdd326c501af0f446e2734a5fc99d52224c4",
+  "manifest_sha256": "00c05a57a870bfaa26309d94a88cf401b1c4b5b1980dcbe3835b409c71580da8",
+  "model": "v41",
+  "owner_pid": {
+    "0": 175,
+    "1": 176
+  },
+  "proofs": {
+    "ds.row22.rotary_q_previous": {
+      "after": [
+        41018
+      ],
+      "audit": "idle",
+      "base": [
+        41018
+      ],
+      "exact": true,
+      "fault": [
+        41018
+      ],
+      "inject": [
+        {
+          "before": "39769b56d4c85e35d91ab42dda86abb9f64c90c155d59f806883c8313a7766d5",
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 128,
+          "consumers": [
+            "inplace_partial_rotary_mul"
+          ],
+          "destination": 63,
+          "donor": 62,
+          "ep": [
+            0,
+            1
+          ],
+          "input_nonzero": 16384,
+          "input_sha": "343ad0620d04ecd4cf8a2b5bbae92949c0a1cd6e1bdc41dab3ef4c687ad2de84",
+          "mode": 22,
+          "output_sha": "a7150614d2269249114c18180df33741be2abe29fe86297d2bf88de14d88b5d2",
+          "owner": "dcat-blue-1214-v41-routing-r3-22-inject",
+          "phase": "inject",
+          "pid": 175,
+          "rank": 0,
+          "reader_input": "5e4f2f97fb4b77d4a0205736408b9ede828f3df917b3a28748bb2b6e715067f9",
+          "reads": 1,
+          "restored": true,
+          "rotated": 1998,
+          "shapes": [
+            [
+              [
+                64,
+                1,
+                1,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                1,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                128
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ]
+          ],
+          "site": "first_attn.rotary.query",
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 1,
+          "written": "5e4f2f97fb4b77d4a0205736408b9ede828f3df917b3a28748bb2b6e715067f9"
+        },
+        {
+          "before": "39769b56d4c85e35d91ab42dda86abb9f64c90c155d59f806883c8313a7766d5",
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 128,
+          "consumers": [
+            "inplace_partial_rotary_mul"
+          ],
+          "destination": 63,
+          "donor": 62,
+          "ep": [
+            0,
+            1
+          ],
+          "input_nonzero": 16384,
+          "input_sha": "343ad0620d04ecd4cf8a2b5bbae92949c0a1cd6e1bdc41dab3ef4c687ad2de84",
+          "mode": 22,
+          "output_sha": "a7150614d2269249114c18180df33741be2abe29fe86297d2bf88de14d88b5d2",
+          "owner": "dcat-blue-1214-v41-routing-r3-22-inject",
+          "phase": "inject",
+          "pid": 176,
+          "rank": 1,
+          "reader_input": "5e4f2f97fb4b77d4a0205736408b9ede828f3df917b3a28748bb2b6e715067f9",
+          "reads": 1,
+          "restored": true,
+          "rotated": 1998,
+          "shapes": [
+            [
+              [
+                64,
+                1,
+                1,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                1,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                128
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ]
+          ],
+          "site": "first_attn.rotary.query",
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 1,
+          "written": "5e4f2f97fb4b77d4a0205736408b9ede828f3df917b3a28748bb2b6e715067f9"
+        }
+      ],
+      "observe": [
+        {
+          "before": "39769b56d4c85e35d91ab42dda86abb9f64c90c155d59f806883c8313a7766d5",
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "inplace_partial_rotary_mul"
+          ],
+          "destination": 63,
+          "donor": 62,
+          "ep": [
+            0,
+            1
+          ],
+          "input_nonzero": 16384,
+          "input_sha": "343ad0620d04ecd4cf8a2b5bbae92949c0a1cd6e1bdc41dab3ef4c687ad2de84",
+          "mode": 22,
+          "output_sha": "905c029e89294ace5707e96c7cddd16ceeeb6a4de04ca4351f8af963986d499d",
+          "owner": "dcat-blue-1214-v41-routing-r3-22-observe",
+          "phase": "observe",
+          "pid": 175,
+          "rank": 0,
+          "reader_input": "39769b56d4c85e35d91ab42dda86abb9f64c90c155d59f806883c8313a7766d5",
+          "reads": 1,
+          "restored": true,
+          "rotated": 1990,
+          "shapes": [
+            [
+              [
+                64,
+                1,
+                1,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                1,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                128
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ]
+          ],
+          "site": "first_attn.rotary.query",
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 0
+        },
+        {
+          "before": "39769b56d4c85e35d91ab42dda86abb9f64c90c155d59f806883c8313a7766d5",
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "inplace_partial_rotary_mul"
+          ],
+          "destination": 63,
+          "donor": 62,
+          "ep": [
+            0,
+            1
+          ],
+          "input_nonzero": 16384,
+          "input_sha": "343ad0620d04ecd4cf8a2b5bbae92949c0a1cd6e1bdc41dab3ef4c687ad2de84",
+          "mode": 22,
+          "output_sha": "905c029e89294ace5707e96c7cddd16ceeeb6a4de04ca4351f8af963986d499d",
+          "owner": "dcat-blue-1214-v41-routing-r3-22-observe",
+          "phase": "observe",
+          "pid": 176,
+          "rank": 1,
+          "reader_input": "39769b56d4c85e35d91ab42dda86abb9f64c90c155d59f806883c8313a7766d5",
+          "reads": 1,
+          "restored": true,
+          "rotated": 1990,
+          "shapes": [
+            [
+              [
+                64,
+                1,
+                1,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                1,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                512
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ],
+            [
+              [
+                64,
+                1,
+                32,
+                128
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ],
+              [
+                64,
+                1,
+                1,
+                64
+              ]
+            ]
+          ],
+          "site": "first_attn.rotary.query",
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 0
+        }
+      ],
+      "site": "first_attn.rotary.query"
+    },
+    "ds.row3.shared_activation_precision": {
+      "after": [
+        41018
+      ],
+      "audit": "idle",
+      "base": [
+        41018
+      ],
+      "exact": true,
+      "fault": [
+        41018
+      ],
+      "inject": [
+        {
+          "before": "5737d2224540fb83ed04a72063e6b01ab3cb8833963031b6154ebd2c20471101",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "language_model.model.layers.0.mlp",
+            "language_model.model.layers.1.mlp",
+            "language_model.model.layers.2.mlp",
+            "language_model.model.layers.3.mlp"
+          ],
+          "changed": 73120,
+          "consumers": [
+            "down_proj.forward"
+          ],
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "hash_routing": false,
+          "mode": 3,
+          "owner": "dcat-blue-1214-v41-routing-r3-3-inject",
+          "paths": [
+            "unfused"
+          ],
+          "phase": "inject",
+          "pid": 175,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "site": "language_model.model.layers.3.mlp.shared_experts.act_fn",
+          "source_nonzero": 73728,
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 1,
+          "written": "b1bb2b2abfde2f38338b4b41a897e836b88f1d58d4ac66250be297ddeeb7d551"
+        },
+        {
+          "before": "5737d2224540fb83ed04a72063e6b01ab3cb8833963031b6154ebd2c20471101",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "language_model.model.layers.0.mlp",
+            "language_model.model.layers.1.mlp",
+            "language_model.model.layers.2.mlp",
+            "language_model.model.layers.3.mlp"
+          ],
+          "changed": 73120,
+          "consumers": [
+            "down_proj.forward"
+          ],
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "hash_routing": false,
+          "mode": 3,
+          "owner": "dcat-blue-1214-v41-routing-r3-3-inject",
+          "paths": [
+            "unfused"
+          ],
+          "phase": "inject",
+          "pid": 176,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "site": "language_model.model.layers.3.mlp.shared_experts.act_fn",
+          "source_nonzero": 73728,
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 1,
+          "written": "b1bb2b2abfde2f38338b4b41a897e836b88f1d58d4ac66250be297ddeeb7d551"
+        }
+      ],
+      "observe": [
+        {
+          "before": "5737d2224540fb83ed04a72063e6b01ab3cb8833963031b6154ebd2c20471101",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "language_model.model.layers.0.mlp",
+            "language_model.model.layers.1.mlp",
+            "language_model.model.layers.2.mlp",
+            "language_model.model.layers.3.mlp"
+          ],
+          "changed": 0,
+          "consumers": [
+            "down_proj.forward"
+          ],
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "hash_routing": false,
+          "mode": 3,
+          "owner": "dcat-blue-1214-v41-routing-r3-3-observe",
+          "paths": [
+            "unfused"
+          ],
+          "phase": "observe",
+          "pid": 175,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "site": "language_model.model.layers.3.mlp.shared_experts.act_fn",
+          "source_nonzero": 73728,
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 0
+        },
+        {
+          "before": "5737d2224540fb83ed04a72063e6b01ab3cb8833963031b6154ebd2c20471101",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "language_model.model.layers.0.mlp",
+            "language_model.model.layers.1.mlp",
+            "language_model.model.layers.2.mlp",
+            "language_model.model.layers.3.mlp"
+          ],
+          "changed": 0,
+          "consumers": [
+            "down_proj.forward"
+          ],
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "hash_routing": false,
+          "mode": 3,
+          "owner": "dcat-blue-1214-v41-routing-r3-3-observe",
+          "paths": [
+            "unfused"
+          ],
+          "phase": "observe",
+          "pid": 176,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "site": "language_model.model.layers.3.mlp.shared_experts.act_fn",
+          "source_nonzero": 73728,
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 0
+        }
+      ],
+      "site": "language_model.model.layers.3.mlp.shared_experts.act_fn"
+    }
+  },
+  "qualification_granted": false,
+  "scope": "TP2 EP2 dummy B1 one token",
+  "window": "dcat-blue-1214-v41-routing-r3"
+}

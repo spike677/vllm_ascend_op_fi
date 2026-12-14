@@ -36,6 +36,23 @@ class Routing(unittest.TestCase):
         y=self.env['clipped_codes'](q,torch.tensor([.5,0.]))
         self.assertEqual(y.tolist(),[[-8,8,0,1],[0,0,0,0]])
 
+    def test_bf16_shared_only(self):
+        class Layer:
+            def forward(self,x):return x
+        shared=NS(gate_up_proj=NS(),act_fn=Layer(),down_proj=Layer())
+        layer=NS(hash=False,gate=NS(tid2eid=None),shared_experts=shared)
+        model=NS(named_modules=lambda:[('model.layers.11.mlp',layer)])
+        ev=dict(writes=0,reads=0,calls=0,consumers=[])
+        pins=self.env['Pins']()
+        x=torch.tensor([1.75],dtype=torch.bfloat16)
+        try:
+            self.env['install'](ev,pins,model,None,3,True)
+            y=shared.act_fn.forward(x)
+            shared.down_proj.forward(y)
+            self.assertEqual((ev['writes'],ev['reads']),(1,1))
+        finally:pins.remove()
+        self.assertIs(shared.act_fn.forward(x),x)
+
     def test_external_router(self):
         class Quant:
             def apply(self,**kw):return kw['topk_ids']

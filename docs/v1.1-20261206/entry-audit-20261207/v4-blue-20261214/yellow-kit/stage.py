@@ -94,6 +94,8 @@ def launch(model,stage,dest):
                         if label=='TP':row['status']='PASS'
     except Exception:
         error=traceback.format_exc()
+        from control import first_failure
+        save('first-failure',first_failure(sys.exc_info()[1]))
     finally:
         if proc is not None:
             if proc.poll() is None:proc.terminate()

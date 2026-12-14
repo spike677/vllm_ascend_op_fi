@@ -158,5 +158,7 @@ class More(Projection):
                 r.update(ev)
         except Exception:
             trace=traceback.format_exc()
-            r['error']=trace[:1200]+trace[-600:]
+            r['error']=trace
+            frame=traceback.extract_tb(__import__('sys').exc_info()[2])[-1]
+            r['first_operation']=[frame.filename,frame.lineno,frame.name,frame.line]
         return r

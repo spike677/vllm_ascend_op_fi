@@ -5,6 +5,8 @@ import io,zipfile
 
 RUN="""def run():
     import math,zipfile
+    from q4_preflight import checked_refusal,weight_block
+    excluded={}
     from q4_qsa_trial import verify as qsa, NAMES as QSA
     from q4_product import verify as gdn, NAMES as GDN
     modes={v:k for k,v in {**QSA,**GDN}.items()}
@@ -23,10 +25,13 @@ RUN="""def run():
     for r in rows:
         for k,spec in plan['targets'].items():
             row=r['value']['recipes'][k]
+            reason=weight_block(k,row['targets'])
+            if reason:excluded.setdefault(k,[]).append(dict(rank=r['rank'],reason=reason,targets=row['targets']))
             assert row['supported'] and row['composition_gate']['eligible_for_role_trial'] and row['environment']['allowed'],k
             expected=spec['workers'][str(r['rank'])]
             assert row['recipe_sha256']==expected['recipe_sha256']
             assert [v['name'] for v in row['targets']]==expected['bindings'],k
+    save('excluded',excluded)
     save('before-audit',audit())
     def infer(label):
         x=call('/v1/completions',json.loads(Path('request.json').read_bytes()),600)
@@ -44,7 +49,7 @@ RUN="""def run():
         save(key+'-'+verb,result)
         assert result['public_name']==spec['public'] and result['command']['verb']==verb
         if result['exit_code']==4 and verb=='inject':
-            assert result.get('recovery_proven') and result.get('service_healthy')
+            assert checked_refusal(result,p.returncode),result
             return result
         assert p.returncode==0 and result['exit_code']==0,(key,verb,result.get('code'))
         return result
@@ -54,9 +59,10 @@ RUN="""def run():
     failures={}
     for key,spec in sorted(plan['targets'].items(),key=lambda pair:pair[0] not in modes):
         save('state',dict(phase=key))
+        if key in excluded:continue
         on=command('inject')
         if on['exit_code']:
-            failures[key]=on.get('code')
+            failures[key]=[r.get('code') for r in on['ranks']]
             save(key+'-audit',audit())
             infer(key+'-refusal-health')
             save('trial-failures',failures)
@@ -134,7 +140,7 @@ def build(model,rev):
     spec=[cmd[cmd.index('--entrypoint')+2]]+cmd[cmd.index('--entrypoint')+4:]
     spec[spec.index('--worker-extension-cls')+1]='<discovery-or-product>'
     assert sha(pack(spec))==data['identity']['configuration_sha256']
-    if rev=='qproduct-r2':
+    if rev!='qproduct-r1':
         # Only the discovery service ran with reduced cache space. Restore the tested
         # product deployment and repeat the full live recipe checks before a write.
         cmd[i]='0.8'
@@ -147,13 +153,14 @@ def build(model,rev):
     config=json.loads(old)
     config['recipes']={k:'text' for k in targets}
     script=(previous/'launch.sh').read_bytes()
-    if rev=='qproduct-r2':
+    if rev!='qproduct-r1':
         script=b'export PYTHONFAULTHANDLER=1\n'+script
     assert script.count(sha(old).encode())==1
     files.update({'launch.sh':script.replace(sha(old).encode(),sha(pack(config)).encode()),
         'validation.json':pack(config),'launch.json':pack(cmd),'request.json':(previous/'request.json').read_bytes(),
         'p3_live_checks.py':(previous/'p3_live_checks.py').read_bytes(),
         'q4_qsa_trial.py':(D/'q4_qsa_trial.py').read_bytes(),'q4_product.py':(D/'q4_product.py').read_bytes(),
+        'q4_preflight.py':(D/'q4_preflight.py').read_bytes(),
         'plan.json':pack(dict(identity=data['identity'],targets=targets,forecast_sha256=sha(forecast))),
         'run_window.py':controller(RUN)})
     return name,files,data['identity']['source_manifest_sha256']

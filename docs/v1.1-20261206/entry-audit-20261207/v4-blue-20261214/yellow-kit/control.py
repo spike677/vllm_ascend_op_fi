@@ -1,5 +1,19 @@
 """Shared controller, no automatic retry. Only use on a dedicated local trial server."""
-import secrets
+import secrets,traceback
+
+def first_failure(exc):
+    root=exc
+    seen=set()
+    while root and id(root) not in seen:
+        seen.add(id(root))
+        cause=root.__cause__ or (None if root.__suppress_context__ else root.__context__)
+        if cause is None:break
+        root=cause
+    stack=traceback.extract_tb(root.__traceback__)
+    frame=stack[-1] if stack else None
+    return dict(error=repr(exc),traceback=''.join(traceback.format_exception(exc)),
+                first_operation=[frame.filename,frame.lineno,frame.name,frame.line] if frame else None)
+
 from geometry import predict
 
 def require(ok,reason):
@@ -93,4 +107,4 @@ class Session:
                         inflight=a.inflight,pins=len(a.pins),expected_pins=a.expected_pins,
                         counts=dict(a.counts),detail=a.detail)
         except Exception as exc:
-            return dict(ok=False,rank=self.rank,error=repr(exc),state='unknown')
+            return dict(ok=False,rank=self.rank,state='unknown',**first_failure(exc))
