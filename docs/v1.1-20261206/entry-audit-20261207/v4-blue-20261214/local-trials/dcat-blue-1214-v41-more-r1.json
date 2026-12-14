@@ -1,0 +1,196 @@
+{
+  "accepted": [
+    "b3.row24.sampling_noise_bias"
+  ],
+  "args": [
+    "--tensor-parallel-size",
+    "2",
+    "--enable-expert-parallel",
+    "--distributed-executor-backend",
+    "mp",
+    "--dtype",
+    "bfloat16",
+    "--load-format",
+    "dummy",
+    "--skip-tokenizer-init",
+    "--quantization",
+    "ascend",
+    "--language-model-only",
+    "--enforce-eager",
+    "--no-enable-prefix-caching",
+    "--no-async-scheduling",
+    "--block-size",
+    "128",
+    "--max-model-len",
+    "2048",
+    "--max-num-seqs",
+    "1",
+    "--max-num-batched-tokens",
+    "2048",
+    "--gpu-memory-utilization",
+    "0.64",
+    "--seed",
+    "42",
+    "--worker-extension-cls",
+    "more_probe.More"
+  ],
+  "build": {
+    "address_ranges.py": "15f3537caa369551643bfdb8a27358739d22bad58cad44c9fc862890b7b58c47",
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "control.py": "f78caeac3ea8ca3d43c1f03458e4784a7c8456d9f686264700968ac984c268c3",
+    "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl": "1a2e4980686198917a16eaf27a31b3280d6398a960a445ec106e0280bc97e245",
+    "demoncat_fault39_core-0.3.0rc8-py3-none-any.whl": "d4d10a34601eaa562ed0e917bbcd084317ab68119a6fde6fe9c2b0dfb6bacbfd",
+    "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+    "demoncatpfi-0.4.0rc8-py3-none-any.whl": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8",
+    "geometry.py": "6b1a5d3283f0777cc8af5c191760d62ca6da3cf12a7776a2f7243227b8a42a9c",
+    "launch.sh": "821851ee27ce742d91e906f377aedc52f9414501baf7138b2590beb070494aa2",
+    "more_probe.py": "592f84fe45d1412114c0e892ac81e52f21c53801765688b6c9e618f41d0418d4",
+    "projection_probe.py": "ff9e1635e7886921a6e2713fb4627372b4e353d60fb5bc3ac622b1fc089df812",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+    "service.sh": "92f0439270b6c8662f61824e7e3e32418244269985a511020fc3dbc4faba129e",
+    "trial_worker.py": "d469df658e74aa680293491f7e8dcc731e87dc897389db336a2bb1250e0b8d8c",
+    "trial_worker41.py": "f603ca257e575dc1cb19873b0e9a5a94b4ffb43d951c7276f593fac5594e8d7e"
+  },
+  "closed": true,
+  "elapsed": 193.2189105860307,
+  "failures": [
+    {
+      "archive": "dcat-blue-1214-v41-more-r1/failure.txt",
+      "name": "window",
+      "reason": "optype [TransData].\\n        Failed to select engine for [trans_TransData_0][TransData].[FUNC:operator()][FILE:engine_place.cc][LINE:154]\\n        RunAllSubgraphs failed, graph=online.[FUNC:RunAllSubgraphs][FILE:engine_place.cc][LINE:127]\\n        build graph failed, graph id:0, ret:4294967295[FUNC:BuildModelWithGraphId][FILE:ge_generator.cc][LINE:1665]\\n        [Build][SingleOpModel]call ge interface generator.BuildSingleOpModel failed. ge result = 4294967295[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:138]\\n        [Build][Op]Fail to build op model[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:123]\\n        build op model failed, result = 500002[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:123]\\n\\n'}\n",
+      "stage": "window"
+    }
+  ],
+  "identity": "8cdf7e2b32bb4a57649d051cf219dbcf7fff0417a14e46aff36ae67eac24130c",
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "input_sha256": "1d7b4a0938322c0644b1eb1c807d125971c0954177b1d1b9497f69f9add16064",
+  "manifest_sha256": "85d930c294efd0d754891536c114202572a7b7c136ef36d744af0cf7dcb37c2d",
+  "model": "v41",
+  "owner_pid": {
+    "0": 177,
+    "1": 178
+  },
+  "proofs": {
+    "b3.row24.sampling_noise_bias": {
+      "after": [
+        119799
+      ],
+      "audit": "idle",
+      "base": [
+        119799
+      ],
+      "exact": true,
+      "fault": [
+        99246
+      ],
+      "inject": [
+        {
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 64640,
+          "consumers": [
+            "aten::div_"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "mode": 24,
+          "owner": "dcat-blue-1214-v41-more-r1-24-inject",
+          "phase": "inject",
+          "pid": 177,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "site": "random_sample.exponential_noise",
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 1
+        },
+        {
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 64640,
+          "consumers": [
+            "aten::div_"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "mode": 24,
+          "owner": "dcat-blue-1214-v41-more-r1-24-inject",
+          "phase": "inject",
+          "pid": 178,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "site": "random_sample.exponential_noise",
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 1
+        }
+      ],
+      "observe": [
+        {
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "aten::div_"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "mode": 24,
+          "owner": "dcat-blue-1214-v41-more-r1-24-observe",
+          "phase": "observe",
+          "pid": 177,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "site": "random_sample.exponential_noise",
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 0
+        },
+        {
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "aten::div_"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "mode": 24,
+          "owner": "dcat-blue-1214-v41-more-r1-24-observe",
+          "phase": "observe",
+          "pid": 178,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "site": "random_sample.exponential_noise",
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 0
+        }
+      ],
+      "site": "random_sample.exponential_noise"
+    }
+  },
+  "qualification_granted": false,
+  "scope": "TP2 EP2 dummy B1 one token",
+  "window": "dcat-blue-1214-v41-more-r1"
+}

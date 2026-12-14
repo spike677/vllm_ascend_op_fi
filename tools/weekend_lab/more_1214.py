@@ -68,7 +68,8 @@ def build(model,rev):
     cmd=json.loads(files['launch.json'])
     cmd[cmd.index('--worker-extension-cls')+1]='more_probe.More'
     files.update({'more_probe.py':(D/'more_probe.py').read_bytes(),'launch.json':pack(cmd),
-                  'run_window.py':controller(RUN)})
+                  'run_window.py':controller(RUN.replace('for mode in (24,2,21):','for mode in (21,2):')
+                                             if model=='v41' and rev=='more-r2' else RUN)})
     compile(files['more_probe.py'],'worker','exec')
     return name,files
 

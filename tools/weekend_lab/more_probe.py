@@ -34,6 +34,30 @@ class Noise(TorchDispatchMode):
         return f(*args,**kw)
 
 
+def nz_requant(snapshot,op):
+    """Only permutation-invariant, elementwise int8 on a full, padding-free NZ allocation."""
+    import ctypes
+    w=snapshot.tensor
+    witness=snapshot.witness
+    assert w.dtype==torch.int8 and tuple(w.shape)==(1280,4096) and w.storage_offset()==0
+    assert witness.format==29 and snapshot.size==w.numel()==len(snapshot.saved)
+    assert witness.read()==snapshot.saved
+    src=torch.frombuffer(bytearray(snapshot.saved),dtype=torch.int8)
+    new=op(src)
+    assert new.dtype==src.dtype and new.shape==src.shape
+    assert torch.equal(new,(src.int()+96).clamp(-128,127).to(torch.int8))
+    changed=int((new!=src).sum())
+    assert changed>0
+    raw=new.numpy().tobytes()
+    assert witness.read()==snapshot.saved
+    payload=ctypes.create_string_buffer(raw)
+    rc=witness.copy(snapshot.storage.data_ptr(),snapshot.size,payload,snapshot.size,1)
+    if rc:raise RuntimeError('NZ_WRITE_FAILED:'+str(rc))
+    witness.stream.synchronize()
+    assert witness.read()==raw
+    return changed,hashlib.sha256(raw).hexdigest()
+
+
 class More(Projection):
     @torch.inference_mode()
     def more14(self,mode,action,plan,owner):
@@ -93,8 +117,11 @@ class More(Projection):
                     ev.update(site=site+('.weight' if mode==2 else '.weight_scale'),weight=list(w.shape),scale=list(s.shape))
                     if live:
                         if mode==2:
-                            updates=[(w,weight_requant(w))]
                             snapshots=[Snapshot(w,1<<28)]
+                            if suffix.endswith('.indexer.wq_b'):
+                                assert snapshots[0].size==w.numel()
+                                updates=[(w,None)]
+                            else:updates=[(w,weight_requant(w))]
                         else:
                             derived=m.weight_scale_fp32
                             assert torch.equal(s.float(),derived) and derived.is_contiguous()
@@ -117,6 +144,10 @@ class More(Projection):
                 self._more14=(ev,target,attr,wrapper,base,snapshots)
                 setattr(target,attr,wrapper)
                 for t,y in updates:
+                    if y is None:
+                        ev['changed'],ev['changed_sha256']=nz_requant(snapshots[0],weight_requant)
+                        ev['layout']='NZ_INT8_FULL_NO_PADDING'
+                        continue
                     count=int(torch.count_nonzero(t!=y).item())
                     assert count>0
                     t.copy_(y)
@@ -125,5 +156,7 @@ class More(Projection):
                 if updates:ev['writes']=1
                 torch.npu.synchronize()
                 r.update(ev)
-        except Exception:r['error']=traceback.format_exc()[-1100:]
+        except Exception:
+            trace=traceback.format_exc()
+            r['error']=trace[:1200]+trace[-600:]
         return r

@@ -49,6 +49,18 @@ class ProductTest(unittest.TestCase):
         self.assertEqual(events['0']['consumer'],['aten::_foreach_add'])
         self.assertEqual(events['0']['consumer_calls'],1)
 
+    def test_indexer_identity(self):
+        from dcatpfi_tools.position_adapter import component_match
+        rules=[['indexer_methods','contains','_update_and_compress']]
+        facts=dict(modules={'a':dict(features=dict(children=['indexer'])),
+                   'a.indexer':dict(features=dict(methods=['_update_and_compress']))},
+                   events={'a':dict(calls=4),'a.indexer':dict(calls=4)})
+        self.assertTrue(component_match(facts,'a',rules))
+        facts['events']['a.indexer']['calls']=3
+        self.assertFalse(component_match(facts,'a',rules))
+        facts['modules']['b.indexer']=facts['modules'].pop('a.indexer')
+        self.assertFalse(component_match(facts,'a',rules))
+
     def test_tied(self):
         m=nn.Module()
         m.x=nn.Linear(4,3,bias=False)

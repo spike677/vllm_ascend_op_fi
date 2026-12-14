@@ -38,7 +38,7 @@ def context(model,rev):
 
 def make(model,rev):
     facts,workers,binding,comparison=context(model,rev)
-    rules=json.loads((OUT/'adapters-q4.json').read_bytes()) if model=='q4' else {}
+    rules=json.loads((OUT/('adapters-q4-v2.json' if '--indexer' in sys.argv else 'adapters-q4.json')).read_bytes()) if model=='q4' else {}
     extra_rules=json.loads((OUT/'development-rules.json').read_bytes())
     result=predict(facts,workers,rules,extra_rules)
     rows=result['regression']
@@ -68,7 +68,7 @@ def make(model,rev):
 if __name__=='__main__':
     data=make(*sys.argv[1:3])
     if '--freeze' in sys.argv:
-        path=OUT/(data['model']+'-'+data['window']+'-bindings-v2.json')
+        path=OUT/(data['model']+'-'+data['window']+('-bindings-v3.json' if '--indexer' in sys.argv else '-bindings-v2.json'))
         if path.exists():assert path.read_bytes()==pack(data)
         path.write_bytes(pack(data))
         print(sha(pack(data)))

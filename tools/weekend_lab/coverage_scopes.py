@@ -57,6 +57,7 @@ def decorate(rows,models,summary):
     refs={k:json.loads((Path(__file__).resolve().parents[2]/'docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214'/('development-'+k+'.json')).read_bytes()) for k in ('v4','v41')}
     base=Path(__file__).resolve().parents[2]/'docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214'
     audit=json.loads((base/'collector-audit.json').read_bytes())
+    q4=json.loads((base/'q4-survey-r4-bindings-v3.json').read_bytes())['regression']
     for r in rows:
         i=r['row']
         r['v11_scope']=legacy(i)
@@ -94,11 +95,12 @@ def decorate(rows,models,summary):
             if s=='q4' and i==13:typ,why=None,None
             if s.startswith('v') and i in (2,21,24) and actual:
                 typ,why=None,('单请求随机采样，噪声由 aten::div_ 消费' if i==24 else '真实量化投影读取，逐字节恢复，效果另列')
+            if any(n.startswith('ds.') for n in actual):typ,why=None,'仅当前实测适配位置，未迁移代表变体资格'
             if s.startswith('v') and i==23 and actual:why='仅末层共享专家输出投影，非整个 MoE，未授予产品资格'
-            x['execution']=('观测显存不足' if s=='q4' and x['denominator'] and not actual else '试注入失败' if failed and not actual else
+            x['execution']=('已观测，基线波动' if s=='q4' and x['denominator'] and not actual else '试注入失败' if failed and not actual else
                  '试注入成功' if actual else '已检查' if job or cell['exclusion'] else '未开始')
             x['reason_status']=why or ('原因待核' if not actual and x['denominator'] else None)
-            x['current_survey']='r3 观测显存不足' if s=='q4' else '已检查'
+            x['current_survey']='r4 已拆除观测，基线 logprob 波动' if s=='q4' else '已检查'
             x.update(condition=typ,basis=why,history_reference=r['v11_scope'])
             bound=s=='q4' and any(all(w['supported'] for w in audit[z['name']]['q4_original'])
                               for z in x['variant_details'] if z['source']=='B.3')
@@ -106,13 +108,19 @@ def decorate(rows,models,summary):
             x['progress']=dict(located=located,implemented=bool(actual or bound),trial=bool(actual),
                 product_entry=bound or any(v.get('rc1') for v in x['variant_details']))
             for v in x['variant_details']:
+                if v['source']=='DeepSeek 开发':
+                    v['stages']=dict(source=True,instance=True,path=True,injected=True,recovery='恢复有回执',conformance='未验证')
+                    continue
                 a=audit[v['name']]
                 done=v['name'] in actual
                 if s=='q38':
                     v['new_survey']=dict(binding=a['binding'],trigger=a['trigger'],required=a['required'],
                                          evidence='q38-survey-r1-bindings-v2.json')
+                if s=='q4':
+                    v['new_survey']=dict(binding=q4[v['name']]['state'],trigger='待实测',
+                         required=a['required'],evidence='q4-survey-r4-bindings-v3.json')
                 v['stages']=dict(source=bool(done or job and job['source'] or bound),
-                    instance=bool(done or s=='q38' and a['binding']=='BINDING_OBSERVED'),
+                    instance=bool(done or v.get('new_survey',{}).get('binding')=='BINDING_OBSERVED'),
                     path=done,injected=done,
                     recovery=('状态重置，逐位未证实' if s=='q4' and done else
                               '恢复有回执' if done and (v.get('positions') or (v.get('rc1') or {}).get('daily_recovered')) else '待核'),
@@ -123,7 +131,7 @@ def decorate(rows,models,summary):
                 conformance=x['conformance'])
             x['historical_failures']=[]
             x['scope_note']='实测和产品入口分别核对，历史资格不转移'
-            if bound:x['scope_note']='12 日 Q4 原产品 supported 清单，未计新普查'
+            if bound:x['scope_note']='12 日 Q4 原产品 supported 清单，14 日实测绑定见 new_survey'
             if actual and s in ('v4','v41'):x['scope_note']='已通过蓝区开发入口，未证明产品入口'
             if s=='q4' and i==13:x['scope_note']='产品专项开发开关，仅工程恢复，未登记'
     for s,z in summary.items():

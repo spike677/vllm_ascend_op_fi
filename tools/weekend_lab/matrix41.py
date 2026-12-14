@@ -84,6 +84,9 @@ def main():
     assert g | set(lib) == {n for names in catalogue.values() for n in names}
     assert len(WHY)==42 and len(old)==len(contract['contracts'])==41
     assert set(EXCEPTIONS)==set(range(1,42))-set(lib.values())
+    from review_more import ROUTES,INDEXER
+    adapted={v:k for k,v in {**ROUTES,**INDEXER}.items()}
+    lib.update(adapted)
     snapshots=[(p.name,load(p)) for p in sorted((O/'local-trials').glob('*.json'))]
     deployment_scopes,tests=coverage(ledger,load(O/'entry-regression/capability-records.json'),snapshots,lib)
     refs={(t['model'],k):'local-trials/'+origin for origin,t in snapshots for k in t['accepted']}
@@ -117,6 +120,10 @@ def main():
                 current.append(dict(name=k,source='B.3',stage=stage,rc1=receipt,positions=tests.get((s,k)),
                     conformance=q['conformance'] if real else '未验证',
                     evidence=q['evidence'] if real else refs.get((s,k),'capability-records.json') if (s,k) in tests else None,failures=failures.get((s,k),[])))
+            for k,idx in adapted.items():
+                if idx==i and (s,k) in tests:
+                    current.append(dict(name=k,source='DeepSeek 开发',stage='小样开发',positions=tests[s,k],
+                        evidence=refs[s,k],conformance='未验证',failures=[]))
             if s=='q4' and i==13:
                 z=reviews['q4.row13.router_quant_noise']
                 assert z['audit']=='CLEAN'

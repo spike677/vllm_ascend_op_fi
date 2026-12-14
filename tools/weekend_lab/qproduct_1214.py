@@ -117,7 +117,7 @@ def host(names):
 def build(model,rev):
     assert model=='q4'
     previous=BASE/'dcat-blue-q4-1212-product-qsa-r1'
-    source=OUT/('q4-'+sys.argv[3]+'-bindings-v2.json') if len(sys.argv)>3 and sys.argv[3].startswith('survey-r') else OUT/'q4-survey-r4-bindings-v2.json'
+    source=OUT/('q4-'+sys.argv[3]+'-bindings-v2.json') if len(sys.argv)>3 and sys.argv[3].startswith('survey-r') else OUT/'q4-survey-r4-bindings-v3.json'
     forecast=source.read_bytes()
     data=json.loads(forecast)
     assert data['identity']['bootstrap']==sha((previous/'SHA256SUMS.json').read_bytes())

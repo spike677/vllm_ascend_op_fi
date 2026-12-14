@@ -26,6 +26,30 @@ class LocalTrial(unittest.TestCase):
                 self.assertEqual(record['reads'],int(not clone))
                 self.assertEqual(record['changed'],8 if inject and not clone else 0)
 
+    def test_nz(self):
+        import ctypes,hashlib
+        from types import SimpleNamespace as Box
+        from fault_injection.b3.primitives import weight_requant
+        env={'torch':torch,'hashlib':hashlib}
+        extract('more_probe.py','def nz_requant','class More',env)
+        tensor=torch.arange(1280*4096,dtype=torch.int32).to(torch.int8).reshape(1280,4096)
+        size=tensor.numel()
+        old=tensor.numpy().tobytes()
+        witness=Box(format=29,read=lambda:tensor.numpy().tobytes(),
+                    stream=Box(synchronize=lambda:None))
+        def copy(dst,cap,src,n,direction):
+            self.assertEqual((dst,cap,n,direction),(tensor.data_ptr(),size,size,1))
+            tensor.copy_(torch.frombuffer(bytearray(ctypes.string_at(src,n)),dtype=torch.int8).view_as(tensor))
+            return 0
+        witness.copy=copy
+        snap=Box(tensor=tensor,storage=tensor.untyped_storage(),witness=witness,saved=old,size=size+1)
+        with self.assertRaises(AssertionError):env['nz_requant'](snap,weight_requant)
+        snap.size=size
+        with self.assertRaises(AssertionError):env['nz_requant'](snap,lambda x:x)
+        count,sha=env['nz_requant'](snap,weight_requant)
+        self.assertEqual(count,size*255//256)
+        self.assertEqual(sha,hashlib.sha256(witness.read()).hexdigest())
+
     def test_package(self):
         import json
         for slot in ['v4','v41']:

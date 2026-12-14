@@ -75,9 +75,11 @@ def check_trial(row,name):
                 if name=='b3.row23.nonfinite_projection':
                     assert r['written_inf'] and r['consumer_inf'] and r['name']==name
                 else:
-                    from review_more import NAMES
-                    assert NAMES[r['mode']]==name and proof['base']==proof['after']
-                    assert len(r['bytes_check'])=={2:1,21:2,24:0}[r['mode']]
+                    from review_more import MODES,INDEXER,validate_path
+                    validate_path(r,r['mode'])
+                    mode_map=INDEXER if '.indexer.wq_b.' in r['site'] else MODES
+                    assert mode_map[r['mode']]==name and proof['base']==proof['after']
+                    assert len(r['bytes_check'])=={2:1,21:2}.get(r['mode'],0)
                     assert all(b['bytes']>0 and b['before_sha256']==b['restored_sha256'] for b in r['bytes_check'])
 
 

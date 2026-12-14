@@ -144,6 +144,21 @@
         23
       ]
     },
+    "v41@8cdf7e2b32bb4a57649d051cf219dbcf7fff0417a14e46aff36ae67eac24130c": {
+      "model": "v41",
+      "identity": "8cdf7e2b32bb4a57649d051cf219dbcf7fff0417a14e46aff36ae67eac24130c",
+      "sites": {
+        "b3.row24.sampling_noise_bias": 1
+      },
+      "source": "development",
+      "receipts": [
+        "dcat-blue-1214-v41-more-r1.json"
+      ],
+      "qualification_granted": false,
+      "rows": [
+        24
+      ]
+    },
     "v41@7fec1b40d15c0eb460ee3ddc17cc59ab7ce63c8a8ff7b0b7762dde32beb0b901": {
       "model": "v41",
       "identity": "7fec1b40d15c0eb460ee3ddc17cc59ab7ce63c8a8ff7b0b7762dde32beb0b901",
@@ -4224,6 +4239,14 @@
       "archive": "dcat-blue-1214-v4-projection-r1/failure.txt",
       "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-v4-projection-r1/run_window.py\", line 122, in main\n    run();state='FINISHED'\n    ^^^^^\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-v4-projection-r1/run_window.py\", line 75, in run\n    assert r['calls']==r['matched']==1 and r['original_finite'] and r['failed']==0,r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'rank': 0, 'pid': 177, 'tp': [0, 1], 'ep': [0, 1], 'site': 'model.layers.3.mlp.shared_experts.down_proj', 'name': 'b3.row23.nonfinite_projection', 'weight': [1024, 4096], 'scale': [4096], 'writes': 0, 'reads': 0, 'failed': 0, 'owner': 'dcat-blue-1214-v4-projection-r1-observe', 'action': 'observe', 'calls': 1, 'matched': 0, 'consumers': [], 'shapes': [[64, 4096]], 'opened': True, 'restored': True, 'changed': 0, 'original_finite': True, 'written_inf': False}\n",
       "stage": "observation"
+    },
+    {
+      "model": "v41",
+      "sha256": "85d930c294efd0d754891536c114202572a7b7c136ef36d744af0cf7dcb37c2d",
+      "name": "window",
+      "archive": "dcat-blue-1214-v41-more-r1/failure.txt",
+      "reason": "optype [TransData].\\n        Failed to select engine for [trans_TransData_0][TransData].[FUNC:operator()][FILE:engine_place.cc][LINE:154]\\n        RunAllSubgraphs failed, graph=online.[FUNC:RunAllSubgraphs][FILE:engine_place.cc][LINE:127]\\n        build graph failed, graph id:0, ret:4294967295[FUNC:BuildModelWithGraphId][FILE:ge_generator.cc][LINE:1665]\\n        [Build][SingleOpModel]call ge interface generator.BuildSingleOpModel failed. ge result = 4294967295[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:138]\\n        [Build][Op]Fail to build op model[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:123]\\n        build op model failed, result = 500002[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:123]\\n\\n'}\n",
+      "stage": "window"
     }
   ],
   "archive_root": ".codex-tmp/weekend-1212",
@@ -4249,6 +4272,7 @@
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-more-r1.json": "789f4351aa462ebe2a0d7d84d0801ef5e5edf43ad6f598d556a7eaa6249b31d6",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-projection-r1.json": "f2caf0118ea44b9ded19cce90ff7ffcfff88dae47c4a6628554e38ca1d73b1cd",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-projection-r2.json": "0376766670cd89554371ecb565d84fd60d6e1d40e269569ba348313731e65ad5",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v41-more-r1.json": "453bae9fbe9dbcd35db20512b0682c3d1bc05db1d597e7bf1ffe70257f1ebb04",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v41-projection-r1.json": "da11c668f11cdfee67e1afc1680a10fdf0d270e2ebb0f082b10105abd74b9303",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/entry-regression/capability-records.json": "3441854d4fc4f76e3328a2a4941e840455392a1dfbe8cd666b0d7fc16ffb5b59"
   },
@@ -4350,7 +4374,7 @@
           "representative_stage": "启动参数对照",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -4635,9 +4659,15 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "BINDING_OBSERVED",
+                "trigger": "待实测",
+                "required": "权重地址和分片",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": true,
-                "instance": false,
+                "instance": true,
                 "path": false,
                 "injected": false,
                 "recovery": "待核",
@@ -4653,9 +4683,15 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "BINDING_OBSERVED",
+                "trigger": "待实测",
+                "required": "权重地址和分片",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": true,
-                "instance": false,
+                "instance": true,
                 "path": false,
                 "injected": false,
                 "recovery": "待核",
@@ -4689,9 +4725,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -4703,7 +4739,7 @@
           },
           "six_stages": {
             "source": true,
-            "instance": false,
+            "instance": true,
             "path": false,
             "injected": false,
             "recovery": [
@@ -4712,7 +4748,7 @@
             "conformance": "未验证"
           },
           "historical_failures": [],
-          "scope_note": "12 日 Q4 原产品 supported 清单，未计新普查"
+          "scope_note": "12 日 Q4 原产品 supported 清单，14 日实测绑定见 new_survey"
         },
         "v4": {
           "stage": "小样开发",
@@ -5057,6 +5093,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "有效激活、输入和后继算子",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -5093,9 +5135,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -5378,7 +5420,7 @@
           "representative_stage": "离线校准制品对照",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -5611,7 +5653,7 @@
           "representative_stage": "架构选型",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -5872,6 +5914,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "实际位置与 cos/sin 行号",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -5908,9 +5956,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -6313,6 +6361,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "有效激活、输入和后继算子",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": true,
                 "instance": false,
@@ -6331,9 +6385,15 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "BINDING_OBSERVED",
+                "trigger": "待实测",
+                "required": "有效激活、输入和后继算子",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": true,
-                "instance": false,
+                "instance": true,
                 "path": false,
                 "injected": false,
                 "recovery": "待核",
@@ -6367,9 +6427,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -6381,7 +6441,7 @@
           },
           "six_stages": {
             "source": true,
-            "instance": false,
+            "instance": true,
             "path": false,
             "injected": false,
             "recovery": [
@@ -6390,7 +6450,7 @@
             "conformance": "未验证"
           },
           "historical_failures": [],
-          "scope_note": "12 日 Q4 原产品 supported 清单，未计新普查"
+          "scope_note": "12 日 Q4 原产品 supported 清单，14 日实测绑定见 new_survey"
         },
         "v4": {
           "stage": "小样开发",
@@ -6701,9 +6761,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "第 8 行需要 CP，蓝区未启用上下文并行",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": "部署配置未启用",
           "basis": "第 8 行需要 CP，蓝区未启用上下文并行",
           "history_reference": {
@@ -7007,6 +7067,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "量化输入、舍入与尺度",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -7043,9 +7109,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -7425,6 +7491,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "同一步至少两请求共用 scale",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -7443,6 +7515,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "量化输入、舍入与尺度",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -7479,9 +7557,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "max_num_seqs=1，新普查需单开多序列配置",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": "部署配置未启用",
           "basis": "max_num_seqs=1，新普查需单开多序列配置",
           "history_reference": {
@@ -7885,6 +7963,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "量化输入、舍入与尺度",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -7921,9 +8005,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -8229,6 +8313,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "词表分片与投影、选择",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -8265,9 +8355,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -8520,6 +8610,12 @@
               "stage": "真实权重",
               "conformance": "未验证",
               "note": "12 日真实路由读取，基线不稳定，逐位恢复未证实",
+              "new_survey": {
+                "binding": "BINDING_OBSERVED",
+                "trigger": "待实测",
+                "required": "真实分数与选中专家",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": true,
                 "instance": true,
@@ -8560,7 +8656,7 @@
           "representative_stage": "真实权重",
           "execution": "试注入成功",
           "reason_status": null,
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -9043,6 +9139,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "块、head、槽位、真实 KV 读取",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -9061,6 +9163,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "块、head、槽位、真实 KV 读取",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -9079,6 +9187,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "块、head、槽位、真实 KV 读取",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -9097,6 +9211,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "块、head、槽位、真实 KV 读取",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -9115,6 +9235,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "块、head、槽位、真实 KV 读取",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -9133,6 +9259,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "块、head、槽位、真实 KV 读取",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -9151,6 +9283,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "块、head、槽位、真实 KV 读取",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -9169,6 +9307,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "块、head、槽位、真实 KV 读取",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -9205,9 +9349,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -9846,6 +9990,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "同存储别名和反向写回",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -9882,9 +10032,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -10190,6 +10340,12 @@
               "failures": [],
               "condition": "部署配置未启用",
               "note": "vision_config 存在，--language-model-only 且 image=0",
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "带图输入和真实卷积或投影",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -10226,9 +10382,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "vision_config 存在，--language-model-only 且 image=0",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": "部署配置未启用",
           "basis": "vision_config 存在，--language-model-only 且 image=0",
           "history_reference": null,
@@ -10582,6 +10738,12 @@
               "failures": [],
               "condition": "部署配置未启用",
               "note": "vision_config 存在，--language-model-only 且 image=0",
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "带图输入和真实卷积或投影",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -10602,6 +10764,12 @@
               "failures": [],
               "condition": "部署配置未启用",
               "note": "vision_config 存在，--language-model-only 且 image=0",
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "带图输入和真实卷积或投影",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -10638,9 +10806,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "vision_config 存在，--language-model-only 且 image=0",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": "部署配置未启用",
           "basis": "vision_config 存在，--language-model-only 且 image=0",
           "history_reference": {
@@ -11057,6 +11225,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "归一化输入与结果",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -11093,9 +11267,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -11425,6 +11599,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "BF16 mm 输出进入 TP 汇集",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -11461,9 +11641,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -11828,6 +12008,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "有效激活、输入和后继算子",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -11848,6 +12034,12 @@
               "failures": [],
               "condition": "部署配置未启用",
               "note": "vision_config 存在，--language-model-only 且 image=0",
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "带图输入和真实卷积或投影",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -11868,6 +12060,12 @@
               "failures": [],
               "condition": "部署配置未启用",
               "note": "vision_config 存在，--language-model-only 且 image=0",
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "带图输入和真实卷积或投影",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -11904,9 +12102,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -12344,6 +12542,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "带 scale 的量化权重",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -12380,9 +12584,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -12695,6 +12899,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "实际位置与 cos/sin 行号",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -12731,9 +12941,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -13096,6 +13306,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "投影 BF16 输出到 aten::add",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -13132,9 +13348,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -13477,6 +13693,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "指数噪声除法与选择",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -13513,9 +13735,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "文本回归未覆盖随机采样",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": "测试请求未触发",
           "basis": "文本回归未覆盖随机采样",
           "history_reference": null,
@@ -13622,30 +13844,32 @@
           "scope_note": "已通过蓝区开发入口，未证明产品入口"
         },
         "v41": {
-          "stage": "静态",
+          "stage": "小样开发",
           "conformance": "未验证",
           "variant_details": [
             {
               "name": "b3.row24.sampling_noise_bias",
               "source": "B.3",
-              "stage": "静态",
+              "stage": "小样开发",
               "rc1": null,
-              "positions": null,
+              "positions": 1,
               "conformance": "未验证",
-              "evidence": null,
+              "evidence": "local-trials/dcat-blue-1214-v41-more-r1.json",
               "failures": [],
               "stages": {
                 "source": true,
-                "instance": false,
-                "path": false,
-                "injected": false,
-                "recovery": "待核",
+                "instance": true,
+                "path": true,
+                "injected": true,
+                "recovery": "恢复有回执",
                 "conformance": "未验证"
               }
             }
           ],
-          "observed": [],
-          "representative_tested": false,
+          "observed": [
+            "b3.row24.sampling_noise_bias"
+          ],
+          "representative_tested": true,
           "per_platform": {
             "A2": {
               "in_scope": true,
@@ -13669,26 +13893,26 @@
           "denominator": true,
           "exclusion": null,
           "other_scope": null,
-          "representative_stage": "静态",
-          "execution": "已检查",
-          "reason_status": "temperature=0，缺随机采样请求",
+          "representative_stage": "小样开发",
+          "execution": "试注入成功",
+          "reason_status": "单请求随机采样，噪声由 aten::div_ 消费",
           "current_survey": "已检查",
-          "condition": "测试请求未触发",
-          "basis": "temperature=0，缺随机采样请求",
+          "condition": null,
+          "basis": "单请求随机采样，噪声由 aten::div_ 消费",
           "history_reference": null,
           "progress": {
             "located": true,
-            "implemented": false,
-            "trial": false,
+            "implemented": true,
+            "trial": true,
             "product_entry": false
           },
           "six_stages": {
             "source": true,
-            "instance": false,
-            "path": false,
-            "injected": false,
+            "instance": true,
+            "path": true,
+            "injected": true,
             "recovery": [
-              "待核"
+              "恢复有回执"
             ],
             "conformance": "未验证"
           },
@@ -13698,7 +13922,7 @@
             100,
             101
           ],
-          "scope_note": "实测和产品入口分别核对，历史资格不转移"
+          "scope_note": "已通过蓝区开发入口，未证明产品入口"
         }
       },
       "v11_scope": null
@@ -13800,7 +14024,7 @@
           "representative_stage": "独立 HCCL 工具",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -14061,6 +14285,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "注意力目标区、消费者",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -14097,9 +14327,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -14418,7 +14648,7 @@
           "representative_stage": "复用 15",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -14670,6 +14900,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "注意力目标区、消费者",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -14706,9 +14942,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -14991,7 +15227,7 @@
           "representative_stage": "不适用",
           "execution": "已检查",
           "reason_status": "库 29 依赖 310P，当前平台 A2",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": "硬件分支不启用",
           "basis": "库 29 依赖 310P，当前平台 A2",
           "history_reference": null,
@@ -15308,6 +15544,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "归一化输入与结果",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -15326,6 +15568,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "归一化输入与结果",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -15362,9 +15610,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -15761,6 +16009,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "量化输入、舍入与尺度",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -15779,6 +16033,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "量化输入、舍入与尺度",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -15815,9 +16075,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -16202,6 +16462,12 @@
               "failures": [],
               "condition": "部署配置未启用",
               "note": "vision_config 存在，--language-model-only 且 image=0",
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "带图输入和真实卷积或投影",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -16222,6 +16488,12 @@
               "failures": [],
               "condition": "部署配置未启用",
               "note": "vision_config 存在，--language-model-only 且 image=0",
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "带图输入和真实卷积或投影",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -16258,9 +16530,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "vision_config 存在，--language-model-only 且 image=0",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": "部署配置未启用",
           "basis": "vision_config 存在，--language-model-only 且 image=0",
           "history_reference": null,
@@ -16604,9 +16876,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -16873,9 +17145,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "--enforce-eager，缺融合对照",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": "部署配置未启用",
           "basis": "--enforce-eager，缺融合对照",
           "history_reference": null,
@@ -17108,7 +17380,7 @@
           "representative_stage": "复用 28",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -17341,7 +17613,7 @@
           "representative_stage": "BIOS 配置",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -17609,6 +17881,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "量化输入、舍入与尺度",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -17645,9 +17923,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -17986,9 +18264,15 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "BINDING_OBSERVED",
+                "trigger": "待实测",
+                "required": "集合通信输入与读回",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": true,
-                "instance": false,
+                "instance": true,
                 "path": false,
                 "injected": false,
                 "recovery": "待核",
@@ -18004,6 +18288,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "INCOMPATIBLE",
+                "trigger": "待实测",
+                "required": "库 SHA、符号、通信组、参数",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": true,
                 "instance": false,
@@ -18040,9 +18330,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -18054,7 +18344,7 @@
           },
           "six_stages": {
             "source": true,
-            "instance": false,
+            "instance": true,
             "path": false,
             "injected": false,
             "recovery": [
@@ -18063,7 +18353,7 @@
             "conformance": "未验证"
           },
           "historical_failures": [],
-          "scope_note": "12 日 Q4 原产品 supported 清单，未计新普查"
+          "scope_note": "12 日 Q4 原产品 supported 清单，14 日实测绑定见 new_survey"
         },
         "v4": {
           "stage": "小样开发",
@@ -18393,6 +18683,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "有效激活、输入和后继算子",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -18429,9 +18725,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -18802,6 +19098,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "块、head、槽位、真实 KV 读取",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -18820,6 +19122,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "块、head、槽位、真实 KV 读取",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -18856,9 +19164,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -19230,6 +19538,12 @@
               "conformance": "未验证",
               "evidence": null,
               "failures": [],
+              "new_survey": {
+                "binding": "NO_MATCHER",
+                "trigger": "待实测",
+                "required": "块、head、槽位、真实 KV 读取",
+                "evidence": "q4-survey-r4-bindings-v3.json"
+              },
               "stages": {
                 "source": false,
                 "instance": false,
@@ -19266,9 +19580,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "观测显存不足",
+          "execution": "已观测，基线波动",
           "reason_status": "原因待核",
-          "current_survey": "r3 观测显存不足",
+          "current_survey": "r4 已拆除观测，基线 logprob 波动",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -20645,6 +20959,7 @@
         18,
         19,
         23,
+        24,
         30,
         31,
         37,
@@ -20655,10 +20970,10 @@
         "不适用": 1
       },
       "stage": {
-        "静态": 29,
-        "小样开发": 12
+        "静态": 28,
+        "小样开发": 13
       },
-      "variants": 15,
+      "variants": 16,
       "rc1_generic_names": [],
       "generic_sites": {
         "generic.activation.bitflip_exponent": 3,
@@ -20682,7 +20997,7 @@
         "generic.weight.random": 3,
         "generic.weight.zero": 3
       },
-      "library_sites": 30,
+      "library_sites": 31,
       "platforms": {
         "A2": {
           "in_scope": [
@@ -20967,6 +21282,7 @@
         18,
         19,
         23,
+        24,
         30,
         31,
         37,
@@ -20979,6 +21295,7 @@
         12,
         19,
         23,
+        24,
         30,
         31,
         37
@@ -20996,7 +21313,6 @@
         20,
         21,
         22,
-        24,
         26,
         28,
         32,

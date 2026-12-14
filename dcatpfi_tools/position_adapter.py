@@ -12,7 +12,7 @@ def check_rules(rules):
             if not isinstance(term,list) or len(term)!=3:
                 raise ValueError('TERM')
             field,op,value=term
-            if field not in ('methods','compressed','token_topk','has_expert_selection','quant_apply',
+            if field not in ('methods','indexer_methods','compressed','token_topk','has_expert_selection','quant_apply',
                              'shape','stride','dtype','calls','nz','transpose','format','consumer','operator'):
                 raise ValueError('NON_STRUCTURAL_FIELD')
             if op not in ('eq','contains','min') or value is None:
@@ -36,13 +36,25 @@ def matches(module,event,terms):
     return True
 
 
+def component_match(r,key,terms):
+    m=r['modules'][key]
+    if any(field=='indexer_methods' for field,op,value in terms):
+        child=key+'.indexer'
+        if 'indexer' not in m['features'].get('children',[]) or child not in r['modules']:return False
+        n=r['events'].get(key,{}).get('calls',0)
+        if not n or r['events'].get(child,{}).get('calls')!=n:return False
+        methods=r['modules'][child]['features'].get('methods',[])
+        m=dict(m,features=dict(m['features'],indexer_methods=methods))
+    return matches(m,r['events'].get(key,{}),terms)
+
+
 def candidates(facts,rules):
     review(facts)
     check_rules(rules)
     if not all(r.get('detached') and not r.get('error') for r in facts):
         raise ValueError('INCOMPLETE_DISCOVERY')
     return {name:{str(r['rank']):[key for key,m in r['modules'].items()
-             if matches(m,r['events'].get(key,{}),terms)] for r in facts}
+             if component_match(r,key,terms)] for r in facts}
              for name,terms in rules.items()}
 
 
