@@ -26,8 +26,11 @@ RUN="""def run():
         for k,spec in plan['targets'].items():
             row=r['value']['recipes'][k]
             reason=weight_block(k,row['targets'])
-            if reason:excluded.setdefault(k,[]).append(dict(rank=r['rank'],reason=reason,targets=row['targets']))
-            assert row['supported'] and row['composition_gate']['eligible_for_role_trial'] and row['environment']['allowed'],k
+            if not reason and not (row['supported'] and row['composition_gate']['eligible_for_role_trial'] and row['environment']['allowed']):
+                reason=row.get('reason') or 'ROLE_NOT_ELIGIBLE'
+            if reason:
+                excluded.setdefault(k,[]).append(dict(rank=r['rank'],reason=reason,targets=row['targets']))
+                continue
             expected=spec['workers'][str(r['rank'])]
             assert row['recipe_sha256']==expected['recipe_sha256']
             assert [v['name'] for v in row['targets']]==expected['bindings'],k
@@ -89,7 +92,8 @@ RUN="""def run():
                 assert all(t['applied']>0 and t['consumed']>0 and not t['failed'] for t in v['targets'])
             if key in modes:(qsa if key in QSA.values() else gdn)(status,modes[key])
     save('trial-failures',failures)
-    assert not failures,failures
+    save('trial-summary',dict(complete=not failures and not excluded,
+         refused=sorted(failures),excluded=sorted(excluded),qualification_granted=False))
 """
 
 def host(names):

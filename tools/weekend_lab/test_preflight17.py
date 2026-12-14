@@ -17,3 +17,40 @@ class Preflight(unittest.TestCase):
             self.assertFalse(checked_refusal({**reply,**overrides},4))
         rows[-1]['audit']['snapshots']=1
         self.assertFalse(checked_refusal(reply,4))
+
+class RealQKV(unittest.TestCase):
+    def test_selection(self):
+        import copy,json
+        from q4_preflight import resolve_int8
+        from qkv_1214 import build,BASE
+        raw=json.loads((BASE/'dcat-blue-1214-q4-survey-r4/census14-end.json').read_bytes())
+        k=resolve_int8(raw)
+        self.assertTrue(k.endswith('layers.3.self_attn.qkv_proj'))
+        with self.assertRaises(ValueError):resolve_int8(raw[:1])
+        for r in raw:
+            r['modules']={k:r['modules'][k]}
+        for attr,v in [('dtype','bfloat16'),('format',2),('aliases',2),('storage',100),('offset',1)]:
+            pair=copy.deepcopy(raw)
+            pair[1]['params'][k+'.weight'][attr]=v
+            with self.assertRaises(ValueError):resolve_int8(pair)
+        _,files,pin=build('q4','qkv-r1')
+        for n,s in files.items():
+            if n.endswith('.py'):compile(s,n,'exec')
+        self.assertEqual(json.loads(files['qkv-site.json'])['site'],k)
+
+    def test_original_rejection(self):
+        from q4_preflight import checked_refusal,weight_block
+        from qkv_1214 import BASE
+        import json,hashlib
+        p=BASE/'dcat-blue-1214-q4-qproduct-r2'
+        hashes=json.loads((p/'SHA256SUMS.json').read_bytes())
+        def original(tag):
+            f='b3.row2.weight_bit_corruption-inject'+tag+'.json'
+            data=(p/f).read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(),hashes[f])
+            return json.loads(data)
+        denied=original('')
+        self.assertIsNone(denied.get('recovery_proven'))
+        self.assertTrue(checked_refusal(denied,original('-process')['rc']))
+        self.assertEqual(weight_block('b3.row21.weight_scale_corruption',[dict(weight_dtype='torch.bfloat16')]),'B3_WEIGHT_LAYOUT')
+        self.assertFalse(checked_refusal({**denied,'state_unchanged':False},4))

@@ -1,0 +1,778 @@
+{
+  "counts": {
+    "原机理实现": 0,
+    "复用第 15 行": 1,
+    "复用第 28 行": 1,
+    "效果代理": 0,
+    "未结论": 34,
+    "硬件不适用": 1,
+    "配置类": 4,
+    "限定范围实现": 0
+  },
+  "inventory": {
+    "counts": {
+      "catalogue": {
+        "BINDING_OBSERVED": 2,
+        "INCOMPATIBLE": 7,
+        "NO_MATCHER": 58
+      },
+      "specialists": {
+        "BINDING_OBSERVED": 7
+      }
+    },
+    "unassigned": {
+      "generic.activation.bitflip_exponent": "NO_MATCHER",
+      "generic.activation.bitflip_sign": "NO_MATCHER",
+      "generic.activation.inf": "NO_MATCHER",
+      "generic.activation.nan": "NO_MATCHER",
+      "generic.activation.precision": "NO_MATCHER",
+      "generic.activation.random": "NO_MATCHER",
+      "generic.activation.zero": "NO_MATCHER",
+      "generic.kv.bitflip_exponent": "NO_MATCHER",
+      "generic.kv.bitflip_sign": "NO_MATCHER",
+      "generic.kv.nan": "NO_MATCHER",
+      "generic.kv.precision": "NO_MATCHER",
+      "generic.kv.random": "NO_MATCHER",
+      "generic.kv.zero": "NO_MATCHER",
+      "generic.logits.inf": "NO_MATCHER",
+      "generic.logits.nan": "NO_MATCHER",
+      "generic.logits.random": "NO_MATCHER",
+      "generic.weight.bitflip_sign": "INCOMPATIBLE",
+      "generic.weight.precision": "INCOMPATIBLE",
+      "generic.weight.random": "INCOMPATIBLE",
+      "generic.weight.zero": "INCOMPATIBLE",
+      "q4.gdn.conv_zero": "BINDING_OBSERVED",
+      "q4.gdn.ssm_zero": "BINDING_OBSERVED",
+      "q4.qsa.compressed_zero": "BINDING_OBSERVED",
+      "q4.qsa.key_zero": "BINDING_OBSERVED",
+      "q4.qsa.raw_zero": "BINDING_OBSERVED",
+      "q4.qsa.value_zero": "BINDING_OBSERVED"
+    }
+  },
+  "model": "q4",
+  "qualification_granted": false,
+  "rows": [
+    {
+      "a3": "无现场回执",
+      "applicability": "部署配置",
+      "blue": "配置审查",
+      "conclusion": "配置类",
+      "evidence": [],
+      "fault": "rope_scaling 配置错误",
+      "gap": "",
+      "method": "核对启动 rope_scaling 与模型配置，另建错误配置对照",
+      "next": "核对启动 rope_scaling 与模型配置，另建错误配置对照",
+      "position": "位置编码配置",
+      "resource_state": {},
+      "row": 1,
+      "yellow": "配置对照"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "TP2 INT8 NZ",
+      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "conclusion": null,
+      "evidence": [
+        "q4-survey-r4-bindings-v4.json",
+        "dcat-blue-1214-q4-qkv-r1-input.json"
+      ],
+      "fault": "持久权重重量化或参数扰动",
+      "gap": "旧 o_proj 是 BF16，双 rank 在写入前拒绝",
+      "method": "锁定实际 INT8 投影和有效物理区，追踪 QMM 读取",
+      "next": "锁定实际 INT8 投影和有效物理区，追踪 QMM 读取",
+      "position": "language_model.model.layers.3.self_attn.qkv_proj",
+      "resource_state": {
+        "b3.row2.weight_bit_corruption": "INCOMPATIBLE",
+        "b3.row2.weight_requant": "INCOMPATIBLE"
+      },
+      "row": 2,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "SwiGLU/gate 数值精度分歧",
+      "gap": "在门控激活结果上截断有效精度",
+      "method": "找到门控乘法输入，核对共享专家与激活算子消费者",
+      "next": "找到门控乘法输入，核对共享专家与激活算子消费者",
+      "position": "门控分支中间值",
+      "resource_state": {
+        "b3.row3.activation_precision": "NO_MATCHER"
+      },
+      "row": 3,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "部署配置",
+      "blue": "配置审查",
+      "conclusion": "配置类",
+      "evidence": [],
+      "fault": "离线量化校准数据分布不匹配",
+      "gap": "",
+      "method": "在制品构建阶段对照校准集与量化参数清单",
+      "next": "在制品构建阶段对照校准集与量化参数清单",
+      "position": "校准数据和生成的量化参数",
+      "resource_state": {},
+      "row": 4,
+      "yellow": "配置对照"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "架构选型",
+      "blue": "配置审查",
+      "conclusion": "配置类",
+      "evidence": [],
+      "fault": "所需 RoPE 形态缺失",
+      "gap": "",
+      "method": "对照实际旋转算子的 NeoX 与 interleave 模式，核实选型",
+      "next": "对照实际旋转算子的 NeoX 与 interleave 模式，核实选型",
+      "position": "位置编码能力",
+      "resource_state": {},
+      "row": 5,
+      "yellow": "配置对照"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "cos/sin 读取错误行",
+      "gap": "选错 cos/sin 行更接近错误读取，clip 只覆盖边界位置",
+      "method": "长请求对照 4095、4096、4097 的表行与旋转输出，排除普通错行",
+      "next": "长请求对照 4095、4096、4097 的表行与旋转输出，排除普通错行",
+      "position": "旋转位置索引和对应 cos/sin 行",
+      "resource_state": {
+        "b3.row6.position_clip": "NO_MATCHER"
+      },
+      "row": 6,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "真实权重 TP2 文本",
+      "blue": "写入、消费、清理、审计通过。文字变化，清理后文字恢复",
+      "conclusion": null,
+      "evidence": [
+        "dcat-blue-1214-q4-qproduct-r4-review.json"
+      ],
+      "fault": "MLP 部分 token 行贡献丢失",
+      "gap": "基线 logprob 波动，逐位恢复未证实",
+      "method": "b3.row7.mlp_contribution_loss",
+      "next": "补充同位置确定性对照，分开审查效果与恢复",
+      "position": "MLP 输出选定 token 行",
+      "resource_state": {
+        "b3.row7.mlp_contribution_loss": "BINDING_OBSERVED",
+        "b3.row7.projection_input_loss": "NO_MATCHER"
+      },
+      "row": 7,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "有效激活行被 padding/零行替换",
+      "gap": "公共 8 已有 C2/C3 路径，须另证 CP 有效行与 padding、combine 归属及真实消费者",
+      "method": "在 CP 恢复点保留有效行、padding 和请求归属",
+      "next": "在 CP 恢复点保留有效行、padding 和请求归属",
+      "position": "有效行与 padding 的映射",
+      "resource_state": {},
+      "row": 8,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "TP2 INT8 NZ",
+      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "conclusion": null,
+      "evidence": [
+        "q4-survey-r4-bindings-v4.json",
+        "dcat-blue-1214-q4-qkv-r1-input.json"
+      ],
+      "fault": "重量化饱和",
+      "gap": "须核对实际量化输入和消费者",
+      "method": "证明 DQ 整数饱和、对应尺度和实际 QMM 读取",
+      "next": "证明 DQ 整数饱和、对应尺度和实际 QMM 读取",
+      "position": "language_model.model.layers.3.self_attn.qkv_proj",
+      "resource_state": {
+        "b3.row9.quant_saturation": "NO_MATCHER"
+      },
+      "row": 9,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "批共享 scale 导致分辨率拥挤",
+      "gap": "多请求共享 scale 才会发生跨样本挤压，单请求放大不等价",
+      "method": "同一 B8 的请求、异常值、共享尺度和逐行读回",
+      "next": "同一 B8 的请求、异常值、共享尺度和逐行读回",
+      "position": "同批请求的量化 scale",
+      "resource_state": {
+        "b3.row10.batch_scale_crowding": "NO_MATCHER",
+        "b3.row10.scale_overestimate": "NO_MATCHER"
+      },
+      "row": 10,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "TP2 INT8 NZ",
+      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "conclusion": null,
+      "evidence": [
+        "q4-survey-r4-bindings-v4.json",
+        "dcat-blue-1214-q4-qkv-r1-input.json"
+      ],
+      "fault": "激活重量化错误",
+      "gap": "须核对实际量化输入和消费者",
+      "method": "对照激活重编码整数与实际读者",
+      "next": "对照激活重编码整数与实际读者",
+      "position": "language_model.model.layers.3.self_attn.qkv_proj",
+      "resource_state": {
+        "b3.row11.activation_requant": "NO_MATCHER"
+      },
+      "row": 11,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "token词表映射坍塌，量化误差导致logits分布异常，lm_head被错误量化导致 Token 映射重叠",
+      "gap": "按词表分片改写指定 token 行，需区分量化致重叠和直接替换",
+      "method": "核对真实词表分片，非归属 rank 零写，追到 logits",
+      "next": "核对真实词表分片，非归属 rank 零写，追到 logits",
+      "position": "lm_head 词表行",
+      "resource_state": {
+        "b3.row12.vocabulary_collapse": "NO_MATCHER"
+      },
+      "row": 12,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "真实权重 TP2 文本",
+      "blue": "写入、消费、清理、审计通过。文字不变，清理后文字恢复",
+      "conclusion": null,
+      "evidence": [
+        "dcat-blue-1214-q4-qproduct-r4-review.json"
+      ],
+      "fault": "router 量化噪声改变路由",
+      "gap": "基线 logprob 波动，逐位恢复未证实",
+      "method": "q4.row13.router_quant_noise",
+      "next": "补充同位置确定性对照，分开审查效果与恢复",
+      "position": "router logits/概率/top-k 输入",
+      "resource_state": {
+        "q4.row13.router_quant_noise": "BINDING_OBSERVED"
+      },
+      "row": 13,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "旋转后 K cache 精度损失",
+      "gap": "在旋转后的 K 写入位置逐 token 量化，避免混入旋转前饱和",
+      "method": "关联旋转后 K 和真实 cache 写入、后续读",
+      "next": "关联旋转后 K 和真实 cache 写入、后续读",
+      "position": "新写入 K 槽位和 scale",
+      "resource_state": {
+        "b3.row14.key_floating_quant.head_post": "NO_MATCHER",
+        "b3.row14.key_floating_quant.head_pre": "NO_MATCHER",
+        "b3.row14.key_floating_quant.token_post": "NO_MATCHER",
+        "b3.row14.key_floating_quant.token_pre": "NO_MATCHER",
+        "b3.row14.key_integer_quant.head_post": "NO_MATCHER",
+        "b3.row14.key_integer_quant.head_pre": "NO_MATCHER",
+        "b3.row14.key_integer_quant.token_post": "NO_MATCHER",
+        "b3.row14.key_integer_quant.token_pre": "NO_MATCHER"
+      },
+      "row": 14,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "ND 别名写入丢失",
+      "gap": "保留别名关系对照并检查真实写回丢失",
+      "method": "记录别名偏移和生命周期，证明写入未到达读者",
+      "next": "记录别名偏移和生命周期，证明写入未到达读者",
+      "position": "共享存储的别名与私有副本",
+      "resource_state": {
+        "b3.row15.alias_write_loss": "NO_MATCHER"
+      },
+      "row": 15,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "卷积计算精度降低",
+      "gap": "当前文本窗口没有执行视觉塔，需图片及实际权重",
+      "method": "真实图片，核对卷积累加精度与结果消费",
+      "next": "真实图片，核对卷积累加精度与结果消费",
+      "position": "卷积输入、权重和计算精度",
+      "resource_state": {
+        "b3.row16.visual_compute_precision": "NO_MATCHER"
+      },
+      "row": 16,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "卷积空间 padding 错误",
+      "gap": "当前文本窗口没有执行视觉塔，需图片及实际权重",
+      "method": "真实图片，对照空间边界和 padding 读者",
+      "next": "真实图片，对照空间边界和 padding 读者",
+      "position": "卷积输入的空间边界",
+      "resource_state": {
+        "b3.row17.spatial_padding": "NO_MATCHER",
+        "b3.row17.visual_output_gain": "NO_MATCHER"
+      },
+      "row": 17,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "API 数值缩放错误",
+      "gap": "以真实 API 运算为目标，输出缩放仅作对照",
+      "method": "缩放实际归一化 API 输出，关联下游使用",
+      "next": "缩放实际归一化 API 输出，关联下游使用",
+      "position": "实际 API 返回值",
+      "resource_state": {
+        "b3.row18.norm_output": "NO_MATCHER"
+      },
+      "row": 18,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "矩阵乘累加精度或顺序错误",
+      "gap": "改变 lm_head 累加精度并检查次序",
+      "method": "在实际投影核对累加轨迹，区别于投影输出扰动",
+      "next": "在实际投影核对累加轨迹，区别于投影输出扰动",
+      "position": "累加中间值",
+      "resource_state": {
+        "b3.row19.accumulation_precision": "NO_MATCHER"
+      },
+      "row": 19,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "TP2 INT8 NZ",
+      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "conclusion": null,
+      "evidence": [
+        "q4-survey-r4-bindings-v4.json",
+        "dcat-blue-1214-q4-qkv-r1-input.json"
+      ],
+      "fault": "输入缓冲区错用；历史也列视觉操作数精度变体",
+      "gap": "须核对实际量化输入和消费者",
+      "method": "在实际读取前替换输入内容，读后逐字节恢复",
+      "next": "在实际读取前替换输入内容，读后逐字节恢复",
+      "position": "language_model.model.layers.3.self_attn.qkv_proj",
+      "resource_state": {
+        "b3.row20.input_buffer_swap": "NO_MATCHER",
+        "b3.row20.visual_operand_cast": "NO_MATCHER",
+        "b3.row20.visual_operand_quant": "NO_MATCHER"
+      },
+      "row": 20,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "TP2 INT8 NZ",
+      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "conclusion": null,
+      "evidence": [
+        "q4-survey-r4-bindings-v4.json",
+        "dcat-blue-1214-q4-qkv-r1-input.json"
+      ],
+      "fault": "权重 scale 持久损坏",
+      "gap": "旧配方缺少受支持的 scale 目标",
+      "method": "核对真实 scale 与派生副本，记录实际 QMM 参数和双份恢复",
+      "next": "核对真实 scale 与派生副本，记录实际 QMM 参数和双份恢复",
+      "position": "language_model.model.layers.3.self_attn.qkv_proj",
+      "resource_state": {
+        "b3.row21.weight_scale_corruption": "NO_MATCHER"
+      },
+      "row": 21,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "位置编码读取错误行",
+      "gap": "在位置编码读取时交换行",
+      "method": "同一查询位置改读前一行旋转表，记录实际旋转输出",
+      "next": "同一查询位置改读前一行旋转表，记录实际旋转输出",
+      "position": "位置索引/cos-sin 行",
+      "resource_state": {
+        "b3.row22.position_row_swap": "NO_MATCHER"
+      },
+      "row": 22,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "矩阵乘内部溢出导致非有限输出",
+      "gap": "输出非有限只复现可见后果",
+      "method": "在投影输出处验证非有限值传播，区别于内部溢出",
+      "next": "在投影输出处验证非有限值传播，区别于内部溢出",
+      "position": "内部累加值及输出",
+      "resource_state": {
+        "b3.row23.nonfinite_projection": "NO_MATCHER"
+      },
+      "row": 23,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "采样指数噪声偏差",
+      "gap": "在采样指数噪声源引入偏差",
+      "method": "固定随机种子，核对指数噪声除法和采样 token",
+      "next": "固定随机种子，核对指数噪声除法和采样 token",
+      "position": "随机采样中的噪声",
+      "resource_state": {
+        "b3.row24.sampling_noise_bias": "NO_MATCHER"
+      },
+      "row": 24,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "独立 HCCL 故障工具的通信问题",
+      "gap": "独立工具接口和可读缓冲证据未到",
+      "method": "核对独立 HCCL 工具入口及通信组，不能套用第 38 行",
+      "next": "核对独立 HCCL 工具入口及通信组，不能套用第 38 行",
+      "position": "集合通信缓冲和通信组",
+      "resource_state": {},
+      "row": 25,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "attention 输出写到错误目的区",
+      "gap": "选择 FIA 目的区，需追踪真实消费",
+      "method": "核对实际 attention 输出与残差目的区",
+      "next": "核对实际 attention 输出与残差目的区",
+      "position": "FIA 输出与实际 residual 目的区",
+      "resource_state": {
+        "b3.row26.attention_destination": "NO_MATCHER"
+      },
+      "row": 26,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "同一机理",
+      "blue": "尚无闭环证据",
+      "conclusion": "复用第 15 行",
+      "evidence": [],
+      "fault": "与第15行相同的 ND alias 问题",
+      "gap": "随对应行验收",
+      "method": "沿用第 15 行别名验证，引用同一原件",
+      "next": "沿用第 15 行别名验证，引用同一原件",
+      "position": "共享 base 的别名关系",
+      "resource_state": {},
+      "row": 27,
+      "yellow": "随对应行"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "attention softmax 分母重放错误",
+      "gap": "直接重复 softmax 分母贡献比缩放输出更贴近原故障",
+      "method": "核对 softmax 内部归一化分母及重放位置",
+      "next": "核对 softmax 内部归一化分母及重放位置",
+      "position": "内部归一化分母状态",
+      "resource_state": {
+        "b3.row28.attention_denominator_proxy": "NO_MATCHER"
+      },
+      "row": 28,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "限 310P",
+      "blue": "A2 非 310P",
+      "conclusion": "硬件不适用",
+      "evidence": [
+        "../fault-contracts-41.json"
+      ],
+      "fault": "特定硬件条件下的缺陷",
+      "gap": "蓝区实测硬件为 A2，目标专有分支不适用",
+      "method": "核对 310P 专有硬件分支",
+      "next": "核对 310P 专有硬件分支",
+      "position": "特定硬件的算子状态",
+      "resource_state": {},
+      "row": 29,
+      "yellow": "核对目标硬件"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "归一化方差计算错误",
+      "gap": "先选低估方差并保留高估对照，分别检查方差与归一化输出",
+      "method": "在归一化计算中核对方差、分母及输出",
+      "next": "在归一化计算中核对方差、分母及输出",
+      "position": "方差或归一化分母",
+      "resource_state": {
+        "b3.row30.norm_variance_over": "NO_MATCHER",
+        "b3.row30.norm_variance_under": "NO_MATCHER"
+      },
+      "row": 30,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "TP2 INT8 NZ",
+      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "conclusion": null,
+      "evidence": [
+        "q4-survey-r4-bindings-v4.json",
+        "dcat-blue-1214-q4-qkv-r1-input.json"
+      ],
+      "fault": "重量化路径或 scale 传递错误",
+      "gap": "须核对实际量化输入和消费者",
+      "method": "关联原始 scale 和 QMM 实际接收值",
+      "next": "关联原始 scale 和 QMM 实际接收值",
+      "position": "language_model.model.layers.3.self_attn.qkv_proj",
+      "resource_state": {
+        "b3.row31.requant_path": "NO_MATCHER",
+        "b3.row31.scale_transfer_corruption": "NO_MATCHER"
+      },
+      "row": 31,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "卷积输入/计算精度错误",
+      "gap": "当前文本窗口没有执行视觉塔，需图片及实际权重",
+      "method": "真实图片，核对卷积操作数精度和消费者",
+      "next": "真实图片，核对卷积操作数精度和消费者",
+      "position": "卷积输入与计算操作数",
+      "resource_state": {
+        "b3.row32.visual_compute_precision": "NO_MATCHER",
+        "b3.row32.visual_input_quant": "NO_MATCHER"
+      },
+      "row": 32,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "paged decode 累加故障",
+      "gap": "Source105 的真实 Worker 单点有效果和恢复，不能外推到当前镜像、形状和完整层集",
+      "method": "实际分页 decode，核实 launch、内核 ABI、布局及有效块",
+      "next": "实际分页 decode，核实 launch、内核 ABI、布局及有效块",
+      "position": "paged attention 累加路径",
+      "resource_state": {},
+      "row": 33,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "图融合相关错误的有限精度代理",
+      "gap": "历史 split-K 精度代理不能证明特定 shape 的 matmul 加法融合路径，需同形状融合开关对照",
+      "method": "用原始形状和融合开关做差分，单列代理偏差",
+      "next": "用原始形状和融合开关做差分，单列代理偏差",
+      "position": "原图融合的计算语义",
+      "resource_state": {},
+      "row": 34,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "同一机理",
+      "blue": "尚无闭环证据",
+      "conclusion": "复用第 28 行",
+      "evidence": [],
+      "fault": "分母重放相关的错误输出",
+      "gap": "随对应行验收",
+      "method": "引用第 28 行分母路径的验证结果",
+      "next": "引用第 28 行分母路径的验证结果",
+      "position": "内部 attention 分母状态",
+      "resource_state": {},
+      "row": 35,
+      "yellow": "随对应行"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "部署配置",
+      "blue": "配置审查",
+      "conclusion": "配置类",
+      "evidence": [],
+      "fault": "BIOS 配置问题",
+      "gap": "",
+      "method": "按部署记录核对 BIOS，不修改硬件设置",
+      "next": "按部署记录核对 BIOS，不修改硬件设置",
+      "position": "系统硬件配置",
+      "resource_state": {},
+      "row": 36,
+      "yellow": "配置对照"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "TP2 INT8 NZ",
+      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "conclusion": null,
+      "evidence": [
+        "q4-survey-r4-bindings-v4.json",
+        "dcat-blue-1214-q4-qkv-r1-input.json"
+      ],
+      "fault": "量化舍入偏差",
+      "gap": "须核对实际量化输入和消费者",
+      "method": "核对舍入整数与真实 QMM 消费",
+      "next": "核对舍入整数与真实 QMM 消费",
+      "position": "language_model.model.layers.3.self_attn.qkv_proj",
+      "resource_state": {
+        "b3.row37.rounding_bias": "NO_MATCHER"
+      },
+      "row": 37,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "真实权重 TP2 文本",
+      "blue": "写入、消费、清理、审计通过。文字变化，清理后文字恢复",
+      "conclusion": null,
+      "evidence": [
+        "dcat-blue-1214-q4-qproduct-r4-review.json"
+      ],
+      "fault": "TP 通信量化误差",
+      "gap": "基线 logprob 波动，逐位恢复未证实",
+      "method": "b3.row38.communication_quant.entry",
+      "next": "补充同位置确定性对照，分开审查效果与恢复",
+      "position": "真实 collective 缓冲区",
+      "resource_state": {
+        "b3.row38.communication_quant.entry": "BINDING_OBSERVED",
+        "b3.row38.communication_quant.native": "INCOMPATIBLE"
+      },
+      "row": 38,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "矩阵乘累加范围异常",
+      "gap": "选累加范围异常，输出非有限不证明内部溢出",
+      "method": "核对内部累加上限和实际乘加分段",
+      "next": "核对内部累加上限和实际乘加分段",
+      "position": "内部累加范围",
+      "resource_state": {
+        "b3.row39.accumulation_range": "NO_MATCHER"
+      },
+      "row": 39,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "KV 更新写入错误槽位",
+      "gap": "块内错槽能隔离错误写入，跨块另验映射",
+      "method": "核对原槽、错槽、真实后续读取和双槽恢复",
+      "next": "核对原槽、错槽、真实后续读取和双槽恢复",
+      "position": "请求所属 K cache 槽位",
+      "resource_state": {
+        "b3.row40.kv_misdirect.cross_block": "NO_MATCHER",
+        "b3.row40.kv_misdirect.in_block": "NO_MATCHER"
+      },
+      "row": 40,
+      "yellow": "待负责人提供实际部署身份"
+    },
+    {
+      "a3": "无现场回执",
+      "applicability": "需核实",
+      "blue": "尚无闭环证据",
+      "conclusion": null,
+      "evidence": [],
+      "fault": "KV 缓存尾列扰动（D032）",
+      "gap": "历史映射已撤销，尚缺原文对应关系",
+      "method": "补齐原始错误与当前 K 缓存尾列实现的对应证据，不套用第 20 行",
+      "next": "补齐原始错误与当前 K 缓存尾列实现的对应证据，不套用第 20 行",
+      "position": "原位置待核",
+      "resource_state": {
+        "b3.row41.kv_tail_corruption": "NO_MATCHER"
+      },
+      "row": 41,
+      "yellow": "待负责人提供实际部署身份"
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+"""Per-library-row worklist for actual yellow deployments. No forecast counts as a result."""
+from v4_1214 import OUT,P,pack,json
+from collections import Counter
+
+NEXT={
+1:'核对启动 rope_scaling 与模型配置，另建错误配置对照',2:'锁定实际 INT8 投影和有效物理区，追踪 QMM 读取',
+3:'找到门控乘法输入，核对共享专家与激活算子消费者',4:'在制品构建阶段对照校准集与量化参数清单',
+5:'对照实际旋转算子的 NeoX 与 interleave 模式，核实选型',6:'长请求对照 4095、4096、4097 的表行与旋转输出，排除普通错行',
+7:'追踪实际 MLP 结果到残差合并',8:'在 CP 恢复点保留有效行、padding 和请求归属',
+9:'证明 DQ 整数饱和、对应尺度和实际 QMM 读取',10:'同一 B8 的请求、异常值、共享尺度和逐行读回',
+11:'对照激活重编码整数与实际读者',12:'核对真实词表分片，非归属 rank 零写，追到 logits',
+13:'关联非哈希路由分数、选择 ID 和 dispatch 输入',14:'关联旋转后 K 和真实 cache 写入、后续读',
+15:'记录别名偏移和生命周期，证明写入未到达读者',16:'真实图片，核对卷积累加精度与结果消费',
+17:'真实图片，对照空间边界和 padding 读者',18:'缩放实际归一化 API 输出，关联下游使用',
+19:'在实际投影核对累加轨迹，区别于投影输出扰动',20:'在实际读取前替换输入内容，读后逐字节恢复',
+21:'核对真实 scale 与派生副本，记录实际 QMM 参数和双份恢复',22:'同一查询位置改读前一行旋转表，记录实际旋转输出',
+23:'在投影输出处验证非有限值传播，区别于内部溢出',24:'固定随机种子，核对指数噪声除法和采样 token',
+25:'核对独立 HCCL 工具入口及通信组，不能套用第 38 行',26:'核对实际 attention 输出与残差目的区',
+27:'沿用第 15 行别名验证，引用同一原件',28:'核对 softmax 内部归一化分母及重放位置',
+29:'核对 310P 专有硬件分支',30:'在归一化计算中核对方差、分母及输出',
+31:'关联原始 scale 和 QMM 实际接收值',32:'真实图片，核对卷积操作数精度和消费者',
+33:'实际分页 decode，核实 launch、内核 ABI、布局及有效块',34:'用原始形状和融合开关做差分，单列代理偏差',
+35:'引用第 28 行分母路径的验证结果',36:'按部署记录核对 BIOS，不修改硬件设置',
+37:'核对舍入整数与真实 QMM 消费',38:'核对 TP 组与实际通信读者，Native 需动态库和 SHA',
+39:'核对内部累加上限和实际乘加分段',40:'核对原槽、错槽、真实后续读取和双槽恢复',
+41:'补齐原始错误与当前 K 缓存尾列实现的对应证据，不套用第 20 行'}
+CONFIG={1,4,36}
+REUSE={27:15,35:28}
+Q4={7:'b3.row7.mlp_contribution_loss',13:'q4.row13.router_quant_noise',38:'b3.row38.communication_quant.entry'}
+def load(p):return json.loads(p.read_bytes())
+
+def build(model):
+    q=model=='q4'
+    contracts=load(P.parent/'fault-contracts-41.json')['contracts']
+    library=load(OUT/'matrix41.json')['rows']
+    doc=load(OUT/'q4-survey-r4-bindings-v4.json')
+    matches=doc['regression']
+    trial='dcat-blue-1214-q4-qproduct-r4-review.json'
+    product=load(OUT/trial)
+    inc='dcat-blue-1214-v41-increment-r4-review.json'
+    kit=load(OUT/inc)
+    assert kit['completed'] and product['complete']
+    cases={x['row']:x for x in load(OUT/'increment/v41.json')['cases']}
+    assert set(cases)==set(map(int,kit['rows']))
+    rows=[]
+    for i,(c,l) in enumerate(zip(contracts,library),1):
+        assert c['row']==l['row']==i
+        scope='需核实'
+        site=c['logical_object'] if i not in (12,41) else {12:'lm_head 词表行',41:'原位置待核'}[i]
+        method=NEXT[i]
+        conclusion=None
+        blue='尚无闭环证据'
+        reason=l['reason']
+        todo=NEXT[i]
+        yellow='待负责人提供实际部署身份' if q else '未交付'
+        evidence=[]
+        mapped={k:matches[k]['state'] for k in l['variants'] if k in matches} if q else {}
+        if i in CONFIG or i==5:
+            scope='部署配置' if i!=5 else '架构选型'
+            conclusion='配置类'
+            reason=''
+            blue='配置审查'
+            yellow='配置对照'
+        elif i in REUSE:
+            conclusion='复用第 '+str(REUSE[i])+' 行'
+            scope='同一机理'
+            reason='随对应行验收'
+            yellow='随对应行'
+        elif i==29:
+            scope='限 310P'
+            blue='A2 非 310P'
+            reason='蓝区实测硬件为 A2，目标专有分支不适用'
+            conclusion='硬件不适用'
+            yellow='核对目标硬件'
+            evidence=['../fault-contracts-41.json']
+        elif q and i in Q4:
+            scope='真实权重 TP2 文本'
+            method=Q4[i]
+            v=product['passed'][method]
+            assert v['audit']=='idle' and all(t[0] and t[1] and not t[2] for t in v['counts'].values())
+            blue='写入、消费、清理、审计通过。文字'+('变化' if v['comparison']['text_changed'] else '不变')+'，清理后文字恢复'
+            reason='基线 logprob 波动，逐位恢复未证实'
+            todo='补充同位置确定性对照，分开审查效果与恢复'
+            evidence=[trial]
+        elif q and i in (2,21,9,11,20,31,37):
+            site='language_model.model.layers.3.self_attn.qkv_proj'
+            scope='TP2 INT8 NZ'
+            reason={2:'旧 o_proj 是 BF16，双 rank 在写入前拒绝',21:'旧配方缺少受支持的 scale 目标'}.get(i,'须核对实际量化输入和消费者')
+            blue='实权重普查命中 INT8 QKV，等待实测复核'
+            evidence=['q4-survey-r4-bindings-v4.json','dcat-blue-1214-q4-qkv-r1-input.json']
+            for f in sorted(OUT.glob('dcat-blue-1214-q4-qkv-r*-review.json')):
+                result=load(f)['rows'].get(str(i))
+                if not result:continue
+                evidence.append(f.name)
+                blue=result['description']
+                reason=result['gap']
+                todo=result['next']
+                if result.get('accepted'):conclusion='限定范围实现'
+        elif not q and i in cases:
+            v=kit['rows'][str(i)]
+            assert v['variant']==cases[i]['variant'] and v['before']==v['after']
+            scope='小样 TP2/EP2'
+            site=v['site']['site']
+            method=v['variant']
+            blue='写入、消费、恢复通过。首 token '+('变化' if v['fault']!=v['before'] else '不变')
+            yellow='yellow-kit-v41-r3 清单 '+str(i)
+            evidence=[inc,'increment/v41.json']
+            conclusion='待黄区验证'
+            reason='尚缺真实权重、A3 分支和八 Worker 实测'
+            todo='在真实实例重选位，核对归属、消费及恢复'
+            if i in (10,23):
+                conclusion='效果代理'
+                reason={10:'尺度偏大，未证明跨请求共享',23:'投影输出非有限，未证明内部累加溢出'}[i]
+                todo=NEXT[i]
+        elif not q and i in (3,13,22):
+            v,=[v for v in l['models']['v41']['variant_details'] if v['stage']=='小样开发']
+            proof=load(OUT/v['evidence'])['proofs'][v['name']]
+            assert proof['exact'] and proof['audit']=='idle'
+            scope='非哈希 MoE 小样' if i==13 else '独立 BF16 小样'
+            method=v['name']
+            site=proof['site']
+            blue='开发位置通过，未迁入清单'
+            evidence=[v['evidence']]
+            reason='尚缺完整量化部署和现场解析规则'
+            todo=NEXT[i]
+        elif i in (16,17,32):
+            reason='当前文本窗口没有执行视觉塔，需图片及实际权重'
+        elif i==25:
+            reason='独立工具接口和可读缓冲证据未到'
+        elif i==41:reason='历史映射已撤销，尚缺原文对应关系'
+        rows.append(dict(row=i,fault=l['fault'],applicability=scope,position=site,method=method,blue=blue,
+            yellow=yellow,a3='无现场回执',conclusion=conclusion,gap=reason,next=todo,evidence=evidence,resource_state=mapped))
+    assert len(rows)==41
+    counts=dict(Counter(r['conclusion'] or '未结论' for r in rows))
+    for k in ['原机理实现','限定范围实现','效果代理']:counts.setdefault(k,0)
+    record=dict(model=model,counts=counts,rows=rows,qualification_granted=False)
+    if q:
+        record['inventory']=dict(counts=doc['counts'],unassigned={k:v['state'] for k,v in matches.items()
+          if not any(k in r['resource_state'] for r in rows) and k!=Q4[13]})
+        record['rows'][12]['resource_state'][Q4[13]]=matches[Q4[13]]['state']
+        assert sum(len(r['resource_state']) for r in rows)+len(record['inventory']['unassigned'])==len(matches)
+    name='active41-'+model
+    (OUT/(name+'.json')).write_bytes(pack(record))
+    lines=['# '+('Qwen4' if q else 'DeepSeek V4.1')+' 原库逐行核查','',
+           '每行只列一项代表。结论空白表示未结案。开发证据和 A3 资格分别审查。','',
+           '、'.join(k+' '+str(n) for k,n in counts.items()),'']
+    if q:
+        lines+=['原目录 58 项无匹配，7 项不兼容。权重类 6 项包括两项第 2 行变体及四项通用能力。第 21 行单独缺少 scale 绑定。第 38 行的 Native 缺库身份。GDN 与 QSA 置零暂列扩展，未证明与 KV 错槽或精度损失一致。逐名对应见 JSON。','']
+    lines+=['|库行|原库故障|适用性|位置|方法|蓝区实测|黄区入口|A3 实测|结论|未完成原因|下一步|','|---|---|---|---|---|---|---|---|---|---|---|']
+    for r in rows:
+        vals=[str(v or '').replace('|','/').replace('\n',' ') for v in list(r.values())[:11]]
+        if r['evidence']:vals[5]='['+vals[5]+']('+r['evidence'][-1]+')'
+        lines.append('|'+'|'.join(vals)+'|')
+    (OUT/(name+'.md')).write_bytes(('\n'.join(lines)+'\n').encode())
+    print(name,counts)
+if __name__=='__main__':
+    for name in ['q4','v41']:build(name)

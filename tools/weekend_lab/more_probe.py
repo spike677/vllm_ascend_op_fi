@@ -34,12 +34,13 @@ class Noise(TorchDispatchMode):
         return f(*args,**kw)
 
 
-def nz_requant(snapshot,op):
+def nz_requant(snapshot,op,*,shape=(1280,4096)):
     """Only permutation-invariant, elementwise int8 on a full, padding-free NZ allocation."""
     import ctypes
     w=snapshot.tensor
     witness=snapshot.witness
-    assert w.dtype==torch.int8 and tuple(w.shape)==(1280,4096) and w.storage_offset()==0
+    assert shape in ((1280,4096),(2048,4608))
+    assert w.dtype==torch.int8 and tuple(w.shape)==shape and w.storage_offset()==0
     assert witness.format==29 and snapshot.size==w.numel()==len(snapshot.saved)
     assert witness.read()==snapshot.saved
     src=torch.frombuffer(bytearray(snapshot.saved),dtype=torch.int8)
