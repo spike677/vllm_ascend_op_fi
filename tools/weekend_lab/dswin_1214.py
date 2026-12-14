@@ -8,7 +8,7 @@ def build(model,rev):
     cmd=json.loads(files['launch.json'])
     cmd[cmd.index('--port')+1]='19782'
     cmd[cmd.index('--worker-extension-cls')+1]='routing_probe.Paths'
-    modes=(20,14,40,41,37)
+    modes=(14,40,41) if rev=='dswin-r3' else (20,14,40,41,37)
     files['qround17.py']=(D/'qround17.py').read_bytes()
     run=RUN.replace('more_probe.py','routing_probe.py').replace("'more14'","'paths14'")
     run=replace(run,'{24:0,2:1,21:2}[mode]','0')

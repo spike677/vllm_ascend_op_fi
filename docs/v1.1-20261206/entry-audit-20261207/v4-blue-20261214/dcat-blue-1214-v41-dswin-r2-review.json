@@ -1,0 +1,697 @@
+{
+  "dummy": true,
+  "manifest_sha256": "ca4298db74e89a288ab010b07f47e8328a66f339158505a2aa79cb329212aaf0",
+  "observations": {
+    "14": {
+      "control": [
+        {
+          "before": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "bytes_check": [],
+          "calls": 0,
+          "changed": 0,
+          "consumers": [],
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "gap": "SMLA_ARGUMENTS_OR_NO_DIFFERENCE",
+          "indices_shape": [
+            64,
+            2
+          ],
+          "mla_calls": 2,
+          "mode": 14,
+          "owner": "dcat-blue-1214-v41-dswin-r2-14-observe",
+          "page": 3,
+          "phase": "observe",
+          "pid": 175,
+          "rank": 0,
+          "reads": 0,
+          "restored": true,
+          "scatter_calls": 3,
+          "shape": [
+            9060,
+            128,
+            1,
+            512
+          ],
+          "site": "language_model.model.layers.0.self_attn.swa_cache_layer",
+          "stride": [
+            65536,
+            512,
+            512,
+            1
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 0
+        },
+        {
+          "before": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "bytes_check": [],
+          "calls": 0,
+          "changed": 0,
+          "consumers": [],
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "gap": "SMLA_ARGUMENTS_OR_NO_DIFFERENCE",
+          "indices_shape": [
+            64,
+            2
+          ],
+          "mla_calls": 2,
+          "mode": 14,
+          "owner": "dcat-blue-1214-v41-dswin-r2-14-observe",
+          "page": 3,
+          "phase": "observe",
+          "pid": 176,
+          "rank": 1,
+          "reads": 0,
+          "restored": true,
+          "scatter_calls": 3,
+          "shape": [
+            9060,
+            128,
+            1,
+            512
+          ],
+          "site": "language_model.model.layers.0.self_attn.swa_cache_layer",
+          "stride": [
+            65536,
+            512,
+            512,
+            1
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 0
+        }
+      ],
+      "refusal": {
+        "reason": "TARGET_CONSUMER_OR_WRITE_UNPROVEN",
+        "stage": "observe"
+      }
+    },
+    "20": {
+      "after": 41018,
+      "base": 41018,
+      "control": [
+        {
+          "before": "f3e979395729106f6505034aa137187751016594ed93bfcf4f38d1d175fa4d97",
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "last": "eab13a787c2039426b987513bb2f94cbbf95b6e52573e1ed9d8596f9c92342bc",
+          "mode": 20,
+          "output": "f8e7fc9247853691da6fae8791a9c2bb2c32adaea10237bc07d52888ec6530e3",
+          "owner": "dcat-blue-1214-v41-dswin-r2-20-observe",
+          "phase": "observe",
+          "pid": 175,
+          "preserved": true,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "shapes": [
+            [
+              64,
+              1280
+            ]
+          ],
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "c6fe669133fca0c6acbda3b36fb52be442624234b3ba86a7d86c9f0b2a8a00d3",
+          "tp": [
+            0,
+            1
+          ],
+          "used": "f3e979395729106f6505034aa137187751016594ed93bfcf4f38d1d175fa4d97",
+          "writes": 0
+        },
+        {
+          "before": "f3e979395729106f6505034aa137187751016594ed93bfcf4f38d1d175fa4d97",
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "last": "eab13a787c2039426b987513bb2f94cbbf95b6e52573e1ed9d8596f9c92342bc",
+          "mode": 20,
+          "output": "f8e7fc9247853691da6fae8791a9c2bb2c32adaea10237bc07d52888ec6530e3",
+          "owner": "dcat-blue-1214-v41-dswin-r2-20-observe",
+          "phase": "observe",
+          "pid": 176,
+          "preserved": true,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "shapes": [
+            [
+              64,
+              1280
+            ]
+          ],
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "c6fe669133fca0c6acbda3b36fb52be442624234b3ba86a7d86c9f0b2a8a00d3",
+          "tp": [
+            0,
+            1
+          ],
+          "used": "f3e979395729106f6505034aa137187751016594ed93bfcf4f38d1d175fa4d97",
+          "writes": 0
+        }
+      ],
+      "fault": 41018,
+      "live": [
+        {
+          "before": "f3e979395729106f6505034aa137187751016594ed93bfcf4f38d1d175fa4d97",
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 1236,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "last": "c6fe669133fca0c6acbda3b36fb52be442624234b3ba86a7d86c9f0b2a8a00d3",
+          "mode": 20,
+          "output": "1427a1ed324321731b21deae18f23cad5b41fdbc220a56cb843b3598a2f8f8b4",
+          "owner": "dcat-blue-1214-v41-dswin-r2-20-inject",
+          "phase": "inject",
+          "pid": 175,
+          "preserved": true,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "shapes": [
+            [
+              64,
+              1280
+            ]
+          ],
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "c6fe669133fca0c6acbda3b36fb52be442624234b3ba86a7d86c9f0b2a8a00d3",
+          "tp": [
+            0,
+            1
+          ],
+          "used": "e65039ed0319b3ec2dce98f85b0cf785558b818a542286f5c74bfb3b765326df",
+          "writes": 1
+        },
+        {
+          "before": "f3e979395729106f6505034aa137187751016594ed93bfcf4f38d1d175fa4d97",
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 1236,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "last": "c6fe669133fca0c6acbda3b36fb52be442624234b3ba86a7d86c9f0b2a8a00d3",
+          "mode": 20,
+          "output": "1427a1ed324321731b21deae18f23cad5b41fdbc220a56cb843b3598a2f8f8b4",
+          "owner": "dcat-blue-1214-v41-dswin-r2-20-inject",
+          "phase": "inject",
+          "pid": 176,
+          "preserved": true,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "shapes": [
+            [
+              64,
+              1280
+            ]
+          ],
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "c6fe669133fca0c6acbda3b36fb52be442624234b3ba86a7d86c9f0b2a8a00d3",
+          "tp": [
+            0,
+            1
+          ],
+          "used": "e65039ed0319b3ec2dce98f85b0cf785558b818a542286f5c74bfb3b765326df",
+          "writes": 1
+        }
+      ]
+    },
+    "37": {
+      "after": 41018,
+      "base": 41018,
+      "control": [
+        {
+          "before": "f3e979395729106f6505034aa137187751016594ed93bfcf4f38d1d175fa4d97",
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "expected": "7ded837d092976d726114524b95c3cbf5eb6daddd4964f89933cad2521e2893d",
+          "last": "eab13a787c2039426b987513bb2f94cbbf95b6e52573e1ed9d8596f9c92342bc",
+          "lowered": 40697,
+          "mode": 37,
+          "output": "f8e7fc9247853691da6fae8791a9c2bb2c32adaea10237bc07d52888ec6530e3",
+          "owner": "dcat-blue-1214-v41-dswin-r2-37-observe",
+          "phase": "observe",
+          "pid": 175,
+          "preserved": true,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "scale_after": "a800161e98a43297ada559deccd5eb173eb19c772295362c8a34f021a07b2aea",
+          "scale_before": "a800161e98a43297ada559deccd5eb173eb19c772295362c8a34f021a07b2aea",
+          "shapes": [
+            [
+              64,
+              1280
+            ]
+          ],
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "skipped": 9,
+          "source": "c6fe669133fca0c6acbda3b36fb52be442624234b3ba86a7d86c9f0b2a8a00d3",
+          "tp": [
+            0,
+            1
+          ],
+          "used": "f3e979395729106f6505034aa137187751016594ed93bfcf4f38d1d175fa4d97",
+          "writes": 0
+        },
+        {
+          "before": "f3e979395729106f6505034aa137187751016594ed93bfcf4f38d1d175fa4d97",
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "expected": "7ded837d092976d726114524b95c3cbf5eb6daddd4964f89933cad2521e2893d",
+          "last": "eab13a787c2039426b987513bb2f94cbbf95b6e52573e1ed9d8596f9c92342bc",
+          "lowered": 40697,
+          "mode": 37,
+          "output": "f8e7fc9247853691da6fae8791a9c2bb2c32adaea10237bc07d52888ec6530e3",
+          "owner": "dcat-blue-1214-v41-dswin-r2-37-observe",
+          "phase": "observe",
+          "pid": 176,
+          "preserved": true,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "scale_after": "a800161e98a43297ada559deccd5eb173eb19c772295362c8a34f021a07b2aea",
+          "scale_before": "a800161e98a43297ada559deccd5eb173eb19c772295362c8a34f021a07b2aea",
+          "shapes": [
+            [
+              64,
+              1280
+            ]
+          ],
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "skipped": 9,
+          "source": "c6fe669133fca0c6acbda3b36fb52be442624234b3ba86a7d86c9f0b2a8a00d3",
+          "tp": [
+            0,
+            1
+          ],
+          "used": "f3e979395729106f6505034aa137187751016594ed93bfcf4f38d1d175fa4d97",
+          "writes": 0
+        }
+      ],
+      "fault": 41018,
+      "live": [
+        {
+          "before": "f3e979395729106f6505034aa137187751016594ed93bfcf4f38d1d175fa4d97",
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 40697,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "expected": "7ded837d092976d726114524b95c3cbf5eb6daddd4964f89933cad2521e2893d",
+          "last": "d091faf9498dd1ab2a256e8c90b0e7ff3605e7ee53c1fe58f9c5a49fdfd97e43",
+          "lowered": 40697,
+          "mode": 37,
+          "output": "447bf58c53ba5f1f0c1ed5966bb26a742570b0274af41e83be8c47ed9253e6bc",
+          "owner": "dcat-blue-1214-v41-dswin-r2-37-inject",
+          "phase": "inject",
+          "pid": 175,
+          "preserved": true,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "scale_after": "a800161e98a43297ada559deccd5eb173eb19c772295362c8a34f021a07b2aea",
+          "scale_before": "a800161e98a43297ada559deccd5eb173eb19c772295362c8a34f021a07b2aea",
+          "shapes": [
+            [
+              64,
+              1280
+            ]
+          ],
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "skipped": 9,
+          "source": "c6fe669133fca0c6acbda3b36fb52be442624234b3ba86a7d86c9f0b2a8a00d3",
+          "tp": [
+            0,
+            1
+          ],
+          "used": "7ded837d092976d726114524b95c3cbf5eb6daddd4964f89933cad2521e2893d",
+          "writes": 1
+        },
+        {
+          "before": "f3e979395729106f6505034aa137187751016594ed93bfcf4f38d1d175fa4d97",
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 40697,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "expected": "7ded837d092976d726114524b95c3cbf5eb6daddd4964f89933cad2521e2893d",
+          "last": "d091faf9498dd1ab2a256e8c90b0e7ff3605e7ee53c1fe58f9c5a49fdfd97e43",
+          "lowered": 40697,
+          "mode": 37,
+          "output": "447bf58c53ba5f1f0c1ed5966bb26a742570b0274af41e83be8c47ed9253e6bc",
+          "owner": "dcat-blue-1214-v41-dswin-r2-37-inject",
+          "phase": "inject",
+          "pid": 176,
+          "preserved": true,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "scale_after": "a800161e98a43297ada559deccd5eb173eb19c772295362c8a34f021a07b2aea",
+          "scale_before": "a800161e98a43297ada559deccd5eb173eb19c772295362c8a34f021a07b2aea",
+          "shapes": [
+            [
+              64,
+              1280
+            ]
+          ],
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "skipped": 9,
+          "source": "c6fe669133fca0c6acbda3b36fb52be442624234b3ba86a7d86c9f0b2a8a00d3",
+          "tp": [
+            0,
+            1
+          ],
+          "used": "7ded837d092976d726114524b95c3cbf5eb6daddd4964f89933cad2521e2893d",
+          "writes": 1
+        }
+      ]
+    },
+    "40": {
+      "control": [
+        {
+          "before": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "bytes_check": [],
+          "calls": 0,
+          "changed": 0,
+          "consumers": [],
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "gap": "SMLA_ARGUMENTS_OR_NO_DIFFERENCE",
+          "indices_shape": [
+            64,
+            2
+          ],
+          "mla_calls": 2,
+          "mode": 40,
+          "owner": "dcat-blue-1214-v41-dswin-r2-40-observe",
+          "page": 2,
+          "phase": "observe",
+          "pid": 175,
+          "rank": 0,
+          "reads": 0,
+          "restored": true,
+          "scatter_calls": 3,
+          "shape": [
+            9060,
+            128,
+            1,
+            512
+          ],
+          "site": "language_model.model.layers.0.self_attn.swa_cache_layer",
+          "stride": [
+            65536,
+            512,
+            512,
+            1
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 0
+        },
+        {
+          "before": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "bytes_check": [],
+          "calls": 0,
+          "changed": 0,
+          "consumers": [],
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "gap": "SMLA_ARGUMENTS_OR_NO_DIFFERENCE",
+          "indices_shape": [
+            64,
+            2
+          ],
+          "mla_calls": 2,
+          "mode": 40,
+          "owner": "dcat-blue-1214-v41-dswin-r2-40-observe",
+          "page": 2,
+          "phase": "observe",
+          "pid": 176,
+          "rank": 1,
+          "reads": 0,
+          "restored": true,
+          "scatter_calls": 3,
+          "shape": [
+            9060,
+            128,
+            1,
+            512
+          ],
+          "site": "language_model.model.layers.0.self_attn.swa_cache_layer",
+          "stride": [
+            65536,
+            512,
+            512,
+            1
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 0
+        }
+      ],
+      "refusal": {
+        "reason": "TARGET_CONSUMER_OR_WRITE_UNPROVEN",
+        "stage": "observe"
+      }
+    },
+    "41": {
+      "control": [
+        {
+          "before": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "bytes_check": [],
+          "calls": 0,
+          "changed": 0,
+          "consumers": [],
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "gap": "SMLA_ARGUMENTS_OR_NO_DIFFERENCE",
+          "indices_shape": [
+            64,
+            2
+          ],
+          "mla_calls": 2,
+          "mode": 41,
+          "owner": "dcat-blue-1214-v41-dswin-r2-41-observe",
+          "page": 3,
+          "phase": "observe",
+          "pid": 175,
+          "rank": 0,
+          "reads": 0,
+          "restored": true,
+          "scatter_calls": 3,
+          "shape": [
+            9060,
+            128,
+            1,
+            512
+          ],
+          "site": "language_model.model.layers.0.self_attn.swa_cache_layer",
+          "stride": [
+            65536,
+            512,
+            512,
+            1
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 0
+        },
+        {
+          "before": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "bytes_check": [],
+          "calls": 0,
+          "changed": 0,
+          "consumers": [],
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "gap": "SMLA_ARGUMENTS_OR_NO_DIFFERENCE",
+          "indices_shape": [
+            64,
+            2
+          ],
+          "mla_calls": 2,
+          "mode": 41,
+          "owner": "dcat-blue-1214-v41-dswin-r2-41-observe",
+          "page": 3,
+          "phase": "observe",
+          "pid": 176,
+          "rank": 1,
+          "reads": 0,
+          "restored": true,
+          "scatter_calls": 3,
+          "shape": [
+            9060,
+            128,
+            1,
+            512
+          ],
+          "site": "language_model.model.layers.0.self_attn.swa_cache_layer",
+          "stride": [
+            65536,
+            512,
+            512,
+            1
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 0
+        }
+      ],
+      "refusal": {
+        "reason": "TARGET_CONSUMER_OR_WRITE_UNPROVEN",
+        "stage": "observe"
+      }
+    }
+  },
+  "qualification_granted": false,
+  "rows": {
+    "20": {
+      "axes": {
+        "answer_changed": false,
+        "conformance": "索引投影实际 QMM 输入末行替换为前一行",
+        "inference": "小样首 token 未变化",
+        "injection": "双 rank 写入、消费通过",
+        "injection_proven": true,
+        "recovery": "原缓冲保持，解除和空闲审计通过，首 token 恢复",
+        "recovery_proven": true
+      },
+      "description": "双 rank 私有输入实测，原缓冲未变",
+      "gap": "真实部署尚待验证",
+      "method": "索引投影实际 QMM 输入末行替换为前一行",
+      "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
+    },
+    "37": {
+      "axes": {
+        "answer_changed": false,
+        "conformance": "同尺度改向下舍入，不等同于历史负数截零",
+        "inference": "小样首 token 未变化",
+        "injection": "双 rank 写入、消费通过",
+        "injection_proven": true,
+        "recovery": "原缓冲保持，解除和空闲审计通过，首 token 恢复",
+        "recovery_proven": true
+      },
+      "description": "双 rank 私有输入实测，原缓冲未变",
+      "gap": "真实部署尚待验证",
+      "method": "同尺度改向下舍入，不等同于历史负数截零",
+      "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
+    }
+  },
+  "state": {
+    "closed": true,
+    "elapsed": 161.22092800302198,
+    "phase": "FINISHED"
+  },
+  "window": "dcat-blue-1214-v41-dswin-r2"
+}

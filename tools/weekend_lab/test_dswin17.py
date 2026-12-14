@@ -44,10 +44,15 @@ class Page(unittest.TestCase):
                 for live in (False,True):
                     ev=dict(reads=0,calls=0,writes=0,consumers=[])
                     pins=env['Pins']()
+                    def forward():
+                        ds.scatter_cache_sk(cache,coords,x)
+                        return ops.npu_sparse_flash_mla(x,ori_kv=cache,cmp_ratio=0,layout_kv='PA_BBND',
+                            cu_seqlens_q=torch.tensor([0,64]),seqused_ori_kv=torch.tensor([64]),ori_block_table=torch.tensor([[1]]))
+                    attn.forward=forward
                     env['install'](ev,pins,model,NS(compress_ratios=[0]),mode,live)
                     ds.scatter_cache_sk(cache,coords,x)
-                    out,_=ops.npu_sparse_flash_mla(x,ori_kv=cache,cmp_ratio=0,layout_kv='PA_BBND',
-                        cu_seqlens_q=torch.tensor([0,64]),seqused_ori_kv=torch.tensor([64]),ori_block_table=torch.tensor([[1]]))
+                    self.assertEqual(ev['scatter_calls'],0)
+                    out,_=attn.forward()
                     pins.remove()
                     self.assertTrue(torch.equal(cache[1,:64,0],x))
                     self.assertTrue(torch.equal(out,env['modify'](x,mode) if live else x))

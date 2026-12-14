@@ -87,9 +87,15 @@ def install(ev,pins,model,cfg,mode,live):
     ev.update(site=site+'.swa_cache_layer',shape=list(target.shape),stride=list(target.stride()),
               dtype=str(target.dtype),scatter_calls=0,mla_calls=0)
     state={}
+    def scope(base,*a,**kw):
+        assert not state.get('active')
+        state['active']=True
+        try:return base(*a,**kw)
+        finally:state['active']=False
+    pins.bind(attn,'forward',scope)
     def scatter(base,cache,indices,values):
         result=base(cache,indices,values)
-        if cache.data_ptr()!=target.data_ptr():return result
+        if not state.get('active') or cache.data_ptr()!=target.data_ptr():return result
         ev['scatter_calls']+=1
         ev['indices_shape']=list(indices.shape)
         ev['value_shape']=list(values.shape)
@@ -107,7 +113,7 @@ def install(ev,pins,model,cfg,mode,live):
         return result
     def consume(base,q,*args,**kw):
         cache=kw.get('ori_kv')
-        if cache is None or cache.data_ptr()!=target.data_ptr():return base(q,*args,**kw)
+        if not state.get('active') or cache is None or cache.data_ptr()!=target.data_ptr():return base(q,*args,**kw)
         ev['mla_calls']+=1
         if 'values' not in state or ev['calls']:return base(q,*args,**kw)
         page=state['page']
@@ -122,17 +128,21 @@ def install(ev,pins,model,cfg,mode,live):
             delta=int((update!=original).sum().item())
             assert delta>0
             # Only one populated page. Keep the exact PA layout, address map and tensor strides.
-            words=1+sum((n-1)*s for n,s in zip(cache.shape,cache.stride()))
+            # Never copy other requests. Retain physical page p and only its addressing prefix.
+            assert page>0 and list(cache.shape[1:])==[128,1,512]
+            shape=(page+1,*cache.shape[1:])
+            words=1+sum((n-1)*s for n,s in zip(shape,cache.stride()))
             assert words*cache.element_size()<=512*1024*1024
         except AssertionError:
-            ev['gap']='SMLA_ARGUMENTS_OR_NO_DIFFERENCE'
+            import traceback
+            ev['gap']=traceback.extract_tb(__import__('sys').exc_info()[2])[-1].line
             return base(q,*args,**kw)
         ev.update(calls=1,oracle=digest(update),bytes=words*cache.element_size())
         used=cache
         if live:
-            used=torch.empty_strided(cache.size(),cache.stride(),dtype=cache.dtype,device=cache.device)
+            used=torch.empty_strided(shape,cache.stride(),dtype=cache.dtype,device=cache.device)
             assert used.data_ptr()!=cache.data_ptr()
-            used[page].zero_()
+            used.zero_()
             used[page,:64,0].copy_(original)
             if mode==40:
                 used[page,63,0].copy_(original[62])
