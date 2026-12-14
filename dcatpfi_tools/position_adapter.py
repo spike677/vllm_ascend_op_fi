@@ -98,6 +98,11 @@ def regression(facts,workers,rules):
                 state,reason='INCOMPATIBLE','EXISTING_ADMISSION_CLOSED'
             elif not targets or missing:
                 reason='TARGET_OR_ALIAS_UNOBSERVED'
+            elif name.startswith(('generic.weight.','b3.row2.weight_')) and any(
+                    t.get('weight_dtype')!='torch.int8' or
+                    r.get('params',{}).get(t['name']+'.weight',{}).get('dtype')!='int8'
+                    for t in rec['targets']):
+                state,reason='INCOMPATIBLE','B3_WEIGHT_LAYOUT'
             elif name in rules and not set(targets)<=set(sites):
                 state,reason='NO_MATCHER','ADAPTER_FACTS_MISSING'
             elif len(observed)==len(targets) or name in rules:

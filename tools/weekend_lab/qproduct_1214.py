@@ -124,6 +124,7 @@ def build(model,rev):
     assert model=='q4'
     previous=BASE/'dcat-blue-q4-1212-product-qsa-r1'
     source=OUT/('q4-'+sys.argv[3]+'-bindings-v2.json') if len(sys.argv)>3 and sys.argv[3].startswith('survey-r') else OUT/'q4-survey-r4-bindings-v3.json'
+    if rev=='qproduct-r4':source=OUT/'q4-survey-r4-bindings-v4.json'
     forecast=source.read_bytes()
     data=json.loads(forecast)
     assert data['identity']['bootstrap']==sha((previous/'SHA256SUMS.json').read_bytes())
@@ -155,6 +156,9 @@ def build(model,rev):
     script=(previous/'launch.sh').read_bytes()
     if rev!='qproduct-r1':
         script=b'export PYTHONFAULTHANDLER=1\n'+script
+    if rev=='qproduct-r4':
+        files['process17.py']=(D/'process17.py').read_bytes()
+        script=b'python -B /evidence/process17.py &\n'+script
     assert script.count(sha(old).encode())==1
     files.update({'launch.sh':script.replace(sha(old).encode(),sha(pack(config)).encode()),
         'validation.json':pack(config),'launch.json':pack(cmd),'request.json':(previous/'request.json').read_bytes(),

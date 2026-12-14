@@ -14,6 +14,21 @@ class TestStructural(unittest.TestCase):
                       composition_gate=dict(eligible_for_role_trial=True))
             self.workers.append(dict(rank=w['rank'],ok=True,value=dict(recipes=dict(trial=item))))
 
+    def test_weight_layout_join(self):
+        key='b3.row2.weight_requant'
+        for w,r in zip(self.workers,self.rows):
+            rec=w['value']['recipes']
+            rec[key]=rec.pop('trial')
+            rec[key]['targets'][0]['weight_dtype']='torch.int8'
+            r['params']={'odd.weight':dict(dtype='int8')}
+        def state():return predict(self.rows,self.workers,{})['regression'][key]['state']
+        self.assertEqual(state(),'MATCHED')
+        self.rows[1]['params']['odd.weight']['dtype']='bfloat16'
+        self.assertEqual(state(),'INCOMPATIBLE')
+        self.rows[1]['params']['odd.weight']['dtype']='int8'
+        self.workers[2]['value']['recipes'][key]['targets'][0]['weight_dtype']='torch.bfloat16'
+        self.assertEqual(state(),'INCOMPATIBLE')
+
     def test_rank_and_live_gate(self):
         def check():return predict(self.rows,self.workers,self.r)['regression']['trial']
         self.assertEqual(check()['state'],'MATCHED')

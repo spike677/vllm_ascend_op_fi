@@ -14,7 +14,7 @@ def review(rev):
     frozen=json.loads((OUT/(name+'-input.json')).read_bytes())
     assert all(sums[k]==v for k,v in frozen['files'].items())
     plan=get('plan')
-    expected=(OUT/'q4-survey-r4-bindings-v3.json').read_bytes()
+    expected=(OUT/('q4-survey-r4-bindings-v4.json' if rev=='qproduct-r4' else 'q4-survey-r4-bindings-v3.json')).read_bytes()
     assert plan['forecast_sha256']==sha(expected)
     required={**gdn.NAMES,**qsa.NAMES}
     by_name={v:k for k,v in required.items()}
