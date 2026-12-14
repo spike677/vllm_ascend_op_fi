@@ -30,14 +30,17 @@ TEST="""def run():
     for r in removed:
         assert r['pins']==0 and r['counts']==[4,4,0] and not r['failed']
         assert len(r['events'])==4 and all(e['qmm']==1 for e in r['events'])
+        assert all(any(all(t['hits']) and not t['alias'] and t['operator'].endswith('::npu_quant_matmul')
+                       for t in e['overlaps']) for e in r['events'])
         assert len({e['request'] for e in r['events']})==1
         assert any(e['changed_elements']>0 for e in r['effects'])
     assert removed[0]['events']==removed[1]['events']
 """
-def prepare():
+def prepare(rev):
+    assert rev.isdigit() and int(rev)>3
     from v4_1214 import controller
     old,files=norm()
-    name='dcat-blue-1214-quant-isolated-r3'
+    name='dcat-blue-1214-quant-isolated-r'+rev
     cmd=json.loads(files['launch.json'])
     cmd=[v.replace(old,name).replace('19701','19702').replace('/home/chenjt/Qwen2.5-7B-Instruct','/home/haoran/models/DeepSeek-V2-Lite-W8A8') for v in cmd]
     cmd[cmd.index('--worker-extension-cls')+1]='quant_worker.Probe'
@@ -50,5 +53,8 @@ echo "229913ea2a346ccdb571bb3cb23414ca3a0ee1a9455fe88a15a5788bc837cb75  /model/c
 exec python -P -m vllm.entrypoints.openai.api_server "$@"
 '''
     return name,dict({'launch.json':pack(cmd),'launch.sh':s.encode(),'run_window.py':controller(TEST),
+                      'address_ranges.py':(D/'address_ranges.py').read_bytes(),
                       'quant_worker.py':(D/'quant_worker.py').read_bytes()})
-if __name__=='__main__':launch(*prepare(),pin=PIN)
+if __name__=='__main__':
+    import sys
+    launch(*prepare(sys.argv[1]),pin=PIN)

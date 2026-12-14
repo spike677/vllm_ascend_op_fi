@@ -1,0 +1,430 @@
+{
+  "state": {
+    "phase": "FINISHED",
+    "elapsed": 167.0486211309908,
+    "closed": true
+  },
+  "comparison": {
+    "before": "e1f11c64b07bcfc3742e5c4994934b8f34b997a4aaca45f45fac88478488e29e",
+    "fault": "59e33060f818241ceaf3a7bd8fdef9ccf154bee9a3726fad9d3944a30c4dd510",
+    "after": "e1f11c64b07bcfc3742e5c4994934b8f34b997a4aaca45f45fac88478488e29e",
+    "qualification_granted": false
+  },
+  "remove": {
+    "results": [
+      {
+        "rank": 0,
+        "pid": 176,
+        "site": "model.layers.0.mlp.gate_up_proj",
+        "counts": [
+          4,
+          4,
+          0
+        ],
+        "failed": null,
+        "events": [
+          {
+            "step": 1,
+            "request": "cmpl-b464b99c1825c419-0-87eee760",
+            "qmm": 1,
+            "overlaps": [
+              {
+                "operator": "npu::npu_quant_matmul",
+                "hits": [
+                  true,
+                  true
+                ],
+                "alias": false
+              }
+            ],
+            "x": [
+              26,
+              2048
+            ],
+            "result": [
+              26,
+              10944
+            ]
+          },
+          {
+            "step": 2,
+            "request": "cmpl-b464b99c1825c419-0-87eee760",
+            "qmm": 1,
+            "overlaps": [
+              {
+                "operator": "npu::npu_quant_matmul",
+                "hits": [
+                  true,
+                  true
+                ],
+                "alias": false
+              }
+            ],
+            "x": [
+              1,
+              2048
+            ],
+            "result": [
+              1,
+              10944
+            ]
+          },
+          {
+            "step": 3,
+            "request": "cmpl-b464b99c1825c419-0-87eee760",
+            "qmm": 1,
+            "overlaps": [
+              {
+                "operator": "npu::npu_quant_matmul",
+                "hits": [
+                  true,
+                  true
+                ],
+                "alias": false
+              }
+            ],
+            "x": [
+              1,
+              2048
+            ],
+            "result": [
+              1,
+              10944
+            ]
+          },
+          {
+            "step": 4,
+            "request": "cmpl-b464b99c1825c419-0-87eee760",
+            "qmm": 1,
+            "overlaps": [
+              {
+                "operator": "npu::npu_quant_matmul",
+                "hits": [
+                  true,
+                  true
+                ],
+                "alias": false
+              }
+            ],
+            "x": [
+              1,
+              2048
+            ],
+            "result": [
+              1,
+              10944
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "component": "quantized",
+            "calls": 4,
+            "elements": 59392,
+            "changed_elements": 59320,
+            "finite_pair_elements": 59392,
+            "finite_difference_overflow": 0,
+            "finite_to_nan": 0,
+            "finite_to_positive_inf": 0,
+            "finite_to_negative_inf": 0,
+            "nonfinite_to_finite": 0,
+            "before_nonfinite": 0,
+            "after_nonfinite": 0,
+            "max_abs_diff_finite": 128.0,
+            "samples": [
+              {
+                "flat_index": 0,
+                "before": -6,
+                "after": -128
+              },
+              {
+                "flat_index": 1,
+                "before": -1,
+                "after": -128
+              },
+              {
+                "flat_index": 2,
+                "before": -6,
+                "after": -128
+              },
+              {
+                "flat_index": 3,
+                "before": 0,
+                "after": 68
+              }
+            ],
+            "sample_scope": "FIRST_CALL_FIRST_EIGHT_ELEMENTS",
+            "sample_frame": 1,
+            "sample_request_ids": [
+              "cmpl-b464b99c1825c419-0-87eee760"
+            ],
+            "comparison": "SAME_ACTUAL_VALUES_BEFORE_AFTER",
+            "qualification_granted": false
+          },
+          {
+            "component": "scale",
+            "calls": 4,
+            "elements": 29,
+            "changed_elements": 29,
+            "finite_pair_elements": 29,
+            "finite_difference_overflow": 0,
+            "finite_to_nan": 0,
+            "finite_to_positive_inf": 0,
+            "finite_to_negative_inf": 0,
+            "nonfinite_to_finite": 0,
+            "before_nonfinite": 0,
+            "after_nonfinite": 0,
+            "max_abs_diff_finite": 0.00857856310904026,
+            "samples": [
+              {
+                "flat_index": 0,
+                "before": 0.008489172905683517,
+                "after": 3.316083166282624e-05
+              },
+              {
+                "flat_index": 1,
+                "before": 0.00784325785934925,
+                "after": 3.063772601308301e-05
+              },
+              {
+                "flat_index": 2,
+                "before": 0.007689468562602997,
+                "after": 3.0036986572667956e-05
+              },
+              {
+                "flat_index": 3,
+                "before": 0.008550688624382019,
+                "after": 3.340112743899226e-05
+              }
+            ],
+            "sample_scope": "FIRST_CALL_FIRST_EIGHT_ELEMENTS",
+            "sample_frame": 1,
+            "sample_request_ids": [
+              "cmpl-b464b99c1825c419-0-87eee760"
+            ],
+            "comparison": "SAME_ACTUAL_VALUES_BEFORE_AFTER",
+            "qualification_granted": false
+          }
+        ],
+        "pins": 0
+      },
+      {
+        "rank": 1,
+        "pid": 177,
+        "site": "model.layers.0.mlp.gate_up_proj",
+        "counts": [
+          4,
+          4,
+          0
+        ],
+        "failed": null,
+        "events": [
+          {
+            "step": 1,
+            "request": "cmpl-b464b99c1825c419-0-87eee760",
+            "qmm": 1,
+            "overlaps": [
+              {
+                "operator": "npu::npu_quant_matmul",
+                "hits": [
+                  true,
+                  true
+                ],
+                "alias": false
+              }
+            ],
+            "x": [
+              26,
+              2048
+            ],
+            "result": [
+              26,
+              10944
+            ]
+          },
+          {
+            "step": 2,
+            "request": "cmpl-b464b99c1825c419-0-87eee760",
+            "qmm": 1,
+            "overlaps": [
+              {
+                "operator": "npu::npu_quant_matmul",
+                "hits": [
+                  true,
+                  true
+                ],
+                "alias": false
+              }
+            ],
+            "x": [
+              1,
+              2048
+            ],
+            "result": [
+              1,
+              10944
+            ]
+          },
+          {
+            "step": 3,
+            "request": "cmpl-b464b99c1825c419-0-87eee760",
+            "qmm": 1,
+            "overlaps": [
+              {
+                "operator": "npu::npu_quant_matmul",
+                "hits": [
+                  true,
+                  true
+                ],
+                "alias": false
+              }
+            ],
+            "x": [
+              1,
+              2048
+            ],
+            "result": [
+              1,
+              10944
+            ]
+          },
+          {
+            "step": 4,
+            "request": "cmpl-b464b99c1825c419-0-87eee760",
+            "qmm": 1,
+            "overlaps": [
+              {
+                "operator": "npu::npu_quant_matmul",
+                "hits": [
+                  true,
+                  true
+                ],
+                "alias": false
+              }
+            ],
+            "x": [
+              1,
+              2048
+            ],
+            "result": [
+              1,
+              10944
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "component": "quantized",
+            "calls": 4,
+            "elements": 59392,
+            "changed_elements": 59320,
+            "finite_pair_elements": 59392,
+            "finite_difference_overflow": 0,
+            "finite_to_nan": 0,
+            "finite_to_positive_inf": 0,
+            "finite_to_negative_inf": 0,
+            "nonfinite_to_finite": 0,
+            "before_nonfinite": 0,
+            "after_nonfinite": 0,
+            "max_abs_diff_finite": 128.0,
+            "samples": [
+              {
+                "flat_index": 0,
+                "before": -6,
+                "after": -128
+              },
+              {
+                "flat_index": 1,
+                "before": -1,
+                "after": -128
+              },
+              {
+                "flat_index": 2,
+                "before": -6,
+                "after": -128
+              },
+              {
+                "flat_index": 3,
+                "before": 0,
+                "after": 68
+              }
+            ],
+            "sample_scope": "FIRST_CALL_FIRST_EIGHT_ELEMENTS",
+            "sample_frame": 1,
+            "sample_request_ids": [
+              "cmpl-b464b99c1825c419-0-87eee760"
+            ],
+            "comparison": "SAME_ACTUAL_VALUES_BEFORE_AFTER",
+            "qualification_granted": false
+          },
+          {
+            "component": "scale",
+            "calls": 4,
+            "elements": 29,
+            "changed_elements": 29,
+            "finite_pair_elements": 29,
+            "finite_difference_overflow": 0,
+            "finite_to_nan": 0,
+            "finite_to_positive_inf": 0,
+            "finite_to_negative_inf": 0,
+            "nonfinite_to_finite": 0,
+            "before_nonfinite": 0,
+            "after_nonfinite": 0,
+            "max_abs_diff_finite": 0.00857856310904026,
+            "samples": [
+              {
+                "flat_index": 0,
+                "before": 0.008489172905683517,
+                "after": 3.316083166282624e-05
+              },
+              {
+                "flat_index": 1,
+                "before": 0.00784325785934925,
+                "after": 3.063772601308301e-05
+              },
+              {
+                "flat_index": 2,
+                "before": 0.007689468562602997,
+                "after": 3.0036986572667956e-05
+              },
+              {
+                "flat_index": 3,
+                "before": 0.008550688624382019,
+                "after": 3.340112743899226e-05
+              }
+            ],
+            "sample_scope": "FIRST_CALL_FIRST_EIGHT_ELEMENTS",
+            "sample_frame": 1,
+            "sample_request_ids": [
+              "cmpl-b464b99c1825c419-0-87eee760"
+            ],
+            "comparison": "SAME_ACTUAL_VALUES_BEFORE_AFTER",
+            "qualification_granted": false
+          }
+        ],
+        "pins": 0
+      }
+    ]
+  },
+  "prelaunch14": {
+    "host": {
+      "ASCEND_RT_VISIBLE_DEVICES": null,
+      "ASCEND_VISIBLE_DEVICES": null,
+      "ASCEND_HOME_PATH": null,
+      "HCCL_SOCKET_IFNAME": null,
+      "VLLM_USE_V2_MODEL_RUNNER": null,
+      "VLLM_WORKER_MULTIPROC_METHOD": null,
+      "DCAT_IMAGE_DIGEST": null,
+      "DCAT_P3_ON_DEMAND": null
+    },
+    "image": "sha256:74224d25260decde6abdd26c6ebc383faadbaf792115631bdbe966793742c4db",
+    "devices": [
+      "/dev/davinci2",
+      "/dev/davinci5",
+      "/dev/davinci_manager",
+      "/dev/devmm_svm",
+      "/dev/hisi_hdc"
+    ],
+    "script": "8f97873d7cd33f506c9c1959b3b5832c530f41eb8128921f263312b80739b856"
+  }
+}

@@ -24,6 +24,10 @@ def controller(run):
     start=time.monotonic()""")
     s=s.replace("    before=sp.check_output", """    from card_scan import preflight
     save('card-scan',preflight(root))
+    visible=('ASCEND_RT_VISIBLE_DEVICES','ASCEND_VISIBLE_DEVICES','ASCEND_HOME_PATH','HCCL_SOCKET_IFNAME','VLLM_USE_V2_MODEL_RUNNER','VLLM_WORKER_MULTIPROC_METHOD','DCAT_IMAGE_DIGEST','DCAT_P3_ON_DEMAND')
+    save('prelaunch14',dict(host={k:os.getenv(k) for k in visible},
+         image=cmd[cmd.index('--entrypoint')+2],devices=[cmd[j+1] for j,k in enumerate(cmd) if k=='--device'],
+         script=hashlib.sha256(Path('service.sh').read_bytes()).hexdigest()))
     before=sp.check_output""")
     s=s[:s.index('    def stop():')]+"""    def stop():
         Path('DONE').touch()
@@ -68,7 +72,12 @@ def launch(name,files,pin=None):
     assert bool(candidate)==bool(pin)
     # PID 1 in a private PID namespace. Terminate only the service started here.
     assert '--pid' not in cmd and not any(x.startswith('--pid=') for x in cmd)
-    files['service.sh']=files['launch.sh']
+    script=files['launch.sh']
+    marker=b'exec python -P -m '
+    if marker in script:
+        audit=b"env | grep -E '^(ASCEND_(RT_)?VISIBLE_DEVICES|ASCEND_HOME_PATH|HCCL_SOCKET_IFNAME|VLLM_USE_V2_MODEL_RUNNER|VLLM_WORKER_MULTIPROC_METHOD|DCAT_IMAGE_DIGEST|DCAT_P3_ON_DEMAND)=' > /evidence/prelaunch-env.txt || true\nls -l /dev/davinci* > /evidence/prelaunch-devices.txt\n"
+        script=script.replace(marker,audit+marker)
+    files['service.sh']=script
     files['launch.sh']=b"""set -eu
 test "$BASHPID" = 1
 timeout -k 20s 6800s bash /evidence/service.sh "$@" &

@@ -10,6 +10,26 @@ from fault_injection.b3.runner_source_contracts import verify_runner
 SCHEME='a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910'
 SITE='model.layers.0.mlp.gate_up_proj'
 
+from address_ranges import overlap
+
+class AddressTrace(QuantMode):
+    """Track every dispatched input referencing a replacement in this quant apply."""
+    def __init__(self,*args):
+        super().__init__(*args)
+        self.touch=[]
+
+    def __torch_dispatch__(self,func,types,args=(),kwargs=None):
+        pair=self.pair
+        out=super().__torch_dispatch__(func,types,args,kwargs)
+        if pair is not None:
+            from torch.utils._pytree import tree_leaves
+            tensors=[x for x in tree_leaves((args,kwargs)) if isinstance(x,torch.Tensor)]
+            hits=[any(overlap(a,t) is True for t in tensors) for a in pair]
+            if any(hits):
+                self.touch.append(dict(operator=func._schema.name,hits=hits,
+                                       alias=any(x.alias_info is not None for x in func._schema.returns)))
+        return out
+
 class Probe:
     def quant_trial(self, action):
         assert os.getenv('DCAT_BLUE_TEST')=='1214-w8a8' and torch.distributed.get_world_size()==2
@@ -53,9 +73,9 @@ class Probe:
             if obj is not layer or len(state.request_ids)!=1 or not isinstance(x,torch.Tensor) or x.ndim!=2:
                 state.failure='UNSUPPORTED_APPLY'
                 return apply(*args,**kw)
-            with QuantMode(state,SITE,x) as mode:
+            with AddressTrace(state,SITE,x) as mode:
                 out=apply(*args,**kw)
-            state.events.append(dict(step=state.sequence,request=state.request_ids[0],qmm=mode.calls,
+            state.events.append(dict(step=state.sequence,request=state.request_ids[0],qmm=mode.calls,overlaps=mode.touch,
                                      x=list(x.shape),result=list(out.shape)))
             return out
         self._probe1214=state
