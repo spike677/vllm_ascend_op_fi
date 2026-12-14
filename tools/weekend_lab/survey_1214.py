@@ -49,6 +49,10 @@ def build(model,rev):
     for k,h in json.loads((src/'SHA256SUMS.json').read_bytes()).items():assert sha((src/k).read_bytes())==h
     name='dcat-blue-1214-'+model+'-'+rev
     cmd=[v.replace(src.name,name) for v in json.loads((src/'launch.json').read_bytes())]
+    if q4 and rev not in ('survey-r1','survey-r2','survey-r3'):
+        i=cmd.index('--gpu-memory-utilization')+1
+        assert cmd[i]=='0.8'
+        cmd[i]='0.7'
     if rev != 'survey-r1':
         cmd[cmd.index('dcat.task=daily-20261209')]='dcat.task=contracts-'+name
     cmd[cmd.index('--worker-extension-cls')+1]='dcatpfi_tools.discover_worker.Discovery'

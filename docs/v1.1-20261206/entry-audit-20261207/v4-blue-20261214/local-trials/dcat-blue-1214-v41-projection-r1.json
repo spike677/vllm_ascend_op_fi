@@ -1,0 +1,269 @@
+{
+  "accepted": [
+    "b3.row23.nonfinite_projection"
+  ],
+  "args": [
+    "--tensor-parallel-size",
+    "2",
+    "--enable-expert-parallel",
+    "--distributed-executor-backend",
+    "mp",
+    "--dtype",
+    "bfloat16",
+    "--load-format",
+    "dummy",
+    "--skip-tokenizer-init",
+    "--quantization",
+    "ascend",
+    "--language-model-only",
+    "--enforce-eager",
+    "--no-enable-prefix-caching",
+    "--no-async-scheduling",
+    "--block-size",
+    "128",
+    "--max-model-len",
+    "2048",
+    "--max-num-seqs",
+    "1",
+    "--max-num-batched-tokens",
+    "2048",
+    "--gpu-memory-utilization",
+    "0.64",
+    "--seed",
+    "42",
+    "--worker-extension-cls",
+    "projection_probe.Projection"
+  ],
+  "audit": "idle",
+  "build": {
+    "address_ranges.py": "15f3537caa369551643bfdb8a27358739d22bad58cad44c9fc862890b7b58c47",
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl": "1a2e4980686198917a16eaf27a31b3280d6398a960a445ec106e0280bc97e245",
+    "demoncat_fault39_core-0.3.0rc8-py3-none-any.whl": "d4d10a34601eaa562ed0e917bbcd084317ab68119a6fde6fe9c2b0dfb6bacbfd",
+    "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+    "demoncatpfi-0.4.0rc8-py3-none-any.whl": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8",
+    "projection_probe.py": "ff9e1635e7886921a6e2713fb4627372b4e353d60fb5bc3ac622b1fc089df812",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+    "service.sh": "92f0439270b6c8662f61824e7e3e32418244269985a511020fc3dbc4faba129e"
+  },
+  "closed": true,
+  "elapsed": 168.13650617399253,
+  "exact": true,
+  "failures": [],
+  "history": {
+    "inject": [
+      {
+        "action": "inject",
+        "calls": 1,
+        "changed": 1,
+        "consumer_finite": false,
+        "consumer_inf": true,
+        "consumers": [
+          "aten::_foreach_add"
+        ],
+        "ep": [
+          0,
+          1
+        ],
+        "failed": 0,
+        "matched": 1,
+        "name": "b3.row23.nonfinite_projection",
+        "observed": [
+          "vllm::maybe_all_reduce_shared_expert",
+          "aten::_foreach_add"
+        ],
+        "opened": true,
+        "original_finite": true,
+        "owner": "dcat-blue-1214-v41-projection-r1-inject",
+        "pid": 178,
+        "rank": 0,
+        "reads": 1,
+        "restored": true,
+        "scale": [
+          5120
+        ],
+        "shapes": [
+          [
+            64,
+            5120
+          ]
+        ],
+        "site": "language_model.model.layers.3.mlp.shared_experts.down_proj",
+        "tp": [
+          0,
+          1
+        ],
+        "weight": [
+          1152,
+          5120
+        ],
+        "writes": 1,
+        "written_inf": true
+      },
+      {
+        "action": "inject",
+        "calls": 1,
+        "changed": 1,
+        "consumer_finite": false,
+        "consumer_inf": true,
+        "consumers": [
+          "aten::_foreach_add"
+        ],
+        "ep": [
+          0,
+          1
+        ],
+        "failed": 0,
+        "matched": 1,
+        "name": "b3.row23.nonfinite_projection",
+        "observed": [
+          "vllm::maybe_all_reduce_shared_expert",
+          "aten::_foreach_add"
+        ],
+        "opened": true,
+        "original_finite": true,
+        "owner": "dcat-blue-1214-v41-projection-r1-inject",
+        "pid": 179,
+        "rank": 1,
+        "reads": 1,
+        "restored": true,
+        "scale": [
+          5120
+        ],
+        "shapes": [
+          [
+            64,
+            5120
+          ]
+        ],
+        "site": "language_model.model.layers.3.mlp.shared_experts.down_proj",
+        "tp": [
+          0,
+          1
+        ],
+        "weight": [
+          1152,
+          5120
+        ],
+        "writes": 1,
+        "written_inf": true
+      }
+    ],
+    "observe": [
+      {
+        "action": "observe",
+        "calls": 1,
+        "changed": 0,
+        "consumer_finite": true,
+        "consumer_inf": false,
+        "consumers": [
+          "aten::_foreach_add"
+        ],
+        "ep": [
+          0,
+          1
+        ],
+        "failed": 0,
+        "matched": 1,
+        "name": "b3.row23.nonfinite_projection",
+        "observed": [
+          "vllm::maybe_all_reduce_shared_expert",
+          "aten::_foreach_add"
+        ],
+        "opened": true,
+        "original_finite": true,
+        "owner": "dcat-blue-1214-v41-projection-r1-observe",
+        "pid": 178,
+        "rank": 0,
+        "reads": 0,
+        "restored": true,
+        "scale": [
+          5120
+        ],
+        "shapes": [
+          [
+            64,
+            5120
+          ]
+        ],
+        "site": "language_model.model.layers.3.mlp.shared_experts.down_proj",
+        "tp": [
+          0,
+          1
+        ],
+        "weight": [
+          1152,
+          5120
+        ],
+        "writes": 0,
+        "written_inf": false
+      },
+      {
+        "action": "observe",
+        "calls": 1,
+        "changed": 0,
+        "consumer_finite": true,
+        "consumer_inf": false,
+        "consumers": [
+          "aten::_foreach_add"
+        ],
+        "ep": [
+          0,
+          1
+        ],
+        "failed": 0,
+        "matched": 1,
+        "name": "b3.row23.nonfinite_projection",
+        "observed": [
+          "vllm::maybe_all_reduce_shared_expert",
+          "aten::_foreach_add"
+        ],
+        "opened": true,
+        "original_finite": true,
+        "owner": "dcat-blue-1214-v41-projection-r1-observe",
+        "pid": 179,
+        "rank": 1,
+        "reads": 0,
+        "restored": true,
+        "scale": [
+          5120
+        ],
+        "shapes": [
+          [
+            64,
+            5120
+          ]
+        ],
+        "site": "language_model.model.layers.3.mlp.shared_experts.down_proj",
+        "tp": [
+          0,
+          1
+        ],
+        "weight": [
+          1152,
+          5120
+        ],
+        "writes": 0,
+        "written_inf": false
+      }
+    ]
+  },
+  "identity": "7fec1b40d15c0eb460ee3ddc17cc59ab7ce63c8a8ff7b0b7762dde32beb0b901",
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "input_sha256": "c0b5f1b6998696e9844bed623749ed2f6cafebe2148f7c632b5810a370c7ba6e",
+  "manifest_sha256": "6cfd25d77d9eecbe56113f6379001ffa6ee308c8f7e47053f7f404eaf7d9d4b6",
+  "model": "v41",
+  "owner_pid": {
+    "0": 178,
+    "1": 179
+  },
+  "position": [
+    63,
+    0
+  ],
+  "qualification_granted": false,
+  "scope": "TP2 EP2 dummy B1 prefill",
+  "site": "language_model.model.layers.3.mlp.shared_experts.down_proj",
+  "token_change": true,
+  "window": "dcat-blue-1214-v41-projection-r1"
+}

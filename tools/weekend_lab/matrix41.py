@@ -149,7 +149,7 @@ def main():
              specialist_only=sorted(k for k in reviews if not k.startswith('q4.row')))
     for origin,t in snapshots:
         for f in t['failures']:
-            out['incidents'].append(dict(model=t['model'],name=t.get('name','b3.row23.nonfinite_projection'),sha256=t['manifest_sha256'],**f))
+            out['incidents'].append(dict(model=t['model'],sha256=t['manifest_sha256'],**dict({'name':t.get('name','b3.row23.nonfinite_projection')},**f)))
     for index,event in enumerate(out['incidents']):
         for r in rows:
             if event.get('name') in r['variants']:
@@ -186,7 +186,7 @@ def main():
     for dep in deployment_scopes.values():
         lines.append('|{}|{}|{}|{}|'.format(dep['model'],dep['identity'],dep['source'],'、'.join(map(str,dep['rows']))))
     lines+=['','## 后续顺序','',
-        'V4 第 23 行先做同实例新增适配，Qwen4 另做真实权重验收。P0 依次为 23、24、2、21、22、3、13，P1 为 6、39。第 6 与 22 须分证，DSpark 独立验证。第 38 行入口与 Native HCCL 必须分别验证。能在蓝区以公开源码或配置切换验证的继续开发，A3 专属、TP8 实机、真实权重和闭源路径留给黄区。','']
+        'V4 和 V4.1 第 23 行已完成小样新增适配，Qwen4 另做真实权重验收。P0 依次为 23、24、2、21、22、3、13，P1 为 6、39。第 6 与 22 须分证，DSpark 独立验证。第 38 行入口与 Native HCCL 必须分别验证。能在蓝区以公开源码或配置切换验证的继续开发，A3 专属、TP8 实机、真实权重和闭源路径留给黄区。','']
     (O/'matrix41.md').write_bytes('\n'.join(lines).encode())
     (O/'matrix41.json').write_bytes((json.dumps(out,indent=2,ensure_ascii=False)+'\n').encode())
     daily=O/'daily.md'

@@ -110,6 +110,25 @@
         38
       ]
     },
+    "v4@ff1658aa70cd92ec2f76460129e8c4ed720b36a406d2d93649092ab4086a62ac": {
+      "model": "v4",
+      "identity": "ff1658aa70cd92ec2f76460129e8c4ed720b36a406d2d93649092ab4086a62ac",
+      "sites": {
+        "b3.row24.sampling_noise_bias": 1,
+        "b3.row2.weight_requant": 1,
+        "b3.row21.weight_scale_corruption": 1
+      },
+      "source": "development",
+      "receipts": [
+        "dcat-blue-1214-v4-more-r1.json"
+      ],
+      "qualification_granted": false,
+      "rows": [
+        2,
+        21,
+        24
+      ]
+    },
     "v4@289aed47ce464bac1a0b90a492251b6fffd23ce85f76715ff743cf82d483bc18": {
       "model": "v4",
       "identity": "289aed47ce464bac1a0b90a492251b6fffd23ce85f76715ff743cf82d483bc18",
@@ -119,6 +138,21 @@
       "source": "development",
       "receipts": [
         "dcat-blue-1214-v4-projection-r2.json"
+      ],
+      "qualification_granted": false,
+      "rows": [
+        23
+      ]
+    },
+    "v41@7fec1b40d15c0eb460ee3ddc17cc59ab7ce63c8a8ff7b0b7762dde32beb0b901": {
+      "model": "v41",
+      "identity": "7fec1b40d15c0eb460ee3ddc17cc59ab7ce63c8a8ff7b0b7762dde32beb0b901",
+      "sites": {
+        "b3.row23.nonfinite_projection": 1
+      },
+      "source": "development",
+      "receipts": [
+        "dcat-blue-1214-v41-projection-r1.json"
       ],
       "qualification_granted": false,
       "rows": [
@@ -4185,8 +4219,8 @@
     },
     {
       "model": "v4",
-      "name": "b3.row23.nonfinite_projection",
       "sha256": "98b0ee907be31831f8da13cc81db6142fb046e6d5e056cf0033086fc70b27e91",
+      "name": "b3.row23.nonfinite_projection",
       "archive": "dcat-blue-1214-v4-projection-r1/failure.txt",
       "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-v4-projection-r1/run_window.py\", line 122, in main\n    run();state='FINISHED'\n    ^^^^^\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-v4-projection-r1/run_window.py\", line 75, in run\n    assert r['calls']==r['matched']==1 and r['original_finite'] and r['failed']==0,r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'rank': 0, 'pid': 177, 'tp': [0, 1], 'ep': [0, 1], 'site': 'model.layers.3.mlp.shared_experts.down_proj', 'name': 'b3.row23.nonfinite_projection', 'weight': [1024, 4096], 'scale': [4096], 'writes': 0, 'reads': 0, 'failed': 0, 'owner': 'dcat-blue-1214-v4-projection-r1-observe', 'action': 'observe', 'calls': 1, 'matched': 0, 'consumers': [], 'shapes': [[64, 4096]], 'opened': True, 'restored': True, 'changed': 0, 'original_finite': True, 'written_inf': False}\n",
       "stage": "observation"
@@ -4212,8 +4246,10 @@
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/collector-audit.json": "0355c316a7e45f598e23a7fcdba1aed5428ed6f0641cd8931ed5dc9cb35e5775",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/q38-survey-r1-bindings-v2.json": "d3193657f8f3613ba9740a08e7cb1e7e2d3ef4a70fce20c0a7a428f4410e8abb",
     "docs/worker_core_v1/q38_a2_full_20261201/b1-r4-display-20261204/coverage-review.md": "51d12489fc5adf696dfa46d54ac10a12f022cadc2e7da10db66803d91c151e76",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-more-r1.json": "789f4351aa462ebe2a0d7d84d0801ef5e5edf43ad6f598d556a7eaa6249b31d6",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-projection-r1.json": "f2caf0118ea44b9ded19cce90ff7ffcfff88dae47c4a6628554e38ca1d73b1cd",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-projection-r2.json": "0376766670cd89554371ecb565d84fd60d6e1d40e269569ba348313731e65ad5",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v41-projection-r1.json": "da11c668f11cdfee67e1afc1680a10fdf0d270e2ebb0f082b10105abd74b9303",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/entry-regression/capability-records.json": "3441854d4fc4f76e3328a2a4941e840455392a1dfbe8cd666b0d7fc16ffb5b59"
   },
   "rows": [
@@ -4314,7 +4350,7 @@
           "representative_stage": "启动参数对照",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -4653,9 +4689,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -4679,24 +4715,24 @@
           "scope_note": "12 日 Q4 原产品 supported 清单，未计新普查"
         },
         "v4": {
-          "stage": "静态",
+          "stage": "小样开发",
           "conformance": "未验证",
           "variant_details": [
             {
               "name": "b3.row2.weight_requant",
               "source": "B.3",
-              "stage": "静态",
+              "stage": "小样开发",
               "rc1": null,
-              "positions": null,
+              "positions": 1,
               "conformance": "未验证",
-              "evidence": null,
+              "evidence": "local-trials/dcat-blue-1214-v4-more-r1.json",
               "failures": [],
               "stages": {
                 "source": true,
-                "instance": false,
-                "path": false,
-                "injected": false,
-                "recovery": "待核",
+                "instance": true,
+                "path": true,
+                "injected": true,
+                "recovery": "恢复有回执",
                 "conformance": "未验证"
               }
             },
@@ -4719,8 +4755,10 @@
               }
             }
           ],
-          "observed": [],
-          "representative_tested": false,
+          "observed": [
+            "b3.row2.weight_requant"
+          ],
+          "representative_tested": true,
           "per_platform": {
             "A2": {
               "in_scope": true,
@@ -4744,26 +4782,26 @@
           "denominator": true,
           "exclusion": null,
           "other_scope": null,
-          "representative_stage": "静态",
-          "execution": "已检查",
-          "reason_status": "原因待核",
+          "representative_stage": "小样开发",
+          "execution": "试注入成功",
+          "reason_status": "真实量化投影读取，逐字节恢复，效果另列",
           "current_survey": "已检查",
           "condition": null,
-          "basis": null,
+          "basis": "真实量化投影读取，逐字节恢复，效果另列",
           "history_reference": null,
           "progress": {
             "located": true,
-            "implemented": false,
-            "trial": false,
+            "implemented": true,
+            "trial": true,
             "product_entry": false
           },
           "six_stages": {
             "source": true,
-            "instance": false,
-            "path": false,
-            "injected": false,
+            "instance": true,
+            "path": true,
+            "injected": true,
             "recovery": [
-              "待核"
+              "恢复有回执"
             ],
             "conformance": "未验证"
           },
@@ -4781,7 +4819,7 @@
             266,
             267
           ],
-          "scope_note": "实测和产品入口分别核对，历史资格不转移"
+          "scope_note": "已通过蓝区开发入口，未证明产品入口"
         },
         "v41": {
           "stage": "静态",
@@ -5055,9 +5093,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -5340,7 +5378,7 @@
           "representative_stage": "离线校准制品对照",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -5573,7 +5611,7 @@
           "representative_stage": "架构选型",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -5870,9 +5908,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -6329,9 +6367,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -6663,9 +6701,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "第 8 行需要 CP，蓝区未启用上下文并行",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": "部署配置未启用",
           "basis": "第 8 行需要 CP，蓝区未启用上下文并行",
           "history_reference": {
@@ -7005,9 +7043,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -7441,9 +7479,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "max_num_seqs=1，新普查需单开多序列配置",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": "部署配置未启用",
           "basis": "max_num_seqs=1，新普查需单开多序列配置",
           "history_reference": {
@@ -7883,9 +7921,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -8227,9 +8265,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -8520,9 +8558,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "真实权重",
-          "execution": "外部中断",
+          "execution": "试注入成功",
           "reason_status": null,
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -9167,9 +9205,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -9844,9 +9882,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -10151,7 +10189,7 @@
               "evidence": null,
               "failures": [],
               "condition": "部署配置未启用",
-              "note": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
+              "note": "vision_config 存在，--language-model-only 且 image=0",
               "stages": {
                 "source": false,
                 "instance": false,
@@ -10188,11 +10226,11 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
-          "reason_status": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
-          "current_survey": "外部中断",
+          "execution": "观测显存不足",
+          "reason_status": "vision_config 存在，--language-model-only 且 image=0",
+          "current_survey": "r3 观测显存不足",
           "condition": "部署配置未启用",
-          "basis": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
+          "basis": "vision_config 存在，--language-model-only 且 image=0",
           "history_reference": null,
           "progress": {
             "located": false,
@@ -10543,7 +10581,7 @@
               "evidence": null,
               "failures": [],
               "condition": "部署配置未启用",
-              "note": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
+              "note": "vision_config 存在，--language-model-only 且 image=0",
               "stages": {
                 "source": false,
                 "instance": false,
@@ -10563,7 +10601,7 @@
               "evidence": null,
               "failures": [],
               "condition": "部署配置未启用",
-              "note": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
+              "note": "vision_config 存在，--language-model-only 且 image=0",
               "stages": {
                 "source": false,
                 "instance": false,
@@ -10600,11 +10638,11 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
-          "reason_status": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
-          "current_survey": "外部中断",
+          "execution": "观测显存不足",
+          "reason_status": "vision_config 存在，--language-model-only 且 image=0",
+          "current_survey": "r3 观测显存不足",
           "condition": "部署配置未启用",
-          "basis": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
+          "basis": "vision_config 存在，--language-model-only 且 image=0",
           "history_reference": {
             "provider": "17.spatial_padding",
             "model": "Qwen3-VL-2B",
@@ -11055,9 +11093,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -11423,9 +11461,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -11809,7 +11847,7 @@
               "evidence": null,
               "failures": [],
               "condition": "部署配置未启用",
-              "note": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
+              "note": "vision_config 存在，--language-model-only 且 image=0",
               "stages": {
                 "source": false,
                 "instance": false,
@@ -11829,7 +11867,7 @@
               "evidence": null,
               "failures": [],
               "condition": "部署配置未启用",
-              "note": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
+              "note": "vision_config 存在，--language-model-only 且 image=0",
               "stages": {
                 "source": false,
                 "instance": false,
@@ -11866,9 +11904,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -12342,9 +12380,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -12368,30 +12406,32 @@
           "scope_note": "实测和产品入口分别核对，历史资格不转移"
         },
         "v4": {
-          "stage": "静态",
+          "stage": "小样开发",
           "conformance": "未验证",
           "variant_details": [
             {
               "name": "b3.row21.weight_scale_corruption",
               "source": "B.3",
-              "stage": "静态",
+              "stage": "小样开发",
               "rc1": null,
-              "positions": null,
+              "positions": 1,
               "conformance": "未验证",
-              "evidence": null,
+              "evidence": "local-trials/dcat-blue-1214-v4-more-r1.json",
               "failures": [],
               "stages": {
                 "source": true,
-                "instance": false,
-                "path": false,
-                "injected": false,
-                "recovery": "待核",
+                "instance": true,
+                "path": true,
+                "injected": true,
+                "recovery": "恢复有回执",
                 "conformance": "未验证"
               }
             }
           ],
-          "observed": [],
-          "representative_tested": false,
+          "observed": [
+            "b3.row21.weight_scale_corruption"
+          ],
+          "representative_tested": true,
           "per_platform": {
             "A2": {
               "in_scope": true,
@@ -12415,26 +12455,26 @@
           "denominator": true,
           "exclusion": null,
           "other_scope": null,
-          "representative_stage": "静态",
-          "execution": "已检查",
-          "reason_status": "原因待核",
+          "representative_stage": "小样开发",
+          "execution": "试注入成功",
+          "reason_status": "真实量化投影读取，逐字节恢复，效果另列",
           "current_survey": "已检查",
           "condition": null,
-          "basis": null,
+          "basis": "真实量化投影读取，逐字节恢复，效果另列",
           "history_reference": null,
           "progress": {
             "located": true,
-            "implemented": false,
-            "trial": false,
+            "implemented": true,
+            "trial": true,
             "product_entry": false
           },
           "six_stages": {
             "source": true,
-            "instance": false,
-            "path": false,
-            "injected": false,
+            "instance": true,
+            "path": true,
+            "injected": true,
             "recovery": [
-              "待核"
+              "恢复有回执"
             ],
             "conformance": "未验证"
           },
@@ -12446,7 +12486,7 @@
             290,
             291
           ],
-          "scope_note": "实测和产品入口分别核对，历史资格不转移"
+          "scope_note": "已通过蓝区开发入口，未证明产品入口"
         },
         "v41": {
           "stage": "静态",
@@ -12691,9 +12731,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -13092,9 +13132,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -13220,30 +13260,32 @@
           "scope_note": "已通过蓝区开发入口，未证明产品入口"
         },
         "v41": {
-          "stage": "静态",
+          "stage": "小样开发",
           "conformance": "未验证",
           "variant_details": [
             {
               "name": "b3.row23.nonfinite_projection",
               "source": "B.3",
-              "stage": "静态",
+              "stage": "小样开发",
               "rc1": null,
-              "positions": null,
+              "positions": 1,
               "conformance": "未验证",
-              "evidence": null,
+              "evidence": "local-trials/dcat-blue-1214-v41-projection-r1.json",
               "failures": [],
               "stages": {
                 "source": true,
-                "instance": false,
-                "path": false,
-                "injected": false,
-                "recovery": "待核",
+                "instance": true,
+                "path": true,
+                "injected": true,
+                "recovery": "恢复有回执",
                 "conformance": "未验证"
               }
             }
           ],
-          "observed": [],
-          "representative_tested": false,
+          "observed": [
+            "b3.row23.nonfinite_projection"
+          ],
+          "representative_tested": true,
           "per_platform": {
             "A2": {
               "in_scope": true,
@@ -13267,12 +13309,12 @@
           "denominator": true,
           "exclusion": null,
           "other_scope": null,
-          "representative_stage": "静态",
-          "execution": "已检查",
-          "reason_status": "原因待核",
+          "representative_stage": "小样开发",
+          "execution": "试注入成功",
+          "reason_status": "仅末层共享专家输出投影，非整个 MoE，未授予产品资格",
           "current_survey": "已检查",
           "condition": null,
-          "basis": null,
+          "basis": "仅末层共享专家输出投影，非整个 MoE，未授予产品资格",
           "history_reference": {
             "provider": "39.output_proxy",
             "model": "Qwen3-0.6B",
@@ -13285,17 +13327,17 @@
           },
           "progress": {
             "located": true,
-            "implemented": false,
-            "trial": false,
+            "implemented": true,
+            "trial": true,
             "product_entry": false
           },
           "six_stages": {
             "source": true,
-            "instance": false,
-            "path": false,
-            "injected": false,
+            "instance": true,
+            "path": true,
+            "injected": true,
             "recovery": [
-              "待核"
+              "恢复有回执"
             ],
             "conformance": "未验证"
           },
@@ -13305,7 +13347,7 @@
             96,
             97
           ],
-          "scope_note": "实测和产品入口分别核对，历史资格不转移"
+          "scope_note": "已通过蓝区开发入口，未证明产品入口"
         }
       },
       "v11_scope": {
@@ -13471,9 +13513,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "文本回归未覆盖随机采样",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": "测试请求未触发",
           "basis": "文本回归未覆盖随机采样",
           "history_reference": null,
@@ -13497,30 +13539,32 @@
           "scope_note": "实测和产品入口分别核对，历史资格不转移"
         },
         "v4": {
-          "stage": "静态",
+          "stage": "小样开发",
           "conformance": "未验证",
           "variant_details": [
             {
               "name": "b3.row24.sampling_noise_bias",
               "source": "B.3",
-              "stage": "静态",
+              "stage": "小样开发",
               "rc1": null,
-              "positions": null,
+              "positions": 1,
               "conformance": "未验证",
-              "evidence": null,
+              "evidence": "local-trials/dcat-blue-1214-v4-more-r1.json",
               "failures": [],
               "stages": {
                 "source": true,
-                "instance": false,
-                "path": false,
-                "injected": false,
-                "recovery": "待核",
+                "instance": true,
+                "path": true,
+                "injected": true,
+                "recovery": "恢复有回执",
                 "conformance": "未验证"
               }
             }
           ],
-          "observed": [],
-          "representative_tested": false,
+          "observed": [
+            "b3.row24.sampling_noise_bias"
+          ],
+          "representative_tested": true,
           "per_platform": {
             "A2": {
               "in_scope": true,
@@ -13544,26 +13588,26 @@
           "denominator": true,
           "exclusion": null,
           "other_scope": null,
-          "representative_stage": "静态",
-          "execution": "已检查",
-          "reason_status": "temperature=0，缺随机采样请求",
+          "representative_stage": "小样开发",
+          "execution": "试注入成功",
+          "reason_status": "单请求随机采样，噪声由 aten::div_ 消费",
           "current_survey": "已检查",
-          "condition": "测试请求未触发",
-          "basis": "temperature=0，缺随机采样请求",
+          "condition": null,
+          "basis": "单请求随机采样，噪声由 aten::div_ 消费",
           "history_reference": null,
           "progress": {
             "located": true,
-            "implemented": false,
-            "trial": false,
+            "implemented": true,
+            "trial": true,
             "product_entry": false
           },
           "six_stages": {
             "source": true,
-            "instance": false,
-            "path": false,
-            "injected": false,
+            "instance": true,
+            "path": true,
+            "injected": true,
             "recovery": [
-              "待核"
+              "恢复有回执"
             ],
             "conformance": "未验证"
           },
@@ -13575,7 +13619,7 @@
             308,
             309
           ],
-          "scope_note": "实测和产品入口分别核对，历史资格不转移"
+          "scope_note": "已通过蓝区开发入口，未证明产品入口"
         },
         "v41": {
           "stage": "静态",
@@ -13756,7 +13800,7 @@
           "representative_stage": "独立 HCCL 工具",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -14053,9 +14097,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -14374,7 +14418,7 @@
           "representative_stage": "复用 15",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -14662,9 +14706,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -14947,7 +14991,7 @@
           "representative_stage": "不适用",
           "execution": "已检查",
           "reason_status": "库 29 依赖 310P，当前平台 A2",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": "硬件分支不启用",
           "basis": "库 29 依赖 310P，当前平台 A2",
           "history_reference": null,
@@ -15318,9 +15362,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -15771,9 +15815,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -16157,7 +16201,7 @@
               "evidence": null,
               "failures": [],
               "condition": "部署配置未启用",
-              "note": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
+              "note": "vision_config 存在，--language-model-only 且 image=0",
               "stages": {
                 "source": false,
                 "instance": false,
@@ -16177,7 +16221,7 @@
               "evidence": null,
               "failures": [],
               "condition": "部署配置未启用",
-              "note": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
+              "note": "vision_config 存在，--language-model-only 且 image=0",
               "stages": {
                 "source": false,
                 "instance": false,
@@ -16214,11 +16258,11 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
-          "reason_status": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
-          "current_survey": "外部中断",
+          "execution": "观测显存不足",
+          "reason_status": "vision_config 存在，--language-model-only 且 image=0",
+          "current_survey": "r3 观测显存不足",
           "condition": "部署配置未启用",
-          "basis": "vision_config 存在，--language-model-only 且 image=0，新普查被外部中止",
+          "basis": "vision_config 存在，--language-model-only 且 image=0",
           "history_reference": null,
           "progress": {
             "located": false,
@@ -16560,9 +16604,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -16829,9 +16873,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "--enforce-eager，缺融合对照",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": "部署配置未启用",
           "basis": "--enforce-eager，缺融合对照",
           "history_reference": null,
@@ -17064,7 +17108,7 @@
           "representative_stage": "复用 28",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -17297,7 +17341,7 @@
           "representative_stage": "BIOS 配置",
           "execution": "未开始",
           "reason_status": null,
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -17601,9 +17645,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -17996,9 +18040,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -18385,9 +18429,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -18812,9 +18856,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": null,
@@ -19222,9 +19266,9 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "外部中断",
+          "execution": "观测显存不足",
           "reason_status": "原因待核",
-          "current_survey": "外部中断",
+          "current_survey": "r3 观测显存不足",
           "condition": null,
           "basis": null,
           "history_reference": {
@@ -20239,6 +20283,7 @@
     },
     "v4": {
       "rows_with_evidence": [
+        2,
         7,
         9,
         10,
@@ -20246,7 +20291,9 @@
         12,
         18,
         19,
+        21,
         23,
+        24,
         30,
         31,
         37,
@@ -20257,10 +20304,10 @@
         "不适用": 4
       },
       "stage": {
-        "静态": 29,
-        "小样开发": 12
+        "静态": 26,
+        "小样开发": 15
       },
-      "variants": 15,
+      "variants": 18,
       "rc1_generic_names": [],
       "generic_sites": {
         "generic.activation.bitflip_exponent": 3,
@@ -20284,7 +20331,7 @@
         "generic.weight.random": 3,
         "generic.weight.zero": 3
       },
-      "library_sites": 37,
+      "library_sites": 40,
       "platforms": {
         "A2": {
           "in_scope": [
@@ -20540,6 +20587,7 @@
         41
       ],
       "any_variant": [
+        2,
         7,
         9,
         10,
@@ -20547,25 +20595,29 @@
         12,
         18,
         19,
+        21,
         23,
+        24,
         30,
         31,
         37,
         38
       ],
       "representative": [
+        2,
         7,
         9,
         11,
         12,
         19,
+        21,
         23,
+        24,
         30,
         31,
         37
       ],
       "missing": [
-        2,
         3,
         6,
         8,
@@ -20573,9 +20625,7 @@
         14,
         15,
         20,
-        21,
         22,
-        24,
         26,
         28,
         33,
@@ -20594,6 +20644,7 @@
         12,
         18,
         19,
+        23,
         30,
         31,
         37,
@@ -20604,10 +20655,10 @@
         "不适用": 1
       },
       "stage": {
-        "静态": 30,
-        "小样开发": 11
+        "静态": 29,
+        "小样开发": 12
       },
-      "variants": 14,
+      "variants": 15,
       "rc1_generic_names": [],
       "generic_sites": {
         "generic.activation.bitflip_exponent": 3,
@@ -20631,7 +20682,7 @@
         "generic.weight.random": 3,
         "generic.weight.zero": 3
       },
-      "library_sites": 29,
+      "library_sites": 30,
       "platforms": {
         "A2": {
           "in_scope": [
@@ -20915,6 +20966,7 @@
         12,
         18,
         19,
+        23,
         30,
         31,
         37,
@@ -20926,6 +20978,7 @@
         11,
         12,
         19,
+        23,
         30,
         31,
         37
@@ -20943,7 +20996,6 @@
         20,
         21,
         22,
-        23,
         24,
         26,
         28,

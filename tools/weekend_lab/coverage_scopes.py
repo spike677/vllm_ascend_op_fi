@@ -39,7 +39,7 @@ def condition(i,s,platform,visual=False):
         return { 'v4':(ART,'0731 config.json 无 vision_config'),
           'v41':(DEP,'vision_config.num_hidden_layers=32，蓝区 --language-model-only，vl_model.py:75'),
           'q38':(REQ,'rc1 已有记录，本次 survey-r1 没有图片'),
-          'q4':(DEP,'vision_config 存在，--language-model-only 且 image=0，新普查被外部中止')}[s]
+          'q4':(DEP,'vision_config 存在，--language-model-only 且 image=0')}[s]
     if s=='q4' and i==10:return DEP,'max_num_seqs=1，新普查需单开多序列配置'
     if s in ('q38','q4') and i==34:return DEP,'--enforce-eager，缺融合对照'
     if s in ('q38','q4') and i==24:return REQ,'文本回归未覆盖随机采样'
@@ -92,11 +92,13 @@ def decorate(rows,models,summary):
             if s=='q38' and i==6:typ,why=REQ,'未越过 4096 位置阈值'
             if s in ('v4','v41') and i==6:typ,why=DEP,'当前上下文 2048，不能验证 4096 阈值，错行另验'
             if s=='q4' and i==13:typ,why=None,None
+            if s.startswith('v') and i in (2,21,24) and actual:
+                typ,why=None,('单请求随机采样，噪声由 aten::div_ 消费' if i==24 else '真实量化投影读取，逐字节恢复，效果另列')
             if s.startswith('v') and i==23 and actual:why='仅末层共享专家输出投影，非整个 MoE，未授予产品资格'
-            x['execution']=('外部中断' if s=='q4' and x['denominator'] else '试注入失败' if failed and not actual else
+            x['execution']=('观测显存不足' if s=='q4' and x['denominator'] and not actual else '试注入失败' if failed and not actual else
                  '试注入成功' if actual else '已检查' if job or cell['exclusion'] else '未开始')
             x['reason_status']=why or ('原因待核' if not actual and x['denominator'] else None)
-            x['current_survey']='外部中断' if s=='q4' else '已检查'
+            x['current_survey']='r3 观测显存不足' if s=='q4' else '已检查'
             x.update(condition=typ,basis=why,history_reference=r['v11_scope'])
             bound=s=='q4' and any(all(w['supported'] for w in audit[z['name']]['q4_original'])
                               for z in x['variant_details'] if z['source']=='B.3')

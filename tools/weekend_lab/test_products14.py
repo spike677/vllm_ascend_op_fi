@@ -32,6 +32,23 @@ class ProductTest(unittest.TestCase):
         self.assertNotIn('second',events)
         self.assertFalse(same_bytes(y[:,0],y[:,1]))
 
+    def test_foreach_no_activation_hold(self):
+        import weakref,gc
+        m=nn.Sequential(nn.Linear(4,4,bias=False))
+        events={}
+        mode=Products(m,events,lambda t:{})
+        x=torch.randn(2,4)
+        with mode:
+            a=m(x)
+            ref=weakref.ref(a)
+            del a
+            gc.collect()
+            self.assertIsNone(ref())
+            b=m(x)
+            torch._foreach_add([b],[x])
+        self.assertEqual(events['0']['consumer'],['aten::_foreach_add'])
+        self.assertEqual(events['0']['consumer_calls'],1)
+
     def test_tied(self):
         m=nn.Module()
         m.x=nn.Linear(4,3,bias=False)
@@ -87,13 +104,15 @@ class ProductTest(unittest.TestCase):
         from receipts14 import coverage
         snapshot=json.loads((OUT/'entry-regression/capability-records.json').read_bytes())
         mapping={k:r['row'] for r in json.loads((OUT/'matrix41.json').read_bytes())['rows'] for k in r['variants']}
-        newer={'model':'v4','identity':'c'*64,'qualification_granted':False,
-               'accepted':['b3.row23.nonfinite_projection'],'closed':True}
+        newer=json.loads((OUT/'local-trials/dcat-blue-1214-v4-projection-r2.json').read_bytes())
         active=dict(slots={'v4':'c'*64},records=[])
         exact,union=coverage(active,snapshot,[('test-only',newer)],mapping)
         self.assertIn(('v4','b3.row23.nonfinite_projection'),union)
         self.assertIn(('v4','b3.row10.scale_overestimate'),union)
-        self.assertEqual(exact['v4@'+'c'*64]['rows'],[23])
+        self.assertEqual(exact['v4@'+newer['identity']]['rows'],[23])
+        newer['history']['inject'][1]['reads']=0
+        with self.assertRaises(AssertionError):
+            coverage(active,snapshot,[('incomplete',newer)],mapping)
         self.assertNotIn(23,exact['v4@'+snapshot['slots']['v4']]['rows'])
 
     def test_scope(self):

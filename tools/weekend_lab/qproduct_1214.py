@@ -117,7 +117,7 @@ def host(names):
 def build(model,rev):
     assert model=='q4'
     previous=BASE/'dcat-blue-q4-1212-product-qsa-r1'
-    source=OUT/('q4-'+sys.argv[3]+'-bindings-v2.json') if len(sys.argv)>3 and sys.argv[3].startswith('survey-r') else OUT/'q4-survey-r3-bindings-v2.json'
+    source=OUT/('q4-'+sys.argv[3]+'-bindings-v2.json') if len(sys.argv)>3 and sys.argv[3].startswith('survey-r') else OUT/'q4-survey-r4-bindings-v2.json'
     forecast=source.read_bytes()
     data=json.loads(forecast)
     assert data['identity']['bootstrap']==sha((previous/'SHA256SUMS.json').read_bytes())
@@ -128,6 +128,12 @@ def build(model,rev):
     targets={n:dict(public=public[n],workers={str(w['rank']):w for w in data['regression'][n]['workers']}) for n in names}
     name='dcat-blue-1214-'+model+'-'+rev
     cmd=[x.replace(previous.name,name) for x in json.loads((previous/'launch.json').read_bytes())]
+    i=cmd.index('--gpu-memory-utilization')+1
+    assert cmd[i]=='0.8'
+    cmd[i]='0.7'
+    spec=[cmd[cmd.index('--entrypoint')+2]]+cmd[cmd.index('--entrypoint')+4:]
+    spec[spec.index('--worker-extension-cls')+1]='<discovery-or-product>'
+    assert sha(pack(spec))==data['identity']['configuration_sha256']
     cmd[cmd.index('dcat.task=daily-20261209')]='dcat.task=contracts-'+name
     old=(previous/'validation.json').read_bytes()
     config=json.loads(old)

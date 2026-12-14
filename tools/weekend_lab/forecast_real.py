@@ -25,7 +25,12 @@ def context(model,rev):
         spec=[cmd[cmd.index('--entrypoint')+2]]+cmd[cmd.index('--entrypoint')+4:]
         spec[spec.index('--worker-extension-cls')+1]='<discovery-or-product>'
         if f==previous:prev=spec
-        else:assert spec==prev
+        else:
+            if model=='q4' and rev not in ('survey-r1','survey-r2','survey-r3'):
+                i=prev.index('--gpu-memory-utilization')+1
+                assert prev[i]=='0.8' and spec[i]=='0.7'
+                prev[i]='0.7'
+            assert spec==prev
     binding.update(image=spec[0],configuration_sha256=sha(pack(spec)),archive=sha((p/'SHA256SUMS.json').read_bytes()),
                    bootstrap=sha((previous/'SHA256SUMS.json').read_bytes()))
     return facts,workers,binding,read(p,'comparison')

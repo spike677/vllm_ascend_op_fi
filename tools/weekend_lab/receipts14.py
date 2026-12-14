@@ -53,6 +53,34 @@ def incidents(ledger):
                          archive='dcat-blue-1214-q4-survey-r'+str(i),sha256=h))
     return rows
 
+def check_trial(row,name):
+    import hashlib,json
+    for key in ('input_sha256','manifest_sha256','identity'):
+        assert re.fullmatch('[a-f0-9]{64}',row[key])
+    build=dict(image=row['image'],files=row['build'],arguments=row['args'])
+    digest=hashlib.sha256((json.dumps(build,sort_keys=True,indent=2,ensure_ascii=False)+'\n').encode()).hexdigest()
+    assert row['identity']==digest
+    proof=row if name=='b3.row23.nonfinite_projection' else row['proofs'][name]
+    assert proof['exact'] and proof['audit']=='idle'
+    for phase in ('observe','inject'):
+        ranks=proof.get('history',proof)[phase]
+        assert sorted(r['rank'] for r in ranks)==[0,1]
+        for r in ranks:
+            assert r['restored'] and r['site']==proof['site'] and not r.get('error') and not r.get('failed')
+            assert r['pid']==row['owner_pid'][str(r['rank'])] and r['ep']==r['tp']==[0,1]
+            assert r['calls']==1 and len(r['consumers'])==1
+            if phase=='observe':assert r['writes']==r['changed']==0
+            else:
+                assert r['writes']==r['reads']==1 and r['changed']>0
+                if name=='b3.row23.nonfinite_projection':
+                    assert r['written_inf'] and r['consumer_inf'] and r['name']==name
+                else:
+                    from review_more import NAMES
+                    assert NAMES[r['mode']]==name and proof['base']==proof['after']
+                    assert len(r['bytes_check'])=={2:1,21:2,24:0}[r['mode']]
+                    assert all(b['bytes']>0 and b['before_sha256']==b['restored_sha256'] for b in r['bytes_check'])
+
+
 def coverage(active,baseline,receipts,library):
     """Immutable snapshots retain evidence. Never grant one identity another's results."""
     deployments={}
@@ -73,6 +101,7 @@ def coverage(active,baseline,receipts,library):
                                             receipts=[],qualification_granted=False))
         item['receipts'].append(origin)
         for name in row['accepted']:
+            check_trial(row,name)
             assert name in library
             item['sites'][name]=1
     union={}

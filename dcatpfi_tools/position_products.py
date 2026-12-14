@@ -1,6 +1,7 @@
 """Read-only dispatch observation. Module calls and physical reads stay distinct."""
 from torch.utils._python_dispatch import TorchDispatchMode
 import torch
+import weakref
 from .address_ranges import intervals,overlap
 
 
@@ -58,6 +59,10 @@ class Products(TorchDispatchMode):
             if op not in ops and len(ops)<32:ops.append(op)
         if op in ('aten::add','aten::add_','aten::mul','aten::silu'):
             for t in args[:2]:self.consumed(t,op)
+        if op in ('aten::_foreach_add','aten::_foreach_add_'):
+            for group in args[:2]:
+                if isinstance(group,(list,tuple)):
+                    for t in group:self.consumed(t,op)
         if op in ('aten::mm','aten::linear','aten::addmm','vllm::unquantized_gemm','npu::npu_quant_matmul'):
             operands=args[1:3] if op=='aten::addmm' else args[:2]
             if len(operands)==2 and all(isinstance(v,torch.Tensor) for v in (*operands,out)):
@@ -84,19 +89,19 @@ class Products(TorchDispatchMode):
                     if op not in ops:ops.append(op)
                     # Do not hold a full model's activations in memory.
                     if len(self.pending)==4:self.pending.pop(0)
-                    self.pending.append((out,key))
+                    self.pending.append((weakref.ref(out),key))
         return out
 
     def score_input(self,module,x):
         if x is None:return
         for out,key in self.pending:
-            if same_bytes(x,out) and key.rpartition('.')[0]==module.rpartition('.')[0]:
+            if out() is not None and same_bytes(x,out()) and key.rpartition('.')[0]==module.rpartition('.')[0]:
                 e=self.events[key]
                 e['score_input_calls']=e.get('score_input_calls',0)+1
 
     def consumed(self,x,op):
         for index,(out,key) in enumerate(self.pending):
-            if same_bytes(x,out):
+            if out() is not None and same_bytes(x,out()):
                 e=self.events[key]
                 readers=e.setdefault('consumer',[])
                 if op not in readers:readers.append(op)
