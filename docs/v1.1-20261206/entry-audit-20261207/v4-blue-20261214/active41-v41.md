@@ -3,16 +3,16 @@
 每行只列一项代表。结论空白表示未结案。开发证据和 A3 资格分别审查。
 各项可重叠。黄区可执行仅指已经交付清单中的项目。
 
-写入消费 24、原机理确认 0、效果代理 2、小样首 token 变化 3、恢复通过 24、黄区可执行 15、未结案 9
+写入消费 26、原机理确认 0、效果代理 2、小样首 token 变化 3、恢复通过 26、黄区可执行 15、未结案 7
 
 
-配置类 4、待黄区验证 12、未结论 9、限定范围实现 7、效果代理 2、模型不适用 3、不支持 1、复用第 15 行 1、硬件不适用 1、复用第 28 行 1、原机理实现 0
+配置类 4、待黄区验证 12、未结论 7、限定范围实现 9、效果代理 2、模型不适用 3、不支持 1、复用第 15 行 1、硬件不适用 1、复用第 28 行 1、原机理实现 0
 
 |库行|原库故障|适用性|位置|方法|蓝区实测|黄区入口|A3 实测|结论|未完成原因|下一步|
 |---|---|---|---|---|---|---|---|---|---|---|
 |1|rope_scaling 配置错误|部署配置|位置编码配置|核对启动 rope_scaling 与模型配置，另建错误配置对照|配置审查|配置对照|无现场回执|配置类||核对启动 rope_scaling 与模型配置，另建错误配置对照|
 |2|持久权重重量化或参数扰动|小样 TP2/EP2|language_model.model.layers.1.self_attn.indexer.wq_b|ds.row2.indexer_requant|[写入、消费、恢复通过。首 token 不变](dcat-blue-1214-v41-dsfield-r1-review.json)|yellow-kit-v41-r3 清单 2。候选入口 site17.py --row 2|无现场回执|待黄区验证|尚缺真实权重、A3 分支和八 Worker 实测|在真实实例重选位，核对归属、消费及恢复|
-|3|SwiGLU/gate 数值精度分歧|独立 BF16 小样|language_model.model.layers.3.mlp.shared_experts.act_fn|ds.row3.shared_activation_precision|[开发位置通过，未迁入清单](local-trials/dcat-blue-1214-v41-routing-r3.json)|未交付|无现场回执||尚缺完整量化部署和现场解析规则|找到门控乘法输入，核对共享专家与激活算子消费者|
+|3|SwiGLU/gate 数值精度分歧|独立 BF16 小样|language_model.model.layers.3.mlp.shared_experts.act_fn|ds.row3.shared_activation_precision|[开发位置通过，未迁入清单](local-trials/dcat-blue-1214-v41-routing-r3.json)|未交付|无现场回执||量化小样的共享专家融合输出在两个 rank 都为零，BF16 试验独立计入|在非零的真实量化权重上检查 SwiGLU 码值和 down_proj 输入|
 |4|离线量化校准数据分布不匹配|部署配置|校准数据和生成的量化参数|在制品构建阶段对照校准集与量化参数清单|配置审查|配置对照|无现场回执|配置类||在制品构建阶段对照校准集与量化参数清单|
 |5|所需 RoPE 形态缺失|架构选型|位置编码能力|对照实际旋转算子的 NeoX 与 interleave 模式，核实选型|配置审查|配置对照|无现场回执|配置类||对照实际旋转算子的 NeoX 与 interleave 模式，核实选型|
 |6|cos/sin 读取错误行|四层量化小样 TP2/EP2，最大上下文 8192|language_model.model.layers.0.self_attn.kv_norm|4095 位置保留，4096 和 4097 改读 cos/sin 第 0 和 1 行|[双 rank 旋转、实际散写与 MLA 读取通过](dcat-blue-1214-v41-dsrope-r2-review.json)|未交付|无现场回执|限定范围实现|真实部署尚待验证|独立验证现场分派、分片和恢复|
@@ -31,13 +31,13 @@
 |19|矩阵乘累加精度或顺序错误|小样 TP2/EP2|language_model.lm_head|b3.row19.accumulation_precision|[写入、消费、恢复通过。首 token 变化](dcat-blue-1214-v41-dsfield-r1-review.json)|yellow-kit-v41-r3 清单 19。候选入口 site17.py --row 19|无现场回执|待黄区验证|尚缺真实权重、A3 分支和八 Worker 实测|在真实实例重选位，核对归属、消费及恢复|
 |20|输入缓冲区错用；历史也列视觉操作数精度变体|四层量化小样 TP2/EP2|language_model.model.layers.1.self_attn.indexer.wq_b|索引投影实际 QMM 输入末行替换为前一行|[双 rank 私有输入实测，原缓冲未变](dcat-blue-1214-v41-dsfield-r1-review.json)|未交付。候选入口 site17.py --row 20|无现场回执|限定范围实现|真实部署尚待验证|现场核对真实消费和恢复|
 |21|权重 scale 持久损坏|小样 TP2/EP2|language_model.model.layers.1.self_attn.indexer.wq_b|ds.row21.indexer_scale|[写入、消费、恢复通过。首 token 不变](dcat-blue-1214-v41-dsfield-r1-review.json)|yellow-kit-v41-r3 清单 21。候选入口 site17.py --row 21|无现场回执|待黄区验证|尚缺真实权重、A3 分支和八 Worker 实测|在真实实例重选位，核对归属、消费及恢复|
-|22|位置编码读取错误行|独立 BF16 小样|first_attn.rotary.query|ds.row22.rotary_q_previous|[开发位置通过，未迁入清单](local-trials/dcat-blue-1214-v41-routing-r3.json)|未交付|无现场回执||尚缺完整量化部署和现场解析规则|同一查询位置改读前一行旋转表，记录实际旋转输出|
+|22|位置编码读取错误行|量化 TP2/EP2 小样，64 token 联合 KV 旋转|language_model.model.layers.0.self_attn.kv_norm|第 63 位置旋转错读第 62 行，其他位置不变|[双 rank 旋转、实际散写与 MLA 读取通过](dcat-blue-1214-v41-dsrow-r1-review.json)|未交付|无现场回执|限定范围实现|真实部署尚待验证|按现场实际消费者确认，保留 BF16 Q 路径独立记录|
 |23|矩阵乘内部溢出导致非有限输出|小样 TP2/EP2|language_model.model.layers.3.mlp.shared_experts.down_proj|b3.row23.nonfinite_projection|[写入、消费、恢复通过。首 token 变化](dcat-blue-1214-v41-dsfield-r1-review.json)|yellow-kit-v41-r3 清单 23。候选入口 site17.py --row 23|无现场回执|效果代理|投影输出非有限，未证明内部累加溢出|在投影输出处验证非有限值传播，区别于内部溢出|
 |24|采样指数噪声偏差|小样 TP2/EP2|@random_sample|b3.row24.sampling_noise_bias|[写入、消费、恢复通过。首 token 变化](dcat-blue-1214-v41-dsfield-r1-review.json)|yellow-kit-v41-r3 清单 24。候选入口 site17.py --row 24|无现场回执|待黄区验证|尚缺真实权重、A3 分支和八 Worker 实测|在真实实例重选位，核对归属、消费及恢复|
 |25|独立 HCCL 故障工具的通信问题|独立外部工具|独立通信通道|不提供替代机制|未执行|不提供|无现场回执|不支持|负责人决定不支持独立 HCCL 故障工具|保留原库记录，不复用第 38 行|
-|26|attention 输出写到错误目的区|需核实|FIA 输出与实际 residual 目的区|核对实际 attention 输出与残差目的区|[尚无闭环证据](v41-scope17.md)|未交付|无现场回执||选择 FIA 目的区，需追踪真实消费|核对实际 attention 输出与残差目的区|
+|26|attention 输出写到错误目的区|量化 TP2/EP2 小样，投影层私有目的区|language_model.model.layers.0|实际注意力投影输出改写至私有残差，由 npu_hc_post 消费|[双 rank 投影输出重定向，mHC 读取](dcat-blue-1214-v41-dsdest-r1-review.json)|未交付|无现场回执||投影层目的地址改变，未验证 FIA 内核内部错误|确认原生 FIA 输出地址与历史错误的关系|
 |27|与第15行相同的 ND alias 问题|同一机理|共享 base 的别名关系|沿用第 15 行别名验证，引用同一原件|尚无闭环证据|随对应行|无现场回执|复用第 15 行|随对应行验收|沿用第 15 行别名验证，引用同一原件|
-|28|attention softmax 分母重放错误|需核实|内部归一化分母状态|核对 softmax 内部归一化分母及重放位置|[尚无闭环证据](v41-scope17.md)|未交付|无现场回执||直接重复 softmax 分母贡献比缩放输出更贴近原故障|核对 softmax 内部归一化分母及重放位置|
+|28|attention softmax 分母重放错误|量化 TP2/EP2 小样，首个因果位置|language_model.model.layers.0.self_attn|首位置保留真实 sink 和分子，分母重复一次有效键贡献|[首位置分母重复，逆旋转实际读取](dcat-blue-1214-v41-dsmass-r3-review.json)|未交付|无现场回执|限定范围实现|局部参考与原输出逐位相符，未改动内核内部|现场核对有效行、sink、归一化和消费者|
 |29|特定硬件条件下的缺陷|限 310P|特定硬件的算子状态|核对 310P 专有硬件分支|[A2 非 310P](../fault-contracts-41.json)|核对目标硬件|无现场回执|硬件不适用|蓝区实测硬件为 A2，目标专有分支不适用|核对 310P 专有硬件分支|
 |30|归一化方差计算错误|小样 TP2/EP2|language_model.model.layers.0.input_layernorm|b3.row30.norm_variance_under|[写入、消费、恢复通过。首 token 不变](dcat-blue-1214-v41-dsfield-r1-review.json)|yellow-kit-v41-r3 清单 30。候选入口 site17.py --row 30|无现场回执|待黄区验证|尚缺真实权重、A3 分支和八 Worker 实测|在真实实例重选位，核对归属、消费及恢复|
 |31|重量化路径或 scale 传递错误|小样 TP2/EP2|language_model.model.layers.1.self_attn.indexer.wq_b|b3.row31.scale_transfer_corruption|[写入、消费、恢复通过。首 token 不变](dcat-blue-1214-v41-dsfield-r1-review.json)|yellow-kit-v41-r3 清单 31。候选入口 site17.py --row 31|无现场回执|待黄区验证|尚缺真实权重、A3 分支和八 Worker 实测|在真实实例重选位，核对归属、消费及恢复|
@@ -54,7 +54,7 @@
 
 ## 分项核查
 
-已证实写入和消费 24 行。推理影响单列。相同文字不代表概率逐位相同。
+已证实写入和消费 26 行。推理影响单列。相同文字不代表概率逐位相同。
 
 |库行|注入能力|机理符合程度|推理影响|恢复|
 |---|---|---|---|---|
@@ -79,13 +79,13 @@
 |19|小样写入、消费通过|仅验证小样所列位置和方法|小样首 token 变化|小样撤销、输出恢复|
 |20|双 rank 写入、消费通过|索引投影实际 QMM 输入末行替换为前一行|小样首 token 未变化|原缓冲保持，解除和空闲审计通过，首 token 恢复|
 |21|小样写入、消费通过|仅验证小样所列位置和方法|小样首 token 不变|小样撤销、输出恢复|
-|22|小样写入、消费通过|仅验证小样所列位置和方法|小样首 token 不变|小样撤销、输出恢复|
+|22|双 rank 写入、消费通过|第 63 位置旋转错读第 62 行，其他位置不变|小样首 token 未变化|请求内临时计算，解除和空闲审计通过，首 token 恢复|
 |23|小样写入、消费通过|代理，未证实乘加内部溢出|小样首 token 变化|小样撤销、输出恢复|
 |24|小样写入、消费通过|仅验证小样所列位置和方法|小样首 token 变化|小样撤销、输出恢复|
 |25|未执行|负责人决定不支持|无|无|
-|26|待证|未验证|未验证|未验证|
+|26|双 rank 写入、消费通过|实际注意力投影输出改写至私有残差，由 npu_hc_post 消费|小样首 token 未变化|原缓冲保持，解除和空闲审计通过，首 token 恢复|
 |27|无独立试验|复用第 15 行|无独立结果|无独立结果|
-|28|待证|未验证|未验证|未验证|
+|28|双 rank 写入、消费通过|首位置保留真实 sink 和分子，分母重复一次有效键贡献|小样首 token 未变化|请求内临时计算，解除和空闲审计通过，首 token 恢复|
 |29|无独立试验|硬件不适用|无独立结果|无独立结果|
 |30|小样写入、消费通过|仅验证小样所列位置和方法|小样首 token 不变|小样撤销、输出恢复|
 |31|小样写入、消费通过|仅验证小样所列位置和方法|小样首 token 不变|小样撤销、输出恢复|

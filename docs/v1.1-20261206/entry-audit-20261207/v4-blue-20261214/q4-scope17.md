@@ -32,3 +32,9 @@
 - 第 24 行首轮在观测器安装时因 KernelOverride 没有 __qualname__ 被拒，两个 rank 均撤销且零写入。只复查第 24 行及其前向调用清单，核对 _impl 和 func 指向同一实函数，包装器名称不能代替实现身份。
 
 [第 24 行复查](dcat-blue-1214-q4-qspec-r2-review.json) 在同一个专用实例中执行温度 0 和 0.8 两个请求，各 4 次前向。两个 rank 都在步骤 1 至 8 读取到相同的 KernelOverride 目标 `_categorical_sample_main`，文件 SHA256 与前述 categorical_sample.py 一致。第 24 行原故障要求的逐词指数噪声除法在此分支不存在。若要研究另一条路径，应另开配置固定相同 logits 和随机数，暴露逐词指数噪声后校验除法前后及选中 token。未替换当前采样内核。第 34 行的 Python dispatch 监测清单两 rank 均为空，只说明这组边界没有捕捉到目标。需要以已知形状核对编译图与算子 trace。退出时 resource_tracker 报 4 个共享内存对象待清理，Worker 撤销与空闲审计均完成，容器已退出。
+
+## 第 8、34 行的补充源码核对
+
+本次只读检查蓝区实际镜像。第 8 行在 vllm/config/parallel.py 第 255、1184–1187 行，SHA256 为 `0a382b1809f556a845238a52ee124d78717d9f274c6ece641ca4122c5bd7e98c`。预填充上下文并行默认为 1，当前 mp 执行器下 world_size 等于 PP × TP × PCP。保留 PP1、TP2 时开启 PCP2 至少要四个进程，现有两卡无法维持原 TP 切分并触发该路径。改用 TP1／PCP2 会改变部署和张量分片，需另立实测范围。当前矩阵保留未结案。
+
+第 34 行还存在显式分派候选。vllm_ascend/batch_invariant.py 的 SHA256 为 `5478d6c7fc75ce25c33cad1e7e276f0eb450fdb5ca48a354f207f311601bec36`，第 215 行检查 VLLM_BATCH_INVARIANT，第 167 行注册 aten::addmm 的 NPU 实现。ops/triton/batch_invariant/matmul.py 的 SHA256 为 `2c42c1ab8110d4bc17bece46d379cc6c83044a36debd0411efe4bc2d292af20c`，第 374–379 行只在 alpha 和 beta 均为 1 且输入 bias 为一维时将 bias 直接交给 matmul_persistent，其他情况先矩阵乘再单独相加。源码存在这一选择不代表当前模型命中了该算子，也没有证实这是原故障所称的开关。另开实验时须固定同一 M/N/K、类型、转置、步幅、输入及 bias，同时记录真实 operator 和 kernel，不能把切换确定性执行的结果并入当前部署。

@@ -28,3 +28,15 @@ class Position(unittest.TestCase):
         _,f=build('v41','dsrope-r1')
         self.assertIn(b'if mode==15 else 4098',f['run_window.py'])
         self.assertEqual(json.loads(f['launch.json']).count('8192'),2)
+
+    def test_previous_row(self):
+        from dsrow_1214 import build
+        _,pkg=build('v41','dsrow-r1')
+        src=pkg['ds_rope17.py'].decode()
+        env={}
+        exec(src[src.index('def rewrite'):src.index('def install')],env)
+        t=torch.arange(64)
+        _,c,s=env['rewrite'](22,t,t,-t)
+        self.assertEqual(c.tolist(),list(range(63))+[62])
+        self.assertEqual(s.tolist(),[-i for i in range(63)]+[-62])
+        self.assertIn(b'for mode in (22,):',pkg['run_window.py'])

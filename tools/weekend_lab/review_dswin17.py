@@ -34,6 +34,15 @@ def verify_rope(w,control,mode,live):
         assert w['seen']==(w['original'] if live else w['rotated'])
         if live:assert w['tail']!=control['tail'] and w['changed']==w['mutated']
     else:
+        if mode==22:
+            assert w['n']==64 and w['prefix'] and w['seen']==w['rotated']
+            assert w['table']==control['table'] and len(set(w['table']))==3
+            assert w['used']==[w['table'][k] for k in ([0,1,1] if live else [0,1,2])]
+            assert w['prefix_rotated']==control['prefix_rotated']
+            if live:
+                assert w['tail_rotated'][0]==control['tail_rotated'][0] and w['tail_rotated'][1]!=control['tail_rotated'][1]
+                assert w['tail']!=control['tail']
+            return
         assert mode==6 and w['n']==4098 and w['prefix'] and w['seen']==w['rotated']
         assert w['table']==control['table'] and len(set(w['table']))==5
         assert w['used']==[w['table'][k] for k in ([2,0,1] if live else [2,3,4])]
@@ -41,6 +50,31 @@ def verify_rope(w,control,mode,live):
         if live:
             assert all(a!=b for a,b in zip(w['tail_rotated'],control['tail_rotated']))
             assert w['tail']!=control['tail']
+
+def verify_destination(w,control,live):
+    assert w['calls']==w['reader_calls']==w['reads']==1 and not w.get('gap')
+    assert w['writes']==int(live) and w['redirected']==live and (w['changed']>0)==live
+    assert w['unchanged'] and w['preserved'] and w['stable'] and w['restored']
+    assert w['bytes_check']==[] and w['consumers']==['npu_hc_post']
+    assert w['source']==w['actual_x']==control['source']
+    assert w['before']==control['before'] and w['prior']==control['prior']
+    assert (w['reader']!=w['before'])==live and (w['dest']!=w['prior'])==live
+    assert w['dest']==(w['source'] if live else w['prior'])
+    assert len(w['output'])==64 and w['observed']==[[w['output_shape'],w['residual_shape']]]
+
+def verify_mass(w,control,live):
+    assert w['scatter']==w['calls']==w['reads']==w['reader']==1 and not w.get('gap')
+    assert w['restored'] and w['bytes_check']==[] and w['preserved'] and w['inverse']
+    assert w['mask']==4 and w['right']==w['ratio']==0 and not w['sparse']
+    assert w['valid']==[0] and w['page']>0 and w['different']==0 and w['delta']>0
+    for k in ['mass','sink','normal','alternative','input_kv','prefix']:
+        assert w[k]==control[k] and len(w[k])==64
+    assert w['observed']==w['normal']!=w['alternative']
+    assert w['bit_mismatches']==w['signed_zeros']<=w['actual_zero']
+    assert w['writes']==int(live) and w['changed']==(w['delta'] if live else 0)
+    assert w['used']==w['seen']==(w['alternative'] if live else w['normal'])
+    assert w['consumers']==['inverse_partial_rotary']
+    if live:assert w['output']!=control['output']
 
 def review(rev):
     name='dcat-blue-1214-v41-'+rev
@@ -57,8 +91,15 @@ def review(rev):
     modes={37:'同尺度改向下舍入，不等同于历史负数截零',14:'旋转后 SWA 联合 KV 末 64 维量化',40:'私有页内交换 62 和 63 槽',41:'私有 SWA 联合 KV 末列清零',
            20:'索引投影实际 QMM 输入末行替换为前一行'}
     rotary=rev.startswith('dsrope-')
+    destination=rev.startswith('dsdest-')
+    mass=rev.startswith('dsmass-')
+    if mass:modes={28:'首位置保留真实 sink 和分子，分母重复一次有效键贡献'}
+    if destination:modes={26:'实际注意力投影输出改写至私有残差，由 npu_hc_post 消费'}
     if rotary:
         modes={15:'联合 KV 旋转写入独立副本，原别名未更新，散写与 MLA 使用旧值',6:'4095 位置保留，4096 和 4097 改读 cos/sin 第 0 和 1 行'}
+    if rev.startswith('dsrow-'):
+        rotary=True
+        modes={22:'第 63 位置旋转错读第 62 行，其他位置不变'}
     pids={}
     ids=set()
     for mode,description in modes.items():
@@ -95,14 +136,17 @@ def review(rev):
             for w,a in zip(end,ranks(phase+'-'+phase)):
                 assert w['site']==a['site'] and w['owner']==a['owner']==name+'-'+prefix+phase
                 assert w['mode']==mode and w['phase']==phase
-                if rotary:verify_rope(w,sorted(obs['control'],key=lambda a:a['rank'])[w['rank']],mode,phase=='inject')
+                control=sorted(obs['control'],key=lambda a:a['rank'])[w['rank']]
+                if mass:verify_mass(w,control,phase=='inject')
+                elif destination:verify_destination(w,control,phase=='inject')
+                elif rotary:verify_rope(w,control,mode,phase=='inject')
                 else:verify(w,mode,phase=='inject')
         site,={w['site'] for w in obs['control']+obs['live']}
         obs.update(base=base,fault=fault,after=base)
-        evidence['rows'][mode]=dict(site=site,method=description,description='双 rank 旋转、实际散写与 MLA 读取通过' if rotary else '双 rank 私有输入实测，原缓冲未变',
-            gap='历史 K/V 末列与输入替换的对应关系待核' if mode==41 else '真实部署尚待验证',
+        evidence['rows'][mode]=dict(site=site,method=description,description='首位置分母重复，逆旋转实际读取' if mass else '双 rank 投影输出重定向，mHC 读取' if destination else '双 rank 旋转、实际散写与 MLA 读取通过' if rotary else '双 rank 私有输入实测，原缓冲未变',
+            gap='局部参考与原输出逐位相符，未改动内核内部' if mass else '投影层目的地址改变，未验证 FIA 内核内部错误' if destination else '历史 K/V 末列与输入替换的对应关系待核' if mode==41 else '真实部署尚待验证',
             axes=axes('双 rank 写入、消费通过',description,'小样首 token '+('变化' if base!=fault else '未变化'),
-                      ('请求内临时计算，解除和空闲审计通过，首 token 恢复' if rotary else '原缓冲保持，解除和空闲审计通过，首 token 恢复'),True,base!=fault,True))
+                      ('请求内临时计算，解除和空闲审计通过，首 token 恢复' if rotary or mass else '原缓冲保持，解除和空闲审计通过，首 token 恢复'),True,base!=fault,True))
     if 'failure.txt' in sums:evidence['failure']=(p/'failure.txt').read_text()[-1100:]
     (OUT/(name+'-review.json')).write_bytes(pack(evidence))
     print(state,list(evidence['rows']),evidence.get('failure','')[-370:])

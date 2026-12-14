@@ -1,0 +1,463 @@
+{
+  "dummy": true,
+  "manifest_sha256": "8dea1a881babde633b253e70eb0ed47f66e46bd7dec2b67208268a3916f6e88b",
+  "observations": {
+    "22": {
+      "after": 41018,
+      "base": 41018,
+      "control": [
+        {
+          "alias": true,
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "scatter_cache_sk -> npu_sparse_flash_mla"
+          ],
+          "detached": false,
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "input_tail": [
+            "2355146aaecd6d63054eba13ba37788d91288d9f34d3c9c1caacc8938a48ab2f",
+            "9147a7fe0e78f67a8b65cbd08239a1e7cd062a86dc989f1564ee8c84f9a5b873"
+          ],
+          "mla": 1,
+          "mode": 22,
+          "mutated": 3657,
+          "n": 64,
+          "offset": 0,
+          "original": "901b9b685ce4e015a60e118362f9b84799a96b290bf7ad165c3d3d330025ad25",
+          "output": "bd602439b70027dfd165352faa40c5a7e09f6da2806760216abdebecbd590b59",
+          "owner": "dcat-blue-1214-v41-dsrow-r1-22-observe",
+          "phase": "observe",
+          "pid": 177,
+          "positions": [
+            64
+          ],
+          "prefix": true,
+          "prefix_rotated": "74018e0f0b5eaf64e39e9fb73224b253a5d99c8fbf8121ea8e53fb40ed14acf2",
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "rotated": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "scatter": 1,
+          "scattered": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "seen": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "shapes": [
+            [
+              64,
+              1,
+              1,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ]
+          ],
+          "site": "language_model.model.layers.0.self_attn.kv_norm",
+          "slots": [
+            [
+              2,
+              61
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              2,
+              63
+            ]
+          ],
+          "stride": [
+            512,
+            512,
+            512,
+            1
+          ],
+          "table": [
+            "21a52dd4a70233f9f555d845d1a9f9520a53d079f42e3f6695f84d78d0482cd9",
+            "2f98cac3784c8ab4297331633df484036d4876d4dc5ca83b6cd482e10d694a3b",
+            "249c42083e412ba4d9b6208814c5240f20d0f48de2695f163b14cc826139cfeb"
+          ],
+          "tail": "4f22e2f4d3ba75f761a3c5732ca7c11a2cf5b8b2daf1b7feadf10423b95bf186",
+          "tail_rotated": [
+            "da1d8ba55e8f269ea2d237b8f88a268a2e9bf25724ac113c3d3210a36a9336ae",
+            "9f7e55e3273800d916f7ebf4d3d942b9b680d5f3113136bc03178e48a435c068"
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "used": [
+            "21a52dd4a70233f9f555d845d1a9f9520a53d079f42e3f6695f84d78d0482cd9",
+            "2f98cac3784c8ab4297331633df484036d4876d4dc5ca83b6cd482e10d694a3b",
+            "249c42083e412ba4d9b6208814c5240f20d0f48de2695f163b14cc826139cfeb"
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 0
+        },
+        {
+          "alias": true,
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "scatter_cache_sk -> npu_sparse_flash_mla"
+          ],
+          "detached": false,
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "input_tail": [
+            "2355146aaecd6d63054eba13ba37788d91288d9f34d3c9c1caacc8938a48ab2f",
+            "9147a7fe0e78f67a8b65cbd08239a1e7cd062a86dc989f1564ee8c84f9a5b873"
+          ],
+          "mla": 1,
+          "mode": 22,
+          "mutated": 3657,
+          "n": 64,
+          "offset": 0,
+          "original": "901b9b685ce4e015a60e118362f9b84799a96b290bf7ad165c3d3d330025ad25",
+          "output": "bd602439b70027dfd165352faa40c5a7e09f6da2806760216abdebecbd590b59",
+          "owner": "dcat-blue-1214-v41-dsrow-r1-22-observe",
+          "phase": "observe",
+          "pid": 178,
+          "positions": [
+            64
+          ],
+          "prefix": true,
+          "prefix_rotated": "74018e0f0b5eaf64e39e9fb73224b253a5d99c8fbf8121ea8e53fb40ed14acf2",
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "rotated": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "scatter": 1,
+          "scattered": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "seen": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "shapes": [
+            [
+              64,
+              1,
+              1,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ]
+          ],
+          "site": "language_model.model.layers.0.self_attn.kv_norm",
+          "slots": [
+            [
+              2,
+              61
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              2,
+              63
+            ]
+          ],
+          "stride": [
+            512,
+            512,
+            512,
+            1
+          ],
+          "table": [
+            "21a52dd4a70233f9f555d845d1a9f9520a53d079f42e3f6695f84d78d0482cd9",
+            "2f98cac3784c8ab4297331633df484036d4876d4dc5ca83b6cd482e10d694a3b",
+            "249c42083e412ba4d9b6208814c5240f20d0f48de2695f163b14cc826139cfeb"
+          ],
+          "tail": "4f22e2f4d3ba75f761a3c5732ca7c11a2cf5b8b2daf1b7feadf10423b95bf186",
+          "tail_rotated": [
+            "da1d8ba55e8f269ea2d237b8f88a268a2e9bf25724ac113c3d3210a36a9336ae",
+            "9f7e55e3273800d916f7ebf4d3d942b9b680d5f3113136bc03178e48a435c068"
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "used": [
+            "21a52dd4a70233f9f555d845d1a9f9520a53d079f42e3f6695f84d78d0482cd9",
+            "2f98cac3784c8ab4297331633df484036d4876d4dc5ca83b6cd482e10d694a3b",
+            "249c42083e412ba4d9b6208814c5240f20d0f48de2695f163b14cc826139cfeb"
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 0
+        }
+      ],
+      "fault": 41018,
+      "live": [
+        {
+          "alias": true,
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 128,
+          "consumers": [
+            "scatter_cache_sk -> npu_sparse_flash_mla"
+          ],
+          "detached": false,
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "input_tail": [
+            "2355146aaecd6d63054eba13ba37788d91288d9f34d3c9c1caacc8938a48ab2f",
+            "9147a7fe0e78f67a8b65cbd08239a1e7cd062a86dc989f1564ee8c84f9a5b873"
+          ],
+          "mla": 1,
+          "mode": 22,
+          "mutated": 3657,
+          "n": 64,
+          "offset": 0,
+          "original": "901b9b685ce4e015a60e118362f9b84799a96b290bf7ad165c3d3d330025ad25",
+          "output": "52a26f79cff9b7705722239de1f6cee36440468d9fdf2c73b608b304e73dc37c",
+          "owner": "dcat-blue-1214-v41-dsrow-r1-22-inject",
+          "phase": "inject",
+          "pid": 177,
+          "positions": [
+            64
+          ],
+          "prefix": true,
+          "prefix_rotated": "74018e0f0b5eaf64e39e9fb73224b253a5d99c8fbf8121ea8e53fb40ed14acf2",
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "rotated": "522f971b5893379fea2776463dcce12bf7536b2b112db58eccee5394ac5f2685",
+          "scatter": 1,
+          "scattered": "522f971b5893379fea2776463dcce12bf7536b2b112db58eccee5394ac5f2685",
+          "seen": "522f971b5893379fea2776463dcce12bf7536b2b112db58eccee5394ac5f2685",
+          "shapes": [
+            [
+              64,
+              1,
+              1,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ]
+          ],
+          "site": "language_model.model.layers.0.self_attn.kv_norm",
+          "slots": [
+            [
+              2,
+              61
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              2,
+              63
+            ]
+          ],
+          "stride": [
+            512,
+            512,
+            512,
+            1
+          ],
+          "table": [
+            "21a52dd4a70233f9f555d845d1a9f9520a53d079f42e3f6695f84d78d0482cd9",
+            "2f98cac3784c8ab4297331633df484036d4876d4dc5ca83b6cd482e10d694a3b",
+            "249c42083e412ba4d9b6208814c5240f20d0f48de2695f163b14cc826139cfeb"
+          ],
+          "tail": "d380a1be863768e72efc599c64bb194f0d6b775eb1e43c967334267ef42a8f65",
+          "tail_rotated": [
+            "da1d8ba55e8f269ea2d237b8f88a268a2e9bf25724ac113c3d3210a36a9336ae",
+            "947b701f81cc64d1ae71a5f028caafeb0d0c4538d79469e9d7feb80ac0b6f8b1"
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "used": [
+            "21a52dd4a70233f9f555d845d1a9f9520a53d079f42e3f6695f84d78d0482cd9",
+            "2f98cac3784c8ab4297331633df484036d4876d4dc5ca83b6cd482e10d694a3b",
+            "2f98cac3784c8ab4297331633df484036d4876d4dc5ca83b6cd482e10d694a3b"
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 1
+        },
+        {
+          "alias": true,
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 128,
+          "consumers": [
+            "scatter_cache_sk -> npu_sparse_flash_mla"
+          ],
+          "detached": false,
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "input_tail": [
+            "2355146aaecd6d63054eba13ba37788d91288d9f34d3c9c1caacc8938a48ab2f",
+            "9147a7fe0e78f67a8b65cbd08239a1e7cd062a86dc989f1564ee8c84f9a5b873"
+          ],
+          "mla": 1,
+          "mode": 22,
+          "mutated": 3657,
+          "n": 64,
+          "offset": 0,
+          "original": "901b9b685ce4e015a60e118362f9b84799a96b290bf7ad165c3d3d330025ad25",
+          "output": "52a26f79cff9b7705722239de1f6cee36440468d9fdf2c73b608b304e73dc37c",
+          "owner": "dcat-blue-1214-v41-dsrow-r1-22-inject",
+          "phase": "inject",
+          "pid": 178,
+          "positions": [
+            64
+          ],
+          "prefix": true,
+          "prefix_rotated": "74018e0f0b5eaf64e39e9fb73224b253a5d99c8fbf8121ea8e53fb40ed14acf2",
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "rotated": "522f971b5893379fea2776463dcce12bf7536b2b112db58eccee5394ac5f2685",
+          "scatter": 1,
+          "scattered": "522f971b5893379fea2776463dcce12bf7536b2b112db58eccee5394ac5f2685",
+          "seen": "522f971b5893379fea2776463dcce12bf7536b2b112db58eccee5394ac5f2685",
+          "shapes": [
+            [
+              64,
+              1,
+              1,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ]
+          ],
+          "site": "language_model.model.layers.0.self_attn.kv_norm",
+          "slots": [
+            [
+              2,
+              61
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              2,
+              63
+            ]
+          ],
+          "stride": [
+            512,
+            512,
+            512,
+            1
+          ],
+          "table": [
+            "21a52dd4a70233f9f555d845d1a9f9520a53d079f42e3f6695f84d78d0482cd9",
+            "2f98cac3784c8ab4297331633df484036d4876d4dc5ca83b6cd482e10d694a3b",
+            "249c42083e412ba4d9b6208814c5240f20d0f48de2695f163b14cc826139cfeb"
+          ],
+          "tail": "d380a1be863768e72efc599c64bb194f0d6b775eb1e43c967334267ef42a8f65",
+          "tail_rotated": [
+            "da1d8ba55e8f269ea2d237b8f88a268a2e9bf25724ac113c3d3210a36a9336ae",
+            "947b701f81cc64d1ae71a5f028caafeb0d0c4538d79469e9d7feb80ac0b6f8b1"
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "used": [
+            "21a52dd4a70233f9f555d845d1a9f9520a53d079f42e3f6695f84d78d0482cd9",
+            "2f98cac3784c8ab4297331633df484036d4876d4dc5ca83b6cd482e10d694a3b",
+            "2f98cac3784c8ab4297331633df484036d4876d4dc5ca83b6cd482e10d694a3b"
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 1
+        }
+      ]
+    }
+  },
+  "qualification_granted": false,
+  "rows": {
+    "22": {
+      "axes": {
+        "answer_changed": false,
+        "conformance": "第 63 位置旋转错读第 62 行，其他位置不变",
+        "inference": "小样首 token 未变化",
+        "injection": "双 rank 写入、消费通过",
+        "injection_proven": true,
+        "recovery": "请求内临时计算，解除和空闲审计通过，首 token 恢复",
+        "recovery_proven": true
+      },
+      "description": "双 rank 旋转、实际散写与 MLA 读取通过",
+      "gap": "真实部署尚待验证",
+      "method": "第 63 位置旋转错读第 62 行，其他位置不变",
+      "site": "language_model.model.layers.0.self_attn.kv_norm"
+    }
+  },
+  "state": {
+    "closed": true,
+    "elapsed": 155.880736918014,
+    "phase": "FINISHED"
+  },
+  "window": "dcat-blue-1214-v41-dsrow-r1"
+}

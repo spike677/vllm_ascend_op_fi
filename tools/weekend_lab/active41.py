@@ -267,6 +267,34 @@ def build(model):
                     gap=proof['gap'],conclusion='限定范围实现',applicability='四层量化小样 TP2/EP2，最大上下文 8192',
                     next='独立验证现场分派、分片和恢复')
                 r['evidence'].append(f.name)
+            if i==3:
+                zero='v41-row3-quantized-control17.json'
+                control=load(OUT/zero)
+                assert control['zero_bytes']==73728 and not control['quantized_injection_proven']
+                r.update(gap='量化小样的共享专家融合输出在两个 rank 都为零，BF16 试验独立计入',
+                         next='在非零的真实量化权重上检查 SwiGLU 码值和 down_proj 输入')
+                r['evidence'].insert(0,zero)
+            if i==22:
+                for f in sorted(OUT.glob('dcat-blue-1214-v41-dsrow-r*-review.json'),key=lambda x:int(x.stem.split('-')[-2][1:])):
+                    proof=load(f)['rows'].get('22')
+                    if not proof:continue
+                    r.update(proof['axes'])
+                    r.update(blue=proof['description'],position=proof['site'],method=proof['method'],
+                        gap=proof['gap'],conclusion='限定范围实现',applicability='量化 TP2/EP2 小样，64 token 联合 KV 旋转',
+                        next='按现场实际消费者确认，保留 BF16 Q 路径独立记录')
+                    r['evidence'].append(f.name)
+            if i in (26,28):
+                trial_name='dsdest' if i==26 else 'dsmass'
+                for f in sorted(OUT.glob('dcat-blue-1214-v41-'+trial_name+'-r*-review.json'),key=lambda x:int(x.stem.split('-')[-2][1:])):
+                    proof=load(f)['rows'].get(str(i))
+                    if not proof:continue
+                    r.update(proof['axes'])
+                    r.update(blue=proof['description'],position=proof['site'],method=proof['method'],
+                        gap=proof['gap'],conclusion=None,applicability='量化 TP2/EP2 小样，投影层私有目的区',
+                        next='确认原生 FIA 输出地址与历史错误的关系')
+                    if i==28:r.update(conclusion='限定范围实现',applicability='量化 TP2/EP2 小样，首个因果位置',
+                                      next='现场核对有效行、sink、归一化和消费者')
+                    r['evidence'].append(f.name)
         if i==41:
             r['next']='分别核对原文的 K 末列、V 末列与输入替换语义，禁止按相同编号推定对应'
     assert len(rows)==41

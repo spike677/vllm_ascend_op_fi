@@ -1,0 +1,161 @@
+{
+  "archive": "00ad607a8b00b68a86ad5c702910e25b40e3dc6413e75c3552270b0434301abe",
+  "qualification_granted": false,
+  "quantized_injection_proven": false,
+  "stage": {
+    "inject": [
+      {
+        "before": "484eaa327eae22dd9073858b0599e43fb5e06cabfbc8de88c83763edcb8d2446",
+        "bytes_check": [],
+        "calls": 1,
+        "candidates": [
+          "language_model.model.layers.0.mlp",
+          "language_model.model.layers.1.mlp",
+          "language_model.model.layers.2.mlp",
+          "language_model.model.layers.3.mlp"
+        ],
+        "changed": 0,
+        "consumers": [
+          "npu_quant_matmul"
+        ],
+        "ep": [
+          0,
+          1
+        ],
+        "hash_routing": false,
+        "mode": 3,
+        "owner": "dcat-blue-1214-v41-routing-r2-3-inject",
+        "paths": [
+          "fused",
+          "down"
+        ],
+        "phase": "inject",
+        "pid": 176,
+        "rank": 0,
+        "reads": 1,
+        "restored": true,
+        "site": "language_model.model.layers.3.mlp.shared_experts.act_fn",
+        "tp": [
+          0,
+          1
+        ],
+        "writes": 0
+      },
+      {
+        "before": "484eaa327eae22dd9073858b0599e43fb5e06cabfbc8de88c83763edcb8d2446",
+        "bytes_check": [],
+        "calls": 1,
+        "candidates": [
+          "language_model.model.layers.0.mlp",
+          "language_model.model.layers.1.mlp",
+          "language_model.model.layers.2.mlp",
+          "language_model.model.layers.3.mlp"
+        ],
+        "changed": 0,
+        "consumers": [
+          "npu_quant_matmul"
+        ],
+        "ep": [
+          0,
+          1
+        ],
+        "hash_routing": false,
+        "mode": 3,
+        "owner": "dcat-blue-1214-v41-routing-r2-3-inject",
+        "paths": [
+          "fused",
+          "down"
+        ],
+        "phase": "inject",
+        "pid": 177,
+        "rank": 1,
+        "reads": 1,
+        "restored": true,
+        "site": "language_model.model.layers.3.mlp.shared_experts.act_fn",
+        "tp": [
+          0,
+          1
+        ],
+        "writes": 0
+      }
+    ],
+    "observe": [
+      {
+        "before": "484eaa327eae22dd9073858b0599e43fb5e06cabfbc8de88c83763edcb8d2446",
+        "bytes_check": [],
+        "calls": 1,
+        "candidates": [
+          "language_model.model.layers.0.mlp",
+          "language_model.model.layers.1.mlp",
+          "language_model.model.layers.2.mlp",
+          "language_model.model.layers.3.mlp"
+        ],
+        "changed": 0,
+        "consumers": [
+          "npu_quant_matmul"
+        ],
+        "ep": [
+          0,
+          1
+        ],
+        "hash_routing": false,
+        "mode": 3,
+        "owner": "dcat-blue-1214-v41-routing-r2-3-observe",
+        "paths": [
+          "fused",
+          "down"
+        ],
+        "phase": "observe",
+        "pid": 176,
+        "rank": 0,
+        "reads": 1,
+        "restored": true,
+        "site": "language_model.model.layers.3.mlp.shared_experts.act_fn",
+        "tp": [
+          0,
+          1
+        ],
+        "writes": 0
+      },
+      {
+        "before": "484eaa327eae22dd9073858b0599e43fb5e06cabfbc8de88c83763edcb8d2446",
+        "bytes_check": [],
+        "calls": 1,
+        "candidates": [
+          "language_model.model.layers.0.mlp",
+          "language_model.model.layers.1.mlp",
+          "language_model.model.layers.2.mlp",
+          "language_model.model.layers.3.mlp"
+        ],
+        "changed": 0,
+        "consumers": [
+          "npu_quant_matmul"
+        ],
+        "ep": [
+          0,
+          1
+        ],
+        "hash_routing": false,
+        "mode": 3,
+        "owner": "dcat-blue-1214-v41-routing-r2-3-observe",
+        "paths": [
+          "fused",
+          "down"
+        ],
+        "phase": "observe",
+        "pid": 177,
+        "rank": 1,
+        "reads": 1,
+        "restored": true,
+        "site": "language_model.model.layers.3.mlp.shared_experts.act_fn",
+        "tp": [
+          0,
+          1
+        ],
+        "writes": 0
+      }
+    ]
+  },
+  "zero_bytes": 73728,
+  "zero_sha256": "484eaa327eae22dd9073858b0599e43fb5e06cabfbc8de88c83763edcb8d2446"
+}
