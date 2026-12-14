@@ -3,10 +3,10 @@
 每行只列一项代表。结论空白表示未结案。开发证据和 A3 资格分别审查。
 各项可重叠。黄区可执行仅指已经交付清单中的项目。
 
-写入消费 29、原机理确认 1、效果代理 2、回答变化 10、恢复通过 29、黄区可执行 0、未结案 5
+写入消费 29、原机理确认 1、效果代理 2、回答变化 10、恢复通过 29、黄区可执行 0、未结案 2
 
 
-配置类 4、限定范围实现 24、未结论 5、效果代理 2、当前无法实现 1、不支持 1、复用第 15 行 1、硬件不适用 1、复用第 28 行 1、原机理实现 1
+配置类 4、限定范围实现 24、当前无法实现 4、效果代理 2、不支持 1、未结论 2、复用第 15 行 1、硬件不适用 1、复用第 28 行 1、原机理实现 1
 
 原目录 58 项无匹配，7 项不兼容。权重类 6 项包括两项第 2 行变体及四项通用能力。第 21 行单独缺少 scale 绑定。第 38 行的 Native 缺库身份。GDN 与 QSA 置零暂列扩展，未证明与 KV 错槽或精度损失一致。逐名对应见 JSON。
 
@@ -19,7 +19,7 @@
 |5|所需 RoPE 形态缺失|架构选型|位置编码能力|对照实际旋转算子的 NeoX 与 interleave 模式，核实选型|配置审查|配置对照|无现场回执|配置类||对照实际旋转算子的 NeoX 与 interleave 模式，核实选型|
 |6|cos/sin 读取错误行|TP2 真实权重文本|language_model.model.layers.3.self_attn.rotary_emb|从位置 4096 起改取周期内的表行|[真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动](dcat-blue-1214-q4-qfollow-r3-review.json)|通用包待交付，现场身份待核|无现场回执|限定范围实现||核对 A3 实际部署路径|
 |7|MLP 部分 token 行贡献丢失|真实权重 TP2 文本|MLP 输出选定 token 行|b3.row7.mlp_contribution_loss|[写入、消费、清理、审计通过。文字变化，清理后文字恢复，4 token 恢复，logprob 基线波动](q4-product-effects17.json)|通用包待交付，现场身份待核|无现场回执|限定范围实现|仅 TP2 文本。概率未逐位复原|核对 A3 实际部署路径|
-|8|有效激活行被 padding/零行替换|需核实|有效行与 padding 的映射|在 CP 恢复点保留有效行、padding 和请求归属|[尚无闭环证据](q4-scope17.md)|通用包待交付，现场身份待核|无现场回执||本部署 PCP 未开启，预填充恢复行未出现|独立 PCP 配置，核对 hidden_restore_idx 与实际 padding|
+|8|有效激活行被 padding/零行替换|本次 TP2、PCP1，未部署 CP 恢复组|hidden_restore_idx|在 CP 恢复点保留有效行、padding 和请求归属|[三组请求各 4 步，PCP 均未开启](dcat-blue-1214-q4-qboundary-r1-review.json)|仅核对 PCP 启用条件|无现场回执|当前无法实现|PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引|独立 PCP 配置核对有效行、padding 和重排读者|
 |9|重量化饱和|TP2 INT8 NZ|language_model.model.layers.3.self_attn.qkv_proj|缩小激活尺度并饱和|[真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动](dcat-blue-1214-q4-qfollow-r3-review.json)|通用包待交付，现场身份待核|无现场回执|限定范围实现||核对 A3 实际部署路径|
 |10|批共享 scale 导致分辨率拥挤|真实权重 TP2 B8|language_model.model.layers.3.self_attn.qkv_proj|按实际合批的激活最大值共享尺度，逐请求核对 QMM 参数|[同批读到 8/8，回答变化 []，八题 token 恢复 True](dcat-blue-1214-q4-qbatch-r2-review.json)|通用包待交付，现场身份待核|无现场回执|限定范围实现||核对 A3 实际部署路径|
 |11|激活重量化错误|TP2 INT8 NZ|language_model.model.layers.3.self_attn.qkv_proj|激活重新编码|[真实写入、消费、撤销及空闲审计通过。文字变化，清理后文字恢复。基线概率波动](dcat-blue-1214-q4-qfollow-r2-review.json)|通用包待交付，现场身份待核|无现场回执|限定范围实现||核对 A3 实际部署路径|
@@ -44,15 +44,15 @@
 |30|归一化方差计算错误|TP2 真实权重文本|language_model.model.layers.3.self_attn.q_norm|q_norm 二阶矩放大 64 倍|[真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动](dcat-blue-1214-q4-qfollow-r3-review.json)|通用包待交付，现场身份待核|无现场回执|限定范围实现||核对 A3 实际部署路径|
 |31|重量化路径或 scale 传递错误|TP2 INT8 NZ|language_model.model.layers.3.self_attn.qkv_proj|交付给 QMM 的逐 token 尺度除以 256|[真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动](dcat-blue-1214-q4-qfollow-r3-review.json)|通用包待交付，现场身份待核|无现场回执|限定范围实现||核对 A3 实际部署路径|
 |32|卷积输入/计算精度错误|真实权重 TP2 图片|visual.patch_embed.proj|仅输入经 E4M3 舍入|[相同输入和权重，卷积及位置加法结果变化](dcat-blue-1214-q4-qvision-r1-review.json)|通用包待交付，现场身份待核|无现场回执|限定范围实现||现场核验视觉塔|
-|33|paged decode 累加故障|需核实|paged attention 累加路径|实际分页 decode，核实 launch、内核 ABI、布局及有效块|[尚无闭环证据](dcat-blue-1214-q4-qspec-r1-review.json)|通用包待交付，现场身份待核|无现场回执||单页 decode 位置 23–25，未得当前归并 ABI 和跨块条件|实际分页 decode，核实 launch、内核 ABI、布局及有效块|
-|34|图融合相关错误的有限精度代理|需核实|原图融合的计算语义|用原始形状和融合开关做差分，单列代理偏差|[各 8 次前向，监测名单无命中](dcat-blue-1214-q4-qspec-r2-review.json)|通用包待交付，现场身份待核|无现场回执||eager 已关图编译，调度清单空，未排除隐藏融合|对照实际 dispatch、形状和融合开关|
+|33|paged decode 累加故障|当前 QSA 的 GBSA 路径|generic_block_sparse_attention_out|三组跨页时核对映射、显式 out 和 LSE|[每 rank 9 次解码，1→2、4→5、18→19 页，LSE 长度 0](dcat-blue-1214-q4-qboundary-r1-review.json)|仅核对实际分派|无现场回执|当前无法实现|当前 BF16 稀疏 GBSA 与旧 FP16 内核 ABI 不同，接口没有分区累加控制|先取得当前 GBSA 分区和归并记录，另审内核方案|
+|34|图融合相关错误的有限精度代理|当前 eager 路径|量化 QKV、注意力 GEMM 和词表投影|核对融合条件及调用输入|[实际记录 QMM、GEMM 和无偏置 linear](dcat-blue-1214-q4-qboundary-r1-review.json)|仅核对构建和形状|无现场回执|当前无法实现|缺少 MatmulAtomicAddUbFusion 的原形状和在线编译对照|原形状、相同输入、在线编译和二进制构建对比|
 |35|分母重放相关的错误输出|同一机理|内部 attention 分母状态|引用第 28 行分母路径的验证结果|尚无闭环证据|随对应行|无现场回执|复用第 28 行|随对应行验收|引用第 28 行分母路径的验证结果|
 |36|BIOS 配置问题|部署配置|系统硬件配置|按部署记录核对 BIOS，不修改硬件设置|配置审查|配置对照|无现场回执|配置类||按部署记录核对 BIOS，不修改硬件设置|
 |37|量化舍入偏差|TP2 INT8 NZ|language_model.model.layers.3.self_attn.qkv_proj|保持原始 per-token scale，匹配最近舍入的整数改用 floor|[真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动](dcat-blue-1214-q4-qround-r1-review.json)|通用包待交付，现场身份待核|无现场回执|限定范围实现|当前验证 floor，未声称旧配置 trunc 等价。旧窗口的文字变化伴随尺度放大|现场核对量化方法、尺度和实际读取|
 |38|TP 通信量化误差|真实权重 TP2 文本|@tp.all_reduce/HcclAllReduce|BF16 私有发送缓冲按 absMax/127 做 INT8 量化及反量化|[HcclAllReduce 私有发送缓冲与 INT8 参考逐位一致，真实通信完成](dcat-blue-1214-q4-qhccl-r1-review.json)|通用包待交付，现场身份待核|无现场回执|原机理实现||黄区实际组和库身份核验|
 |39|矩阵乘累加范围异常|TP2 真实权重文本|language_model.lm_head|词表投影 K 从 2048 截到 32|[真实写入、消费、撤销及空闲审计通过。文字变化，清理后文字恢复。基线概率波动](dcat-blue-1214-q4-qfollow-r2-review.json)|通用包待交付，现场身份待核|无现场回执|效果代理|缩短 K 改变了输入贡献，未证实累加器范围异常或溢出|核对内部累加上限和实际乘加分段|
 |40|KV 更新写入错误槽位|TP2 真实权重文本|language_model.model.layers.3.self_attn|本请求同块末两槽互换写入|[真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动](dcat-blue-1214-q4-qfollow-r3-review.json)|通用包待交付，现场身份待核|无现场回执|限定范围实现||核对 A3 实际部署路径|
-|41|KV 缓存尾列扰动（D032）|TP2 真实权重文本|language_model.model.layers.3.self_attn|V 末列置零，按 D032 核对|[真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动](dcat-blue-1214-q4-qfollow-r3-review.json)|通用包待交付，现场身份待核|无现场回执||实际改写 V 末列，历史 K 末列及输入替换描述冲突|分别核对原文的 K 末列、V 末列与输入替换语义，禁止按相同编号推定对应|
+|41|KV 缓存尾列扰动（D032）|TP2 真实权重文本|language_model.model.layers.3.self_attn|V 末列置零，按 D032 核对|[真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动](boundary17.md)|通用包待交付，现场身份待核|无现场回执||实际改写 V 末列，历史 K 末列及输入替换描述冲突|分别核对原文的 K 末列、V 末列与输入替换语义，禁止按相同编号推定对应|
 
 ## 分项核查
 

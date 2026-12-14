@@ -4,9 +4,9 @@
     "原机理实现": 1,
     "复用第 15 行": 1,
     "复用第 28 行": 1,
-    "当前无法实现": 1,
+    "当前无法实现": 4,
     "效果代理": 2,
-    "未结论": 5,
+    "未结论": 2,
     "硬件不适用": 1,
     "配置类": 4,
     "限定范围实现": 24
@@ -88,7 +88,7 @@
     "original": 1,
     "proxy": 2,
     "recovered": 29,
-    "undecided": 5,
+    "undecided": 2,
     "yellow_executable": 0
   },
   "metrics": {
@@ -174,10 +174,7 @@
       41
     ],
     "undecided": [
-      8,
       26,
-      33,
-      34,
       41
     ],
     "yellow_executable": []
@@ -368,26 +365,28 @@
     {
       "a3": "无现场回执",
       "answer_changed": false,
-      "applicability": "需核实",
-      "blue": "尚无闭环证据",
-      "conclusion": null,
+      "applicability": "本次 TP2、PCP1，未部署 CP 恢复组",
+      "blue": "三组请求各 4 步，PCP 均未开启",
+      "conclusion": "当前无法实现",
       "conformance": "未验证",
       "evidence": [
-        "q4-scope17.md"
+        "q4-scope17.md",
+        "boundary17.md",
+        "dcat-blue-1214-q4-qboundary-r1-review.json"
       ],
       "fault": "有效激活行被 padding/零行替换",
-      "gap": "本部署 PCP 未开启，预填充恢复行未出现",
+      "gap": "PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
       "method": "在 CP 恢复点保留有效行、padding 和请求归属",
-      "next": "独立 PCP 配置，核对 hidden_restore_idx 与实际 padding",
-      "position": "有效行与 padding 的映射",
+      "next": "独立 PCP 配置核对有效行、padding 和重排读者",
+      "position": "hidden_restore_idx",
       "recovery": "未验证",
       "recovery_proven": false,
       "resource_state": {},
       "row": 8,
-      "yellow": "通用包待交付，现场身份待核"
+      "yellow": "仅核对 PCP 启用条件"
     },
     {
       "a3": "无现场回执",
@@ -1049,52 +1048,56 @@
     {
       "a3": "无现场回执",
       "answer_changed": false,
-      "applicability": "需核实",
-      "blue": "尚无闭环证据",
-      "conclusion": null,
+      "applicability": "当前 QSA 的 GBSA 路径",
+      "blue": "每 rank 9 次解码，1→2、4→5、18→19 页，LSE 长度 0",
+      "conclusion": "当前无法实现",
       "conformance": "未验证",
       "evidence": [
         "q4-scope17.md",
-        "dcat-blue-1214-q4-qspec-r1-review.json"
+        "dcat-blue-1214-q4-qspec-r1-review.json",
+        "boundary17.md",
+        "dcat-blue-1214-q4-qboundary-r1-review.json"
       ],
       "fault": "paged decode 累加故障",
-      "gap": "单页 decode 位置 23–25，未得当前归并 ABI 和跨块条件",
+      "gap": "当前 BF16 稀疏 GBSA 与旧 FP16 内核 ABI 不同，接口没有分区累加控制",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
-      "method": "实际分页 decode，核实 launch、内核 ABI、布局及有效块",
-      "next": "实际分页 decode，核实 launch、内核 ABI、布局及有效块",
-      "position": "paged attention 累加路径",
+      "method": "三组跨页时核对映射、显式 out 和 LSE",
+      "next": "先取得当前 GBSA 分区和归并记录，另审内核方案",
+      "position": "generic_block_sparse_attention_out",
       "recovery": "未验证",
       "recovery_proven": false,
       "resource_state": {},
       "row": 33,
-      "yellow": "通用包待交付，现场身份待核"
+      "yellow": "仅核对实际分派"
     },
     {
       "a3": "无现场回执",
       "answer_changed": false,
-      "applicability": "需核实",
-      "blue": "各 8 次前向，监测名单无命中",
-      "conclusion": null,
+      "applicability": "当前 eager 路径",
+      "blue": "实际记录 QMM、GEMM 和无偏置 linear",
+      "conclusion": "当前无法实现",
       "conformance": "未验证",
       "evidence": [
         "q4-scope17.md",
-        "dcat-blue-1214-q4-qspec-r2-review.json"
+        "dcat-blue-1214-q4-qspec-r2-review.json",
+        "boundary17.md",
+        "dcat-blue-1214-q4-qboundary-r1-review.json"
       ],
       "fault": "图融合相关错误的有限精度代理",
-      "gap": "eager 已关图编译，调度清单空，未排除隐藏融合",
+      "gap": "缺少 MatmulAtomicAddUbFusion 的原形状和在线编译对照",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
-      "method": "用原始形状和融合开关做差分，单列代理偏差",
-      "next": "对照实际 dispatch、形状和融合开关",
-      "position": "原图融合的计算语义",
+      "method": "核对融合条件及调用输入",
+      "next": "原形状、相同输入、在线编译和二进制构建对比",
+      "position": "量化 QKV、注意力 GEMM 和词表投影",
       "recovery": "未验证",
       "recovery_proven": false,
       "resource_state": {},
       "row": 34,
-      "yellow": "通用包待交付，现场身份待核"
+      "yellow": "仅核对构建和形状"
     },
     {
       "a3": "无现场回执",
@@ -1263,7 +1266,8 @@
       "conformance": "V 末列置零，原文映射未证实",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json",
-        "dcat-blue-1214-q4-qfollow-r3-review.json"
+        "dcat-blue-1214-q4-qfollow-r3-review.json",
+        "boundary17.md"
       ],
       "fault": "KV 缓存尾列扰动（D032）",
       "gap": "实际改写 V 末列，历史 K 末列及输入替换描述冲突",

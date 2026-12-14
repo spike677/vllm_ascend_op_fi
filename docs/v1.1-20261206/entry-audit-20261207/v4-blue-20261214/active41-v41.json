@@ -4,9 +4,10 @@
     "原机理实现": 0,
     "复用第 15 行": 1,
     "复用第 28 行": 1,
+    "当前无法实现": 1,
     "待黄区验证": 12,
     "效果代理": 2,
-    "未结论": 7,
+    "未结论": 6,
     "模型不适用": 3,
     "硬件不适用": 1,
     "配置类": 4,
@@ -46,7 +47,7 @@
     "original": 0,
     "proxy": 2,
     "recovered": 26,
-    "undecided": 7,
+    "undecided": 6,
     "yellow_executable": 15
   },
   "metrics": {
@@ -118,7 +119,6 @@
     ],
     "undecided": [
       3,
-      8,
       26,
       33,
       34,
@@ -318,26 +318,27 @@
     {
       "a3": "无现场回执",
       "answer_changed": false,
-      "applicability": "需核实",
-      "blue": "尚无闭环证据",
-      "conclusion": null,
+      "applicability": "本次 TP2、PCP1，未部署 CP 恢复组",
+      "blue": "配置核对及恢复分支源码审查",
+      "conclusion": "当前无法实现",
       "conformance": "未验证",
       "evidence": [
-        "v41-scope17.md"
+        "v41-scope17.md",
+        "boundary17.md"
       ],
       "fault": "有效激活行被 padding/零行替换",
-      "gap": "本次 PCP 未打开，未执行 hidden_restore_idx 的 index_select",
+      "gap": "PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
       "method": "在 CP 恢复点保留有效行、padding 和请求归属",
-      "next": "在 CP 恢复点保留有效行、padding 和请求归属",
-      "position": "有效行与 padding 的映射",
+      "next": "独立 PCP 配置核对有效行、padding 和重排读者",
+      "position": "hidden_restore_idx",
       "recovery": "未验证",
       "recovery_proven": false,
       "resource_state": {},
       "row": 8,
-      "yellow": "未交付"
+      "yellow": "仅核对 PCP 启用条件"
     },
     {
       "a3": "无现场回执",
@@ -1153,7 +1154,8 @@
       "evidence": [
         "v41-scope17.md",
         "dcat-blue-1214-v41-dswin-r3-review.json",
-        "dcat-blue-1214-v41-dsfield-r1-review.json"
+        "dcat-blue-1214-v41-dsfield-r1-review.json",
+        "boundary17.md"
       ],
       "fault": "KV 缓存尾列扰动（D032）",
       "gap": "历史 K/V 末列与输入替换的对应关系待核",

@@ -296,7 +296,35 @@ def build(model):
                                       next='现场核对有效行、sink、归一化和消费者')
                     r['evidence'].append(f.name)
         if i==41:
+            r['evidence'].append('boundary17.md')
             r['next']='分别核对原文的 K 末列、V 末列与输入替换语义，禁止按相同编号推定对应'
+        if i==8:
+            assert not r['injection_proven']
+            r.update(conclusion='当前无法实现',applicability='本次 TP2、PCP1，未部署 CP 恢复组',
+                     position='hidden_restore_idx',blue='配置核对及恢复分支源码审查',
+                     gap='PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引',
+                     next='独立 PCP 配置核对有效行、padding 和重排读者',yellow='仅核对 PCP 启用条件')
+            r['evidence'].append('boundary17.md')
+        if q and i in (8,33,34):
+            filename='dcat-blue-1214-q4-qboundary-r1-review.json'
+            trace=load(OUT/filename)
+            assert trace['complete'] and set(trace['windows'])=={'128','512','2304'}
+            for window in trace['windows'].values():
+                assert len(window['ranks'])==2 and all(x['reads']==3 and not x['writes'] and x['restored'] for x in window['ranks'])
+            r['evidence']+=['boundary17.md',filename] if i!=8 else [filename]
+            if i==8:r['blue']='三组请求各 4 步，PCP 均未开启'
+            if i==33:
+                r.update(conclusion='当前无法实现',applicability='当前 QSA 的 GBSA 路径',
+                         position='generic_block_sparse_attention_out',method='三组跨页时核对映射、显式 out 和 LSE',
+                         blue='每 rank 9 次解码，1→2、4→5、18→19 页，LSE 长度 0',
+                         gap='当前 BF16 稀疏 GBSA 与旧 FP16 内核 ABI 不同，接口没有分区累加控制',
+                         next='先取得当前 GBSA 分区和归并记录，另审内核方案',yellow='仅核对实际分派')
+            if i==34:
+                r.update(conclusion='当前无法实现',applicability='当前 eager 路径',
+                         position='量化 QKV、注意力 GEMM 和词表投影',method='核对融合条件及调用输入',
+                         blue='实际记录 QMM、GEMM 和无偏置 linear',yellow='仅核对构建和形状',
+                         gap='缺少 MatmulAtomicAddUbFusion 的原形状和在线编译对照',
+                         next='原形状、相同输入、在线编译和二进制构建对比')
     assert len(rows)==41
     counts=dict(Counter(r['conclusion'] or '未结论' for r in rows))
     for k in ['原机理实现','限定范围实现','效果代理']:counts.setdefault(k,0)

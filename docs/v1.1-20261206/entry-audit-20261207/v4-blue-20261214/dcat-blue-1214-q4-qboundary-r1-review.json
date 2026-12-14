@@ -1,0 +1,5131 @@
+{
+  "complete": true,
+  "dummy": false,
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "manifest_sha256": "e610d796439da7ed3a16f717526281c4dec80bde188ab3d8456b868a27e9fc98",
+  "name": "dcat-blue-1214-q4-qboundary-r1",
+  "qualification_granted": false,
+  "state": {
+    "closed": true,
+    "elapsed": 638.5565162330167,
+    "phase": "FINISHED"
+  },
+  "windows": {
+    "128": {
+      "ranks": [
+        {
+          "abi": [],
+          "bias": null,
+          "calls": 4,
+          "changed": 0,
+          "ep": [
+            0
+          ],
+          "ep_enabled": false,
+          "gbsa_sha256": "4e073f6548df93ca4a552121f36f313c20556e423a9cc448009b80fba005dc38",
+          "idle": false,
+          "mode": 33,
+          "modules": {
+            "lm_head": 4,
+            "self_attn": 4
+          },
+          "ops": {
+            "lm_head aten::linear": {
+              "calls": 4,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        1,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        124160,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                }
+              ]
+            },
+            "self_attn vllm::unquantized_gemm": {
+              "calls": 4,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        127,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      127,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                },
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        1,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                }
+              ]
+            }
+          },
+          "owner": "dcat-blue-1214-q4-qboundary-r1-128-observe",
+          "pid": 276,
+          "proof": [],
+          "rank": 0,
+          "reads": 3,
+          "restored": true,
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "steps": [
+            {
+              "dispatch": [],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "n": 127,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  127,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pcp": false,
+              "planned": true,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  127,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "result_matches_out": true,
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    128
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 128,
+              "logical": [
+                127
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                18
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                2431
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    129
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 129,
+              "logical": [
+                128
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                18,
+                19
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                2432
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    130
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 130,
+              "logical": [
+                129
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                18,
+                19
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                2433
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            }
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "tp_rank": 0,
+          "writes": 0
+        },
+        {
+          "abi": [],
+          "bias": null,
+          "calls": 4,
+          "changed": 0,
+          "ep": [
+            1
+          ],
+          "ep_enabled": false,
+          "gbsa_sha256": "4e073f6548df93ca4a552121f36f313c20556e423a9cc448009b80fba005dc38",
+          "idle": false,
+          "mode": 33,
+          "modules": {
+            "lm_head": 4,
+            "self_attn": 4
+          },
+          "ops": {
+            "lm_head aten::linear": {
+              "calls": 4,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        1,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        124160,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                }
+              ]
+            },
+            "self_attn vllm::unquantized_gemm": {
+              "calls": 4,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        127,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      127,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                },
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        1,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                }
+              ]
+            }
+          },
+          "owner": "dcat-blue-1214-q4-qboundary-r1-128-observe",
+          "pid": 277,
+          "proof": [],
+          "rank": 1,
+          "reads": 3,
+          "restored": true,
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "steps": [
+            {
+              "dispatch": [],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "n": 127,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  127,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pcp": false,
+              "planned": true,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  127,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "result_matches_out": true,
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    128
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 128,
+              "logical": [
+                127
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                18
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                2431
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    129
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 129,
+              "logical": [
+                128
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                18,
+                19
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                2432
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    130
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 130,
+              "logical": [
+                129
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                18,
+                19
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                2433
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            }
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "tp_rank": 1,
+          "writes": 0
+        }
+      ],
+      "tokens": [
+        14,
+        362,
+        17,
+        19
+      ]
+    },
+    "512": {
+      "ranks": [
+        {
+          "abi": [],
+          "bias": null,
+          "calls": 4,
+          "changed": 0,
+          "ep": [
+            0
+          ],
+          "ep_enabled": false,
+          "gbsa_sha256": "4e073f6548df93ca4a552121f36f313c20556e423a9cc448009b80fba005dc38",
+          "idle": false,
+          "mode": 33,
+          "modules": {
+            "lm_head": 4,
+            "qkv_proj": 1,
+            "self_attn": 4
+          },
+          "ops": {
+            "lm_head aten::linear": {
+              "calls": 4,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        1,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        124160,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                }
+              ]
+            },
+            "qkv_proj npu::npu_quant_matmul": {
+              "calls": 1,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        511,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        2048,
+                        4608
+                      ],
+                      "stride": [
+                        4608,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        4608
+                      ],
+                      "stride": [
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [
+                    "output_dtype",
+                    "pertoken_scale"
+                  ],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      511,
+                      4608
+                    ],
+                    "stride": [
+                      4608,
+                      1
+                    ]
+                  },
+                  "positional": 3
+                }
+              ]
+            },
+            "self_attn npu::npu_quant_matmul": {
+              "calls": 1,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        511,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        2048,
+                        4608
+                      ],
+                      "stride": [
+                        4608,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        4608
+                      ],
+                      "stride": [
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [
+                    "output_dtype",
+                    "pertoken_scale"
+                  ],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      511,
+                      4608
+                    ],
+                    "stride": [
+                      4608,
+                      1
+                    ]
+                  },
+                  "positional": 3
+                }
+              ]
+            },
+            "self_attn vllm::unquantized_gemm": {
+              "calls": 4,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        511,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      511,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                },
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        1,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                }
+              ]
+            }
+          },
+          "owner": "dcat-blue-1214-q4-qboundary-r1-512-observe",
+          "pid": 276,
+          "proof": [],
+          "rank": 0,
+          "reads": 3,
+          "restored": true,
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "steps": [
+            {
+              "dispatch": [],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "n": 511,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  511,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pcp": false,
+              "planned": true,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  511,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "result_matches_out": true,
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    512
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 512,
+              "logical": [
+                511
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                45,
+                46,
+                47,
+                48
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                6271
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    513
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 513,
+              "logical": [
+                512
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                45,
+                46,
+                47,
+                48,
+                49
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                6272
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    514
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 514,
+              "logical": [
+                513
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                45,
+                46,
+                47,
+                48,
+                49
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                6273
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            }
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "tp_rank": 0,
+          "writes": 0
+        },
+        {
+          "abi": [],
+          "bias": null,
+          "calls": 4,
+          "changed": 0,
+          "ep": [
+            1
+          ],
+          "ep_enabled": false,
+          "gbsa_sha256": "4e073f6548df93ca4a552121f36f313c20556e423a9cc448009b80fba005dc38",
+          "idle": false,
+          "mode": 33,
+          "modules": {
+            "lm_head": 4,
+            "qkv_proj": 1,
+            "self_attn": 4
+          },
+          "ops": {
+            "lm_head aten::linear": {
+              "calls": 4,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        1,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        124160,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                }
+              ]
+            },
+            "qkv_proj npu::npu_quant_matmul": {
+              "calls": 1,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        511,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        2048,
+                        4608
+                      ],
+                      "stride": [
+                        4608,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        4608
+                      ],
+                      "stride": [
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [
+                    "output_dtype",
+                    "pertoken_scale"
+                  ],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      511,
+                      4608
+                    ],
+                    "stride": [
+                      4608,
+                      1
+                    ]
+                  },
+                  "positional": 3
+                }
+              ]
+            },
+            "self_attn npu::npu_quant_matmul": {
+              "calls": 1,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        511,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        2048,
+                        4608
+                      ],
+                      "stride": [
+                        4608,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        4608
+                      ],
+                      "stride": [
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [
+                    "output_dtype",
+                    "pertoken_scale"
+                  ],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      511,
+                      4608
+                    ],
+                    "stride": [
+                      4608,
+                      1
+                    ]
+                  },
+                  "positional": 3
+                }
+              ]
+            },
+            "self_attn vllm::unquantized_gemm": {
+              "calls": 4,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        511,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      511,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                },
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        1,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                }
+              ]
+            }
+          },
+          "owner": "dcat-blue-1214-q4-qboundary-r1-512-observe",
+          "pid": 277,
+          "proof": [],
+          "rank": 1,
+          "reads": 3,
+          "restored": true,
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "steps": [
+            {
+              "dispatch": [],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "n": 511,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  511,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pcp": false,
+              "planned": true,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  511,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "result_matches_out": true,
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    512
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 512,
+              "logical": [
+                511
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                45,
+                46,
+                47,
+                48
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                6271
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    513
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 513,
+              "logical": [
+                512
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                45,
+                46,
+                47,
+                48,
+                49
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                6272
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    514
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 514,
+              "logical": [
+                513
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                45,
+                46,
+                47,
+                48,
+                49
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                6273
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            }
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "tp_rank": 1,
+          "writes": 0
+        }
+      ],
+      "tokens": [
+        14,
+        362,
+        17,
+        19
+      ]
+    },
+    "2304": {
+      "ranks": [
+        {
+          "abi": [],
+          "bias": null,
+          "calls": 4,
+          "changed": 0,
+          "ep": [
+            0
+          ],
+          "ep_enabled": false,
+          "gbsa_sha256": "4e073f6548df93ca4a552121f36f313c20556e423a9cc448009b80fba005dc38",
+          "idle": false,
+          "mode": 33,
+          "modules": {
+            "lm_head": 4,
+            "qkv_proj": 1,
+            "self_attn": 4
+          },
+          "ops": {
+            "lm_head aten::linear": {
+              "calls": 4,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        1,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        124160,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                }
+              ]
+            },
+            "qkv_proj npu::npu_quant_matmul": {
+              "calls": 1,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        2303,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        2048,
+                        4608
+                      ],
+                      "stride": [
+                        4608,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        4608
+                      ],
+                      "stride": [
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [
+                    "output_dtype",
+                    "pertoken_scale"
+                  ],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      2303,
+                      4608
+                    ],
+                    "stride": [
+                      4608,
+                      1
+                    ]
+                  },
+                  "positional": 3
+                }
+              ]
+            },
+            "self_attn npu::npu_quant_matmul": {
+              "calls": 1,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        2303,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        2048,
+                        4608
+                      ],
+                      "stride": [
+                        4608,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        4608
+                      ],
+                      "stride": [
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [
+                    "output_dtype",
+                    "pertoken_scale"
+                  ],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      2303,
+                      4608
+                    ],
+                    "stride": [
+                      4608,
+                      1
+                    ]
+                  },
+                  "positional": 3
+                }
+              ]
+            },
+            "self_attn vllm::unquantized_gemm": {
+              "calls": 4,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2303,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      2303,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                },
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        1,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                }
+              ]
+            }
+          },
+          "owner": "dcat-blue-1214-q4-qboundary-r1-2304-observe",
+          "pid": 276,
+          "proof": [],
+          "rank": 0,
+          "reads": 3,
+          "restored": true,
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "steps": [
+            {
+              "dispatch": [],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "n": 2303,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  2303,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pcp": false,
+              "planned": true,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  2303,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "result_matches_out": true,
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    2304
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 2304,
+              "logical": [
+                2303
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                3455
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    2305
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 2305,
+              "logical": [
+                2304
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                54
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                6912
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    2306
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 2306,
+              "logical": [
+                2305
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                54
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                6913
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            }
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "tp_rank": 0,
+          "writes": 0
+        },
+        {
+          "abi": [],
+          "bias": null,
+          "calls": 4,
+          "changed": 0,
+          "ep": [
+            1
+          ],
+          "ep_enabled": false,
+          "gbsa_sha256": "4e073f6548df93ca4a552121f36f313c20556e423a9cc448009b80fba005dc38",
+          "idle": false,
+          "mode": 33,
+          "modules": {
+            "lm_head": 4,
+            "qkv_proj": 1,
+            "self_attn": 4
+          },
+          "ops": {
+            "lm_head aten::linear": {
+              "calls": 4,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        1,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        124160,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                }
+              ]
+            },
+            "qkv_proj npu::npu_quant_matmul": {
+              "calls": 1,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        2303,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        2048,
+                        4608
+                      ],
+                      "stride": [
+                        4608,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        4608
+                      ],
+                      "stride": [
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [
+                    "output_dtype",
+                    "pertoken_scale"
+                  ],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      2303,
+                      4608
+                    ],
+                    "stride": [
+                      4608,
+                      1
+                    ]
+                  },
+                  "positional": 3
+                }
+              ]
+            },
+            "self_attn npu::npu_quant_matmul": {
+              "calls": 1,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        2303,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.int8",
+                      "shape": [
+                        2048,
+                        4608
+                      ],
+                      "stride": [
+                        4608,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        4608
+                      ],
+                      "stride": [
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [
+                    "output_dtype",
+                    "pertoken_scale"
+                  ],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      2303,
+                      4608
+                    ],
+                    "stride": [
+                      4608,
+                      1
+                    ]
+                  },
+                  "positional": 3
+                }
+              ]
+            },
+            "self_attn vllm::unquantized_gemm": {
+              "calls": 4,
+              "examples": [
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2303,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      2303,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                },
+                {
+                  "bias_tensor": null,
+                  "inputs": [
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        1,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    },
+                    {
+                      "dtype": "torch.bfloat16",
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "stride": [
+                        2048,
+                        1
+                      ]
+                    }
+                  ],
+                  "kwargs": [],
+                  "output": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "positional": 2
+                }
+              ]
+            }
+          },
+          "owner": "dcat-blue-1214-q4-qboundary-r1-2304-observe",
+          "pid": 277,
+          "proof": [],
+          "rank": 1,
+          "reads": 3,
+          "restored": true,
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "steps": [
+            {
+              "dispatch": [],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "n": 2303,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  2303,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pcp": false,
+              "planned": true,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  2303,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "result_matches_out": true,
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    2304
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 2304,
+              "logical": [
+                2303
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                3455
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    2305
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 2305,
+              "logical": [
+                2304
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                54
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                6912
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            },
+            {
+              "dispatch": [
+                {
+                  "aliases": true,
+                  "block_size": [
+                    1,
+                    4
+                  ],
+                  "count": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1
+                    ],
+                    "stride": [
+                      1,
+                      1
+                    ]
+                  },
+                  "cu_q": [
+                    0,
+                    1
+                  ],
+                  "explicit_out": true,
+                  "implementation": "vllm_ascend.ops.gbsa.generic_block_sparse_attention",
+                  "layout": "PA_BBND",
+                  "lse": {
+                    "dtype": "torch.float32",
+                    "shape": [
+                      0
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "mask": 1,
+                  "metadata": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1024
+                    ],
+                    "stride": [
+                      1
+                    ]
+                  },
+                  "query": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "returned": {
+                    "dtype": "torch.bfloat16",
+                    "shape": [
+                      1,
+                      8,
+                      256
+                    ],
+                    "stride": [
+                      2048,
+                      256,
+                      1
+                    ]
+                  },
+                  "sparse_indices": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      1,
+                      512
+                    ],
+                    "stride": [
+                      512,
+                      512,
+                      1
+                    ]
+                  },
+                  "table": {
+                    "dtype": "torch.int32",
+                    "shape": [
+                      1,
+                      72
+                    ],
+                    "stride": [
+                      72,
+                      1
+                    ]
+                  },
+                  "used": [
+                    2306
+                  ]
+                }
+              ],
+              "k": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              },
+              "length": 2306,
+              "logical": [
+                2305
+              ],
+              "n": 1,
+              "out": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "pages": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                54
+              ],
+              "pcp": false,
+              "planned": false,
+              "q": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  1,
+                  8,
+                  256
+                ],
+                "stride": [
+                  2048,
+                  256,
+                  1
+                ]
+              },
+              "request": [
+                0
+              ],
+              "result_matches_out": true,
+              "slots": [
+                6913
+              ],
+              "v": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  7056,
+                  128,
+                  1,
+                  256
+                ],
+                "stride": [
+                  65536,
+                  256,
+                  256,
+                  1
+                ]
+              }
+            }
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "tp_rank": 1,
+          "writes": 0
+        }
+      ],
+      "tokens": [
+        14,
+        362,
+        17,
+        19
+      ]
+    }
+  }
+}

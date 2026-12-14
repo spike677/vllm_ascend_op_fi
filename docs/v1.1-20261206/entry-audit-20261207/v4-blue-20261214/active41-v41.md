@@ -3,10 +3,10 @@
 每行只列一项代表。结论空白表示未结案。开发证据和 A3 资格分别审查。
 各项可重叠。黄区可执行仅指已经交付清单中的项目。
 
-写入消费 26、原机理确认 0、效果代理 2、小样首 token 变化 3、恢复通过 26、黄区可执行 15、未结案 7
+写入消费 26、原机理确认 0、效果代理 2、小样首 token 变化 3、恢复通过 26、黄区可执行 15、未结案 6
 
 
-配置类 4、待黄区验证 12、未结论 7、限定范围实现 9、效果代理 2、模型不适用 3、不支持 1、复用第 15 行 1、硬件不适用 1、复用第 28 行 1、原机理实现 0
+配置类 4、待黄区验证 12、未结论 6、限定范围实现 9、当前无法实现 1、效果代理 2、模型不适用 3、不支持 1、复用第 15 行 1、硬件不适用 1、复用第 28 行 1、原机理实现 0
 
 |库行|原库故障|适用性|位置|方法|蓝区实测|黄区入口|A3 实测|结论|未完成原因|下一步|
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -17,7 +17,7 @@
 |5|所需 RoPE 形态缺失|架构选型|位置编码能力|对照实际旋转算子的 NeoX 与 interleave 模式，核实选型|配置审查|配置对照|无现场回执|配置类||对照实际旋转算子的 NeoX 与 interleave 模式，核实选型|
 |6|cos/sin 读取错误行|四层量化小样 TP2/EP2，最大上下文 8192|language_model.model.layers.0.self_attn.kv_norm|4095 位置保留，4096 和 4097 改读 cos/sin 第 0 和 1 行|[双 rank 旋转、实际散写与 MLA 读取通过](dcat-blue-1214-v41-dsrope-r2-review.json)|未交付|无现场回执|限定范围实现|真实部署尚待验证|独立验证现场分派、分片和恢复|
 |7|MLP 部分 token 行贡献丢失|小样 TP2/EP2|language_model.model.layers.0.mlp|b3.row7.mlp_contribution_loss|[写入、消费、恢复通过。首 token 不变](dcat-blue-1214-v41-dsfield-r1-review.json)|yellow-kit-v41-r3 清单 7。候选入口 site17.py --row 7|无现场回执|待黄区验证|尚缺真实权重、A3 分支和八 Worker 实测|在真实实例重选位，核对归属、消费及恢复|
-|8|有效激活行被 padding/零行替换|需核实|有效行与 padding 的映射|在 CP 恢复点保留有效行、padding 和请求归属|[尚无闭环证据](v41-scope17.md)|未交付|无现场回执||本次 PCP 未打开，未执行 hidden_restore_idx 的 index_select|在 CP 恢复点保留有效行、padding 和请求归属|
+|8|有效激活行被 padding/零行替换|本次 TP2、PCP1，未部署 CP 恢复组|hidden_restore_idx|在 CP 恢复点保留有效行、padding 和请求归属|[配置核对及恢复分支源码审查](boundary17.md)|仅核对 PCP 启用条件|无现场回执|当前无法实现|PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引|独立 PCP 配置核对有效行、padding 和重排读者|
 |9|重量化饱和|小样 TP2/EP2|language_model.model.layers.1.self_attn.indexer.wq_b|b3.row9.quant_saturation|[写入、消费、恢复通过。首 token 不变](dcat-blue-1214-v41-dsfield-r1-review.json)|yellow-kit-v41-r3 清单 9。候选入口 site17.py --row 9|无现场回执|待黄区验证|尚缺真实权重、A3 分支和八 Worker 实测|在真实实例重选位，核对归属、消费及恢复|
 |10|批共享 scale 导致分辨率拥挤|小样 TP2/EP2|language_model.model.layers.1.self_attn.indexer.wq_b|b3.row10.scale_overestimate|[写入、消费、恢复通过。首 token 不变](dcat-blue-1214-v41-dsfield-r1-review.json)|yellow-kit-v41-r3 清单 10。候选入口 site17.py --row 10|无现场回执|效果代理|尺度偏大，未证明跨请求共享|同一 B8 的请求、异常值、共享尺度和逐行读回|
 |11|激活重量化错误|小样 TP2/EP2|language_model.model.layers.1.self_attn.indexer.wq_b|b3.row11.activation_requant|[写入、消费、恢复通过。首 token 不变](dcat-blue-1214-v41-dsfield-r1-review.json)|yellow-kit-v41-r3 清单 11。候选入口 site17.py --row 11|无现场回执|待黄区验证|尚缺真实权重、A3 分支和八 Worker 实测|在真实实例重选位，核对归属、消费及恢复|
@@ -50,7 +50,7 @@
 |38|TP 通信量化误差|小样 TP2/EP2|@tp.all_reduce|b3.row38.communication_quant.entry|[写入、消费、恢复通过。首 token 不变](dcat-blue-1214-v41-dsfield-r1-review.json)|yellow-kit-v41-r3 清单 38。候选入口 site17.py --row 38|无现场回执|待黄区验证|TP 入口已验证，B.3 为 INT2，原库要求 INT8。缺原精度库与 HCCL 调用实测|核对 TP 组与实际通信读者，Native 需动态库和 SHA|
 |39|矩阵乘累加范围异常|需核实|内部累加范围|核对内部累加上限和实际乘加分段|[尚无闭环证据](v41-scope17.md)|未交付|无现场回执||选累加范围异常，输出非有限不证明内部溢出|核对内部累加上限和实际乘加分段|
 |40|KV 更新写入错误槽位|四层量化小样 TP2/EP2|language_model.model.layers.0.self_attn.swa_cache_layer|私有页内交换 62 和 63 槽|[双 rank 私有输入实测，原缓冲未变](dcat-blue-1214-v41-dsfield-r1-review.json)|未交付。候选入口 site17.py --row 40|无现场回执|限定范围实现|真实部署尚待验证|现场核对真实消费和恢复|
-|41|KV 缓存尾列扰动（D032）|四层量化小样 TP2/EP2|language_model.model.layers.0.self_attn.swa_cache_layer|私有 SWA 联合 KV 末列清零|[双 rank 私有输入实测，原缓冲未变](dcat-blue-1214-v41-dsfield-r1-review.json)|未交付。候选入口 site17.py --row 41|无现场回执||历史 K/V 末列与输入替换的对应关系待核|分别核对原文的 K 末列、V 末列与输入替换语义，禁止按相同编号推定对应|
+|41|KV 缓存尾列扰动（D032）|四层量化小样 TP2/EP2|language_model.model.layers.0.self_attn.swa_cache_layer|私有 SWA 联合 KV 末列清零|[双 rank 私有输入实测，原缓冲未变](boundary17.md)|未交付。候选入口 site17.py --row 41|无现场回执||历史 K/V 末列与输入替换的对应关系待核|分别核对原文的 K 末列、V 末列与输入替换语义，禁止按相同编号推定对应|
 
 ## 分项核查
 
