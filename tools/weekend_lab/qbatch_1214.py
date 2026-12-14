@@ -8,6 +8,7 @@ def build(model,rev):
     key=command.index('--max-num-seqs')+1
     assert command[key]=='1'
     command[key]='8'
+    if rev!='qbatch-r1':command[command.index('--port')+1]='19668'
     files['launch.json']=pack(command)
     plan=json.loads(files['qkv-site.json'])
     plan['rows']=[10]

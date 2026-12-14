@@ -1,0 +1,21 @@
+{
+  "failure": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-q4-qbatch-r1/run_window.py\", line 170, in <module>\n    if __name__=='__main__':main()\n                            ^^^^^^\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-q4-qbatch-r1/run_window.py\", line 140, in main\n    with socket.socket() as sock:sock.bind(('127.0.0.1',port))\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: [Errno 98] Address already in use\n",
+  "manifest_sha256": "69ed588510fdefc91493a36ac073be75fc64b70c161b0f61a8181a5b0c0221a0",
+  "qualification_granted": false,
+  "rows": {
+    "10": {
+      "accepted": false,
+      "description": "端口占用，启动前终止",
+      "gap": "没有执行注入",
+      "next": "单独端口复测",
+      "site": "language_model.model.layers.3.self_attn.qkv_proj"
+    }
+  },
+  "state": {
+    "closed": true,
+    "phase": "PORT_PREFLIGHT_FAILED",
+    "server_started": false,
+    "source": "postmortem/controller.log"
+  },
+  "window": "dcat-blue-1214-q4-qbatch-r1"
+}

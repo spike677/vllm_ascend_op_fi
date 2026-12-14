@@ -4,10 +4,10 @@
     "复用第 15 行": 1,
     "复用第 28 行": 1,
     "效果代理": 0,
-    "未结论": 26,
+    "未结论": 25,
     "硬件不适用": 1,
     "配置类": 4,
-    "限定范围实现": 8
+    "限定范围实现": 9
   },
   "inventory": {
     "counts": {
@@ -77,7 +77,8 @@
         "dcat-blue-1214-q4-qkv-r1-input.json",
         "dcat-blue-1214-q4-qkv-r1-review.json",
         "dcat-blue-1214-q4-qkv-r2-review.json",
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "持久权重重量化或参数扰动",
       "gap": "效果或恢复未证实",
@@ -97,7 +98,8 @@
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
       "conclusion": null,
       "evidence": [
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "SwiGLU/gate 数值精度分歧",
       "gap": "效果或恢复未证实",
@@ -143,10 +145,11 @@
     {
       "a3": "无现场回执",
       "applicability": "TP2 真实权重文本",
-      "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字有差异。基线概率波动",
+      "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
       "conclusion": null,
       "evidence": [
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "cos/sin 读取错误行",
       "gap": "效果或恢复未证实",
@@ -204,7 +207,8 @@
         "q4-survey-r4-bindings-v4.json",
         "dcat-blue-1214-q4-qkv-r1-input.json",
         "dcat-blue-1214-q4-qkv-r2-review.json",
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "重量化饱和",
       "gap": "效果或恢复未证实",
@@ -219,15 +223,17 @@
     },
     {
       "a3": "无现场回执",
-      "applicability": "需核实",
-      "blue": "尚无闭环证据",
+      "applicability": "TP2 真实权重文本",
+      "blue": "端口占用，启动前终止",
       "conclusion": null,
-      "evidence": [],
+      "evidence": [
+        "dcat-blue-1214-q4-qbatch-r1-review.json"
+      ],
       "fault": "批共享 scale 导致分辨率拥挤",
-      "gap": "多请求共享 scale 才会发生跨样本挤压，单请求放大不等价",
-      "method": "同一 B8 的请求、异常值、共享尺度和逐行读回",
-      "next": "同一 B8 的请求、异常值、共享尺度和逐行读回",
-      "position": "同批请求的量化 scale",
+      "gap": "没有执行注入",
+      "method": "按实际合批的激活最大值共享尺度，逐请求核对 QMM 参数",
+      "next": "单独端口复测",
+      "position": "language_model.model.layers.3.self_attn.qkv_proj",
       "resource_state": {
         "b3.row10.batch_scale_crowding": "NO_MATCHER",
         "b3.row10.scale_overestimate": "NO_MATCHER"
@@ -303,7 +309,8 @@
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
       "conclusion": null,
       "evidence": [
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "旋转后 K cache 精度损失",
       "gap": "效果或恢复未证实",
@@ -329,7 +336,8 @@
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
       "conclusion": null,
       "evidence": [
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "ND 别名写入丢失",
       "gap": "效果或恢复未证实",
@@ -383,7 +391,8 @@
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
       "conclusion": null,
       "evidence": [
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "API 数值缩放错误",
       "gap": "效果或恢复未证实",
@@ -424,7 +433,8 @@
         "q4-survey-r4-bindings-v4.json",
         "dcat-blue-1214-q4-qkv-r1-input.json",
         "dcat-blue-1214-q4-qkv-r2-review.json",
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "输入缓冲区错用；历史也列视觉操作数精度变体",
       "gap": "效果或恢复未证实",
@@ -467,7 +477,8 @@
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
       "conclusion": null,
       "evidence": [
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "位置编码读取错误行",
       "gap": "效果或恢复未证实",
@@ -535,7 +546,8 @@
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
       "conclusion": null,
       "evidence": [
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "attention 输出写到错误目的区",
       "gap": "效果或恢复未证实",
@@ -603,7 +615,8 @@
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
       "conclusion": null,
       "evidence": [
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "归一化方差计算错误",
       "gap": "效果或恢复未证实",
@@ -626,7 +639,8 @@
         "q4-survey-r4-bindings-v4.json",
         "dcat-blue-1214-q4-qkv-r1-input.json",
         "dcat-blue-1214-q4-qkv-r2-review.json",
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "重量化路径或 scale 传递错误",
       "gap": "效果或恢复未证实",
@@ -721,18 +735,19 @@
     {
       "a3": "无现场回执",
       "applicability": "TP2 INT8 NZ",
-      "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
-      "conclusion": null,
+      "blue": "真实写入、消费、撤销及空闲审计通过。文字变化，清理后文字恢复。基线概率波动",
+      "conclusion": "限定范围实现",
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
         "dcat-blue-1214-q4-qkv-r1-input.json",
         "dcat-blue-1214-q4-qkv-r2-review.json",
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "量化舍入偏差",
-      "gap": "效果或恢复未证实",
+      "gap": "",
       "method": "激活量化向下舍入",
-      "next": "检查原始算子和对照输出",
+      "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
       "resource_state": {
         "b3.row37.rounding_bias": "NO_MATCHER"
@@ -786,7 +801,8 @@
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
       "conclusion": null,
       "evidence": [
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "KV 更新写入错误槽位",
       "gap": "效果或恢复未证实",
@@ -806,7 +822,8 @@
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
       "conclusion": null,
       "evidence": [
-        "dcat-blue-1214-q4-qfollow-r2-review.json"
+        "dcat-blue-1214-q4-qfollow-r2-review.json",
+        "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "KV 缓存尾列扰动（D032）",
       "gap": "效果或恢复未证实。原始故障与 D032 对应关系待核",

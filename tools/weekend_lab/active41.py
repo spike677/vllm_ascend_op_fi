@@ -43,7 +43,7 @@ def build(model):
     cases={x['row']:x for x in load(OUT/'increment/v41.json')['cases']}
     assert set(cases)==set(map(int,kit['rows']))
     # Chronology is explicit. Alphabetical order used to put qfollow before the original qkv refusals.
-    reviews=[f for group in ('qkv','qroles','qfollow') for f in sorted(
+    reviews=[f for group in ('qkv','qroles','qfollow','qbatch') for f in sorted(
         OUT.glob('dcat-blue-1214-q4-'+group+'-r*-review.json'),key=lambda p:int(p.stem.split('-')[-2][1:]))]
     rows=[]
     for i,(c,l) in enumerate(zip(contracts,library),1):
@@ -146,6 +146,7 @@ def build(model):
                 todo=result['next']
                 conclusion='限定范围实现' if result.get('accepted') else None
                 method={3:'共享专家门控输入截短尾数',6:'从位置 4096 起改取周期内的表行',
+                    10:'按实际合批的激活最大值共享尺度，逐请求核对 QMM 参数',
                     12:'将首个基线 token 的本地词表行置零',14:'旋转后 K 按 token 量化并回读',
                     15:'GDN 首次 decode 在私有副本更新，次步读取原槽',26:'QSA 输出误写到同层残差副本，消费后放弃副本',
                     18:'q_norm 返回值放大 256 倍',19:'词表投影按 32 段低精度逆序累加',

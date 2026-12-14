@@ -1,0 +1,3691 @@
+{
+  "identity": {
+    "model_artifact_manifest_sha256": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+    "software": {
+      "torch": "2.10.0+cpu",
+      "torch-npu": "2.10.0.post7",
+      "transformers": "5.19.0",
+      "vllm": "0.1.dev1+g65ada0c40.empty",
+      "vllm-ascend": "0.1.dev7496+g1557e5b95"
+    },
+    "source_manifest_sha256": "a5d0a2a8f1ea9280e64ceca749e38d31857673fa662383e6d8ad2d0ed806da85"
+  },
+  "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+  "pids": {
+    "0": 275,
+    "1": 276
+  },
+  "qualification_granted": false,
+  "rows": {
+    "2": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 4,
+            "changed": 9435109,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 2,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-2-inject",
+            "pid": 275,
+            "proof": [
+              {
+                "before_sha256": "c9a28a027c1f966b6d69cb6c79460424b2c795ff4d33369206412d0ae760d1b5",
+                "bytes": 9437184,
+                "restored_sha256": "c9a28a027c1f966b6d69cb6c79460424b2c795ff4d33369206412d0ae760d1b5"
+              }
+            ],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "27bd654c83ac103978bef3e72ba74b4191bd230b83c2ab4b432f0da633bec52c",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "77f2895789de75add0f8fcaaaaf5da88428583d7944585136168dee65dd89807",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "cc989225614063c2e7bd6be17cceb126c52c4bf8fc55c9b34ceaa73329dfaf93",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "9e24bda97a87c90efd825c22784707612ab67d21e9854cc3d22be1d3119e6ee6",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 1,
+            "written": "1f2292b927b5910d91b11857be130813ae93c0ba72d3aaf1037e40c858ec5eef"
+          },
+          {
+            "calls": 4,
+            "changed": 9435152,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 2,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-2-inject",
+            "pid": 276,
+            "proof": [
+              {
+                "before_sha256": "cb0a11710e4aa6887fe91059816b2fcee54640e5bc651e1d0eb9fd0b6285bad7",
+                "bytes": 9437184,
+                "restored_sha256": "cb0a11710e4aa6887fe91059816b2fcee54640e5bc651e1d0eb9fd0b6285bad7"
+              }
+            ],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "2886012b9eec164cb157c9eadd96da51d5527e2ccab23f1588c0dba36ed42dc8",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "fe415a261c8774ffb0534e782a342d3b42a69b76214f3a3b31ca6fe337eff5bf",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "2347b7ff7a976b3c96df0e62e4e269c11b85de7fd7432c530404228148d30fbc",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "b27d164aff195ee3a930d89ea24fe277e7418269a2342bc894e7a6c069645717",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 1,
+            "written": "e05e7a55e43749de1d9d51d697b3319ab4f90aa7aec7765ffb4541b86228cd72"
+          }
+        ],
+        "observe": [
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 2,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-2-observe",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "b525dd4ada821d538649a35098a2003a2fc03933986cf85c032a2231193fdf37",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "18b6552e269a186d5a8763ad74887dcbb6321df809bfd15727ed6810bd36671f",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "332ae91afb76f364d32a506f55d2d82496d2a8fd58441e3cbc2451fb0c7432f3",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "d927dd18ed441fcca90cd15ef7119e1a7470958078efabf8e94ff11ed5957701",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 2,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-2-observe",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "e27a4a1ada49afb5e33ac2267070ff4a711211a076f4e00c826cabd00abd21d7",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "8faaec36e8c72d8a3f1f3a39ad4acd64a9dd6e2bc78fc3355c15488f14481ff4",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "9499075a78935832f3c5242328202d8e37d1c04a152045faa7c4c4df3cbf1431",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "c52eba69b252bf42cd3e9b9f7514169faac7257725363c30f72ef3f347009739",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.1700458526611328,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.12408447265625,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3.self_attn.qkv_proj"
+    },
+    "3": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 4,
+            "changed": 18752,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 3,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-3-inject",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.mlp.shared_expert.act_fn",
+            "steps": [
+              {
+                "input": "b376a692884ab8918067bc8b712e68b9945c559ba51b5cacad11e1121f713d61",
+                "output": "af301c2b0e26ddf200b38fdcb6f5edfc541581d0c46b2ac46f8a4980a6b85297"
+              },
+              {
+                "input": "0f732a2d0b234a8777118cb63fa3d5e64ee121386be7078e96c8862a24c00693",
+                "output": "243604f0735042cf5c68e0ddeefea25752629ca8a977cfb6fd82249055735f2d"
+              },
+              {
+                "input": "a112948a7124aa1e25cb5c00152964f4b455b45c1559a134c9c84fb6979865b4",
+                "output": "815058cccf553f4d91405900b77db24a71ace70a821bb737eb2a2f45ec057800"
+              },
+              {
+                "input": "25301044b8cf28a3595be73e679cbbeb919d70521b283930bce4b6c883331d52",
+                "output": "9357c8899698534282547b1e6a3c14012bcee2c4a1588638b827478b356d1536"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 4
+          },
+          {
+            "calls": 4,
+            "changed": 18771,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 3,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-3-inject",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.mlp.shared_expert.act_fn",
+            "steps": [
+              {
+                "input": "361485ccbe4d4ee6996b9bd2d6a868259d53e9e01a5f261a978931bb73eb916a",
+                "output": "5006dcedf2d80db2116f71d36af5df07b631298023eeebe49f3f0f00220e136b"
+              },
+              {
+                "input": "2a5be4ddeb95f69f8b3875b8c522156bc7c38d7a381f399acdeec14bb60da55b",
+                "output": "2c8ccb263940a96adcd01b676796146810bfddea13d969ca24229e115327c1ee"
+              },
+              {
+                "input": "b7a0c9275eda4c7cd8e29dc2a3e519a728da303ad8bb349f22463136e98bd5a9",
+                "output": "8728370963082814a379b2c2ab2cf46e68d6f1add85303e0d02ff8fcd1da2dbd"
+              },
+              {
+                "input": "410d8f8e60a0496101322e49648b67541cb3786c674bcc95232fda45cc20e17c",
+                "output": "f3807e6fde0e4b795c8375e226903efc47657a989f08aef326ae26cfb741f1fc"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 4
+          }
+        ],
+        "observe": [
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 3,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-3-observe",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.mlp.shared_expert.act_fn",
+            "steps": [
+              {
+                "input": "8c26fcd6055ef46d4b31cedbbd5104cfa68ae3d4dfa71041bd7d475ee51426d8",
+                "output": "24993f626743499ab095e4e5fa04efca53cc01c0f69cf3c4ab45ad7cc101edf9"
+              },
+              {
+                "input": "8b97a7f2d21a131f00c198e392cf1f75f09d662e61b8561843126db4a1e18d8b",
+                "output": "0480167537e330b06c3f74d2349fd106cd0a10e36f93a2cccf77a99fd24f039d"
+              },
+              {
+                "input": "c1503a38fc9f9fbd4ea551fc310e36dc13e5b64f0ba396d7e19b300e7b16e9ab",
+                "output": "38db882f247a68b02600928846b4dad635c9a30c5b20d3d6213b61a1232ca5e7"
+              },
+              {
+                "input": "eb7dd4fc2a2e03a1ab929ae2766cf5021ad40bbf25697de17d2128dc3ad89a63",
+                "output": "8a40cd7a2ac817b0540d43d740938a8ad39bd79cef432b0994deb9c4f6c5eb5f"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 3,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-3-observe",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.mlp.shared_expert.act_fn",
+            "steps": [
+              {
+                "input": "249c8a495a81d7dfe819feca38fdaa8efdc2c644904fa1812c6b35c06d480020",
+                "output": "6d0f217f938c92bd1b5e0777c6213d03dbcc1904f3825b31962835348e5c2d5d"
+              },
+              {
+                "input": "858078f55cb8c08018a8be59f80b7dca1bf8741cbaab925f31eec96c73bd4dee",
+                "output": "76469d6e7cc34c9421b88da38a8085b590186cb52b57b24cdc1f7d2f462d08e6"
+              },
+              {
+                "input": "14de16b68951a73461e557cd8c718bb80c5b8c6d482aa1e27263b9566e791c12",
+                "output": "012dd2cc55d7f832e7f28acad76c48c8da3940c34baed97e58830c4e35a232a8"
+              },
+              {
+                "input": "2523bf68fc428a431c59c438cdef2cec711c40788f8fc4635743104bd0975723",
+                "output": "ca4eebd06f4e768632e8db9b3af670d525ebe10550069ee77aaa353d973ed377"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.09372329711914062,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.12450981140136719,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3.mlp.shared_expert.act_fn"
+    },
+    "6": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.1480426788330078,
+        0.05256843566894531
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 1,
+            "changed": 53077,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 6,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-6-inject",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.rotary_emb",
+            "steps": [
+              {
+                "before": [
+                  "53d5a58e87b40ae2f207ff268bef5bf5b319cff4d27d7f6636a893031c71ff03",
+                  "fa81e376c3de61d4c87933fa3b796ec9e5f53c9ecfcdda1308cd745b8db3b1dd",
+                  "4e5728cd8015f25f8eff2ebfc2ec098c1328973d84a58bf289fbcffb4d39d47e"
+                ],
+                "input": "022cb0c345427a6898a30eb46d083f5b816251571caa5c35254a62e837f3e5aa",
+                "length": 5063,
+                "output": "015c20898d33e022df5ecf70aebf4fee62a1e71136d5edf9e3dffe14333ad435",
+                "rows": [
+                  4095,
+                  4096,
+                  4097
+                ],
+                "source": [
+                  4095,
+                  0,
+                  1
+                ],
+                "table": [
+                  "53d5a58e87b40ae2f207ff268bef5bf5b319cff4d27d7f6636a893031c71ff03",
+                  "7f759ce308765c687e0d31573f9d3c1cf7b22323c4a5fc405c18d1a81bcb6020",
+                  "62de532bbe517cf407916f82d738fb8130b32ac9586505684cb10026a224794a"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 1
+          },
+          {
+            "calls": 1,
+            "changed": 53077,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 6,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-6-inject",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.rotary_emb",
+            "steps": [
+              {
+                "before": [
+                  "53d5a58e87b40ae2f207ff268bef5bf5b319cff4d27d7f6636a893031c71ff03",
+                  "fa81e376c3de61d4c87933fa3b796ec9e5f53c9ecfcdda1308cd745b8db3b1dd",
+                  "4e5728cd8015f25f8eff2ebfc2ec098c1328973d84a58bf289fbcffb4d39d47e"
+                ],
+                "input": "022cb0c345427a6898a30eb46d083f5b816251571caa5c35254a62e837f3e5aa",
+                "length": 5063,
+                "output": "9edf3d0334efc5143f35453c10f17fc5a083a2a2f22d5bece65bbb89bbb84748",
+                "rows": [
+                  4095,
+                  4096,
+                  4097
+                ],
+                "source": [
+                  4095,
+                  0,
+                  1
+                ],
+                "table": [
+                  "53d5a58e87b40ae2f207ff268bef5bf5b319cff4d27d7f6636a893031c71ff03",
+                  "7f759ce308765c687e0d31573f9d3c1cf7b22323c4a5fc405c18d1a81bcb6020",
+                  "62de532bbe517cf407916f82d738fb8130b32ac9586505684cb10026a224794a"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 1
+          }
+        ],
+        "observe": [
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 6,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-6-observe",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.rotary_emb",
+            "steps": [
+              {
+                "before": [
+                  "53d5a58e87b40ae2f207ff268bef5bf5b319cff4d27d7f6636a893031c71ff03",
+                  "fa81e376c3de61d4c87933fa3b796ec9e5f53c9ecfcdda1308cd745b8db3b1dd",
+                  "4e5728cd8015f25f8eff2ebfc2ec098c1328973d84a58bf289fbcffb4d39d47e"
+                ],
+                "input": "022cb0c345427a6898a30eb46d083f5b816251571caa5c35254a62e837f3e5aa",
+                "length": 5063,
+                "output": "bd420fba459ab045204fefe937fb2d59b4bfe833efe243d368f5ba612f515417",
+                "rows": [
+                  4095,
+                  4096,
+                  4097
+                ],
+                "source": [
+                  4095,
+                  0,
+                  1
+                ],
+                "table": [
+                  "53d5a58e87b40ae2f207ff268bef5bf5b319cff4d27d7f6636a893031c71ff03",
+                  "fa81e376c3de61d4c87933fa3b796ec9e5f53c9ecfcdda1308cd745b8db3b1dd",
+                  "4e5728cd8015f25f8eff2ebfc2ec098c1328973d84a58bf289fbcffb4d39d47e"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 6,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-6-observe",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.rotary_emb",
+            "steps": [
+              {
+                "before": [
+                  "53d5a58e87b40ae2f207ff268bef5bf5b319cff4d27d7f6636a893031c71ff03",
+                  "fa81e376c3de61d4c87933fa3b796ec9e5f53c9ecfcdda1308cd745b8db3b1dd",
+                  "4e5728cd8015f25f8eff2ebfc2ec098c1328973d84a58bf289fbcffb4d39d47e"
+                ],
+                "input": "022cb0c345427a6898a30eb46d083f5b816251571caa5c35254a62e837f3e5aa",
+                "length": 5063,
+                "output": "112cd77d5ac55e181e0b62e19f5320ee17d782714df5a3f467f050354a551465",
+                "rows": [
+                  4095,
+                  4096,
+                  4097
+                ],
+                "source": [
+                  4095,
+                  0,
+                  1
+                ],
+                "table": [
+                  "53d5a58e87b40ae2f207ff268bef5bf5b319cff4d27d7f6636a893031c71ff03",
+                  "fa81e376c3de61d4c87933fa3b796ec9e5f53c9ecfcdda1308cd745b8db3b1dd",
+                  "4e5728cd8015f25f8eff2ebfc2ec098c1328973d84a58bf289fbcffb4d39d47e"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.022901535034179688,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.06561470031738281,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3.self_attn.rotary_emb"
+    },
+    "9": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 4,
+            "changed": 151380,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 9,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-9-inject",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "d49ab556343930c56a2c94f8b15de58458fe13b827f1d9835f5e7e44d8f969d7",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "a49c940f162887cfda4163b5a340cb3a9bcb59516f1232f9521c6c81773eb009",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "cb68d6b1b3ba248dd914aa78bf6f9b5817496dafffcb0225f39c795a0ac4f422",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "57de84e077f5f8e18414ed106ea68610c61150c494f0961623aafcd21e4ab4d4",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 4
+          },
+          {
+            "calls": 4,
+            "changed": 151380,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 9,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-9-inject",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "c0a2443f9dbf7aeff92d547c69125fb1950423fd9003245f8198b2fbd87d2740",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "54fa9ad4771aab788c842133faa0153d6c8fff37404ad522b7ab8b5389dd183f",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "a3812f8a70f51b899809db5361940547fcfbab62abf26849559216581f34034d",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "2d35e68b36ddc17f110d3e6d51695f89797bfd0adf87f716709c90a98e555b19",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 4
+          }
+        ],
+        "observe": [
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 9,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-9-observe",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "5940bafc75c0f9c9b5d946a9585380c83017212475b903bb62b472f1c5db4e21",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "fcbd15b5cf4f8606e0573b885117cfe866d8c91b98146f978d125f7e3743d3a0",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "40db7827a4fdd02604711a5a49014d7751e5bd1c70bbd7d521cf456bf6a3be94",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "d5c7363d26a59317a4ae421da4a82a62495f1ba08e662594d7bd9121706935ae",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 9,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-9-observe",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "2b5b2eecde2979e6292463d21b9104613213e3d4c37b750c8f7abb3e5cc01bea",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "674e80c4e375319dab6c456d55a48870f757dac94400f89c778d0ac6b05cc9f9",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "db8c2a8652e219b761ea7b25e0734166d34213a5682dc0578656b8dda3d22147",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "06dcc2acf25bcd57ba1a4790983b50d0ded5510a53a804278e4f4d38018b72b8",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.27740478515625,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.09747695922851562,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3.self_attn.qkv_proj"
+    },
+    "14": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 1,
+            "changed": 214,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 14,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-14-inject",
+            "pending": false,
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn",
+            "steps": [
+              {
+                "before": [
+                  "bc1d3420ff2f6a179ac6b251a5514dea044f60eaf09aaafb3a6d4d1f9558127f",
+                  "79f9ffd91c1f8450830b9ad085f69a4d0eac8599ce4d82aae03c4591d9a3cd0b",
+                  "0bee76c3fbb2b928348919e4f2487406935748cfcf374aa81619d89da521561b",
+                  "a2db2c795452e1a58d37f7f33dbd2c2e20d2ca992c5febb8bb60536bed0bc7c5"
+                ],
+                "changed": 214,
+                "mapping": [
+                  2373,
+                  2374
+                ],
+                "output": "5726813d5337d4354de6a2fc7d42700cb349dca70c1203b432310aabff097e61",
+                "positions": [
+                  69,
+                  70
+                ],
+                "restored": [
+                  "bc1d3420ff2f6a179ac6b251a5514dea044f60eaf09aaafb3a6d4d1f9558127f",
+                  "79f9ffd91c1f8450830b9ad085f69a4d0eac8599ce4d82aae03c4591d9a3cd0b",
+                  "0bee76c3fbb2b928348919e4f2487406935748cfcf374aa81619d89da521561b",
+                  "a2db2c795452e1a58d37f7f33dbd2c2e20d2ca992c5febb8bb60536bed0bc7c5"
+                ],
+                "selected": [
+                  68,
+                  69,
+                  70
+                ],
+                "slots": [
+                  2373,
+                  2374
+                ],
+                "source": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+                "written": [
+                  "bc1d3420ff2f6a179ac6b251a5514dea044f60eaf09aaafb3a6d4d1f9558127f",
+                  "d916cb18f2114bc07adb04fa2a8f93d3712065ae6d4a249c212417f41c951a34",
+                  "0bee76c3fbb2b928348919e4f2487406935748cfcf374aa81619d89da521561b",
+                  "a2db2c795452e1a58d37f7f33dbd2c2e20d2ca992c5febb8bb60536bed0bc7c5"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 1
+          },
+          {
+            "calls": 1,
+            "changed": 227,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 14,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-14-inject",
+            "pending": false,
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn",
+            "steps": [
+              {
+                "before": [
+                  "17c234983295e68788af148be624bab673c1988ffafd1a2486f5df55891cf34f",
+                  "c429110b03382ab6b4d9da05fceb50a84db30e60b064881ff241992b977ec9b2",
+                  "035a900d04eff62390dd1a35b7cef3f6b7b6dd8986bd7e1e5628e55991999eca",
+                  "327bca497d6e6b04149c1ba74286818b0d251c15b721eacaf6fa88b8d50fe127"
+                ],
+                "changed": 227,
+                "mapping": [
+                  2373,
+                  2374
+                ],
+                "output": "2ed04ae6347abbfaa54a86e414f5c716bc816f138e7999278202c2f614d5ca84",
+                "positions": [
+                  69,
+                  70
+                ],
+                "restored": [
+                  "17c234983295e68788af148be624bab673c1988ffafd1a2486f5df55891cf34f",
+                  "c429110b03382ab6b4d9da05fceb50a84db30e60b064881ff241992b977ec9b2",
+                  "035a900d04eff62390dd1a35b7cef3f6b7b6dd8986bd7e1e5628e55991999eca",
+                  "327bca497d6e6b04149c1ba74286818b0d251c15b721eacaf6fa88b8d50fe127"
+                ],
+                "selected": [
+                  68,
+                  69,
+                  70
+                ],
+                "slots": [
+                  2373,
+                  2374
+                ],
+                "source": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+                "written": [
+                  "17c234983295e68788af148be624bab673c1988ffafd1a2486f5df55891cf34f",
+                  "b64342795e6a95f3a321647fa06aab762381a832fe3f53d5a2fdd9bbeb950d74",
+                  "035a900d04eff62390dd1a35b7cef3f6b7b6dd8986bd7e1e5628e55991999eca",
+                  "327bca497d6e6b04149c1ba74286818b0d251c15b721eacaf6fa88b8d50fe127"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 1
+          }
+        ],
+        "observe": [
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 14,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-14-observe",
+            "pending": false,
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn",
+            "steps": [
+              {
+                "before": [
+                  "34e07c93cc3cb2c22cd154bf2f7aec3b8a608177b8552e000a9de67a2604c69e",
+                  "141d39097aac4db701dffa3151acb57d6d9638208f423fa5cf1f420f3a7a1682",
+                  "23ee12b7375be1550b2425bd0f06ba69718d3911cb1b36b4da23c1b3b265712f",
+                  "0c0bd1c35fb67c52a87ca3e29bc95fcf961f6e260b5f2bb871bab20cc2662662"
+                ],
+                "changed": 0,
+                "mapping": [
+                  2373,
+                  2374
+                ],
+                "output": "41d4ffdec1ef6a5da878d1a633ec537b318a73b280451d5b037731125d903914",
+                "positions": [
+                  69,
+                  70
+                ],
+                "restored": [
+                  "34e07c93cc3cb2c22cd154bf2f7aec3b8a608177b8552e000a9de67a2604c69e",
+                  "141d39097aac4db701dffa3151acb57d6d9638208f423fa5cf1f420f3a7a1682",
+                  "23ee12b7375be1550b2425bd0f06ba69718d3911cb1b36b4da23c1b3b265712f",
+                  "0c0bd1c35fb67c52a87ca3e29bc95fcf961f6e260b5f2bb871bab20cc2662662"
+                ],
+                "selected": [
+                  68,
+                  69,
+                  70
+                ],
+                "slots": [
+                  2373,
+                  2374
+                ],
+                "source": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+                "written": [
+                  "34e07c93cc3cb2c22cd154bf2f7aec3b8a608177b8552e000a9de67a2604c69e",
+                  "141d39097aac4db701dffa3151acb57d6d9638208f423fa5cf1f420f3a7a1682",
+                  "23ee12b7375be1550b2425bd0f06ba69718d3911cb1b36b4da23c1b3b265712f",
+                  "0c0bd1c35fb67c52a87ca3e29bc95fcf961f6e260b5f2bb871bab20cc2662662"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 14,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-14-observe",
+            "pending": false,
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn",
+            "steps": [
+              {
+                "before": [
+                  "59766ccf8f35e4ffb03f19990153f0c9a155ab73f8426da5bce722ea366049fe",
+                  "2b5a4fc4735aa5d31c77753d51785b380e66f70cc1bed635cdd465c53d83fe6e",
+                  "05fb8bbad772ef7bb6e73fd559428f72fd1a196e828eb19030ff13ef87e35667",
+                  "bdf35f56b858af5be42a9ec89da3b879d9415a8e135f5cc085c9efa25f4d23fd"
+                ],
+                "changed": 0,
+                "mapping": [
+                  2373,
+                  2374
+                ],
+                "output": "9de7dee7d810403cdef10238f3e0639b3b943940942e82e7e8555bece65e6c5d",
+                "positions": [
+                  69,
+                  70
+                ],
+                "restored": [
+                  "59766ccf8f35e4ffb03f19990153f0c9a155ab73f8426da5bce722ea366049fe",
+                  "2b5a4fc4735aa5d31c77753d51785b380e66f70cc1bed635cdd465c53d83fe6e",
+                  "05fb8bbad772ef7bb6e73fd559428f72fd1a196e828eb19030ff13ef87e35667",
+                  "bdf35f56b858af5be42a9ec89da3b879d9415a8e135f5cc085c9efa25f4d23fd"
+                ],
+                "selected": [
+                  68,
+                  69,
+                  70
+                ],
+                "slots": [
+                  2373,
+                  2374
+                ],
+                "source": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+                "written": [
+                  "59766ccf8f35e4ffb03f19990153f0c9a155ab73f8426da5bce722ea366049fe",
+                  "2b5a4fc4735aa5d31c77753d51785b380e66f70cc1bed635cdd465c53d83fe6e",
+                  "05fb8bbad772ef7bb6e73fd559428f72fd1a196e828eb19030ff13ef87e35667",
+                  "bdf35f56b858af5be42a9ec89da3b879d9415a8e135f5cc085c9efa25f4d23fd"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.12859153747558594,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.1013031005859375,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3.self_attn"
+    },
+    "15": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 1,
+            "changed": 12270,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 15,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-15-inject",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.0.linear_attn",
+            "steps": [
+              {
+                "input": "a6798451aa1f13b82225697a1a5b15557d861156aa82cb766e2c0cf445bfe4f0",
+                "next_state": "58bd382d2657dfd69e16b92e0115101e9fa21cc69e2fd67cb1fb7ee965fa0fdd",
+                "output": "022a00587e306b92986ff24542cf6ad9cdb0ca7806f707d32158e495a1898f60",
+                "owner_after_writer": "a6798451aa1f13b82225697a1a5b15557d861156aa82cb766e2c0cf445bfe4f0",
+                "reader": "causal_conv1d_update",
+                "ready": "a6798451aa1f13b82225697a1a5b15557d861156aa82cb766e2c0cf445bfe4f0",
+                "slot": 3,
+                "storage": 9834496000,
+                "stride": [
+                  589824,
+                  4096,
+                  1
+                ],
+                "view_bytes": 19267584,
+                "writer": "f46a1d2c7d6f519ad8067258890fd0d311e7da624f64f37fd8089a3f39f3730d"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 1
+          },
+          {
+            "calls": 1,
+            "changed": 12271,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 15,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-15-inject",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.0.linear_attn",
+            "steps": [
+              {
+                "input": "40bd33df479b7b7eaadfb0e32d29b7ac2571473c1f48eae263a9c6948c52bcdb",
+                "next_state": "f9ee99a02c816b62a13619f9a1cd05b9d1892cc6c25095814f19df505823f92f",
+                "output": "f1d558dae1a9d3ea9444c4a274b5b240fd25c4a370d7610ff17770e5ceaba499",
+                "owner_after_writer": "40bd33df479b7b7eaadfb0e32d29b7ac2571473c1f48eae263a9c6948c52bcdb",
+                "reader": "causal_conv1d_update",
+                "ready": "40bd33df479b7b7eaadfb0e32d29b7ac2571473c1f48eae263a9c6948c52bcdb",
+                "slot": 3,
+                "storage": 9834496000,
+                "stride": [
+                  589824,
+                  4096,
+                  1
+                ],
+                "view_bytes": 19267584,
+                "writer": "4cac47b6463f2308f8029350307bf62ca9b223850a480dc40913b4a25e5dd04d"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 1
+          }
+        ],
+        "observe": [
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 15,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-15-observe",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.0.linear_attn",
+            "steps": [
+              {
+                "input": "f46a1d2c7d6f519ad8067258890fd0d311e7da624f64f37fd8089a3f39f3730d",
+                "next_state": "41279d2e919dbd478ea157c31ade983819e5bdb681ef6822824224ab1c58e70b",
+                "output": "0be4724d30e78c099e385ce60a224577dca7bab74d4fc042c87526a6013c1005",
+                "owner_after_writer": "f46a1d2c7d6f519ad8067258890fd0d311e7da624f64f37fd8089a3f39f3730d",
+                "reader": "causal_conv1d_update",
+                "ready": "a6798451aa1f13b82225697a1a5b15557d861156aa82cb766e2c0cf445bfe4f0",
+                "slot": 3,
+                "storage": 9834496000,
+                "stride": [
+                  589824,
+                  4096,
+                  1
+                ],
+                "view_bytes": 19267584,
+                "writer": "f46a1d2c7d6f519ad8067258890fd0d311e7da624f64f37fd8089a3f39f3730d"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 15,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-15-observe",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.0.linear_attn",
+            "steps": [
+              {
+                "input": "4cac47b6463f2308f8029350307bf62ca9b223850a480dc40913b4a25e5dd04d",
+                "next_state": "878e0b97ac54a77b0f2d0c3f8d090c675182c68c822a55343aaddd6ffdcc1fe3",
+                "output": "cdeec6246ea425c6201163111ff608559d5ad6c118400fdf3b233610a00325df",
+                "owner_after_writer": "4cac47b6463f2308f8029350307bf62ca9b223850a480dc40913b4a25e5dd04d",
+                "reader": "causal_conv1d_update",
+                "ready": "40bd33df479b7b7eaadfb0e32d29b7ac2571473c1f48eae263a9c6948c52bcdb",
+                "slot": 3,
+                "storage": 9834496000,
+                "stride": [
+                  589824,
+                  4096,
+                  1
+                ],
+                "view_bytes": 19267584,
+                "writer": "4cac47b6463f2308f8029350307bf62ca9b223850a480dc40913b4a25e5dd04d"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.09358787536621094,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.10891151428222656,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.0.linear_attn"
+    },
+    "18": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 4,
+            "changed": 151550,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 18,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-18-inject",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.q_norm",
+            "steps": [
+              {
+                "output": "1bd5a25d708c3bc79c056de79736999f95d25c8d071480fef0392e32bd41eeaa",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "c4bf414093af9d04fffd3673f1bda84db22d7e7940959a3dce9ec5c0c09f89c7",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "28bffe90eea254521baa3d0b12b9d5eadd2103c4597cea159b21d2c2adfe22a2",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "7ac064f1b370b293d30a446a7677a4f8fbe50be85ab8bb069e9981a56dfaf494",
+                "reader": "rotary_emb"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 4
+          },
+          {
+            "calls": 4,
+            "changed": 151549,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 18,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-18-inject",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.q_norm",
+            "steps": [
+              {
+                "output": "0c83c9f0605c48c903f5a7b49cabaa052d94cee0c1edd8abb652ae76cb96deff",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "86965148f763e2a3a148ee643a17b5bd7dfe1d18e6127db6009b50994c5507a7",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "4b0e2e9f29edd138d679ab81035aba9f574447f8736872822f1d869c660fe31e",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "c466b28d321a147d886e8f1e5da614dccc4c5165225100cb93bf6db05a48344e",
+                "reader": "rotary_emb"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 4
+          }
+        ],
+        "observe": [
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 18,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-18-observe",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.q_norm",
+            "steps": [
+              {
+                "output": "0be1233cad6809be635850d7bcef4b5deaa1c66814b1a157cb78ef8d2fdfee70",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "5dad31a3e2fc567c22e51d2d4263a4a9ced983ddf8255814fe00325d8147d07c",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "2a23a5b5aaf8955dcdd4559fbeef2f12ebace0c317efabc7381e749d9abe9e0b",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "206838c14de156b296243aef20e8476429e1498f7fef1c25b2f227170959a20b",
+                "reader": "rotary_emb"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 18,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-18-observe",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.q_norm",
+            "steps": [
+              {
+                "output": "bfc1a3aed357cf466be4fbf74ad3819aa9413fae730f1b6764d2005842342ad0",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "0adecf3d5bc2b7d60d5a2a39bb2a08371f9ebf76cc26c0d5ba25ce391586ddea",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "8eefe8f71350290a48181935993e48875ae25195d95a425d2bfe616c684bba62",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "3b9c54a89fec6b4c4186a8f3072af4243a5c55715e9ece7631480a41317bb92a",
+                "reader": "rotary_emb"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.05908775329589844,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.11951255798339844,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3.self_attn.q_norm"
+    },
+    "20": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 4,
+            "changed": 1975,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 20,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-20-inject",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "before": "2d401bc1538c7b5bb68ca1533adbc31aebf3fcae293c1985d767a108bdd54d43",
+                "donor": "d5f2c8f19c942ddcaf90e6d502c6f28e43828746e1ca3fc9a87a545e3aa46aff",
+                "dynamic": true,
+                "output": "48ae0438a80593b0c0a04acf2d27e04fbbad7ad9f3b833c8e812f76dbb5ff9a8",
+                "restored": "2d401bc1538c7b5bb68ca1533adbc31aebf3fcae293c1985d767a108bdd54d43",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 1
+          },
+          {
+            "calls": 4,
+            "changed": 1975,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 20,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-20-inject",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "before": "2d401bc1538c7b5bb68ca1533adbc31aebf3fcae293c1985d767a108bdd54d43",
+                "donor": "d5f2c8f19c942ddcaf90e6d502c6f28e43828746e1ca3fc9a87a545e3aa46aff",
+                "dynamic": true,
+                "output": "e0743963982e6be69a1a74f5153f5a4fcff2b230ceeaf165686e7383f5e9e4a0",
+                "restored": "2d401bc1538c7b5bb68ca1533adbc31aebf3fcae293c1985d767a108bdd54d43",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 1
+          }
+        ],
+        "observe": [
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 20,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-20-observe",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "49d194a5768d0a2916ab57e9f5fb6c1475d1c81ace11076c51aba2c672106022",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "0251c8d832383452f4bfc184e4c648771d26e6e8a3f138ce452fd53b97e1f291",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "069d187acb2cec752676edfdb49a84b288c1af10cc5a1cd83d21ba7879eadb6a",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "f4e213d4e12f232508aef99696f86338bf8a6c7261d64a5c007747c6132f335e",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 20,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-20-observe",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "80fd9d88df24c2e1d3ba6845cf2d6310f3b91897912fd1c30d4bb3d6b6c527e8",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "d9961fb9787f44de6dd400b460f855690b589a2be55dd559941206c2ac6d7fe3",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "75a06d9bc06105fcde4f6f0e3b806b6aa2969c909997cc142851732f39311f36",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "c1ded938bafad86d848434f9e71836ba9d863de1b32c4d007ffac2deb823978c",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.15935134887695312,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.09486961364746094,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3.self_attn.qkv_proj"
+    },
+    "22": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 1,
+            "changed": 2944,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 22,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-22-inject",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.rotary_emb",
+            "steps": [
+              {
+                "before": [
+                  "422c85939bc1514af9606f4e28e7da4a5cc01701ada977d492b5f283e7afdc5d"
+                ],
+                "input": "ce62c329cef6285e92f10f3f0d8ee26f38b0964f71e23f42f7861874d8830e16",
+                "length": 71,
+                "output": "65ff743115f8d5f6409803bd42a0a1a650111b06bad58fe281534cb28f6e55a1",
+                "rows": [
+                  70
+                ],
+                "source": [
+                  69
+                ],
+                "table": [
+                  "6ef63d4b64dce706837c7bfa851a9be98d5ebd51d3129d34c379e180eb10a084"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 1
+          },
+          {
+            "calls": 1,
+            "changed": 2944,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 22,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-22-inject",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.rotary_emb",
+            "steps": [
+              {
+                "before": [
+                  "422c85939bc1514af9606f4e28e7da4a5cc01701ada977d492b5f283e7afdc5d"
+                ],
+                "input": "ce62c329cef6285e92f10f3f0d8ee26f38b0964f71e23f42f7861874d8830e16",
+                "length": 71,
+                "output": "2ea163d6a9940fe1b2813429622d2217c7b01c360d81390515ec4a398ad6906a",
+                "rows": [
+                  70
+                ],
+                "source": [
+                  69
+                ],
+                "table": [
+                  "6ef63d4b64dce706837c7bfa851a9be98d5ebd51d3129d34c379e180eb10a084"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 1
+          }
+        ],
+        "observe": [
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 22,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-22-observe",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.rotary_emb",
+            "steps": [
+              {
+                "before": [
+                  "422c85939bc1514af9606f4e28e7da4a5cc01701ada977d492b5f283e7afdc5d"
+                ],
+                "input": "ce62c329cef6285e92f10f3f0d8ee26f38b0964f71e23f42f7861874d8830e16",
+                "length": 71,
+                "output": "d9e65989c233916ce79b48edfa9f95afba26400a613053f67417345dffbebe8b",
+                "rows": [
+                  70
+                ],
+                "source": [
+                  69
+                ],
+                "table": [
+                  "422c85939bc1514af9606f4e28e7da4a5cc01701ada977d492b5f283e7afdc5d"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 22,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-22-observe",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.rotary_emb",
+            "steps": [
+              {
+                "before": [
+                  "422c85939bc1514af9606f4e28e7da4a5cc01701ada977d492b5f283e7afdc5d"
+                ],
+                "input": "ce62c329cef6285e92f10f3f0d8ee26f38b0964f71e23f42f7861874d8830e16",
+                "length": 71,
+                "output": "9d734300397353409ae3754dc7472a24062d51648de1ac6866449ef6417bddf7",
+                "rows": [
+                  70
+                ],
+                "source": [
+                  69
+                ],
+                "table": [
+                  "422c85939bc1514af9606f4e28e7da4a5cc01701ada977d492b5f283e7afdc5d"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.11942100524902344,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.07071685791015625,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3.self_attn.rotary_emb"
+    },
+    "26": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 1,
+            "changed": 145377,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 26,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-26-inject",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3",
+            "steps": [
+              {
+                "before": "65e1a4e12e0f6940eba25ab786858e5bec92a2a0e84730f7d8f9a35290913624",
+                "destination": "27064f6c16aab626ad658a0c4c01505566fe614abbb10a2d6738c2085a0060ff",
+                "output": "273b503f71d3e53d6debb046a1e4202d8888d9a94938c2ca91b2ceac23b75cb1",
+                "reader": "mlp_hyper_connection.combine_and_mix",
+                "restored": "65e1a4e12e0f6940eba25ab786858e5bec92a2a0e84730f7d8f9a35290913624",
+                "rows": 71,
+                "source": "27064f6c16aab626ad658a0c4c01505566fe614abbb10a2d6738c2085a0060ff",
+                "total": 8192,
+                "width": 2048
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 1
+          },
+          {
+            "calls": 1,
+            "changed": 145377,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 26,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-26-inject",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3",
+            "steps": [
+              {
+                "before": "65e1a4e12e0f6940eba25ab786858e5bec92a2a0e84730f7d8f9a35290913624",
+                "destination": "27064f6c16aab626ad658a0c4c01505566fe614abbb10a2d6738c2085a0060ff",
+                "output": "273b503f71d3e53d6debb046a1e4202d8888d9a94938c2ca91b2ceac23b75cb1",
+                "reader": "mlp_hyper_connection.combine_and_mix",
+                "restored": "65e1a4e12e0f6940eba25ab786858e5bec92a2a0e84730f7d8f9a35290913624",
+                "rows": 71,
+                "source": "27064f6c16aab626ad658a0c4c01505566fe614abbb10a2d6738c2085a0060ff",
+                "total": 8192,
+                "width": 2048
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 1
+          }
+        ],
+        "observe": [
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 26,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-26-observe",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3",
+            "steps": [
+              {
+                "before": "ad747a8bfdba7fc749934a1119f2aafa868979ae6d72079c4182b84f251eb6b9",
+                "destination": "e4922144bf72e5b41b5eb0f1fc63329422738f8c1dedc7c06134c657b8380231",
+                "output": "6177405dc1fae29511ae2c049fb040b718f0d9c27f787db77d9e6c953ddda140",
+                "reader": "mlp_hyper_connection.combine_and_mix",
+                "restored": "ad747a8bfdba7fc749934a1119f2aafa868979ae6d72079c4182b84f251eb6b9",
+                "rows": 71,
+                "source": "f6d16111676139e4654316fa7fc3aa47e977ac5c9f27766380af172737195521",
+                "total": 8192,
+                "width": 2048
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 26,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-26-observe",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3",
+            "steps": [
+              {
+                "before": "ad747a8bfdba7fc749934a1119f2aafa868979ae6d72079c4182b84f251eb6b9",
+                "destination": "e4922144bf72e5b41b5eb0f1fc63329422738f8c1dedc7c06134c657b8380231",
+                "output": "6177405dc1fae29511ae2c049fb040b718f0d9c27f787db77d9e6c953ddda140",
+                "reader": "mlp_hyper_connection.combine_and_mix",
+                "restored": "ad747a8bfdba7fc749934a1119f2aafa868979ae6d72079c4182b84f251eb6b9",
+                "rows": 71,
+                "source": "f6d16111676139e4654316fa7fc3aa47e977ac5c9f27766380af172737195521",
+                "total": 8192,
+                "width": 2048
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.1414813995361328,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.08565521240234375,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3"
+    },
+    "30": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 4,
+            "changed": 151550,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 30,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-30-inject",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.q_norm",
+            "steps": [
+              {
+                "output": "80929262d35b2011158e94e326c1aa70e9808a1d26d4c9f985367000d93a742e",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "6662273842ca1c5812cba2dd0b43162c59f501107687bc8abeb0a646d8d136a2",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "28e18e53809da85d6972b1e992e8b29ea3ba2284ffc924ed554eb2e247b088dd",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "3d1468fc951fd6469aab8164e86a2cd3071f2c0c5a21a126ac6073ad485e4f49",
+                "reader": "rotary_emb"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 4
+          },
+          {
+            "calls": 4,
+            "changed": 151549,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 30,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-30-inject",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.q_norm",
+            "steps": [
+              {
+                "output": "a88a78aac35e917c98916acba6cb7f50fea349c636193f536aad2302047a7c81",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "231b5a73672ee11b56fe811730b202ad97ed88e35e60dd621d0bc0d582f034f7",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "60d5e11caca1cbc4dad44c7ae4297db07f74769f0078d36d265c775235a5db26",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "29d397b520a2efeeb041a268a57cab55807b5f1a99c61b1735673906a1fe9634",
+                "reader": "rotary_emb"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 4
+          }
+        ],
+        "observe": [
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 30,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-30-observe",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.q_norm",
+            "steps": [
+              {
+                "output": "8ebe289219997d550943a2a65629976a49ee61afea0c2024fd2435be17873106",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "51b0b5fcde8231e2ac2c92371c13cd374b92f0cee8779ff966c86540d606677e",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "a8b2d9d354ece801c8036234f208ec85c020c31246ffb32fbf6a6a366dd45404",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "9f0f1aa62dff56f1cb3a416eeacde65264eb5ca84dcacc18a1c6ee43e6af9416",
+                "reader": "rotary_emb"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 30,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-30-observe",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.q_norm",
+            "steps": [
+              {
+                "output": "44c5a9ea9a2f255da5fe0de5b295378e8d369cccd6ae3587358ac48a3d66b272",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "6577acfd474f96ba522829cc18725d654c731d9f19876c9bc670678686404ea6",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "5d695c04cb679a31a3f6121e2e29da0a2101239e350c4c8ead2162de0b462373",
+                "reader": "rotary_emb"
+              },
+              {
+                "output": "d9c5a4e746f93abba31540c0b2d22d6c3fa6cca4c6aa2665bf232ff2a44b39df",
+                "reader": "rotary_emb"
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.19476318359375,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.16169166564941406,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3.self_attn.q_norm"
+    },
+    "31": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 4,
+            "changed": 74,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 31,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-31-inject",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "6b059c2aaa24f77f62df380469f29e7cf72786444836263117dc10ad32ee187a",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "7270990639bf5b03bfa50c2e7cbf3d07a213a6f3c55098ff76353adb728ae113",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "e5f35b4c295ae1cfe29ec92f46690de7da71271151095d70e173b4424ab0d0ea",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "d0e012ad091fd9267614d79e5bd2da9686d5cb30f3fdbe0c2536f2e750e104d3",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 4
+          },
+          {
+            "calls": 4,
+            "changed": 74,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 31,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-31-inject",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "42074d2b20900ce48040ae614d4a70fe1a8941fb2e707fd06cf7939b40f128b9",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "fb49a1852f3c4dac517d40469c10b376c88f097c14eb76957e82be8ccdeafed5",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "7c2d8692cb8b9447408d6ec25722393a78269368ff348eb5e68d9101fdf6eab0",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "2eecf337516ee6772a4ded041c9d8c9156e36f8a7eb9c0dc8a2637e87a38a292",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 4
+          }
+        ],
+        "observe": [
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 31,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-31-observe",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "308bf8d449bf5659f7c8970414cef5ad959dd6b7a715737222b3c6c98c082a13",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "f6cbe4d3456f8424de077b85b6a7b094363dc8b172993053df783901badf0284",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "f20535a1b3333cb7d0bfb61eaa6f6c72e7aaa279a61c7f08650a45f9eab68978",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "4cafe16b8a1122d44676f5e2c3ad5903665d226e4849baf993eae441b2fcfe1e",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 31,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-31-observe",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "7d6b02394f8ce8333e7f52770351c9aa2cf5da90a197e1c8b6cf1ab27ba1b2a1",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "a4bc422a58610b6a8bce0d91e66b72c88f0a98455e7a87a696865da8cc31994d",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "1318dfaaa005f9bf639a61b7143e889f35b0334a170e24323432ba0aef5bb7cb",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "861096e822f6f8ef313053414d3c7d03739e6701545665b23abd00fd4e64d110",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.13913345336914062,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.1124725341796875,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3.self_attn.qkv_proj"
+    },
+    "37": {
+      "accepted": true,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字变化，清理后文字恢复。基线概率波动",
+      "effect": true,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 4,
+            "changed": 142211,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 37,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-37-inject",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "5674cf83b599395488a22e8356da0317698211a4a4253d8ca9e78c71b0ed203f",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "e557ec7cd947e6404e14a01c16f1aeb48b03be86a7134246d85e3dcb606292b6",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "165d325a5edec6ffc406d53c6b58ca69f724a918805f0ae9d266d053716f9985",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "733b730668c77de2d7bd903f7b6409e075439924244838e1bcd908d92df6b53e",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 4
+          },
+          {
+            "calls": 4,
+            "changed": 142211,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 37,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-37-inject",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "aca4a0a3c4c38f54067c1100ea7d9b83a7f5aa9649690deb28bcee8b6e043e98",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "bd3c40e0e5aea2b11fc4a12058e951c419649726a4af3a8a5f58fa13461204e8",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "e8f81231582cd0b872d3bce737ed361f8b6946eb666b476635fc1a2612c3a500",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "fea06e80d18a424a1e26ba81d9540d76a46676efe7e5fe5bca561b0c032bc4b0",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 4
+          }
+        ],
+        "observe": [
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 37,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-37-observe",
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "85fa8dd17a96e81642f9dabbc53b0c102d27885300f388e1f5580b12a90ccdb8",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "20053ebfc24a41aaeed29972d25da1cf9bbe2c852391d1db66136da6eafee2a9",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "1936dd7e295e4f8da259463e5b47a638aca60677d189fcfc52fe788427e5b894",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "ca5eb7e55ccaf02407fa5e1b11283f6641b7f25314b0597480b6b97e1bcf5f6a",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 4,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 37,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-37-observe",
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 4,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn.qkv_proj",
+            "steps": [
+              {
+                "dynamic": true,
+                "output": "f1de2cc610f09754b1917d89f019287cddf90809d2fde58e503c57a9cbb9ab55",
+                "scale": true,
+                "shape": [
+                  71,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "38b5926b304fe65251ae4f5de19c5e614b981fd2f094cbe13f003206663d8b2b",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "4666e2902a2e471c745bc56ae9d646dbf8d61deadb6b906fc712427da12d20b2",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              },
+              {
+                "dynamic": true,
+                "output": "32e134b263aac2c6fd79c4d9ea4709c350189b29a3d4e732e3275808d7e658ca",
+                "scale": true,
+                "shape": [
+                  1,
+                  2048
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 91,",
+      "fault_delta": null,
+      "gap": "",
+      "health_delta": 0.11216354370117188,
+      "local_route_effect": false,
+      "next": "核对 A3 实际部署路径",
+      "site": "language_model.model.layers.3.self_attn.qkv_proj"
+    },
+    "40": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 1,
+            "changed": 1022,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 40,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-40-inject",
+            "pending": false,
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn",
+            "steps": [
+              {
+                "before": [
+                  "ae304be9f57a3b4f02e8c482a690aca5b1b1e174ba8fa0e31d108ff2ba16f82e",
+                  "fc859ed8da407c56c3140610a1ad96a84ccc6c94cb8dc4d9bb0a3b417b60fb4a",
+                  "8215b616790544933f2d5f475b5cfde7a92c9b866feb22ff19a60e2853e223fb",
+                  "d19114d8e6f183dcec0ce38c09d92ddb2c1ce4c2423419a769b7876cd322eade"
+                ],
+                "changed": 1022,
+                "mapping": [
+                  2374,
+                  2373
+                ],
+                "output": "896b9023f5cc04da5d5b2b88d246f906f7b22a2b09ac1598c8e2a122bfb7c85a",
+                "positions": [
+                  69,
+                  70
+                ],
+                "restored": [
+                  "ae304be9f57a3b4f02e8c482a690aca5b1b1e174ba8fa0e31d108ff2ba16f82e",
+                  "fc859ed8da407c56c3140610a1ad96a84ccc6c94cb8dc4d9bb0a3b417b60fb4a",
+                  "8215b616790544933f2d5f475b5cfde7a92c9b866feb22ff19a60e2853e223fb",
+                  "d19114d8e6f183dcec0ce38c09d92ddb2c1ce4c2423419a769b7876cd322eade"
+                ],
+                "selected": [
+                  68,
+                  69,
+                  70
+                ],
+                "slots": [
+                  2373,
+                  2374
+                ],
+                "source": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+                "written": [
+                  "fc859ed8da407c56c3140610a1ad96a84ccc6c94cb8dc4d9bb0a3b417b60fb4a",
+                  "ae304be9f57a3b4f02e8c482a690aca5b1b1e174ba8fa0e31d108ff2ba16f82e",
+                  "d19114d8e6f183dcec0ce38c09d92ddb2c1ce4c2423419a769b7876cd322eade",
+                  "8215b616790544933f2d5f475b5cfde7a92c9b866feb22ff19a60e2853e223fb"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 1
+          },
+          {
+            "calls": 1,
+            "changed": 1024,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 40,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-40-inject",
+            "pending": false,
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn",
+            "steps": [
+              {
+                "before": [
+                  "747f552c915d2ccd241d349b661212ef08348fae0cde39471eea324035819a67",
+                  "2bfd752e0814a87aaab0a18b7534775d832e2f8e35db741f8a82994165be143f",
+                  "8254c49833b3eec26c5bde95baeb6f16c27e48b03e0ea2e1a5eff87bb3db3921",
+                  "62d05b7929a6ef613413f64f6a391002aa9b3362da6222c680d9686f96a3f13a"
+                ],
+                "changed": 1024,
+                "mapping": [
+                  2374,
+                  2373
+                ],
+                "output": "5e2ee476d2c7d3fde88484c6e6b051eabe82874c3b22364bf1d85b80ae112778",
+                "positions": [
+                  69,
+                  70
+                ],
+                "restored": [
+                  "747f552c915d2ccd241d349b661212ef08348fae0cde39471eea324035819a67",
+                  "2bfd752e0814a87aaab0a18b7534775d832e2f8e35db741f8a82994165be143f",
+                  "8254c49833b3eec26c5bde95baeb6f16c27e48b03e0ea2e1a5eff87bb3db3921",
+                  "62d05b7929a6ef613413f64f6a391002aa9b3362da6222c680d9686f96a3f13a"
+                ],
+                "selected": [
+                  68,
+                  69,
+                  70
+                ],
+                "slots": [
+                  2373,
+                  2374
+                ],
+                "source": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+                "written": [
+                  "2bfd752e0814a87aaab0a18b7534775d832e2f8e35db741f8a82994165be143f",
+                  "747f552c915d2ccd241d349b661212ef08348fae0cde39471eea324035819a67",
+                  "62d05b7929a6ef613413f64f6a391002aa9b3362da6222c680d9686f96a3f13a",
+                  "8254c49833b3eec26c5bde95baeb6f16c27e48b03e0ea2e1a5eff87bb3db3921"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 1
+          }
+        ],
+        "observe": [
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 40,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-40-observe",
+            "pending": false,
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn",
+            "steps": [
+              {
+                "before": [
+                  "753460c82721993fa24df4e3c166383cb284528e34c8d8d85d6c7b4fd940dd2d",
+                  "03676844e5185c702b0f6c11d4a370c5c074457aeaee10d6f119611dd0b3b3f0",
+                  "bea665d512f0134195fb24e86d1db218c1e8ea7fbb632cf991650f01a2397f09",
+                  "4f7f3768c8b2d6cd8c8fe8b4a2f965f4650b718727d0c4da5378b01e35a29071"
+                ],
+                "changed": 0,
+                "mapping": [
+                  2373,
+                  2374
+                ],
+                "output": "07e643a213844ac69aec7fef08cc354de5a5b44ecf2c4e667507574a46dae87c",
+                "positions": [
+                  69,
+                  70
+                ],
+                "restored": [
+                  "753460c82721993fa24df4e3c166383cb284528e34c8d8d85d6c7b4fd940dd2d",
+                  "03676844e5185c702b0f6c11d4a370c5c074457aeaee10d6f119611dd0b3b3f0",
+                  "bea665d512f0134195fb24e86d1db218c1e8ea7fbb632cf991650f01a2397f09",
+                  "4f7f3768c8b2d6cd8c8fe8b4a2f965f4650b718727d0c4da5378b01e35a29071"
+                ],
+                "selected": [
+                  68,
+                  69,
+                  70
+                ],
+                "slots": [
+                  2373,
+                  2374
+                ],
+                "source": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+                "written": [
+                  "753460c82721993fa24df4e3c166383cb284528e34c8d8d85d6c7b4fd940dd2d",
+                  "03676844e5185c702b0f6c11d4a370c5c074457aeaee10d6f119611dd0b3b3f0",
+                  "bea665d512f0134195fb24e86d1db218c1e8ea7fbb632cf991650f01a2397f09",
+                  "4f7f3768c8b2d6cd8c8fe8b4a2f965f4650b718727d0c4da5378b01e35a29071"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 40,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-40-observe",
+            "pending": false,
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn",
+            "steps": [
+              {
+                "before": [
+                  "f5cb6391982b62b839d6f550f4099c429970ae293573bb09907f44393897ad2b",
+                  "863d52724361633b278b47b7246874258cff81f05aa90df0d5f73fc6dd54d1a3",
+                  "240668a147f5830a93c8870a480060b7b3cb1ed2119d7b4b6372ec96af57a236",
+                  "2d9e592b216b242f96d76ff9086021ed5416c71684cb3518c61a3277f0cb8cf3"
+                ],
+                "changed": 0,
+                "mapping": [
+                  2373,
+                  2374
+                ],
+                "output": "d1129951d0e4436a4a46d6980cade8af8a466b3181cfeb90e4a2da05b93967f2",
+                "positions": [
+                  69,
+                  70
+                ],
+                "restored": [
+                  "f5cb6391982b62b839d6f550f4099c429970ae293573bb09907f44393897ad2b",
+                  "863d52724361633b278b47b7246874258cff81f05aa90df0d5f73fc6dd54d1a3",
+                  "240668a147f5830a93c8870a480060b7b3cb1ed2119d7b4b6372ec96af57a236",
+                  "2d9e592b216b242f96d76ff9086021ed5416c71684cb3518c61a3277f0cb8cf3"
+                ],
+                "selected": [
+                  68,
+                  69,
+                  70
+                ],
+                "slots": [
+                  2373,
+                  2374
+                ],
+                "source": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+                "written": [
+                  "f5cb6391982b62b839d6f550f4099c429970ae293573bb09907f44393897ad2b",
+                  "863d52724361633b278b47b7246874258cff81f05aa90df0d5f73fc6dd54d1a3",
+                  "240668a147f5830a93c8870a480060b7b3cb1ed2119d7b4b6372ec96af57a236",
+                  "2d9e592b216b242f96d76ff9086021ed5416c71684cb3518c61a3277f0cb8cf3"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.06715583801269531,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.10196113586425781,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3.self_attn"
+    },
+    "41": {
+      "accepted": false,
+      "after": " 4, ",
+      "baseline": [
+        " 4, ",
+        " 4, ",
+        " 4, "
+      ],
+      "baseline_delta": [
+        0.0,
+        0.06868171691894531,
+        0.10588455200195312
+      ],
+      "baseline_stable": false,
+      "description": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
+      "effect": false,
+      "evidence": {
+        "inject": [
+          {
+            "calls": 1,
+            "changed": 1,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 41,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-41-inject",
+            "pending": false,
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn",
+            "steps": [
+              {
+                "before": [
+                  "b26a14a8a5eb1303102e8c1ae09b04261c9cde8fca679e3243a33d504c70a064",
+                  "af0c34daa454df1cec7200176a3b16f9b78395a6e90782bdd462f6263de33160",
+                  "b4281fe941bd0dc8dd4463acb41bbfaa961cf6c11a3e9c4df22547fac87fe980",
+                  "a8d7b39500e06e16fcfa23d67e47cabb7a878255371df9a5456af8f501e9a245"
+                ],
+                "changed": 1,
+                "mapping": [
+                  2373,
+                  2374
+                ],
+                "output": "e9d7acb31ec534a24a76900a4c012836652fba2aa22414cc1664f4af9eeb9b27",
+                "positions": [
+                  69,
+                  70
+                ],
+                "restored": [
+                  "b26a14a8a5eb1303102e8c1ae09b04261c9cde8fca679e3243a33d504c70a064",
+                  "af0c34daa454df1cec7200176a3b16f9b78395a6e90782bdd462f6263de33160",
+                  "b4281fe941bd0dc8dd4463acb41bbfaa961cf6c11a3e9c4df22547fac87fe980",
+                  "a8d7b39500e06e16fcfa23d67e47cabb7a878255371df9a5456af8f501e9a245"
+                ],
+                "selected": [
+                  68,
+                  69,
+                  70
+                ],
+                "slots": [
+                  2373,
+                  2374
+                ],
+                "source": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+                "written": [
+                  "b26a14a8a5eb1303102e8c1ae09b04261c9cde8fca679e3243a33d504c70a064",
+                  "af0c34daa454df1cec7200176a3b16f9b78395a6e90782bdd462f6263de33160",
+                  "b4281fe941bd0dc8dd4463acb41bbfaa961cf6c11a3e9c4df22547fac87fe980",
+                  "eff25289cb6f55d945238da635a90bf93310d1fd6411829264b3b83a804de237"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 1
+          },
+          {
+            "calls": 1,
+            "changed": 1,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 41,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-41-inject",
+            "pending": false,
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn",
+            "steps": [
+              {
+                "before": [
+                  "39420c9fa2505abef08ea6b705dbf14454d01abd6f6dbbd513c3d865c9a18ac3",
+                  "2f7b4a3bcd22242e939c855237f46ef2f6c7c1837cb3d3289ba0cb4b6d9313da",
+                  "187afc6cc937819620275f2b981adbb7f1d47a7ec55a1ec71dd327ce4fb98acb",
+                  "c983d2231e68f68d8b16c8ae119a7936caa0a253059b4e325c24b9b98c44e492"
+                ],
+                "changed": 1,
+                "mapping": [
+                  2373,
+                  2374
+                ],
+                "output": "2baf9afbe3afb9d62ea6dcb0953de6a933be1415acf2a593b699ab5228ebf542",
+                "positions": [
+                  69,
+                  70
+                ],
+                "restored": [
+                  "39420c9fa2505abef08ea6b705dbf14454d01abd6f6dbbd513c3d865c9a18ac3",
+                  "2f7b4a3bcd22242e939c855237f46ef2f6c7c1837cb3d3289ba0cb4b6d9313da",
+                  "187afc6cc937819620275f2b981adbb7f1d47a7ec55a1ec71dd327ce4fb98acb",
+                  "c983d2231e68f68d8b16c8ae119a7936caa0a253059b4e325c24b9b98c44e492"
+                ],
+                "selected": [
+                  68,
+                  69,
+                  70
+                ],
+                "slots": [
+                  2373,
+                  2374
+                ],
+                "source": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+                "written": [
+                  "39420c9fa2505abef08ea6b705dbf14454d01abd6f6dbbd513c3d865c9a18ac3",
+                  "2f7b4a3bcd22242e939c855237f46ef2f6c7c1837cb3d3289ba0cb4b6d9313da",
+                  "187afc6cc937819620275f2b981adbb7f1d47a7ec55a1ec71dd327ce4fb98acb",
+                  "7d47fbf6d36f8da43a8ec35ebd113e80a0896ff29230a4e41aa7b8d371174224"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 1
+          }
+        ],
+        "observe": [
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 41,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-41-observe",
+            "pending": false,
+            "pid": 275,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn",
+            "steps": [
+              {
+                "before": [
+                  "852e4f365fa72b5aea7cc0fa68e95bf538c8b884e1d7405d1774b80535707cf2",
+                  "649eb4a84f43f26b091f7323dbfc3125c20dda5de3a745cb5a5deca21296e7ec",
+                  "8c1b2bd6a2c446f97ed3b47b1e8bbfff4e65e44ea688deb0e2f7e534a791fcb2",
+                  "b24a9d8d97213d4ee8e3873755d008530e897959c69d8d1058c34d5059b6f9c5"
+                ],
+                "changed": 0,
+                "mapping": [
+                  2373,
+                  2374
+                ],
+                "output": "b0642687f687315c802d124b8fe6fa7f2fc74702f69e5e81117ce1eff78db368",
+                "positions": [
+                  69,
+                  70
+                ],
+                "restored": [
+                  "852e4f365fa72b5aea7cc0fa68e95bf538c8b884e1d7405d1774b80535707cf2",
+                  "649eb4a84f43f26b091f7323dbfc3125c20dda5de3a745cb5a5deca21296e7ec",
+                  "8c1b2bd6a2c446f97ed3b47b1e8bbfff4e65e44ea688deb0e2f7e534a791fcb2",
+                  "b24a9d8d97213d4ee8e3873755d008530e897959c69d8d1058c34d5059b6f9c5"
+                ],
+                "selected": [
+                  68,
+                  69,
+                  70
+                ],
+                "slots": [
+                  2373,
+                  2374
+                ],
+                "source": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+                "written": [
+                  "852e4f365fa72b5aea7cc0fa68e95bf538c8b884e1d7405d1774b80535707cf2",
+                  "649eb4a84f43f26b091f7323dbfc3125c20dda5de3a745cb5a5deca21296e7ec",
+                  "8c1b2bd6a2c446f97ed3b47b1e8bbfff4e65e44ea688deb0e2f7e534a791fcb2",
+                  "b24a9d8d97213d4ee8e3873755d008530e897959c69d8d1058c34d5059b6f9c5"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 41,
+            "owner": "dcat-blue-1214-q4-qfollow-r3-41-observe",
+            "pending": false,
+            "pid": 276,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "language_model.model.layers.3.self_attn",
+            "steps": [
+              {
+                "before": [
+                  "67fcb108eb50638fbfb0473956f4c200f0013d087740f2feb4be6f63c52cfa29",
+                  "acf60a0566425c5e4be53c6c8a43736dbaef216c5b1c06a0b8f848c6ea153701",
+                  "d70619dd2e99aa228bedcc7a084fa49b83cd77817fc7616c55a1bf518075b51e",
+                  "54f87698ca0a1254ab05c4ab3f3247e8e014492f2b85717977ad1ebb09e4d778"
+                ],
+                "changed": 0,
+                "mapping": [
+                  2373,
+                  2374
+                ],
+                "output": "395318338d81b95a5383a61885669de7b482c919c8fa6a56a62509a71265b374",
+                "positions": [
+                  69,
+                  70
+                ],
+                "restored": [
+                  "67fcb108eb50638fbfb0473956f4c200f0013d087740f2feb4be6f63c52cfa29",
+                  "acf60a0566425c5e4be53c6c8a43736dbaef216c5b1c06a0b8f848c6ea153701",
+                  "d70619dd2e99aa228bedcc7a084fa49b83cd77817fc7616c55a1bf518075b51e",
+                  "54f87698ca0a1254ab05c4ab3f3247e8e014492f2b85717977ad1ebb09e4d778"
+                ],
+                "selected": [
+                  68,
+                  69,
+                  70
+                ],
+                "slots": [
+                  2373,
+                  2374
+                ],
+                "source": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+                "written": [
+                  "67fcb108eb50638fbfb0473956f4c200f0013d087740f2feb4be6f63c52cfa29",
+                  "acf60a0566425c5e4be53c6c8a43736dbaef216c5b1c06a0b8f848c6ea153701",
+                  "d70619dd2e99aa228bedcc7a084fa49b83cd77817fc7616c55a1bf518075b51e",
+                  "54f87698ca0a1254ab05c4ab3f3247e8e014492f2b85717977ad1ebb09e4d778"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact": false,
+      "fault": " 4, ",
+      "fault_delta": 0.17687416076660156,
+      "gap": "效果或恢复未证实",
+      "health_delta": 0.08815193176269531,
+      "local_route_effect": false,
+      "next": "检查原始算子和对照输出",
+      "site": "language_model.model.layers.3.self_attn"
+    }
+  },
+  "site": "language_model.model.layers.3.self_attn.qkv_proj",
+  "state": {
+    "closed": true,
+    "elapsed": 711.8081628299551,
+    "phase": "FINISHED"
+  },
+  "window": "dcat-blue-1214-q4-qfollow-r3"
+}

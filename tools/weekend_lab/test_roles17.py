@@ -248,3 +248,14 @@ class Roles(unittest.TestCase):
         self.assertEqual(len(set(json.loads(files['request.json'])['prompt'])),8)
         for k,b in files.items():
             if k.endswith('.py'):compile(b,k,'exec')
+
+    def test_api_order_and_rank_join(self):
+        from review_qbatch17 import choices,join
+        items=[dict(index=i,token_ids=[1]*4,logprobs=dict(token_logprobs=[0]*4)) for i in reversed(range(8))]
+        self.assertEqual(choices({'choices':items})[0]['index'],0)
+        items[0]['index']=0
+        with self.assertRaises(AssertionError):choices({'choices':items})
+        frame=dict(ids=['cmpl-abc-6-a501','cmpl-abc-3-001a'],ranges={'cmpl-abc-6-a501':[0,4],'cmpl-abc-3-001a':[4,5]},count=5)
+        self.assertEqual(join(frame,'cmpl-abc'),[6,3])
+        with self.assertRaises(ValueError):join(frame,'cmpl-def')
+        with self.assertRaises(AssertionError):join(dict(frame,count=6),'cmpl-abc')
