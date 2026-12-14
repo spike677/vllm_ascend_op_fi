@@ -1,0 +1,98 @@
+{
+  "completed": false,
+  "failure": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-v4-increment-r1/run_window.py\", line 77, in main\n    run();state='FINISHED'\n    ^^^^^\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-v4-increment-r1/run_window.py\", line 38, in run\n    series(call,save,'v4','micro41',2)\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-v4-increment-r1/run17.py\", line 50, in run\n    rpc('identity')\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-v4-increment-r1/run17.py\", line 36, in rpc\n    require(x.get('ok') is True,str(x))\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-v4-increment-r1/rules17.py\", line 6, in require\n    if not ok:raise RuntimeError(msg)\n              ^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: {'rank': 0, 'pid': 209, 'op': 'identity', 'session': 'a480abc8853d90fefae2d59cf55bb515', 'ok': False, 'error': 'ModuleNotFoundError(\"No module named \\'trial_worker41\\'\")', 'traceback': 'Traceback (most recent call last):\\n  File \"/evidence/increment_worker.py\", line 81, in incremental17\\n    import trial_worker,trial_worker41\\nModuleNotFoundError: No module named \\'trial_worker41\\'\\n', 'first_operation': ['/evidence/increment_worker.py', 81, 'incremental17', 'import trial_worker,trial_worker41']}\n",
+  "layout17": [
+    {
+      "ok": true,
+      "operation": "ND allocation"
+    },
+    {
+      "ok": true,
+      "operation": "npu_format_cast(ND,29)"
+    },
+    {
+      "ok": true,
+      "operation": "snapshot"
+    },
+    {
+      "ok": true,
+      "operation": "row npu_format_cast NZ to ND"
+    },
+    {
+      "ok": true,
+      "operation": "row logical zero"
+    },
+    {
+      "ok": true,
+      "operation": "row convert to NZ"
+    },
+    {
+      "before": "f3d2f2cc63af5ce20b5e9540c2611ca7454ec7461ac89cc25ba76d9c47410b1a",
+      "updated": "cd760167acfa49b6317be9ace163a8f8a98bb1aacd28411868861fe9e5bf01a0"
+    },
+    {
+      "ok": true,
+      "operation": "row original storage copy"
+    },
+    {
+      "ok": true,
+      "operation": "row logical readback"
+    },
+    {
+      "verified": "row"
+    },
+    {
+      "region": "row",
+      "restore": {
+        "before_sha256": "f3d2f2cc63af5ce20b5e9540c2611ca7454ec7461ac89cc25ba76d9c47410b1a",
+        "bytes": 5242880,
+        "restored_sha256": "f3d2f2cc63af5ce20b5e9540c2611ca7454ec7461ac89cc25ba76d9c47410b1a"
+      }
+    },
+    {
+      "ok": true,
+      "operation": "slot npu_format_cast NZ to ND"
+    },
+    {
+      "ok": true,
+      "operation": "slot logical zero"
+    },
+    {
+      "ok": true,
+      "operation": "slot convert to NZ"
+    },
+    {
+      "before": "f3d2f2cc63af5ce20b5e9540c2611ca7454ec7461ac89cc25ba76d9c47410b1a",
+      "updated": "c4c13750e1c736af61a21c6ce1f3053db21921a115de7d184ca440902e257da2"
+    },
+    {
+      "ok": true,
+      "operation": "slot original storage copy"
+    },
+    {
+      "ok": true,
+      "operation": "slot logical readback"
+    },
+    {
+      "verified": "slot"
+    },
+    {
+      "region": "slot",
+      "restore": {
+        "before_sha256": "f3d2f2cc63af5ce20b5e9540c2611ca7454ec7461ac89cc25ba76d9c47410b1a",
+        "bytes": 5242880,
+        "restored_sha256": "f3d2f2cc63af5ce20b5e9540c2611ca7454ec7461ac89cc25ba76d9c47410b1a"
+      }
+    }
+  ],
+  "manifest": "19035cd80a95fb768aeae12ee276c4c659258c590ea48049172cad59832e6813",
+  "name": "dcat-blue-1214-v4-increment-r1",
+  "qualification_granted": false,
+  "rows": {},
+  "scope": "TP2 EP2 dummy incremental",
+  "state": {
+    "closed": true,
+    "elapsed": 152.43002595100552,
+    "phase": "FAILED"
+  }
+}

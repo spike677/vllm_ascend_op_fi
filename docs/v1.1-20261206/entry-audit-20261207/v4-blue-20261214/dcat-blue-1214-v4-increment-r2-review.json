@@ -1,0 +1,2782 @@
+{
+  "completed": true,
+  "manifest": "f662e1e35c95a725c741103a03a151c11a9507c6b91e798b707ac77fa1048836",
+  "name": "dcat-blue-1214-v4-increment-r2",
+  "qualification_granted": false,
+  "rows": {
+    "2": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "bytes_check": [
+            {
+              "before_sha256": "080acf35a507ac9849cfcba47dc2ad83e01b75663a516279c8b9d243b719643e",
+              "bytes": 16777216,
+              "restored_sha256": "080acf35a507ac9849cfcba47dc2ad83e01b75663a516279c8b9d243b719643e"
+            }
+          ],
+          "calls": 1,
+          "changed": 16777216,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "mode": 2,
+          "owner": "2b34c486e23d0fd4217ea128d4414e90",
+          "phase": "inject",
+          "pid": 175,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "scale": [
+            4096
+          ],
+          "site": "model.layers.0.self_attn.wo_b.weight",
+          "tp": [
+            0,
+            1
+          ],
+          "weight": [
+            4096,
+            4096
+          ],
+          "writes": 1
+        },
+        {
+          "bytes_check": [
+            {
+              "before_sha256": "080acf35a507ac9849cfcba47dc2ad83e01b75663a516279c8b9d243b719643e",
+              "bytes": 16777216,
+              "restored_sha256": "080acf35a507ac9849cfcba47dc2ad83e01b75663a516279c8b9d243b719643e"
+            }
+          ],
+          "calls": 1,
+          "changed": 16777216,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "mode": 2,
+          "owner": "2b34c486e23d0fd4217ea128d4414e90",
+          "phase": "inject",
+          "pid": 211,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "scale": [
+            4096
+          ],
+          "site": "model.layers.0.self_attn.wo_b.weight",
+          "tp": [
+            0,
+            1
+          ],
+          "weight": [
+            4096,
+            4096
+          ],
+          "writes": 1
+        }
+      ],
+      "fault": 14316,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 2,
+      "site": {
+        "cls": "AscendRowParallelLinear",
+        "component": "output",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          4096,
+          4096
+        ],
+        "site": "model.layers.0.self_attn.wo_b"
+      },
+      "variant": "b3.row2.weight_requant"
+    },
+    "7": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "changed": 519271,
+          "consumers": [
+            "_C_ascend::npu_hc_post"
+          ],
+          "failed": 0,
+          "name": "b3.row7.mlp_contribution_loss",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": false,
+              "op": "aten::unsqueeze",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "_C_ascend::npu_hc_post",
+              "relative": 0,
+              "shape": [
+                1,
+                64,
+                4096
+              ],
+              "stride": [
+                262144,
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.mlp",
+          "writes": 1
+        },
+        {
+          "changed": 519271,
+          "consumers": [
+            "_C_ascend::npu_hc_post"
+          ],
+          "failed": 0,
+          "name": "b3.row7.mlp_contribution_loss",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": false,
+              "op": "aten::unsqueeze",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "_C_ascend::npu_hc_post",
+              "relative": 0,
+              "shape": [
+                1,
+                64,
+                4096
+              ],
+              "stride": [
+                262144,
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.mlp",
+          "writes": 1
+        }
+      ],
+      "fault": 14316,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 7,
+      "site": {
+        "cls": "DeepseekV4MoE",
+        "component": "mlp",
+        "dtype": null,
+        "format": null,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.models.deepseek_v4.model",
+        "quant": "NoneType",
+        "shape": null,
+        "site": "model.layers.0.mlp"
+      },
+      "variant": "b3.row7.mlp_contribution_loss"
+    },
+    "9": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "changed": 262114,
+          "consumers": [
+            "npu::npu_quant_matmul"
+          ],
+          "failed": 0,
+          "name": "b3.row9.quant_saturation",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "npu::npu_quant_matmul",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "projection_calls": [
+            1
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.self_attn.wo_b",
+          "writes": 1
+        },
+        {
+          "changed": 262114,
+          "consumers": [
+            "npu::npu_quant_matmul"
+          ],
+          "failed": 0,
+          "name": "b3.row9.quant_saturation",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "npu::npu_quant_matmul",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "projection_calls": [
+            1
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.self_attn.wo_b",
+          "writes": 1
+        }
+      ],
+      "fault": 14316,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 9,
+      "site": {
+        "cls": "AscendRowParallelLinear",
+        "component": "output",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          4096,
+          4096
+        ],
+        "site": "model.layers.0.self_attn.wo_b"
+      },
+      "variant": "b3.row9.quant_saturation"
+    },
+    "10": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "changed": 64,
+          "consumers": [
+            "npu::npu_quant_matmul"
+          ],
+          "failed": 0,
+          "name": "b3.row10.scale_overestimate",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "npu::npu_quant_matmul",
+              "relative": 0,
+              "shape": [
+                64
+              ],
+              "stride": [
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "projection_calls": [
+            1
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.self_attn.wo_b",
+          "writes": 1
+        },
+        {
+          "changed": 64,
+          "consumers": [
+            "npu::npu_quant_matmul"
+          ],
+          "failed": 0,
+          "name": "b3.row10.scale_overestimate",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "npu::npu_quant_matmul",
+              "relative": 0,
+              "shape": [
+                64
+              ],
+              "stride": [
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "projection_calls": [
+            1
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.self_attn.wo_b",
+          "writes": 1
+        }
+      ],
+      "fault": 14316,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 10,
+      "site": {
+        "cls": "AscendRowParallelLinear",
+        "component": "output",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          4096,
+          4096
+        ],
+        "site": "model.layers.0.self_attn.wo_b"
+      },
+      "variant": "b3.row10.scale_overestimate"
+    },
+    "11": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "changed": 262114,
+          "consumers": [
+            "npu::npu_quant_matmul"
+          ],
+          "failed": 0,
+          "name": "b3.row11.activation_requant",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "npu::npu_quant_matmul",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "projection_calls": [
+            1
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.self_attn.wo_b",
+          "writes": 1
+        },
+        {
+          "changed": 262114,
+          "consumers": [
+            "npu::npu_quant_matmul"
+          ],
+          "failed": 0,
+          "name": "b3.row11.activation_requant",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "npu::npu_quant_matmul",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "projection_calls": [
+            1
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.self_attn.wo_b",
+          "writes": 1
+        }
+      ],
+      "fault": 14316,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 11,
+      "site": {
+        "cls": "AscendRowParallelLinear",
+        "component": "output",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          4096,
+          4096
+        ],
+        "site": "model.layers.0.self_attn.wo_b"
+      },
+      "variant": "b3.row11.activation_requant"
+    },
+    "12": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "changed": 24143,
+          "consumers": [
+            "aten::linear"
+          ],
+          "failed": 0,
+          "name": "b3.row12.vocabulary_collapse",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "aten::linear",
+              "relative": -81920,
+              "shape": [
+                64640,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "owned_tokens": [
+            10,
+            11,
+            12
+          ],
+          "reads": 1,
+          "restored": true,
+          "restored_bytes": [
+            "4927b3cc231ee8f7b0920c12ab58c2d8c7be8081bdb9d02e632b3a0d4779ff6b",
+            "4927b3cc231ee8f7b0920c12ab58c2d8c7be8081bdb9d02e632b3a0d4779ff6b"
+          ],
+          "site": "lm_head.weight",
+          "vocab_range": [
+            0,
+            64640
+          ],
+          "writes": 1
+        },
+        {
+          "changed": 0,
+          "consumers": [],
+          "failed": 0,
+          "name": "b3.row12.vocabulary_collapse",
+          "non_owner": true,
+          "reads": 0,
+          "restored": true,
+          "site": "lm_head.weight",
+          "vocab_range": [
+            64640,
+            129280
+          ],
+          "writes": 0
+        }
+      ],
+      "fault": 14316,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 12,
+      "site": {
+        "cls": "AscendParallelLMHead",
+        "component": "head",
+        "dtype": "bfloat16",
+        "format": 2,
+        "kind": "global",
+        "layer": -1,
+        "module": "vllm_ascend.ops.vocab_parallel_embedding",
+        "quant": "UnquantizedEmbeddingMethod",
+        "shape": [
+          64640,
+          4096
+        ],
+        "site": "lm_head"
+      },
+      "variant": "b3.row12.vocabulary_collapse"
+    },
+    "18": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "changed": 258135,
+          "consumers": [
+            "vllm::dsa_forward"
+          ],
+          "failed": 0,
+          "name": "b3.row18.norm_output",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "vllm::dsa_forward",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.input_layernorm",
+          "writes": 1
+        },
+        {
+          "changed": 258135,
+          "consumers": [
+            "vllm::dsa_forward"
+          ],
+          "failed": 0,
+          "name": "b3.row18.norm_output",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "vllm::dsa_forward",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.input_layernorm",
+          "writes": 1
+        }
+      ],
+      "fault": 14316,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 18,
+      "site": {
+        "cls": "AscendRMSNorm",
+        "component": "norm",
+        "dtype": "bfloat16",
+        "format": 2,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.ops.layernorm",
+        "quant": "NoneType",
+        "shape": [
+          4096
+        ],
+        "site": "model.layers.0.input_layernorm"
+      },
+      "variant": "b3.row18.norm_output"
+    },
+    "19": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "boundary": [
+            "all_gather"
+          ],
+          "changed": 120289,
+          "consumers": [
+            "vllm::all_gather"
+          ],
+          "failed": 0,
+          "name": "b3.row19.accumulation_precision",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "vllm::all_gather",
+              "relative": 0,
+              "shape": [
+                1,
+                64640
+              ],
+              "stride": [
+                64640,
+                1
+              ],
+              "write": 1
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "vllm::all_gather",
+              "relative": 0,
+              "shape": [
+                1,
+                64640
+              ],
+              "stride": [
+                64640,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "lm_head.weight",
+          "writes": 1
+        },
+        {
+          "boundary": [
+            "all_gather"
+          ],
+          "changed": 120289,
+          "consumers": [
+            "vllm::all_gather"
+          ],
+          "failed": 0,
+          "name": "b3.row19.accumulation_precision",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "vllm::all_gather",
+              "relative": 0,
+              "shape": [
+                1,
+                64640
+              ],
+              "stride": [
+                64640,
+                1
+              ],
+              "write": 1
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "vllm::all_gather",
+              "relative": 0,
+              "shape": [
+                1,
+                64640
+              ],
+              "stride": [
+                64640,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "lm_head.weight",
+          "writes": 1
+        }
+      ],
+      "fault": 564,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 19,
+      "site": {
+        "cls": "AscendParallelLMHead",
+        "component": "head",
+        "dtype": "bfloat16",
+        "format": 2,
+        "kind": "global",
+        "layer": -1,
+        "module": "vllm_ascend.ops.vocab_parallel_embedding",
+        "quant": "UnquantizedEmbeddingMethod",
+        "shape": [
+          64640,
+          4096
+        ],
+        "site": "lm_head"
+      },
+      "variant": "b3.row19.accumulation_precision"
+    },
+    "21": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "bytes_check": [
+            {
+              "before_sha256": "526e39060e647253ac7116d8402bc453f70cc435ef875b6323fd20c4789e7dc2",
+              "bytes": 8192,
+              "restored_sha256": "526e39060e647253ac7116d8402bc453f70cc435ef875b6323fd20c4789e7dc2"
+            },
+            {
+              "before_sha256": "893d5ebca8f428b03bf33d72383927bf926c4abf102adc287357f1af0c7ba345",
+              "bytes": 16384,
+              "restored_sha256": "893d5ebca8f428b03bf33d72383927bf926c4abf102adc287357f1af0c7ba345"
+            }
+          ],
+          "calls": 1,
+          "changed": 8192,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "mode": 21,
+          "owner": "f07c6972bde3404d96f47bb9a302ac83",
+          "phase": "inject",
+          "pid": 175,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "scale": [
+            4096
+          ],
+          "site": "model.layers.0.self_attn.wo_b.weight_scale",
+          "tp": [
+            0,
+            1
+          ],
+          "weight": [
+            4096,
+            4096
+          ],
+          "writes": 1
+        },
+        {
+          "bytes_check": [
+            {
+              "before_sha256": "526e39060e647253ac7116d8402bc453f70cc435ef875b6323fd20c4789e7dc2",
+              "bytes": 8192,
+              "restored_sha256": "526e39060e647253ac7116d8402bc453f70cc435ef875b6323fd20c4789e7dc2"
+            },
+            {
+              "before_sha256": "893d5ebca8f428b03bf33d72383927bf926c4abf102adc287357f1af0c7ba345",
+              "bytes": 16384,
+              "restored_sha256": "893d5ebca8f428b03bf33d72383927bf926c4abf102adc287357f1af0c7ba345"
+            }
+          ],
+          "calls": 1,
+          "changed": 8192,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "mode": 21,
+          "owner": "f07c6972bde3404d96f47bb9a302ac83",
+          "phase": "inject",
+          "pid": 211,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "scale": [
+            4096
+          ],
+          "site": "model.layers.0.self_attn.wo_b.weight_scale",
+          "tp": [
+            0,
+            1
+          ],
+          "weight": [
+            4096,
+            4096
+          ],
+          "writes": 1
+        }
+      ],
+      "fault": 14316,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 21,
+      "site": {
+        "cls": "AscendRowParallelLinear",
+        "component": "output",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          4096,
+          4096
+        ],
+        "site": "model.layers.0.self_attn.wo_b"
+      },
+      "variant": "b3.row21.weight_scale_corruption"
+    },
+    "23": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "action": "inject",
+          "calls": 1,
+          "changed": 1,
+          "consumer_finite": false,
+          "consumer_inf": true,
+          "consumers": [
+            "aten::_foreach_add"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "failed": 0,
+          "matched": 1,
+          "name": "b3.row23.nonfinite_projection",
+          "observed": [
+            "vllm::maybe_all_reduce_shared_expert",
+            "aten::_foreach_add"
+          ],
+          "opened": true,
+          "original_finite": true,
+          "owner": "6c49a674acc75bad4652590d7b6375f8",
+          "pid": 175,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "scale": [
+            4096
+          ],
+          "shapes": [
+            [
+              64,
+              4096
+            ]
+          ],
+          "site": "model.layers.3.mlp.shared_experts.down_proj",
+          "tp": [
+            0,
+            1
+          ],
+          "weight": [
+            1024,
+            4096
+          ],
+          "writes": 1,
+          "written_inf": true
+        },
+        {
+          "action": "inject",
+          "calls": 1,
+          "changed": 1,
+          "consumer_finite": false,
+          "consumer_inf": true,
+          "consumers": [
+            "aten::_foreach_add"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "failed": 0,
+          "matched": 1,
+          "name": "b3.row23.nonfinite_projection",
+          "observed": [
+            "vllm::maybe_all_reduce_shared_expert",
+            "aten::_foreach_add"
+          ],
+          "opened": true,
+          "original_finite": true,
+          "owner": "6c49a674acc75bad4652590d7b6375f8",
+          "pid": 211,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "scale": [
+            4096
+          ],
+          "shapes": [
+            [
+              64,
+              4096
+            ]
+          ],
+          "site": "model.layers.3.mlp.shared_experts.down_proj",
+          "tp": [
+            0,
+            1
+          ],
+          "weight": [
+            1024,
+            4096
+          ],
+          "writes": 1,
+          "written_inf": true
+        }
+      ],
+      "fault": 0,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 23,
+      "site": {
+        "cls": "AscendRowParallelLinear",
+        "component": "shared",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "nonhash",
+        "layer": 3,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          1024,
+          4096
+        ],
+        "site": "model.layers.3.mlp.shared_experts.down_proj"
+      },
+      "variant": "b3.row23.nonfinite_projection"
+    },
+    "24": {
+      "after": 119799,
+      "before": 119799,
+      "counts": [
+        {
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 64640,
+          "consumers": [
+            "aten::div_"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "mode": 24,
+          "owner": "6718f74275c1913ad1d28d09b8e470b0",
+          "phase": "inject",
+          "pid": 175,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "site": "random_sample.exponential_noise",
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 1
+        },
+        {
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 64640,
+          "consumers": [
+            "aten::div_"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "mode": 24,
+          "owner": "6718f74275c1913ad1d28d09b8e470b0",
+          "phase": "inject",
+          "pid": 211,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "site": "random_sample.exponential_noise",
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 1
+        }
+      ],
+      "fault": 99246,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 1
+      },
+      "row": 24,
+      "site": {
+        "cls": "random_sample",
+        "component": "sampler",
+        "dtype": "float32",
+        "format": null,
+        "kind": "global",
+        "layer": -1,
+        "module": "vllm_ascend.sample.sampler",
+        "quant": "NoneType",
+        "site": "@random_sample"
+      },
+      "variant": "b3.row24.sampling_noise_bias"
+    },
+    "30": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "changed": 516270,
+          "consumers": [
+            "vllm::dsa_forward"
+          ],
+          "failed": 0,
+          "name": "b3.row30.norm_variance_under",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "vllm::dsa_forward",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.input_layernorm",
+          "writes": 1
+        },
+        {
+          "changed": 516270,
+          "consumers": [
+            "vllm::dsa_forward"
+          ],
+          "failed": 0,
+          "name": "b3.row30.norm_variance_under",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "vllm::dsa_forward",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.input_layernorm",
+          "writes": 1
+        }
+      ],
+      "fault": 14316,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 30,
+      "site": {
+        "cls": "AscendRMSNorm",
+        "component": "norm",
+        "dtype": "bfloat16",
+        "format": 2,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.ops.layernorm",
+        "quant": "NoneType",
+        "shape": [
+          4096
+        ],
+        "site": "model.layers.0.input_layernorm"
+      },
+      "variant": "b3.row30.norm_variance_under"
+    },
+    "31": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "changed": 64,
+          "consumers": [
+            "npu::npu_quant_matmul"
+          ],
+          "failed": 0,
+          "name": "b3.row31.scale_transfer_corruption",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "npu::npu_quant_matmul",
+              "relative": 0,
+              "shape": [
+                64
+              ],
+              "stride": [
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "projection_calls": [
+            1
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.self_attn.wo_b",
+          "writes": 1
+        },
+        {
+          "changed": 64,
+          "consumers": [
+            "npu::npu_quant_matmul"
+          ],
+          "failed": 0,
+          "name": "b3.row31.scale_transfer_corruption",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "npu::npu_quant_matmul",
+              "relative": 0,
+              "shape": [
+                64
+              ],
+              "stride": [
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "projection_calls": [
+            1
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.self_attn.wo_b",
+          "writes": 1
+        }
+      ],
+      "fault": 14316,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 31,
+      "site": {
+        "cls": "AscendRowParallelLinear",
+        "component": "output",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          4096,
+          4096
+        ],
+        "site": "model.layers.0.self_attn.wo_b"
+      },
+      "variant": "b3.row31.scale_transfer_corruption"
+    },
+    "37": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "changed": 257130,
+          "consumers": [
+            "npu::npu_quant_matmul"
+          ],
+          "failed": 0,
+          "name": "b3.row37.rounding_bias",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "npu::npu_quant_matmul",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "projection_calls": [
+            1
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.self_attn.wo_b",
+          "writes": 1
+        },
+        {
+          "changed": 257130,
+          "consumers": [
+            "npu::npu_quant_matmul"
+          ],
+          "failed": 0,
+          "name": "b3.row37.rounding_bias",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "npu::npu_quant_matmul",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            }
+          ],
+          "projection_calls": [
+            1
+          ],
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.0.self_attn.wo_b",
+          "writes": 1
+        }
+      ],
+      "fault": 14316,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 37,
+      "site": {
+        "cls": "AscendRowParallelLinear",
+        "component": "output",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          4096,
+          4096
+        ],
+        "site": "model.layers.0.self_attn.wo_b"
+      },
+      "variant": "b3.row37.rounding_bias"
+    },
+    "38": {
+      "after": 14316,
+      "before": 14316,
+      "counts": [
+        {
+          "boundary": [
+            "all_reduce",
+            "all_reduce",
+            "all_reduce",
+            "all_reduce",
+            "all_reduce",
+            "all_reduce",
+            "all_reduce",
+            "all_reduce"
+          ],
+          "changed": 3771691,
+          "consumers": [
+            "c10d::allreduce_",
+            "c10d::allreduce_",
+            "c10d::allreduce_",
+            "c10d::allreduce_",
+            "c10d::allreduce_",
+            "c10d::allreduce_",
+            "c10d::allreduce_",
+            "c10d::allreduce_"
+          ],
+          "failed": 0,
+          "name": "b3.row38.communication_quant.entry",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 2
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 3
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 4
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 5
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 6
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 7
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 8
+            }
+          ],
+          "reads": 8,
+          "restored": true,
+          "site": "@tp.all_reduce",
+          "writes": 8
+        },
+        {
+          "boundary": [
+            "all_reduce",
+            "all_reduce",
+            "all_reduce",
+            "all_reduce",
+            "all_reduce",
+            "all_reduce",
+            "all_reduce",
+            "all_reduce"
+          ],
+          "changed": 3771691,
+          "consumers": [
+            "c10d::allreduce_",
+            "c10d::allreduce_",
+            "c10d::allreduce_",
+            "c10d::allreduce_",
+            "c10d::allreduce_",
+            "c10d::allreduce_",
+            "c10d::allreduce_",
+            "c10d::allreduce_"
+          ],
+          "failed": 0,
+          "name": "b3.row38.communication_quant.entry",
+          "overlaps": [
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 1
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 2
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 3
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 4
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 5
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 6
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 7
+            },
+            {
+              "matched": true,
+              "numeric": true,
+              "op": "c10d::allreduce_",
+              "relative": 0,
+              "shape": [
+                64,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "write": 8
+            }
+          ],
+          "reads": 8,
+          "restored": true,
+          "site": "@tp.all_reduce",
+          "writes": 8
+        }
+      ],
+      "fault": 14316,
+      "manifest": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+      "model": "v4",
+      "qualification_granted": false,
+      "request": {
+        "ignore_eos": true,
+        "max_tokens": 1,
+        "prompt": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93
+        ],
+        "return_token_ids": true,
+        "seed": 42,
+        "temperature": 0
+      },
+      "row": 38,
+      "site": {
+        "cls": "tp.all_reduce",
+        "component": "group",
+        "dtype": "bfloat16",
+        "format": null,
+        "kind": "global",
+        "layer": -1,
+        "module": "vllm.distributed.parallel_state",
+        "quant": "NoneType",
+        "site": "@tp.all_reduce"
+      },
+      "variant": "b3.row38.communication_quant.entry"
+    }
+  },
+  "scope": "TP2 EP2 dummy incremental",
+  "state": {
+    "closed": true,
+    "elapsed": 203.28465119597968,
+    "phase": "FINISHED"
+  }
+}
