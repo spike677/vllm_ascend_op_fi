@@ -1,0 +1,54 @@
+"""Classify evidence at the granularity of an actual archived attempt."""
+from collections import defaultdict
+import re
+
+def valid(t,name):
+    if not t.get('passed') or t.get('missing') or t.get('audit_only'):return False
+    receipts=t.get('dcat_receipts',{})
+    if set(receipts)!={'inject','query','clean'}:return False
+    if not all(re.fullmatch('[a-f0-9]{64}',x or '') for x in [*receipts.values(),t.get('evidence')]):return False
+    workers=t['workers']
+    if sorted(w['rank'] for w in workers)!=[0,1]:return False
+    owners=0
+    for w in workers:
+        if not (w['restored'] and w.get('opened') and not w['failed'] and w['name']==name
+                and w['site']==t['site'] and w['reads']==w['writes']):return False
+        if w.get('non_owner'):
+            if name!='b3.row12.vocabulary_collapse' or w['writes'] or w['changed'] or w['vocab_start']<=12:return False
+        elif w['writes']>0 and w['changed']>0:owners+=1
+        else:return False
+    return owners>0
+
+
+def summarize(ledger):
+    successes=defaultdict(set)
+    failures=defaultdict(list)
+    for r in ledger['records']:
+        name=r['mechanism']
+        key=r['slot'],name
+        if r['stale'] or ledger['slots'].get(key[0])!=r['deployment_sha256']:continue
+        for t in r['attempts']:
+            if t.get('audit_only'):continue
+            if valid(t,name) and r['verification']=='小样实测':
+                successes[key].add(t['site'])
+            else:
+                failures[key].append(dict(window=t.get('window'),site=t['site'],evidence=t.get('evidence'),
+                   phase='试注入或证据复核',reason=t.get('missing') or '缺写入、消费、恢复或入口证明'))
+    return {k:len(v) for k,v in successes.items()},failures
+
+
+def incidents(ledger):
+    rows=[dict(model=f['model'],stage=f['stage'],reason=f['raw_text'],archive=f['window'],
+            sha256=f['evidence_sha256']) for f in ledger['failures']]
+    for r in ledger['records']:
+        for t in r['attempts']:
+            for w in t.get('workers',[]):
+                if not w.get('analysis_code'):continue
+                rows.append(dict(model=r['slot'],name=r['mechanism'],stale=r['stale'],rank=w['rank'],
+                   stage=w['stage'],reason=w['raw_text'] or w['analysis_code'],archive=t.get('window'),
+                   sha256=t['evidence']))
+    for i,h in enumerate(['338ffbaff48de03b84e82b08007257b9576d04b8a0a85a2a66be7315047c797f',
+                           '24c0d50032faa8845fc317fd837483e6fc90cb914ad7319b9717af5d42b69087'],1):
+        rows.append(dict(model='q4',stage='观测前启动',reason='外部定向 SIGKILL，未判定适配结果',
+                         archive='dcat-blue-1214-q4-survey-r'+str(i),sha256=h))
+    return rows

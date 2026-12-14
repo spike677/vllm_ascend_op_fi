@@ -174,12 +174,23 @@ def main(argv=None):
     except ValueError as error:
         result=dict(exit_code=4,code=str(error),state_unchanged=True)
     else:
-        try:result=execute(routed,lambda action,payload:call(base,action,payload))
+        config=os.environ.get('DCAT_CAPABILITY_DEPLOYMENT')
+        try:
+            if config and values.verb in ('list','show'):
+                from .position_view import view
+                result=view(config,values.name,values.row)
+            else:result=execute(routed,lambda action,payload:call(base,action,payload))
+        except (KeyError,ValueError,OSError) as error:
+            if config and values.verb in ('list','show'):
+                result=dict(exit_code=4,code=str(error))
+            else:result=dict(exit_code=5,code=str(error),control_transport_error=True)
         except Exception as error:result=dict(exit_code=5,code=str(error),control_transport_error=True)
         result['public_name']=values.name
         result['source_metadata']=PUBLIC.get(values.name)
         if values.verb=='list':result['public_catalogue']={n:e for n,e in PUBLIC.items() if values.row is None or values.row in e['source_rows']}
-    try:result['ledger_view']=record_result(values,result)
+    try:
+        if not (os.environ.get('DCAT_CAPABILITY_DEPLOYMENT') and values.verb in ('list','show')):
+            result['ledger_view']=record_result(values,result)
     except (OSError,KeyError,TypeError,ValueError) as exc:
         result['ledger_error']=str(exc)
         if values.verb in ('list','show') and not result['exit_code']:

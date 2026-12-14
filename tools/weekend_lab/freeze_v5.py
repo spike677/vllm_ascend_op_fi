@@ -2,7 +2,7 @@
 from v4_1214 import ROOT,OUT,BASE,sha,pack,sys,json,D
 from collections import Counter
 sys.path.insert(0,str(ROOT))
-from dcatpfi_tools import position_matcher as matcher
+import replay_matcher_v51 as matcher
 
 def predict(model,stage):
     src=BASE/('dcat-blue-1214-'+model+'-discovery-r2')
@@ -17,9 +17,9 @@ def predict(model,stage):
     recipes=runpy.run_path(str(ROOT/'fault_injection/b3/entry_contract_catalog.py'))['REGISTRY']['recipes']
     assert sha(pack(recipes))==old['registry']
     cfg=matcher.profile(json.loads((src/'config.json').read_bytes()),json.loads((src/'launch.json').read_bytes()))
-    rows=matcher.match(recipes,workers,2,cfg,stage)
+    rows=matcher.match(recipes,workers,len(workers[0]['geometry']['tp']),cfg,stage)
     return dict(model=model,discovery=old['discovery'],stage=stage,profile=cfg,
-                matcher=sha((ROOT/'dcatpfi_tools/position_matcher.py').read_bytes()),
+                matcher=sha((D/'replay_matcher_v51.py').read_bytes()),
                 registry=old['registry'],rows=rows,counts=Counter(v['state'] for v in rows.values())),recipes
 
 def freeze(stage):

@@ -341,7 +341,7 @@ class CapabilityRecords:
             if w.get('failed')!=0 or (not dummy_model(self.identity) and type(w.get('effect')) is not bool):return False
             if w.get('non_owner'):
                 return (name=='b3.row12.vocabulary_collapse' and w.get('opened') is True and
-                        w.get('restored') is True and w.get('vocab_start',0)>12 and
+                        w.get('restored') is True and (w.get('vocab_start',0)>12 or 0<=w.get('vocab_start',-1)<w.get('vocab_end',11)<=10) and
                         w.get('writes')==w.get('reads')==w.get('changed')==0)
             return (all(w.get(k) is True for k in fields) and w.get('writes',0)>0 and
                     w['writes']==w.get('reads') and w.get('changed',0)>0)

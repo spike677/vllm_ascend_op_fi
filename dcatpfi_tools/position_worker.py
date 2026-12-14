@@ -1,4 +1,4 @@
-"""One-site TP2 experiments. No production registration. All pins belong to this trial."""
+"""Single-position administrative experiments. No production registration. All pins belong to this trial."""
 import torch,os,traceback
 from torch.utils._python_dispatch import TorchDispatchMode,_disable_current_modes
 from .discover_worker import Discovery,inspect_env
@@ -26,7 +26,13 @@ class Reads(TorchDispatchMode):
         out=func(*args,**kwargs)
         if s.head is not None and op in ('aten::mm','aten::linear') and len(args)>=2:
             w=s.head.weight
-            if args[1].data_ptr()==w.data_ptr() and args[0].shape[-1]==w.shape[1]:
+            from .position_products import same_bytes
+            x,operand=args[:2]
+            view=w.T if op=='aten::mm' else w
+            if (same_bytes(operand,view) and operand.shape==view.shape and operand.stride()==view.stride()
+                    and x.shape==(1,w.shape[1]) and x.dtype==w.dtype==out.dtype==torch.bfloat16
+                    and out.shape==(1,w.shape[0]) and (len(args)==2 or args[2] is None)
+                    and kwargs.get('bias') is None):
                 with _disable_current_modes():
                     result=out.clone()
                     result[-1:]=reverse_head_row(args[0],w)
@@ -143,9 +149,12 @@ class Step:
     def consumer(self,fn):
         def wrapped(*a,**kw):
             x=a[0] if a else next(iter(kw.values()))
-            match=self.pending is not None and x.data_ptr()==self.pending.data_ptr() and x.shape==self.pending.shape
+            from .position_products import same_bytes
+            match=self.pending is not None and same_bytes(x,self.pending) and x.shape==self.pending.shape
             with Reads(self):y=fn(*a,**kw)
-            if match:self.result.setdefault('boundary',[]).append(fn.__name__)
+            if match:
+                self.result.setdefault('boundary',[]).append(fn.__name__)
+                if self.head is not None:self.read('tp.all_gather')
             return y
         return wrapped
     def arm(self,n,k):
@@ -186,19 +195,26 @@ class Step:
             self.pin(g.device_communicator,'all_reduce',self.consumer)
             self.pin(g,'all_reduce',wrapper)
         elif n.startswith('b3.row19.'):
-            self.head=model.get_submodule(k.rsplit('.',1)[0])
+            assert n=='b3.row19.accumulation_precision' and k.endswith('.weight')
+            module=k.rsplit('.',1)[0]
+            assert module in self.geometry['vocab_shards']
+            self.head=model.get_submodule(module)
+            assert self.head.weight.ndim==2 and self.head.weight.dtype==torch.bfloat16
+            assert getattr(self.head,'bias',None) is None
             self.pin(get_tp_group(),'all_gather',self.consumer)
             self.pin(model,'compute_logits',self.watch)
         elif n.startswith(('generic.weight.','b3.row12.')):
             m=model.get_submodule(k.rsplit('.',1)[0])
             w=m.weight
             if n.startswith('b3.row12.'):
-                a,b=self.geometry['vocab']
-                if not (a<=10 and 12<b):
-                    assert 12<a or b<=10
+                a,b=self.geometry['vocab_shards'][k.rsplit('.',1)[0]]
+                self.result['vocab_range']=[a,b]
+                start,end=max(10,a),min(13,b)
+                if start>=end:
                     self.result['non_owner']=True
                     return
-                w=w[10-a:13-a]
+                self.result['owned_tokens']=list(range(start,end))
+                w=w[start-a:end-a]
                 y=torch.zeros_like(w)
             else:
                 recipe=RECIPES[n] if w.dtype==torch.int8 else RECIPES[n.replace('.weight.','.activation.')]
@@ -251,15 +267,27 @@ class Step:
 
 class Experiment(Discovery):
     @torch.inference_mode()
-    def position14(self,action,n,k):
+    def position14(self,action,n,k,plan_sha256=None):
         row=dict(rank=int(self.rank),pid=os.getpid())
         try:
+            if os.environ.get('DCAT_POSITION_ADMIN')!='trial' or not __debug__:
+                raise ValueError('EXPLICIT_TRIAL_AUTHORITY_REQUIRED')
             family,g=inspect_env(self)
-            if action=='arm':
-                import json
+            if action in ('check','arm'):
+                import json,hashlib
                 from pathlib import Path
-                allowed=json.loads(Path(os.environ['DCAT_POSITION_PLAN']).read_bytes())['rows']
+                raw=Path(os.environ['DCAT_POSITION_PLAN']).read_bytes()
+                assert hashlib.sha256(raw).hexdigest()==plan_sha256
+                plan=json.loads(raw)
+                target=[x for x in plan['workers'] if x['rank']==int(self.rank)]
+                assert len(target)==1 and target[0]['pid']==os.getpid()
+                assert target[0]['geometry']==json.loads(json.dumps(g))
+                allowed=plan['rows']
                 assert k in allowed[n]['trials'] and allowed[n]['candidate']
+                assert not hasattr(self,'_dc14_obs')
+                if action=='check':
+                    assert not hasattr(self,'_position14')
+                    return row
                 assert not hasattr(self,'_position14')
                 current=self._position14=Step(self.model_runner,g)
                 current.arm(n,k)

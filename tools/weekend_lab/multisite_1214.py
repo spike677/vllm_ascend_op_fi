@@ -1,7 +1,7 @@
 """Rebuild a candidate wheel in memory. The released kit stays immutable."""
 import base64, csv, io, hashlib, zipfile
 from discovery_1214 import make, launch, pack, sys, json
-from freeze_v5 import predict, ROOT, OUT, sha
+from freeze_v5 import predict, ROOT, OUT, sha, D
 
 RUN="""    from position_admin import run as administer
     administer(call,rpc,save,generate,json.loads(Path('plan.json').read_bytes()),
@@ -29,15 +29,17 @@ def wheel(raw, additions):
 
 
 def prepare(model,rev,stage=1):
+    if '--start' in sys.argv:
+        raise RuntimeError('HISTORICAL_V5_REPLAY_ONLY_USE_PINNED_CHECKOUT_b2957d81c')
     plan,recipes = predict(model,stage)
     assert pack(plan)==(OUT/('prediction-v5-'+str(stage))/(model+'.json')).read_bytes()
     name,files = make(model,rev,RUN,'dcatpfi_tools.position_worker.Experiment')
     del files['discover_worker.py']
-    modules = ('position_admin','position_matcher','discover_worker','position_worker','position_dynamic','address_ranges')
+    modules = ('position_admin','position_matcher','discover_worker','position_worker','position_dynamic','address_ranges','position_groups','position_products','position_paths')
     additions = {}
     for module in modules:
         path = 'dcatpfi_tools/'+module+'.py'
-        additions[path] = (ROOT/path).read_bytes()
+        additions[path] = (D/'replay_matcher_v51.py' if module=='position_matcher' else ROOT/path).read_bytes()
         compile(additions[path],path,'exec')
         if module in ('position_admin','position_matcher'):
             files[module+'.py'] = additions[path]

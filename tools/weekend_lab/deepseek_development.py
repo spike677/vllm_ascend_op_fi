@@ -8,8 +8,8 @@ import re
 WORK={
  2:('out','wo_b.weight','输出投影 GEMM','权重快照','核验真实格式及预打包副本，跟踪权重读取并恢复','单序列 prefill','真实权重布局'),
  3:('mlp','gate_up 分离后的激活','down_proj 或融合第二次 GEMM','尾数截断','先识别共享专家与路由专家，融合边界不能按独立模块授予','共享专家和路由专家各一请求','A3 融合专家路径'),
- 6:('rot','KV 旋转前 cos/sin 行','局部旋转算子','错行索引','对齐位置和有效 token，核对读入行','两种不同位置，跨截断阈值','完整上下文'),
- 8:('comm','combine_metadata 和有效行','combine 输出残差加法','行替换','建立 dispatch 整数到 combine 输出行的逆映射并排除 padding','非哈希 MoE，含 padding 的异长请求','TP8/EP8 combine 行归属'),
+ 6:('rot','KV 旋转前 cos/sin 行','局部旋转算子','错行索引','对齐位置和有效 token，核对读入行','错行用两种位置，截断另用 8192 上限并覆盖 4095/4096/4097','真实长请求'),
+ 8:('comm','CP gather 后有效激活行','逆排列后的下游投影','行替换','按 CP 组、请求与有效行逆映射排除 padding，EP combine 单列','PCP>1，异长请求，取 restore 索引','TP8 切分核对'),
  10:('quant','逐请求 scale','真实量化 GEMM','批共享尺度','同一步至少两个不同请求，逐行对齐历史尺度','max_num_seqs≥2，异幅批请求','真实输入分布'),
  13:('router','非哈希层 gate.weight 与 router_logits','专家选择及 token_dispatch','量化噪声','MoE 父模块直接观察 F.linear，排除内部路由和哈希层，核对 top-k 到 dispatch','以实际 config.num_hash_layers 和父模块 hash 双重核验','A3 选择与 EP8 分发'),
  14:('kv','旋转后 KV 的有效 K 段','真实稀疏 Attention','WindowKV 页租约','SWA 先核对 K/V 是否共享，禁止把联合向量当独立 K，后验压缩缓存','跨块 prefill 加 decode，禁前缀复用','真实共享布局'),
@@ -31,7 +31,7 @@ WORK={
  38:('comm','HCCL 实参和通信组','Native 集合通信读取','通信入口对照','核对库 SHA、符号、预加载和实际 peer，不继承入口通过','TP2 all-reduce','A3 TP8/EP8'),
  39:('quant','矩阵乘内部累加值','下游真实数值算子','有限范围替换','验证乘加内部范围，对照输入和输出，保留溢出边界','高幅值输入，保持正常基线','A3 融合 GEMM'),
  40:('kv','slot_mapping、页号与源槽旧字节','稀疏 Attention 读取','WindowKV','先做块内错槽，再验跨块，只写请求独占页，校验两槽字节','跨块请求，禁前缀复用','共享页所有权'),
- 41:('kv','旧库 41 为公共 20 输入替换，后期为 KV 尾列','对应投影或稀疏读取','尾列方案另列','先补原文再决定目标，不互认两种机制','先静态核对，暂不写入','原始故障定义待核')
+ 41:('kv','41.tail_column 的 KV 尾列','稀疏读取','尾列扰动','D032，定位真实 K 布局末列及独占 slot，读完恢复，旧映射作废','单请求 prefill 后 decode','A3 布局核对')
 }
 BATCHES=[[23,22,6,24,13,2,21,3,10,38],[14,40,41,15,27,26,20],[8,28,33,34,35,39]]
 def inspect(model):
@@ -96,7 +96,7 @@ def inspect(model):
     for i in [n for b in BATCHES for n in b]+[16,17,32]:
         group,candidate,consumer,reuse,logic,trigger,delta=WORK[i]
         state={8:'部署配置未启用 CP',10:'部署配置未启用多序列',24:'测试请求未触发随机采样',
-               34:'部署配置未启用图模式',40:'测试请求未触发跨块写入',41:'待定义核对'}.get(i,'源码定位，待验证目标边界')
+               34:'部署配置未启用图模式',40:'测试请求未触发跨块写入',41:'D032 已指定尾列，待实测'}.get(i,'源码定位，待验证目标边界')
         if group=='vision':
             state='制品不具备，0731 无 vision_config'
             if modern:
@@ -106,14 +106,29 @@ def inspect(model):
                     16:('588 维 patch 的 Linear 计算','ViT 首个 block','低精度原语','卷积计算需另建投影精度代理'),
                     17:('ImageOps.pad 边缘','归一化与切块','边缘映射','卷积 padding 机理不适用，图像补边另列代理'),
                     32:('flatten 前 BF16 patches','patch_embed.proj','输入量化原语','输入量化可复用，卷积计算只能另列代理')}[i]
-        source=[loc(*path) for path in chains[group]]
+        chain=chains[group]
+        if i==8:
+            cp='attention/context_parallel/'+('dsa_v41_cp.py' if modern else 'dsa_cp.py')
+            chain=[(cp,'_gather_and_restore_hidden_states')]
+        if i==21:
+            key='layers.2.attn.indexer.wq_b'
+            assert quant[key+'.weight']==quant[key+'.weight_scale']=='W8A8_DYNAMIC'
+            candidate=key+'.weight_scale，排除 FLOAT wo_b'
+            logic='核对运行时 scale 地址与 QMM 第三实参，同步检查 FP32 副本是否被用到'
+            chain=[('quantization/methods/w8a8/w8a8_dynamic.py','AscendW8A8DynamicLinearMethod.apply')]
+        if i==38:
+            commdir='distributed/device_communicators/'
+            chain=[(commdir+'pyhccl.py','PyHcclCommunicator.all_reduce'),
+                   (commdir+'pyhccl_wrapper.py','HCCLLibrary.hcclAllReduce')]
+            logic='候选分支，核实实际 backend。hccl_quant.cpp:76，核对 send/recv、count、dtype、op、comm、stream、组和预加载 SHA'
+        source=[loc(*path) for path in chain]
         sites=[]
         for key in facts[0]['modules'].keys()|facts[0]['events'].keys():
             if not any(key==hint or key.endswith('.'+hint) for hint in focus.get(group,())):continue
             counts={str(r['rank']):r['events'].get(key,{}).get('calls',0) for r in facts}
             sites.append(dict(module=key,calls=counts))
         jobs.append(dict(row=i,goal=matrix['rows'][i-1]['fault'],candidate=candidate,consumer=consumer,
-              source=source,hints=sorted(sites,key=lambda x:x['module']),reuse=reuse,work=logic,request=trigger,
+              source=source,hints=[] if i in (8,38) else sorted(sites,key=lambda x:x['module']),reuse=reuse,work=logic,request=trigger,
               status=state,
               field_only=delta if 'A3' in delta or 'TP8' in delta or '真实' in delta else None))
     return dict(model=model,source_version=image.parent.name,full_config={k:text.get(k) for k in

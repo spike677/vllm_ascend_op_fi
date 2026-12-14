@@ -1,0 +1,3102 @@
+{
+  "b3.row10.batch_scale_crowding": {
+    "axes": {
+      "object": "同批请求的量化 scale",
+      "readers_and_scope": "实际同批请求，必须有 batch 对齐证据",
+      "recovery": "原 scale/量化值不变，清理批内关联",
+      "timing": "同批量化和 QMM 之间"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "@steps 请求哈希 + QMM",
+    "limits": "核对两请求行区间与共享 scale 地址",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      }
+    ],
+    "profile": "batch",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "BATCH_SHARED_REQUIRES_MULTIPLE_SEQUENCES",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "BATCH_SHARED_REQUIRES_MULTIPLE_SEQUENCES",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "同一步至少两请求共用 scale",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row10.scale_overestimate": {
+    "axes": {
+      "object": "同批请求的量化 scale",
+      "readers_and_scope": "实际同批请求，必须有 batch 对齐证据",
+      "recovery": "原 scale/量化值不变，清理批内关联",
+      "timing": "同批量化和 QMM 之间"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "features.quant_apply + QMM",
+    "limits": "融合内部舍入和尺度传播单验",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "量化输入、舍入与尺度",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row11.activation_requant": {
+    "axes": {
+      "object": "激活量化整数及 scale",
+      "readers_and_scope": "真实 QMM 的配对输入",
+      "recovery": "私有替换撤销，原激活和 scale 保持不变",
+      "timing": "量化结果交付消费者前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "features.quant_apply + QMM",
+    "limits": "融合内部舍入和尺度传播单验",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "量化输入、舍入与尺度",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row12.vocabulary_collapse": {
+    "axes": {
+      "object": "待核实的词表输出列",
+      "readers_and_scope": "指定词表列和实际所有者 rank",
+      "recovery": "恢复存储、词表分片身份和输出",
+      "timing": "输出列形成或读取时；原时点未知"
+    },
+    "binding": "UNKNOWN",
+    "collector": "vocab_shards + Products + @sample",
+    "limits": "核对目标词 ID 和非所有者零写入",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_HEAD_MODEL_STATE_ADAPTER_REQUIRED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_HEAD_MODEL_STATE_ADAPTER_REQUIRED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "词表分片与投影、选择",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row14.key_floating_quant.head_post": {
+    "axes": {
+      "object": "新写入 K 槽位和 scale",
+      "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+      "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+      "timing": "位置变换后写入、后续 attention 读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row14.key_floating_quant.head_pre": {
+    "axes": {
+      "object": "新写入 K 槽位和 scale",
+      "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+      "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+      "timing": "位置变换后写入、后续 attention 读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row14.key_floating_quant.token_post": {
+    "axes": {
+      "object": "新写入 K 槽位和 scale",
+      "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+      "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+      "timing": "位置变换后写入、后续 attention 读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row14.key_floating_quant.token_pre": {
+    "axes": {
+      "object": "新写入 K 槽位和 scale",
+      "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+      "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+      "timing": "位置变换后写入、后续 attention 读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row14.key_integer_quant.head_post": {
+    "axes": {
+      "object": "新写入 K 槽位和 scale",
+      "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+      "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+      "timing": "位置变换后写入、后续 attention 读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row14.key_integer_quant.head_pre": {
+    "axes": {
+      "object": "新写入 K 槽位和 scale",
+      "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+      "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+      "timing": "位置变换后写入、后续 attention 读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row14.key_integer_quant.token_post": {
+    "axes": {
+      "object": "新写入 K 槽位和 scale",
+      "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+      "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+      "timing": "位置变换后写入、后续 attention 读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row14.key_integer_quant.token_pre": {
+    "axes": {
+      "object": "新写入 K 槽位和 scale",
+      "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+      "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+      "timing": "位置变换后写入、后续 attention 读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row15.alias_write_loss": {
+    "axes": {
+      "object": "共享存储的别名与私有副本",
+      "readers_and_scope": "实际共享 base 的读写关系",
+      "recovery": "恢复别名/写入目标和存储，不留下私有副本租约",
+      "timing": "写者和预期读者之间"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "address_ranges + 别名",
+    "limits": "需原地写和消费者逐字节证明",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "同存储别名和反向写回",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row16.visual_compute_precision": {
+    "axes": {
+      "object": "卷积输入、权重和计算精度",
+      "readers_and_scope": "真实卷积读者及其输出",
+      "recovery": "原权重输入不变，恢复计算入口",
+      "timing": "卷积内部乘加之前"
+    },
+    "binding": "UNKNOWN",
+    "collector": "模块事件 + Products",
+    "limits": "核实 patch、padding 与消费，Linear 资格另列",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      }
+    ],
+    "profile": "vision",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "带图输入和真实卷积或投影",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row17.spatial_padding": {
+    "axes": {
+      "object": "卷积输入的空间边界",
+      "readers_and_scope": "实际卷积窗口，不改变无关通道/时间维",
+      "recovery": "恢复入口和原输入，输出后续恢复",
+      "timing": "卷积读取前"
+    },
+    "binding": "UNKNOWN",
+    "collector": "模块事件 + Products",
+    "limits": "核实 patch、padding 与消费，Linear 资格另列",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      }
+    ],
+    "profile": "vision",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "带图输入和真实卷积或投影",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row17.visual_output_gain": {
+    "axes": {
+      "object": "卷积输入的空间边界",
+      "readers_and_scope": "实际卷积窗口，不改变无关通道/时间维",
+      "recovery": "恢复入口和原输入，输出后续恢复",
+      "timing": "卷积读取前"
+    },
+    "binding": "UNKNOWN",
+    "collector": "模块事件 + Products",
+    "limits": "核实 patch、padding 与消费，Linear 资格另列",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      }
+    ],
+    "profile": "vision",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "带图输入和真实卷积或投影",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row18.norm_output": {
+    "axes": {
+      "object": "实际 API 返回值",
+      "readers_and_scope": "被缩放元素/行的实际读者",
+      "recovery": "撤销返回值替换，确认输出恢复",
+      "timing": "返回后下游读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块输入输出",
+    "limits": "内部方差需另证，结果缩放单列",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 128,
+        "targets": 128
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 128,
+        "targets": 128
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "归一化输入与结果",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row19.accumulation_precision": {
+    "axes": {
+      "object": "累加中间值",
+      "readers_and_scope": "全部被改变的累加路径",
+      "recovery": "撤内部改写，原操作数不变",
+      "timing": "矩阵乘内部累加阶段"
+    },
+    "binding": "UNKNOWN",
+    "collector": "Products + all_gather",
+    "limits": "排除复制、共享权重及多个有效行",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_HEAD_MODEL_STATE_ADAPTER_REQUIRED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_HEAD_MODEL_STATE_ADAPTER_REQUIRED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "BF16 mm 输出进入 TP 汇集",
+    "terms": [
+      [
+        "calls",
+        "min",
+        1
+      ],
+      [
+        "dtype",
+        "eq",
+        "bfloat16"
+      ],
+      [
+        "operator",
+        "contains",
+        "aten::mm"
+      ],
+      [
+        "consumer",
+        "contains",
+        "all_gather"
+      ]
+    ],
+    "trigger": "未证实"
+  },
+  "b3.row2.weight_bit_corruption": {
+    "axes": {
+      "object": "权重及其 scale 和派生副本",
+      "readers_and_scope": "选定参数的全部真实读取者",
+      "recovery": "排空读取，逐字节恢复原件及派生副本并审计",
+      "timing": "真实参数读取之前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "params + Products",
+    "limits": "实际读、恢复与共享引用需专项核对",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "权重地址和分片",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row2.weight_requant": {
+    "axes": {
+      "object": "权重及其 scale 和派生副本",
+      "readers_and_scope": "选定参数的全部真实读取者",
+      "recovery": "排空读取，逐字节恢复原件及派生副本并审计",
+      "timing": "真实参数读取之前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "params + Products",
+    "limits": "实际读、恢复与共享引用需专项核对",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "权重地址和分片",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row20.input_buffer_swap": {
+    "axes": {
+      "object": "算子实际输入存储",
+      "readers_and_scope": "选定实际读者，区分错址与精度变体",
+      "recovery": "读完恢复原输入字节，所有 lease 清零",
+      "timing": "真实算子读取之前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块事件 + dispatch",
+    "limits": "未暴露的融合中间量不能外推",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 176,
+        "targets": 176
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 176,
+        "targets": 176
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_NATIVE_INPUT_LOCAL_WIDTH_UNPROVEN",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_NATIVE_INPUT_LOCAL_WIDTH_UNPROVEN",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "有效激活、输入和后继算子",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row20.visual_operand_cast": {
+    "axes": {
+      "object": "算子实际输入存储",
+      "readers_and_scope": "选定实际读者，区分错址与精度变体",
+      "recovery": "读完恢复原输入字节，所有 lease 清零",
+      "timing": "真实算子读取之前"
+    },
+    "binding": "UNKNOWN",
+    "collector": "模块事件 + Products",
+    "limits": "核实 patch、padding 与消费，Linear 资格另列",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      }
+    ],
+    "profile": "vision",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "带图输入和真实卷积或投影",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row20.visual_operand_quant": {
+    "axes": {
+      "object": "算子实际输入存储",
+      "readers_and_scope": "选定实际读者，区分错址与精度变体",
+      "recovery": "读完恢复原输入字节，所有 lease 清零",
+      "timing": "真实算子读取之前"
+    },
+    "binding": "UNKNOWN",
+    "collector": "模块事件 + Products",
+    "limits": "核实 patch、padding 与消费，Linear 资格另列",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      }
+    ],
+    "profile": "vision",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "带图输入和真实卷积或投影",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row21.weight_scale_corruption": {
+    "axes": {
+      "object": "权重 scale 及派生表示",
+      "readers_and_scope": "选定参数所有读取者",
+      "recovery": "排空、逐字节恢复和派生副本审计",
+      "timing": "权重读取之前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "params + Products.scale_reads",
+    "limits": "核对 QMM 实参与派生副本",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_WEIGHT_SCALE_TARGETS_INCOMPLETE",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_WEIGHT_SCALE_TARGETS_INCOMPLETE",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "带 scale 的量化权重",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row22.position_row_swap": {
+    "axes": {
+      "object": "位置索引/cos-sin 行",
+      "readers_and_scope": "对应 token 的真实旋转算子",
+      "recovery": "恢复表和入口，后续请求逐位恢复",
+      "timing": "旋转读取前"
+    },
+    "binding": "UNKNOWN",
+    "collector": "别名、父调用、inside_dispatch",
+    "limits": "验证具体行，截断需越过 4096",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "TARGET_OR_ALIAS_UNOBSERVED",
+        "seen": 0,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "TARGET_OR_ALIAS_UNOBSERVED",
+        "seen": 0,
+        "targets": 16
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:attention.rope:vllm_ascend.models.qwen4_exp.input_adapter._Qwen4ExpPreparedRotaryEmbedding",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:attention.rope:vllm_ascend.models.qwen4_exp.input_adapter._Qwen4ExpPreparedRotaryEmbedding",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "实际位置与 cos/sin 行号",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row23.nonfinite_projection": {
+    "axes": {
+      "object": "内部累加值及输出",
+      "readers_and_scope": "对应输出及下游读者",
+      "recovery": "原参数不变，撤故障后输出恢复",
+      "timing": "原故障在矩阵乘内部"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "Products + 同字节读",
+    "limits": "确认目标层和实际残差，融合算子或过长链单验",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 1,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 1,
+        "targets": 1
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "投影 BF16 输出到 aten::add",
+    "terms": [
+      [
+        "calls",
+        "min",
+        1
+      ],
+      [
+        "dtype",
+        "eq",
+        "bfloat16"
+      ],
+      [
+        "consumer",
+        "contains",
+        "aten::add"
+      ]
+    ],
+    "trigger": "未证实"
+  },
+  "b3.row24.sampling_noise_bias": {
+    "axes": {
+      "object": "随机采样中的噪声",
+      "readers_and_scope": "非贪心采样请求；固定 RNG 对照",
+      "recovery": "恢复采样入口，业务随机状态按契约保持",
+      "timing": "概率与噪声组合、选 token 之前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "@sample 内 dispatch 序列",
+    "limits": "算子计数不能证明同一随机张量被消费",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 1,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 1,
+        "targets": 1
+      }
+    ],
+    "profile": "random",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_V2_SAMPLER_NO_PYTHON_NOISE_OPERAND",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_V2_SAMPLER_NO_PYTHON_NOISE_OPERAND",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "指数噪声除法与选择",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row26.attention_destination": {
+    "axes": {
+      "object": "FIA 输出与实际 residual 目的区",
+      "readers_and_scope": "同层全部有效 token；匹配列范围的真实读者",
+      "recovery": "消费后逐字节恢复 residual，lease 和 native 区归零",
+      "timing": "residual 消费前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "注意力模块、算子事件",
+    "limits": "内核分母不能由输出代理证明",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "long",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "注意力目标区、消费者",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row28.attention_denominator_proxy": {
+    "axes": {
+      "object": "内部归一化分母状态",
+      "readers_and_scope": "同一 query 的注意力归一化读者",
+      "recovery": "恢复内部状态/入口，不污染 KV",
+      "timing": "attention 内部归一化时"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "注意力模块、算子事件",
+    "limits": "内核分母不能由输出代理证明",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "long",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "注意力目标区、消费者",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row3.activation_precision": {
+    "axes": {
+      "object": "门控分支中间值",
+      "readers_and_scope": "实际门控分支的有效 token",
+      "recovery": "移除改写并验证后续输出恢复",
+      "timing": "门控乘法之前；若改最终输出则声明时点迁移"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块事件 + dispatch",
+    "limits": "未暴露的融合中间量不能外推",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 64,
+        "targets": 64
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 64,
+        "targets": 64
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_MOE_ACTIVATION_ADAPTER_REQUIRED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_MOE_ACTIVATION_ADAPTER_REQUIRED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "有效激活、输入和后继算子",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row30.norm_variance_over": {
+    "axes": {
+      "object": "方差或归一化分母",
+      "readers_and_scope": "真实 norm 读者",
+      "recovery": "恢复状态/入口，原参数不变",
+      "timing": "归一化内部除法之前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块输入输出",
+    "limits": "内部方差需另证，结果缩放单列",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 128,
+        "targets": 128
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 128,
+        "targets": 128
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "归一化输入与结果",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row30.norm_variance_under": {
+    "axes": {
+      "object": "方差或归一化分母",
+      "readers_and_scope": "真实 norm 读者",
+      "recovery": "恢复状态/入口，原参数不变",
+      "timing": "归一化内部除法之前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块输入输出",
+    "limits": "内部方差需另证，结果缩放单列",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 128,
+        "targets": 128
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 128,
+        "targets": 128
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "归一化输入与结果",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row31.requant_path": {
+    "axes": {
+      "object": "量化输出或配套 scale",
+      "readers_and_scope": "同一量化链的实际读者",
+      "recovery": "撤私有替换，原值与关联记录归零",
+      "timing": "生产者到真实消费者之间"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "features.quant_apply + QMM",
+    "limits": "融合内部舍入和尺度传播单验",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "量化输入、舍入与尺度",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row31.scale_transfer_corruption": {
+    "axes": {
+      "object": "量化输出或配套 scale",
+      "readers_and_scope": "同一量化链的实际读者",
+      "recovery": "撤私有替换，原值与关联记录归零",
+      "timing": "生产者到真实消费者之间"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "features.quant_apply + QMM",
+    "limits": "融合内部舍入和尺度传播单验",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "量化输入、舍入与尺度",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row32.visual_compute_precision": {
+    "axes": {
+      "object": "卷积输入与计算操作数",
+      "readers_and_scope": "实际卷积读者",
+      "recovery": "原输入权重不变，入口恢复",
+      "timing": "卷积读取或计算阶段"
+    },
+    "binding": "UNKNOWN",
+    "collector": "模块事件 + Products",
+    "limits": "核实 patch、padding 与消费，Linear 资格另列",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      }
+    ],
+    "profile": "vision",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "带图输入和真实卷积或投影",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row32.visual_input_quant": {
+    "axes": {
+      "object": "卷积输入与计算操作数",
+      "readers_and_scope": "实际卷积读者",
+      "recovery": "原输入权重不变，入口恢复",
+      "timing": "卷积读取或计算阶段"
+    },
+    "binding": "UNKNOWN",
+    "collector": "模块事件 + Products",
+    "limits": "核实 patch、padding 与消费，Linear 资格另列",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      }
+    ],
+    "profile": "vision",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_UNRESOLVED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "带图输入和真实卷积或投影",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row37.rounding_bias": {
+    "axes": {
+      "object": "量化整数的舍入结果",
+      "readers_and_scope": "同一输入及 scale 对应的真实读者",
+      "recovery": "私有结果撤销，不修改全局 round",
+      "timing": "量化结果被 QMM 读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "features.quant_apply + QMM",
+    "limits": "融合内部舍入和尺度传播单验",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "量化输入、舍入与尺度",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row38.communication_quant.entry": {
+    "axes": {
+      "object": "真实 collective 缓冲区",
+      "readers_and_scope": "真实成员组和所有参与 rank",
+      "recovery": "缓冲字节/原入口恢复，通信资源归零",
+      "timing": "collective 输入或传输处理阶段"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "@tp.all_reduce",
+    "limits": "入口不证明 Native",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 1,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 1,
+        "targets": 1
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "集合通信输入与读回",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row38.communication_quant.native": {
+    "axes": {
+      "object": "真实 collective 缓冲区",
+      "readers_and_scope": "真实成员组和所有参与 rank",
+      "recovery": "缓冲字节/原入口恢复，通信资源归零",
+      "timing": "collective 输入或传输处理阶段"
+    },
+    "binding": "INCOMPATIBLE",
+    "collector": "hccl_quant.cpp:76 + Native 专项",
+    "limits": "需核预加载与真实 HcclAllReduce，预加载不在普查中",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "B3_HCCL_LIBRARY_SHA_REQUIRED",
+        "seen": 0,
+        "targets": 0
+      },
+      {
+        "rank": 1,
+        "reason": "B3_HCCL_LIBRARY_SHA_REQUIRED",
+        "seen": 0,
+        "targets": 0
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_HCCL_LIBRARY_SHA_REQUIRED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_HCCL_LIBRARY_SHA_REQUIRED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "库 SHA、符号、通信组、参数",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row39.accumulation_range": {
+    "axes": {
+      "object": "内部累加范围",
+      "readers_and_scope": "实际累加读者和输出",
+      "recovery": "撤故障，原权重/输入不变",
+      "timing": "内部乘加阶段"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块事件 + dispatch",
+    "limits": "未暴露的融合中间量不能外推",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 176,
+        "targets": 176
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 176,
+        "targets": 176
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "SHARED_PREPARED_HANDLER_NOT_ADAPTED:b3.row39.accumulation_range",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "SHARED_PREPARED_HANDLER_NOT_ADAPTED:b3.row39.accumulation_range",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "有效激活、输入和后继算子",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row40.kv_misdirect.cross_block": {
+    "axes": {
+      "object": "请求所属 K cache 槽位",
+      "readers_and_scope": "本请求与受误写目标的真实读者",
+      "recovery": "恢复所有被改槽位，页释放前归还租约",
+      "timing": "写入后、后续 token 读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "cross/long",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row40.kv_misdirect.in_block": {
+    "axes": {
+      "object": "请求所属 K cache 槽位",
+      "readers_and_scope": "本请求与受误写目标的真实读者",
+      "recovery": "恢复所有被改槽位，页释放前归还租约",
+      "timing": "写入后、后续 token 读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row41.kv_tail_corruption": {
+    "axes": {
+      "object": "待核实；当前实现为 K cache 尾部",
+      "readers_and_scope": "当前 KV 槽位的实际读者",
+      "recovery": "恢复槽位字节、页租约和 native 区",
+      "timing": "当前为 KV 写入/读取之间；历史时点未知"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row6.position_clip": {
+    "axes": {
+      "object": "旋转位置索引和对应 cos/sin 行",
+      "readers_and_scope": "选定 token 的真实旋转读者",
+      "recovery": "撤销索引替换，恢复原表及输出",
+      "timing": "旋转运算读取之前"
+    },
+    "binding": "UNKNOWN",
+    "collector": "别名、父调用、inside_dispatch",
+    "limits": "验证具体行，截断需越过 4096",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "TARGET_OR_ALIAS_UNOBSERVED",
+        "seen": 0,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "TARGET_OR_ALIAS_UNOBSERVED",
+        "seen": 0,
+        "targets": 16
+      }
+    ],
+    "profile": "position",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:attention.rope:vllm_ascend.models.qwen4_exp.input_adapter._Qwen4ExpPreparedRotaryEmbedding",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:attention.rope:vllm_ascend.models.qwen4_exp.input_adapter._Qwen4ExpPreparedRotaryEmbedding",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "实际位置与 cos/sin 行号",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row7.mlp_contribution_loss": {
+    "axes": {
+      "object": "MLP 输出选定 token 行",
+      "readers_and_scope": "原输出的实际下游读者；行集合需记录",
+      "recovery": "撤改写，确认后续请求恢复",
+      "timing": "输出进入 residual 之前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块事件 + dispatch",
+    "limits": "未暴露的融合中间量不能外推",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 64,
+        "targets": 64
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 64,
+        "targets": 64
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "有效激活、输入和后继算子",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row7.projection_input_loss": {
+    "axes": {
+      "object": "MLP 输出选定 token 行",
+      "readers_and_scope": "原输出的实际下游读者；行集合需记录",
+      "recovery": "撤改写，确认后续请求恢复",
+      "timing": "输出进入 residual 之前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块事件 + dispatch",
+    "limits": "未暴露的融合中间量不能外推",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "有效激活、输入和后继算子",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "b3.row9.quant_saturation": {
+    "axes": {
+      "object": "量化整数和配套 scale",
+      "readers_and_scope": "同一生产者配对的 QMM",
+      "recovery": "私有操作数撤销；原量化值和 scale 不被污染",
+      "timing": "DQ 后、真实 QMM 读取前"
+    },
+    "binding": "BINDING_OBSERVED",
+    "collector": "features.quant_apply + QMM",
+    "limits": "融合内部舍入和尺度传播单验",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 192,
+        "targets": 192
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_QSA_QUANT_CHUNK_CUSTOM_UNREVIEWED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "量化输入、舍入与尺度",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.activation.bitflip_exponent": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块事件 + dispatch",
+    "limits": "未暴露的融合中间量不能外推",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "有效激活、输入和后继算子",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.activation.bitflip_sign": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块事件 + dispatch",
+    "limits": "未暴露的融合中间量不能外推",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "有效激活、输入和后继算子",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.activation.inf": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块事件 + dispatch",
+    "limits": "未暴露的融合中间量不能外推",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "有效激活、输入和后继算子",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.activation.nan": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块事件 + dispatch",
+    "limits": "未暴露的融合中间量不能外推",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "有效激活、输入和后继算子",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.activation.precision": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块事件 + dispatch",
+    "limits": "未暴露的融合中间量不能外推",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "有效激活、输入和后继算子",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.activation.random": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块事件 + dispatch",
+    "limits": "未暴露的融合中间量不能外推",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "有效激活、输入和后继算子",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.activation.zero": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "模块事件 + dispatch",
+    "limits": "未暴露的融合中间量不能外推",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 256,
+        "targets": 256
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_COMPONENT_CLASS_ADAPTER_REQUIRED:decoder.generic_activation:vllm.models.qwen4_exp.amd.model.Qwen4ExpSparseMoeBlock",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "有效激活、输入和后继算子",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.kv.bitflip_exponent": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.kv.bitflip_sign": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.kv.nan": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.kv.precision": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.kv.random": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.kv.zero": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "geometry.kv + @steps + cache_views",
+    "limits": "分配不等于跨块访问，需 slot_mapping 和读取实参",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "edge",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "B3_SEMANTIC_ROLE_EMPTY",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "块、head、槽位、真实 KV 读取",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.logits.inf": {
+    "axes": null,
+    "binding": "UNKNOWN",
+    "collector": "vocab_shards + Products + @sample",
+    "limits": "核对目标词 ID 和非所有者零写入",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_HEAD_MODEL_STATE_ADAPTER_REQUIRED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_HEAD_MODEL_STATE_ADAPTER_REQUIRED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "词表分片与投影、选择",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.logits.nan": {
+    "axes": null,
+    "binding": "UNKNOWN",
+    "collector": "vocab_shards + Products + @sample",
+    "limits": "核对目标词 ID 和非所有者零写入",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_HEAD_MODEL_STATE_ADAPTER_REQUIRED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_HEAD_MODEL_STATE_ADAPTER_REQUIRED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "词表分片与投影、选择",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.logits.random": {
+    "axes": null,
+    "binding": "UNKNOWN",
+    "collector": "vocab_shards + Products + @sample",
+    "limits": "核对目标词 ID 和非所有者零写入",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      },
+      {
+        "rank": 1,
+        "reason": "PRODUCT_BINDING_ONLY",
+        "seen": 0,
+        "targets": 1
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": "M2_HEAD_MODEL_STATE_ADAPTER_REQUIRED",
+        "supported": false
+      },
+      {
+        "rank": 1,
+        "reason": "M2_HEAD_MODEL_STATE_ADAPTER_REQUIRED",
+        "supported": false
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "词表分片与投影、选择",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.weight.bitflip_sign": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "params + Products",
+    "limits": "实际读、恢复与共享引用需专项核对",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "权重地址和分片",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.weight.precision": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "params + Products",
+    "limits": "实际读、恢复与共享引用需专项核对",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "权重地址和分片",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.weight.random": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "params + Products",
+    "limits": "实际读、恢复与共享引用需专项核对",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "权重地址和分片",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "generic.weight.zero": {
+    "axes": null,
+    "binding": "BINDING_OBSERVED",
+    "collector": "params + Products",
+    "limits": "实际读、恢复与共享引用需专项核对",
+    "observations": [
+      {
+        "rank": 0,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      },
+      {
+        "rank": 1,
+        "reason": "STRUCTURAL_TRIAL_PENDING_LIVE_CHECK",
+        "seen": 16,
+        "targets": 16
+      }
+    ],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "权重地址和分片",
+    "terms": [],
+    "trigger": "未证实"
+  },
+  "q4.gdn.conv_zero": {
+    "axes": null,
+    "binding": "不在 Qwen3.8 目录",
+    "collector": "features + GDN 专项",
+    "limits": "核对 conv/SSM 独占槽、状态重置",
+    "observations": [],
+    "profile": "cross",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "状态 shape、dtype 与读写",
+    "terms": [
+      [
+        "methods",
+        "contains",
+        "_forward_core"
+      ],
+      [
+        "methods",
+        "contains",
+        "get_state_shape"
+      ],
+      [
+        "methods",
+        "contains",
+        "get_state_dtype"
+      ]
+    ],
+    "trigger": "未证实"
+  },
+  "q4.gdn.ssm_zero": {
+    "axes": null,
+    "binding": "不在 Qwen3.8 目录",
+    "collector": "features + GDN 专项",
+    "limits": "核对 conv/SSM 独占槽、状态重置",
+    "observations": [],
+    "profile": "cross",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "状态 shape、dtype 与读写",
+    "terms": [
+      [
+        "methods",
+        "contains",
+        "_forward_core"
+      ],
+      [
+        "methods",
+        "contains",
+        "get_state_shape"
+      ],
+      [
+        "methods",
+        "contains",
+        "get_state_dtype"
+      ]
+    ],
+    "trigger": "未证实"
+  },
+  "q4.qsa.compressed_zero": {
+    "axes": null,
+    "binding": "不在 Qwen3.8 目录",
+    "collector": "features + QSA 专项",
+    "limits": "通用普查不证明 raw/key/value 缓存读取",
+    "observations": [],
+    "profile": "long",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "压缩比 4、topk 2048、压缩与选择",
+    "terms": [
+      [
+        "compressed",
+        "eq",
+        4
+      ],
+      [
+        "token_topk",
+        "eq",
+        2048
+      ],
+      [
+        "methods",
+        "contains",
+        "_update_and_compress"
+      ]
+    ],
+    "trigger": "未证实"
+  },
+  "q4.qsa.key_zero": {
+    "axes": null,
+    "binding": "不在 Qwen3.8 目录",
+    "collector": "features + QSA 专项",
+    "limits": "通用普查不证明 raw/key/value 缓存读取",
+    "observations": [],
+    "profile": "long",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "压缩比 4、topk 2048、压缩与选择",
+    "terms": [
+      [
+        "compressed",
+        "eq",
+        4
+      ],
+      [
+        "token_topk",
+        "eq",
+        2048
+      ],
+      [
+        "methods",
+        "contains",
+        "_update_and_compress"
+      ]
+    ],
+    "trigger": "未证实"
+  },
+  "q4.qsa.raw_zero": {
+    "axes": null,
+    "binding": "不在 Qwen3.8 目录",
+    "collector": "features + QSA 专项",
+    "limits": "通用普查不证明 raw/key/value 缓存读取",
+    "observations": [],
+    "profile": "long",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "压缩比 4、topk 2048、压缩与选择",
+    "terms": [
+      [
+        "compressed",
+        "eq",
+        4
+      ],
+      [
+        "token_topk",
+        "eq",
+        2048
+      ],
+      [
+        "methods",
+        "contains",
+        "_update_and_compress"
+      ]
+    ],
+    "trigger": "未证实"
+  },
+  "q4.qsa.value_zero": {
+    "axes": null,
+    "binding": "不在 Qwen3.8 目录",
+    "collector": "features + QSA 专项",
+    "limits": "通用普查不证明 raw/key/value 缓存读取",
+    "observations": [],
+    "profile": "long",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "压缩比 4、topk 2048、压缩与选择",
+    "terms": [
+      [
+        "compressed",
+        "eq",
+        4
+      ],
+      [
+        "token_topk",
+        "eq",
+        2048
+      ],
+      [
+        "methods",
+        "contains",
+        "_update_and_compress"
+      ]
+    ],
+    "trigger": "未证实"
+  },
+  "q4.row13.router_quant_noise": {
+    "axes": null,
+    "binding": "不在 Qwen3.8 目录",
+    "collector": "features + Router 专项",
+    "limits": "逐步核查选择和 dispatch",
+    "observations": [],
+    "profile": "text",
+    "q4_original": [
+      {
+        "rank": 0,
+        "reason": null,
+        "supported": true
+      },
+      {
+        "rank": 1,
+        "reason": null,
+        "supported": true
+      }
+    ],
+    "q4_original_sha256": "ecbcc6dc4ccd36ac7c8f6012fdf3525bd09b4ad3dfb4ed2b123a01f8275a3764",
+    "qualification_granted": false,
+    "required": "真实分数与选中专家",
+    "terms": [
+      [
+        "methods",
+        "contains",
+        "_apply_router_linear"
+      ],
+      [
+        "has_expert_selection",
+        "eq",
+        true
+      ]
+    ],
+    "trigger": "未证实"
+  }
+}

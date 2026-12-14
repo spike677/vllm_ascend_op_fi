@@ -39,6 +39,28 @@ def take(path,manifest):
         if len(out)!=len(data):raise ValueError('DUPLICATE_RANK')
         return out
     for fn in sorted(manifest):
+        if fn.endswith('-inject.json'):
+            key=fn[:-len('-inject.json')]
+            name=key.split('--')[0]
+            group={}
+            for action in ('inject','query','clean'):
+                file=key+'-'+action
+                rows=read(file)['ranks'] if file+'.json' in manifest else []
+                group[action]=ranks({ 'results':[{**w['value']['proof'],'ok':w.get('ok',True)} for w in rows] })
+            files={n:h for n,h in manifest.items() if n.startswith(key+'-')}
+            outcome=read(key+'-outcome') if key+'-outcome.json' in files else {}
+            for rank in sorted(set().union(*group.values())):
+                arm,query,closed=[group[a].get(rank,{}) for a in ('inject','query','clean')]
+                site=arm.get('site') or closed.get('site','@unbound')
+                proof=classify(arm,closed,outcome)
+                if not arm or not query or not closed or not outcome or any(
+                    p.get('site')!=site or p.get('name')!=name or p.get('pid')!=arm.get('pid') or not p.get('ok')
+                    for p in (arm,query,closed)) or any(query.get(k)!=closed.get(k) for k in ('writes','reads')):
+                    proof.update(stage='恢复',analysis_code='INCOMPLETE_COMMAND_SEQUENCE')
+                yield dict(window=path.name,mechanism=name,site=site,rank=rank,evidence_sha256=digest(files),
+                           arm_sha256=manifest[fn],query_sha256=files.get(key+'-query.json'),
+                           close_sha256=files.get(key+'-clean.json'),**proof)
+            continue
         if not fn.endswith('-arm.json'):continue
         key=fn[:-len('-arm.json')]
         challenge=key.endswith('-challenge')

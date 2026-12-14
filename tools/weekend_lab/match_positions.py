@@ -1,2 +1,2 @@
-"""Compatibility import for the product matcher."""
-from dcatpfi_tools.position_matcher import *
+"""Archived v5.1 regression fixtures only."""
+from replay_matcher_v51 import *

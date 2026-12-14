@@ -26,7 +26,7 @@ def write(model,windows,ledger):
         k:v for k,v in files.items() if k.endswith('.whl')},
         model_config_sha256=files['config.json'],quantization_sha256=files['quant_model_description.json'],
         adapter_sha256=digest({f:files[f] for f in ('discover_worker.py','position_worker.py','positions_v4p1.py','match_positions.py','recipes.json','address_ranges.py') if f in files}),
-        launch=dict(tp=2,ep=2,arguments=read(trial,'launch')[read(trial,'launch').index('--tensor-parallel-size'):],
+        launch=dict(tp=len(census[0]['geometry']['tp']),ep=len(census[0]['geometry']['ep']),arguments=read(trial,'launch')[read(trial,'launch').index('--tensor-parallel-size'):],
                     service=files['service.sh']))
     db=CapabilityRecords(ledger,model,identity)
     for n,row in decisions.items():
@@ -40,7 +40,7 @@ def write(model,windows,ledger):
         assert all(manifest[k]==v for k,v in files.items() if k in inputs['files'] and
                    k not in ('launch.json','input.json','subset.json','run_window.py')),label
         facts=read(p,'census14-end')
-        assert read(p,'decisions')==read(p,'frozen')==decisions==match(recipes,facts,2)
+        assert read(p,'decisions')==read(p,'frozen')==decisions==match(recipes,facts,len(census[0]['geometry']['tp']))
         assert {r['rank']:r['geometry'] for r in facts}=={r['rank']:r['geometry'] for r in census}
         for n,row in decisions.items():
             if not (p/(n+'-arm.json')).exists():continue
@@ -70,7 +70,7 @@ def write(model,windows,ledger):
         for response in (arm,close):
             if b'export DCAT_IMAGE_DIGEST=' in (trial/'service.sh').read_bytes():
                 assert all(x['image']==inputs['image'] for x in response)
-            assert len(response)==2 and {(w['rank'],w['pid']) for w in response}=={(w['rank'],w['pid']) for w in facts}
+            assert len(response)==len(facts) and {(w['rank'],w['pid']) for w in response}=={(w['rank'],w['pid']) for w in facts}
         for w in close:
             assert not any(w['audit'][k] for k in ('owner','active_hooks','snapshots','kv_leases','method_pins','pending','recovery_required','native_regions','hccl_state'))
         assert all(w.get('opened') is False and w.get('reason') for w in arm),'REVIEW_POSSIBLE_FALSE_NEGATIVE:'+n
@@ -96,7 +96,7 @@ def write(model,windows,ledger):
         if d['component']:by_component[d['component']]+=1
         counts=' · '.join(str(w['rank'])+'='+str(w.get('writes',0))+'/'+str(w.get('reads',0)) for w in ws)
         if not ws:counts=challenged.get(n,'—')
-        restored=('是' if len(ws)==2 and all(w['restored'] for w in ws) else '未证实') if a else '—'
+        restored=('是' if len(ws)==len(census) and all(w['restored'] for w in ws) else '未证实') if a else '—'
         lines.append('| '+' | '.join([n,d['role'],d['state'],r['cost'],r['verification'],r['entry'],counts,restored])+' |')
     lines.extend(['','## 分层抽查','',f'覆盖 {len(challenged)} 项，{len(set(decisions[n]["role"] for n in challenged))} 个角色。全部在写入前拒绝，两 rank 清理审计通过，末次推理与基线一致。没有证实误拒，未能绕过部署前置条件独立评价的项不计误拒率。',''])
     for k,c in dimensions.items():lines.append('- '+k+' '+'，'.join(f'{n} {v}' for n,v in c.items()))

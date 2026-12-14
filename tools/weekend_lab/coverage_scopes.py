@@ -15,7 +15,7 @@ LEGACY={
  26:('26.fia_destination','SmolLM2-135M','C2 29/29，C3 58/58'),
  33:('33.paged_decode','Qwen3-0.6B FP16','Source105 单点，C2/C3 未授予'),
  39:('39.matmul_range','Qwen3-0.6B','C2 113/113，C3 226/226'),
- 41:('20.buffer_substitute','DeepSeek-V2-Lite W8A8','C2 135/135，C3 270/270；另有公共 41.tail_column，Qwen3-0.6B C2 28/28，C3 56/56'),
+ 41:('41.tail_column','Qwen3-0.6B','C2 28/28，C3 56/56，D032'),
 }
 
 def legacy(row):
@@ -55,6 +55,8 @@ def condition(i,s,platform,visual=False):
 def decorate(rows,models,summary):
     from collections import Counter
     refs={k:json.loads((Path(__file__).resolve().parents[2]/'docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214'/('development-'+k+'.json')).read_bytes()) for k in ('v4','v41')}
+    base=Path(__file__).resolve().parents[2]/'docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214'
+    audit=json.loads((base/'collector-audit.json').read_bytes())
     for r in rows:
         i=r['row']
         r['v11_scope']=legacy(i)
@@ -71,7 +73,7 @@ def decorate(rows,models,summary):
                       exclusion=None if platform=='A5' else HW,basis='dsa_v41.py:837 + device/device_op.py:52,1068')
             cell=x['per_platform']['A2']
             x.update(denominator=cell['independent'],exclusion=cell['exclusion'],other_scope=OUTSIDE.get(i))
-            if i in OUTSIDE:x['conformance']=OUTSIDE[i]
+            if i in OUTSIDE:x['conformance']='未验证'
             if cell['exclusion']:x['conformance']='不适用'
             for v in x['variant_details']:
                 if i in VIS or i==20 and '.visual_' in v['name']:
@@ -84,14 +86,39 @@ def decorate(rows,models,summary):
             x['representative_stage']=rep_obj['stage'] if rep_obj else '静态'
             if not x['denominator']:x['representative_stage']=OUTSIDE.get(i,'不适用')
             job=next((z for z in refs.get(s,{}).get('jobs',[]) if z['row']==i),None)
-            if not typ and x['denominator'] and not actual:
-                typ=TOOL
-                why=(job['work'] if job else '缺当前实例已验证的绑定，需普查或补开发验证')
+            failed=any(z.get('failures') for z in x['variant_details'])
+            if s=='q38' and i==10:typ,why=REQ,'单请求没有共享 scale 的多请求证据'
+            if s=='q38' and i==40:typ,why=REQ,'28 个输入 token 未证实跨块'
+            if s=='q38' and i==6:typ,why=REQ,'未越过 4096 位置阈值'
+            if s in ('v4','v41') and i==6:typ,why=DEP,'当前上下文 2048，不能验证 4096 阈值，错行另验'
+            if s=='q4' and i==13:typ,why=None,None
+            x['execution']=('外部中断' if s=='q4' and x['denominator'] else '试注入失败' if failed and not actual else
+                 '试注入成功' if actual else '已检查' if job or cell['exclusion'] else '未开始')
+            x['reason_status']=why or ('原因待核' if not actual and x['denominator'] else None)
+            x['current_survey']='外部中断' if s=='q4' else '已检查'
             x.update(condition=typ,basis=why,history_reference=r['v11_scope'])
-            bound=s=='q4' and i in (2,7,38)
-            located=bool(actual or bound or (job and job['source'] and i!=41 and cell['in_scope']))
+            bound=s=='q4' and any(all(w['supported'] for w in audit[z['name']]['q4_original'])
+                              for z in x['variant_details'] if z['source']=='B.3')
+            located=bool(actual or bound or (job and job['source'] and cell['in_scope']))
             x['progress']=dict(located=located,implemented=bool(actual or bound),trial=bool(actual),
                 product_entry=bound or any(v.get('rc1') for v in x['variant_details']))
+            for v in x['variant_details']:
+                a=audit[v['name']]
+                done=v['name'] in actual
+                if s=='q38':
+                    v['new_survey']=dict(binding=a['binding'],trigger=a['trigger'],required=a['required'],
+                                         evidence='q38-survey-r1-bindings-v2.json')
+                v['stages']=dict(source=bool(done or job and job['source'] or bound),
+                    instance=bool(done or s=='q38' and a['binding']=='BINDING_OBSERVED'),
+                    path=done,injected=done,
+                    recovery=('状态重置，逐位未证实' if s=='q4' and done else
+                              '恢复有回执' if done and (v.get('positions') or (v.get('rc1') or {}).get('daily_recovered')) else '待核'),
+                    conformance=v['conformance'])
+            x['six_stages']=dict(source=located,instance=any(z['stages']['instance'] for z in x['variant_details']),
+                path=bool(actual),injected=bool(actual),
+                recovery=sorted({z['stages']['recovery'] for z in x['variant_details'] if z['name'] in actual}) or ['待核'],
+                conformance=x['conformance'])
+            x['historical_failures']=[]
             x['scope_note']='实测和产品入口分别核对，历史资格不转移'
             if bound:x['scope_note']='12 日 Q4 原产品 supported 清单，未计新普查'
             if actual and s in ('v4','v41'):x['scope_note']='已通过蓝区开发入口，未证明产品入口'

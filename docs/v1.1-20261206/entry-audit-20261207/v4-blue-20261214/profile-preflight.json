@@ -1,0 +1,834 @@
+{
+  "dcat-blue-1214-q38-profile-paths-r1": {
+    "config_sha256": null,
+    "executed": false,
+    "launch_sha256": "90dbcbf770211f917c46f27dc8c6661609d517bcb47143e2af6917a2f4051141",
+    "model_arguments": [
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--limit-mm-per-prompt",
+      "{\"image\":1,\"video\":0}",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--seed",
+      "42",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "dcatpfi_tools.discover_worker.Discovery",
+      "--enable-prompt-tokens-details"
+    ],
+    "pin": "67e3e20eb2009222d70aa65a224d2729d708d170f8479ba4c6f6b65940f26d14",
+    "profiles": [
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 64,
+          "ratio": 128
+        },
+        "name": "text",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 64,
+          "ratio": 128
+        },
+        "name": "random",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 2,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 64,
+          "ratio": 128
+        },
+        "name": "batch",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 127,
+          "ratio": 128
+        },
+        "name": "before",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 128,
+          "ratio": 128
+        },
+        "name": "edge",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 129,
+          "ratio": 128
+        },
+        "name": "cross",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 1184,
+          "ratio": 128
+        },
+        "name": "long",
+        "route": "/v1/completions"
+      }
+    ],
+    "worker_sha256": "5c55bda9fbef5b55c1ed9b6d59db065097a61389a2642605b58a879ffe0dabc6"
+  },
+  "dcat-blue-1214-q38-profile-position-r1": {
+    "config_sha256": null,
+    "executed": false,
+    "launch_sha256": "4162085b3fb04b7c472c5119d195083a831b5c2c21e27c5e450212e82f394325",
+    "model_arguments": [
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--limit-mm-per-prompt",
+      "{\"image\":1,\"video\":0}",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--seed",
+      "42",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "dcatpfi_tools.discover_worker.Discovery",
+      "--enable-prompt-tokens-details"
+    ],
+    "pin": "67e3e20eb2009222d70aa65a224d2729d708d170f8479ba4c6f6b65940f26d14",
+    "profiles": [
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 4095,
+          "ratio": 128
+        },
+        "name": "p4095",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 4096,
+          "ratio": 128
+        },
+        "name": "p4096",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 4097,
+          "ratio": 128
+        },
+        "name": "p4097",
+        "route": "/v1/completions"
+      }
+    ],
+    "worker_sha256": "5c55bda9fbef5b55c1ed9b6d59db065097a61389a2642605b58a879ffe0dabc6"
+  },
+  "dcat-blue-1214-q38-profile-vision-r1": {
+    "config_sha256": null,
+    "executed": false,
+    "launch_sha256": "0fba98fb1c24ee6ec95597fe6a0c11b2141a4198b4bc8e45b6d6824814f3f072",
+    "model_arguments": [
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--limit-mm-per-prompt",
+      "{\"image\":1,\"video\":0}",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--seed",
+      "42",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "dcatpfi_tools.discover_worker.Discovery",
+      "--enable-prompt-tokens-details"
+    ],
+    "pin": "67e3e20eb2009222d70aa65a224d2729d708d170f8479ba4c6f6b65940f26d14",
+    "profiles": [
+      {
+        "expected": 1,
+        "inputs": {
+          "image_sha256": "ff724b9768113616b5f6265d58b92706c19ab397dcd6128f08b682074e3c66b8"
+        },
+        "name": "vision",
+        "route": "/v1/chat/completions"
+      }
+    ],
+    "worker_sha256": "5c55bda9fbef5b55c1ed9b6d59db065097a61389a2642605b58a879ffe0dabc6"
+  },
+  "dcat-blue-1214-q4-profile-paths-r1": {
+    "config_sha256": null,
+    "executed": false,
+    "launch_sha256": "f48ec195fc4a1d71ac7f9df289f53e99aae1f07378f6e791a369143bb19abc3e",
+    "model_arguments": [
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "2",
+      "--max-num-batched-tokens",
+      "8192",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--seed",
+      "42",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "dcatpfi_tools.discover_worker.Discovery",
+      "--language-model-only"
+    ],
+    "pin": "a5d0a2a8f1ea9280e64ceca749e38d31857673fa662383e6d8ad2d0ed806da85",
+    "profiles": [
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 64,
+          "ratio": 128
+        },
+        "name": "text",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 64,
+          "ratio": 128
+        },
+        "name": "random",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 2,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 64,
+          "ratio": 128
+        },
+        "name": "batch",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 127,
+          "ratio": 128
+        },
+        "name": "before",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 128,
+          "ratio": 128
+        },
+        "name": "edge",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 129,
+          "ratio": 128
+        },
+        "name": "cross",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 1184,
+          "ratio": 128
+        },
+        "name": "long",
+        "route": "/v1/completions"
+      }
+    ],
+    "worker_sha256": "5c55bda9fbef5b55c1ed9b6d59db065097a61389a2642605b58a879ffe0dabc6"
+  },
+  "dcat-blue-1214-q4-profile-position-r1": {
+    "config_sha256": null,
+    "executed": false,
+    "launch_sha256": "f4457069339a6daf4e44344c7574e1678d62c28071151ebb2fa4b5b5f7f60b8d",
+    "model_arguments": [
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "2",
+      "--max-num-batched-tokens",
+      "8192",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--seed",
+      "42",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "dcatpfi_tools.discover_worker.Discovery",
+      "--language-model-only"
+    ],
+    "pin": "a5d0a2a8f1ea9280e64ceca749e38d31857673fa662383e6d8ad2d0ed806da85",
+    "profiles": [
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 4095,
+          "ratio": 128
+        },
+        "name": "p4095",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 4096,
+          "ratio": 128
+        },
+        "name": "p4096",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 4097,
+          "ratio": 128
+        },
+        "name": "p4097",
+        "route": "/v1/completions"
+      }
+    ],
+    "worker_sha256": "5c55bda9fbef5b55c1ed9b6d59db065097a61389a2642605b58a879ffe0dabc6"
+  },
+  "dcat-blue-1214-q4-profile-vision-r1": {
+    "config_sha256": null,
+    "executed": false,
+    "launch_sha256": "4833e7623fe68863ecb43e44c75d9df875e33dd93f4b54d05ea9deeb425e0070",
+    "model_arguments": [
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--limit-mm-per-prompt",
+      "{\"image\":1,\"video\":0}",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "1",
+      "--max-num-batched-tokens",
+      "8192",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--seed",
+      "42",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "dcatpfi_tools.discover_worker.Discovery"
+    ],
+    "pin": "a5d0a2a8f1ea9280e64ceca749e38d31857673fa662383e6d8ad2d0ed806da85",
+    "profiles": [
+      {
+        "expected": 1,
+        "inputs": {
+          "image_sha256": "ff724b9768113616b5f6265d58b92706c19ab397dcd6128f08b682074e3c66b8"
+        },
+        "name": "vision",
+        "route": "/v1/chat/completions"
+      }
+    ],
+    "worker_sha256": "5c55bda9fbef5b55c1ed9b6d59db065097a61389a2642605b58a879ffe0dabc6"
+  },
+  "dcat-blue-1214-v4-profile-paths-r1": {
+    "config_sha256": "482c0f95a4c8c751852a4045be0094abe0bfcfede7e50fdc6ca5371000eb2b96",
+    "executed": false,
+    "launch_sha256": "4d6161f5677d5d1f298b785692eae97dbfae617b2200cb442166d6f134c3acb7",
+    "model_arguments": [
+      "--tensor-parallel-size",
+      "2",
+      "--enable-expert-parallel",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--load-format",
+      "dummy",
+      "--skip-tokenizer-init",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--no-async-scheduling",
+      "--block-size",
+      "128",
+      "--max-model-len",
+      "2048",
+      "--max-num-seqs",
+      "2",
+      "--max-num-batched-tokens",
+      "2048",
+      "--gpu-memory-utilization",
+      "0.64",
+      "--seed",
+      "42",
+      "--worker-extension-cls",
+      "dcatpfi_tools.discover_worker.Discovery"
+    ],
+    "pin": null,
+    "profiles": [
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 64,
+          "ratio": 128
+        },
+        "name": "text",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 64,
+          "ratio": 128
+        },
+        "name": "random",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 2,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 64,
+          "ratio": 128
+        },
+        "name": "batch",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 127,
+          "ratio": 128
+        },
+        "name": "before",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 128,
+          "ratio": 128
+        },
+        "name": "edge",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 129,
+          "ratio": 128
+        },
+        "name": "cross",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 1184,
+          "ratio": 128
+        },
+        "name": "long",
+        "route": "/v1/completions"
+      }
+    ],
+    "worker_sha256": "5c55bda9fbef5b55c1ed9b6d59db065097a61389a2642605b58a879ffe0dabc6"
+  },
+  "dcat-blue-1214-v4-profile-position-r1": {
+    "config_sha256": "482c0f95a4c8c751852a4045be0094abe0bfcfede7e50fdc6ca5371000eb2b96",
+    "executed": false,
+    "launch_sha256": "e55799d9b61c41b607729400948f297b9b1358acecb6139649283aa13616dd5c",
+    "model_arguments": [
+      "--tensor-parallel-size",
+      "2",
+      "--enable-expert-parallel",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--load-format",
+      "dummy",
+      "--skip-tokenizer-init",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--no-async-scheduling",
+      "--block-size",
+      "128",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "2",
+      "--max-num-batched-tokens",
+      "8192",
+      "--gpu-memory-utilization",
+      "0.64",
+      "--seed",
+      "42",
+      "--worker-extension-cls",
+      "dcatpfi_tools.discover_worker.Discovery"
+    ],
+    "pin": null,
+    "profiles": [
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 4095,
+          "ratio": 128
+        },
+        "name": "p4095",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 4096,
+          "ratio": 128
+        },
+        "name": "p4096",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 4097,
+          "ratio": 128
+        },
+        "name": "p4097",
+        "route": "/v1/completions"
+      }
+    ],
+    "worker_sha256": "5c55bda9fbef5b55c1ed9b6d59db065097a61389a2642605b58a879ffe0dabc6"
+  },
+  "dcat-blue-1214-v41-profile-paths-r1": {
+    "config_sha256": "a256e19b84507eeec9a79c39269adeedfb42dff6d91367e91d551be01a446634",
+    "executed": false,
+    "launch_sha256": "84d2c86c4e458ec8a8648a4d022bf3a50db359abf17eb561371e2cb3d6a84f15",
+    "model_arguments": [
+      "--tensor-parallel-size",
+      "2",
+      "--enable-expert-parallel",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--load-format",
+      "dummy",
+      "--skip-tokenizer-init",
+      "--quantization",
+      "ascend",
+      "--language-model-only",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--no-async-scheduling",
+      "--block-size",
+      "128",
+      "--max-model-len",
+      "2048",
+      "--max-num-seqs",
+      "2",
+      "--max-num-batched-tokens",
+      "2048",
+      "--gpu-memory-utilization",
+      "0.64",
+      "--seed",
+      "42",
+      "--worker-extension-cls",
+      "dcatpfi_tools.discover_worker.Discovery",
+      "--engram-config",
+      "{\"cpu_offload\":true,\"dp_shared_memory\":false}"
+    ],
+    "pin": null,
+    "profiles": [
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 64,
+          "ratio": 128
+        },
+        "name": "text",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 64,
+          "ratio": 128
+        },
+        "name": "random",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 2,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 64,
+          "ratio": 128
+        },
+        "name": "batch",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 127,
+          "ratio": 128
+        },
+        "name": "before",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 128,
+          "ratio": 128
+        },
+        "name": "edge",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 129,
+          "ratio": 128
+        },
+        "name": "cross",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 1184,
+          "ratio": 128
+        },
+        "name": "long",
+        "route": "/v1/completions"
+      }
+    ],
+    "worker_sha256": "5c55bda9fbef5b55c1ed9b6d59db065097a61389a2642605b58a879ffe0dabc6"
+  },
+  "dcat-blue-1214-v41-profile-position-r1": {
+    "config_sha256": "a256e19b84507eeec9a79c39269adeedfb42dff6d91367e91d551be01a446634",
+    "executed": false,
+    "launch_sha256": "0bf48b1df9b4798f2655557ec48a4d07baae66cbe760062ee69fefda8a0076b7",
+    "model_arguments": [
+      "--tensor-parallel-size",
+      "2",
+      "--enable-expert-parallel",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--load-format",
+      "dummy",
+      "--skip-tokenizer-init",
+      "--quantization",
+      "ascend",
+      "--language-model-only",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--no-async-scheduling",
+      "--block-size",
+      "128",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "2",
+      "--max-num-batched-tokens",
+      "8192",
+      "--gpu-memory-utilization",
+      "0.64",
+      "--seed",
+      "42",
+      "--worker-extension-cls",
+      "dcatpfi_tools.discover_worker.Discovery",
+      "--engram-config",
+      "{\"cpu_offload\":true,\"dp_shared_memory\":false}"
+    ],
+    "pin": null,
+    "profiles": [
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 4095,
+          "ratio": 128
+        },
+        "name": "p4095",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 4096,
+          "ratio": 128
+        },
+        "name": "p4096",
+        "route": "/v1/completions"
+      },
+      {
+        "expected": 1,
+        "inputs": {
+          "block": 128,
+          "prompt_tokens": 4097,
+          "ratio": 128
+        },
+        "name": "p4097",
+        "route": "/v1/completions"
+      }
+    ],
+    "worker_sha256": "5c55bda9fbef5b55c1ed9b6d59db065097a61389a2642605b58a879ffe0dabc6"
+  },
+  "dcat-blue-1214-v41-profile-vision-r1": {
+    "config_sha256": "a256e19b84507eeec9a79c39269adeedfb42dff6d91367e91d551be01a446634",
+    "executed": false,
+    "launch_sha256": "d970f3f7f62db0182357e33c70ff5def1dd1877e2f071c72389c328bff3d2e43",
+    "model_arguments": [
+      "--tensor-parallel-size",
+      "2",
+      "--enable-expert-parallel",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--load-format",
+      "dummy",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--no-async-scheduling",
+      "--block-size",
+      "128",
+      "--max-model-len",
+      "2048",
+      "--max-num-seqs",
+      "1",
+      "--max-num-batched-tokens",
+      "2048",
+      "--gpu-memory-utilization",
+      "0.64",
+      "--seed",
+      "42",
+      "--worker-extension-cls",
+      "dcatpfi_tools.discover_worker.Discovery",
+      "--engram-config",
+      "{\"cpu_offload\":true,\"dp_shared_memory\":false}",
+      "--limit-mm-per-prompt",
+      "{\"image\":1,\"video\":0}",
+      "--chat-template-content-format",
+      "string"
+    ],
+    "pin": null,
+    "profiles": [
+      {
+        "expected": 1,
+        "inputs": {
+          "image_sha256": "ff724b9768113616b5f6265d58b92706c19ab397dcd6128f08b682074e3c66b8"
+        },
+        "name": "vision",
+        "route": "/v1/chat/completions"
+      }
+    ],
+    "worker_sha256": "5c55bda9fbef5b55c1ed9b6d59db065097a61389a2642605b58a879ffe0dabc6"
+  }
+}

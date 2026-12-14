@@ -1,13 +1,10 @@
-"""Explicit, local administrative operation on a dedicated dummy TP2 instance."""
+"""Explicit, local administrative operation on a dedicated deployment."""
 from pathlib import Path
 import json
 import hashlib
 import traceback
 import re
-if __package__:
-    from . import position_matcher as matcher
-else:
-    import position_matcher as matcher
+
 
 
 def require(ok, reason):
@@ -17,11 +14,22 @@ def require(ok, reason):
 
 def recognize(plan, recipes, facts):
     require(__debug__, 'OPTIMIZATION_UNSUPPORTED')
+    # The original matcher is only used for byte-exact offline v5 replay.
+    if __package__:
+        from tools.weekend_lab import replay_matcher_v51 as matcher
+    else:
+        import position_matcher as matcher
     require(hashlib.sha256(Path(matcher.__file__).read_bytes()).hexdigest() == plan['matcher'], 'MATCHER_DRIFT')
     raw = (json.dumps(recipes, sort_keys=True, indent=2, ensure_ascii=False)+'\n').encode()
     require(hashlib.sha256(raw).hexdigest() == plan['registry'], 'RECIPES_DRIFT')
     require(all(r['family'] == plan['model'] and r['detached'] for r in facts), 'DISCOVERY_INCOMPLETE')
-    return matcher.match(recipes, facts, 2, plan['profile'], plan['stage'])
+    geometry=facts[0]['geometry']
+    if 'world' in geometry:
+        if __package__:from .position_groups import review
+        else:from position_groups import review
+        review(facts)
+    size=geometry.get('world',len(geometry['tp']))
+    return matcher.match(recipes, facts, size, plan['profile'], plan['stage'])
 
 
 def run(call, rpc, save, generate, plan, recipes, facts, before, trial=False):
@@ -42,7 +50,7 @@ def run(call, rpc, save, generate, plan, recipes, facts, before, trial=False):
     def control(action):
         result = rpc('position14', action, name, site)
         save(key+'-'+action,result)
-        require(len(result)==2 and {(r['rank'],r['pid']) for r in result}==ids, 'WORKER_DRIFT')
+        require(len(result)==len(ids) and {(r['rank'],r['pid']) for r in result}==ids, 'WORKER_DRIFT')
         return result
 
     for name,row in rows.items():

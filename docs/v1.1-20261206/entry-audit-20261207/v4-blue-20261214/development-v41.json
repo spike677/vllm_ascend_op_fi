@@ -202,7 +202,7 @@
     {
       "candidate": "KV 旋转前 cos/sin 行",
       "consumer": "局部旋转算子",
-      "field_only": null,
+      "field_only": "真实长请求",
       "goal": "cos/sin 读取错误行",
       "hints": [
         {
@@ -262,7 +262,7 @@
           "module": "language_model.model.layers.3.self_attn.q_norm"
         }
       ],
-      "request": "两种不同位置，跨截断阈值",
+      "request": "错行用两种位置，截断另用 8192 上限并覆盖 4095/4096/4097",
       "reuse": "错行索引",
       "row": 6,
       "source": [
@@ -443,7 +443,7 @@
       "work": "核验真实格式及预打包副本，跟踪权重读取并恢复"
     },
     {
-      "candidate": "动态量化 weight_scale",
+      "candidate": "layers.2.attn.indexer.wq_b.weight_scale，排除 FLOAT wo_b",
       "consumer": "npu_quant_matmul",
       "field_only": "真实参数制品",
       "goal": "权重 scale 持久损坏",
@@ -496,20 +496,14 @@
       "row": 21,
       "source": [
         {
-          "file": "attention/dsa_v1.py",
-          "function": "_forward_o_proj",
-          "line": 2501,
-          "sha256": "ec7fc82f7ea36e4c1b5cad8ddc4d0d47d52646bf755f50126c4055558fb351d0"
-        },
-        {
-          "file": "attention/dsa_v1.py",
-          "function": "_mla_prolog_single_stream",
-          "line": 2679,
-          "sha256": "ec7fc82f7ea36e4c1b5cad8ddc4d0d47d52646bf755f50126c4055558fb351d0"
+          "file": "quantization/methods/w8a8/w8a8_dynamic.py",
+          "function": "AscendW8A8DynamicLinearMethod.apply",
+          "line": 104,
+          "sha256": "8314754de99ed2ad1be71e75a2ae25eade6db43ea1542b32c0ea76d207b27e9f"
         }
       ],
       "status": "源码定位，待验证目标边界",
-      "work": "只选有真实 scale 读取的层，核对所有派生副本"
+      "work": "核对运行时 scale 地址与 QMM 第三实参，同步检查 FP32 副本是否被用到"
     },
     {
       "candidate": "gate_up 分离后的激活",
@@ -696,62 +690,26 @@
       "consumer": "Native 集合通信读取",
       "field_only": "A3 TP8/EP8",
       "goal": "TP 通信量化误差",
-      "hints": [
-        {
-          "calls": {
-            "0": 32,
-            "1": 32
-          },
-          "module": "@tp.all_reduce"
-        },
-        {
-          "calls": {
-            "0": 4,
-            "1": 4
-          },
-          "module": "language_model.model.layers.0.mlp.experts"
-        },
-        {
-          "calls": {
-            "0": 4,
-            "1": 4
-          },
-          "module": "language_model.model.layers.1.mlp.experts"
-        },
-        {
-          "calls": {
-            "0": 4,
-            "1": 4
-          },
-          "module": "language_model.model.layers.2.mlp.experts"
-        },
-        {
-          "calls": {
-            "0": 4,
-            "1": 4
-          },
-          "module": "language_model.model.layers.3.mlp.experts"
-        }
-      ],
+      "hints": [],
       "request": "TP2 all-reduce",
       "reuse": "通信入口对照",
       "row": 38,
       "source": [
         {
-          "file": "ops/fused_moe/moe_comm_method.py",
-          "function": "MoECommMethod.fused_experts",
-          "line": 136,
-          "sha256": "5be213bfe265f8c6240fb111bbb2a0b1edfdf7920e3d5966a159651e13b3b494"
+          "file": "distributed/device_communicators/pyhccl.py",
+          "function": "PyHcclCommunicator.all_reduce",
+          "line": 140,
+          "sha256": "e7ed254ad5250e2b9775b87c0e9007d45f5e90f41cb716a33538153d234945b2"
         },
         {
-          "file": "ops/fused_moe/moe_comm_method.py",
-          "function": "MoECommMethod.finalize",
-          "line": 127,
-          "sha256": "5be213bfe265f8c6240fb111bbb2a0b1edfdf7920e3d5966a159651e13b3b494"
+          "file": "distributed/device_communicators/pyhccl_wrapper.py",
+          "function": "HCCLLibrary.hcclAllReduce",
+          "line": 230,
+          "sha256": "f0d81bc6d3f981ccef76a190061f5108e2a1aaeacd54d6c85309442c8b692523"
         }
       ],
       "status": "源码定位，待验证目标边界",
-      "work": "核对库 SHA、符号、预加载和实际 peer，不继承入口通过"
+      "work": "候选分支，核实实际 backend。hccl_quant.cpp:76，核对 send/recv、count、dtype、op、comm、stream、组和预加载 SHA"
     },
     {
       "candidate": "旋转后 KV 的有效 K 段",
@@ -932,10 +890,10 @@
       "work": "先做块内错槽，再验跨块，只写请求独占页，校验两槽字节"
     },
     {
-      "candidate": "旧库 41 为公共 20 输入替换，后期为 KV 尾列",
-      "consumer": "对应投影或稀疏读取",
-      "field_only": null,
-      "goal": "原始描述缺失；旧记录输入替换与后续 KV 尾部映射冲突",
+      "candidate": "41.tail_column 的 KV 尾列",
+      "consumer": "稀疏读取",
+      "field_only": "A3 布局核对",
+      "goal": "KV 缓存尾列扰动（D032）",
       "hints": [
         {
           "calls": {
@@ -994,8 +952,8 @@
           "module": "language_model.model.layers.3.self_attn.kv_norm"
         }
       ],
-      "request": "先静态核对，暂不写入",
-      "reuse": "尾列方案另列",
+      "request": "单请求 prefill 后 decode",
+      "reuse": "尾列扰动",
       "row": 41,
       "source": [
         {
@@ -1017,8 +975,8 @@
           "sha256": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579"
         }
       ],
-      "status": "待定义核对",
-      "work": "先补原文再决定目标，不互认两种机制"
+      "status": "D032 已指定尾列，待实测",
+      "work": "D032，定位真实 K 布局末列及独占 slot，读完恢复，旧映射作废"
     },
     {
       "candidate": "写回前后的 ND view 与 base",
@@ -1241,66 +1199,24 @@
       "work": "只换输入，明确指针、有效行和生命周期"
     },
     {
-      "candidate": "combine_metadata 和有效行",
-      "consumer": "combine 输出残差加法",
-      "field_only": "TP8/EP8 combine 行归属",
+      "candidate": "CP gather 后有效激活行",
+      "consumer": "逆排列后的下游投影",
+      "field_only": "TP8 切分核对",
       "goal": "有效激活行被 padding/零行替换",
-      "hints": [
-        {
-          "calls": {
-            "0": 32,
-            "1": 32
-          },
-          "module": "@tp.all_reduce"
-        },
-        {
-          "calls": {
-            "0": 4,
-            "1": 4
-          },
-          "module": "language_model.model.layers.0.mlp.experts"
-        },
-        {
-          "calls": {
-            "0": 4,
-            "1": 4
-          },
-          "module": "language_model.model.layers.1.mlp.experts"
-        },
-        {
-          "calls": {
-            "0": 4,
-            "1": 4
-          },
-          "module": "language_model.model.layers.2.mlp.experts"
-        },
-        {
-          "calls": {
-            "0": 4,
-            "1": 4
-          },
-          "module": "language_model.model.layers.3.mlp.experts"
-        }
-      ],
-      "request": "非哈希 MoE，含 padding 的异长请求",
+      "hints": [],
+      "request": "PCP>1，异长请求，取 restore 索引",
       "reuse": "行替换",
       "row": 8,
       "source": [
         {
-          "file": "ops/fused_moe/moe_comm_method.py",
-          "function": "MoECommMethod.fused_experts",
-          "line": 136,
-          "sha256": "5be213bfe265f8c6240fb111bbb2a0b1edfdf7920e3d5966a159651e13b3b494"
-        },
-        {
-          "file": "ops/fused_moe/moe_comm_method.py",
-          "function": "MoECommMethod.finalize",
-          "line": 127,
-          "sha256": "5be213bfe265f8c6240fb111bbb2a0b1edfdf7920e3d5966a159651e13b3b494"
+          "file": "attention/context_parallel/dsa_v41_cp.py",
+          "function": "_gather_and_restore_hidden_states",
+          "line": 335,
+          "sha256": "c39d615f0375d21bc76cf510db19663b6f5784ad7ccdf711004c5673240a260a"
         }
       ],
       "status": "部署配置未启用 CP",
-      "work": "建立 dispatch 整数到 combine 输出行的逆映射并排除 padding"
+      "work": "按 CP 组、请求与有效行逆映射排除 padding，EP combine 单列"
     },
     {
       "candidate": "softmax 分母贡献",

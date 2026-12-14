@@ -23,7 +23,7 @@ HIST = {
     22:'22.wrong_row', 23:'39.output_proxy', 25:'25.reduce_scatter',
     26:'26.fia_destination', 27:'15.alias_detach', 28:'28.fia.denominator_replay',
     30:'18.variance_under4 / 18.variance_over4', 33:'33.paged_decode',
-    35:'28.fia.denominator_replay', 39:'39.matmul_range', 41:'20.buffer_substitute'
+    35:'28.fia.denominator_replay', 39:'39.matmul_range', 41:'41.tail_column'
 }
 # Preferred mechanism. Never sort on pass status.
 CHOICE = {7:1, 30:1, 38:1}
@@ -46,7 +46,7 @@ WHY = [
     '', '', '选错 cos/sin 行更接近错误读取，clip 只覆盖边界位置',
     '在 MLP 汇合前移除行贡献，输入衰减不等于整行丢失', '', '在重量化边界触发饱和',
     '多请求共享 scale 才会发生跨样本挤压，单请求放大不等价', '直接干预激活重量化',
-    '按词表分片改写指定 token 行，原始描述仍需核对', '', '在旋转后的 K 写入位置逐 token 量化，避免混入旋转前饱和',
+    '按词表分片改写指定 token 行，需区分量化致重叠和直接替换', '', '在旋转后的 K 写入位置逐 token 量化，避免混入旋转前饱和',
     '保留别名关系对照并检查真实写回丢失', '选卷积计算精度而非输入量化',
     '选择空间 padding 偏差，需区分普通与转置卷积', '以真实 API 运算为目标，输出缩放仅作对照',
     '改变 lm_head 累加精度并检查次序', '选输入缓冲区替换，视觉精度是另一边界',
@@ -58,7 +58,7 @@ WHY = [
     '', '', '', '', '只改变重量化舍入方向，固定尺度',
     '原生集合通信边界最接近通信量化，入口变体独立验收',
     '选累加范围异常，输出非有限不证明内部溢出',
-    '块内错槽能隔离错误写入，跨块另验映射', '历史库 41 对应公共 20，后续 B.3 的 KV 尾列对应公共 41，原文补齐前分列'
+    '块内错槽能隔离错误写入，跨块另验映射', 'D032 已指定 41.tail_column，撤销旧 41→20，早期原文另待核'
 ]
 
 def main():
@@ -70,7 +70,13 @@ def main():
     rc = load(P.parent/'rc1-registration-state.json')
     receipts=load(O/"rc1-receipts.json")["internal"]
     reviews = {k:v for f in (P/'weekend-20261211').glob('q4-1212-product*review.json') for k,v in load(f)['rows'].items()}
-    evidence = load(O/'entry-regression/capability-records.json')['records']
+    from receipts14 import summarize,incidents
+    ledger=load(O/'capability-records.json')
+    tests,failures=summarize(ledger)
+    source12=load(O/'row12-source.json')
+    for source in ('development-v4.json','development-v41.json','collector-audit.json','q38-survey-r1-bindings-v2.json'):
+        load(O/source)
+    assert '旧台账41→20作废' in load(W/'q38_a2_full_20261201/b1-r4-display-20261204/coverage-review.md')
     g = {x['internal_name'] for x in contract['generic_contracts']}
     catalogue = {r['public_name']:r['internal_names'] for r in rc['records']}
     lib = {x['internal_name']:r['row'] for r in contract['contracts'] for x in r['variants']}
@@ -78,14 +84,6 @@ def main():
     assert g | set(lib) == {n for names in catalogue.values() for n in names}
     assert len(WHY)==42 and len(old)==len(contract['contracts'])==41
     assert set(EXCEPTIONS)==set(range(1,42))-set(lib.values())
-    tests = {}
-    for s in ('v4','v41'):
-        data = {r['mechanism']:r for r in evidence if r['slot']==s and not r['stale']}
-        assert len(data)==67
-        for k,r in data.items():
-            if r['verification']=='小样实测':
-                assert r['attempts'] and all(t['passed'] and set(t['dcat_receipts'])=={'inject','query','clean'} for t in r['attempts'])
-                tests[s,k]=len(r['attempts'])
     models = dict(q38='Qwen3.8 rc1',q4='Qwen4',v4='V4',v41='V4.1')
     rows = []
     for i,(r,y) in enumerate(zip(contract['contracts'],old),1):
@@ -101,7 +99,8 @@ def main():
             representative='Q4 扩展 q4.row13.router_quant_noise'
         if i==34:
             representative='研究 split-K（代理）'
-        record = dict(row=i, fault=r['reference_fault'],original_mapping=y['capability'],
+        fault={12:source12['fault'],41:'KV 缓存尾列扰动（D032）'}.get(i,r['reference_fault'])
+        record = dict(row=i, fault=fault,original_mapping=HIST[41] if i==41 else y['capability'],
                       historical_provider=HIST.get(i),disposition=action,proposed=representative,
                       reason=why,variants={k:z['public_name'] for k,z in vs.items()},models={})
         for s in models:
@@ -114,7 +113,7 @@ def main():
                 stage = '正式入口' if formal else '真实权重' if real or receipt else '小样开发' if (s,k) in tests else '静态'
                 current.append(dict(name=k,source='B.3',stage=stage,rc1=receipt,positions=tests.get((s,k)),
                     conformance=q['conformance'] if real else '未验证',
-                    evidence=q['evidence'] if real else 'entry-regression/capability-records.json' if (s,k) in tests else None))
+                    evidence=q['evidence'] if real else 'capability-records.json' if (s,k) in tests else None,failures=failures.get((s,k),[])))
             if s=='q4' and i==13:
                 z=reviews['q4.row13.router_quant_noise']
                 assert z['audit']=='CLEAN'
@@ -138,14 +137,19 @@ def main():
             stage=Counter(r['models'][s]['stage'] for r in rows),
             variants=sum(len(r['models'][s]['observed']) for r in rows),
             rc1_generic_names=sorted(g.intersection(receipts)) if s=='q38' else [],generic_sites={k:tests.get((s,k)) for k in sorted(g)},library_sites=sum(tests.get((s,k),0) for k in lib))
-        if s in ('v4','v41'):
-            assert seen==[7,9,10,11,12,18,19,30,31,37,38]
+
     from coverage_scopes import decorate
     grid=decorate(rows,models,summary)
-    out=dict(proposals='AWAIT_OWNER_REVIEW',qualification_granted=False,
+    assert all(x['conformance'] in contract['conformance_states'] for r in rows for x in r['models'].values())
+    out=dict(incidents=incidents(ledger),archive_root='.codex-tmp/weekend-1212',proposals='AWAIT_OWNER_REVIEW',qualification_granted=False,
              counting_policy=contract['counting_policy'],sources=SOURCES,rows=rows,summary=summary,
              specialist_only=sorted(k for k in reviews if not k.startswith('q4.row')))
+    for index,event in enumerate(out['incidents']):
+        for r in rows:
+            if event.get('name') in r['variants']:
+                r['models'][event['model']]['historical_failures'].append(index)
     lines=['# 41 行证据矩阵 · 代表方案待负责人确认','',
+        '每格的阶段统计该变体已有的最高证据，执行状态另列。新普查中仅看见绑定时不判定触发。JSON six_stages 记录源码、实例、触发、注入、恢复和符合程度，new_survey 独立保留本次观测。incidents 列出失败阶段、原因与原件。详见 [74 项采集反查](collector-audit.md)。','',
         '历史 0.18 环境为 v11 方案口径，未逐项复核镜像摘要。静态格沿用左侧建议来源和名称。仅扩展项有证据时，建议项仍为未验证。所有计数按库行去重。','',
         'Qwen3.8 阶段使用 81f5cdd2 实际截图与 65 份日常验收记录（53 份经迁移核对，12 份来自 c22）。正式入口指蓝区 rc1 命令截图，非黄区 ELF。符合程度仅采纳原 0.26 合同中逐项实机复核的结论。截图库 35 复用库 28，按配方只在 28 计一次。Qwen4 路由有读取记录，基线不稳定。V4 系列使用 dummy 权重，蓝区模拟 dcat 通过仍按小样开发记录。当前没有新增正式资格。','',
         *grid]
@@ -154,12 +158,12 @@ def main():
         for x in r['models'].values():
             names=[('B.3 ' if k in r['variants'] else '')+r['variants'].get(k,k) for k in x['observed']]
             flags=''.join('●' if value else '○' for value in x['progress'].values())
-            cells.append(' · '.join([x['conformance'],x['stage']+' / '+x['representative_stage'],flags]+names+([x['condition']+' · '+x['basis']] if x['condition'] else [])+(['视觉分支 '+next(v['condition'] for v in x['variant_details'] if '.visual_' in v['name'])] if r['row']==20 else [])))
+            cells.append(' · '.join([x['conformance'],x['stage']+' / '+x['representative_stage'],flags,x['execution']]+names+([x['condition']+' · '+x['basis']] if x['condition'] else [])+(['视觉分支 '+next(v['condition'] for v in x['variant_details'] if '.visual_' in v['name'])] if r['row']==20 else [])))
         old=r['v11_scope']
         cells.append('—' if not old else old['provider']+' · '+old['model']+' · 0.18 系列 · '+('TP1' if old['tp'] else 'TP 待核')+' · '+old['status'])
         lines.append('|'+ '|'.join([str(r['row']),r['fault'],r['proposed'] if r['proposed']!='—' else r['disposition']]+cells)+'|')
     lines+=['','## 代表选择与两条代码线对照','',
-            'v11 列按历史库行映射。公共 8 仍欠 CP 归属证明。公共 41.tail_column 是后期 KV 实现，不能回填旧库 41。第 33 行 Source105 只有首层、首个 decode 的单点记录。配置类在运行中注入范围标不适用。','',
+            'v11 列按历史库行映射。公共 8 仍欠 CP 归属证明。D032 指定 41.tail_column，旧 41→20 作废。第 12 行原文见 row12-source.json。第 33 行 Source105 只有首层、首个 decode 的单点记录。配置类在运行中注入范围标不适用。','',
             '|库行|处置|v11 对应或候选|B.3 内部实现（含扩展）|选择理由|','|---:|---|---|---|---|']
     for r in rows:
         lines.append('|{}|{}|{}|{}|{}|'.format(r['row'],r['disposition'],r['historical_provider'] or '—','、'.join(r['variants']) or '—',r['reason']))

@@ -5,7 +5,11 @@ from dcatpfi_tools.position_history import take
 
 def merge():
     folder=OUT/'prediction-v5-1'
-    db=read(folder,'capability-records')
+    db=read(OUT/'entry-regression','capability-records')
+    for old in read(folder,'capability-records')['records']:
+        old['stale']=True
+        if old['deployment_sha256']!=db['slots'].get(old['slot']):
+            db['records'].append(old)
     current={(r['slot'],r['mechanism']):r for r in db['records'] if not r['stale']}
     assert len(current)==134
     db.update(windows={},failures=[],registry={})
@@ -49,6 +53,8 @@ def merge():
         for label,workers in groups.items():
             row['attempts'].append(dict(audit_only=True,site='@registry',workers=workers,window=label,
                         passed=False,missing=[],origin='BLUE',evidence=workers[0]['evidence_sha256']))
+    commands=[a for r in current.values() for a in r.get('history',[]) if 'query_sha256' in a]
+    assert len(commands)==334 and not any(a['stage'] for a in commands)
     print(len(db['windows']),sum(indexes.values()),len(db['failures']))
     for k,v in db['registry'].items():print(k,v)
     (OUT/'capability-records.json').write_bytes(pack(db))

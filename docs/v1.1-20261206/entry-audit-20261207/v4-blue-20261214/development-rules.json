@@ -1,0 +1,41 @@
+{
+  "b3.row19.accumulation_precision": [
+    [
+      "calls",
+      "min",
+      1
+    ],
+    [
+      "dtype",
+      "eq",
+      "bfloat16"
+    ],
+    [
+      "operator",
+      "contains",
+      "aten::mm"
+    ],
+    [
+      "consumer",
+      "contains",
+      "all_gather"
+    ]
+  ],
+  "b3.row23.nonfinite_projection": [
+    [
+      "calls",
+      "min",
+      1
+    ],
+    [
+      "dtype",
+      "eq",
+      "bfloat16"
+    ],
+    [
+      "consumer",
+      "contains",
+      "aten::add"
+    ]
+  ]
+}
