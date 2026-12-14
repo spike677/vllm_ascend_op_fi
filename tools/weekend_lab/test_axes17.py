@@ -90,3 +90,36 @@ class Findings(unittest.TestCase):
         self.assertIn(b'libblue_hccl_quant.so',files['launch.sh'])
         self.assertEqual(files['launch.sh'].count(b'export LD_PRELOAD='),1)
         self.assertNotIn(b'LD_PRELOAD',files['run_window.py'])
+
+    def test_qspec_replay(self):
+        import json, torch
+        from test_more14 import extract
+        from qspec_1214 import build
+        env=dict(torch=torch)
+        extract('qspec17.py','def replay','def inspect_site',env)
+        replay=env['replay']
+        q=torch.ones((8,256),dtype=torch.bfloat16)
+        k,v=q[:1],q[:1]*2
+        normal,alt=replay(q,k,v)
+        self.assertTrue(torch.equal(normal,v.expand_as(q)))
+        self.assertTrue(torch.equal(alt,q))
+        with self.assertRaises(AssertionError):replay(q, k.repeat(2,1),v.repeat(2,1))
+        with self.assertRaises(AssertionError):replay(q*float('nan'),k,v)
+        _,files,_=build('q4','qspec-test')
+        plan=json.loads(files['qkv-site.json'])
+        self.assertEqual(plan['observe_only'],[24])
+        self.assertEqual(plan['rows'],[24,28,23])
+        for name in ['qkv17.py','qspec17.py','run_window.py']:compile(files[name],name,'exec')
+
+    def test_qspec_boundaries(self):
+        from review_qspec17 import verify_step
+        s=dict(reader='aten::mul',valid=[0],pcp=False,slot=256,denominator=2,
+               before='a',normal='a',replay='b',used='b',num_tokens=8,output='c')
+        decode=[dict(logical=[i],request=[0],length=[i+1],k_shape=[42,128,1,256],pages=[2]) for i in range(8,11)]
+        w=dict(reads=1,calls=1,writes=1,changed=1,steps=[s],decode=decode)
+        verify_step(28,w,True)
+        for row in [dict(w,reads=0),dict(w,decode=decode[:-1]),dict(w,steps=[dict(s,used='a')])]:
+            with self.assertRaises(AssertionError):verify_step(28,row,True)
+        m=dict(reader='tp.all_gather',inf=True,k=2048,original=.8,fp_sum_bound=25,original_hash='a',used='b',output='c')
+        verify_step(23,dict(w,steps=[m]),True)
+        with self.assertRaises(AssertionError):verify_step(23,dict(w,steps=[dict(m,inf=False)]),True)

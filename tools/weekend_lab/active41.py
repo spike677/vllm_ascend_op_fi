@@ -43,7 +43,7 @@ def build(model):
     cases={x['row']:x for x in load(OUT/'increment/v41.json')['cases']}
     assert set(cases)==set(map(int,kit['rows']))
     # Chronology is explicit. Alphabetical order used to put qfollow before the original qkv refusals.
-    reviews=[f for group in ('qkv','qroles','qfollow','qbatch','qvision','qround') for f in sorted(
+    reviews=[f for group in ('qkv','qroles','qfollow','qbatch','qvision','qround','qhccl','qspec') for f in sorted(
         OUT.glob('dcat-blue-1214-q4-'+group+'-r*-review.json'),key=lambda p:int(p.stem.split('-')[-2][1:]))]
     rows=[]
     for i,(c,l) in enumerate(zip(contracts,library),1):
@@ -170,11 +170,21 @@ def build(model):
         r.update(split(r,q))
         if q and i==37 and any('qround-' in p for p in evidence):
             r.update(method='保持原始 per-token scale，匹配最近舍入的整数改用 floor')
-            if r['injection_proven']:r['conformance']='原尺度、相同存储，舍入改变值仅减一'
+            if r['injection_proven']:
+                r['conformance']='同输入、原尺度就地引用，仅局部向下舍入；历史 trunc 对负数不同'
+                r['gap']='当前验证 floor，未声称旧配置 trunc 等价。旧窗口的文字变化伴随尺度放大'
+                r['next']='现场核对量化方法、尺度和实际读取'
         if q and i==8:r.update(gap='本部署 PCP 未开启，预填充恢复行未出现',next='独立 PCP 配置，核对 hidden_restore_idx 与实际 padding')
         if q and i==34:r.update(gap='eager 已禁用图编译，显式融合的实际调用仍待核对',next='对照实际 dispatch、形状和融合开关')
-        if q and i in (8,24,28,33,34):r['evidence'].append('q4-scope17.md')
-        if i==38 and r['injection_proven']:
+        if q and i in (8,24,28,33,34):r['evidence'].insert(0,'q4-scope17.md')
+        if q and i==23 and r['injection_proven']:
+            r.update(method='实际词表投影输出置 Inf，核对聚合后对应列',conclusion='效果代理')
+        if q and i==28 and r['injection_proven']:
+            r.update(method='重算首个因果行并重放一次分母贡献，核对门控读取')
+        if q and i==38 and r['injection_proven'] and 'qhccl-' in evidence[-1]:
+            r.update(method='BF16 私有发送缓冲按 absMax/127 做 INT8 量化及反量化')
+            if r['recovery_proven']:r['conclusion']='原机理实现'
+        elif i==38 and r['injection_proven']:
             r['gap']='TP 入口已验证，B.3 为 INT2，原库要求 INT8。缺原精度库与 HCCL 调用实测'
             r['next']=NEXT[38]
         if q and i==26 and r['injection_proven']:

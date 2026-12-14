@@ -80,7 +80,7 @@
     }
   },
   "metric_counts": {
-    "answer_changed": 11,
+    "answer_changed": 10,
     "injected": 27,
     "original": 0,
     "proxy": 1,
@@ -98,7 +98,6 @@
       19,
       21,
       32,
-      37,
       38,
       39
     ],
@@ -1130,25 +1129,26 @@
     },
     {
       "a3": "无现场回执",
-      "answer_changed": true,
+      "answer_changed": false,
       "applicability": "TP2 INT8 NZ",
-      "blue": "真实写入、消费、撤销及空闲审计通过。文字变化，清理后文字恢复。基线概率波动",
+      "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
       "conclusion": "限定范围实现",
-      "conformance": "尺度放大 64 倍并向下取整，未分离舍入贡献",
+      "conformance": "同输入、原尺度就地引用，仅局部向下舍入；历史 trunc 对负数不同",
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
         "dcat-blue-1214-q4-qkv-r1-input.json",
         "dcat-blue-1214-q4-qkv-r2-review.json",
         "dcat-blue-1214-q4-qfollow-r2-review.json",
-        "dcat-blue-1214-q4-qfollow-r3-review.json"
+        "dcat-blue-1214-q4-qfollow-r3-review.json",
+        "dcat-blue-1214-q4-qround-r1-review.json"
       ],
       "fault": "量化舍入偏差",
-      "gap": "",
-      "inference": "文字变化，基线概率波动",
+      "gap": "当前验证 floor，未声称旧配置 trunc 等价。旧窗口的文字变化伴随尺度放大",
+      "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
-      "method": "尺度放大 64 倍并向下舍入",
-      "next": "核对 A3 实际部署路径",
+      "method": "保持原始 per-token scale，匹配最近舍入的整数改用 floor",
+      "next": "现场核对量化方法、尺度和实际读取",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
       "recovery": "撤销、审计通过，回答恢复，概率有差异",
       "recovery_proven": true,
