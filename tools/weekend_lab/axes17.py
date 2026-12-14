@@ -5,8 +5,8 @@ from v4_1214 import OUT
 def load(path):
     return json.loads((OUT/path).read_bytes())
 
-def axes(capacity,mechanism,impact,recovery,proven=False):
-    return dict(injection=capacity,conformance=mechanism,inference=impact,recovery=recovery,injection_proven=proven)
+def axes(capacity,mechanism,impact,recovery,proven=False,changed=False,recovered=False):
+    return dict(injection=capacity,conformance=mechanism,inference=impact,recovery=recovery,injection_proven=proven,answer_changed=changed,recovery_proven=recovered)
 
 def counts(i,items):
     assert len(items)==2
@@ -16,6 +16,7 @@ def counts(i,items):
 
 def split(row,q):
     i=row['row']
+    if i==25:return axes('未执行','负责人决定不支持','无','无')
     if row['conclusion'] in ('配置类','硬件不适用') or row['conclusion'] and row['conclusion'].startswith('复用'):
         return axes('无独立试验',row['conclusion'],'无独立结果','无独立结果')
     if not q and row['evidence']:
@@ -33,14 +34,14 @@ def split(row,q):
         assert counts(i,items) and all(w['restored'] for w in items)
         mechanism={10:'代理，未证实多请求共享尺度',23:'代理，未证实乘加内部溢出',
                    38:'TP 入口量化，Native 待验'}.get(i,'仅验证小样所列位置和方法')
-        return axes('小样写入、消费通过',mechanism,'小样首 token '+('变化' if changed else '不变'),'小样撤销、输出恢复',True)
+        return axes('小样写入、消费通过',mechanism,'小样首 token '+('变化' if changed else '不变'),'小样撤销、输出恢复',True,changed,True)
     if q and row['evidence']:
         if row['evidence'][-1]=='q4-product-effects17.json':
             v=load(row['evidence'][-1])['rows'][str(i)]
             assert v['audit']=='idle' and v['tokens_restored']
             assert len(v['counts'])==2 and all(a and b and not c for a,b,c in v['counts'].values())
             return axes('双 rank 写入、消费通过','TP 入口量化，Native 待验' if i==38 else 'MLP 贡献丢失',
-                '文字'+('变化' if v['text_changed'] else '不变'),'审计空闲，token 恢复，概率波动',True)
+                '文字'+('变化' if v['text_changed'] else '不变'),'审计空闲，token 恢复，概率波动',True,v['text_changed'],True)
         if row['evidence'][-1].endswith('-review.json'):
             v=load(row['evidence'][-1])['rows'][str(i)]
             if 'axes' in v:return v['axes']
@@ -66,5 +67,5 @@ def split(row,q):
                     mechanism if ok else '待核',('文字变化' if changed else '文字变化未证实')+
                     ('，基线概率波动' if not v['baseline_stable'] else '，概率'+('变化' if v['effect'] else '变化未证实')),
                     ('撤销、审计通过' if recovered else '撤销待核')+('，回答恢复' if after else '，回答恢复待证')+
-                    ('，与首基线逐位一致' if v['exact'] else '，概率有差异'),ok)
+                    ('，与首基线逐位一致' if v['exact'] else '，概率有差异'),ok,changed,recovered and after)
     return axes('待证','未验证','未验证','未验证')

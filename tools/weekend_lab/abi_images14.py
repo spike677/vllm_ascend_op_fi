@@ -11,8 +11,11 @@ files={f.name:f.read_bytes() for f in [D/'abi_probe14.py',b/'hccl_quant.cpp',nat
 files['spec.json']=pack(spec)
 upload(name,files,stage=True)
 for model in sys.argv[2:] or ('v4','v41'):
-    assert model in ('v4','v41')
-    image=json.loads((P/('official-'+model+'-forecast-r1.json')).read_bytes())['image']
+    assert model in ('v4','v41','q4')
+    if model=='q4':
+        image=json.loads((OUT/'dcat-blue-1214-q4-qfollow-r3-input.json').read_bytes())['image']
+        assert image=='sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7'
+    else:image=json.loads((P/('official-'+model+'-forecast-r1.json')).read_bytes())['image']
     root='/home/dcat-q38-full-20261201/'
     cmd=['docker','run','--rm','--network','none','-v','/dev/null:/etc/ld.so.preload:ro',
         '-v','/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro','-v',root+name+':/work:ro','-w','/work',

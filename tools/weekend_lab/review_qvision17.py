@@ -79,7 +79,7 @@ def review(rev):
             gap='' if restored else '回答恢复未证实',next='现场核验视觉塔' if restored else '对照多次无注入基线',
             evidence=traces,base=[x['token_ids'] for x in controls],fault=fault['token_ids'],after=off['token_ids'],
             axes=axes('双 rank 写入、消费通过',note,'token '+('变化' if changed else '变化未证实'),
-                '撤销审计通过，'+('token 恢复' if restored else 'token 恢复未证实')+('，概率一致' if exact else '，概率有差异'),True))
+                '撤销审计通过，'+('token 恢复' if restored else 'token 恢复未证实')+('，概率一致' if exact else '，概率有差异'),True,changed,restored))
     (OUT/(name+'-review.json')).write_bytes(pack(report))
     print(state,[(k,r.get('axes',r['gap'])) for k,r in report['rows'].items()])
 if __name__=='__main__':review(sys.argv[1])

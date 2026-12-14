@@ -43,3 +43,27 @@ class Findings(unittest.TestCase):
         self.assertFalse(counts(2,[ok,nil]))
         self.assertFalse(counts(12,[ok,dict(nil,reads=1)]))
         with self.assertRaises(AssertionError):counts(12,[ok])
+
+    def test_scale_kept(self):
+        import torch
+        from qround17 import floor_only
+        from qround_1214 import build
+        x=torch.tensor([[-1.2,0.8,-.2,1.7],[2.6,-1.1,-4.1,.2]])
+        scales=torch.tensor([1.,.5])
+        original=scales.clone()
+        nearest=(x/scales[:,None]).round().to(torch.int8)
+        nearest[1,0]=55
+        altered,skipped=floor_only(x,nearest,scales)
+        self.assertTrue(torch.equal(scales,original))
+        self.assertEqual(skipped,1)
+        self.assertEqual(altered[1,0],55)
+        self.assertEqual(altered[0].tolist(),[-2,0,-1,1])
+        with self.assertRaises(AssertionError):floor_only(x,nearest,scales*0)
+        _,files,_=build('q4','qround-test')
+        self.assertIn(b'ns=ps',files['qkv17.py'])
+    def test_noise_only(self):
+        r=load('q4-noise-check17.json')
+        self.assertFalse(r['recovery_gate'] or r['full_logits_available'])
+        self.assertEqual(len(r['controls']),r['control_count'])
+        self.assertEqual(r['exceeded_by_reference'][0],r['exceeded'])
+        self.assertTrue(all(v['equal_tokens'] for v in r['controls'].values()))

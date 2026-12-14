@@ -43,7 +43,7 @@ def build(model):
     cases={x['row']:x for x in load(OUT/'increment/v41.json')['cases']}
     assert set(cases)==set(map(int,kit['rows']))
     # Chronology is explicit. Alphabetical order used to put qfollow before the original qkv refusals.
-    reviews=[f for group in ('qkv','qroles','qfollow','qbatch','qvision') for f in sorted(
+    reviews=[f for group in ('qkv','qroles','qfollow','qbatch','qvision','qround') for f in sorted(
         OUT.glob('dcat-blue-1214-q4-'+group+'-r*-review.json'),key=lambda p:int(p.stem.split('-')[-2][1:]))]
     rows=[]
     for i,(c,l) in enumerate(zip(contracts,library),1):
@@ -55,7 +55,7 @@ def build(model):
         blue='尚无闭环证据'
         reason=l['reason']
         todo=NEXT[i]
-        yellow='待负责人提供实际部署身份' if q else '未交付'
+        yellow='通用包待交付，现场身份待核' if q else '未交付'
         evidence=[]
         mapped={k:matches[k]['state'] for k in l['variants'] if k in matches} if q else {}
         if i in CONFIG or i==5:
@@ -132,7 +132,14 @@ def build(model):
         elif i in (16,17,32):
             reason='当前文本窗口没有执行视觉塔，需图片及实际权重'
         elif i==25:
-            reason='独立工具接口和可读缓冲证据未到'
+            reason='负责人决定不支持独立 HCCL 故障工具'
+            scope='独立外部工具'
+            site='独立通信通道'
+            method='不提供替代机制'
+            blue='未执行'
+            conclusion='不支持'
+            yellow='不提供'
+            todo='保留原库记录，不复用第 38 行'
         elif i==41:reason='历史映射已撤销，尚缺原文对应关系'
         if q:
             for f in reviews:
@@ -161,8 +168,14 @@ def build(model):
         from axes17 import split
         r=rows[-1]
         r.update(split(r,q))
+        if q and i==37 and any('qround-' in p for p in evidence):
+            r.update(method='保持原始 per-token scale，匹配最近舍入的整数改用 floor')
+            if r['injection_proven']:r['conformance']='原尺度、相同存储，舍入改变值仅减一'
+        if q and i==8:r.update(gap='本部署 PCP 未开启，预填充恢复行未出现',next='独立 PCP 配置，核对 hidden_restore_idx 与实际 padding')
+        if q and i==34:r.update(gap='eager 已禁用图编译，显式融合的实际调用仍待核对',next='对照实际 dispatch、形状和融合开关')
+        if q and i in (8,24,28,33,34):r['evidence'].append('q4-scope17.md')
         if i==38 and r['injection_proven']:
-            r['gap']='TP 入口已验证，缺少本镜像的 Native 库身份、符号及 HCCL 调用实测'
+            r['gap']='TP 入口已验证，B.3 为 INT2，原库要求 INT8。缺原精度库与 HCCL 调用实测'
             r['next']=NEXT[38]
         if q and i==26 and r['injection_proven']:
             r.update(gap='实测写入私有残差副本，未证明 FIA 原生输出地址错误',next='追查实际输出缓冲与 residual 的地址及读写时序')
@@ -178,6 +191,14 @@ def build(model):
     for k in ['原机理实现','限定范围实现','效果代理']:counts.setdefault(k,0)
     hits=[r['row'] for r in rows if r['injection_proven']]
     record=dict(model=model,counts=counts,injection_rows=hits,rows=rows,qualification_granted=False)
+    metrics=dict(injected=hits,original=[r['row'] for r in rows if r['conclusion']=='原机理实现'],
+        proxy=[r['row'] for r in rows if r['conclusion']=='效果代理'],
+        answer_changed=[r['row'] for r in rows if r['answer_changed']],
+        recovered=[r['row'] for r in rows if r['recovery_proven']],
+        yellow_executable=sorted(cases) if not q else [],
+        undecided=[r['row'] for r in rows if not r['conclusion']])
+    record['metrics']=metrics
+    record['metric_counts']={k:len(v) for k,v in metrics.items()}
     if q:
         record['inventory']=dict(counts=doc['counts'],unassigned={k:v['state'] for k,v in matches.items()
           if not any(k in r['resource_state'] for r in rows) and k!=Q4[13]})
@@ -195,6 +216,9 @@ def build(model):
         vals=[str(v or '').replace('|','/').replace('\n',' ') for v in list(r.values())[:11]]
         if r['evidence']:vals[5]='['+vals[5]+']('+r['evidence'][-1]+')'
         lines.append('|'+'|'.join(vals)+'|')
+    titles=['写入消费','原机理确认','效果代理','回答变化' if q else '小样首 token 变化','恢复通过','黄区可执行','未结案']
+    lines[3:3]=['各项可重叠。黄区可执行仅指已经交付清单中的项目。','',
+               '、'.join(f'{title} {len(metrics[k])}' for title,k in zip(titles,metrics)),'']
     lines+=['','## 分项核查','',f'已证实写入和消费 {len(hits)} 行。推理影响单列。相同文字不代表概率逐位相同。','',
         '|库行|注入能力|机理符合程度|推理影响|恢复|','|---|---|---|---|---|']
     for r in rows:

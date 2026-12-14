@@ -106,7 +106,7 @@ def review(rev):
         '已核对实际子批、共用尺度及逐请求量化偏差',
         '回答变化索引 '+str(effect) if effect else '回答变化未证实',
         '撤销、审计通过，'+('八题 token 恢复' if recovered else '八题 token 恢复未证实')+
-        ('，概率一致' if all(x['exact'] for x in details) else '，概率有差异'),covered)
+        ('，概率一致' if all(x['exact'] for x in details) else '，概率有差异'),covered,bool(effect),recovered)
     result.update(accepted=accepted,choices=details,description=f'同批读到 {len(touched)}/8，回答变化 {effect}，八题 token 恢复 {recovered}',
         gap='' if accepted else '八题合批覆盖或恢复未证实',
         next='核对 A3 实际部署路径' if accepted else result['next'])

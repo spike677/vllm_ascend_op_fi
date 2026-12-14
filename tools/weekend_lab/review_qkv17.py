@@ -12,6 +12,10 @@ def deviation(i,w):
         steps=steps[:1]
     if any(not t.get('output') for t in steps):return False
     t=steps[0]
+    if i==37 and 'lowered' in t:
+        return w['writes']==w['reads']==len(steps) and sum(s['lowered'] for s in steps)==w['changed'] and all(
+            s['dynamic'] and s['scale'] and s['scale_original']==s['scale_passed'] and s['same_storage']
+            and s['lowered']>0 and s['quantized']!=s['used'] and s['native_mismatch_skipped']>=0 for s in steps)
     if i==2:
         return len(w['proof'])==1 and w['proof'][0]['bytes']==9437184 and w['written']!=w['proof'][0]['before_sha256'] and all(x['scale'] for x in steps)
     if i in (9,31):return all(x['dynamic'] and x['scale'] for x in steps) and w['writes']==w['reads']
@@ -196,6 +200,7 @@ def review(rev):
         effect=changed or (stable and observed==plain[0] and x['logprobs']!=plain[0]['logprobs'])
         local_route_effect=i==13 and good and readback
         local=good and readback and all(deviation(i,w) for w in active)
+        if rev.startswith('qround-'):assert i==37 and local
         controls=plain+[observed,choice(k+'observe-health')]
         token_restored=all(t['token_ids']==health['token_ids'] for t in controls)
         accepted=good and readback and (effect or local_route_effect or local) and restored and token_restored and (not stable or exact)
