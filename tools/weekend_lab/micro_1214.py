@@ -20,7 +20,7 @@ def projected():
 def prepare(model,rev,run=None):
     old=BASE/'dcat-blue-v41-1212-micro-r2'
     name='dcat-blue-1214-'+model+'-'+rev
-    cmd=[s.replace(old.name,name).replace('19676','19703') for s in json.loads((old/'launch.json').read_bytes())]
+    cmd=[s.replace(old.name,name).replace('19676','19703' if model=='v4' else '19705') for s in json.loads((old/'launch.json').read_bytes())]
     shell=(old/'launch.sh').read_bytes()
     if model=='v4':
         files=projected()
@@ -33,10 +33,15 @@ def prepare(model,rev,run=None):
     if run is None:
         run='def run():'+(old/'run_window.py').read_text().split('def run():')[1].split('def main():')[0]
     else:
-        shell=shell.replace(b'VLLM_SERVER_DEV_MODE=0',b'VLLM_SERVER_DEV_MODE=1 PYTHONPATH=/evidence:$PYTHONPATH')
+        shell=shell.replace(b'VLLM_SERVER_DEV_MODE=0',b'VLLM_SERVER_DEV_MODE=1 PYTHONPATH=/evidence:${PYTHONPATH:-}')
+        for wh in (OUT/'yellow-kit').glob('*.whl'):files[wh.name]=wh.read_bytes()
+        shell=shell.replace(b'cd /tmp',b'cd /tmp\npython -m pip install --no-index --no-deps --no-compile /evidence/demoncat*.whl\npython -m pip install --no-index --no-deps --no-compile /evidence/dcatpfi*.whl')
         cmd.extend(['--worker-extension-cls','trial_worker.Probe'])
         for f in ('control','geometry','trial_worker'):
             files[f+'.py']=(OUT/'yellow-kit'/(f+'.py')).read_bytes()
+        if model=='v41':
+            files['trial_worker41.py']=(OUT/'yellow-kit/trial_worker41.py').read_bytes()
+            cmd[-1]='trial_worker41.Probe'
     files.update({'launch.json':pack(cmd),'launch.sh':shell,'run_window.py':controller(run)})
     return name,files
 

@@ -1,0 +1,613 @@
+{
+  "scripts": {
+    "control.py": "f78caeac3ea8ca3d43c1f03458e4784a7c8456d9f686264700968ac984c268c3",
+    "geometry.py": "6b1a5d3283f0777cc8af5c191760d62ca6da3cf12a7776a2f7243227b8a42a9c",
+    "cpu_grid.py": "9e0e82fec7fffdcd31a40c58659ca7eeaad9b7aed2591bff25f2bed829fa58c3"
+  },
+  "cases": [
+    {
+      "model": "v4",
+      "ep": 1,
+      "tp": 8,
+      "scenario": "ok",
+      "outcome": "OK",
+      "paused": false,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm",
+        "resume",
+        "drain",
+        "disarm",
+        "clean",
+        "verify",
+        "resume"
+      ]
+    },
+    {
+      "model": "v4",
+      "ep": 1,
+      "tp": 8,
+      "scenario": "missing",
+      "outcome": "identity:RANKS",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity"
+      ]
+    },
+    {
+      "model": "v4",
+      "ep": 1,
+      "tp": 8,
+      "scenario": "refuse",
+      "outcome": "arm:REFUSED:SINGLE_RANK",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm"
+      ]
+    },
+    {
+      "model": "v4",
+      "ep": 1,
+      "tp": 8,
+      "scenario": "timeout",
+      "outcome": "TIMEOUT",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm"
+      ]
+    },
+    {
+      "model": "v4",
+      "ep": 1,
+      "tp": 8,
+      "scenario": "unknown",
+      "outcome": "disarm:UNKNOWN_STATE",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm",
+        "resume",
+        "drain",
+        "disarm"
+      ]
+    },
+    {
+      "model": "v4",
+      "ep": 1,
+      "tp": 8,
+      "scenario": "identity",
+      "outcome": "verify:BOOT",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm",
+        "resume",
+        "drain",
+        "disarm",
+        "clean",
+        "verify"
+      ]
+    },
+    {
+      "model": "v4",
+      "ep": 8,
+      "tp": 8,
+      "scenario": "ok",
+      "outcome": "OK",
+      "paused": false,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm",
+        "resume",
+        "drain",
+        "disarm",
+        "clean",
+        "verify",
+        "resume"
+      ]
+    },
+    {
+      "model": "v4",
+      "ep": 8,
+      "tp": 8,
+      "scenario": "missing",
+      "outcome": "identity:RANKS",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity"
+      ]
+    },
+    {
+      "model": "v4",
+      "ep": 8,
+      "tp": 8,
+      "scenario": "refuse",
+      "outcome": "arm:REFUSED:SINGLE_RANK",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm"
+      ]
+    },
+    {
+      "model": "v4",
+      "ep": 8,
+      "tp": 8,
+      "scenario": "timeout",
+      "outcome": "TIMEOUT",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm"
+      ]
+    },
+    {
+      "model": "v4",
+      "ep": 8,
+      "tp": 8,
+      "scenario": "unknown",
+      "outcome": "disarm:UNKNOWN_STATE",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm",
+        "resume",
+        "drain",
+        "disarm"
+      ]
+    },
+    {
+      "model": "v4",
+      "ep": 8,
+      "tp": 8,
+      "scenario": "identity",
+      "outcome": "verify:BOOT",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm",
+        "resume",
+        "drain",
+        "disarm",
+        "clean",
+        "verify"
+      ]
+    },
+    {
+      "model": "v41",
+      "ep": 1,
+      "tp": 8,
+      "scenario": "ok",
+      "outcome": "OK",
+      "paused": false,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm",
+        "resume",
+        "drain",
+        "disarm",
+        "clean",
+        "verify",
+        "resume"
+      ]
+    },
+    {
+      "model": "v41",
+      "ep": 1,
+      "tp": 8,
+      "scenario": "missing",
+      "outcome": "identity:RANKS",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity"
+      ]
+    },
+    {
+      "model": "v41",
+      "ep": 1,
+      "tp": 8,
+      "scenario": "refuse",
+      "outcome": "arm:REFUSED:SINGLE_RANK",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm"
+      ]
+    },
+    {
+      "model": "v41",
+      "ep": 1,
+      "tp": 8,
+      "scenario": "timeout",
+      "outcome": "TIMEOUT",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm"
+      ]
+    },
+    {
+      "model": "v41",
+      "ep": 1,
+      "tp": 8,
+      "scenario": "unknown",
+      "outcome": "disarm:UNKNOWN_STATE",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm",
+        "resume",
+        "drain",
+        "disarm"
+      ]
+    },
+    {
+      "model": "v41",
+      "ep": 1,
+      "tp": 8,
+      "scenario": "identity",
+      "outcome": "verify:BOOT",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm",
+        "resume",
+        "drain",
+        "disarm",
+        "clean",
+        "verify"
+      ]
+    },
+    {
+      "model": "v41",
+      "ep": 8,
+      "tp": 8,
+      "scenario": "ok",
+      "outcome": "OK",
+      "paused": false,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm",
+        "resume",
+        "drain",
+        "disarm",
+        "clean",
+        "verify",
+        "resume"
+      ]
+    },
+    {
+      "model": "v41",
+      "ep": 8,
+      "tp": 8,
+      "scenario": "missing",
+      "outcome": "identity:RANKS",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity"
+      ]
+    },
+    {
+      "model": "v41",
+      "ep": 8,
+      "tp": 8,
+      "scenario": "refuse",
+      "outcome": "arm:REFUSED:SINGLE_RANK",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm"
+      ]
+    },
+    {
+      "model": "v41",
+      "ep": 8,
+      "tp": 8,
+      "scenario": "timeout",
+      "outcome": "TIMEOUT",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm"
+      ]
+    },
+    {
+      "model": "v41",
+      "ep": 8,
+      "tp": 8,
+      "scenario": "unknown",
+      "outcome": "disarm:UNKNOWN_STATE",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm",
+        "resume",
+        "drain",
+        "disarm"
+      ]
+    },
+    {
+      "model": "v41",
+      "ep": 8,
+      "tp": 8,
+      "scenario": "identity",
+      "outcome": "verify:BOOT",
+      "paused": true,
+      "pids": [
+        11440,
+        28068,
+        12280,
+        36604,
+        25180,
+        28268,
+        34484,
+        30536
+      ],
+      "history": [
+        "drain",
+        "identity",
+        "arm",
+        "resume",
+        "drain",
+        "disarm",
+        "clean",
+        "verify"
+      ]
+    }
+  ]
+}
