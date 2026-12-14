@@ -116,6 +116,12 @@ def build(model,rev):
     if rev.startswith('qroles-'):
         plan['rows']=[3,12,18,19,22,30,14,40,41,39,6]
         files['qcache17.py']=(D/'qcache17.py').read_bytes()
+        if rev.startswith('qroles-r') and int(rev.split('-r')[-1])>=3:
+            plan['rows']=[2,21,9,11,31,37,20]+plan['rows']
+            if int(rev.split('-r')[-1])>=4:
+                plan['rows'].insert(2,13)
+                files['qflow17.py']=(D/'qflow17.py').read_bytes()
+            files['launch.sh']=b'export PYTHONFAULTHANDLER=1\n'+script
         files['qkv-site.json']=pack(plan)
         files['qroles17.py']=(D/'qroles17.py').read_bytes()
         files['request.json']=pack(dict(json.loads(files['request.json']),return_token_ids=True))

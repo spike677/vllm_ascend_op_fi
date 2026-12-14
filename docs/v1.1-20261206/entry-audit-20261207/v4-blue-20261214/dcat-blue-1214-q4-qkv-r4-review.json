@@ -1,0 +1,49 @@
+{
+  "failure": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-q4-qkv-r4/run_window.py\", line 160, in main\n    run();state='FINISHED'\n    ^^^^^\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-q4-qkv-r4/run_window.py\", line 63, in run\n    generate('warm')\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-q4-qkv-r4/run_window.py\", line 57, in generate\n    r=call('/v1/completions',req,500)\n      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-q4-qkv-r4/run_window.py\", line 13, in call\n    with urllib.request.urlopen(req,timeout=timeout) as res:return json.loads(res.read() or b'{}')\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/miniconda3/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/miniconda3/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/root/miniconda3/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/root/miniconda3/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/miniconda3/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/root/miniconda3/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 500: Internal Server Error\n",
+  "identity": {
+    "model_artifact_manifest_sha256": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+    "software": {
+      "torch": "2.10.0+cpu",
+      "torch-npu": "2.10.0.post7",
+      "transformers": "5.19.0",
+      "vllm": "0.1.dev1+g65ada0c40.empty",
+      "vllm-ascend": "0.1.dev7496+g1557e5b95"
+    },
+    "source_manifest_sha256": "a5d0a2a8f1ea9280e64ceca749e38d31857673fa662383e6d8ad2d0ed806da85"
+  },
+  "manifest_sha256": "c7645f4c27b440ee8b8d7c5c745ed98870bc8e8bc6f4b6d451b3032b11b13f05",
+  "pids": {},
+  "qualification_granted": false,
+  "rows": {},
+  "site": "language_model.model.layers.3.self_attn.qkv_proj",
+  "state": {
+    "closed": true,
+    "elapsed": 534.1697504800395,
+    "phase": "FAILED"
+  },
+  "window": "dcat-blue-1214-q4-qkv-r4",
+  "worker_exits": {
+    "deaths": {
+      "271": {
+        "parent": "223",
+        "process_state": "Z",
+        "signal": 9,
+        "time": "2026-12-14T19:36:04.449782+08:00"
+      },
+      "272": {
+        "parent": "223",
+        "process_state": "Z",
+        "signal": 9,
+        "time": "2026-12-14T19:36:04.449782+08:00"
+      }
+    },
+    "last_memory": {
+      "memory/memory.failcnt": "0",
+      "memory/memory.limit_in_bytes": "274877906944",
+      "memory/memory.max_usage_in_bytes": "10956767232"
+    },
+    "source": "unknown",
+    "startup_log_sha256": "db78e0da7845536bdca0a506ea231138e20e27b1befb7005cacd85af8232247a",
+    "status": "before_warm"
+  }
+}

@@ -132,7 +132,7 @@ def build(model):
             reason='独立工具接口和可读缓冲证据未到'
         elif i==41:reason='历史映射已撤销，尚缺原文对应关系'
         if q:
-            for f in sorted([*OUT.glob('dcat-blue-1214-q4-qkv-r*-review.json'),*OUT.glob('dcat-blue-1214-q4-qroles-r*-review.json')]):
+            for f in sorted([*OUT.glob('dcat-blue-1214-q4-qkv-r*-review.json'),*OUT.glob('dcat-blue-1214-q4-qroles-r*-review.json'),*OUT.glob('dcat-blue-1214-q4-qfollow-r*-review.json')]):
                 result=load(f)['rows'].get(str(i))
                 if not result:continue
                 evidence.append(f.name)
@@ -144,6 +144,7 @@ def build(model):
                 conclusion='限定范围实现' if result.get('accepted') else None
                 method={3:'共享专家门控输入截短尾数',6:'从位置 4096 起改取周期内的表行',
                     12:'将首个基线 token 的本地词表行置零',14:'旋转后 K 按 token 量化并回读',
+                    15:'GDN 首次 decode 在私有副本更新，次步读取原槽',26:'QSA 输出误写到同层残差副本，消费后放弃副本',
                     18:'q_norm 返回值放大 256 倍',19:'词表投影按 32 段低精度逆序累加',
                     22:'从第二个位置起改取前一表行',30:'q_norm 二阶矩放大 64 倍',
                     39:'词表投影 K 从 2048 截到 32',40:'本请求同块末两槽互换写入',

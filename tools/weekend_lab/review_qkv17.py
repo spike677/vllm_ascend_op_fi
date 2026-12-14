@@ -13,7 +13,21 @@ def review(rev):
     assert st['closed']
     plan=read('qkv-site')
     out=dict(window=name,state=st,site=plan['site'],identity=plan['identity'],manifest_sha256=sha((p/'SHA256SUMS.json').read_bytes()),rows={},qualification_granted=False)
-    if 'failure.txt' in sums:out['failure']=(p/'failure.txt').read_text()
+    if 'failure.txt' in sums:
+        out['failure']=(p/'failure.txt').read_text()
+        if 'startup17.jsonl' in sums:
+            import datetime
+            samples=[json.loads(line) for line in (p/'startup17.jsonl').read_bytes().splitlines()]
+            deaths={}
+            for sample in samples:
+                for pid,(label,state,parent,rss,waitstatus) in sample['processes'].items():
+                    if label.startswith('VLLM::Worker') and 0 < (waitstatus & 127) < 127:
+                        deaths.setdefault(pid,dict(signal=waitstatus & 127,parent=parent,process_state=state,
+                            time=datetime.datetime.fromtimestamp(sample['time'],datetime.timezone(datetime.timedelta(hours=8))).isoformat()))
+            if deaths:
+                out['worker_exits']=dict(deaths=deaths,last_memory=samples[-1]['memory'],
+                    status='before_warm' if 'warm.json' not in sums else 'after_warm',
+                    source='unknown',startup_log_sha256=sums['startup17.jsonl'])
     def choice(tag):
         x,=read(tag)['choices']
         assert len(x['logprobs']['tokens'])==len(x['logprobs']['token_logprobs'])==4
@@ -100,6 +114,24 @@ def review(rev):
                         assert s['source']==[4095,0,1] and s['table'][0]==s['before'][0]
                         assert all(s['table'][j]!=s['before'][j] for j in (1,2))
                     else:assert s['source']==[s['length']-2] and s['table']!=s['before']
+        if i in (15,26):
+            for normal,fault in zip(details['observe'],details['inject']):
+                a,=normal['steps']
+                b,=fault['steps']
+                if i==15:
+                    assert a['input']==a['writer']==a['owner_after_writer']!=a['ready']
+                    assert b['input']==b['ready']==b['owner_after_writer']!=b['writer']
+                    assert b['storage']>b['view_bytes'] and b['next_state']!=b['input']
+                else:
+                    assert a['before']==a['restored'] and b['before']==b['restored']
+                    assert b['source']==b['destination'] and b['total']>=b['width']==2048 and b['rows']>1
+        if i==13:
+            for normal,fault in zip(details['observe'],details['inject']):
+                a,=normal['steps']
+                b,=fault['steps']
+                assert a['input']==a['modified'] and b['input']!=b['modified']
+                assert a['reader']==b['reader']=='AscendFusedMoEMethod.apply'
+                good=good and a['input']==b['input'] and a['ids']!=b['ids'] and a['output']!=b['output']
         if i in (14,40,41):
             for phase,proofs in details.items():
                 for w in proofs:
@@ -118,16 +150,18 @@ def review(rev):
         if i==20:good=good and all(any('restored' in s for s in w['steps']) for w in details['inject'])
         if i in (2,21):good=good and all(w['calls']==w['reads'] and w['written'] for w in details['inject'])
         effect=changed or (stable and observed==plain[0] and x['logprobs']!=plain[0]['logprobs'])
-        accepted=good and readback and effect and restored and (not stable or exact)
+        local_route_effect=i==13 and good and readback
+        accepted=good and readback and (effect or local_route_effect) and restored and (not stable or exact)
         message=('真实写入、消费、撤销及空闲审计通过' if good and readback else '实际写入或消费未证实')
         message+='。文字'+('变化' if changed else '未证实变化')+'，清理后文字'+('恢复' if restored else '有差异')
+        if local_route_effect:message+='。原始路由分数逐位相同，量化后专家 ID 与真实 MoE 输出变化'
         if not stable:message+='。基线概率波动'
         out['rows'][i]=dict(accepted=accepted,site=site,description=message,
           gap='' if accepted else '写入或消费不足' if not good else '效果或恢复未证实',
           next='核对 A3 实际部署路径' if accepted else '检查原始算子和对照输出',
           evidence=details,baseline_stable=stable,exact=exact,baseline=[r['text'] for r in plain],
           baseline_delta=[delta(plain[0],v) for v in plain],fault=x['text'],after=health['text'],
-          fault_delta=delta(plain[0],x),health_delta=delta(plain[0],health),effect=effect)
+          fault_delta=delta(plain[0],x),health_delta=delta(plain[0],health),effect=effect,local_route_effect=local_route_effect)
     out['pids']=ids
     (OUT/(name+'-review.json')).write_bytes(pack(out))
     print(st,[(i,v['description']) for i,v in out['rows'].items()])

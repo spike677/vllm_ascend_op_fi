@@ -135,6 +135,11 @@ class QKV:
                 assert t.untyped_storage().nbytes()==t.numel()*t.element_size()
                 unique_parameter(self.model_runner.model,t)
             role_mode=mode in (3,6,12,18,19,22,30,39)
+            if mode in (15,26):
+                site='language_model.model.layers.0.linear_attn' if mode==15 else 'language_model.model.layers.3'
+            if mode==13:
+                import qflow17
+                site=qflow17.SITE
             if mode in (14,40,41):
                 site=site.rsplit('.',1)[0]
             if role_mode:
@@ -147,7 +152,13 @@ class QKV:
             ev=dict(owner=owner,site=site,mode=mode,reads=0,writes=0,calls=0,changed=0,steps=[])
             pins,snaps=Pins(),[]
             self._qkv17=ev,pins,snaps
-            if mode in (14,40,41):
+            if mode in (15,26):
+                import qstorage17
+                fn=qstorage17.detach if mode==15 else qstorage17.destination
+                fn(self.model_runner.model.get_submodule(site),ev,pins,action=='inject')
+            elif mode==13:
+                qflow17.router(self.model_runner.model.get_submodule(site),ev,pins,action=='inject')
+            elif mode in (14,40,41):
                 import qcache17
                 qcache17.install(self.model_runner.model.get_submodule(site),ev,pins,mode,action=='inject')
             elif role_mode:
