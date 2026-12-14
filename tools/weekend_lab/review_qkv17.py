@@ -1,6 +1,33 @@
 """Independently verify both ranks, actual QMM, restoration and the baseline envelope."""
 import json,math,sys
 from v4_1214 import BASE,OUT,sha,pack
+def deviation(i,w):
+    """Check the operand or state consumed, never infer an effect from noisy API scores."""
+    steps=w['steps']
+    if not (steps and w['reads'] and w['writes'] and w['changed'] and w['restored']):return False
+    if i==20:
+        # Row substitution requires a donor. Each of the three single-row decode calls is read-only.
+        if not (len(steps)==4 and w['reads']==w['writes']==1 and steps[0]['shape'][0]>=2):return False
+        if any(s['shape'][0]!=1 or 'before' in s or 'output' in s for s in steps[1:]):return False
+        steps=steps[:1]
+    if any(not t.get('output') for t in steps):return False
+    t=steps[0]
+    if i==2:
+        return len(w['proof'])==1 and w['proof'][0]['bytes']==9437184 and w['written']!=w['proof'][0]['before_sha256'] and all(x['scale'] for x in steps)
+    if i in (9,31):return all(x['dynamic'] and x['scale'] for x in steps) and w['writes']==w['reads']
+    if i==3:return all(s['input'] for s in steps) and w['writes']==w['reads']
+    if i in (18,30):return all(s['reader']=='rotary_emb' for s in steps) and w['writes']==w['reads']
+    if i==6:
+        return t['rows']==[4095,4096,4097] and t['source']==[4095,0,1] and [a!=b for a,b in zip(t['table'],t['before'])]==[False,True,True]
+    if i==22:return t['rows']==[t['length']-1] and t['source']==[t['length']-2] and t['table']!=t['before']
+    if i in (14,40):
+        if not (t['before']==t['restored']!=t['written'] and set(t['positions'])<=set(t['selected'])):return False
+        if i==14:return [a!=b for a,b in zip(t['written'],t['before'])]==[False,True,False,False]
+        return t['mapping']==t['slots'][::-1] and t['written']==[t['before'][j] for j in (1,0,3,2)]
+    if i==15:return t['ready']==t['input']==t['owner_after_writer']!=t['writer'] and t['reader']=='causal_conv1d_update'
+    if i==20:return t['before']==t['restored'] and t['dynamic'] and bool(t['donor'])
+    return False
+
 def review(rev):
     name='dcat-blue-1214-q4-'+rev
     p=BASE/name
@@ -168,14 +195,19 @@ def review(rev):
         if i in (2,21):good=good and all(w['calls']==w['reads'] and w['written'] for w in details['inject'])
         effect=changed or (stable and observed==plain[0] and x['logprobs']!=plain[0]['logprobs'])
         local_route_effect=i==13 and good and readback
-        accepted=good and readback and (effect or local_route_effect) and restored and (not stable or exact)
+        local=good and readback and all(deviation(i,w) for w in active)
+        controls=plain+[observed,choice(k+'observe-health')]
+        token_restored=all(t['token_ids']==health['token_ids'] for t in controls)
+        accepted=good and readback and (effect or local_route_effect or local) and restored and token_restored and (not stable or exact)
         message=('真实写入、消费、撤销及空闲审计通过' if good and readback else '实际写入或消费未证实')
         message+='。文字'+('变化' if changed else '未证实变化')+'，清理后文字'+('恢复' if restored else '有差异')
+        if local:message+='。实际读入的操作数或状态发生偏差'
         if local_route_effect:message+='。原始路由分数逐位相同，量化后专家 ID 与真实 MoE 输出变化'
         if not stable:message+='。基线概率波动'
         out['rows'][i]=dict(accepted=accepted,site=site,description=message,
           gap='' if accepted else '写入或消费不足' if not good else '效果或恢复未证实',
           next='核对 A3 实际部署路径' if accepted else '检查原始算子和对照输出',
+          local_deviation=local,token_restored=token_restored,text_changed=changed,
           evidence=details,baseline_stable=stable,exact=exact,baseline=[r['text'] for r in plain],
           baseline_delta=[delta(plain[0],v) for v in plain],fault=x['text'],after=health['text'],
           fault_delta=delta(plain[0],x),health_delta=delta(plain[0],health),effect=effect,local_route_effect=local_route_effect)

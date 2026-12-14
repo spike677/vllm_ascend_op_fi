@@ -99,9 +99,16 @@ def review(rev):
             exact=all(off[i]['logprobs']==t[i]['logprobs'] for t in control)))
     effect=[d['index'] for d in details if d['changed'] and d['hit']]
     recovered=all(d['restored'] for d in details)
-    accepted=bool(effect and recovered and touched==set(range(8)))
+    from axes17 import axes
+    covered=touched==set(range(8))
+    accepted=covered and recovered
+    result['axes']=axes('双 rank 写入、消费通过' if covered else '仅部分请求触发',
+        '已核对实际子批、共用尺度及逐请求量化偏差',
+        '回答变化索引 '+str(effect) if effect else '回答变化未证实',
+        '撤销、审计通过，'+('八题 token 恢复' if recovered else '八题 token 恢复未证实')+
+        ('，概率一致' if all(x['exact'] for x in details) else '，概率有差异'),covered)
     result.update(accepted=accepted,choices=details,description=f'同批读到 {len(touched)}/8，回答变化 {effect}，八题 token 恢复 {recovered}',
-        gap='' if accepted else '八题合批覆盖、效果或恢复未证实',
+        gap='' if accepted else '八题合批覆盖或恢复未证实',
         next='核对 A3 实际部署路径' if accepted else result['next'])
     save()
 if __name__=='__main__':review(sys.argv[1])

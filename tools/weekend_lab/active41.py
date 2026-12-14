@@ -43,7 +43,7 @@ def build(model):
     cases={x['row']:x for x in load(OUT/'increment/v41.json')['cases']}
     assert set(cases)==set(map(int,kit['rows']))
     # Chronology is explicit. Alphabetical order used to put qfollow before the original qkv refusals.
-    reviews=[f for group in ('qkv','qroles','qfollow','qbatch') for f in sorted(
+    reviews=[f for group in ('qkv','qroles','qfollow','qbatch','qvision') for f in sorted(
         OUT.glob('dcat-blue-1214-q4-'+group+'-r*-review.json'),key=lambda p:int(p.stem.split('-')[-2][1:]))]
     rows=[]
     for i,(c,l) in enumerate(zip(contracts,library),1):
@@ -101,7 +101,7 @@ def build(model):
             evidence=['q4-survey-r4-bindings-v4.json','dcat-blue-1214-q4-qkv-r1-input.json']
             method={2:'INT8 饱和加 96',21:'破坏权重尺度及存在的 FP32 副本',9:'缩小激活尺度并饱和',
                 11:'激活重新编码',20:'实际 QMM 读取前替换末行，读后原址恢复',
-                31:'交付给 QMM 的逐 token 尺度除以 256',37:'激活量化向下舍入'}[i]
+                31:'交付给 QMM 的逐 token 尺度除以 256',37:'尺度放大 64 倍并向下舍入'}[i]
         elif not q and i in cases:
             v=kit['rows'][str(i)]
             assert v['variant']==cases[i]['variant'] and v['before']==v['after']
@@ -158,10 +158,26 @@ def build(model):
                     reason+='。原始故障与 D032 对应关系待核'
         rows.append(dict(row=i,fault=l['fault'],applicability=scope,position=site,method=method,blue=blue,
             yellow=yellow,a3='无现场回执',conclusion=conclusion,gap=reason,next=todo,evidence=evidence,resource_state=mapped))
+        from axes17 import split
+        r=rows[-1]
+        r.update(split(r,q))
+        if i==38 and r['injection_proven']:
+            r['gap']='TP 入口已验证，缺少本镜像的 Native 库身份、符号及 HCCL 调用实测'
+            r['next']=NEXT[38]
+        if q and i==26 and r['injection_proven']:
+            r.update(gap='实测写入私有残差副本，未证明 FIA 原生输出地址错误',next='追查实际输出缓冲与 residual 的地址及读写时序')
+        if q and i==41 and r['injection_proven']:
+            r.update(gap='实际改写 V 末列，历史 K 末列及输入替换描述冲突',next=NEXT[41])
+        if q and i==39 and r['injection_proven']:
+            r.update(conclusion='效果代理',gap='缩短 K 改变了输入贡献，未证实累加器范围异常或溢出',next=NEXT[39])
+        if q and i in (16,17,32) and r['injection_proven']:
+            r.update(applicability='真实权重 TP2 图片',method={16:'卷积操作数降精度，以 FP16 执行',17:'卷积前左上补零',32:'仅输入经 E4M3 舍入'}[i])
+        if q and i==10 and r['injection_proven']:r['applicability']='真实权重 TP2 B8'
     assert len(rows)==41
     counts=dict(Counter(r['conclusion'] or '未结论' for r in rows))
     for k in ['原机理实现','限定范围实现','效果代理']:counts.setdefault(k,0)
-    record=dict(model=model,counts=counts,rows=rows,qualification_granted=False)
+    hits=[r['row'] for r in rows if r['injection_proven']]
+    record=dict(model=model,counts=counts,injection_rows=hits,rows=rows,qualification_granted=False)
     if q:
         record['inventory']=dict(counts=doc['counts'],unassigned={k:v['state'] for k,v in matches.items()
           if not any(k in r['resource_state'] for r in rows) and k!=Q4[13]})
@@ -179,6 +195,10 @@ def build(model):
         vals=[str(v or '').replace('|','/').replace('\n',' ') for v in list(r.values())[:11]]
         if r['evidence']:vals[5]='['+vals[5]+']('+r['evidence'][-1]+')'
         lines.append('|'+'|'.join(vals)+'|')
+    lines+=['','## 分项核查','',f'已证实写入和消费 {len(hits)} 行。推理影响单列。相同文字不代表概率逐位相同。','',
+        '|库行|注入能力|机理符合程度|推理影响|恢复|','|---|---|---|---|---|']
+    for r in rows:
+        lines.append('|'+'|'.join(str(r[k]) for k in ('row','injection','conformance','inference','recovery'))+'|')
     (OUT/(name+'.md')).write_bytes(('\n'.join(lines)+'\n').encode())
     print(name,counts)
 if __name__=='__main__':
