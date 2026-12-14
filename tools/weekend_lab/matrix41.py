@@ -70,7 +70,7 @@ def main():
     rc = load(P.parent/'rc1-registration-state.json')
     receipts=load(O/"rc1-receipts.json")["internal"]
     reviews = {k:v for f in (P/'weekend-20261211').glob('q4-1212-product*review.json') for k,v in load(f)['rows'].items()}
-    from receipts14 import summarize,incidents
+    from receipts14 import summarize,incidents,coverage
     ledger=load(O/'capability-records.json')
     tests,failures=summarize(ledger)
     source12=load(O/'row12-source.json')
@@ -84,6 +84,9 @@ def main():
     assert g | set(lib) == {n for names in catalogue.values() for n in names}
     assert len(WHY)==42 and len(old)==len(contract['contracts'])==41
     assert set(EXCEPTIONS)==set(range(1,42))-set(lib.values())
+    snapshots=[(p.name,load(p)) for p in sorted((O/'local-trials').glob('*.json'))]
+    deployment_scopes,tests=coverage(ledger,load(O/'entry-regression/capability-records.json'),snapshots,lib)
+    refs={(t['model'],k):'local-trials/'+origin for origin,t in snapshots for k in t['accepted']}
     models = dict(q38='Qwen3.8 rc1',q4='Qwen4',v4='V4',v41='V4.1')
     rows = []
     for i,(r,y) in enumerate(zip(contract['contracts'],old),1):
@@ -113,7 +116,7 @@ def main():
                 stage = '正式入口' if formal else '真实权重' if real or receipt else '小样开发' if (s,k) in tests else '静态'
                 current.append(dict(name=k,source='B.3',stage=stage,rc1=receipt,positions=tests.get((s,k)),
                     conformance=q['conformance'] if real else '未验证',
-                    evidence=q['evidence'] if real else 'capability-records.json' if (s,k) in tests else None,failures=failures.get((s,k),[])))
+                    evidence=q['evidence'] if real else refs.get((s,k),'capability-records.json') if (s,k) in tests else None,failures=failures.get((s,k),[])))
             if s=='q4' and i==13:
                 z=reviews['q4.row13.router_quant_noise']
                 assert z['audit']=='CLEAN'
@@ -141,14 +144,17 @@ def main():
     from coverage_scopes import decorate
     grid=decorate(rows,models,summary)
     assert all(x['conformance'] in contract['conformance_states'] for r in rows for x in r['models'].values())
-    out=dict(incidents=incidents(ledger),archive_root='.codex-tmp/weekend-1212',proposals='AWAIT_OWNER_REVIEW',qualification_granted=False,
+    out=dict(deployment_scopes=deployment_scopes,incidents=incidents(ledger),archive_root='.codex-tmp/weekend-1212',proposals='CONFIRMED_38_28_18_DEFER_8_33_CONDITIONAL_6',qualification_granted=False,
              counting_policy=contract['counting_policy'],sources=SOURCES,rows=rows,summary=summary,
              specialist_only=sorted(k for k in reviews if not k.startswith('q4.row')))
+    for origin,t in snapshots:
+        for f in t['failures']:
+            out['incidents'].append(dict(model=t['model'],name=t.get('name','b3.row23.nonfinite_projection'),sha256=t['manifest_sha256'],**f))
     for index,event in enumerate(out['incidents']):
         for r in rows:
             if event.get('name') in r['variants']:
                 r['models'][event['model']]['historical_failures'].append(index)
-    lines=['# 41 行证据矩阵 · 代表方案待负责人确认','',
+    lines=['# 41 行证据矩阵 · 代表 38、28、18 已确认，6 须与 22 分证，8、33 暂缓','',
         '每格的阶段统计该变体已有的最高证据，执行状态另列。新普查中仅看见绑定时不判定触发。JSON six_stages 记录源码、实例、触发、注入、恢复和符合程度，new_survey 独立保留本次观测。incidents 列出失败阶段、原因与原件。详见 [74 项采集反查](collector-audit.md)。','',
         '历史 0.18 环境为 v11 方案口径，未逐项复核镜像摘要。静态格沿用左侧建议来源和名称。仅扩展项有证据时，建议项仍为未验证。所有计数按库行去重。','',
         'Qwen3.8 阶段使用 81f5cdd2 实际截图与 65 份日常验收记录（53 份经迁移核对，12 份来自 c22）。正式入口指蓝区 rc1 命令截图，非黄区 ELF。符合程度仅采纳原 0.26 合同中逐项实机复核的结论。截图库 35 复用库 28，按配方只在 28 计一次。Qwen4 路由有读取记录，基线不稳定。V4 系列使用 dummy 权重，蓝区模拟 dcat 通过仍按小样开发记录。当前没有新增正式资格。','',
@@ -174,8 +180,13 @@ def main():
     lines+=['','|内部实现|库行|V4|V4.1|','|---|---|---:|---:|']
     for k in [*lib,*sorted(g)]:
         lines.append(f"|{k}|{lib.get(k,'通用，不计行')}|{tests.get(('v4',k),'')}|{tests.get(('v41',k),'')}|")
+    lines+=['','## 精确部署与模型开发覆盖','',
+        '主表按模型取各有效配置已通过库行的并集，同一变体的位置数取单配置最大值。下表按精确身份分列，开发证据没有产品资格。','',
+        '|模型|部署身份|证据|库行|','|---|---|---|---|']
+    for dep in deployment_scopes.values():
+        lines.append('|{}|{}|{}|{}|'.format(dep['model'],dep['identity'],dep['source'],'、'.join(map(str,dep['rows']))))
     lines+=['','## 后续顺序','',
-        'Qwen4 优先实机，DeepSeek 同步离线。第一批 23、22、6、24、13、2、21、3，另验真实 Batch 和原生 HCCL。第二批 14、40、41、15、27、26、20。第三批 8、28、33、34、35、39。第 38 行入口与 Native HCCL 必须分别验证。能在蓝区以公开源码或配置切换验证的继续开发，A3 专属、TP8 实机、真实权重和闭源路径留给黄区。','']
+        'V4 第 23 行先做同实例新增适配，Qwen4 另做真实权重验收。P0 依次为 23、24、2、21、22、3、13，P1 为 6、39。第 6 与 22 须分证，DSpark 独立验证。第 38 行入口与 Native HCCL 必须分别验证。能在蓝区以公开源码或配置切换验证的继续开发，A3 专属、TP8 实机、真实权重和闭源路径留给黄区。','']
     (O/'matrix41.md').write_bytes('\n'.join(lines).encode())
     (O/'matrix41.json').write_bytes((json.dumps(out,indent=2,ensure_ascii=False)+'\n').encode())
     daily=O/'daily.md'

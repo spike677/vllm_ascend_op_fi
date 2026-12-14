@@ -52,3 +52,33 @@ def incidents(ledger):
         rows.append(dict(model='q4',stage='观测前启动',reason='外部定向 SIGKILL，未判定适配结果',
                          archive='dcat-blue-1214-q4-survey-r'+str(i),sha256=h))
     return rows
+
+def coverage(active,baseline,receipts,library):
+    """Immutable snapshots retain evidence. Never grant one identity another's results."""
+    deployments={}
+    for ledger in (baseline,active):
+        sites,_=summarize(ledger)
+        for slot,identity in ledger['slots'].items():
+            if not any(s==slot for s,k in sites):continue
+            selected={k:n for (s,k),n in sites.items() if s==slot}
+            key=slot+'@'+identity
+            deployments[key]=dict(model=slot,identity=identity,sites=selected,
+                                    source='dcat',qualification_granted=False)
+    for origin,row in receipts:
+        if not row.get('closed') or not row.get('accepted') or row.get('qualification_granted') is not False:continue
+        model=row['model']
+        assert model in ('v4','v41') and re.fullmatch('[0-9a-f]{64}',row['identity'])
+        key=model+'@'+row['identity']
+        item=deployments.setdefault(key,dict(model=model,identity=row['identity'],sites={},source='development',
+                                            receipts=[],qualification_granted=False))
+        item['receipts'].append(origin)
+        for name in row['accepted']:
+            assert name in library
+            item['sites'][name]=1
+    union={}
+    for target in deployments.values():
+        model=target['model']
+        target['rows']=sorted({library[k] for k in target['sites'] if k in library})
+        for k,n in target['sites'].items():
+            union[model,k]=max(n,union.get((model,k),0))
+    return deployments,union

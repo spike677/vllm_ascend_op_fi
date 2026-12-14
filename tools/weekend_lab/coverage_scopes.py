@@ -92,6 +92,7 @@ def decorate(rows,models,summary):
             if s=='q38' and i==6:typ,why=REQ,'未越过 4096 位置阈值'
             if s in ('v4','v41') and i==6:typ,why=DEP,'当前上下文 2048，不能验证 4096 阈值，错行另验'
             if s=='q4' and i==13:typ,why=None,None
+            if s.startswith('v') and i==23 and actual:why='仅末层共享专家输出投影，非整个 MoE，未授予产品资格'
             x['execution']=('外部中断' if s=='q4' and x['denominator'] else '试注入失败' if failed and not actual else
                  '试注入成功' if actual else '已检查' if job or cell['exclusion'] else '未开始')
             x['reason_status']=why or ('原因待核' if not actual and x['denominator'] else None)

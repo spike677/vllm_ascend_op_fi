@@ -83,6 +83,19 @@ class ProductTest(unittest.TestCase):
         target['workers'][1]['non_owner']=False
         self.assertEqual(len(summarize(snapshot)[0]),len(found)-1)
 
+    def test_preserved_across_configurations(self):
+        from receipts14 import coverage
+        snapshot=json.loads((OUT/'entry-regression/capability-records.json').read_bytes())
+        mapping={k:r['row'] for r in json.loads((OUT/'matrix41.json').read_bytes())['rows'] for k in r['variants']}
+        newer={'model':'v4','identity':'c'*64,'qualification_granted':False,
+               'accepted':['b3.row23.nonfinite_projection'],'closed':True}
+        active=dict(slots={'v4':'c'*64},records=[])
+        exact,union=coverage(active,snapshot,[('test-only',newer)],mapping)
+        self.assertIn(('v4','b3.row23.nonfinite_projection'),union)
+        self.assertIn(('v4','b3.row10.scale_overestimate'),union)
+        self.assertEqual(exact['v4@'+'c'*64]['rows'],[23])
+        self.assertNotIn(23,exact['v4@'+snapshot['slots']['v4']]['rows'])
+
     def test_scope(self):
         sheet=json.loads((OUT/'matrix41.json').read_bytes())
         self.assertEqual(len(sheet['rows']),41)
