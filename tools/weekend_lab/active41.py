@@ -168,6 +168,24 @@ def build(model):
         from axes17 import split
         r=rows[-1]
         r.update(split(r,q))
+        if not q:
+            if i in (3,6,8,13,14,15,16,17,20,22,26,28,32,33,34,37,39,40,41):
+                r['evidence'].insert(0,'v41-scope17.md')
+            if i in (16,17,32):
+                r.update(gap='视觉塔使用 Linear PatchEmbed，CPU 记录为 addmm。当前实例为纯文本',next='独立图像请求，辨别线性投影与卷积故障边界')
+            if i==8:r.update(gap='本次 PCP 未打开，未执行 hidden_restore_idx 的 index_select')
+            if i==34:r.update(gap='eager 关闭图编译。未排除底层显式融合')
+            if i==37:r.update(conformance='旧路径同时放大尺度 64 倍，舍入影响待隔离')
+            for f in sorted(OUT.glob('dcat-blue-1214-v41-dswin-r*-review.json'),key=lambda p:int(p.stem.split('-')[-2][1:])):
+                proof=load(f)['rows'].get(str(i))
+                if not proof:continue
+                r.update(proof['axes'])
+                r.update(blue=proof['description'],position=proof['site'],method=proof['method'],
+                         gap=proof['gap'],conclusion=None if i==41 else '限定范围实现',
+                         applicability='四层量化小样 TP2/EP2',
+                         next='现场核对真实消费和恢复' if i!=41 else NEXT[41])
+                if i==37:r.update(yellow='r3 仅提供旧复合变体')
+                r['evidence'].append(f.name)
         if q and i==37 and any('qround-' in p for p in evidence):
             r.update(method='保持原始 per-token scale，匹配最近舍入的整数改用 floor')
             if r['injection_proven']:

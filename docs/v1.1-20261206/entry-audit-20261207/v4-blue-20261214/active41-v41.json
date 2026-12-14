@@ -187,6 +187,7 @@
       "conclusion": null,
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
+        "v41-scope17.md",
         "local-trials/dcat-blue-1214-v41-routing-r3.json"
       ],
       "fault": "SwiGLU/gate 数值精度分歧",
@@ -254,7 +255,9 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "cos/sin 读取错误行",
       "gap": "选错 cos/sin 行更接近错误读取，clip 只覆盖边界位置",
       "inference": "未验证",
@@ -301,9 +304,11 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "有效激活行被 padding/零行替换",
-      "gap": "公共 8 已有 C2/C3 路径，须另证 CP 有效行与 padding、combine 归属及真实消费者",
+      "gap": "本次 PCP 未打开，未执行 hidden_restore_idx 的 index_select",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
@@ -424,6 +429,7 @@
       "conclusion": null,
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
+        "v41-scope17.md",
         "local-trials/dcat-blue-1214-v41-routing-r2.json"
       ],
       "fault": "router 量化噪声改变路由",
@@ -447,7 +453,9 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "旋转后 K cache 精度损失",
       "gap": "在旋转后的 K 写入位置逐 token 量化，避免混入旋转前饱和",
       "inference": "未验证",
@@ -469,7 +477,9 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "ND 别名写入丢失",
       "gap": "保留别名关系对照并检查真实写回丢失",
       "inference": "未验证",
@@ -491,14 +501,16 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "卷积计算精度降低",
-      "gap": "当前文本窗口没有执行视觉塔，需图片及实际权重",
+      "gap": "视觉塔使用 Linear PatchEmbed，CPU 记录为 addmm。当前实例为纯文本",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
       "method": "真实图片，核对卷积累加精度与结果消费",
-      "next": "真实图片，核对卷积累加精度与结果消费",
+      "next": "独立图像请求，辨别线性投影与卷积故障边界",
       "position": "卷积输入、权重和计算精度",
       "recovery": "未验证",
       "recovery_proven": false,
@@ -513,14 +525,16 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "卷积空间 padding 错误",
-      "gap": "当前文本窗口没有执行视觉塔，需图片及实际权重",
+      "gap": "视觉塔使用 Linear PatchEmbed，CPU 记录为 addmm。当前实例为纯文本",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
       "method": "真实图片，对照空间边界和 padding 读者",
-      "next": "真实图片，对照空间边界和 padding 读者",
+      "next": "独立图像请求，辨别线性投影与卷积故障边界",
       "position": "卷积输入的空间边界",
       "recovery": "未验证",
       "recovery_proven": false,
@@ -585,7 +599,9 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "输入缓冲区错用；历史也列视觉操作数精度变体",
       "gap": "选输入缓冲区替换，视觉精度是另一边界",
       "inference": "未验证",
@@ -633,6 +649,7 @@
       "conclusion": null,
       "conformance": "仅验证小样所列位置和方法",
       "evidence": [
+        "v41-scope17.md",
         "local-trials/dcat-blue-1214-v41-routing-r3.json"
       ],
       "fault": "位置编码读取错误行",
@@ -728,7 +745,9 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "attention 输出写到错误目的区",
       "gap": "选择 FIA 目的区，需追踪真实消费",
       "inference": "未验证",
@@ -772,7 +791,9 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "attention softmax 分母重放错误",
       "gap": "直接重复 softmax 分母贡献比缩放输出更贴近原故障",
       "inference": "未验证",
@@ -868,14 +889,16 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "卷积输入/计算精度错误",
-      "gap": "当前文本窗口没有执行视觉塔，需图片及实际权重",
+      "gap": "视觉塔使用 Linear PatchEmbed，CPU 记录为 addmm。当前实例为纯文本",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
       "method": "真实图片，核对卷积操作数精度和消费者",
-      "next": "真实图片，核对卷积操作数精度和消费者",
+      "next": "独立图像请求，辨别线性投影与卷积故障边界",
       "position": "卷积输入与计算操作数",
       "recovery": "未验证",
       "recovery_proven": false,
@@ -890,7 +913,9 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "paged decode 累加故障",
       "gap": "Source105 的真实 Worker 单点有效果和恢复，不能外推到当前镜像、形状和完整层集",
       "inference": "未验证",
@@ -912,9 +937,11 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "图融合相关错误的有限精度代理",
-      "gap": "历史 split-K 精度代理不能证明特定 shape 的 matmul 加法融合路径，需同形状融合开关对照",
+      "gap": "eager 关闭图编译。未排除底层显式融合",
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
@@ -977,8 +1004,9 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 不变",
       "conclusion": "待黄区验证",
-      "conformance": "仅验证小样所列位置和方法",
+      "conformance": "旧路径同时放大尺度 64 倍，舍入影响待隔离",
       "evidence": [
+        "v41-scope17.md",
         "dcat-blue-1214-v41-increment-r4-review.json",
         "increment/v41.json"
       ],
@@ -1028,7 +1056,9 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "矩阵乘累加范围异常",
       "gap": "选累加范围异常，输出非有限不证明内部溢出",
       "inference": "未验证",
@@ -1050,7 +1080,9 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "KV 更新写入错误槽位",
       "gap": "块内错槽能隔离错误写入，跨块另验映射",
       "inference": "未验证",
@@ -1072,7 +1104,9 @@
       "blue": "尚无闭环证据",
       "conclusion": null,
       "conformance": "未验证",
-      "evidence": [],
+      "evidence": [
+        "v41-scope17.md"
+      ],
       "fault": "KV 缓存尾列扰动（D032）",
       "gap": "历史映射已撤销，尚缺原文对应关系",
       "inference": "未验证",
