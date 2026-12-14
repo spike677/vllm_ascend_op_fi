@@ -36,6 +36,33 @@ TRIALS="""    from match_positions import match
         save(n+'-outcome',dict(error=error,baseline=before,fault=fault,after=after))
         assert before==after
         call('/health')
+    challenges=json.loads(Path('challenge.json').read_bytes())
+    assert sorted(challenges)==sorted(k for k,v in decisions.items() if not v['candidate'])
+    assert call('/pause?mode=wait&clear_cache=false',{})['status']=='paused'
+    ready=rpc('challenge14','prepare','',0)
+    save('challenge-prepare',ready)
+    assert not any('error' in v for v in ready),ready
+    for generation,n in enumerate(challenges,1):
+        save('state',dict(phase='challenge',name=n))
+        opened=rpc('challenge14','arm',n,generation)
+        save(n+'-challenge-arm',opened)
+        fault=None
+        if all(w.get('opened') for w in opened):
+            assert call('/resume',{})['status']=='resumed'
+            fault=generate(n+'-challenge-fault')
+            assert call('/pause?mode=wait&clear_cache=false',{})['status']=='paused'
+        close=rpc('challenge14','close',n,generation)
+        save(n+'-challenge-close',close)
+        assert not any('error' in v for v in opened+close)
+        for w in close:
+            assert not any(w['audit'][k] for k in ('owner','recovery_required','kv_leases','snapshots','pending','native_regions','method_pins'))
+        if fault is not None:
+            assert call('/resume',{})['status']=='resumed'
+            assert before==generate(n+'-challenge-restored')
+            assert call('/pause?mode=wait&clear_cache=false',{})['status']=='paused'
+    assert call('/resume',{})['status']=='resumed'
+    assert before==generate('after-challenges')
+    call('/health')
 """
 def plan(model,source):
     from match_positions import match
@@ -50,7 +77,10 @@ def plan(model,source):
 def trial(model,rev,source,subset=()):
     recipes,decisions,p=plan(model,source)
     name,files=make(model,rev,TRIALS,'position_worker.Experiment')
-    for f in ('position_worker.py','match_positions.py'):files[f]=(D/f).read_bytes()
+    from freeze_positions import verify,ROOT as FROZEN
+    verify()
+    files['challenge.json']=pack(json.loads((FROZEN/(model+'.json')).read_bytes())['sample'])
+    for f in ('position_worker.py','match_positions.py','address_ranges.py'):files[f]=(D/f).read_bytes()
     files.update({'recipes.json':pack(recipes),'frozen.json':pack(decisions),'subset.json':pack(subset)})
     for f in ('config.json','quant_model_description.json','discover_worker.py'):
         assert files[f]==(p/f).read_bytes()

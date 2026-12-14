@@ -25,12 +25,13 @@ def write(model,windows,ledger):
     identity=dict(image_sha256=inputs['image'].split(':')[1],package_content={
         k:v for k,v in files.items() if k.endswith('.whl')},
         model_config_sha256=files['config.json'],quantization_sha256=files['quant_model_description.json'],
-        adapter_sha256=digest({f:files[f] for f in ('discover_worker.py','position_worker.py','match_positions.py','recipes.json')}),
+        adapter_sha256=digest({f:files[f] for f in ('discover_worker.py','position_worker.py','match_positions.py','recipes.json','address_ranges.py') if f in files}),
         launch=dict(tp=2,ep=2,arguments=read(trial,'launch')[read(trial,'launch').index('--tensor-parallel-size'):],
                     service=files['service.sh']))
     db=CapabilityRecords(ledger,model,identity)
     for n,row in decisions.items():
-        db.recognize(n,conditions=row['sites'][0]['checks'],sites=row['sites'],reason=row['reason'],source=discovery)
+        cost='确实不适用' if row['role'].startswith('vision.') else '需新增适配' if row['category']=='必须新增' else row['category']
+        db.recognize(n,cost=cost,conditions=row['sites'][0]['checks'],sites=row['sites'],reason=row['reason'],source=discovery)
     for label in windows:
         p=BASE/f'dcat-blue-1214-{model}-{label}'
         inp,manifest=check(p)
@@ -58,15 +59,30 @@ def write(model,windows,ledger):
                 if not ok and not error and not c.get('non_owner'):error='未证明发生变化且每次均被消费'
                 workers.append(dict(c,opened='error' not in armed[i],read=ok,restored=bool(c.get('restored') and outcome and outcome['baseline']==outcome['after']),
                     vocab_start=w['geometry']['vocab'][0],reason=error,
-                    effect=bool(valid and outcome['baseline']!=outcome['fault']),failed=c.get('failed',0) if valid else 1))
+                    token_changed=bool(valid and outcome['baseline']!=outcome['fault']),failed=c.get('failed',0) if valid else 1))
             db.validate(n,workers,evidence=sha((p/'SHA256SUMS.json').read_bytes()),origin='BLUE')
+    assert read(trial,'state')['phase']=='FINISHED'
+    assert read(trial,'after-challenges')['choices']==read(trial,'base')['choices']
+    challenged={}
+    for n in read(trial,'challenge'):
+        arm=read(trial,n+'-challenge-arm')
+        close=read(trial,n+'-challenge-close')
+        for response in (arm,close):
+            assert len(response)==2 and {(w['rank'],w['pid']) for w in response}=={(w['rank'],w['pid']) for w in facts}
+        for w in close:
+            assert not any(w['audit'][k] for k in ('owner','active_hooks','snapshots','kv_leases','method_pins','pending','recovery_required','native_regions','hccl_state'))
+        assert all(w.get('opened') is False and w.get('reason') for w in arm),'REVIEW_POSSIBLE_FALSE_NEGATIVE:'+n
+        challenged[n]=' / '.join(sorted(set(w['reason'].removeprefix('ValueError:') for w in arm)))
+    assert set(challenged)=={n for n,d in decisions.items() if not d['candidate']}
     rows=db.rows()
+    assert set(rows)==set(decisions)
+    dimensions={k:collections.Counter(r[k] for r in rows.values()) for k in ('cost','verification','entry')}
     status=collections.Counter()
     categories=collections.Counter()
     by_component=collections.Counter()
     lines=['# '+model+' · TP2 / EP2 · dummy 小样','',
-           '逐项选择一个位置，在运行时跨两个 rank 核对。效果列比较四个生成 token。没有真实权重或 A3 资格。','',
-           '| 机制 | 发现位置或所缺组件 | 门禁 | 分类 | 两 rank 写入/读取 | 生成变化 | 恢复 | 结论 |',
+           '逐项核对两个 rank。写入/读取按 rank 列出。第 12 行非词表归属 rank 应为 0/0。关闭项列出实机拒绝点。dummy 不评价推理效果。','',
+           '| 机制 | 角色 | 预测 | 适配成本 | 验证程度 | 入口 | 写入/读取或拒绝点 | 恢复 |',
            '|---|---|---|---|---|---|---|---|']
     for n,r in sorted(rows.items()):
         d=decisions[n]
@@ -77,12 +93,15 @@ def write(model,windows,ledger):
         categories[d['category']]+=1
         if d['component']:by_component[d['component']]+=1
         counts=' · '.join(str(w['rank'])+'='+str(w.get('writes',0))+'/'+str(w.get('reads',0)) for w in ws)
-        effect=('是' if all(w['effect'] for w in ws) else '否') if a.get('passed') else '—'
+        if not ws:counts=challenged.get(n,'—')
         restored=('是' if len(ws)==2 and all(w['restored'] for w in ws) else '未证实') if a else '—'
-        lines.append('| '+' | '.join([n,d['selected'] or d['reason'],d['state'],d['category'],counts or '—',effect,restored,state])+' |')
-    lines.extend(['','## 读取和效果','']+db.display())
+        lines.append('| '+' | '.join([n,d['role'],d['state'],r['cost'],r['verification'],r['entry'],counts,restored])+' |')
+    lines.extend(['','## 分层抽查','',f'覆盖 {len(challenged)} 项，{len(set(decisions[n]["role"] for n in challenged))} 个角色。全部在写入前拒绝，两 rank 清理审计通过，末次推理与基线一致。没有证实误拒，未能绕过部署前置条件独立评价的项不计误拒率。',''])
+    for k,c in dimensions.items():lines.append('- '+k+' '+'，'.join(f'{n} {v}' for n,v in c.items()))
+    lines.extend(['','## 现场关闭原因','']+[f'- {k} {v}' for k,v in collections.Counter(challenged.values()).items()])
     (OUT/(model+'-positions.md')).write_bytes(('\n'.join(lines)+'\n').encode())
-    summary=dict(deployment=db.key,source=discovery,counts=status,classification=categories,dependencies=by_component.most_common(),
+    summary=dict(dimensions=dimensions,challenge=challenged,manifest=sha((trial/'SHA256SUMS.json').read_bytes()),
+                 confirmed_false_negatives=0,false_negative_rate=None,deployment=db.key,source=discovery,counts=status,classification=categories,dependencies=by_component.most_common(),
                  states=collections.Counter(d['state'] for d in decisions.values()),qualification_granted=False)
     (OUT/(model+'-positions.json')).write_bytes(pack(summary))
     print(model,status,categories)

@@ -1,0 +1,130 @@
+{
+  "challenge": {
+    "b3.row10.batch_scale_crowding": "BATCH_SHARED_REQUIRES_MULTIPLE_SEQUENCES",
+    "b3.row10.scale_overestimate": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row11.activation_requant": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row14.key_floating_quant.head_post": "B3_KV_PAGE_BARRIER_REQUIRED",
+    "b3.row14.key_floating_quant.head_pre": "B3_KV_PAGE_BARRIER_REQUIRED",
+    "b3.row14.key_floating_quant.token_post": "B3_KV_PAGE_BARRIER_REQUIRED",
+    "b3.row14.key_floating_quant.token_pre": "B3_KV_PAGE_BARRIER_REQUIRED",
+    "b3.row14.key_integer_quant.head_post": "B3_KV_PAGE_BARRIER_REQUIRED",
+    "b3.row14.key_integer_quant.head_pre": "B3_KV_PAGE_BARRIER_REQUIRED",
+    "b3.row14.key_integer_quant.token_post": "B3_KV_PAGE_BARRIER_REQUIRED",
+    "b3.row14.key_integer_quant.token_pre": "B3_KV_PAGE_BARRIER_REQUIRED",
+    "b3.row15.alias_write_loss": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row16.visual_compute_precision": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row17.spatial_padding": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row17.visual_output_gain": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row2.weight_bit_corruption": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row2.weight_requant": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row20.input_buffer_swap": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row20.visual_operand_cast": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row20.visual_operand_quant": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row21.weight_scale_corruption": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row22.position_row_swap": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row23.nonfinite_projection": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row24.sampling_noise_bias": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row26.attention_destination": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row28.attention_denominator_proxy": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row3.activation_precision": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row31.requant_path": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row31.scale_transfer_corruption": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row32.visual_compute_precision": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row32.visual_input_quant": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row37.rounding_bias": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row38.communication_quant.native": "B3_HCCL_LIBRARY_SHA_REQUIRED",
+    "b3.row39.accumulation_range": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row40.kv_misdirect.cross_block": "B3_KV_PAGE_BARRIER_REQUIRED",
+    "b3.row40.kv_misdirect.in_block": "B3_KV_PAGE_BARRIER_REQUIRED",
+    "b3.row41.kv_tail_corruption": "B3_KV_PAGE_BARRIER_REQUIRED",
+    "b3.row6.position_clip": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row7.projection_input_loss": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED",
+    "b3.row9.quant_saturation": "M2_SOFTWARE_STACK_ADAPTER_REQUIRED"
+  },
+  "classification": {
+    "只改映射": 12,
+    "必须新增": 40,
+    "直接复用": 15
+  },
+  "confirmed_false_negatives": 0,
+  "counts": {
+    "不适用": 7,
+    "缺适配": 33,
+    "通过": 27
+  },
+  "dependencies": [
+    [
+      "压缩 KV 的有效槽、索引与读取边界",
+      11
+    ],
+    [
+      "量化投影的实际输入与量化算子",
+      8
+    ],
+    [
+      "视觉塔与图片请求",
+      7
+    ],
+    [
+      "稀疏注意力输出与消费者",
+      3
+    ],
+    [
+      "投影权重的量化布局与比例尺",
+      3
+    ],
+    [
+      "旋转位置与压缩前键的对应",
+      2
+    ],
+    [
+      "Native 残差输入",
+      1
+    ],
+    [
+      "MoE 最后有效行",
+      1
+    ],
+    [
+      "随机采样噪声（本窗口为贪心）",
+      1
+    ],
+    [
+      "融合专家 SwiGLU",
+      1
+    ],
+    [
+      "Native HCCL 完成边界",
+      1
+    ],
+    [
+      "列切分 QMM 累加",
+      1
+    ]
+  ],
+  "deployment": "b30257a3e689542fd497ea65b9935e6ec9bef5e39296cce3ecd21b28a95032f6",
+  "dimensions": {
+    "cost": {
+      "只改映射": 12,
+      "直接复用": 15,
+      "确实不适用": 7,
+      "需新增适配": 33
+    },
+    "entry": {
+      "开发试验扩展": 67
+    },
+    "verification": {
+      "小样实测": 27,
+      "未确认": 40
+    }
+  },
+  "false_negative_rate": null,
+  "manifest": "720f0769207bc5f4c337d6cede9cbb636baf95909ba5d6ef1296f016927f08b2",
+  "qualification_granted": false,
+  "source": "286872c922748ce125fc63ac54a83e83db5a6dda8f994ed4bf689e0b0142a076",
+  "states": {
+    "SATISFIED": 15,
+    "UNKNOWN": 12,
+    "VIOLATED": 40
+  }
+}

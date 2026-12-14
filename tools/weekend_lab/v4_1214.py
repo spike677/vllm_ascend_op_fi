@@ -61,7 +61,9 @@ def launch(name,files,pin=None):
     assert cmd[cmd.index('--name')+1]==name and name.startswith('dcat-blue-1214-')
     assert [cmd[i+1] for i,x in enumerate(cmd) if x=='--device' and cmd[i+1][-1].isdigit()]==['/dev/davinci2','/dev/davinci5']
     image=cmd[cmd.index('--entrypoint')+2]
-    assert image in [identity(k)['config_id'] for k in ['v1a','v1b']]
+    if name.startswith('dcat-blue-1214-idle-'):
+        assert image=='sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702'
+    else:assert image in [identity(k)['config_id'] for k in ['v1a','v1b']]
     candidate=next((s.split(':')[0] for s in cmd if s.endswith(':/candidate:ro')),None)
     assert bool(candidate)==bool(pin)
     # PID 1 in a private PID namespace. Terminate only the service started here.

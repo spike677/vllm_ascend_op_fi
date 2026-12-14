@@ -1,0 +1,154 @@
+{
+  "cann": "/usr/local/Ascend/cann-9.2.1",
+  "devices": [],
+  "hccl": {
+    "build": [
+      "g++",
+      "-std=c++17",
+      "-fPIC",
+      "-O2",
+      "-pthread",
+      "-shared",
+      "hccl_quant.cpp",
+      "-I/usr/local/Ascend/cann-9.2.1/include",
+      "-L/usr/local/Ascend/cann-9.2.1/lib64",
+      "-lascendcl",
+      "-ldl",
+      "-o",
+      "/tmp/hccl_quant.so"
+    ],
+    "build_rc": 0,
+    "existing": {
+      "loaded": true,
+      "missing": [],
+      "ok": true,
+      "path": "/hook.so",
+      "sha256": "2d0480efea58bc42fff1fd28b6bd370ef289f35fb37d460c94097d3a9f445bb3",
+      "stderr": "",
+      "symbols": [
+        "b3_hccl_arm",
+        "b3_hccl_state",
+        "b3_hccl_buffer_bytes",
+        "b3_hccl_copy_quantized",
+        "b3_hccl_error",
+        "b3_hccl_changed",
+        "b3_hccl_scale",
+        "b3_hccl_disarm",
+        "HcclAllReduce"
+      ]
+    },
+    "rebuilt": {
+      "loaded": true,
+      "missing": [],
+      "ok": true,
+      "path": "/tmp/hccl_quant.so",
+      "sha256": "2d0480efea58bc42fff1fd28b6bd370ef289f35fb37d460c94097d3a9f445bb3",
+      "stderr": "",
+      "symbols": [
+        "b3_hccl_arm",
+        "b3_hccl_state",
+        "b3_hccl_buffer_bytes",
+        "b3_hccl_copy_quantized",
+        "b3_hccl_error",
+        "b3_hccl_changed",
+        "b3_hccl_scale",
+        "b3_hccl_disarm",
+        "HcclAllReduce"
+      ]
+    },
+    "selected": "existing",
+    "stderr": ""
+  },
+  "image": "sha256:77aea90962507771cfaf5304c926ee3f3539907eb59d37edb560177e7e7b4033",
+  "inputs": {
+    "abi_probe14.py": "6316ffe224f069686c24159f4862ceca1c75bcddd00c0f0cc097419e2c122e49",
+    "hccl_quant.cpp": "c3ffe10ccd34bbd7cf4a61d605aed975a0f2fb6bb298d0c0434dedbf265e3a5f",
+    "postwrite.cpp": "06f908d2d46c9a0ac0af290d559ff75ec1eb1b5c9d5ffb1c784c20c077698ec2",
+    "postwrite.h": "d5981e69442673bd0d6b1570eb53fb2ae1a5a29e2881bbbe4eff0253ebbeb68c",
+    "spec.json": "a772fdeb75c81495c303cfd55c0cc13619be0ed0bcb59b1f75877273b044c94c"
+  },
+  "libascendcl.so": {
+    "loaded": true,
+    "missing": [],
+    "ok": true,
+    "path": "/usr/local/Ascend/cann-9.2.1/aarch64-linux/lib64/libascendcl.so",
+    "sha256": "1c06b9c4a8910cfb585eab4ed0066bc09e28a0cf273dfcb15458f7cc49a78cea",
+    "stderr": "",
+    "symbols": [
+      "aclrtSynchronizeStream"
+    ]
+  },
+  "libhccl.so": {
+    "loaded": true,
+    "missing": [],
+    "ok": true,
+    "path": "/usr/local/Ascend/cann-9.2.1/aarch64-linux/lib64/libhccl.so",
+    "sha256": "da6dd17ffd21f288fa77066155fd83ddf50c26d1e2f82e6a6507670661596f22",
+    "stderr": "",
+    "symbols": [
+      "HcclAllReduce"
+    ]
+  },
+  "postwrite": {
+    "build": [
+      "g++",
+      "-std=c++17",
+      "-fPIC",
+      "-O2",
+      "-pthread",
+      "-shared",
+      "postwrite.cpp",
+      "-I/usr/local/Ascend/cann-9.2.1/include",
+      "-L/usr/local/Ascend/cann-9.2.1/lib64",
+      "-lascendcl",
+      "-ldl",
+      "-o",
+      "/tmp/postwrite.so"
+    ],
+    "build_rc": 0,
+    "existing": {
+      "loaded": true,
+      "missing": [],
+      "ok": true,
+      "path": "/post.so",
+      "sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+      "stderr": "",
+      "symbols": [
+        "dcat_pw_abi",
+        "dcat_pw_open",
+        "dcat_pw_apply",
+        "dcat_pw_restore",
+        "dcat_pw_release",
+        "dcat_pw_live",
+        "dcat_pw_open_stream_v2",
+        "dcat_pw_copy_region_v2"
+      ]
+    },
+    "rebuilt": {
+      "loaded": true,
+      "missing": [],
+      "ok": true,
+      "path": "/tmp/postwrite.so",
+      "sha256": "b6f9f2b0dd806bb64d16314b5e33549157b935a721c1bd285ffa516740801498",
+      "stderr": "",
+      "symbols": [
+        "dcat_pw_abi",
+        "dcat_pw_open",
+        "dcat_pw_apply",
+        "dcat_pw_restore",
+        "dcat_pw_release",
+        "dcat_pw_live",
+        "dcat_pw_open_stream_v2",
+        "dcat_pw_copy_region_v2"
+      ]
+    },
+    "selected": "existing",
+    "stderr": ""
+  },
+  "qualification": false,
+  "torch_npu": "2.10.0.post7",
+  "torch_npu_abi": {
+    "torch_npu/_C.cpython-312-aarch64-linux-gnu.so": "b962f628c9cb2169ea141450e26d713946f00979772bc688dd57f6b6d2c7c80f",
+    "torch_npu/lib/libtorch_npu.so": "65e6be1984c686d91d064d252d030f4d73384e4c623eb38172e233b8aa294ab0"
+  }
+}

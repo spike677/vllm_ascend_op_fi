@@ -10,6 +10,60 @@ def deployment():
                 image_sha256='c'*64,adapter_sha256='d'*64,launch={'tp':2})
 
 class Tests(unittest.TestCase):
+    def test_overlaps(self):
+        from address_ranges import overlap
+        class T:
+            device=0
+            def __init__(self,offset,shape,strides):
+                self.offset=offset
+                self.shape=shape
+                self.strides=strides
+            def stride(self):return self.strides
+            def numel(self):
+                import math
+                return math.prod(self.shape)
+            def untyped_storage(self):return T(0,(),())
+            def element_size(self):return 2
+            def data_ptr(self):return 100+2*self.offset
+        matrix=T(0,(4,8),(8,1))
+        row=T(8,(8,),(1,))
+        self.assertTrue(overlap(matrix,row))
+        self.assertTrue(overlap(T(0,(8,4),(1,8)),row))
+        self.assertFalse(overlap(T(16,(8,),(1,)),row))
+        self.assertFalse(overlap(T(0,(8,),(2,)),T(1,(8,),(2,))))
+        self.assertTrue(overlap(T(7,(2,),(1,)),row))
+        self.assertIsNone(overlap(T(0,(4097,),(2,)),row))
+        self.assertFalse(overlap(T(10,(0,),(1,)),row))
+        row.device=1
+        self.assertFalse(overlap(matrix,row))
+
+    def test_dummy(self):
+        with tempfile.TemporaryDirectory() as t:
+            ident=deployment()
+            ident['launch']['arguments']=['--load-format','dummy']
+            db=CapabilityRecords(Path(t)/'d','slot',ident)
+            n='generic.activation.zero'
+            db.recognize(n,conditions=generic('x',True,True,True)['checks'],cost='只改映射',reason='test',source='f'*64)
+            self.assertIn('静态满足',db.display()[1])
+            ws=[dict(rank=i,opened=True,read=True,restored=True,writes=1,reads=1,failed=0,changed=1,effect=True) for i in (0,1)]
+            db.validate(n,ws,evidence='e'*64,origin='BLUE')
+            self.assertIsNone(db.rows()[n]['attempts'][-1]['workers'][0]['effect'])
+            self.assertIn('只改映射 | 小样实测 | 开发试验扩展',db.display()[1])
+            self.assertNotIn('输出变化',db.display()[1])
+            self.assertRaises(Refusal,db.validate,n,ws,evidence='a'*64,origin='BLUE',dcat_receipts={'inject':'a'*64})
+
+    def test_precheck(self):
+        import runpy
+        api=runpy.run_path(str(Path(__file__).resolve().parents[2]/'docs/precision-fault-injection/package-tools/check_environment.py'))
+        cfg=dict(architecture='arm64',driver='a',firmware='b',CANN='c',native_sha256={})
+        actual=dict(torch=('2.0.0+empty','label'),package_content={k:'a'*64 for k in api['PACKAGES']})
+        def status():return api['compare'](cfg,actual)[-1]['status']
+        self.assertEqual(status(),'PENDING')
+        cfg.update(torch='2.0.0',package_content=dict(actual['package_content']))
+        self.assertEqual(status(),'MATCH')
+        actual['package_content']['torch']='c'*64
+        self.assertEqual(status(),'MISMATCH')
+
     def test_unknown(self):
         self.assertEqual(evaluate([component('n',True)])['state'],UNKNOWN)
         self.assertFalse(evaluate([component('n',False)])['candidate'])

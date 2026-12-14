@@ -184,6 +184,28 @@ def deployment_key(identity):
         raise Refusal('LAUNCH_IDENTITY_REQUIRED')
     return digest({k:v for k,v in identity.items() if k not in ('software','versions','version_labels')})
 
+COSTS=('直接复用','只改映射','需新增适配','确实不适用')
+
+def dummy_model(identity):
+    args=identity['launch'].get('arguments',[])
+    return '--load-format=dummy' in args or any(a=='--load-format' and b=='dummy' for a,b in zip(args,args[1:]))
+
+def dimensions(row):
+    p=row['prediction']
+    trial=row['attempts'][-1] if row['attempts'] else {}
+    ok=trial.get('passed') and p['open']
+    level='未确认'
+    if row['implementation_status']=='FORMAL_PASS':
+        level='正式登记'
+    elif ok and row['implementation_status']=='DEV_VERIFIED':
+        if dummy_model(row['deployment_identity']) or trial['origin']=='BLUE':level='小样实测'
+        else:level='目标硬件实测'
+    elif not trial and p['open'] and all(v=='SATISFIED' for v in p['conditions'].values()):
+        level='静态满足'
+    formal=bool(ok and trial.get('dcat_receipts'))
+    return dict(cost=row.get('cost','直接复用' if p['open'] else '需新增适配'),
+                verification=level,entry='正式 dcat 入口' if formal else '开发试验扩展')
+
 class CapabilityRecords:
     """Single writer for one named deployment slot, with immutable failed attempts."""
     def __init__(self,path,slot,identity):
@@ -222,6 +244,7 @@ class CapabilityRecords:
                     data['records'].append(row)
                 else:row=rows[0]
                 action(row)
+                row.update(dimensions(row))
                 with tempfile.NamedTemporaryFile(dir=self.path.parent,delete=False) as tmp:
                     tmp.write(canonical(data)+b'\n')
                     tmp.flush()
@@ -232,7 +255,8 @@ class CapabilityRecords:
                 held.close()
                 lock.unlink()
 
-    def recognize(self,name,*,conditions,reason,native=None,source=None,sites=None):
+    def recognize(self,name,*,conditions,reason,native=None,source=None,sites=None,cost=None):
+        if cost is not None and cost not in COSTS:raise Refusal('ADAPTATION_COST')
         checks=('executed','representation','recovery') if name.startswith('generic.') else CONDITIONS
         def normalize(c):
             if set(c)!=set(checks):raise Refusal('CONDITIONS_REQUIRED')
@@ -252,12 +276,20 @@ class CapabilityRecords:
                 v is True for v in native['symbols'].values())
         prediction=dict(open=ok,reason=reason,conditions=conditions,native=native,source=source,sites=sites)
         def update(r):
+            if cost is not None:
+                if r.get('cost',cost)!=cost:raise Refusal('ADAPTATION_COST_CONFLICT')
+                r['cost']=cost
             if r.get('prediction')==prediction:return
             if r.get('prediction'):raise Refusal('PREDICTION_FROZEN')
             r.update(prediction=prediction,stages=['S0','S1','S2'])
         return self._write('S2',name,update)
 
-    def validate(self,name,workers,*,evidence,origin):
+    def validate(self,name,workers,*,evidence,origin,dcat_receipts=None):
+        if dcat_receipts is not None and (set(dcat_receipts)!= {'inject','query','clean'} or
+                not all(hexsha(x) for x in dcat_receipts.values()) or len(set(dcat_receipts.values()))!=3):
+            raise Refusal('DCAT_RECEIPTS_REQUIRED')
+        if dummy_model(self.identity):
+            workers=[dict(w,effect=None,token_changed=w.get('token_changed',w.get('effect'))) for w in workers]
         if not hexsha(evidence) or origin not in ('BLUE','YELLOW'):raise Refusal('S3_EVIDENCE')
         ranks=[w.get('rank') for w in workers]
         if any(type(i)!=int or not 0<=i<self.size for i in ranks) or len(set(ranks))!=len(ranks):
@@ -265,7 +297,7 @@ class CapabilityRecords:
         missing=sorted(set(range(self.size))-set(ranks))
         fields=('opened','read','restored')
         def verified(w):
-            if w.get('failed')!=0 or type(w.get('effect')) is not bool:return False
+            if w.get('failed')!=0 or (not dummy_model(self.identity) and type(w.get('effect')) is not bool):return False
             if w.get('non_owner'):
                 return (name=='b3.row12.vocabulary_collapse' and w.get('opened') is True and
                         w.get('restored') is True and w.get('vocab_start',0)>12 and
@@ -275,6 +307,7 @@ class CapabilityRecords:
         ok=not missing and any(not w.get('non_owner') for w in workers) and all(map(verified,workers))
         attempt=dict(evidence=evidence,origin=origin,workers=sorted(workers,key=lambda x:x['rank']),
                      missing=missing,passed=ok)
+        if dcat_receipts is not None:attempt['dcat_receipts']=dcat_receipts
         def update(r):
             for a in r['attempts']:
                 if a['evidence']==evidence:
@@ -308,7 +341,7 @@ class CapabilityRecords:
                     record_sha256=digest(r),qualification_granted=False)
 
     def display(self,bindings=None,name=None):
-        lines=['故障变体 | 能否开启 | 读取和效果 | 恢复']
+        lines=['故障变体 | 能否开启 | 读取和效果 | 恢复 | 适配成本 | 验证程度 | 入口']
         for key,r in sorted(self.rows().items()):
             if name and key!=name:continue
             a=r['attempts'][-1] if r['attempts'] else None
@@ -326,10 +359,12 @@ class CapabilityRecords:
                 for w in a['workers']:
                     if w.get('reason'):issues.append("rank%d %s"%(w['rank'],w['reason']))
                 if a['passed']:
-                    impact='已读取，'+('输出变化' if all(w['effect'] for w in a['workers']) else '输出未变')
+                    impact='已读取，效果待真实权重' if dummy_model(self.identity) else '已读取，'+('输出变化' if all(w['effect'] for w in a['workers']) else '输出未变')
                 if not a['missing'] and all(w.get('restored') is True for w in a['workers']):restored='已恢复'
             if not r['prediction']['open']:issues.append(r['prediction']['reason'])
             if r['implementation_status']=='EVIDENCE_SUPPLEMENT':issues.append('需复核')
-            lines.append(' | '.join([key,opened,impact,restored])+('  '+' / '.join(issues) if issues else ''))
+            dims=dimensions(r)
+            if dummy_model(self.identity) and dims['entry']=='开发试验扩展' and verified:opened='仅小样'
+            lines.append(' | '.join([key,opened,impact,restored,*dims.values()])+('  '+' / '.join(issues) if issues else ''))
         if len(lines)==1:lines.append('身份待核或部署已变化，请重新识别和验证')
         return lines

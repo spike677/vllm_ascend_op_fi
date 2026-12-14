@@ -32,16 +32,59 @@ class Reads(TorchDispatchMode):
                     result[-1:]=reverse_head_row(args[0],w)
                     s.track(out,result)
                     return result
-        if s.pending is not None:
-            # Only completed numerical consumers. A view, a pointer alias, or merely
-            # entering the next Python module is not a read.
-            if any(k in op.lower() for k in ('norm','matmul','::mm','::bmm','::mul','::add','::linear',
-                   '::div','::sub','::pow','::silu','::gelu','quant','gather','::exp','::sum','::mean','einsum')):
-                for t in leaves((args,kwargs)):
-                    if t.device==s.pending.device and t.numel() and t.data_ptr()==s.pending.data_ptr():
-                        s.read(op)
-                        break
+        s.observe(func,args,kwargs,out)
         return out
+
+class WindowKV(TorchDispatchMode):
+    """One owned page during a synchronous single-sequence 64-token eager prefill."""
+    def __init__(self,step,module,name,site):
+        super().__init__()
+        self.step,self.module,self.name,self.site=step,module,name,site
+    def __torch_dispatch__(self,func,types,args=(),kwargs=None):
+        kwargs=kwargs or {}
+        op=func._schema.name
+        if op not in ('_C_ascend::npu_sparse_attn_sharedkv','_C_ascend::npu_sparse_flash_mla'):
+            return func(*args,**kwargs)
+        step=self.step
+        values={f.name:v for f,v in zip(func._schema.arguments,args)}
+        values.update(kwargs)
+        cache=values.get('ori_kv')
+        table=values.get('ori_block_table')
+        lens=values.get('seqused_ori_kv',values.get('seqused_kv'))
+        kv=self.module.swa_cache_layer.kv_cache[0]
+        while isinstance(kv,(tuple,list)):kv=kv[0]
+        info=step.result.setdefault('page_events',[])
+        if not isinstance(cache,torch.Tensor) or not isinstance(table,torch.Tensor) or not isinstance(lens,torch.Tensor):
+            step.result['unknown_schema']=str(func._schema)
+            return func(*args,**kwargs)
+        with _disable_current_modes():
+            eligible=(cache.dtype==torch.bfloat16 and cache.ndim==4 and list(cache.shape[1:])==[128,1,512]
+                 and cache.is_contiguous() and cache.data_ptr()==kv.data_ptr() and table.ndim==2 and
+                 table.shape[0]==1 and lens.numel()==1 and args[0].shape[0]==64 and int(lens.item())==64)
+            if not eligible:return func(*args,**kwargs)
+            page=int(table[0,0].item())
+            if not 0<=page<cache.shape[0]:return func(*args,**kwargs)
+            # Back up exactly the first request's valid SWA tokens. No padded, source,
+            # compressed or indexed slots. Prefix reuse and overlapping requests disabled.
+            torch.npu.synchronize()
+            live=cache[page,:64]
+            old=live.clone()
+            y=transform(old,RECIPES[self.name],site=self.site)
+            event=dict(op=op,page=page,valid=64,cache_shape=list(cache.shape))
+            info.append(event)
+            try:
+                live.copy_(y)
+                assert delta(live,y)==0
+                step.track(old,live)
+                out=func(*args,**kwargs)
+                torch.npu.synchronize()
+                step.observe(func,args,kwargs,out)
+                return out
+            finally:
+                torch.npu.synchronize()
+                live.copy_(old)
+                assert delta(live,old)==0
+                event['restored']=True
 
 class Step:
     def __init__(self,runner,g):
@@ -49,8 +92,31 @@ class Step:
         self.geometry=g
         self.pins=[]
         self.handles=[]
-        self.pending=self.head=self.original=None
+        self.active=self.pending=self.head=self.original=None
         self.result=dict(writes=0,reads=0,changed=0,failed=0,consumers=[],restored=False)
+    def observe(self,func,args,kwargs,out):
+        from address_ranges import overlap
+        from fault_injection.b3.runtime import reads_numeric_values
+        if self.active is None:return
+        op=func._schema.name
+        for t in leaves((args,kwargs)):
+            matched=overlap(t,self.active)
+            if matched is False:continue
+            alias=any(a.alias_info is not None for a in func._schema.returns)
+            numeric=bool(matched and not alias and reads_numeric_values(op) and
+                         op not in ('aten::clone','aten::contiguous','aten::_to_copy','aten::to','aten::copy_'))
+            self.result.setdefault('overlaps',[]).append(dict(op=op,write=self.result['writes'],
+               shape=list(t.shape),stride=list(t.stride()),matched=matched,numeric=numeric,
+               relative=t.data_ptr()-self.active.data_ptr()))
+            if numeric:self.read(op)
+            elif (matched and op in ('aten::to','aten::_to_copy','aten::clone','aten::contiguous')
+                  and isinstance(out,torch.Tensor) and t.shape==self.active.shape==out.shape
+                  and t.data_ptr()==self.active.data_ptr() and t.stride()==self.active.stride()
+                  and out.data_ptr()!=t.data_ptr()):
+                # Follow exact full copies, including the sampler's BF16->FP32 cast.
+                # Transfer is not proof of consumption. Require a subsequent reader.
+                self.active=out
+                self.result['overlaps'][-1]['forwarded']=str(out.dtype)
     def read(self,op):
         if self.pending is not None:
             self.result['reads']+=1
@@ -60,7 +126,7 @@ class Step:
         if self.pending is not None:self.result['failed']+=1
         self.result['changed']+=delta(x,y)
         self.result['writes']+=1
-        self.pending=y
+        self.active=self.pending=y
         return y
     def pin(self,obj,key,decorator):
         bound=getattr(obj,key)
@@ -76,15 +142,27 @@ class Step:
         def wrapped(*a,**kw):
             x=a[0] if a else next(iter(kw.values()))
             match=self.pending is not None and x.data_ptr()==self.pending.data_ptr() and x.shape==self.pending.shape
-            y=fn(*a,**kw)
-            if match:self.read(fn.__name__)
+            with Reads(self):y=fn(*a,**kw)
+            if match:self.result.setdefault('boundary',[]).append(fn.__name__)
             return y
         return wrapped
     def arm(self,n,k):
         from fault_injection.b3.vision import quant2
         model=self.r.model
         self.result.update(name=n,site=k)
-        if k=='@logits':
+        if n.startswith('generic.kv.'):
+            module=model.get_submodule(k.rsplit('.',1)[0])
+            impl=getattr(module,'v41_impl',None)
+            if impl is None:
+                parent=model.get_submodule(k.rsplit('.',2)[0])
+                impl=getattr(parent,'v41_impl',None)
+            if impl is None:impl=module.dsa_attn.impl
+            def intercept(fn):
+                def attention(*a,**kw):
+                    with WindowKV(self,module,n,k):return fn(*a,**kw)
+                return attention
+            self.pin(impl,'_forward_attention',intercept)
+        elif k=='@logits':
             def wrapper(fn):
                 def write(*a,**kw):
                     x=fn(*a,**kw)
@@ -123,7 +201,7 @@ class Step:
             self.track(self.original[1],y)
             w.copy_(y)
             assert delta(w,y)==0
-            self.pending=w
+            self.active=self.pending=w
             self.pin(model,'compute_logits' if k.endswith('lm_head.weight') else 'forward',self.watch)
         else:
             site=model.get_submodule(k)
@@ -178,4 +256,37 @@ class Experiment(Discovery):
                 row.update(s.close())
                 del self._position14
         except Exception:row['error']=traceback.format_exc()[-1200:]
+        return row
+
+    @torch.inference_mode()
+    def challenge14(self,action,name,generation):
+        # Exercise the installed runtime independently of the frozen decision.
+        row=dict(rank=int(self.rank),pid=os.getpid(),name=name)
+        try:
+            inspect_env(self)
+            if action=='prepare':
+                from fault_injection.b3.runtime import Runtime
+                self._challenge=Runtime(self)
+                return dict(row,audit=self._challenge.audit())
+            r=self._challenge
+            if action=='arm':
+                from fault_injection.b3.recipes import SemanticTargets,recipe
+                try:
+                    scope=recipe(name)[0]['scope']
+                    row['resolved']=[a for a,_ in SemanticTargets(r.model,runner=r.runner).resolve(scope)]
+                except Exception as ex:row['resolver_error']=str(ex)
+                try:
+                    r.enable(name,'challenge14',generation)
+                    row['opened']=True
+                except Exception as ex:
+                    row.update(opened=False,reason=type(ex).__name__+':'+str(ex)[:340])
+                row['provider']=str(r.catalogue.get(name,{}).get('reason',''))
+            elif action=='close':
+                if r.owner is not None:
+                    assert r.owner=='challenge14' and r.generation==generation
+                    row['counts']=r.counts.cpu().tolist()
+                    r.clean('challenge14',generation)
+                row['audit']=r.audit()
+            else:raise ValueError(action)
+        except Exception:row['error']=traceback.format_exc()[-1300:]
         return row

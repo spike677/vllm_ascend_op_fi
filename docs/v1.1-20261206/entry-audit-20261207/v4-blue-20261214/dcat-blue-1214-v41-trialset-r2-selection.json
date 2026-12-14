@@ -1,0 +1,611 @@
+{
+  "discovery": "286872c922748ce125fc63ac54a83e83db5a6dda8f994ed4bf689e0b0142a076",
+  "frozen_sha256": "ce5c090baefaf526eb85f19be75c88079c81fa4dbea80d62ef49446261f9c9bd",
+  "matcher": "bae7f94334ef56a5e983cd5cef86920fdd33fd94eaf5392ee2679181fd28970e",
+  "registry": "812fc6118e451bf2c7eabeafda672633129efdf35fa7fe9ff729d83d75631559",
+  "rows": {
+    "b3.row10.batch_scale_crowding": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "量化投影的实际输入与量化算子",
+      "reason": "量化投影的实际输入与量化算子",
+      "role": "decoder.dynamic_quant_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row10.scale_overestimate": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "量化投影的实际输入与量化算子",
+      "reason": "量化投影的实际输入与量化算子",
+      "role": "decoder.dynamic_quant_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row11.activation_requant": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "量化投影的实际输入与量化算子",
+      "reason": "量化投影的实际输入与量化算子",
+      "role": "decoder.dynamic_quant_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row12.vocabulary_collapse": {
+      "candidate": true,
+      "category": "只改映射",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.lm_head",
+      "selected": "language_model.lm_head.weight",
+      "state": "UNKNOWN"
+    },
+    "b3.row14.key_floating_quant.head_post": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row14.key_floating_quant.head_pre": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row14.key_floating_quant.token_post": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row14.key_floating_quant.token_pre": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row14.key_integer_quant.head_post": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row14.key_integer_quant.head_pre": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row14.key_integer_quant.token_post": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row14.key_integer_quant.token_pre": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row15.alias_write_loss": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "稀疏注意力输出与消费者",
+      "reason": "稀疏注意力输出与消费者",
+      "role": "attention.full_attention_backend",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row16.visual_compute_precision": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "视觉塔与图片请求",
+      "reason": "视觉塔与图片请求",
+      "role": "vision.patch_conv3d",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row17.spatial_padding": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "视觉塔与图片请求",
+      "reason": "视觉塔与图片请求",
+      "role": "vision.patch_conv3d",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row17.visual_output_gain": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "视觉塔与图片请求",
+      "reason": "视觉塔与图片请求",
+      "role": "vision.patch_conv3d",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row18.norm_output": {
+      "candidate": true,
+      "category": "只改映射",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.input_and_post_attention_norm",
+      "selected": "language_model.model.layers.0.input_layernorm",
+      "state": "UNKNOWN"
+    },
+    "b3.row19.accumulation_precision": {
+      "candidate": true,
+      "category": "只改映射",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.lm_head",
+      "selected": "language_model.lm_head.weight",
+      "state": "UNKNOWN"
+    },
+    "b3.row2.weight_bit_corruption": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "投影权重的量化布局与比例尺",
+      "reason": "投影权重的量化布局与比例尺",
+      "role": "attention.output_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row2.weight_requant": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "投影权重的量化布局与比例尺",
+      "reason": "投影权重的量化布局与比例尺",
+      "role": "attention.output_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row20.input_buffer_swap": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "Native 残差输入",
+      "reason": "Native 残差输入",
+      "role": "decoder.native_residual_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row20.visual_operand_cast": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "视觉塔与图片请求",
+      "reason": "视觉塔与图片请求",
+      "role": "vision.patch_conv3d",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row20.visual_operand_quant": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "视觉塔与图片请求",
+      "reason": "视觉塔与图片请求",
+      "role": "vision.patch_conv3d",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row21.weight_scale_corruption": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "投影权重的量化布局与比例尺",
+      "reason": "投影权重的量化布局与比例尺",
+      "role": "attention.output_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row22.position_row_swap": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "旋转位置与压缩前键的对应",
+      "reason": "旋转位置与压缩前键的对应",
+      "role": "attention.rope",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row23.nonfinite_projection": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "MoE 最后有效行",
+      "reason": "MoE 最后有效行",
+      "role": "decoder.final_mlp_output_projection.last_valid_token",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row24.sampling_noise_bias": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "随机采样噪声（本窗口为贪心）",
+      "reason": "随机采样噪声（本窗口为贪心）",
+      "role": "sampler.exponential_noise",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row26.attention_destination": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "稀疏注意力输出与消费者",
+      "reason": "稀疏注意力输出与消费者",
+      "role": "attention.full_attention_backend",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row28.attention_denominator_proxy": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "稀疏注意力输出与消费者",
+      "reason": "稀疏注意力输出与消费者",
+      "role": "attention.full_attention_backend",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row3.activation_precision": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "融合专家 SwiGLU",
+      "reason": "融合专家 SwiGLU",
+      "role": "decoder.swiglu_output",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row30.norm_variance_over": {
+      "candidate": true,
+      "category": "只改映射",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.input_and_post_attention_norm",
+      "selected": "language_model.model.layers.0.input_layernorm",
+      "state": "UNKNOWN"
+    },
+    "b3.row30.norm_variance_under": {
+      "candidate": true,
+      "category": "只改映射",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.input_and_post_attention_norm",
+      "selected": "language_model.model.layers.0.input_layernorm",
+      "state": "UNKNOWN"
+    },
+    "b3.row31.requant_path": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "量化投影的实际输入与量化算子",
+      "reason": "量化投影的实际输入与量化算子",
+      "role": "decoder.dynamic_quant_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row31.scale_transfer_corruption": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "量化投影的实际输入与量化算子",
+      "reason": "量化投影的实际输入与量化算子",
+      "role": "decoder.dynamic_quant_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row32.visual_compute_precision": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "视觉塔与图片请求",
+      "reason": "视觉塔与图片请求",
+      "role": "vision.patch_conv3d",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row32.visual_input_quant": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "视觉塔与图片请求",
+      "reason": "视觉塔与图片请求",
+      "role": "vision.patch_conv3d",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row37.rounding_bias": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "量化投影的实际输入与量化算子",
+      "reason": "量化投影的实际输入与量化算子",
+      "role": "decoder.dynamic_quant_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row38.communication_quant.entry": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "tp.collective_buffers",
+      "selected": "@tp.all_reduce",
+      "state": "SATISFIED"
+    },
+    "b3.row38.communication_quant.native": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "Native HCCL 完成边界",
+      "reason": "Native HCCL 完成边界",
+      "role": "tp.collective_buffers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row39.accumulation_range": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "列切分 QMM 累加",
+      "reason": "列切分 QMM 累加",
+      "role": "decoder.local_column_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row40.kv_misdirect.cross_block": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row40.kv_misdirect.in_block": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row41.kv_tail_corruption": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row6.position_clip": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "旋转位置与压缩前键的对应",
+      "reason": "旋转位置与压缩前键的对应",
+      "role": "attention.rope",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row7.mlp_contribution_loss": {
+      "candidate": true,
+      "category": "只改映射",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.mlp_output",
+      "selected": "language_model.model.layers.0.mlp",
+      "state": "UNKNOWN"
+    },
+    "b3.row7.projection_input_loss": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "量化投影的实际输入与量化算子",
+      "reason": "量化投影的实际输入与量化算子",
+      "role": "decoder.dynamic_quant_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "b3.row9.quant_saturation": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "量化投影的实际输入与量化算子",
+      "reason": "量化投影的实际输入与量化算子",
+      "role": "decoder.dynamic_quant_projection",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "generic.activation.bitflip_exponent": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.generic_activation",
+      "selected": "language_model.model.layers.0.input_layernorm",
+      "state": "SATISFIED"
+    },
+    "generic.activation.bitflip_sign": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.generic_activation",
+      "selected": "language_model.model.layers.0.input_layernorm",
+      "state": "SATISFIED"
+    },
+    "generic.activation.inf": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.generic_activation",
+      "selected": "language_model.model.layers.0.input_layernorm",
+      "state": "SATISFIED"
+    },
+    "generic.activation.nan": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.generic_activation",
+      "selected": "language_model.model.layers.0.input_layernorm",
+      "state": "SATISFIED"
+    },
+    "generic.activation.precision": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.generic_activation",
+      "selected": "language_model.model.layers.0.input_layernorm",
+      "state": "SATISFIED"
+    },
+    "generic.activation.random": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.generic_activation",
+      "selected": "language_model.model.layers.0.input_layernorm",
+      "state": "SATISFIED"
+    },
+    "generic.activation.zero": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.generic_activation",
+      "selected": "language_model.model.layers.0.input_layernorm",
+      "state": "SATISFIED"
+    },
+    "generic.kv.bitflip_exponent": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "generic.kv.bitflip_sign": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "generic.kv.nan": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "generic.kv.precision": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "generic.kv.random": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "generic.kv.zero": {
+      "candidate": false,
+      "category": "必须新增",
+      "component": "压缩 KV 的有效槽、索引与读取边界",
+      "reason": "压缩 KV 的有效槽、索引与读取边界",
+      "role": "attention.new_key_all_layers",
+      "selected": null,
+      "state": "VIOLATED"
+    },
+    "generic.logits.inf": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.logits",
+      "selected": "@logits",
+      "state": "SATISFIED"
+    },
+    "generic.logits.nan": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.logits",
+      "selected": "@logits",
+      "state": "SATISFIED"
+    },
+    "generic.logits.random": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "decoder.logits",
+      "selected": "@logits",
+      "state": "SATISFIED"
+    },
+    "generic.weight.bitflip_sign": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "attention.output_projection",
+      "selected": "language_model.model.layers.0.input_layernorm.weight",
+      "state": "SATISFIED"
+    },
+    "generic.weight.precision": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "attention.output_projection",
+      "selected": "language_model.model.layers.0.input_layernorm.weight",
+      "state": "SATISFIED"
+    },
+    "generic.weight.random": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "attention.output_projection",
+      "selected": "language_model.model.layers.0.input_layernorm.weight",
+      "state": "SATISFIED"
+    },
+    "generic.weight.zero": {
+      "candidate": true,
+      "category": "直接复用",
+      "component": "",
+      "reason": "位置待实测",
+      "role": "attention.output_projection",
+      "selected": "language_model.model.layers.0.input_layernorm.weight",
+      "state": "SATISFIED"
+    }
+  }
+}

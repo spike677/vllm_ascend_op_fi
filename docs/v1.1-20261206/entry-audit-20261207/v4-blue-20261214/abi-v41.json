@@ -1,0 +1,51 @@
+{
+  "archive": "f666fcdca881fc1c7c089a767e76ca181d6a5ce129175f11c9a65ecdd461efee",
+  "basis": "target image archived dlopen + nm, no device",
+  "cann": "/usr/local/Ascend/cann-9.2.1",
+  "digest": "sha256:ceeb43a7cc175e24e30d3c74e269b85e7efaf68b1ee55e5661db6e3e7d025517",
+  "hccl": {
+    "dlopen_symbols": [
+      "b3_hccl_arm",
+      "b3_hccl_state",
+      "b3_hccl_buffer_bytes",
+      "b3_hccl_copy_quantized",
+      "b3_hccl_error",
+      "b3_hccl_changed",
+      "b3_hccl_scale",
+      "b3_hccl_disarm"
+    ],
+    "nm_only": [
+      "HcclAllReduce"
+    ],
+    "selected": "existing",
+    "sha256": "2d0480efea58bc42fff1fd28b6bd370ef289f35fb37d460c94097d3a9f445bb3"
+  },
+  "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+  "postwrite": {
+    "dlopen_symbols": [
+      "dcat_pw_abi",
+      "dcat_pw_open",
+      "dcat_pw_apply",
+      "dcat_pw_restore",
+      "dcat_pw_release",
+      "dcat_pw_live",
+      "dcat_pw_open_stream_v2",
+      "dcat_pw_copy_region_v2"
+    ],
+    "nm_only": [],
+    "selected": "existing",
+    "sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274"
+  },
+  "qualification": false,
+  "receipt_sha": "bbc7e59730fa9d907e5f25a6af372e3ffdb40ccb9772f503836290186c4ca049",
+  "torch_npu": {
+    "check": "torch_npu",
+    "devices_used": false,
+    "elapsed_seconds": 27.14927724300651,
+    "exit_code": 0,
+    "path": "/usr/local/python3.12.16/lib/python3.12/site-packages/torch_npu/__init__.py",
+    "sha256": "322a9fd43cb381effe571ccd37307a4aadae52a7cd76075de7b4e2a7b38fac5d",
+    "status": "PASSED",
+    "version": "2.10.0.post7"
+  }
+}
