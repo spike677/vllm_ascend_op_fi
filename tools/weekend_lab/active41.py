@@ -79,23 +79,26 @@ def build(model):
             v=product['passed'][method]
             assert v['audit']=='idle' and all(t[0] and t[1] and not t[2] for t in v['counts'].values())
             blue='写入、消费、清理、审计通过。文字'+('变化' if v['comparison']['text_changed'] else '不变')+'，清理后文字恢复'
-            reason='基线 logprob 波动，逐位恢复未证实'
-            todo='补充同位置确定性对照，分开审查效果与恢复'
-            evidence=[trial]
+            detail=load(OUT/'q4-product-effects17.json')['rows'][str(i)]
+            assert detail['tokens_restored'] and detail['audit']=='idle'
+            blue+='，4 token 恢复，logprob 基线波动'
+            if detail['text_changed']:
+                conclusion='限定范围实现'
+                reason='仅 TP2 文本。概率未逐位复原'
+                todo='核对 A3 实际部署路径'
+            else:
+                reason='路由分数已改写并读取。缺同输入的原始选路 ID 对照，文字未变化'
+                todo='对照未改写选择结果与 dispatch 消费'
+            evidence=[trial,'q4-product-effects17.json']
         elif q and i in (2,21,9,11,20,31,37):
             site='language_model.model.layers.3.self_attn.qkv_proj'
             scope='TP2 INT8 NZ'
             reason={2:'旧 o_proj 是 BF16，双 rank 在写入前拒绝',21:'旧配方缺少受支持的 scale 目标'}.get(i,'须核对实际量化输入和消费者')
             blue='实权重普查命中 INT8 QKV，等待实测复核'
             evidence=['q4-survey-r4-bindings-v4.json','dcat-blue-1214-q4-qkv-r1-input.json']
-            for f in sorted(OUT.glob('dcat-blue-1214-q4-qkv-r*-review.json')):
-                result=load(f)['rows'].get(str(i))
-                if not result:continue
-                evidence.append(f.name)
-                blue=result['description']
-                reason=result['gap']
-                todo=result['next']
-                if result.get('accepted'):conclusion='限定范围实现'
+            method={2:'INT8 饱和加 96',21:'破坏权重尺度及存在的 FP32 副本',9:'缩小激活尺度并饱和',
+                11:'激活重新编码',20:'实际 QMM 读取前替换末行，读后原址恢复',
+                31:'交付给 QMM 的逐 token 尺度除以 256',37:'激活量化向下舍入'}[i]
         elif not q and i in cases:
             v=kit['rows'][str(i)]
             assert v['variant']==cases[i]['variant'] and v['before']==v['after']
@@ -128,6 +131,26 @@ def build(model):
         elif i==25:
             reason='独立工具接口和可读缓冲证据未到'
         elif i==41:reason='历史映射已撤销，尚缺原文对应关系'
+        if q:
+            for f in sorted([*OUT.glob('dcat-blue-1214-q4-qkv-r*-review.json'),*OUT.glob('dcat-blue-1214-q4-qroles-r*-review.json')]):
+                result=load(f)['rows'].get(str(i))
+                if not result:continue
+                evidence.append(f.name)
+                blue=result['description']
+                site=result.get('site',site)
+                if result.get('site') and scope=='需核实':scope='TP2 真实权重文本'
+                reason=result['gap']
+                todo=result['next']
+                conclusion='限定范围实现' if result.get('accepted') else None
+                method={3:'共享专家门控输入截短尾数',6:'从位置 4096 起改取周期内的表行',
+                    12:'将首个基线 token 的本地词表行置零',14:'旋转后 K 按 token 量化并回读',
+                    18:'q_norm 返回值放大 256 倍',19:'词表投影按 32 段低精度逆序累加',
+                    22:'从第二个位置起改取前一表行',30:'q_norm 二阶矩放大 64 倍',
+                    39:'词表投影 K 从 2048 截到 32',40:'本请求同块末两槽互换写入',
+                    41:'V 末列置零，按 D032 核对'}.get(i,method)
+                if i==41:
+                    conclusion=None
+                    reason+='。原始故障与 D032 对应关系待核'
         rows.append(dict(row=i,fault=l['fault'],applicability=scope,position=site,method=method,blue=blue,
             yellow=yellow,a3='无现场回执',conclusion=conclusion,gap=reason,next=todo,evidence=evidence,resource_state=mapped))
     assert len(rows)==41

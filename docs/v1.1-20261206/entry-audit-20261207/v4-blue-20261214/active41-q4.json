@@ -4,10 +4,10 @@
     "复用第 15 行": 1,
     "复用第 28 行": 1,
     "效果代理": 0,
-    "未结论": 34,
+    "未结论": 32,
     "硬件不适用": 1,
     "配置类": 4,
-    "限定范围实现": 0
+    "限定范围实现": 2
   },
   "inventory": {
     "counts": {
@@ -70,16 +70,18 @@
     {
       "a3": "无现场回执",
       "applicability": "TP2 INT8 NZ",
-      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "blue": "预检拒绝，未写入",
       "conclusion": null,
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
-        "dcat-blue-1214-q4-qkv-r1-input.json"
+        "dcat-blue-1214-q4-qkv-r1-input.json",
+        "dcat-blue-1214-q4-qkv-r1-review.json",
+        "dcat-blue-1214-q4-qkv-r2-review.json"
       ],
       "fault": "持久权重重量化或参数扰动",
-      "gap": "旧 o_proj 是 BF16，双 rank 在写入前拒绝",
-      "method": "锁定实际 INT8 投影和有效物理区，追踪 QMM 读取",
-      "next": "锁定实际 INT8 投影和有效物理区，追踪 QMM 读取",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "method": "INT8 饱和加 96",
+      "next": "改用 named_parameters 保留重复别名检查",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
       "resource_state": {
         "b3.row2.weight_bit_corruption": "INCOMPATIBLE",
@@ -155,15 +157,16 @@
     {
       "a3": "无现场回执",
       "applicability": "真实权重 TP2 文本",
-      "blue": "写入、消费、清理、审计通过。文字变化，清理后文字恢复",
-      "conclusion": null,
+      "blue": "写入、消费、清理、审计通过。文字变化，清理后文字恢复，4 token 恢复，logprob 基线波动",
+      "conclusion": "限定范围实现",
       "evidence": [
-        "dcat-blue-1214-q4-qproduct-r4-review.json"
+        "dcat-blue-1214-q4-qproduct-r4-review.json",
+        "q4-product-effects17.json"
       ],
       "fault": "MLP 部分 token 行贡献丢失",
-      "gap": "基线 logprob 波动，逐位恢复未证实",
+      "gap": "仅 TP2 文本。概率未逐位复原",
       "method": "b3.row7.mlp_contribution_loss",
-      "next": "补充同位置确定性对照，分开审查效果与恢复",
+      "next": "核对 A3 实际部署路径",
       "position": "MLP 输出选定 token 行",
       "resource_state": {
         "b3.row7.mlp_contribution_loss": "BINDING_OBSERVED",
@@ -190,16 +193,17 @@
     {
       "a3": "无现场回执",
       "applicability": "TP2 INT8 NZ",
-      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "blue": "预检拒绝，未写入",
       "conclusion": null,
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
-        "dcat-blue-1214-q4-qkv-r1-input.json"
+        "dcat-blue-1214-q4-qkv-r1-input.json",
+        "dcat-blue-1214-q4-qkv-r2-review.json"
       ],
       "fault": "重量化饱和",
-      "gap": "须核对实际量化输入和消费者",
-      "method": "证明 DQ 整数饱和、对应尺度和实际 QMM 读取",
-      "next": "证明 DQ 整数饱和、对应尺度和实际 QMM 读取",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "method": "缩小激活尺度并饱和",
+      "next": "改用 named_parameters 保留重复别名检查",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
       "resource_state": {
         "b3.row9.quant_saturation": "NO_MATCHER"
@@ -228,16 +232,17 @@
     {
       "a3": "无现场回执",
       "applicability": "TP2 INT8 NZ",
-      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "blue": "预检拒绝，未写入",
       "conclusion": null,
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
-        "dcat-blue-1214-q4-qkv-r1-input.json"
+        "dcat-blue-1214-q4-qkv-r1-input.json",
+        "dcat-blue-1214-q4-qkv-r2-review.json"
       ],
       "fault": "激活重量化错误",
-      "gap": "须核对实际量化输入和消费者",
-      "method": "对照激活重编码整数与实际读者",
-      "next": "对照激活重编码整数与实际读者",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "method": "激活重新编码",
+      "next": "改用 named_parameters 保留重复别名检查",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
       "resource_state": {
         "b3.row11.activation_requant": "NO_MATCHER"
@@ -265,15 +270,16 @@
     {
       "a3": "无现场回执",
       "applicability": "真实权重 TP2 文本",
-      "blue": "写入、消费、清理、审计通过。文字不变，清理后文字恢复",
+      "blue": "写入、消费、清理、审计通过。文字不变，清理后文字恢复，4 token 恢复，logprob 基线波动",
       "conclusion": null,
       "evidence": [
-        "dcat-blue-1214-q4-qproduct-r4-review.json"
+        "dcat-blue-1214-q4-qproduct-r4-review.json",
+        "q4-product-effects17.json"
       ],
       "fault": "router 量化噪声改变路由",
-      "gap": "基线 logprob 波动，逐位恢复未证实",
+      "gap": "路由分数已改写并读取。缺同输入的原始选路 ID 对照，文字未变化",
       "method": "q4.row13.router_quant_noise",
-      "next": "补充同位置确定性对照，分开审查效果与恢复",
+      "next": "对照未改写选择结果与 dispatch 消费",
       "position": "router logits/概率/top-k 输入",
       "resource_state": {
         "q4.row13.router_quant_noise": "BINDING_OBSERVED"
@@ -394,16 +400,17 @@
     {
       "a3": "无现场回执",
       "applicability": "TP2 INT8 NZ",
-      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "blue": "预检拒绝，未写入",
       "conclusion": null,
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
-        "dcat-blue-1214-q4-qkv-r1-input.json"
+        "dcat-blue-1214-q4-qkv-r1-input.json",
+        "dcat-blue-1214-q4-qkv-r2-review.json"
       ],
       "fault": "输入缓冲区错用；历史也列视觉操作数精度变体",
-      "gap": "须核对实际量化输入和消费者",
-      "method": "在实际读取前替换输入内容，读后逐字节恢复",
-      "next": "在实际读取前替换输入内容，读后逐字节恢复",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "method": "实际 QMM 读取前替换末行，读后原址恢复",
+      "next": "改用 named_parameters 保留重复别名检查",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
       "resource_state": {
         "b3.row20.input_buffer_swap": "NO_MATCHER",
@@ -416,16 +423,17 @@
     {
       "a3": "无现场回执",
       "applicability": "TP2 INT8 NZ",
-      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "blue": "预检拒绝，未写入",
       "conclusion": null,
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
-        "dcat-blue-1214-q4-qkv-r1-input.json"
+        "dcat-blue-1214-q4-qkv-r1-input.json",
+        "dcat-blue-1214-q4-qkv-r2-review.json"
       ],
       "fault": "权重 scale 持久损坏",
-      "gap": "旧配方缺少受支持的 scale 目标",
-      "method": "核对真实 scale 与派生副本，记录实际 QMM 参数和双份恢复",
-      "next": "核对真实 scale 与派生副本，记录实际 QMM 参数和双份恢复",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "method": "破坏权重尺度及存在的 FP32 副本",
+      "next": "改用 named_parameters 保留重复别名检查",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
       "resource_state": {
         "b3.row21.weight_scale_corruption": "NO_MATCHER"
@@ -586,16 +594,17 @@
     {
       "a3": "无现场回执",
       "applicability": "TP2 INT8 NZ",
-      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "blue": "预检拒绝，未写入",
       "conclusion": null,
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
-        "dcat-blue-1214-q4-qkv-r1-input.json"
+        "dcat-blue-1214-q4-qkv-r1-input.json",
+        "dcat-blue-1214-q4-qkv-r2-review.json"
       ],
       "fault": "重量化路径或 scale 传递错误",
-      "gap": "须核对实际量化输入和消费者",
-      "method": "关联原始 scale 和 QMM 实际接收值",
-      "next": "关联原始 scale 和 QMM 实际接收值",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "method": "交付给 QMM 的逐 token 尺度除以 256",
+      "next": "改用 named_parameters 保留重复别名检查",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
       "resource_state": {
         "b3.row31.requant_path": "NO_MATCHER",
@@ -685,16 +694,17 @@
     {
       "a3": "无现场回执",
       "applicability": "TP2 INT8 NZ",
-      "blue": "实权重普查命中 INT8 QKV，等待实测复核",
+      "blue": "预检拒绝，未写入",
       "conclusion": null,
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
-        "dcat-blue-1214-q4-qkv-r1-input.json"
+        "dcat-blue-1214-q4-qkv-r1-input.json",
+        "dcat-blue-1214-q4-qkv-r2-review.json"
       ],
       "fault": "量化舍入偏差",
-      "gap": "须核对实际量化输入和消费者",
-      "method": "核对舍入整数与真实 QMM 消费",
-      "next": "核对舍入整数与真实 QMM 消费",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "method": "激活量化向下舍入",
+      "next": "改用 named_parameters 保留重复别名检查",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
       "resource_state": {
         "b3.row37.rounding_bias": "NO_MATCHER"
@@ -705,15 +715,16 @@
     {
       "a3": "无现场回执",
       "applicability": "真实权重 TP2 文本",
-      "blue": "写入、消费、清理、审计通过。文字变化，清理后文字恢复",
-      "conclusion": null,
+      "blue": "写入、消费、清理、审计通过。文字变化，清理后文字恢复，4 token 恢复，logprob 基线波动",
+      "conclusion": "限定范围实现",
       "evidence": [
-        "dcat-blue-1214-q4-qproduct-r4-review.json"
+        "dcat-blue-1214-q4-qproduct-r4-review.json",
+        "q4-product-effects17.json"
       ],
       "fault": "TP 通信量化误差",
-      "gap": "基线 logprob 波动，逐位恢复未证实",
+      "gap": "仅 TP2 文本。概率未逐位复原",
       "method": "b3.row38.communication_quant.entry",
-      "next": "补充同位置确定性对照，分开审查效果与恢复",
+      "next": "核对 A3 实际部署路径",
       "position": "真实 collective 缓冲区",
       "resource_state": {
         "b3.row38.communication_quant.entry": "BINDING_OBSERVED",

@@ -1,0 +1,56 @@
+{
+  "failure": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-q4-qkv-r1/run_window.py\", line 150, in main\n    run();state='FINISHED'\n    ^^^^^\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-q4-qkv-r1/run_window.py\", line 70, in run\n    idle(prefix+'before')\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-q4-qkv-r1/run_window.py\", line 55, in idle\n    assert all(w.get('idle') and not w.get('error') for w in a)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "identity": {
+    "model_artifact_manifest_sha256": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+    "software": {
+      "torch": "2.10.0+cpu",
+      "torch-npu": "2.10.0.post7",
+      "transformers": "5.19.0",
+      "vllm": "0.1.dev1+g65ada0c40.empty",
+      "vllm-ascend": "0.1.dev7496+g1557e5b95"
+    },
+    "source_manifest_sha256": "a5d0a2a8f1ea9280e64ceca749e38d31857673fa662383e6d8ad2d0ed806da85"
+  },
+  "manifest_sha256": "12ed3e56d8706f2a5c715da8bb4c8d85b2817358377b56e0566a53e482d9bee9",
+  "pids": {},
+  "qualification_granted": false,
+  "rows": {
+    "2": {
+      "accepted": false,
+      "description": "初始审计失败，未改写",
+      "gap": "未启用 EP 时错误核对了底层 EP 通信组",
+      "next": "按启动配置核对 TP 组、rank 和 EP 开关",
+      "refusal": [
+        {
+          "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 101, in qkv17\n    assert list(get_tp_group().ranks)==[0,1] and list(get_ep_group().ranks)==[int(self.rank)]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+          "first_operation": [
+            "/evidence/qkv17.py",
+            101,
+            "qkv17",
+            "assert list(get_tp_group().ranks)==[0,1] and list(get_ep_group().ranks)==[int(self.rank)]"
+          ],
+          "pid": 278,
+          "rank": 0
+        },
+        {
+          "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 101, in qkv17\n    assert list(get_tp_group().ranks)==[0,1] and list(get_ep_group().ranks)==[int(self.rank)]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+          "first_operation": [
+            "/evidence/qkv17.py",
+            101,
+            "qkv17",
+            "assert list(get_tp_group().ranks)==[0,1] and list(get_ep_group().ranks)==[int(self.rank)]"
+          ],
+          "pid": 279,
+          "rank": 1
+        }
+      ]
+    }
+  },
+  "site": "language_model.model.layers.3.self_attn.qkv_proj",
+  "state": {
+    "closed": true,
+    "elapsed": 632.83493450901,
+    "phase": "FAILED"
+  },
+  "window": "dcat-blue-1214-q4-qkv-r1"
+}

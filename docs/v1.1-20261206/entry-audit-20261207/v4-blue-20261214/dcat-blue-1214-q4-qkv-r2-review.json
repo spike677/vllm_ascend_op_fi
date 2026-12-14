@@ -1,0 +1,399 @@
+{
+  "identity": {
+    "model_artifact_manifest_sha256": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+    "software": {
+      "torch": "2.10.0+cpu",
+      "torch-npu": "2.10.0.post7",
+      "transformers": "5.19.0",
+      "vllm": "0.1.dev1+g65ada0c40.empty",
+      "vllm-ascend": "0.1.dev7496+g1557e5b95"
+    },
+    "source_manifest_sha256": "a5d0a2a8f1ea9280e64ceca749e38d31857673fa662383e6d8ad2d0ed806da85"
+  },
+  "manifest_sha256": "5b9d333d93a4796dd773bdbc2e0fc0e98a8ee8ace3f342996c1aea17cc5b5dc5",
+  "pids": {
+    "0": 268,
+    "1": 269
+  },
+  "qualification_granted": false,
+  "rows": {
+    "2": {
+      "accepted": false,
+      "description": "预检拒绝，未写入",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "next": "改用 named_parameters 保留重复别名检查",
+      "refusal": {
+        "details": [
+          {
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 268,
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0
+          },
+          {
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 269,
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1
+          }
+        ],
+        "state_unchanged": true
+      }
+    },
+    "9": {
+      "accepted": false,
+      "description": "预检拒绝，未写入",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "next": "改用 named_parameters 保留重复别名检查",
+      "refusal": {
+        "details": [
+          {
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 268,
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0
+          },
+          {
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 269,
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1
+          }
+        ],
+        "state_unchanged": true
+      }
+    },
+    "11": {
+      "accepted": false,
+      "description": "预检拒绝，未写入",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "next": "改用 named_parameters 保留重复别名检查",
+      "refusal": {
+        "details": [
+          {
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 268,
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0
+          },
+          {
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 269,
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1
+          }
+        ],
+        "state_unchanged": true
+      }
+    },
+    "20": {
+      "accepted": false,
+      "description": "预检拒绝，未写入",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "next": "改用 named_parameters 保留重复别名检查",
+      "refusal": {
+        "details": [
+          {
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 268,
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0
+          },
+          {
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 269,
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1
+          }
+        ],
+        "state_unchanged": true
+      }
+    },
+    "21": {
+      "accepted": false,
+      "description": "预检拒绝，未写入",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "next": "改用 named_parameters 保留重复别名检查",
+      "refusal": {
+        "details": [
+          {
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 268,
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0
+          },
+          {
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 269,
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1
+          }
+        ],
+        "state_unchanged": true
+      }
+    },
+    "31": {
+      "accepted": false,
+      "description": "预检拒绝，未写入",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "next": "改用 named_parameters 保留重复别名检查",
+      "refusal": {
+        "details": [
+          {
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 268,
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0
+          },
+          {
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 269,
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1
+          }
+        ],
+        "state_unchanged": true
+      }
+    },
+    "37": {
+      "accepted": false,
+      "description": "预检拒绝，未写入",
+      "gap": "TypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'",
+      "next": "改用 named_parameters 保留重复别名检查",
+      "refusal": {
+        "details": [
+          {
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 268,
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0
+          },
+          {
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "error": "Traceback (most recent call last):\n  File \"/evidence/qkv17.py\", line 128, in qkv17\n    assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Module.parameters() got an unexpected keyword argument 'remove_duplicate'\n",
+            "first_operation": [
+              "/evidence/qkv17.py",
+              128,
+              "qkv17",
+              "assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1"
+            ],
+            "idle": true,
+            "pid": 269,
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1
+          }
+        ],
+        "state_unchanged": true
+      }
+    }
+  },
+  "site": "language_model.model.layers.3.self_attn.qkv_proj",
+  "state": {
+    "closed": true,
+    "elapsed": 616.2207383310306,
+    "phase": "FINISHED"
+  },
+  "window": "dcat-blue-1214-q4-qkv-r2"
+}

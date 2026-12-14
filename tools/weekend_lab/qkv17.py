@@ -2,11 +2,18 @@
 import hashlib,json,os,traceback
 from pathlib import Path
 import torch,torch_npu
-from more_probe import nz_requant,same,get_tp_group,get_ep_group
+from more_probe import nz_requant,same,get_tp_group
 from routing_probe import Pins,digest
 from fault_injection.b3.storage import Snapshot,DenseRegionSnapshot
 from fault_injection.b3.primitives import weight_requant,activation_quant
 HANDLERS={9:'saturation',11:'requant',37:'floor'}
+
+def unique_parameter(module,tensor):
+    address=tensor.untyped_storage().data_ptr()
+    names=[name for name,p in module.named_parameters(remove_duplicate=False)
+           if p.untyped_storage().data_ptr()==address]
+    if len(names)!=1:raise ValueError(('EXPECTED_ONE_STORAGE_BINDING',names))
+    return names[0]
 
 def install(ev,pins,snaps,m,mode,live):
     w,s=m.weight,m.weight_scale
@@ -98,21 +105,25 @@ class QKV:
             cfg=self.model_runner.vllm_config
             assert cfg.scheduler_config.max_num_seqs==1 and cfg.model_config.enforce_eager
             assert not cfg.cache_config.enable_prefix_caching and str(cfg.model_config.model)=='/model'
-            assert list(get_tp_group().ranks)==[0,1] and list(get_ep_group().ranks)==[int(self.rank)]
+            tp=get_tp_group()
+            r.update(tp=list(tp.ranks),tp_rank=int(tp.rank_in_group),ep_enabled=bool(cfg.parallel_config.enable_expert_parallel))
+            assert r['tp']==[0,1] and r['tp_rank']==int(self.rank) and not r['ep_enabled']
+            r['ep']=[int(self.rank)]
             r['idle']=not hasattr(self,'_qkv17')
             if action=='audit':return r
             if action=='close':
                 if r['idle']:return dict(r,unchanged=True)
                 ev,pins,snaps=self._qkv17
-                assert ev['owner']==owner and ev['mode']==mode
+                assert ev['owner']==owner and ev['mode']==mode and not ev.get('pending')
                 torch.npu.synchronize()
                 pins.remove()
                 proof=[s.restore() for s in snaps]
                 torch.npu.synchronize()
                 del self._qkv17
                 return dict(r,**ev,proof=proof,restored=True)
-            assert r['idle'] and mode in (2,21,9,11,31,37,20)
-            site=json.loads(Path('/evidence/qkv-site.json').read_bytes())['site']
+            recipe=json.loads(Path('/evidence/qkv-site.json').read_bytes())
+            assert r['idle'] and mode in recipe['rows']
+            site=recipe['site']
             m=dict(self.model_runner.model.named_modules())[site]
             w,s=m.weight,m.weight_scale
             assert type(m).__name__=='AscendQKVParallelLinear'
@@ -122,14 +133,29 @@ class QKV:
             for t in (w,s):
                 assert t.is_contiguous() and not t.requires_grad and not t.storage_offset()
                 assert t.untyped_storage().nbytes()==t.numel()*t.element_size()
-                assert sum(p.untyped_storage().data_ptr()==t.untyped_storage().data_ptr() for p in self.model_runner.model.parameters(remove_duplicate=False))==1
+                unique_parameter(self.model_runner.model,t)
+            role_mode=mode in (3,6,12,18,19,22,30,39)
+            if mode in (14,40,41):
+                site=site.rsplit('.',1)[0]
+            if role_mode:
+                import qroles17
+                site=qroles17.role(self.model_runner.model,site,mode)
+                assert self.model_runner.model.get_submodule(site) is not None
             r.update(site=site,weight=list(w.shape),dtype=str(w.dtype),scale=list(s.shape))
             if action=='preflight':return r
             assert action in ('observe','inject')
             ev=dict(owner=owner,site=site,mode=mode,reads=0,writes=0,calls=0,changed=0,steps=[])
             pins,snaps=Pins(),[]
             self._qkv17=ev,pins,snaps
-            install(ev,pins,snaps,m,mode,action=='inject')
+            if mode in (14,40,41):
+                import qcache17
+                qcache17.install(self.model_runner.model.get_submodule(site),ev,pins,mode,action=='inject')
+            elif role_mode:
+                token=int(json.loads(Path('/evidence/base0.json').read_bytes())['choices'][0]['token_ids'][0])
+                qroles17.install(self.model_runner.model,ev,pins,snaps,mode,action=='inject',token)
+            else:
+                assert mode in (2,21,9,11,31,37,20)
+                install(ev,pins,snaps,m,mode,action=='inject')
             torch.npu.synchronize()
             r.update(ev)
         except Exception as exc:

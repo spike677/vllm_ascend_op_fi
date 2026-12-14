@@ -32,16 +32,30 @@ def review(rev):
     for i in plan['rows']:
         k=str(i)+'-'
         if k+'before.json' not in sums:continue
+        if any(w.get('error') for w in read(k+'before')):
+            out['rows'][i]=dict(accepted=False,refusal=read(k+'before'),description='初始审计失败，未改写',
+                gap='未启用 EP 时错误核对了底层 EP 通信组',next='按启动配置核对 TP 组、rank 和 EP 开关')
+            continue
         ranks(k+'before')
         if k+'refusal.json' in sums:
             doc=read(k+'refusal')
-            out['rows'][i]=dict(accepted=False,refusal=doc,description='拒绝，保留首个异常',gap='未取得完整消费证明',next='按拒绝记录核对入口')
+            errors=[w['error'].strip().splitlines()[-1] for w in doc['details'] if w.get('error')]
+            assert errors
+            pre=doc.get('state_unchanged') is True
+            if pre:
+                assert sorted(w['rank'] for w in doc['details'])==[0,1] and all(w.get('idle') for w in doc['details'])
+            else:
+                ranks(k+doc['phase']+'-audit')
+            out['rows'][i]=dict(accepted=False,refusal=doc,description='预检拒绝，未写入' if pre else '安装拒绝，已审计',
+                gap=errors[0],next='改用 named_parameters 保留重复别名检查' if 'remove_duplicate' in errors[0] else '按拒绝记录核对入口')
             continue
         if k+'inject-comparison.json' not in sums:
             out['rows'][i]=dict(accepted=False,description='观测未完成或未到达读者',gap='未取得改写和消费证明',next='核对 DQ 来源及 QMM 实际签名')
             continue
-        site=plan['site']
-        assert all(w['site']==site and w['dtype']=='torch.int8' for w in ranks(k+'preflight'))
+        checks=ranks(k+'preflight')
+        site=checks[0]['site']
+        assert all(w['site']==site and w['dtype']=='torch.int8' for w in checks)
+        if i in (2,21,9,11,20,31,37):assert site==plan['site']
         details={}
         for phase in ('observe','inject'):
             label=k+phase
@@ -53,29 +67,62 @@ def review(rev):
                 assert w['restored'] and w['mode']==i and w['calls']==len(w['steps'])
                 if phase=='observe':assert not w['writes'] and not w['proof'] and not w['changed']
                 else:
-                    assert len(w['proof']) in {2:(1,),21:(1,2)}.get(i,(0,))
+                    if w.get('non_owner'):
+                        assert i==12 and not w['writes'] and not w['reads'] and not w['proof']
+                    else:
+                        assert len(w['proof']) in {2:(1,),12:(1,),21:(1,2)}.get(i,(0,))
                     for h in w['proof']:assert h['before_sha256']==h['restored_sha256'] and h['bytes']>0
                     for s in w['steps']:
-                        if 'before' in s:assert s['before']==s['restored']
+                        if i==20 and 'before' in s:assert s['before']==s['restored']
             details[phase]=close
-        plain=[choice('base'+str(j)) for j in range(3)]
+        plain=[choice(('long-base' if i==6 else 'base')+str(j)) for j in range(3)]
         observed=choice(k+'observe')
         x=choice(k+'inject')
         health=choice(k+'inject-health')
         stable=all(t==plain[0] for t in plain)
         changed=all(x['text']!=t['text'] for t in plain+[observed])
-        restored=all(health['text']==t['text'] for t in plain)
+        restored=all(health['text']==t['text'] and health['logprobs']['tokens']==t['logprobs']['tokens'] for t in plain+[observed,choice(k+'observe-health')])
         exact=health==plain[0]
-        good=all(w['reads']>0 and w['changed']>0 and w['writes']>0 and w['reads']==sum('output' in s for s in w['steps']) for w in details['inject'])
-        readback=all(w['reads']>0 for w in details['observe'])
+        active=[w for w in details['inject'] if not w.get('non_owner')]
+        assert len(active)==(1 if i==12 else 2)
+        good=all(w['reads']>0 and w['changed']>0 and w['writes']>0 and w['reads']==sum('output' in s for s in w['steps']) for w in active)
+        readback=all(w['reads']>0 or (i==12 and w.get('non_owner')) for w in details['observe'])
+        if i==12:
+            token=plain[0]['token_ids'][0]
+            for w in details['inject']:
+                a,b=w['vocab']
+                assert w['token']==token and (a<=token<b)==(not w.get('non_owner'))
+            assert all(s['logit']==0 for s in active[0]['steps'])
+        if i in (6,22):
+            for w in active:
+                for s in w['steps']:
+                    if i==6:
+                        assert s['source']==[4095,0,1] and s['table'][0]==s['before'][0]
+                        assert all(s['table'][j]!=s['before'][j] for j in (1,2))
+                    else:assert s['source']==[s['length']-2] and s['table']!=s['before']
+        if i in (14,40,41):
+            for phase,proofs in details.items():
+                for w in proofs:
+                    assert not w.get('pending') and not w.get('rejected') and len(w['steps'])==1
+                    s=w['steps'][0]
+                    assert set(s['positions'])<=set(s['selected'])
+                    assert s['restored']==s['before'] and len(s['before'])==4
+                    assert s['mapping']==(s['slots'][::-1] if i==40 and phase=='inject' else s['slots'])
+                    if phase=='observe':assert s['before']==s['written']
+                    elif i==40:assert s['written']==[s['before'][k] for k in (1,0,3,2)]
+                    else:
+                        assert all(t==u for j,(t,u) in enumerate(zip(s['before'],s['written'])) if j!=(1 if i==14 else 3))
+        if i in (19,39):
+            good=good and all(any(t['reader']=='tp.all_gather' and t['original']!=t['output']
+                  and t['contracted_k']==(2048 if i==19 else 32) for t in w['steps']) for w in active)
         if i==20:good=good and all(any('restored' in s for s in w['steps']) for w in details['inject'])
         if i in (2,21):good=good and all(w['calls']==w['reads'] and w['written'] for w in details['inject'])
-        effect=changed or (stable and observed==plain[0] and x!=plain[0])
+        effect=changed or (stable and observed==plain[0] and x['logprobs']!=plain[0]['logprobs'])
         accepted=good and readback and effect and restored and (not stable or exact)
         message=('真实写入、消费、撤销及空闲审计通过' if good and readback else '实际写入或消费未证实')
         message+='。文字'+('变化' if changed else '未证实变化')+'，清理后文字'+('恢复' if restored else '有差异')
         if not stable:message+='。基线概率波动'
-        out['rows'][i]=dict(accepted=accepted,description=message,
+        out['rows'][i]=dict(accepted=accepted,site=site,description=message,
           gap='' if accepted else '写入或消费不足' if not good else '效果或恢复未证实',
           next='核对 A3 实际部署路径' if accepted else '检查原始算子和对照输出',
           evidence=details,baseline_stable=stable,exact=exact,baseline=[r['text'] for r in plain],

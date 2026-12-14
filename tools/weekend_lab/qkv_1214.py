@@ -22,16 +22,23 @@ RUN="""def run():
         a=invoke(label,'audit')
         assert all(w.get('idle') and not w.get('error') for w in a)
     def generate(label):
-        r=call('/v1/completions',json.loads(Path('request.json').read_bytes()),500)
+        r=call('/v1/completions',req,500)
         save(label,r)
         x,=r['choices']
         assert len(x['logprobs']['tokens'])==4
         return x
+    req=json.loads(Path('request.json').read_bytes())
     generate('warm')
     base=[generate('base'+str(i)) for i in range(3)]
     stable=base[0]==base[1]==base[2]
     for mode in plan['rows']:
         prefix=str(mode)+'-'
+        if mode==6:
+            assert mode==plan['rows'][-1]
+            req['prompt']=req['prompt']*2
+            save('long-request',req)
+            base=[generate('long-base'+str(i)) for i in range(3)]
+            stable=base[0]==base[1]==base[2]
         owner=name+'-'+prefix+'preflight'
         save('state',dict(phase=prefix+'preflight'))
         pause()
@@ -41,7 +48,7 @@ RUN="""def run():
         if any(w.get('error') for w in checks):
             save(prefix+'refusal',dict(state_unchanged=True,details=checks))
             continue
-        assert all(w['site']==plan['site'] for w in checks)
+        assert len({w['site'] for w in checks})==1
         for stage in ['observe','inject']:
             label=prefix+stage
             owner=name+'-'+label
@@ -64,14 +71,17 @@ RUN="""def run():
             if not ok:
                 save(prefix+'refusal',dict(phase=stage,details=arm))
                 break
-            hit=all(w['calls']>0 and w['reads']>0 for w in end)
+            own=[w for w in end if not w.get('non_owner')]
+            assert len(own)==(1 if mode==12 else 2)
+            assert all(not w['writes'] and not w['reads'] and not w['proof'] for w in end if w.get('non_owner'))
+            hit=all(w['calls']>0 and w['reads']>0 for w in own)
             if stage=='observe':
                 assert all(not w['changed'] and not w['writes'] for w in end)
                 if mode in (9,11,31,37,20):hit=hit and all(any(t['dynamic'] for t in w['steps']) for w in end)
             else:
-                hit=hit and all(w['writes']>0 and w['changed']>0 for w in end)
-                for w in end:
-                    assert len(w['proof']) in {2:(1,),21:(1,2)}.get(mode,(0,))
+                hit=hit and all(w['writes']>0 and w['changed']>0 for w in own)
+                for w in own:
+                    assert len(w['proof']) in {2:(1,),12:(1,),21:(1,2)}.get(mode,(0,))
                     assert all(h['before_sha256']==h['restored_sha256'] for h in w['proof'])
             save(label+'-comparison',dict(hit=hit,baseline_stable=stable,exact=y==base[0],
                 text_restored=y['text']==base[0]['text'],text_changed=x['text']!=base[0]['text'],
@@ -103,6 +113,12 @@ def build(model,rev):
     files.update({'validation.json':data(source,'validation.json'),'request.json':data(source,'request.json'),
         'address_ranges.py':(ROOT/'dcatpfi_tools/address_ranges.py').read_bytes(),'launch.json':pack(cmd),
         'launch.sh':script,'run_window.py':controller(RUN),'qkv-site.json':pack(plan)})
+    if rev.startswith('qroles-'):
+        plan['rows']=[3,12,18,19,22,30,14,40,41,39,6]
+        files['qcache17.py']=(D/'qcache17.py').read_bytes()
+        files['qkv-site.json']=pack(plan)
+        files['qroles17.py']=(D/'qroles17.py').read_bytes()
+        files['request.json']=pack(dict(json.loads(files['request.json']),return_token_ids=True))
     print(site)
     return name,files,ident['source_manifest_sha256']
 if __name__=='__main__':launch(*build(*sys.argv[1:3]))
