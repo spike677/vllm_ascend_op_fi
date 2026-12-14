@@ -144,6 +144,40 @@
         23
       ]
     },
+    "v4@c3c21d2db75228a211c85a2564f7c17011f054d8995919944c0fb5010c528686": {
+      "model": "v4",
+      "identity": "c3c21d2db75228a211c85a2564f7c17011f054d8995919944c0fb5010c528686",
+      "sites": {
+        "ds.row3.shared_activation_precision": 1,
+        "ds.row13.router_quant_noise": 1
+      },
+      "source": "development",
+      "receipts": [
+        "dcat-blue-1214-v4-routing-r2.json"
+      ],
+      "qualification_granted": false,
+      "rows": [
+        3,
+        13
+      ]
+    },
+    "v4@81173827797d59c8e04f56e3664539e036c64fae1987fa3c540b2378152a110d": {
+      "model": "v4",
+      "identity": "81173827797d59c8e04f56e3664539e036c64fae1987fa3c540b2378152a110d",
+      "sites": {
+        "ds.row22.rotary_q_previous": 1,
+        "ds.row3.shared_activation_precision": 1
+      },
+      "source": "development",
+      "receipts": [
+        "dcat-blue-1214-v4-routing-r3.json"
+      ],
+      "qualification_granted": false,
+      "rows": [
+        3,
+        22
+      ]
+    },
     "v41@8cdf7e2b32bb4a57649d051cf219dbcf7fff0417a14e46aff36ae67eac24130c": {
       "model": "v41",
       "identity": "8cdf7e2b32bb4a57649d051cf219dbcf7fff0417a14e46aff36ae67eac24130c",
@@ -4290,6 +4324,17 @@
       "stage": "observation"
     },
     {
+      "model": "v4",
+      "sha256": "b0ce2a27465e4fd2ce05f49efc0252ce17326ef994ea2473f3cce9384cd3a3a8",
+      "name": "ds.row22.rotary_q_previous",
+      "archive": "dcat-blue-1214-v4-routing-r2",
+      "reason": {
+        "reason": "TARGET_CONSUMER_OR_WRITE_UNPROVEN",
+        "stage": "observe"
+      },
+      "stage": "22"
+    },
+    {
       "model": "v41",
       "sha256": "85d930c294efd0d754891536c114202572a7b7c136ef36d744af0cf7dcb37c2d",
       "name": "window",
@@ -4343,6 +4388,8 @@
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-more-r1.json": "789f4351aa462ebe2a0d7d84d0801ef5e5edf43ad6f598d556a7eaa6249b31d6",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-projection-r1.json": "f2caf0118ea44b9ded19cce90ff7ffcfff88dae47c4a6628554e38ca1d73b1cd",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-projection-r2.json": "0376766670cd89554371ecb565d84fd60d6e1d40e269569ba348313731e65ad5",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-routing-r2.json": "e1dadbba9db2d94d8c49dd1153b174e0bbdfe1f6432e1b0116fb52dd2c281410",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-routing-r3.json": "2cb2ea891d1dcd13c968c19378d7c0de8a1223b3f92580e9dfc2f828cc654f2f",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v41-more-r1.json": "453bae9fbe9dbcd35db20512b0682c3d1bc05db1d597e7bf1ffe70257f1ebb04",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v41-more-r2.json": "351481e7d49b75e31eb89a3af99b1425553cf2c66652c0a1c90c46bb386fd40f",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v41-projection-r1.json": "da11c668f11cdfee67e1afc1680a10fdf0d270e2ebb0f082b10105abd74b9303",
@@ -5254,7 +5301,7 @@
           "scope_note": "实测和产品入口分别核对，历史资格不转移"
         },
         "v4": {
-          "stage": "静态",
+          "stage": "小样开发",
           "conformance": "未验证",
           "variant_details": [
             {
@@ -5274,9 +5321,28 @@
                 "recovery": "待核",
                 "conformance": "未验证"
               }
+            },
+            {
+              "name": "ds.row3.shared_activation_precision",
+              "source": "DeepSeek 开发",
+              "stage": "小样开发",
+              "positions": 1,
+              "evidence": "local-trials/dcat-blue-1214-v4-routing-r3.json",
+              "conformance": "未验证",
+              "failures": [],
+              "stages": {
+                "source": true,
+                "instance": true,
+                "path": true,
+                "injected": true,
+                "recovery": "恢复有回执",
+                "conformance": "未验证"
+              }
             }
           ],
-          "observed": [],
+          "observed": [
+            "ds.row3.shared_activation_precision"
+          ],
           "representative_tested": false,
           "per_platform": {
             "A2": {
@@ -5302,25 +5368,25 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "已检查",
-          "reason_status": "原因待核",
+          "execution": "试注入成功",
+          "reason_status": "仅当前实测适配位置，未迁移代表变体资格",
           "current_survey": "已检查",
           "condition": null,
-          "basis": null,
+          "basis": "仅当前实测适配位置，未迁移代表变体资格",
           "history_reference": null,
           "progress": {
             "located": true,
-            "implemented": false,
-            "trial": false,
+            "implemented": true,
+            "trial": true,
             "product_entry": false
           },
           "six_stages": {
             "source": true,
-            "instance": false,
-            "path": false,
-            "injected": false,
+            "instance": true,
+            "path": true,
+            "injected": true,
             "recovery": [
-              "待核"
+              "恢复有回执"
             ],
             "conformance": "未验证"
           },
@@ -5332,7 +5398,7 @@
             326,
             327
           ],
-          "scope_note": "实测和产品入口分别核对，历史资格不转移"
+          "scope_note": "已通过蓝区开发入口，未证明产品入口"
         },
         "v41": {
           "stage": "小样开发",
@@ -8792,10 +8858,30 @@
           "scope_note": "产品专项开发开关，仅工程恢复，未登记"
         },
         "v4": {
-          "stage": "静态",
+          "stage": "小样开发",
           "conformance": "未验证",
-          "variant_details": [],
-          "observed": [],
+          "variant_details": [
+            {
+              "name": "ds.row13.router_quant_noise",
+              "source": "DeepSeek 开发",
+              "stage": "小样开发",
+              "positions": 1,
+              "evidence": "local-trials/dcat-blue-1214-v4-routing-r2.json",
+              "conformance": "未验证",
+              "failures": [],
+              "stages": {
+                "source": true,
+                "instance": true,
+                "path": true,
+                "injected": true,
+                "recovery": "恢复有回执",
+                "conformance": "未验证"
+              }
+            }
+          ],
+          "observed": [
+            "ds.row13.router_quant_noise"
+          ],
           "representative_tested": false,
           "per_platform": {
             "A2": {
@@ -8821,30 +8907,30 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "已检查",
-          "reason_status": "num_hash_layers=3，四层仅层 3 候选，需关联父模块打分与专家选择",
+          "execution": "试注入成功",
+          "reason_status": "仅当前实测适配位置，未迁移代表变体资格",
           "current_survey": "已检查",
-          "condition": "工具未适配",
-          "basis": "num_hash_layers=3，四层仅层 3 候选，需关联父模块打分与专家选择",
+          "condition": null,
+          "basis": "仅当前实测适配位置，未迁移代表变体资格",
           "history_reference": null,
           "progress": {
             "located": true,
-            "implemented": false,
-            "trial": false,
+            "implemented": true,
+            "trial": true,
             "product_entry": false
           },
           "six_stages": {
             "source": true,
-            "instance": false,
-            "path": false,
-            "injected": false,
+            "instance": true,
+            "path": true,
+            "injected": true,
             "recovery": [
-              "待核"
+              "恢复有回执"
             ],
             "conformance": "未验证"
           },
           "historical_failures": [],
-          "scope_note": "实测和产品入口分别核对，历史资格不转移"
+          "scope_note": "已通过蓝区开发入口，未证明产品入口"
         },
         "v41": {
           "stage": "小样开发",
@@ -13127,7 +13213,7 @@
           "scope_note": "实测和产品入口分别核对，历史资格不转移"
         },
         "v4": {
-          "stage": "静态",
+          "stage": "小样开发",
           "conformance": "未验证",
           "variant_details": [
             {
@@ -13147,9 +13233,28 @@
                 "recovery": "待核",
                 "conformance": "未验证"
               }
+            },
+            {
+              "name": "ds.row22.rotary_q_previous",
+              "source": "DeepSeek 开发",
+              "stage": "小样开发",
+              "positions": 1,
+              "evidence": "local-trials/dcat-blue-1214-v4-routing-r3.json",
+              "conformance": "未验证",
+              "failures": [],
+              "stages": {
+                "source": true,
+                "instance": true,
+                "path": true,
+                "injected": true,
+                "recovery": "恢复有回执",
+                "conformance": "未验证"
+              }
             }
           ],
-          "observed": [],
+          "observed": [
+            "ds.row22.rotary_q_previous"
+          ],
           "representative_tested": false,
           "per_platform": {
             "A2": {
@@ -13175,11 +13280,11 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "已检查",
-          "reason_status": "原因待核",
+          "execution": "试注入成功",
+          "reason_status": "仅当前实测适配位置，未迁移代表变体资格",
           "current_survey": "已检查",
           "condition": null,
-          "basis": null,
+          "basis": "仅当前实测适配位置，未迁移代表变体资格",
           "history_reference": {
             "provider": "22.wrong_row",
             "model": "Qwen3-0.6B",
@@ -13192,17 +13297,17 @@
           },
           "progress": {
             "located": true,
-            "implemented": false,
-            "trial": false,
+            "implemented": true,
+            "trial": true,
             "product_entry": false
           },
           "six_stages": {
             "source": true,
-            "instance": false,
-            "path": false,
-            "injected": false,
+            "instance": true,
+            "path": true,
+            "injected": true,
             "recovery": [
-              "待核"
+              "恢复有回执"
             ],
             "conformance": "未验证"
           },
@@ -13214,7 +13319,7 @@
             296,
             297
           ],
-          "scope_note": "实测和产品入口分别核对，历史资格不转移"
+          "scope_note": "已通过蓝区开发入口，未证明产品入口"
         },
         "v41": {
           "stage": "小样开发",
@@ -20768,14 +20873,17 @@
     "v4": {
       "rows_with_evidence": [
         2,
+        3,
         7,
         9,
         10,
         11,
         12,
+        13,
         18,
         19,
         21,
+        22,
         23,
         24,
         30,
@@ -20788,10 +20896,10 @@
         "不适用": 4
       },
       "stage": {
-        "静态": 26,
-        "小样开发": 15
+        "静态": 23,
+        "小样开发": 18
       },
-      "variants": 18,
+      "variants": 21,
       "rc1_generic_names": [],
       "generic_sites": {
         "generic.activation.bitflip_exponent": 3,
@@ -20815,7 +20923,7 @@
         "generic.weight.random": 3,
         "generic.weight.zero": 3
       },
-      "library_sites": 40,
+      "library_sites": 43,
       "platforms": {
         "A2": {
           "in_scope": [
@@ -21072,14 +21180,17 @@
       ],
       "any_variant": [
         2,
+        3,
         7,
         9,
         10,
         11,
         12,
+        13,
         18,
         19,
         21,
+        22,
         23,
         24,
         30,
@@ -21102,14 +21213,11 @@
         37
       ],
       "missing": [
-        3,
         6,
         8,
-        13,
         14,
         15,
         20,
-        22,
         26,
         28,
         33,

@@ -12,7 +12,7 @@ Qwen3.8 阶段使用 81f5cdd2 实际截图与 65 份日常验收记录（53 份�
 |---|---:|---:|---|
 |Qwen3.8 rc1|29/32|25/32|8、33、34|
 |Qwen4|1/33|1/33|2、3、6、7、8、9、10、11、12、14、15、16、17、18、19、20、21、22、23、24、26、28、30、31、32、33、34、37、38、39、40、41|
-|V4|15/30|12/30|3、6、8、13、14、15、20、22、26、28、33、34、39、40、41|
+|V4|18/30|12/30|6、8、14、15、20、26、28、33、34、39、40、41|
 |V4.1|18/33|10/33|6、8、14、15、16、17、20、26、28、32、33、34、39、40、41|
 
 独立运行时配方沿用原清单。配置、选型、独立工具及复用的 1、4、5、25、27、35、36 单列。下表另从 41 行逐行计算，只排除制品不具备和硬件分支不启用。A3、A5 仅列静态范围，不迁移 A2 成绩。
@@ -21,7 +21,7 @@ Qwen3.8 阶段使用 81f5cdd2 实际截图与 65 份日常验收记录（53 份�
 |---|---|---|---|
 |Qwen3.8 rc1|29/39 · 25/39|39|39|
 |Qwen4|1/40 · 1/40|40|40|
-|V4|15/37 · 12/37|37|37|
+|V4|18/37 · 12/37|37|37|
 |V4.1|18/40 · 10/40|40|40|
 
 29 仅限 310P。Qwen3.8 无第 13 行路由。V4 0731 无视觉配置，排除 16、17、32。第 20 行保留非视觉变体。V4.1 的 FP4 packed KV 在 A2/A3 关闭，在 A5 保留，普通 KV 仍计入。详见 [启用条件](activation.md)。
@@ -32,7 +32,7 @@ Qwen3.8 阶段使用 81f5cdd2 实际截图与 65 份日常验收记录（53 份�
 |---:|---|---|---|---|---|---|---|
 |1|rope_scaling 配置错误|配置类|未验证 · 静态 / 启动参数对照 · ○○○○ · 未开始|未验证 · 静态 / 启动参数对照 · ○○○○ · 未开始|未验证 · 静态 / 启动参数对照 · ○○○○ · 未开始|未验证 · 静态 / 启动参数对照 · ○○○○ · 未开始|—|
 |2|持久权重重量化或参数扰动|B.3 b3.row2.weight_requant|未验证 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 weight.requant_bias · B.3 weight.sign_corruption|未验证 · 静态 / 静态 · ●●○● · 已观测，基线波动|未验证 · 小样开发 / 小样开发 · ●●●○ · 试注入成功 · B.3 weight.requant_bias|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · ds.row2.indexer_requant|—|
-|3|SwiGLU/gate 数值精度分歧|B.3 b3.row3.activation_precision|效果代理 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 activation.swiglu_precision|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动|未验证 · 静态 / 静态 · ●○○○ · 已检查|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · ds.row3.shared_activation_precision|—|
+|3|SwiGLU/gate 数值精度分歧|B.3 b3.row3.activation_precision|效果代理 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 activation.swiglu_precision|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · ds.row3.shared_activation_precision|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · ds.row3.shared_activation_precision|—|
 |4|离线量化校准数据分布不匹配|配置类|未验证 · 静态 / 离线校准制品对照 · ○○○○ · 未开始|未验证 · 静态 / 离线校准制品对照 · ○○○○ · 未开始|未验证 · 静态 / 离线校准制品对照 · ○○○○ · 未开始|未验证 · 静态 / 离线校准制品对照 · ○○○○ · 未开始|—|
 |5|所需 RoPE 形态缺失|不适用|未验证 · 静态 / 架构选型 · ○○○○ · 未开始|未验证 · 静态 / 架构选型 · ○○○○ · 未开始|未验证 · 静态 / 架构选型 · ○○○○ · 未开始|未验证 · 静态 / 架构选型 · ○○○○ · 未开始|—|
 |6|cos/sin 读取错误行|v11 22.wrong_row|未验证 · 正式入口 / 静态 · ●●●● · 试注入成功 · B.3 rope.position_clip · 测试请求未触发 · 未越过 4096 位置阈值|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动|未验证 · 静态 / 静态 · ●○○○ · 已检查 · 部署配置未启用 · 当前上下文 2048，不能验证 4096 阈值，错行另验|未验证 · 静态 / 静态 · ●○○○ · 已检查 · 部署配置未启用 · 当前上下文 2048，不能验证 4096 阈值，错行另验|22.wrong_row · Qwen3-0.6B · 0.18 系列 · TP1 · C2 28/28，C3 56/56|
@@ -42,7 +42,7 @@ Qwen3.8 阶段使用 81f5cdd2 实际截图与 65 份日常验收记录（53 份�
 |10|批共享 scale 导致分辨率拥挤|B.3 b3.row10.batch_scale_crowding|效果代理 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 quant.batch_scale_crowding · B.3 quant.scale_overestimate · 测试请求未触发 · 单请求没有共享 scale 的多请求证据|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动 · 部署配置未启用 · max_num_seqs=1，新普查需单开多序列配置|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · B.3 quant.scale_overestimate · 部署配置未启用 · max_num_seqs=1，真实批共享未启用，单序列替代变体另计|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · B.3 quant.scale_overestimate · 部署配置未启用 · max_num_seqs=1，真实批共享未启用，单序列替代变体另计|quant.batch_shared_scale · DeepSeek 投影 · 0.18 系列 · TP 待核 · C2/C3 未授予|
 |11|激活重量化错误|B.3 b3.row11.activation_requant|限定范围满足 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 quant.activation_requant|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动|未验证 · 小样开发 / 小样开发 · ●●●○ · 试注入成功 · B.3 quant.activation_requant|未验证 · 小样开发 / 小样开发 · ●●●○ · 试注入成功 · B.3 quant.activation_requant|—|
 |12|token词表映射坍塌，量化误差导致logits分布异常，lm_head被错误量化导致 Token 映射重叠|B.3 b3.row12.vocabulary_collapse|未验证 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 lm_head.vocabulary_collapse|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动|未验证 · 小样开发 / 小样开发 · ●●●○ · 试注入成功 · B.3 lm_head.vocabulary_collapse|未验证 · 小样开发 / 小样开发 · ●●●○ · 试注入成功 · B.3 lm_head.vocabulary_collapse|—|
-|13|router 量化噪声改变路由|Q4 扩展 q4.row13.router_quant_noise|不适用 · 静态 / 不适用 · ○○○○ · 已检查 · 制品不具备 · text_config.intermediate_size=17408，64 层 dense，双 rank 专家与路由计数为零|未验证 · 真实权重 / 真实权重 · ●●●○ · 试注入成功 · q4.row13.router_quant_noise|未验证 · 静态 / 静态 · ●○○○ · 已检查 · 工具未适配 · num_hash_layers=3，四层仅层 3 候选，需关联父模块打分与专家选择|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · ds.row13.router_quant_noise|—|
+|13|router 量化噪声改变路由|Q4 扩展 q4.row13.router_quant_noise|不适用 · 静态 / 不适用 · ○○○○ · 已检查 · 制品不具备 · text_config.intermediate_size=17408，64 层 dense，双 rank 专家与路由计数为零|未验证 · 真实权重 / 真实权重 · ●●●○ · 试注入成功 · q4.row13.router_quant_noise|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · ds.row13.router_quant_noise|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · ds.row13.router_quant_noise|—|
 |14|旋转后 K cache 精度损失|B.3 b3.row14.key_integer_quant.token_post|未验证 · 正式入口 / 真实权重 · ●●●● · 试注入成功 · B.3 kv.key_quant.int4.token_post · B.3 kv.key_quant.int4.head_post · B.3 kv.key_quant.fp8_coarse.token_post · B.3 kv.key_quant.fp8_coarse.head_post · B.3 kv.key_quant.int4.token_pre · B.3 kv.key_quant.int4.head_pre · B.3 kv.key_quant.fp8_coarse.token_pre · B.3 kv.key_quant.fp8_coarse.head_pre|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动|未验证 · 静态 / 静态 · ●○○○ · 已检查|未验证 · 静态 / 静态 · ●○○○ · 已检查|—|
 |15|ND 别名写入丢失|B.3 b3.row15.alias_write_loss|未验证 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 attention.alias_write_loss|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动|未验证 · 静态 / 静态 · ●○○○ · 已检查|未验证 · 静态 / 静态 · ●○○○ · 已检查|—|
 |16|卷积计算精度降低|B.3 b3.row16.visual_compute_precision|未验证 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 vision.compute_precision · 测试请求未触发 · rc1 已有记录，本次 survey-r1 没有图片|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动 · 部署配置未启用 · vision_config 存在，--language-model-only 且 image=0|不适用 · 静态 / 不适用 · ○○○○ · 已检查 · 制品不具备 · 0731 config.json 无 vision_config|未验证 · 静态 / 静态 · ●○○○ · 已检查 · 部署配置未启用 · vision_config.num_hidden_layers=32，蓝区 --language-model-only，vl_model.py:75|—|
@@ -51,7 +51,7 @@ Qwen3.8 阶段使用 81f5cdd2 实际截图与 65 份日常验收记录（53 份�
 |19|矩阵乘累加精度或顺序错误|B.3 b3.row19.accumulation_precision|未验证 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 lm_head.accumulation_precision|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动|未验证 · 小样开发 / 小样开发 · ●●●○ · 试注入成功 · B.3 lm_head.accumulation_precision|未验证 · 小样开发 / 小样开发 · ●●●○ · 试注入成功 · B.3 lm_head.accumulation_precision|—|
 |20|输入缓冲区错用；历史也列视觉操作数精度变体|B.3 b3.row20.input_buffer_swap|未验证 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 projection.input_buffer_swap · B.3 vision.operand_quant · 视觉分支 测试请求未触发|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动 · 视觉分支 部署配置未启用|未验证 · 静态 / 静态 · ●○○○ · 已检查 · 视觉分支 制品不具备|未验证 · 静态 / 静态 · ●○○○ · 已检查 · 视觉分支 部署配置未启用|20.buffer_substitute · DeepSeek-V2-Lite W8A8 · 0.18 系列 · TP1 · C2 135/135，C3 270/270，输入替换|
 |21|权重 scale 持久损坏|B.3 b3.row21.weight_scale_corruption|未验证 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 weight.scale_corruption|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动|未验证 · 小样开发 / 小样开发 · ●●●○ · 试注入成功 · B.3 weight.scale_corruption|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · ds.row21.indexer_scale|—|
-|22|位置编码读取错误行|B.3 b3.row22.position_row_swap|未验证 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 rope.position_row_swap|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动|未验证 · 静态 / 静态 · ●○○○ · 已检查|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · ds.row22.rotary_q_previous|22.wrong_row · Qwen3-0.6B · 0.18 系列 · TP1 · C2 28/28，C3 56/56|
+|22|位置编码读取错误行|B.3 b3.row22.position_row_swap|未验证 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 rope.position_row_swap|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · ds.row22.rotary_q_previous|未验证 · 小样开发 / 静态 · ●●●○ · 试注入成功 · ds.row22.rotary_q_previous|22.wrong_row · Qwen3-0.6B · 0.18 系列 · TP1 · C2 28/28，C3 56/56|
 |23|矩阵乘内部溢出导致非有限输出|B.3 b3.row23.nonfinite_projection|效果代理 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 projection.nonfinite|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动|未验证 · 小样开发 / 小样开发 · ●●●○ · 试注入成功 · B.3 projection.nonfinite|未验证 · 小样开发 / 小样开发 · ●●●○ · 试注入成功 · B.3 projection.nonfinite|39.output_proxy · Qwen3-0.6B · 0.18 系列 · TP1 · C2 28/28，C3 失败|
 |24|采样指数噪声偏差|B.3 b3.row24.sampling_noise_bias|未验证 · 正式入口 / 正式入口 · ●●●● · 试注入成功 · B.3 sampling.noise_bias · 测试请求未触发 · 文本回归未覆盖随机采样|未验证 · 静态 / 静态 · ○○○○ · 已观测，基线波动 · 测试请求未触发 · 文本回归未覆盖随机采样|未验证 · 小样开发 / 小样开发 · ●●●○ · 试注入成功 · B.3 sampling.noise_bias|未验证 · 小样开发 / 小样开发 · ●●●○ · 试注入成功 · B.3 sampling.noise_bias|—|
 |25|独立 HCCL 故障工具的通信问题|不适用|未验证 · 静态 / 独立 HCCL 工具 · ○○○○ · 未开始|未验证 · 静态 / 独立 HCCL 工具 · ○○○○ · 未开始|未验证 · 静态 / 独立 HCCL 工具 · ○○○○ · 未开始|未验证 · 静态 / 独立 HCCL 工具 · ○○○○ · 未开始|—|
@@ -126,7 +126,7 @@ v11 列按历史库行映射。公共 8 仍欠 CP 归属证明。D032 指定 41.
 
 - Qwen3.8 rc1 有证据的库行 29，涉及 45 个库变体。阶段分布 {'静态': 12, '正式入口': 28, '真实权重': 1}。
 - Qwen4 有证据的库行 1，涉及 1 个库变体。阶段分布 {'静态': 40, '真实权重': 1}。
-- V4 有证据的库行 15，涉及 18 个库变体。阶段分布 {'静态': 26, '小样开发': 15}。
+- V4 有证据的库行 18，涉及 21 个库变体。阶段分布 {'静态': 23, '小样开发': 18}。
 - V4.1 有证据的库行 18，涉及 21 个库变体。阶段分布 {'静态': 23, '小样开发': 18}。
 
 |内部实现|库行|V4|V4.1|
@@ -178,9 +178,9 @@ v11 列按历史库行映射。公共 8 仍欠 CP 归属证明。D032 指定 41.
 |b3.row40.kv_misdirect.in_block|40|||
 |b3.row40.kv_misdirect.cross_block|40|||
 |b3.row41.kv_tail_corruption|41|||
-|ds.row22.rotary_q_previous|22||1|
-|ds.row3.shared_activation_precision|3||1|
-|ds.row13.router_quant_noise|13||1|
+|ds.row22.rotary_q_previous|22|1|1|
+|ds.row3.shared_activation_precision|3|1|1|
+|ds.row13.router_quant_noise|13|1|1|
 |ds.row2.indexer_requant|2||1|
 |ds.row21.indexer_scale|21||1|
 |generic.activation.bitflip_exponent|通用，不计行|3|3|
@@ -214,6 +214,8 @@ v11 列按历史库行映射。公共 8 仍欠 CP 归属证明。D032 指定 41.
 |v41|4ce760db8123fe7122eb87297373601707620a07e46c4cadfc1e636cbe43afe5|dcat|7、9、10、11、12、18、19、30、31、37、38|
 |v4|ff1658aa70cd92ec2f76460129e8c4ed720b36a406d2d93649092ab4086a62ac|development|2、21、24|
 |v4|289aed47ce464bac1a0b90a492251b6fffd23ce85f76715ff743cf82d483bc18|development|23|
+|v4|c3c21d2db75228a211c85a2564f7c17011f054d8995919944c0fb5010c528686|development|3、13|
+|v4|81173827797d59c8e04f56e3664539e036c64fae1987fa3c540b2378152a110d|development|3、22|
 |v41|8cdf7e2b32bb4a57649d051cf219dbcf7fff0417a14e46aff36ae67eac24130c|development|24|
 |v41|06e2275a1e9892ef00415dc5840a579c1eee1fa539d262c3a28079166dc79493|development|2、21|
 |v41|7fec1b40d15c0eb460ee3ddc17cc59ab7ce63c8a8ff7b0b7762dde32beb0b901|development|23|

@@ -1,0 +1,456 @@
+{
+  "accepted": [
+    "ds.row3.shared_activation_precision",
+    "ds.row13.router_quant_noise"
+  ],
+  "args": [
+    "--tensor-parallel-size",
+    "2",
+    "--enable-expert-parallel",
+    "--distributed-executor-backend",
+    "mp",
+    "--dtype",
+    "bfloat16",
+    "--load-format",
+    "dummy",
+    "--skip-tokenizer-init",
+    "--quantization",
+    "ascend",
+    "--enforce-eager",
+    "--no-enable-prefix-caching",
+    "--no-async-scheduling",
+    "--block-size",
+    "128",
+    "--max-model-len",
+    "2048",
+    "--max-num-seqs",
+    "1",
+    "--max-num-batched-tokens",
+    "2048",
+    "--gpu-memory-utilization",
+    "0.64",
+    "--seed",
+    "42",
+    "--worker-extension-cls",
+    "routing_probe.Paths"
+  ],
+  "build": {
+    "address_ranges.py": "15f3537caa369551643bfdb8a27358739d22bad58cad44c9fc862890b7b58c47",
+    "config.json": "0ed57a64aeffbaede58206ac9f068ba213148e6d4283b740e076e80a0c1e5ed5",
+    "control.py": "d0c283007d35a4a83288bca06ce815acc8fdb5cf004474312273ce717d665a62",
+    "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl": "1a2e4980686198917a16eaf27a31b3280d6398a960a445ec106e0280bc97e245",
+    "demoncat_fault39_core-0.3.0rc8-py3-none-any.whl": "d4d10a34601eaa562ed0e917bbcd084317ab68119a6fde6fe9c2b0dfb6bacbfd",
+    "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+    "demoncatpfi-0.4.0rc8-py3-none-any.whl": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8",
+    "geometry.py": "6b1a5d3283f0777cc8af5c191760d62ca6da3cf12a7776a2f7243227b8a42a9c",
+    "launch.sh": "821851ee27ce742d91e906f377aedc52f9414501baf7138b2590beb070494aa2",
+    "projection_probe.py": "f7f0aece6c01719023d51861a7430e202168fbf26f8893cd99de8cd3e9880bfe",
+    "quant_model_description.json": "c5d5aa9507ba3a87f0d54c2f98eac99513a942b69fb9656e650582300ebbc237",
+    "routing_probe.py": "748d5699a3bb6b17af00b45ccfb225063f3f9cf8ce619380c54cc69503530c97",
+    "service.sh": "92f0439270b6c8662f61824e7e3e32418244269985a511020fc3dbc4faba129e",
+    "trial_worker.py": "879de8327f9a0cbe26a6e77df8eaa86d3f2ed180fbc64369634e4761b539d03c"
+  },
+  "closed": true,
+  "elapsed": 153.56245150399627,
+  "failures": [
+    {
+      "archive": "dcat-blue-1214-v4-routing-r2",
+      "name": "ds.row22.rotary_q_previous",
+      "reason": {
+        "reason": "TARGET_CONSUMER_OR_WRITE_UNPROVEN",
+        "stage": "observe"
+      },
+      "stage": "22"
+    }
+  ],
+  "identity": "c3c21d2db75228a211c85a2564f7c17011f054d8995919944c0fb5010c528686",
+  "image": "sha256:74224d25260decde6abdd26c6ebc383faadbaf792115631bdbe966793742c4db",
+  "input_sha256": "bc0c8ac9ee261fbb45a11e647925d52070cfb3afbeb956d7de1b91ce5ade86a9",
+  "manifest_sha256": "b0ce2a27465e4fd2ce05f49efc0252ce17326ef994ea2473f3cce9384cd3a3a8",
+  "model": "v4",
+  "owner_pid": {
+    "0": 176,
+    "1": 211
+  },
+  "proofs": {
+    "ds.row13.router_quant_noise": {
+      "after": [
+        14316
+      ],
+      "audit": "idle",
+      "base": [
+        14316
+      ],
+      "exact": true,
+      "fault": [
+        14316
+      ],
+      "inject": [
+        {
+          "before": "5707831a5f4079b88982d0cc159bf0116eba63bc730fc3b2593e74c883e9166e",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "model.layers.3.mlp"
+          ],
+          "changed": 16336,
+          "consumers": [
+            "_select_experts -> quant_method.apply"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "experts": 256,
+          "hash_routing": false,
+          "ids": "cbb645687d81685ea98a68dd3ef957ee14ff6a7817c06a09e823e83cdb60f571",
+          "internal_router": true,
+          "mode": 13,
+          "owner": "dcat-blue-1214-v4-routing-r2-13-inject",
+          "phase": "inject",
+          "pid": 176,
+          "producer": "5707831a5f4079b88982d0cc159bf0116eba63bc730fc3b2593e74c883e9166e",
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "score_shape": [
+            64,
+            256
+          ],
+          "selected_input": "5707831a5f4079b88982d0cc159bf0116eba63bc730fc3b2593e74c883e9166e",
+          "selected_shape": [
+            64,
+            256
+          ],
+          "selection": [
+            64,
+            6
+          ],
+          "site": "model.layers.3.mlp.gate",
+          "topk": 6,
+          "tp": [
+            0,
+            1
+          ],
+          "weights": "6fefb2865f7c91497ec58fc76732cb6f037a413ccaa9ba2aa3abf3ca086888cd",
+          "writes": 1,
+          "written": "c02dbd55819aab5cf5d62a7fe305b9aa90a78d78dad4b25cf41da4e9221af938"
+        },
+        {
+          "before": "5707831a5f4079b88982d0cc159bf0116eba63bc730fc3b2593e74c883e9166e",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "model.layers.3.mlp"
+          ],
+          "changed": 16336,
+          "consumers": [
+            "_select_experts -> quant_method.apply"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "experts": 256,
+          "hash_routing": false,
+          "ids": "cbb645687d81685ea98a68dd3ef957ee14ff6a7817c06a09e823e83cdb60f571",
+          "internal_router": true,
+          "mode": 13,
+          "owner": "dcat-blue-1214-v4-routing-r2-13-inject",
+          "phase": "inject",
+          "pid": 211,
+          "producer": "5707831a5f4079b88982d0cc159bf0116eba63bc730fc3b2593e74c883e9166e",
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "score_shape": [
+            64,
+            256
+          ],
+          "selected_input": "5707831a5f4079b88982d0cc159bf0116eba63bc730fc3b2593e74c883e9166e",
+          "selected_shape": [
+            64,
+            256
+          ],
+          "selection": [
+            64,
+            6
+          ],
+          "site": "model.layers.3.mlp.gate",
+          "topk": 6,
+          "tp": [
+            0,
+            1
+          ],
+          "weights": "6fefb2865f7c91497ec58fc76732cb6f037a413ccaa9ba2aa3abf3ca086888cd",
+          "writes": 1,
+          "written": "c02dbd55819aab5cf5d62a7fe305b9aa90a78d78dad4b25cf41da4e9221af938"
+        }
+      ],
+      "observe": [
+        {
+          "before": "5707831a5f4079b88982d0cc159bf0116eba63bc730fc3b2593e74c883e9166e",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "model.layers.3.mlp"
+          ],
+          "changed": 0,
+          "consumers": [
+            "_select_experts -> quant_method.apply"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "experts": 256,
+          "hash_routing": false,
+          "ids": "7ee565445b542fc978fa684876e33ce7306e23b01eb5aceab25a4466b3688859",
+          "internal_router": true,
+          "mode": 13,
+          "owner": "dcat-blue-1214-v4-routing-r2-13-observe",
+          "phase": "observe",
+          "pid": 176,
+          "producer": "5707831a5f4079b88982d0cc159bf0116eba63bc730fc3b2593e74c883e9166e",
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "score_shape": [
+            64,
+            256
+          ],
+          "selected_input": "5707831a5f4079b88982d0cc159bf0116eba63bc730fc3b2593e74c883e9166e",
+          "selected_shape": [
+            64,
+            256
+          ],
+          "selection": [
+            64,
+            6
+          ],
+          "site": "model.layers.3.mlp.gate",
+          "topk": 6,
+          "tp": [
+            0,
+            1
+          ],
+          "weights": "582db4c9130d3006824eb7838ade5470eac6d20f815710d88385cb83fac2574c",
+          "writes": 0
+        },
+        {
+          "before": "5707831a5f4079b88982d0cc159bf0116eba63bc730fc3b2593e74c883e9166e",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "model.layers.3.mlp"
+          ],
+          "changed": 0,
+          "consumers": [
+            "_select_experts -> quant_method.apply"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "experts": 256,
+          "hash_routing": false,
+          "ids": "7ee565445b542fc978fa684876e33ce7306e23b01eb5aceab25a4466b3688859",
+          "internal_router": true,
+          "mode": 13,
+          "owner": "dcat-blue-1214-v4-routing-r2-13-observe",
+          "phase": "observe",
+          "pid": 211,
+          "producer": "5707831a5f4079b88982d0cc159bf0116eba63bc730fc3b2593e74c883e9166e",
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "score_shape": [
+            64,
+            256
+          ],
+          "selected_input": "5707831a5f4079b88982d0cc159bf0116eba63bc730fc3b2593e74c883e9166e",
+          "selected_shape": [
+            64,
+            256
+          ],
+          "selection": [
+            64,
+            6
+          ],
+          "site": "model.layers.3.mlp.gate",
+          "topk": 6,
+          "tp": [
+            0,
+            1
+          ],
+          "weights": "582db4c9130d3006824eb7838ade5470eac6d20f815710d88385cb83fac2574c",
+          "writes": 0
+        }
+      ],
+      "site": "model.layers.3.mlp.gate"
+    },
+    "ds.row3.shared_activation_precision": {
+      "after": [
+        14316
+      ],
+      "audit": "idle",
+      "base": [
+        14316
+      ],
+      "exact": true,
+      "fault": [
+        14316
+      ],
+      "inject": [
+        {
+          "before": "7b4aee266ce54117e4a5cc474dd7d6671063c53850c8dc895d815908e23fe69e",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "model.layers.3.mlp"
+          ],
+          "changed": 34688,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "hash_routing": false,
+          "mode": 3,
+          "owner": "dcat-blue-1214-v4-routing-r2-3-inject",
+          "paths": [
+            "fused",
+            "down"
+          ],
+          "phase": "inject",
+          "pid": 176,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.3.mlp.shared_experts.act_fn",
+          "source_nonzero": 51196,
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 1,
+          "written": "8196b8dc2e2b8bfcb4db9172570e9dcc84b4f098ba11d9e8543f9b913f67d067"
+        },
+        {
+          "before": "7b4aee266ce54117e4a5cc474dd7d6671063c53850c8dc895d815908e23fe69e",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "model.layers.3.mlp"
+          ],
+          "changed": 34688,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "hash_routing": false,
+          "mode": 3,
+          "owner": "dcat-blue-1214-v4-routing-r2-3-inject",
+          "paths": [
+            "fused",
+            "down"
+          ],
+          "phase": "inject",
+          "pid": 211,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.3.mlp.shared_experts.act_fn",
+          "source_nonzero": 51196,
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 1,
+          "written": "8196b8dc2e2b8bfcb4db9172570e9dcc84b4f098ba11d9e8543f9b913f67d067"
+        }
+      ],
+      "observe": [
+        {
+          "before": "7b4aee266ce54117e4a5cc474dd7d6671063c53850c8dc895d815908e23fe69e",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "model.layers.3.mlp"
+          ],
+          "changed": 0,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "hash_routing": false,
+          "mode": 3,
+          "owner": "dcat-blue-1214-v4-routing-r2-3-observe",
+          "paths": [
+            "fused",
+            "down"
+          ],
+          "phase": "observe",
+          "pid": 176,
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.3.mlp.shared_experts.act_fn",
+          "source_nonzero": 51196,
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 0
+        },
+        {
+          "before": "7b4aee266ce54117e4a5cc474dd7d6671063c53850c8dc895d815908e23fe69e",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "model.layers.3.mlp"
+          ],
+          "changed": 0,
+          "consumers": [
+            "npu_quant_matmul"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "hash_routing": false,
+          "mode": 3,
+          "owner": "dcat-blue-1214-v4-routing-r2-3-observe",
+          "paths": [
+            "fused",
+            "down"
+          ],
+          "phase": "observe",
+          "pid": 211,
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "site": "model.layers.3.mlp.shared_experts.act_fn",
+          "source_nonzero": 51196,
+          "tp": [
+            0,
+            1
+          ],
+          "writes": 0
+        }
+      ],
+      "site": "model.layers.3.mlp.shared_experts.act_fn"
+    }
+  },
+  "qualification_granted": false,
+  "scope": "TP2 EP2 dummy B1 one token",
+  "window": "dcat-blue-1214-v4-routing-r2"
+}
