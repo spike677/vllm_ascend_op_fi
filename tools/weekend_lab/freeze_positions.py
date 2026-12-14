@@ -15,7 +15,7 @@ def seal(model):
     samples=[n for names in groups.values() for n in names]
     assert len(samples)>=10 and len(decisions)==67
     return pack(dict(schema='dcat.positions.4.1',model=model,discovery=sha((p/'SHA256SUMS.json').read_bytes()),
-                     matcher=sha((D/'match_positions.py').read_bytes()),registry=sha(pack(recipes)),
+                     matcher=sha((D/'positions_v4p1.py').read_bytes()),registry=sha(pack(recipes)),
                      input_sha=sha((p/'census14-end.json').read_bytes()),closed_strata=groups,
                      sample=samples,qualification_granted=False,rows=decisions))
 def verify():

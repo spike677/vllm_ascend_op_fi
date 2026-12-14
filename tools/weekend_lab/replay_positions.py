@@ -1,6 +1,6 @@
 """Replay pre-arm binding metadata only. Outcomes are opened after prediction freeze."""
 from v4_1214 import OUT,BASE,P,sha,pack,D
-from match_positions import evaluate,generic,component
+from positions_v4p1 import evaluate,generic,component
 import json,collections
 from pathlib import Path
 
@@ -55,7 +55,7 @@ def run(name,suffixes):
     rows={r['internal_name']:predict(r,boots) for r in prior['rows']}
     assert len(rows)==67
     prediction=dict(model=name,protocol='pre-arm binding replay; no trial results as features',
-        matcher=sha((D/'match_positions.py').read_bytes()),compiler=sha(Path(__file__).read_bytes()),
+        matcher=sha((D/'positions_v4p1.py').read_bytes()),compiler=sha(Path(__file__).read_bytes()),
         boot=sha(file.read_bytes()),prior=sha(cfg.read_bytes()),rows=rows,qualification_granted=False)
     frozen=OUT/('replay-'+name+'.json')
     assert not frozen.exists() or frozen.read_bytes()==pack(prediction)

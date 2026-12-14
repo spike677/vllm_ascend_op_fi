@@ -2,7 +2,7 @@
 from discovery_1214 import make,launch,D,pack,sys,json
 from v4_1214 import OUT,BASE,ROOT,sha
 import runpy
-TRIALS="""    from match_positions import match
+TRIALS="""    from positions_v4p1 import match
     recipes=json.loads(Path('recipes.json').read_bytes())
     decisions=match(recipes,facts,2)
     save('decisions',decisions)
@@ -65,7 +65,7 @@ TRIALS="""    from match_positions import match
     call('/health')
 """
 def plan(model,source):
-    from match_positions import match
+    from positions_v4p1 import match
     p=BASE/('dcat-blue-1214-'+model+'-'+source)
     sums=json.loads((p/'SHA256SUMS.json').read_bytes())
     for f,h in sums.items():assert sha((p/f).read_bytes())==h,f
@@ -77,14 +77,20 @@ def plan(model,source):
 def trial(model,rev,source,subset=()):
     recipes,decisions,p=plan(model,source)
     name,files=make(model,rev,TRIALS,'position_worker.Experiment')
+    # The controller verifies this exact image ID before docker run. Pass it to
+    # Runtime as well so closed trials cannot fail solely on absent provenance.
+    args=json.loads(files['launch.json'])
+    image=args[args.index('--entrypoint')+2]
+    assert image.startswith('sha256:') and len(image)==71
+    files['launch.sh']=b'export DCAT_IMAGE_DIGEST='+image.encode()+b'\n'+files['launch.sh']
     from freeze_positions import verify,ROOT as FROZEN
     verify()
     files['challenge.json']=pack(json.loads((FROZEN/(model+'.json')).read_bytes())['sample'])
-    for f in ('position_worker.py','match_positions.py','address_ranges.py'):files[f]=(D/f).read_bytes()
+    for f in ('position_worker.py','positions_v4p1.py','address_ranges.py'):files[f]=(D/f).read_bytes()
     files.update({'recipes.json':pack(recipes),'frozen.json':pack(decisions),'subset.json':pack(subset)})
     for f in ('config.json','quant_model_description.json','discover_worker.py'):
         assert files[f]==(p/f).read_bytes()
-    summary=dict(discovery=sha((p/'SHA256SUMS.json').read_bytes()),matcher=sha(files['match_positions.py']),
+    summary=dict(discovery=sha((p/'SHA256SUMS.json').read_bytes()),matcher=sha(files['positions_v4p1.py']),
                  registry=sha(files['recipes.json']),frozen_sha256=sha(files['frozen.json']),
                  rows={k:dict((a,b) for a,b in v.items() if a!='sites') for k,v in decisions.items()})
     target=OUT/(name+'-selection.json')

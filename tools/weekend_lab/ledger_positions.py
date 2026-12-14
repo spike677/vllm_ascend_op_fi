@@ -2,7 +2,7 @@
 import sys,json,collections
 from v4_1214 import BASE,D,ROOT,OUT,sha,pack
 from trialset_1214 import plan
-from match_positions import match
+from positions_v4p1 import match
 sys.path.insert(0,str(ROOT))
 from dcatpfi_tools.records import CapabilityRecords,digest
 
@@ -25,7 +25,7 @@ def write(model,windows,ledger):
     identity=dict(image_sha256=inputs['image'].split(':')[1],package_content={
         k:v for k,v in files.items() if k.endswith('.whl')},
         model_config_sha256=files['config.json'],quantization_sha256=files['quant_model_description.json'],
-        adapter_sha256=digest({f:files[f] for f in ('discover_worker.py','position_worker.py','match_positions.py','recipes.json','address_ranges.py') if f in files}),
+        adapter_sha256=digest({f:files[f] for f in ('discover_worker.py','position_worker.py','positions_v4p1.py','recipes.json','address_ranges.py') if f in files}),
         launch=dict(tp=2,ep=2,arguments=read(trial,'launch')[read(trial,'launch').index('--tensor-parallel-size'):],
                     service=files['service.sh']))
     db=CapabilityRecords(ledger,model,identity)
@@ -68,6 +68,8 @@ def write(model,windows,ledger):
         arm=read(trial,n+'-challenge-arm')
         close=read(trial,n+'-challenge-close')
         for response in (arm,close):
+            if b'export DCAT_IMAGE_DIGEST=' in (trial/'service.sh').read_bytes():
+                assert all(x['image']==inputs['image'] for x in response)
             assert len(response)==2 and {(w['rank'],w['pid']) for w in response}=={(w['rank'],w['pid']) for w in facts}
         for w in close:
             assert not any(w['audit'][k] for k in ('owner','active_hooks','snapshots','kv_leases','method_pins','pending','recovery_required','native_regions','hccl_state'))

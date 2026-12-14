@@ -55,3 +55,12 @@ V4.1 trialset-r2 初始化 113 秒退出，异常为 std::logic_error，basic_st
 0.30 V2-Lite W8A8 的 quant-isolated-r4 回归通过。两个 rank 各四次调用，量化值和逐 token 尺度都命中 npu::npu_quant_matmul 实参，恢复结果与基线相同。原件清单 SHA256 为 5b22bfb0ba4f5e41d9608fd6740890a757eb17c54de9aced76cf549ae24efffd。
 
 关闭项原试验只说明开发入口写入前拒绝。r5 未把镜像 ID 传到组件注册表，不能据此认定模型不具备能力。成本结论以五状态复核为准，历史冻结原件保留。
+
+## 五状态冻结（识别结果，未授予资格）
+
+| 双卡小样 | 版本 | MATCHED | UNKNOWN | INCOMPATIBLE | NO_MATCHER | NOT_APPLICABLE |
+|---|---|---:|---:|---:|---:|---:|
+| V4 / V4.1 各自 | 5-0 | 14 | 13 | 0 | 33 | 7 |
+| V4 / V4.1 各自 | 5-1 | 14 | 20 | 1 | 25 | 7 |
+
+[首版按角色离线检查](prediction-v5-0/v4.md) 已把缺匹配器与模型不兼容分开。第二版 [V4](prediction-v5-1/v4.md) 与 [V4.1](prediction-v5-1/v41.md) 加入量化投影。仅批内共享因 max_num_seqs=1 明确不满足。无视觉模块并且 V4 为纯文本配置、V4.1 显式禁用了视觉。NO_MATCHER 的候选线索只进开发队列。静态恢复设计不计实测，未知仅供管理员试验。每个变体保留全部位置，优先按不同层和类型选至多三个位置。
