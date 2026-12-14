@@ -71,3 +71,46 @@ def verify_manifest(manifest,expected,*,schema):
             set(manifest.get('native',{}))!=NATIVE_ROLES or not set(METADATA)<=manifest['files'].keys()):
         raise ValueError('INCOMPLETE_FROZEN_IMPLEMENTATION')
     return True
+
+# Installed package metadata and RECORD version labels are provenance only.
+def version_label(value):
+    from packaging.version import Version, InvalidVersion
+    try:
+        v=Version(str(value))
+        return dict(raw=value,normalized=str(v),public=v.public,local=v.local)
+    except InvalidVersion:
+        return dict(raw=value,normalized=None,public=None,local=None)
+
+
+def installed_content(packages):
+    """Hash actual import sources listed in RECORD, including native extensions."""
+    import importlib.metadata as md
+    result={}
+    for name in sorted(packages):
+        try:
+            dist=md.distribution(name)
+            files={}
+            for item in dist.files or ():
+                key=item.as_posix()
+                if (not key.endswith(('.py','.so','.pyd','.dll','.pyi')) or '..' in item.parts
+                    or any(p.endswith(('.dist-info','.egg-info')) for p in item.parts)):
+                    continue
+                if key in files or item.is_absolute():raise ValueError('INVALID_RECORD')
+                h=hashlib.sha256()
+                with Path(item.locate()).open('rb') as stream:
+                    for block in iter(lambda:stream.read(4<<20),b''):h.update(block)
+                files[key]=h.hexdigest()
+            result[name]=digest(files) if files else None
+        except (OSError,ValueError,md.PackageNotFoundError):
+            result[name]=None
+    return result
+
+
+def content_identity(expected,actual,*,required=(),versions=None):
+    """The sole comparison for startup, recognition, and qualification."""
+    names=sorted(set(required)|set(expected)|set(actual))
+    missing=[key for key in names if not hexsha(expected.get(key)) or not hexsha(actual.get(key))]
+    changed=[key for key in names if key not in missing and expected[key]!=actual[key]]
+    return dict(state='MISMATCH' if changed else 'PENDING' if missing or not names else 'MATCH',
+                missing=missing if names else ['content_manifest'],changed=changed,
+                labels={k:version_label(v) for k,v in (versions or {}).items()})

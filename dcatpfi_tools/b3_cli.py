@@ -73,7 +73,30 @@ def execute(values,request):
     return request(action,payload)
 
 
+def record_result(values,result):
+    """Explicit deployment sidecar path. Legacy servers need no ledger permission."""
+    config=os.environ.get('DCAT_CAPABILITY_DEPLOYMENT')
+    if not config:return None
+    from .records import CapabilityRecords,load
+    cfg=load(config)
+    db=CapabilityRecords(cfg['path'],cfg['slot'],cfg['deployment_identity'])
+    name=internal_name(values.name) if values.name else None
+    if values.verb in ('inject','clean'):
+        db.observe(name,dict(action=values.verb,exit_code=result['exit_code'],
+                             recovery_required=result.get('recovery_required',False),reason=result.get('code')))
+    if values.verb not in ('list','show') or result['exit_code']:return None
+    bindings={}
+    for row in result['ranks']:
+        idx=row['rank']
+        if idx in bindings:raise ValueError('DUPLICATE_BINDING_RANK')
+        entries=row['value']['recipes'] if not name else {name:row['value']}
+        bindings[idx]={k:('' if v.get('supported') is True and v.get('environment',{}).get('allowed') is True else
+                          v.get('reason') or v.get('environment',{}).get('reason') or '绑定未证实')
+                       for k,v in entries.items()}
+    return db.display(bindings,name)
+
 def render(values,result):
+    if result.get('ledger_view') is not None:return result['ledger_view']
     lines=_render(values,result)
     rows=result.get('ranks',[])
     if values.verb in ('show','inject'):
@@ -151,6 +174,11 @@ def main(argv=None):
         result['public_name']=values.name
         result['source_metadata']=PUBLIC.get(values.name)
         if values.verb=='list':result['public_catalogue']={n:e for n,e in PUBLIC.items() if values.row is None or values.row in e['source_rows']}
+    try:result['ledger_view']=record_result(values,result)
+    except (OSError,KeyError,TypeError,ValueError) as exc:
+        result['ledger_error']=str(exc)
+        if values.verb in ('list','show') and not result['exit_code']:
+            result['ledger_view']=['台账未就绪，请重新识别和验证',str(exc)]
     root=Path(os.environ.get('DCAT_B3_OPERATIONS',str(Path.home()/'.local/state/dcatpfi-b3/operations')))
     root.mkdir(parents=True,exist_ok=True)
     path=root/(datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S')+'-'+values.verb+'-'+uuid.uuid4().hex+'.json')

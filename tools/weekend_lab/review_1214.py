@@ -59,7 +59,7 @@ def review(model,rev):
 
 if __name__=='__main__':
     result=review(*sys.argv[1:3])
-    output=OUT/(result['model']+'-trial-forecast-r2.json')
+    output=OUT/(result['model']+'-trial-scope-r2.json')
     if output.exists():assert output.read_bytes()==pack(result)
     output.write_bytes(pack(result))
     print(result['model'],sha(pack(result)))

@@ -167,3 +167,169 @@ def export_cfe(metadata,records,mode):
         used.add(sec)
         result+=['','[ '+sec+' ]',f'desc = {row} row alias',f'mechanism = {row}','row_only = true','+ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#','- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#','? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#']
     return '\n'.join(result)+'\n',included
+
+# Capability observations share the L3 record vocabulary. Only generate() and
+# verify_evidence() may turn a human-approved record into a registration.
+CONDITIONS=('component_protocol','producer_consumer','sharing','unique_boundary','lifecycle_recovery')
+
+def deployment_key(identity):
+    from .frozen_identity import content_identity
+    content=identity.get('package_content',{})
+    if not isinstance(content,dict) or content_identity(content,content)['state']!='MATCH':
+        raise Refusal('PACKAGE_CONTENT_PENDING')
+    for k in ('image_sha256','model_config_sha256','adapter_sha256'):
+        if not hexsha(identity.get(k)):raise Refusal('CONTENT_PENDING:'+k)
+    launch=identity.get('launch')
+    if not isinstance(launch,dict) or type(launch.get('tp'))!=int or launch['tp']<1:
+        raise Refusal('LAUNCH_IDENTITY_REQUIRED')
+    return digest({k:v for k,v in identity.items() if k not in ('software','versions','version_labels')})
+
+class CapabilityRecords:
+    """Single writer for one named deployment slot, with immutable failed attempts."""
+    def __init__(self,path,slot,identity):
+        self.path=Path(path)
+        self.slot=slot
+        self.identity=identity
+        self.key=deployment_key(identity)
+        self.size=identity['launch']['tp']
+
+    def _read(self):
+        if not self.path.exists():return dict(schema='demoncat.capability.records.v1',slots={},records=[])
+        data=load(self.path)
+        if data['schema']!='demoncat.capability.records.v1':raise Refusal('CAPABILITY_SCHEMA')
+        return data
+
+    def _write(self,stage,name,action):
+        import os,tempfile
+        self.path.parent.mkdir(parents=True,exist_ok=True)
+        lock=self.path.with_suffix(self.path.suffix+'.lock')
+        with lock.open('x') as held:
+            try:
+                data=self._read()
+                if stage=='S2' and data['slots'].get(self.slot)!=self.key:
+                    for old in data['records']:
+                        if old['slot']==self.slot:old['stale']=True
+                    data['slots'][self.slot]=self.key
+                if data['slots'].get(self.slot)!=self.key:raise Refusal('STALE_DEPLOYMENT')
+                rows=[r for r in data['records'] if r['slot']==self.slot and r['deployment_sha256']==self.key
+                      and r['mechanism']==name and not r['stale']]
+                if len(rows)>1:raise Refusal('DUPLICATE_MECHANISM')
+                if not rows:
+                    if stage!='S2':raise Refusal('RECOGNITION_REQUIRED')
+                    row=dict(slot=self.slot,mechanism=name,deployment_sha256=self.key,
+                             deployment_identity=self.identity,stale=False,attempts=[],first_failure=None,
+                             recent=None,implementation_status='PENDING_REVIEW')
+                    data['records'].append(row)
+                else:row=rows[0]
+                action(row)
+                with tempfile.NamedTemporaryFile(dir=self.path.parent,delete=False) as tmp:
+                    tmp.write(canonical(data)+b'\n')
+                    tmp.flush()
+                    os.fsync(tmp.fileno())
+                os.replace(tmp.name,self.path)
+                return row
+            finally:
+                held.close()
+                lock.unlink()
+
+    def recognize(self,name,*,conditions,reason,native=None,source=None,sites=None):
+        checks=('executed','representation','recovery') if name.startswith('generic.') else CONDITIONS
+        def normalize(c):
+            if set(c)!=set(checks):raise Refusal('CONDITIONS_REQUIRED')
+            result={k:('SATISFIED' if v else 'VIOLATED') if type(v)==bool else v for k,v in c.items()}
+            if any(v not in ('SATISFIED','VIOLATED','UNKNOWN') for v in result.values()):
+                raise Refusal('INVALID_CONDITION')
+            return result
+        conditions=normalize(conditions)
+        if not hexsha(source) or not reason:raise Refusal('S0_SOURCE_REQUIRED')
+        sites=sites or [dict(site='default',checks=conditions)]
+        if len(set(s['site'] for s in sites))!=len(sites) or normalize(sites[0]['checks'])!=conditions:
+            raise Refusal('INVALID_SELECTION')
+        ok=any('VIOLATED' not in normalize(s['checks']).values() for s in sites)
+        if ok and 'VIOLATED' in conditions.values():raise Refusal('VIOLATED_SITE_SELECTED')
+        if native is not None:
+            ok=ok and native.get('loaded') is True and bool(native.get('symbols')) and all(
+                v is True for v in native['symbols'].values())
+        prediction=dict(open=ok,reason=reason,conditions=conditions,native=native,source=source,sites=sites)
+        def update(r):
+            if r.get('prediction')==prediction:return
+            if r.get('prediction'):raise Refusal('PREDICTION_FROZEN')
+            r.update(prediction=prediction,stages=['S0','S1','S2'])
+        return self._write('S2',name,update)
+
+    def validate(self,name,workers,*,evidence,origin):
+        if not hexsha(evidence) or origin not in ('BLUE','YELLOW'):raise Refusal('S3_EVIDENCE')
+        ranks=[w.get('rank') for w in workers]
+        if any(type(i)!=int or not 0<=i<self.size for i in ranks) or len(set(ranks))!=len(ranks):
+            raise Refusal('WORKER_IDENTITY')
+        missing=sorted(set(range(self.size))-set(ranks))
+        fields=('opened','read','restored')
+        def verified(w):
+            if w.get('failed')!=0 or type(w.get('effect')) is not bool:return False
+            if w.get('non_owner'):
+                return (name=='b3.row12.vocabulary_collapse' and w.get('opened') is True and
+                        w.get('restored') is True and w.get('vocab_start',0)>12 and
+                        w.get('writes')==w.get('reads')==w.get('changed')==0)
+            return (all(w.get(k) is True for k in fields) and w.get('writes',0)>0 and
+                    w['writes']==w.get('reads') and w.get('changed',0)>0)
+        ok=not missing and any(not w.get('non_owner') for w in workers) and all(map(verified,workers))
+        attempt=dict(evidence=evidence,origin=origin,workers=sorted(workers,key=lambda x:x['rank']),
+                     missing=missing,passed=ok)
+        def update(r):
+            for a in r['attempts']:
+                if a['evidence']==evidence:
+                    if a!=attempt:raise Refusal('EVIDENCE_CONFLICT')
+                    return
+            r['attempts'].append(attempt)
+            if 'S3' not in r['stages']:r['stages'].append('S3')
+            if not ok and not r['first_failure']:r['first_failure']=attempt
+            r['implementation_status']='DEV_VERIFIED' if ok and r['prediction']['open'] else 'EVIDENCE_SUPPLEMENT'
+        return self._write('S3',name,update)
+
+    def observe(self,name,event):
+        if event.get('action') not in ('inject','clean') or type(event.get('exit_code'))!=int:raise Refusal('DAILY_EVENT')
+        def update(r):
+            r['recent']=event
+            if event['exit_code'] or event.get('recovery_required'):
+                r['implementation_status']='EVIDENCE_SUPPLEMENT'
+        return self._write('DAILY',name,update)
+
+    def rows(self):
+        data=self._read()
+        if data['slots'].get(self.slot)!=self.key:return {}
+        return {r['mechanism']:r for r in data['records'] if r['slot']==self.slot and
+                not r['stale'] and r['deployment_sha256']==self.key}
+
+    def proposal(self,name):
+        r=self.rows()[name]
+        if r['implementation_status']!='DEV_VERIFIED' or not r['attempts'][-1]['passed']:
+            raise Refusal('VERIFICATION_REQUIRED')
+        return dict(schema='demoncat.l3.proposal.v1',decision='PENDING_REVIEW',record=r,
+                    record_sha256=digest(r),qualification_granted=False)
+
+    def display(self,bindings=None,name=None):
+        lines=['故障变体 | 能否开启 | 读取和效果 | 恢复']
+        for key,r in sorted(self.rows().items()):
+            if name and key!=name:continue
+            a=r['attempts'][-1] if r['attempts'] else None
+            issues=[]
+            if bindings is not None:
+                for rank in range(self.size):
+                    error=bindings.get(rank,{}).get(key,'未返回绑定')
+                    if error:issues.append(f'rank{rank} {error}')
+            verified=r['implementation_status']=='DEV_VERIFIED'
+            opened='能' if verified and bindings is not None and not issues else (
+                '已验证，待绑定' if verified and not issues else '待验证' if not a and r['prediction']['open'] and not issues else '否')
+            impact=restored='待核'
+            if a:
+                for rank in a['missing']:issues.append(f'rank{rank} 缺失')
+                for w in a['workers']:
+                    if w.get('reason'):issues.append("rank%d %s"%(w['rank'],w['reason']))
+                if a['passed']:
+                    impact='已读取，'+('输出变化' if all(w['effect'] for w in a['workers']) else '输出未变')
+                if not a['missing'] and all(w.get('restored') is True for w in a['workers']):restored='已恢复'
+            if not r['prediction']['open']:issues.append(r['prediction']['reason'])
+            if r['implementation_status']=='EVIDENCE_SUPPLEMENT':issues.append('需复核')
+            lines.append(' | '.join([key,opened,impact,restored])+('  '+' / '.join(issues) if issues else ''))
+        if len(lines)==1:lines.append('身份待核或部署已变化，请重新识别和验证')
+        return lines

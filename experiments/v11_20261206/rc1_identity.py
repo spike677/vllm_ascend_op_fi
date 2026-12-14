@@ -38,7 +38,10 @@ def main(candidate,model,output):
     for name in ('torch','torch-npu','vllm','vllm-ascend','transformers'):
         try:software[name]=importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:software[name]=None
-    document=dict(source_manifest_sha256=sha(candidate/'source-manifest.json'),installed=installed,
+    from dcatpfi_tools.frozen_identity import installed_content,content_identity
+    content=installed_content(software)
+    document=dict(package_content=content,software_review=content_identity(content,content,required=software,versions=software),
+                  source_manifest_sha256=sha(candidate/'source-manifest.json'),installed=installed,
                   model_artifacts=artifacts,model_artifact_manifest_sha256=hashlib.sha256(json.dumps(artifacts,sort_keys=True).encode()).hexdigest(),
                   software=software,python=sys.version,platform=platform.platform(),qualification_granted=False)
     output.write_text(json.dumps(document,indent=2)+'\n')

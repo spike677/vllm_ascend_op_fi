@@ -1,0 +1,67 @@
+"""Freeze a plan from a prior read-only run. Recompute against this process before arming."""
+from discovery_1214 import make,launch,D,pack,sys,json
+from v4_1214 import OUT,BASE,ROOT,sha
+import runpy
+TRIALS="""    from match_positions import match
+    recipes=json.loads(Path('recipes.json').read_bytes())
+    decisions=match(recipes,facts,2)
+    save('decisions',decisions)
+    frozen=json.loads(Path('frozen.json').read_bytes())
+    assert decisions==frozen
+    trial=[(k,v['selected']) for k,v in decisions.items() if v['candidate']]
+    allowed=json.loads(Path('subset.json').read_bytes())
+    if allowed:trial=[x for x in trial if x[0] in allowed]
+    assert trial
+    def control14(action):
+        rows=rpc('position14',action,n,k)
+        save(n+'-'+action,rows)
+        assert {(r['pid'],r['rank']) for r in rows}=={(r['pid'],r['rank']) for r in facts}
+        return rows
+    for n,k in trial:
+        save('state',dict(phase=n,site=k))
+        assert call('/pause?mode=wait&clear_cache=false',{})['status']=='paused'
+        opened=control14('arm')
+        error=[r['error'] for r in opened if 'error' in r]
+        fault=None
+        if not error:
+            assert call('/resume',{})['status']=='resumed'
+            try:fault=generate(n+'-fault')
+            except Exception:
+                error.append(traceback.format_exc()[-650:])
+            assert call('/pause?mode=wait&clear_cache=false',{})['status']=='paused'
+        proof=control14('close')
+        assert all(r.get('restored') for r in proof),proof
+        assert call('/resume',{})['status']=='resumed'
+        after=generate(n+'-restored')
+        save(n+'-outcome',dict(error=error,baseline=before,fault=fault,after=after))
+        assert before==after
+        call('/health')
+"""
+def plan(model,source):
+    from match_positions import match
+    p=BASE/('dcat-blue-1214-'+model+'-'+source)
+    sums=json.loads((p/'SHA256SUMS.json').read_bytes())
+    for f,h in sums.items():assert sha((p/f).read_bytes())==h,f
+    assert json.loads((p/'state.json').read_bytes())['phase']=='FINISHED'
+    facts=json.loads((p/'census14-end.json').read_bytes())
+    recipes=runpy.run_path(str(ROOT/'fault_injection/b3/entry_contract_catalog.py'))['REGISTRY']['recipes']
+    assert len(recipes)==67 and all(r['family']==model and r['detached'] for r in facts)
+    return recipes,match(recipes,facts,2),p
+def trial(model,rev,source,subset=()):
+    recipes,decisions,p=plan(model,source)
+    name,files=make(model,rev,TRIALS,'position_worker.Experiment')
+    for f in ('position_worker.py','match_positions.py'):files[f]=(D/f).read_bytes()
+    files.update({'recipes.json':pack(recipes),'frozen.json':pack(decisions),'subset.json':pack(subset)})
+    for f in ('config.json','quant_model_description.json','discover_worker.py'):
+        assert files[f]==(p/f).read_bytes()
+    summary=dict(discovery=sha((p/'SHA256SUMS.json').read_bytes()),matcher=sha(files['match_positions.py']),
+                 registry=sha(files['recipes.json']),frozen_sha256=sha(files['frozen.json']),
+                 rows={k:dict((a,b) for a,b in v.items() if a!='sites') for k,v in decisions.items()})
+    target=OUT/(name+'-selection.json')
+    assert not target.exists() or target.read_bytes()==pack(summary)
+    target.write_bytes(pack(summary))
+    return name,files
+if __name__=='__main__':
+    model,rev=sys.argv[1:3]
+    source={'v4':'discovery-r2','v41':'discovery-r2'}[model]
+    launch(*trial(model,rev,source))

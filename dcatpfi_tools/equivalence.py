@@ -28,7 +28,14 @@ def environment_key(value):
     for key in ('deployment_parameters','range'):
         if not isinstance(value[key],dict) or not value[key]:
             raise ValueError('EQUIVALENCE_DEPLOYMENT_FACTS_REQUIRED:'+key)
-    return canonical({k:value[k] for k in ENVIRONMENT_FIELDS})
+    from .frozen_identity import content_identity
+    packages=('torch','torch-npu','vllm','vllm-ascend')
+    content=value.get('package_content',{})
+    check=content_identity(content,content,required=packages)
+    if check['state']!='MATCH':
+        raise ValueError('EQUIVALENCE_CONTENT_PENDING:'+','.join(check['missing']))
+    key={k:value[k] for k in ENVIRONMENT_FIELDS if k not in ('torch','torch_npu','vllm','vllm_ascend')}
+    return canonical(dict(key,package_content=content))
 
 
 def plan_final(entries, final_implementation_sha256):

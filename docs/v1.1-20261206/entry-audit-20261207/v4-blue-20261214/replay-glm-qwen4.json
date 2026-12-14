@@ -1,0 +1,5760 @@
+{
+  "boot": "33128c9123f7df2c7b9c9ed35bb4fba577aa69d913ccc2673322d17f672b7411",
+  "compiler": "5afd7d1198ef5dc9506c14595a53facc2f53646c9fb15b4cb43195dde08c248f",
+  "matcher": "bae7f94334ef56a5e983cd5cef86920fdd33fd94eaf5392ee2679181fd28970e",
+  "model": "glm-qwen4",
+  "prior": "41c285e2b48165c8a9d6edc4a3f15bb6e4ee9431096301b1cadb48856ac23202",
+  "protocol": "pre-arm binding replay; no trial results as features",
+  "qualification_granted": false,
+  "rows": {
+    "b3.row10.batch_scale_crowding": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.dynamic_quant_projection",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row10.scale_overestimate": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.dynamic_quant_projection",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row11.activation_requant": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.dynamic_quant_projection",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row12.vocabulary_collapse": {
+      "candidate": true,
+      "selected": "decoder.lm_head",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.lm_head",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row14.key_floating_quant.head_post": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row14.key_floating_quant.head_pre": {
+      "candidate": true,
+      "selected": "model.layers.0.self_attn.attn",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.0.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.1.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.10.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.11.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.12.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.13.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.14.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.15.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.16.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.17.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.18.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.19.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.2.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.20.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.21.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.22.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.23.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.24.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.25.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.26.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.27.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.28.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.29.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.3.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.30.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.31.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.32.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.33.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.34.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.35.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.36.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.37.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.38.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.39.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.4.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.5.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.6.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.7.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.8.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.9.self_attn.attn",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row14.key_floating_quant.token_post": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row14.key_floating_quant.token_pre": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "attention.new_key_all_layers",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row14.key_integer_quant.head_post": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row14.key_integer_quant.head_pre": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "attention.new_key_all_layers",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row14.key_integer_quant.token_post": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row14.key_integer_quant.token_pre": {
+      "candidate": true,
+      "selected": "model.layers.0.self_attn.attn",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.0.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.1.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.10.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.11.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.12.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.13.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.14.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.15.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.16.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.17.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.18.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.19.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.2.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.20.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.21.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.22.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.23.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.24.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.25.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.26.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.27.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.28.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.29.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.3.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.30.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.31.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.32.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.33.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.34.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.35.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.36.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.37.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.38.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.39.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.4.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.5.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.6.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.7.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.8.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.9.self_attn.attn",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row15.alias_write_loss": {
+      "candidate": true,
+      "selected": "attention.full_attention_backend",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "attention.full_attention_backend",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row16.visual_compute_precision": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "vision.patch_conv3d",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row17.spatial_padding": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "vision.patch_conv3d",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row17.visual_output_gain": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "vision.patch_conv3d",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row18.norm_output": {
+      "candidate": true,
+      "selected": "decoder.input_and_post_attention_norm",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.input_and_post_attention_norm",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row19.accumulation_precision": {
+      "candidate": true,
+      "selected": "decoder.lm_head",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.lm_head",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row2.weight_bit_corruption": {
+      "candidate": true,
+      "selected": "model.layers.0.self_attn.o_proj",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.0.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.1.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.10.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.11.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.12.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.13.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.14.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.15.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.16.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.17.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.18.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.19.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.2.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.20.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.21.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.22.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.23.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.24.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.25.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.26.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.27.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.28.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.29.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.3.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.30.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.31.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.32.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.33.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.34.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.35.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.36.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.37.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.38.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.39.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.4.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.5.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.6.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.7.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.8.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.9.self_attn.o_proj",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row2.weight_requant": {
+      "candidate": true,
+      "selected": "model.layers.0.self_attn.o_proj",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.0.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.1.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.10.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.11.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.12.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.13.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.14.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.15.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.16.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.17.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.18.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.19.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.2.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.20.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.21.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.22.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.23.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.24.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.25.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.26.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.27.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.28.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.29.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.3.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.30.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.31.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.32.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.33.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.34.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.35.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.36.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.37.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.38.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.39.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.4.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.5.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.6.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.7.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.8.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.9.self_attn.o_proj",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row20.input_buffer_swap": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.native_residual_projection",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row20.visual_operand_cast": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "vision.patch_conv3d",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row20.visual_operand_quant": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "vision.patch_conv3d",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row21.weight_scale_corruption": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "attention.output_projection",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row22.position_row_swap": {
+      "candidate": true,
+      "selected": "model.layers.0.self_attn.rotary_emb",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.0.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.1.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.10.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.11.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.12.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.13.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.14.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.15.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.16.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.17.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.18.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.19.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.2.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.20.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.21.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.22.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.23.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.24.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.25.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.26.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.27.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.28.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.29.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.3.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.30.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.31.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.32.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.33.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.34.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.35.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.36.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.37.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.38.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.39.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.4.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.5.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.6.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.7.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.8.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.9.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row23.nonfinite_projection": {
+      "candidate": true,
+      "selected": "decoder.final_mlp_output_projection.last_valid_token",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.final_mlp_output_projection.last_valid_token",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row24.sampling_noise_bias": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "sampler.exponential_noise",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row26.attention_destination": {
+      "candidate": true,
+      "selected": "model.layers.0.self_attn.attn",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.0.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.1.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.10.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.11.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.12.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.13.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.14.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.15.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.16.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.17.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.18.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.19.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.2.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.20.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.21.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.22.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.23.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.24.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.25.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.26.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.27.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.28.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.29.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.3.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.30.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.31.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.32.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.33.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.34.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.35.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.36.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.37.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.38.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.39.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.4.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.5.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.6.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.7.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.8.self_attn.attn",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.9.self_attn.attn",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row28.attention_denominator_proxy": {
+      "candidate": true,
+      "selected": "attention.full_attention_backend",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "attention.full_attention_backend",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row3.activation_precision": {
+      "candidate": true,
+      "selected": "decoder.swiglu_output",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.swiglu_output",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row30.norm_variance_over": {
+      "candidate": true,
+      "selected": "decoder.input_and_post_attention_norm",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.input_and_post_attention_norm",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row30.norm_variance_under": {
+      "candidate": true,
+      "selected": "decoder.input_and_post_attention_norm",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.input_and_post_attention_norm",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row31.requant_path": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.dynamic_quant_projection",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row31.scale_transfer_corruption": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.dynamic_quant_projection",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row32.visual_compute_precision": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "vision.patch_conv3d",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row32.visual_input_quant": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "vision.patch_conv3d",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row37.rounding_bias": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.dynamic_quant_projection",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row38.communication_quant.entry": {
+      "candidate": true,
+      "selected": "tp.collective_buffers",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "tp.collective_buffers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row38.communication_quant.native": {
+      "candidate": true,
+      "selected": "tp.collective_buffers",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "tp.collective_buffers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row39.accumulation_range": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.local_column_projection",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row40.kv_misdirect.cross_block": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row40.kv_misdirect.in_block": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row41.kv_tail_corruption": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row6.position_clip": {
+      "candidate": true,
+      "selected": "model.layers.0.self_attn.rotary_emb",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.0.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.1.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.10.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.11.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.12.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.13.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.14.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.15.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.16.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.17.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.18.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.19.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.2.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.20.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.21.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.22.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.23.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.24.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.25.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.26.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.27.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.28.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.29.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.3.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.30.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.31.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.32.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.33.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.34.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.35.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.36.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.37.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.38.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.39.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.4.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.5.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.6.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.7.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.8.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "component_protocol": "SATISFIED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "model.layers.9.self_attn.rotary_emb",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row7.mlp_contribution_loss": {
+      "candidate": true,
+      "selected": "decoder.mlp_output",
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "UNKNOWN",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.mlp_output",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "b3.row7.projection_input_loss": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.dynamic_quant_projection",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "b3.row9.quant_saturation": {
+      "candidate": false,
+      "selected": null,
+      "sites": [
+        {
+          "checks": {
+            "component_protocol": "VIOLATED",
+            "lifecycle_recovery": "UNKNOWN",
+            "producer_consumer": "UNKNOWN",
+            "sharing": "UNKNOWN",
+            "unique_boundary": "UNKNOWN"
+          },
+          "site": "decoder.dynamic_quant_projection",
+          "state": "VIOLATED"
+        }
+      ],
+      "state": "VIOLATED"
+    },
+    "generic.activation.bitflip_exponent": {
+      "candidate": true,
+      "selected": "decoder.generic_activation",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "decoder.generic_activation",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.activation.bitflip_sign": {
+      "candidate": true,
+      "selected": "decoder.generic_activation",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "decoder.generic_activation",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.activation.inf": {
+      "candidate": true,
+      "selected": "decoder.generic_activation",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "decoder.generic_activation",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.activation.nan": {
+      "candidate": true,
+      "selected": "decoder.generic_activation",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "decoder.generic_activation",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.activation.precision": {
+      "candidate": true,
+      "selected": "decoder.generic_activation",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "decoder.generic_activation",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.activation.random": {
+      "candidate": true,
+      "selected": "decoder.generic_activation",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "decoder.generic_activation",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.activation.zero": {
+      "candidate": true,
+      "selected": "decoder.generic_activation",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "decoder.generic_activation",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.kv.bitflip_exponent": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.kv.bitflip_sign": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.kv.nan": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.kv.precision": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.kv.random": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.kv.zero": {
+      "candidate": true,
+      "selected": "attention.new_key_all_layers",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "attention.new_key_all_layers",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.logits.inf": {
+      "candidate": true,
+      "selected": "decoder.logits",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "decoder.logits",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.logits.nan": {
+      "candidate": true,
+      "selected": "decoder.logits",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "decoder.logits",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.logits.random": {
+      "candidate": true,
+      "selected": "decoder.logits",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "UNKNOWN"
+          },
+          "priority": 0,
+          "site": "decoder.logits",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.weight.bitflip_sign": {
+      "candidate": true,
+      "selected": "model.layers.0.self_attn.o_proj",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.0.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.1.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.10.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.11.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.12.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.13.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.14.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.15.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.16.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.17.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.18.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.19.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.2.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.20.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.21.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.22.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.23.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.24.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.25.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.26.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.27.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.28.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.29.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.3.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.30.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.31.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.32.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.33.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.34.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.35.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.36.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.37.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.38.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.39.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.4.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.5.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.6.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.7.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.8.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.9.self_attn.o_proj",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.weight.precision": {
+      "candidate": true,
+      "selected": "model.layers.0.self_attn.o_proj",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.0.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.1.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.10.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.11.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.12.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.13.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.14.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.15.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.16.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.17.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.18.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.19.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.2.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.20.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.21.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.22.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.23.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.24.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.25.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.26.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.27.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.28.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.29.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.3.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.30.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.31.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.32.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.33.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.34.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.35.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.36.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.37.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.38.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.39.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.4.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.5.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.6.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.7.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.8.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.9.self_attn.o_proj",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.weight.random": {
+      "candidate": true,
+      "selected": "model.layers.0.self_attn.o_proj",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.0.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.1.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.10.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.11.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.12.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.13.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.14.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.15.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.16.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.17.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.18.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.19.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.2.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.20.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.21.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.22.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.23.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.24.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.25.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.26.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.27.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.28.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.29.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.3.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.30.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.31.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.32.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.33.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.34.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.35.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.36.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.37.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.38.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.39.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.4.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.5.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.6.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.7.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.8.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.9.self_attn.o_proj",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    },
+    "generic.weight.zero": {
+      "candidate": true,
+      "selected": "model.layers.0.self_attn.o_proj",
+      "sites": [
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.0.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.1.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.10.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.11.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.12.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.13.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.14.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.15.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.16.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.17.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.18.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.19.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.2.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.20.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.21.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.22.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.23.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.24.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.25.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.26.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.27.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.28.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.29.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.3.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.30.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.31.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.32.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.33.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.34.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.35.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.36.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.37.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.38.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.39.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.4.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.5.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.6.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.7.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.8.self_attn.o_proj",
+          "state": "UNKNOWN"
+        },
+        {
+          "checks": {
+            "executed": "UNKNOWN",
+            "recovery": "UNKNOWN",
+            "representation": "SATISFIED"
+          },
+          "priority": 0,
+          "site": "model.layers.9.self_attn.o_proj",
+          "state": "UNKNOWN"
+        }
+      ],
+      "state": "UNKNOWN"
+    }
+  }
+}

@@ -15,7 +15,7 @@ def startup_identity(path, expected, image, software, product_files):
     """Consume the install-time model hash receipt, never learn an allowlist.
 
     The dedicated launcher hashes the read-only model before starting vLLM.
-    Bind that receipt to installed product bytes and current package versions;
+    Bind that receipt to installed product bytes and current package contents;
     it supplies identity only, never validation or capability approval.
     """
     try:
@@ -34,10 +34,15 @@ def startup_identity(path, expected, image, software, product_files):
         for name,row in artifacts.items():
             if not re.fullmatch(r'[0-9a-f]{64}',row['sha256']) or type(row['bytes']) is not int or row['bytes']<0:
                 raise ValueError('MODEL_ARTIFACT_IDENTITY_INVALID')
-        if receipt['software']!=software:raise ValueError('STARTUP_SOFTWARE_IDENTITY_CHANGED')
+        from dcatpfi_tools.frozen_identity import installed_content, content_identity
+        comparison=content_identity(receipt.get('package_content',{}),installed_content(software),
+                                    required=set(software)|set(receipt['software']),versions=software)
+        if comparison['state']!='MATCH':
+            return dict(status='UNKNOWN',reason='STARTUP_CONTENT_'+comparison['state'],content=comparison)
         for module,sha in product_files.items():
             if receipt['installed'][module]['sha256']!=sha:raise ValueError('STARTUP_PRODUCT_IDENTITY_CHANGED')
-        return dict(status='PASS',evidence=dict(receipt_sha256=expected,image_digest=image,
+        return dict(status='PASS',receipt_sha256=expected,labels=comparison['labels'],
+                    evidence=dict(package_content=receipt['package_content'],image_digest=image,
             model_artifact_manifest_sha256=digest,source_manifest_sha256=receipt['source_manifest_sha256']))
     except (TypeError,ValueError,KeyError,OSError) as error:
         return dict(status='UNKNOWN',reason=str(error) or type(error).__name__,
@@ -64,7 +69,8 @@ def initialize(runtime):
             software[name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
             software[name] = None
-    runtime.environment_identity = dict(software=software, model_class=class_name(runtime.model),
+    runtime.software_labels=software
+    runtime.environment_identity = dict(model_class=class_name(runtime.model),
         runner_class=class_name(runtime.runner), members=list(runtime.group.members), rank=runtime.rank,
         image_digest=os.environ.get('DCAT_IMAGE_DIGEST'),
         device_type=runtime.model_device.type)
