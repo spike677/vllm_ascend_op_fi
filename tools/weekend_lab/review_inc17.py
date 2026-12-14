@@ -9,7 +9,22 @@ def review(model,rev):
     s=get('SHA256SUMS')
     assert all(sha((p/f).read_bytes())==v for f,v in s.items())
     assert all(s[f]==v for f,v in json.loads((OUT/(label+'-input.json')).read_bytes())['files'].items())
-    cases,pin=plan(model)
+    if rev.startswith('dsfield-'):
+        from pack_ds17 import prepare,build
+        import importlib.util
+        first,extra=prepare()
+        assert sha(build())==get('package')['package_sha256']
+        assert all(s[n]==sha(b) for n,b in extra.items() if n.endswith(('.py','.json')))
+        rules_file=BASE.parent/('v41-field-dev-'+sha(build())[:12])/'increment/rules17.py'
+        assert sha(rules_file.read_bytes())==s['rules17.py']
+        spec=importlib.util.spec_from_file_location('isolated_field_rules',rules_file)
+        rules=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rules)
+        cases,pin=rules.plan(model)
+        check=rules.verify
+    else:
+        cases,pin=plan(model)
+        check=verify
     assert pin==s[model+'.json'] and get('state')['closed']
     result=dict(name=label,state=get('state'),manifest=sha((p/'SHA256SUMS.json').read_bytes()),rows={},
                 qualification_granted=False,scope='TP2 EP2 dummy incremental')
@@ -33,7 +48,7 @@ def review(model,rev):
                 assert x['idle']==(op in ('identity','verify','clean'))
                 if 'target' in x:assert x['target']==r['site']
             if op=='disarm':
-                verify(ranks,c,2)
+                check(ranks,c,2)
                 assert [x['counts'] for x in ranks]==r['counts']
         result['rows'][i]=r
     result['completed']=len(cases)==len(result['rows']) and result['state']['phase']=='FINISHED'
