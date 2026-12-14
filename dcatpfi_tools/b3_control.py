@@ -110,6 +110,11 @@ class Control:
         await self.bootstrap()
         if action=='enable':
             if self.active is not None:return self.refused('B3_ALREADY_ENABLED',started)
+            try:
+                from .records import check_deployment
+                check_deployment(payload['name'])
+            except (ValueError,KeyError,OSError,TypeError) as error:
+                return self.refused(str(error),started)
             try:definition,digest=self.selected(payload['name'])
             except (ValueError,KeyError) as error:return self.refused(str(error),started)
             owner=payload.get('owner','b3-daily')

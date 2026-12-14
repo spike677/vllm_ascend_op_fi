@@ -264,6 +264,7 @@ class Experiment(Discovery):
         row=dict(rank=int(self.rank),pid=os.getpid(),name=name)
         try:
             inspect_env(self)
+            row['image']=os.environ['DCAT_IMAGE_DIGEST']
             if action=='prepare':
                 from fault_injection.b3.runtime import Runtime
                 self._challenge=Runtime(self)

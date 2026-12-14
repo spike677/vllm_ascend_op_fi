@@ -190,9 +190,29 @@ def dummy_model(identity):
     args=identity['launch'].get('arguments',[])
     return '--load-format=dummy' in args or any(a=='--load-format' and b=='dummy' for a,b in zip(args,args[1:]))
 
+def check_deployment(name):
+    import os
+    config=os.environ.get('DCAT_CAPABILITY_DEPLOYMENT')
+    if not config:return None
+    cfg=load(config)
+    db=CapabilityRecords(cfg['path'],cfg['slot'],cfg['deployment_identity'])
+    return db.require_enable(name)
+
+
+def selected_trial(row):
+    attempts=row['attempts']
+    if not attempts:return {}
+    if 'site' not in attempts[-1]:return attempts[-1]
+    # Never retain a successful result for a site after a failed retest.
+    latest={a['site']:a for a in attempts if 'site' in a}
+    for site in row['prediction']['trials']:
+        if latest.get(site,{}).get('passed'):return latest[site]
+    return attempts[-1]
+
+
 def dimensions(row):
     p=row['prediction']
-    trial=row['attempts'][-1] if row['attempts'] else {}
+    trial=selected_trial(row)
     ok=trial.get('passed') and p['open']
     level='未确认'
     if row['implementation_status']=='FORMAL_PASS':
@@ -255,8 +275,8 @@ class CapabilityRecords:
                 held.close()
                 lock.unlink()
 
-    def recognize(self,name,*,conditions,reason,native=None,source=None,sites=None,cost=None):
-        if cost is not None and cost not in COSTS:raise Refusal('ADAPTATION_COST')
+    def recognize(self,name,*,conditions,reason,native=None,source=None,sites=None,cost=None,forecast=None):
+        if cost is not None and cost not in COSTS and not (forecast and cost=='待核'):raise Refusal('ADAPTATION_COST')
         checks=('executed','representation','recovery') if name.startswith('generic.') else CONDITIONS
         def normalize(c):
             if set(c)!=set(checks):raise Refusal('CONDITIONS_REQUIRED')
@@ -264,6 +284,26 @@ class CapabilityRecords:
             if any(v not in ('SATISFIED','VIOLATED','UNKNOWN') for v in result.values()):
                 raise Refusal('INVALID_CONDITION')
             return result
+        if forecast:
+            from .position_matcher import evaluate
+            if sites:
+                rated=evaluate(sites)
+                expected={'SATISFIED':'MATCHED','UNKNOWN':'UNKNOWN','VIOLATED':'INCOMPATIBLE'}[rated['state']]
+                if (forecast['state']!=expected or forecast['trials']!=rated['trials'] or
+                        forecast['candidate']!=rated['candidate']):raise Refusal('FORECAST_DRIFT')
+                if expected=='INCOMPATIBLE' and not all(x.get('evidence') for x in sites):
+                    raise Refusal('INCOMPATIBILITY_EVIDENCE')
+            else:
+                if (not hexsha(source) or not reason or forecast['state'] not in ('NOT_APPLICABLE','NO_MATCHER')
+                        or forecast['trials'] or forecast['candidate'] or conditions):
+                    raise Refusal('MISSING_PROTOCOL')
+                if forecast['state']=='NOT_APPLICABLE' and forecast.get('absence')!={'no_image_input':True,'tower_candidates':0}:
+                    raise Refusal('ABSENCE_EVIDENCE')
+                prediction=dict(forecast,open=False,conditions={},source=source)
+                def absent(r):
+                    if r.get('prediction') and r['prediction']!=prediction:raise Refusal('PREDICTION_FROZEN')
+                    r.update(prediction=prediction,stages=['S2'],cost=cost)
+                return self._write('S2',name,absent)
         conditions=normalize(conditions)
         if not hexsha(source) or not reason:raise Refusal('S0_SOURCE_REQUIRED')
         sites=sites or [dict(site='default',checks=conditions)]
@@ -275,6 +315,7 @@ class CapabilityRecords:
             ok=ok and native.get('loaded') is True and bool(native.get('symbols')) and all(
                 v is True for v in native['symbols'].values())
         prediction=dict(open=ok,reason=reason,conditions=conditions,native=native,source=source,sites=sites)
+        if forecast:prediction=dict(forecast,**prediction)
         def update(r):
             if cost is not None:
                 if r.get('cost',cost)!=cost:raise Refusal('ADAPTATION_COST_CONFLICT')
@@ -284,7 +325,7 @@ class CapabilityRecords:
             r.update(prediction=prediction,stages=['S0','S1','S2'])
         return self._write('S2',name,update)
 
-    def validate(self,name,workers,*,evidence,origin,dcat_receipts=None):
+    def validate(self,name,workers,*,evidence,origin,dcat_receipts=None,site=None):
         if dcat_receipts is not None and (set(dcat_receipts)!= {'inject','query','clean'} or
                 not all(hexsha(x) for x in dcat_receipts.values()) or len(set(dcat_receipts.values()))!=3):
             raise Refusal('DCAT_RECEIPTS_REQUIRED')
@@ -309,6 +350,10 @@ class CapabilityRecords:
                      missing=missing,passed=ok)
         if dcat_receipts is not None:attempt['dcat_receipts']=dcat_receipts
         def update(r):
+            if 'trials' in r['prediction']:
+                if site not in r['prediction']['trials'] or any(w.get('site')!=site for w in workers):
+                    raise Refusal('UNPLANNED_SITE')
+                attempt['site']=site
             for a in r['attempts']:
                 if a['evidence']==evidence:
                     if a!=attempt:raise Refusal('EVIDENCE_CONFLICT')
@@ -316,7 +361,7 @@ class CapabilityRecords:
             r['attempts'].append(attempt)
             if 'S3' not in r['stages']:r['stages'].append('S3')
             if not ok and not r['first_failure']:r['first_failure']=attempt
-            r['implementation_status']='DEV_VERIFIED' if ok and r['prediction']['open'] else 'EVIDENCE_SUPPLEMENT'
+            r['implementation_status']='DEV_VERIFIED' if selected_trial(r)['passed'] and r['prediction']['open'] else 'EVIDENCE_SUPPLEMENT'
         return self._write('S3',name,update)
 
     def observe(self,name,event):
@@ -333,18 +378,32 @@ class CapabilityRecords:
         return {r['mechanism']:r for r in data['records'] if r['slot']==self.slot and
                 not r['stale'] and r['deployment_sha256']==self.key}
 
+    def require_enable(self,name):
+        row=self.rows().get(name)
+        if row is None:raise Refusal('RECOGNITION_REQUIRED')
+        p=row['prediction']
+        if not p['open']:raise Refusal('DEPLOYMENT_UNSUPPORTED')
+        if row['implementation_status']=='EVIDENCE_SUPPLEMENT':raise Refusal('REVIEW_REQUIRED')
+        if p.get('state')=='UNKNOWN' or dummy_model(self.identity):
+            trial=selected_trial(row)
+            if not trial.get('passed') or row['implementation_status'] not in ('FORMAL_PASS','DEV_VERIFIED'):
+                raise Refusal('ADMIN_TRIAL_REQUIRED')
+            if dummy_model(self.identity) and not trial.get('dcat_receipts'):
+                raise Refusal('DUMMY_DEVELOPMENT_ONLY')
+            return trial.get('site')
+
     def proposal(self,name):
         r=self.rows()[name]
-        if r['implementation_status']!='DEV_VERIFIED' or not r['attempts'][-1]['passed']:
+        if r['implementation_status']!='DEV_VERIFIED' or not selected_trial(r).get('passed'):
             raise Refusal('VERIFICATION_REQUIRED')
         return dict(schema='demoncat.l3.proposal.v1',decision='PENDING_REVIEW',record=r,
                     record_sha256=digest(r),qualification_granted=False)
 
     def display(self,bindings=None,name=None):
-        lines=['故障变体 | 能否开启 | 读取和效果 | 恢复 | 适配成本 | 验证程度 | 入口']
+        lines=['故障变体 | 能否开启 | 写入 | 实际消费 | 输出变化 | 恢复 | 适配成本 | 验证程度 | 入口']
         for key,r in sorted(self.rows().items()):
             if name and key!=name:continue
-            a=r['attempts'][-1] if r['attempts'] else None
+            a=selected_trial(r)
             issues=[]
             if bindings is not None:
                 for rank in range(self.size):
@@ -353,18 +412,31 @@ class CapabilityRecords:
             verified=r['implementation_status']=='DEV_VERIFIED'
             opened='能' if verified and bindings is not None and not issues else (
                 '已验证，待绑定' if verified and not issues else '待验证' if not a and r['prediction']['open'] and not issues else '否')
-            impact=restored='待核'
+            written=consumed=impact=restored='待核'
             if a:
                 for rank in a['missing']:issues.append(f'rank{rank} 缺失')
                 for w in a['workers']:
                     if w.get('reason'):issues.append("rank%d %s"%(w['rank'],w['reason']))
-                if a['passed']:
-                    impact='已读取，效果待真实权重' if dummy_model(self.identity) else '已读取，'+('输出变化' if all(w['effect'] for w in a['workers']) else '输出未变')
+                if not a['missing']:
+                    owners=[w for w in a['workers'] if not w.get('non_owner')]
+                    written='是' if owners and all(w.get('writes',0)>0 for w in owners) else '未证实'
+                    consumed='是' if owners and all(w.get('read') for w in owners) else '未证实'
+                    changes={w.get('token_changed' if dummy_model(self.identity) else 'effect') for w in a['workers']}
+                    if changes=={True}:impact='是'
+                    if changes=={False}:impact='否'
                 if not a['missing'] and all(w.get('restored') is True for w in a['workers']):restored='已恢复'
             if not r['prediction']['open']:issues.append(r['prediction']['reason'])
             if r['implementation_status']=='EVIDENCE_SUPPLEMENT':issues.append('需复核')
             dims=dimensions(r)
             if dummy_model(self.identity) and dims['entry']=='开发试验扩展' and verified:opened='仅小样'
-            lines.append(' | '.join([key,opened,impact,restored,*dims.values()])+('  '+' / '.join(issues) if issues else ''))
+            if r['prediction'].get('state')=='UNKNOWN' and not a:opened='未验证，需管理员试注入'
+            lines.append(' | '.join([key,opened,written,consumed,impact,restored,*dims.values()])+('  '+' / '.join(issues) if issues else ''))
+            if name and 'trials' in r['prediction']:
+                past={x['site']:x['passed'] for x in r['attempts']}
+                for pos in r['prediction']['sites']:
+                    k=pos['site']
+                    verdict=('通过' if past[k] else '未通过') if k in past else pos['state']
+                    lines.append('  '+k+' · '+verdict)
+        if len(lines)>1 and dummy_model(self.identity):lines.append('小样 dummy 权重，输出变化只作为已消费的旁证')
         if len(lines)==1:lines.append('身份待核或部署已变化，请重新识别和验证')
         return lines

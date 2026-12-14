@@ -67,6 +67,11 @@ def execute(values,request):
         if recipes!={values.name}:return dict(exit_code=4,code='B3_NAMED_ACTIVE_RECIPE_MISMATCH',state_unchanged=True)
     payload=dict(name=values.name) if values.verb in ('show','inject') else {}
     if values.verb=='inject':
+        try:
+            from .records import check_deployment
+            check_deployment(values.name)
+        except (ValueError,KeyError,OSError,TypeError) as error:
+            return dict(exit_code=4,code=str(error),state_unchanged=True)
         payload['owner']='dcat-'+uuid.uuid4().hex
         selected={k:v for k,v in (('layers',getattr(values,'layers',None)),('module_glob',getattr(values,'module_glob',None))) if v is not None}
         if selected:payload['target_filter']=selected

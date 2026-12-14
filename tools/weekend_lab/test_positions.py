@@ -10,6 +10,43 @@ def deployment():
                 image_sha256='c'*64,adapter_sha256='d'*64,launch={'tp':2})
 
 class Tests(unittest.TestCase):
+    def test_positions_dont_mask_each_other(self):
+        from dcatpfi_tools.records import selected_trial
+        with tempfile.TemporaryDirectory() as tmp:
+            db=CapabilityRecords(Path(tmp)/'db.json','scope',deployment())
+            n='generic.activation.zero'
+            rows=[generic(k,True,None,True) for k in ('a','b','c')]
+            forecast=evaluate(rows)
+            db.recognize(n,conditions=rows[0]['checks'],sites=rows,cost='只改映射',
+                         source='e'*64,forecast=forecast,reason='probe')
+            self.assertRaisesRegex(Refusal,'ADMIN_TRIAL_REQUIRED',db.require_enable,n)
+            self.assertIn('未验证',db.display(name=n)[1])
+            def record(site,ok,sha):
+                workers=[dict(rank=i,site=site,opened=True,read=ok,restored=True,
+                         writes=1,reads=int(ok),changed=1,effect=False,failed=int(not ok)) for i in (0,1)]
+                db.validate(n,workers,evidence=sha*64,origin='BLUE',site=site)
+            self.assertRaisesRegex(Refusal,'UNPLANNED_SITE',record,'d',True,'a')
+            record('a',True,'a')
+            record('b',False,'b')
+            self.assertEqual(db.require_enable(n),'a')
+            self.assertEqual(selected_trial(db.rows()[n])['site'],'a')
+            self.assertIn('b · 未通过',[line.strip() for line in db.display(name=n)])
+            record('a',False,'c')
+            self.assertRaises(Refusal,db.require_enable,n)
+            self.assertTrue(db.rows()[n]['first_failure'])
+
+    def test_no_matcher_has_no_fictitious_violations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=CapabilityRecords(Path(tmp)/'db.json','scope',deployment())
+            n='generic.activation.zero'
+            empty=dict(state='NO_MATCHER',sites=[],trials=[],candidate=False)
+            def put(forecast):
+                db.recognize(n,conditions={},sites=[],cost='待核',reason='missing',source='f'*64,forecast=forecast)
+            self.assertRaisesRegex(Refusal,'ABSENCE_EVIDENCE',put,dict(empty,state='NOT_APPLICABLE'))
+            put(empty)
+            self.assertEqual(db.rows()[n]['prediction']['conditions'],{})
+            self.assertRaises(Refusal,db.require_enable,n)
+
     def test_overlaps(self):
         from address_ranges import overlap
         class T:

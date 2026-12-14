@@ -25,7 +25,7 @@ def write(model,windows,ledger):
     identity=dict(image_sha256=inputs['image'].split(':')[1],package_content={
         k:v for k,v in files.items() if k.endswith('.whl')},
         model_config_sha256=files['config.json'],quantization_sha256=files['quant_model_description.json'],
-        adapter_sha256=digest({f:files[f] for f in ('discover_worker.py','position_worker.py','positions_v4p1.py','recipes.json','address_ranges.py') if f in files}),
+        adapter_sha256=digest({f:files[f] for f in ('discover_worker.py','position_worker.py','positions_v4p1.py','match_positions.py','recipes.json','address_ranges.py') if f in files}),
         launch=dict(tp=2,ep=2,arguments=read(trial,'launch')[read(trial,'launch').index('--tensor-parallel-size'):],
                     service=files['service.sh']))
     db=CapabilityRecords(ledger,model,identity)
