@@ -127,12 +127,21 @@ def projection(model,ev,pins,live):
     pins.bind(get_tp_group(),'all_gather',gather)
     pins.bind(model,'compute_logits',compute)
 
+def sampler_id(fn):
+    impl=fn
+    if type(fn).__name__=='KernelOverride':
+        assert type(fn).__module__=='vllm.triton_utils.dispatcher'
+        impl=fn._impl
+        assert impl is fn.func
+    path=Path(inspect.getfile(impl))
+    return dict(module=impl.__module__,name=impl.__qualname__,wrapper=type(fn).__qualname__,
+                source_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
 def inspect_calls(model,ev,pins):
     import vllm.v1.worker.gpu.sample.sampler as sampler
     ev.update(ops={},random_calls=[])
     fn=sampler.gumbel_sample
-    ev['sampling_function']=dict(module=fn.__module__,name=fn.__qualname__,
-        source_sha256=hashlib.sha256(Path(inspect.getfile(fn)).read_bytes()).hexdigest())
+    ev['sampling_function']=sampler_id(fn)
     def record(base,*a,**kw):
         y=base(*a,**kw)
         ev['random_calls'].append(dict(shape=list(a[0].shape),result=digest(y),forward_index=ev['calls']))

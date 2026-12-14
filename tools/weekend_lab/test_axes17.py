@@ -123,3 +123,19 @@ class Findings(unittest.TestCase):
         m=dict(reader='tp.all_gather',inf=True,k=2048,original=.8,fp_sum_bound=25,original_hash='a',used='b',output='c')
         verify_step(23,dict(w,steps=[m]),True)
         with self.assertRaises(AssertionError):verify_step(23,dict(w,steps=[dict(m,inf=False)]),True)
+
+    def test_sampler_identity(self):
+        import hashlib,inspect
+        from pathlib import Path
+        from test_more14 import extract
+        env=dict(hashlib=hashlib,inspect=inspect,Path=Path)
+        extract('qspec17.py','def sampler_id','def inspect_calls',env)
+        fn=env['sampler_id']
+        w=type('KernelOverride',(),{'__module__':'vllm.triton_utils.dispatcher'})()
+        w.func=w._impl=extract
+        self.assertEqual(fn(w)['source_sha256'],fn(extract)['source_sha256'])
+        w.func=fn
+        with self.assertRaises(AssertionError):fn(w)
+        from qspec_1214 import build
+        import json
+        self.assertEqual(json.loads(build('q4','qspec-r2')[1]['qkv-site.json'])['rows'],[24])

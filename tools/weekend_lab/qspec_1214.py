@@ -11,6 +11,8 @@ def build(model,rev):
     files['launch.json']=pack(cmd)
     plan=json.loads(files['qkv-site.json'])
     plan.update(rows=[24,28,23],observe_only=[24],fused_inventory=[8,33,34])
+    if rev=='qspec-r2':
+        plan.update(rows=[24],fused_inventory=[34])
     files['qkv-site.json']=pack(plan)
     files['qspec17.py']=(D/'qspec17.py').read_bytes()
     s=files['qkv17.py'].decode()

@@ -4,11 +4,11 @@
     "原机理实现": 1,
     "复用第 15 行": 1,
     "复用第 28 行": 1,
-    "效果代理": 1,
-    "未结论": 8,
+    "效果代理": 2,
+    "未结论": 6,
     "硬件不适用": 1,
     "配置类": 4,
-    "限定范围实现": 23
+    "限定范围实现": 24
   },
   "injection_rows": [
     2,
@@ -29,7 +29,9 @@
     20,
     21,
     22,
+    23,
     26,
+    28,
     30,
     31,
     32,
@@ -80,12 +82,12 @@
     }
   },
   "metric_counts": {
-    "answer_changed": 9,
-    "injected": 27,
+    "answer_changed": 10,
+    "injected": 29,
     "original": 1,
-    "proxy": 1,
-    "recovered": 27,
-    "undecided": 8,
+    "proxy": 2,
+    "recovered": 29,
+    "undecided": 6,
     "yellow_executable": 0
   },
   "metrics": {
@@ -97,6 +99,7 @@
       17,
       19,
       21,
+      23,
       32,
       39
     ],
@@ -119,7 +122,9 @@
       20,
       21,
       22,
+      23,
       26,
+      28,
       30,
       31,
       32,
@@ -133,6 +138,7 @@
       38
     ],
     "proxy": [
+      23,
       39
     ],
     "recovered": [
@@ -154,7 +160,9 @@
       20,
       21,
       22,
+      23,
       26,
+      28,
       30,
       31,
       32,
@@ -166,10 +174,8 @@
     ],
     "undecided": [
       8,
-      23,
       24,
       26,
-      28,
       33,
       34,
       41
@@ -781,22 +787,24 @@
     },
     {
       "a3": "无现场回执",
-      "answer_changed": false,
-      "applicability": "需核实",
-      "blue": "尚无闭环证据",
-      "conclusion": null,
-      "conformance": "未验证",
-      "evidence": [],
+      "answer_changed": true,
+      "applicability": "TP2 真实权重文本",
+      "blue": "词表投影单列置 Inf，TP 聚合消费",
+      "conclusion": "效果代理",
+      "conformance": "输出代理，未证明 GEMM 内部溢出",
+      "evidence": [
+        "dcat-blue-1214-q4-qspec-r1-review.json"
+      ],
       "fault": "矩阵乘内部溢出导致非有限输出",
-      "gap": "输出非有限只复现可见后果",
-      "inference": "未验证",
-      "injection": "待证",
-      "injection_proven": false,
-      "method": "在投影输出处验证非有限值传播，区别于内部溢出",
-      "next": "在投影输出处验证非有限值传播，区别于内部溢出",
-      "position": "内部累加值及输出",
-      "recovery": "未验证",
-      "recovery_proven": false,
+      "gap": "输出代理，未证明 GEMM 内部溢出",
+      "inference": "文字变化",
+      "injection": "双 rank 写入和读取通过",
+      "injection_proven": true,
+      "method": "实际词表投影输出置 Inf，核对聚合后对应列",
+      "next": "核对实际内核中间值与原始故障条件",
+      "position": "language_model.lm_head",
+      "recovery": "清除后空闲，4 token 一致",
+      "recovery_proven": true,
       "resource_state": {
         "b3.row23.nonfinite_projection": "NO_MATCHER"
       },
@@ -903,23 +911,24 @@
     {
       "a3": "无现场回执",
       "answer_changed": false,
-      "applicability": "需核实",
-      "blue": "尚无闭环证据",
-      "conclusion": null,
-      "conformance": "未验证",
+      "applicability": "TP2 真实权重文本",
+      "blue": "首个因果行复算分母，归一化后接入门控",
+      "conclusion": "限定范围实现",
+      "conformance": "验证首行等效重放，融合算子内部未改动",
       "evidence": [
-        "q4-scope17.md"
+        "q4-scope17.md",
+        "dcat-blue-1214-q4-qspec-r1-review.json"
       ],
       "fault": "attention softmax 分母重放错误",
-      "gap": "直接重复 softmax 分母贡献比缩放输出更贴近原故障",
-      "inference": "未验证",
-      "injection": "待证",
-      "injection_proven": false,
-      "method": "核对 softmax 内部归一化分母及重放位置",
-      "next": "核对 softmax 内部归一化分母及重放位置",
-      "position": "内部归一化分母状态",
-      "recovery": "未验证",
-      "recovery_proven": false,
+      "gap": "验证首行等效重放，融合算子内部未改动",
+      "inference": "文字未证实变化",
+      "injection": "双 rank 写入和读取通过",
+      "injection_proven": true,
+      "method": "重算首个因果行并重放一次分母贡献，核对门控读取",
+      "next": "核对实际内核中间值与原始故障条件",
+      "position": "language_model.model.layers.3.self_attn",
+      "recovery": "清除后空闲，4 token 一致",
+      "recovery_proven": true,
       "resource_state": {
         "b3.row28.attention_denominator_proxy": "NO_MATCHER"
       },
