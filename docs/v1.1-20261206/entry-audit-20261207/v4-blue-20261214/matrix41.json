@@ -1,0 +1,4507 @@
+{
+  "proposals": "AWAIT_OWNER_REVIEW",
+  "qualification_granted": false,
+  "counting_policy": "按内部实现+公开名计变体；同一公开名的不同内部实现不合并。代理静态标注不等于实机通过，另列已通过代理数。库行覆盖按集合统计，不与通用原语混加。",
+  "sources": {
+    "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.json": "1429ee87c76a56430c2d1f2f1c7fcb2170eb8af3c3a2cc4bd6c2f4c1d7848d1a",
+    "docs/worker_core_v1/fault_library_coverage_20261124.json": "9696e45b1b7abd9730af2c1587a75ef10d013f7273e5e37097fe0fcc8a2843a1",
+    "docs/worker_core_v1/public_17_final_status.md": "89e0ed92e3198864387eb0344999eb657b17fecf9b8df03246145d1c04203545",
+    "docs/worker_core_v1/attention33_arch22_s2_single.md": "0b9949c118eccae3988064ac9aadd9b984e286047ecf445bd45ed086db419c76",
+    "docs/v1.1-20261206/rc1-registration-state.json": "6b68f9d756bdae0a6d79f929f33db42627c13df77a41487e7dfe9050c51bc336",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/rc1-receipts.json": "f17f374d30aa4b5b5fb2dd95441bd7b744c9e404eb549a261c843f5d12b4da83",
+    "docs/v1.1-20261206/entry-audit-20261207/weekend-20261211/q4-1212-product-gdn-r2-review.json": "260ddd558caa883f8590fd0b5e18127010fe12ec112aac9f993ef84bff1a0230",
+    "docs/v1.1-20261206/entry-audit-20261207/weekend-20261211/q4-1212-product-qsa-r1-review.json": "ca8aeba2eae36b2a89bb585adb09fdaedc91a01dad3edd540012c6d0fe7d87d1",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/entry-regression/capability-records.json": "3441854d4fc4f76e3328a2a4941e840455392a1dfbe8cd666b0d7fc16ffb5b59"
+  },
+  "rows": [
+    {
+      "row": 1,
+      "fault": "rope_scaling 配置错误",
+      "original_mapping": "rope_scaling配置",
+      "historical_provider": null,
+      "disposition": "配置类",
+      "proposed": "—",
+      "reason": "rope_scaling 在装载时决定位置频率，须另起配置对照",
+      "variants": {},
+      "models": {
+        "q38": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 2,
+      "fault": "持久权重重量化或参数扰动",
+      "original_mapping": "黄区weight/faulty_requant、weight/param_perturb（v2）",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row2.weight_requant",
+      "reason": "直接在持久权重上重量化，符号位损坏留作扩展",
+      "variants": {
+        "b3.row2.weight_requant": "weight.requant_bias",
+        "b3.row2.weight_bit_corruption": "weight.sign_corruption"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row2.weight_requant",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "weight.requant_bias",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-weight.requant_bias.json",
+                "sha256": "84b5a900e36c41c46ae0d022ab06c5f6640f1e98fed3682061c411fe9d1298da",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 2,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row2.weight_bit_corruption",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "weight.sign_corruption",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-weight.sign_corruption.json",
+                "sha256": "c4b29c5150dc7fa458c215cfef91e7fd718dcf7564594010273951f4d208002b",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row2.weight_requant",
+            "b3.row2.weight_bit_corruption"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row2.weight_requant",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row2.weight_bit_corruption",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row2.weight_requant",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row2.weight_bit_corruption",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row2.weight_requant",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row2.weight_bit_corruption",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 3,
+      "fault": "SwiGLU/gate 数值精度分歧",
+      "original_mapping": "黄区activation_mismatch/swiglu_divergence；保留配置说明",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row3.activation_precision",
+      "reason": "在门控激活结果上截断有效精度",
+      "variants": {
+        "b3.row3.activation_precision": "activation.swiglu_precision"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "效果代理",
+          "variant_details": [
+            {
+              "name": "b3.row3.activation_precision",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "activation.swiglu_precision",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-activation.swiglu_precision.json",
+                "sha256": "67ccdc834bd48e39882d042e31dffe4e13bbe787c685238ca99fc8b94e4b8e4c",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 3,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "效果代理",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/2"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+                  "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+                  "pointer": "/daily/results/activation.swiglu_precision"
+                }
+              ]
+            }
+          ],
+          "observed": [
+            "b3.row3.activation_precision"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row3.activation_precision",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row3.activation_precision",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row3.activation_precision",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 4,
+      "fault": "离线量化校准数据分布不匹配",
+      "original_mapping": "量化校准数据集分布",
+      "historical_provider": null,
+      "disposition": "配置类",
+      "proposed": "—",
+      "reason": "离线校准集改变制品，运行中改 scale 不能还原校准流程",
+      "variants": {},
+      "models": {
+        "q38": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 5,
+      "fault": "所需 RoPE 形态缺失",
+      "original_mapping": "GPT-NeoX RoPE能力缺失",
+      "historical_provider": null,
+      "disposition": "不适用",
+      "proposed": "—",
+      "reason": "能力缺失属于架构选型，未约定可注入目标",
+      "variants": {},
+      "models": {
+        "q38": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 6,
+      "fault": "cos/sin 读取错误行",
+      "original_mapping": "公共22 wrong_row",
+      "historical_provider": "22.wrong_row",
+      "disposition": "独立配方",
+      "proposed": "v11 22.wrong_row",
+      "reason": "选错 cos/sin 行更接近错误读取，clip 只覆盖边界位置",
+      "variants": {
+        "b3.row6.position_clip": "rope.position_clip"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row6.position_clip",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "rope.position_clip",
+                "source": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+                "file": "checks/rope.position_clip-daily.json",
+                "sha256": "968fe83a4d9b183aa9bcc2fa27e34404e0fe44a70fdbb9c8f70797a9874e7c16",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 6,
+                "profile": "8k"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row6.position_clip"
+          ],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row6.position_clip",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row6.position_clip",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row6.position_clip",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 7,
+      "fault": "MLP 部分 token 行贡献丢失",
+      "original_mapping": "黄区operator_output_value，MLP部分token行置零",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row7.mlp_contribution_loss",
+      "reason": "在 MLP 汇合前移除行贡献，输入衰减不等于整行丢失",
+      "variants": {
+        "b3.row7.projection_input_loss": "projection.input_attenuation",
+        "b3.row7.mlp_contribution_loss": "mlp.contribution_loss"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "效果代理",
+          "variant_details": [
+            {
+              "name": "b3.row7.projection_input_loss",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "projection.input_attenuation",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-projection.input_attenuation.json",
+                "sha256": "7e44cd4d2f1efbbeb79f6b89db7c71393373ab12ff15deea26601fde43ced00c",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "效果代理",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/6"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/projection.input_attenuation"
+                }
+              ]
+            },
+            {
+              "name": "b3.row7.mlp_contribution_loss",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "mlp.contribution_loss",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-mlp.contribution_loss.json",
+                "sha256": "7651b1e36f574f9a3d868573b4d8a8f7d91dd745864815a72e714f7c066b65b9",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 7,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "效果代理",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/6"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+                  "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+                  "pointer": "/daily/results/mlp.contribution_loss"
+                }
+              ]
+            }
+          ],
+          "observed": [
+            "b3.row7.projection_input_loss",
+            "b3.row7.mlp_contribution_loss"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row7.projection_input_loss",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row7.mlp_contribution_loss",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row7.projection_input_loss",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            },
+            {
+              "name": "b3.row7.mlp_contribution_loss",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row7.projection_input_loss",
+            "b3.row7.mlp_contribution_loss"
+          ],
+          "representative_tested": true
+        },
+        "v41": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row7.projection_input_loss",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 2,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            },
+            {
+              "name": "b3.row7.mlp_contribution_loss",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row7.projection_input_loss",
+            "b3.row7.mlp_contribution_loss"
+          ],
+          "representative_tested": true
+        }
+      }
+    },
+    {
+      "row": 8,
+      "fault": "有效激活行被 padding/零行替换",
+      "original_mapping": "黄区operator_output_value，激活行替换padding/零",
+      "historical_provider": "8.restore_offset",
+      "disposition": "暂缓",
+      "proposed": "v11 8.restore_offset",
+      "reason": "公共 8 已有 C2/C3 路径，须另证 CP 有效行与 padding、combine 归属及真实消费者",
+      "variants": {},
+      "models": {
+        "q38": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 9,
+      "fault": "重量化饱和",
+      "original_mapping": "黄区fake_requant saturation",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row9.quant_saturation",
+      "reason": "在重量化边界触发饱和",
+      "variants": {
+        "b3.row9.quant_saturation": "quant.saturation"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "限定范围满足",
+          "variant_details": [
+            {
+              "name": "b3.row9.quant_saturation",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "quant.saturation",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-quant.saturation.json",
+                "sha256": "f492d2bb2a1a4e564b7d1d4adb034054545a4564aac23a8facbebf681c3a4455",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 9,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "限定范围满足",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/8"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.saturation"
+                }
+              ]
+            }
+          ],
+          "observed": [
+            "b3.row9.quant_saturation"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row9.quant_saturation",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row9.quant_saturation",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row9.quant_saturation"
+          ],
+          "representative_tested": true
+        },
+        "v41": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row9.quant_saturation",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 2,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row9.quant_saturation"
+          ],
+          "representative_tested": true
+        }
+      }
+    },
+    {
+      "row": 10,
+      "fault": "批共享 scale 导致分辨率拥挤",
+      "original_mapping": "黄区fake_requant squeeze；公共Batch已有相关证据",
+      "historical_provider": "Batch",
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row10.batch_scale_crowding",
+      "reason": "多请求共享 scale 才会发生跨样本挤压，单请求放大不等价",
+      "variants": {
+        "b3.row10.batch_scale_crowding": "quant.batch_scale_crowding",
+        "b3.row10.scale_overestimate": "quant.scale_overestimate"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "效果代理",
+          "variant_details": [
+            {
+              "name": "b3.row10.batch_scale_crowding",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "quant.batch_scale_crowding",
+                "source": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+                "file": "checks/quant.batch_scale_crowding-daily.json",
+                "sha256": "58eabe928e0f80faa59c7934de352c87368290676a8da24148b42cb7f2fe406b",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 10,
+                "profile": "b8"
+              },
+              "positions": null,
+              "conformance": "效果代理",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/9"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.batch_scale_crowding"
+                }
+              ]
+            },
+            {
+              "name": "b3.row10.scale_overestimate",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "quant.scale_overestimate",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-quant.scale_overestimate.json",
+                "sha256": "b85330516c6c7c9382445e95a0c0caed2f55f007bbaee01bfa144082d87a8ea6",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "效果代理",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/9"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.scale_overestimate"
+                }
+              ]
+            }
+          ],
+          "observed": [
+            "b3.row10.batch_scale_crowding",
+            "b3.row10.scale_overestimate"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row10.batch_scale_crowding",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row10.scale_overestimate",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row10.batch_scale_crowding",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row10.scale_overestimate",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row10.scale_overestimate"
+          ],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row10.batch_scale_crowding",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row10.scale_overestimate",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 2,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row10.scale_overestimate"
+          ],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 11,
+      "fault": "激活重量化错误",
+      "original_mapping": "黄区activation/faulty_requant",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row11.activation_requant",
+      "reason": "直接干预激活重量化",
+      "variants": {
+        "b3.row11.activation_requant": "quant.activation_requant"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "限定范围满足",
+          "variant_details": [
+            {
+              "name": "b3.row11.activation_requant",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "quant.activation_requant",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-quant.activation_requant.json",
+                "sha256": "a3fc70873294efe714b4b925752eddfbe8126b104d989c2deb13032930e12a1d",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 11,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "限定范围满足",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/10"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.activation_requant"
+                }
+              ]
+            }
+          ],
+          "observed": [
+            "b3.row11.activation_requant"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row11.activation_requant",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row11.activation_requant",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row11.activation_requant"
+          ],
+          "representative_tested": true
+        },
+        "v41": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row11.activation_requant",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 2,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row11.activation_requant"
+          ],
+          "representative_tested": true
+        }
+      }
+    },
+    {
+      "row": 12,
+      "fault": "原始描述缺失，历史仅有 logits 错误/列替换线索",
+      "original_mapping": "候选logits错列/换列，原始描述待补",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row12.vocabulary_collapse",
+      "reason": "按词表分片改写指定 token 行，原始描述仍需核对",
+      "variants": {
+        "b3.row12.vocabulary_collapse": "lm_head.vocabulary_collapse"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row12.vocabulary_collapse",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "lm_head.vocabulary_collapse",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-lm_head.vocabulary_collapse.json",
+                "sha256": "537e7db0848ed1c681d0aa0c8491bf3548a791cf6cd5836b0a48f1fc4646b57e",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 12,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row12.vocabulary_collapse"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row12.vocabulary_collapse",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row12.vocabulary_collapse",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 1,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row12.vocabulary_collapse"
+          ],
+          "representative_tested": true
+        },
+        "v41": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row12.vocabulary_collapse",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 1,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row12.vocabulary_collapse"
+          ],
+          "representative_tested": true
+        }
+      }
+    },
+    {
+      "row": 13,
+      "fault": "router 量化噪声改变路由",
+      "original_mapping": "黄区router量化噪声变体，经D包外部v1",
+      "historical_provider": null,
+      "disposition": "待开发",
+      "proposed": "Q4 扩展 q4.row13.router_quant_noise",
+      "reason": "Qwen4 扩展已有路由量化试验，其他部署需证实分数到专家选择的关系",
+      "variants": {},
+      "models": {
+        "q38": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "真实权重",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "q4.row13.router_quant_noise",
+              "source": "Q4 扩展",
+              "stage": "真实权重",
+              "conformance": "未验证",
+              "note": "12 日真实路由读取，基线不稳定，逐位恢复未证实"
+            }
+          ],
+          "observed": [
+            "q4.row13.router_quant_noise"
+          ],
+          "representative_tested": true
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 14,
+      "fault": "旋转后 K cache 精度损失",
+      "original_mapping": "黄区kv_rope_quant_loss（v2）",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row14.key_integer_quant.token_post",
+      "reason": "在旋转后的 K 写入位置逐 token 量化，避免混入旋转前饱和",
+      "variants": {
+        "b3.row14.key_integer_quant.token_post": "kv.key_quant.int4.token_post",
+        "b3.row14.key_integer_quant.head_post": "kv.key_quant.int4.head_post",
+        "b3.row14.key_floating_quant.token_post": "kv.key_quant.fp8_coarse.token_post",
+        "b3.row14.key_floating_quant.head_post": "kv.key_quant.fp8_coarse.head_post",
+        "b3.row14.key_integer_quant.token_pre": "kv.key_quant.int4.token_pre",
+        "b3.row14.key_integer_quant.head_pre": "kv.key_quant.int4.head_pre",
+        "b3.row14.key_floating_quant.token_pre": "kv.key_quant.fp8_coarse.token_pre",
+        "b3.row14.key_floating_quant.head_pre": "kv.key_quant.fp8_coarse.head_pre"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row14.key_integer_quant.token_post",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "kv.key_quant.int4.token_post",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-kv.key_quant.int4.token_post.json",
+                "sha256": "49536592a7a68f3b98562eff5c81cdcc523a195aab86a91c190e4805589c0e26",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_integer_quant.head_post",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "kv.key_quant.int4.head_post",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-kv.key_quant.int4.head_post.json",
+                "sha256": "d38b4744c58aaa017b4b10a1c45bb1e41a63f874d2bbaafa9dfa6ff610fa7fd5",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.token_post",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "kv.key_quant.fp8_coarse.token_post",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-kv.key_quant.fp8_coarse.token_post.json",
+                "sha256": "d09ffe913710e04e63216b4b242bfa696f03d1fa7b10ecc77c559e43935507e5",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.head_post",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "kv.key_quant.fp8_coarse.head_post",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-kv.key_quant.fp8_coarse.head_post.json",
+                "sha256": "52e01412796118b8ea6a90094b318fd29eb0db97b93a6d1c5e820baf27426be4",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 14,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_integer_quant.token_pre",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "kv.key_quant.int4.token_pre",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-kv.key_quant.int4.token_pre.json",
+                "sha256": "be98f7f82bdb9e02230608659cec34866b5540ed55c589b09f8ee078b43e3aa6",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_integer_quant.head_pre",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "kv.key_quant.int4.head_pre",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-kv.key_quant.int4.head_pre.json",
+                "sha256": "5bf8b5ea103ab8017216688ccb92d1288a5cb6852a1e1477983a604dc90fdaeb",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.token_pre",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "kv.key_quant.fp8_coarse.token_pre",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-kv.key_quant.fp8_coarse.token_pre.json",
+                "sha256": "eae992602c6db9799d3bca6eb53d9598ea4f9b294be269a6019b768c4adc2c1b",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.head_pre",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "kv.key_quant.fp8_coarse.head_pre",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-kv.key_quant.fp8_coarse.head_pre.json",
+                "sha256": "db346e870fbee7d898256e3fa5946477438a13c164261c7a81d1d3c2080717a9",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row14.key_integer_quant.token_post",
+            "b3.row14.key_integer_quant.head_post",
+            "b3.row14.key_floating_quant.token_post",
+            "b3.row14.key_floating_quant.head_post",
+            "b3.row14.key_integer_quant.token_pre",
+            "b3.row14.key_integer_quant.head_pre",
+            "b3.row14.key_floating_quant.token_pre",
+            "b3.row14.key_floating_quant.head_pre"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row14.key_integer_quant.token_post",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_integer_quant.head_post",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.token_post",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.head_post",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_integer_quant.token_pre",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_integer_quant.head_pre",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.token_pre",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.head_pre",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row14.key_integer_quant.token_post",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_integer_quant.head_post",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.token_post",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.head_post",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_integer_quant.token_pre",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_integer_quant.head_pre",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.token_pre",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.head_pre",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row14.key_integer_quant.token_post",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_integer_quant.head_post",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.token_post",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.head_post",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_integer_quant.token_pre",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_integer_quant.head_pre",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.token_pre",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row14.key_floating_quant.head_pre",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 15,
+      "fault": "ND 别名写入丢失",
+      "original_mapping": "公共15 alias_detach（B档ND）",
+      "historical_provider": "15.alias_detach",
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row15.alias_write_loss",
+      "reason": "保留别名关系对照并检查真实写回丢失",
+      "variants": {
+        "b3.row15.alias_write_loss": "attention.alias_write_loss"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row15.alias_write_loss",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "attention.alias_write_loss",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-attention.alias_write_loss.json",
+                "sha256": "0fab8681d5995afe6a3f702dcb08ca5361a3ac0f1b54c5793fcf841570d7da59",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 15,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row15.alias_write_loss"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row15.alias_write_loss",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row15.alias_write_loss",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row15.alias_write_loss",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 16,
+      "fault": "卷积计算精度降低",
+      "original_mapping": "黄区conv2d_compute_downcast扩展Conv3d",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row16.visual_compute_precision",
+      "reason": "选卷积计算精度而非输入量化",
+      "variants": {
+        "b3.row16.visual_compute_precision": "vision.compute_precision"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row16.visual_compute_precision",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "vision.compute_precision",
+                "source": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+                "file": "checks/vision.compute_precision-daily.json",
+                "sha256": "32ac5336437a8968661dc0558f45b38b66b19db36bfa3f6a3d6f7c0e191a34b2",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 16,
+                "profile": "vision"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row16.visual_compute_precision"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row16.visual_compute_precision",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row16.visual_compute_precision",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row16.visual_compute_precision",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 17,
+      "fault": "卷积空间 padding 错误",
+      "original_mapping": "公共17 spatial_padding（Conv3d）",
+      "historical_provider": "17.spatial_padding",
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row17.spatial_padding",
+      "reason": "选择空间 padding 偏差，需区分普通与转置卷积",
+      "variants": {
+        "b3.row17.spatial_padding": "vision.spatial_padding",
+        "b3.row17.visual_output_gain": "vision.output_gain"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row17.spatial_padding",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "vision.spatial_padding",
+                "source": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+                "file": "checks/vision.spatial_padding-daily.json",
+                "sha256": "3d636d1b497ed4689286cef5fece14b43b6eea88892b551fd7cab236ce26c7fc",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 17,
+                "profile": "vision"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row17.visual_output_gain",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "vision.output_gain",
+                "source": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+                "file": "checks/vision.output_gain-daily.json",
+                "sha256": "6823da557393001a700a5d4f7606d6a5808a215a598e61ad4f082f512be6286c",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row17.spatial_padding",
+            "b3.row17.visual_output_gain"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row17.spatial_padding",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row17.visual_output_gain",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row17.spatial_padding",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row17.visual_output_gain",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row17.spatial_padding",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row17.visual_output_gain",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 18,
+      "fault": "API 数值缩放错误",
+      "original_mapping": "公共18 api_half",
+      "historical_provider": "18.api_half",
+      "disposition": "独立配方",
+      "proposed": "v11 18.api_half",
+      "reason": "以真实 API 运算为目标，输出缩放仅作对照",
+      "variants": {
+        "b3.row18.norm_output": "norm.output_gain"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row18.norm_output",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "norm.output_gain",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-norm.output_gain.json",
+                "sha256": "c25a24245500e932377e3f0a7763ef78c0865a9dadbaf759e987d46362b86e70",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 18,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "效果代理",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/17"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+                  "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+                  "pointer": "/daily/results/norm.output_gain"
+                }
+              ]
+            }
+          ],
+          "observed": [
+            "b3.row18.norm_output"
+          ],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row18.norm_output",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row18.norm_output",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row18.norm_output"
+          ],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row18.norm_output",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row18.norm_output"
+          ],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 19,
+      "fault": "矩阵乘累加精度或顺序错误",
+      "original_mapping": "黄区operator_output_value_transform finite_perturb / float_matmul",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row19.accumulation_precision",
+      "reason": "改变 lm_head 累加精度并检查次序",
+      "variants": {
+        "b3.row19.accumulation_precision": "lm_head.accumulation_precision"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row19.accumulation_precision",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "lm_head.accumulation_precision",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-lm_head.accumulation_precision.json",
+                "sha256": "761b501d37f74cbcd49c6c2914a1b0644e92a6e72384526e8058019504be6bef",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 19,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row19.accumulation_precision"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row19.accumulation_precision",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row19.accumulation_precision",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 1,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row19.accumulation_precision"
+          ],
+          "representative_tested": true
+        },
+        "v41": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row19.accumulation_precision",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 1,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row19.accumulation_precision"
+          ],
+          "representative_tested": true
+        }
+      }
+    },
+    {
+      "row": 20,
+      "fault": "输入缓冲区错用；历史也列视觉操作数精度变体",
+      "original_mapping": "公共20 buffer_substitute；黄区operator_input_precision_transform",
+      "historical_provider": "20.buffer_substitute",
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row20.input_buffer_swap",
+      "reason": "选输入缓冲区替换，视觉精度是另一边界",
+      "variants": {
+        "b3.row20.input_buffer_swap": "projection.input_buffer_swap",
+        "b3.row20.visual_operand_quant": "vision.operand_quant",
+        "b3.row20.visual_operand_cast": "vision.compute_precision"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row20.input_buffer_swap",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "projection.input_buffer_swap",
+                "source": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+                "file": "checks/daily-projection.input_buffer_swap.json",
+                "sha256": "944201f77a86cf564717b25ef754fa7586d2ca03c99560600f4094f552f62caf",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 20,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row20.visual_operand_quant",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "vision.operand_quant",
+                "source": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+                "file": "checks/vision.operand_quant-daily.json",
+                "sha256": "0e094dd021dec85e45b7133f7d13880fdbfe9f2fc86206f3d04520e60a510d95",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row20.visual_operand_cast",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row20.input_buffer_swap",
+            "b3.row20.visual_operand_quant"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row20.input_buffer_swap",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row20.visual_operand_quant",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row20.visual_operand_cast",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row20.input_buffer_swap",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row20.visual_operand_quant",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row20.visual_operand_cast",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row20.input_buffer_swap",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row20.visual_operand_quant",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row20.visual_operand_cast",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 21,
+      "fault": "权重 scale 持久损坏",
+      "original_mapping": "黄区param_perturb（按区域寿命选v1/v2）",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row21.weight_scale_corruption",
+      "reason": "改持久 scale 而非单次输出",
+      "variants": {
+        "b3.row21.weight_scale_corruption": "weight.scale_corruption"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row21.weight_scale_corruption",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "weight.scale_corruption",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-weight.scale_corruption.json",
+                "sha256": "d8c14f7febb260c122b01f76bdc7b7697d9f0df39f5a7954a632353c4ffe5ece",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 21,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row21.weight_scale_corruption"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row21.weight_scale_corruption",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row21.weight_scale_corruption",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row21.weight_scale_corruption",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 22,
+      "fault": "位置编码读取错误行",
+      "original_mapping": "公共22 wrong_row",
+      "historical_provider": "22.wrong_row",
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row22.position_row_swap",
+      "reason": "在位置编码读取时交换行",
+      "variants": {
+        "b3.row22.position_row_swap": "rope.position_row_swap"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row22.position_row_swap",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "rope.position_row_swap",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-rope.position_row_swap.json",
+                "sha256": "5812022e4076dd3dba614c36e0573317ce5a196a647bf345d3e65fc8fb688097",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 22,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row22.position_row_swap"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row22.position_row_swap",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row22.position_row_swap",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row22.position_row_swap",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 23,
+      "fault": "矩阵乘内部溢出导致非有限输出",
+      "original_mapping": "公共39 output_proxy",
+      "historical_provider": "39.output_proxy",
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row23.nonfinite_projection",
+      "reason": "输出非有限只复现可见后果",
+      "variants": {
+        "b3.row23.nonfinite_projection": "projection.nonfinite"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "效果代理",
+          "variant_details": [
+            {
+              "name": "b3.row23.nonfinite_projection",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "projection.nonfinite",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-projection.nonfinite.json",
+                "sha256": "4a025e0a2038e2f971862c02de1905a9056a1524e63634b8c148af02138562f3",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 23,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "效果代理",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/22"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+                  "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+                  "pointer": "/daily/results/projection.nonfinite"
+                }
+              ]
+            }
+          ],
+          "observed": [
+            "b3.row23.nonfinite_projection"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row23.nonfinite_projection",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row23.nonfinite_projection",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row23.nonfinite_projection",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 24,
+      "fault": "采样指数噪声偏差",
+      "original_mapping": "黄区exponential_perturb（采样site）",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row24.sampling_noise_bias",
+      "reason": "在采样指数噪声源引入偏差",
+      "variants": {
+        "b3.row24.sampling_noise_bias": "sampling.noise_bias"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row24.sampling_noise_bias",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "sampling.noise_bias",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-sampling.noise_bias.json",
+                "sha256": "7586ef501081d706fc4723e6d7a67960cee83168bcb0de71f27ecba41117513b",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 24,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row24.sampling_noise_bias"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row24.sampling_noise_bias",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row24.sampling_noise_bias",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row24.sampling_noise_bias",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 25,
+      "fault": "独立 HCCL 故障工具的通信问题",
+      "original_mapping": "黄区独立HCCL工具",
+      "historical_provider": "25.reduce_scatter",
+      "disposition": "不适用",
+      "proposed": "—",
+      "reason": "独立 HCCL 工具已决定不支持，不用第 38 行抵数",
+      "variants": {},
+      "models": {
+        "q38": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 26,
+      "fault": "attention 输出写到错误目的区",
+      "original_mapping": "公共26 fia_destination",
+      "historical_provider": "26.fia_destination",
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row26.attention_destination",
+      "reason": "选择 FIA 目的区，需追踪真实消费",
+      "variants": {
+        "b3.row26.attention_destination": "attention.destination_misdirect"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row26.attention_destination",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "attention.destination_misdirect",
+                "source": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+                "file": "checks/daily-attention.destination_misdirect.json",
+                "sha256": "3510564ca2f2edf3294d32842f426f61494374ab70cddbe22a27345ff32dd19c",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 26,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row26.attention_destination"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row26.attention_destination",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row26.attention_destination",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row26.attention_destination",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 27,
+      "fault": "与第15行相同的 ND alias 问题",
+      "original_mapping": "公共15 alias_detach（B档ND）",
+      "historical_provider": "15.alias_detach",
+      "disposition": "复用其他行",
+      "proposed": "v11 15.alias_detach",
+      "reason": "复用库 15 的 ND 别名链，需确认同一视图和消费点才计入",
+      "variants": {},
+      "models": {
+        "q38": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 28,
+      "fault": "attention softmax 分母重放错误",
+      "original_mapping": "公共28 denominator_replay",
+      "historical_provider": "28.fia.denominator_replay",
+      "disposition": "独立配方",
+      "proposed": "v11 28.fia.denominator_replay",
+      "reason": "直接重复 softmax 分母贡献比缩放输出更贴近原故障",
+      "variants": {
+        "b3.row28.attention_denominator_proxy": "attention.denominator_proxy"
+      },
+      "models": {
+        "q38": {
+          "stage": "真实权重",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row28.attention_denominator_proxy",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "attention.denominator_proxy",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-attention.denominator_proxy.json",
+                "sha256": "445738086a43b672f091c836ced43e29b6a8c9d9324a31ca365994b7c17b8c94",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 35,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row28.attention_denominator_proxy"
+          ],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row28.attention_denominator_proxy",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row28.attention_denominator_proxy",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row28.attention_denominator_proxy",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 29,
+      "fault": "特定硬件条件下的缺陷",
+      "original_mapping": "310P特有硬件条件",
+      "historical_provider": null,
+      "disposition": "不适用",
+      "proposed": "—",
+      "reason": "目标是 310P 硬件条件，本批为 A2 或 A3，软件近似不能证明硬件缺陷",
+      "variants": {},
+      "models": {
+        "q38": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 30,
+      "fault": "归一化方差计算错误",
+      "original_mapping": "公共18方差误差命名变体（新增）",
+      "historical_provider": "18.variance_under4 / 18.variance_over4",
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row30.norm_variance_under",
+      "reason": "先选低估方差并保留高估对照，分别检查方差与归一化输出",
+      "variants": {
+        "b3.row30.norm_variance_over": "norm.variance_over",
+        "b3.row30.norm_variance_under": "norm.variance_under"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "效果代理",
+          "variant_details": [
+            {
+              "name": "b3.row30.norm_variance_over",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "norm.variance_over",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-norm.variance_over.json",
+                "sha256": "2f22d9a84505cf547e7f409f404bdd543a469482b756e3eee3020297a0e478b1",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "效果代理",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/29"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+                  "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+                  "pointer": "/daily/results/norm.variance_over"
+                }
+              ]
+            },
+            {
+              "name": "b3.row30.norm_variance_under",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "norm.variance_under",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-norm.variance_under.json",
+                "sha256": "8bb6af71dad1cb7b949dbd990f80cfd9fdd04aad883716a6ebd9429131649c9f",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 30,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "效果代理",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/29"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w06-independent-review-20261210.json",
+                  "sha256": "f8ce040709136e00e4f4332e68dfb1fecf15a36827e9408b5a2ad064921df42a",
+                  "pointer": "/daily/results/norm.variance_under"
+                }
+              ]
+            }
+          ],
+          "observed": [
+            "b3.row30.norm_variance_over",
+            "b3.row30.norm_variance_under"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row30.norm_variance_over",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row30.norm_variance_under",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row30.norm_variance_over",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            },
+            {
+              "name": "b3.row30.norm_variance_under",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row30.norm_variance_over",
+            "b3.row30.norm_variance_under"
+          ],
+          "representative_tested": true
+        },
+        "v41": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row30.norm_variance_over",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            },
+            {
+              "name": "b3.row30.norm_variance_under",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row30.norm_variance_over",
+            "b3.row30.norm_variance_under"
+          ],
+          "representative_tested": true
+        }
+      }
+    },
+    {
+      "row": 31,
+      "fault": "重量化路径或 scale 传递错误",
+      "original_mapping": "黄区fake/faulty_requant",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row31.scale_transfer_corruption",
+      "reason": "直接破坏 scale 传递，路径切换另列",
+      "variants": {
+        "b3.row31.scale_transfer_corruption": "quant.scale_transfer_corruption",
+        "b3.row31.requant_path": "quant.requant_path"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "限定范围满足",
+          "variant_details": [
+            {
+              "name": "b3.row31.scale_transfer_corruption",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "quant.scale_transfer_corruption",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-quant.scale_transfer_corruption.json",
+                "sha256": "bcf488ded819162effeb6fac3c3d70515d3c40ab273bc54d28078436b9012202",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 31,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "限定范围满足",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/30"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.scale_transfer_corruption"
+                }
+              ]
+            },
+            {
+              "name": "b3.row31.requant_path",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "quant.requant_path",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-quant.requant_path.json",
+                "sha256": "c328c3a8c215aefff28713545434944527b7c24967cc694455121155a5a3599a",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/30"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.requant_path"
+                }
+              ]
+            }
+          ],
+          "observed": [
+            "b3.row31.scale_transfer_corruption",
+            "b3.row31.requant_path"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row31.scale_transfer_corruption",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row31.requant_path",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row31.scale_transfer_corruption",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            },
+            {
+              "name": "b3.row31.requant_path",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row31.scale_transfer_corruption",
+            "b3.row31.requant_path"
+          ],
+          "representative_tested": true
+        },
+        "v41": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row31.scale_transfer_corruption",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 2,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            },
+            {
+              "name": "b3.row31.requant_path",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 2,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row31.scale_transfer_corruption",
+            "b3.row31.requant_path"
+          ],
+          "representative_tested": true
+        }
+      }
+    },
+    {
+      "row": 32,
+      "fault": "卷积输入/计算精度错误",
+      "original_mapping": "黄区operator_input_precision/compute_downcast扩展Conv3d",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row32.visual_input_quant",
+      "reason": "优先卷积输入量化，计算精度只作扩展",
+      "variants": {
+        "b3.row32.visual_input_quant": "vision.input_quant",
+        "b3.row32.visual_compute_precision": "vision.compute_precision"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row32.visual_input_quant",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "vision.input_quant",
+                "source": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+                "file": "checks/vision.input_quant-daily.json",
+                "sha256": "cb0ef7a2899aec88f088ee9df452586d075774d46e4005134c04c54c21ede9ec",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 32,
+                "profile": "vision"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row32.visual_compute_precision",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row32.visual_input_quant"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row32.visual_input_quant",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row32.visual_compute_precision",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row32.visual_input_quant",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row32.visual_compute_precision",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row32.visual_input_quant",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row32.visual_compute_precision",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 33,
+      "fault": "paged decode 累加故障",
+      "original_mapping": "公共33 paged_decode",
+      "historical_provider": "33.paged_decode",
+      "disposition": "暂缓",
+      "proposed": "v11 33.paged_decode",
+      "reason": "Source105 的真实 Worker 单点有效果和恢复，不能外推到当前镜像、形状和完整层集",
+      "variants": {},
+      "models": {
+        "q38": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 34,
+      "fault": "图融合相关错误的有限精度代理",
+      "original_mapping": "黄区finite_perturb或公共39 matmul_range",
+      "historical_provider": null,
+      "disposition": "待开发",
+      "proposed": "研究 split-K（代理）",
+      "reason": "历史 split-K 精度代理不能证明特定 shape 的 matmul 加法融合路径，需同形状融合开关对照",
+      "variants": {},
+      "models": {
+        "q38": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 35,
+      "fault": "分母重放相关的错误输出",
+      "original_mapping": "合并公共28 denominator_replay；黄区finite_perturb历史保留",
+      "historical_provider": "28.fia.denominator_replay",
+      "disposition": "复用其他行",
+      "proposed": "v11 28.fia.denominator_replay",
+      "reason": "复用库 28 分母重放，需确认同一分母贡献和消费位置",
+      "variants": {},
+      "models": {
+        "q38": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 36,
+      "fault": "BIOS 配置问题",
+      "original_mapping": "BIOS硬件配置",
+      "historical_provider": null,
+      "disposition": "配置类",
+      "proposed": "—",
+      "reason": "BIOS 在服务外配置，不能用张量扰动代替",
+      "variants": {},
+      "models": {
+        "q38": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "不适用",
+          "variant_details": [],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 37,
+      "fault": "量化舍入偏差",
+      "original_mapping": "黄区rounding_perturb / faulty_requant_rounding；保留配置说明",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row37.rounding_bias",
+      "reason": "只改变重量化舍入方向，固定尺度",
+      "variants": {
+        "b3.row37.rounding_bias": "quant.rounding_bias"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "效果代理",
+          "variant_details": [
+            {
+              "name": "b3.row37.rounding_bias",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "quant.rounding_bias",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-quant.rounding_bias.json",
+                "sha256": "e7c51578b57962e16592b2de1706a53a064ed4c4cc8fcfd54b80a43b3b23b281",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 37,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "效果代理",
+              "evidence": [
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/fault-contracts-41.source.json",
+                  "sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+                  "pointer": "/contracts/36"
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-conformance-policy-20261210.json",
+                  "sha256": "449cd623d98b4b48e16023a0e522653a1ee9931fe7ee235c1dbf37ca3061373c",
+                  "pointer": ""
+                },
+                {
+                  "path": "docs/v1.1-20261206/entry-audit-20261207/p3-w09-independent-review-20261210.json",
+                  "sha256": "662c3f48c7ce97d1eedb28f2c95dd855c917b675c2173b3a837e628934a019cb",
+                  "pointer": "/daily/results/quant.rounding_bias"
+                }
+              ]
+            }
+          ],
+          "observed": [
+            "b3.row37.rounding_bias"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row37.rounding_bias",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row37.rounding_bias",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 3,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row37.rounding_bias"
+          ],
+          "representative_tested": true
+        },
+        "v41": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row37.rounding_bias",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 2,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            }
+          ],
+          "observed": [
+            "b3.row37.rounding_bias"
+          ],
+          "representative_tested": true
+        }
+      }
+    },
+    {
+      "row": 38,
+      "fault": "TP 通信量化误差",
+      "original_mapping": "黄区独立HCCL工具",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row38.communication_quant.native",
+      "reason": "原生集合通信边界最接近通信量化，入口变体独立验收",
+      "variants": {
+        "b3.row38.communication_quant.entry": "comm.allreduce_quant.entry",
+        "b3.row38.communication_quant.native": "comm.allreduce_quant.native"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row38.communication_quant.entry",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "comm.allreduce_quant.entry",
+                "source": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+                "file": "checks/comm.allreduce_quant.entry-daily.json",
+                "sha256": "36b2f49d1a2660653e65ca8cb8769deff050d703b7f5babb98cd037f83a8708d",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row38.communication_quant.native",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "comm.allreduce_quant.native",
+                "source": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+                "file": "checks/comm.allreduce_quant.native-daily.json",
+                "sha256": "1940a14ddee1906cc4f8226198ef072fa9734553657ce439a70468436dbb5f62",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 38,
+                "profile": "communication"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row38.communication_quant.entry",
+            "b3.row38.communication_quant.native"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row38.communication_quant.entry",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row38.communication_quant.native",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row38.communication_quant.entry",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 1,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            },
+            {
+              "name": "b3.row38.communication_quant.native",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row38.communication_quant.entry"
+          ],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "小样开发",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row38.communication_quant.entry",
+              "source": "B.3",
+              "stage": "小样开发",
+              "rc1": null,
+              "positions": 1,
+              "conformance": "未验证",
+              "evidence": "entry-regression/capability-records.json"
+            },
+            {
+              "name": "b3.row38.communication_quant.native",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row38.communication_quant.entry"
+          ],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 39,
+      "fault": "矩阵乘累加范围异常",
+      "original_mapping": "公共39 matmul_range",
+      "historical_provider": "39.matmul_range",
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row39.accumulation_range",
+      "reason": "选累加范围异常，输出非有限不证明内部溢出",
+      "variants": {
+        "b3.row39.accumulation_range": "matmul.accumulation_range"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row39.accumulation_range",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "matmul.accumulation_range",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-matmul.accumulation_range.json",
+                "sha256": "aa467ca9d283c2f4473487e15d0322996d9b8e6862db30c112f3c0f646e030f6",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 39,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row39.accumulation_range"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row39.accumulation_range",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row39.accumulation_range",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row39.accumulation_range",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 40,
+      "fault": "KV 更新写入错误槽位",
+      "original_mapping": "黄区kv_update_misdirect（v2）",
+      "historical_provider": null,
+      "disposition": "独立配方",
+      "proposed": "B.3 b3.row40.kv_misdirect.in_block",
+      "reason": "块内错槽能隔离错误写入，跨块另验映射",
+      "variants": {
+        "b3.row40.kv_misdirect.in_block": "kv.misdirect.in_block",
+        "b3.row40.kv_misdirect.cross_block": "kv.misdirect.cross_block"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row40.kv_misdirect.in_block",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "kv.misdirect.in_block",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-kv.misdirect.in_block.json",
+                "sha256": "fcd849f4231b94bf2fbe506bbd3f7db32b702c7b12db5aa4ac6ada3ab9fdca20",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 40,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row40.kv_misdirect.cross_block",
+              "source": "B.3",
+              "stage": "真实权重",
+              "rc1": {
+                "name": "kv.misdirect.cross_block",
+                "source": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+                "file": "checks/daily-kv.misdirect.cross_block.json",
+                "sha256": "28c57697d8c99202a6661a5366eaa9674132412858961c967c2cd822904a27b6",
+                "daily_recovered": true,
+                "full_logits": false
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row40.kv_misdirect.in_block",
+            "b3.row40.kv_misdirect.cross_block"
+          ],
+          "representative_tested": true
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row40.kv_misdirect.in_block",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row40.kv_misdirect.cross_block",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row40.kv_misdirect.in_block",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row40.kv_misdirect.cross_block",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row40.kv_misdirect.in_block",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            },
+            {
+              "name": "b3.row40.kv_misdirect.cross_block",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    },
+    {
+      "row": 41,
+      "fault": "原始描述缺失；旧记录输入替换与后续 KV 尾部映射冲突",
+      "original_mapping": "公共20 buffer_substitute",
+      "historical_provider": "20.buffer_substitute",
+      "disposition": "独立配方",
+      "proposed": "v11 20.buffer_substitute",
+      "reason": "历史库 41 对应公共 20，后续 B.3 的 KV 尾列对应公共 41，原文补齐前分列",
+      "variants": {
+        "b3.row41.kv_tail_corruption": "kv.tail_corruption"
+      },
+      "models": {
+        "q38": {
+          "stage": "正式入口",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row41.kv_tail_corruption",
+              "source": "B.3",
+              "stage": "正式入口",
+              "rc1": {
+                "name": "kv.tail_corruption",
+                "source": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+                "file": "checks/daily-kv.tail_corruption.json",
+                "sha256": "1d47c45c6867134a8425463c2d3bfa472058d4911be5aa07f7a0a71ac012aa23",
+                "daily_recovered": true,
+                "full_logits": false,
+                "screenshot_row": 41,
+                "profile": "text"
+              },
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [
+            "b3.row41.kv_tail_corruption"
+          ],
+          "representative_tested": false
+        },
+        "q4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row41.kv_tail_corruption",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v4": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row41.kv_tail_corruption",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        },
+        "v41": {
+          "stage": "静态",
+          "conformance": "未验证",
+          "variant_details": [
+            {
+              "name": "b3.row41.kv_tail_corruption",
+              "source": "B.3",
+              "stage": "静态",
+              "rc1": null,
+              "positions": null,
+              "conformance": "未验证",
+              "evidence": null
+            }
+          ],
+          "observed": [],
+          "representative_tested": false
+        }
+      }
+    }
+  ],
+  "summary": {
+    "q38": {
+      "rows_with_evidence": [
+        2,
+        3,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        26,
+        28,
+        30,
+        31,
+        32,
+        37,
+        38,
+        39,
+        40,
+        41
+      ],
+      "conformance": {
+        "不适用": 6,
+        "未验证": 26,
+        "效果代理": 6,
+        "限定范围满足": 3
+      },
+      "stage": {
+        "静态": 12,
+        "正式入口": 28,
+        "真实权重": 1
+      },
+      "variants": 45,
+      "rc1_generic_names": [
+        "generic.activation.bitflip_exponent",
+        "generic.activation.bitflip_sign",
+        "generic.activation.inf",
+        "generic.activation.nan",
+        "generic.activation.precision",
+        "generic.activation.random",
+        "generic.activation.zero",
+        "generic.kv.bitflip_exponent",
+        "generic.kv.bitflip_sign",
+        "generic.kv.nan",
+        "generic.kv.precision",
+        "generic.kv.random",
+        "generic.kv.zero",
+        "generic.logits.inf",
+        "generic.logits.nan",
+        "generic.logits.random",
+        "generic.weight.bitflip_sign",
+        "generic.weight.precision",
+        "generic.weight.random",
+        "generic.weight.zero"
+      ],
+      "generic_sites": {
+        "generic.activation.bitflip_exponent": null,
+        "generic.activation.bitflip_sign": null,
+        "generic.activation.inf": null,
+        "generic.activation.nan": null,
+        "generic.activation.precision": null,
+        "generic.activation.random": null,
+        "generic.activation.zero": null,
+        "generic.kv.bitflip_exponent": null,
+        "generic.kv.bitflip_sign": null,
+        "generic.kv.nan": null,
+        "generic.kv.precision": null,
+        "generic.kv.random": null,
+        "generic.kv.zero": null,
+        "generic.logits.inf": null,
+        "generic.logits.nan": null,
+        "generic.logits.random": null,
+        "generic.weight.bitflip_sign": null,
+        "generic.weight.precision": null,
+        "generic.weight.random": null,
+        "generic.weight.zero": null
+      },
+      "library_sites": 0
+    },
+    "q4": {
+      "rows_with_evidence": [
+        13
+      ],
+      "conformance": {
+        "不适用": 6,
+        "未验证": 35
+      },
+      "stage": {
+        "静态": 40,
+        "真实权重": 1
+      },
+      "variants": 1,
+      "rc1_generic_names": [],
+      "generic_sites": {
+        "generic.activation.bitflip_exponent": null,
+        "generic.activation.bitflip_sign": null,
+        "generic.activation.inf": null,
+        "generic.activation.nan": null,
+        "generic.activation.precision": null,
+        "generic.activation.random": null,
+        "generic.activation.zero": null,
+        "generic.kv.bitflip_exponent": null,
+        "generic.kv.bitflip_sign": null,
+        "generic.kv.nan": null,
+        "generic.kv.precision": null,
+        "generic.kv.random": null,
+        "generic.kv.zero": null,
+        "generic.logits.inf": null,
+        "generic.logits.nan": null,
+        "generic.logits.random": null,
+        "generic.weight.bitflip_sign": null,
+        "generic.weight.precision": null,
+        "generic.weight.random": null,
+        "generic.weight.zero": null
+      },
+      "library_sites": 0
+    },
+    "v4": {
+      "rows_with_evidence": [
+        7,
+        9,
+        10,
+        11,
+        12,
+        18,
+        19,
+        30,
+        31,
+        37,
+        38
+      ],
+      "conformance": {
+        "不适用": 6,
+        "未验证": 35
+      },
+      "stage": {
+        "静态": 30,
+        "小样开发": 11
+      },
+      "variants": 14,
+      "rc1_generic_names": [],
+      "generic_sites": {
+        "generic.activation.bitflip_exponent": 3,
+        "generic.activation.bitflip_sign": 3,
+        "generic.activation.inf": 3,
+        "generic.activation.nan": 3,
+        "generic.activation.precision": 3,
+        "generic.activation.random": 3,
+        "generic.activation.zero": 3,
+        "generic.kv.bitflip_exponent": 3,
+        "generic.kv.bitflip_sign": 3,
+        "generic.kv.nan": 3,
+        "generic.kv.precision": 3,
+        "generic.kv.random": 3,
+        "generic.kv.zero": 3,
+        "generic.logits.inf": 1,
+        "generic.logits.nan": 1,
+        "generic.logits.random": 1,
+        "generic.weight.bitflip_sign": 3,
+        "generic.weight.precision": 3,
+        "generic.weight.random": 3,
+        "generic.weight.zero": 3
+      },
+      "library_sites": 36
+    },
+    "v41": {
+      "rows_with_evidence": [
+        7,
+        9,
+        10,
+        11,
+        12,
+        18,
+        19,
+        30,
+        31,
+        37,
+        38
+      ],
+      "conformance": {
+        "不适用": 6,
+        "未验证": 35
+      },
+      "stage": {
+        "静态": 30,
+        "小样开发": 11
+      },
+      "variants": 14,
+      "rc1_generic_names": [],
+      "generic_sites": {
+        "generic.activation.bitflip_exponent": 3,
+        "generic.activation.bitflip_sign": 3,
+        "generic.activation.inf": 3,
+        "generic.activation.nan": 3,
+        "generic.activation.precision": 3,
+        "generic.activation.random": 3,
+        "generic.activation.zero": 3,
+        "generic.kv.bitflip_exponent": 2,
+        "generic.kv.bitflip_sign": 2,
+        "generic.kv.nan": 2,
+        "generic.kv.precision": 2,
+        "generic.kv.random": 2,
+        "generic.kv.zero": 2,
+        "generic.logits.inf": 1,
+        "generic.logits.nan": 1,
+        "generic.logits.random": 1,
+        "generic.weight.bitflip_sign": 3,
+        "generic.weight.precision": 3,
+        "generic.weight.random": 3,
+        "generic.weight.zero": 3
+      },
+      "library_sites": 29
+    }
+  },
+  "specialist_only": [
+    "q4.gdn.conv_zero",
+    "q4.gdn.ssm_zero",
+    "q4.qsa.compressed_zero",
+    "q4.qsa.key_zero",
+    "q4.qsa.raw_zero",
+    "q4.qsa.value_zero"
+  ]
+}
