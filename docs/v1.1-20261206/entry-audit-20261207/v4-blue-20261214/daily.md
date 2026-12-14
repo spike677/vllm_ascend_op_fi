@@ -88,3 +88,15 @@ V4.1 trialset-r2 初始化 113 秒退出，异常为 std::logic_error，basic_st
 | [V4.1](prediction-v5-1/v41-multisite-r1.md) | 67 / 77 | 33 / 34 | 15 / 19 / 26 / 7 | 33 小样，34 未确认，开发扩展 |
 
 [台账](prediction-v5-1/capability-records.json) 保留逐位置及逐 rank 证据。V4.1 的第 31 行两个 wq_b 投影都写入 4 次、消费记录 0 次。另有 4 个通用权重变体各两个位置的内部消费未观察到，均保留首败。v0.32.0rc1 的 dsa_v41.py 调用 project_query → apply_query_rope → quantize_query，位于外层观测不可见的算子内部。已发起局部观测复测。
+
+## 14:54 · 消费复测、拒绝证据回填与交付边界
+
+空闲开销已结项。按负责人决定不追 14 MiB 差额。V4.1 初始化的 std::logic_error 未定位。
+
+[V4.1 全部 77 个位置复测](prediction-v5-1/v41-multisite-r2.md) 通过。第 31 行在 DSA 内部跟踪索引器的投影输出及别名，实际消费者是 _C_ascend::inplace_partial_rotary_mul，unsqueeze 不计。其余 8 个位置在压缩器和索引器的内层投影补到 aten::linear 或 vllm::unquantized_gemm。V4 90/90，V4.1 77/77。各模型五状态仍为 14、20、1、25、7，各有 34 项小样实测，33 项未确认。该轮均为开发扩展。两轮中的失败、位置及逐 rank 复测结果保留在[台账](capability-records.json)。
+
+两模型均按第 4.1 版预测原有的 40 个关闭项复跑，逐 rank 核对镜像 ID 和清理审计。[原始拒绝原因分布](registry-review.json) 完全相同。27 项 M2_SOFTWARE_STACK_ADAPTER_REQUIRED 转为 M2_COMPONENT_ROLE_ADAPTER_REQUIRED（动态量化 7、视觉 7、注意力后端 3、输出投影 3、RoPE 2、其他 5）。另有页屏障 11、单序列 1、HCCL 库 SHA 1。注册表拒绝不能抵消试验扩展的正例，也不能代替该入口的准入证明。
+
+回填 20 个窗口的 1212 条按 rank 记录。没有到达变体的初始化异常独立记录。首败、原文、文件 SHA、复测次数及组件注册表拒绝均可查。历史尝试标记 audit_only，不改变当前资格。
+
+接续顺序为正式命令入口回归、通用发现及并行组、Qwen4 真实权重及 Qwen3.8 rc1 对照、工具 r1。真实模型尚未按新流程验收，暂不发布标签。小样缺口以诊断为止，A3、八卡、真实 DeepSeek 与闭源确认留给黄区。

@@ -200,7 +200,7 @@ def check_deployment(name):
 
 
 def selected_trial(row):
-    attempts=row['attempts']
+    attempts=[a for a in row['attempts'] if not a.get('audit_only')]
     if not attempts:return {}
     if 'site' not in attempts[-1]:return attempts[-1]
     # Never retain a successful result for a site after a failed retest.
