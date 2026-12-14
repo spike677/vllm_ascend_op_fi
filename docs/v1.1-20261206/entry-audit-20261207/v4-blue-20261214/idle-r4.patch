@@ -1,0 +1,316 @@
+--- a/fault_injection/b3/runtime.py
++++ b/fault_injection/b3/runtime.py
+@@ -140,7 +140,7 @@
+ 
+ 
+ class Runtime:
+-    def __init__(self, worker, *, exchange=None, group=None, mode='daily', native_config=None, native_factory=None, readonly=False, contract_store=None, role_candidates=None, role_facts=None, role_capture=None):
++    def __init__(self, worker, *, exchange=None, group=None, mode='daily', native_config=None, native_factory=None, readonly=False, contract_store=None, role_candidates=None, role_facts=None, role_capture=None, on_demand=False):
+         started = time.monotonic()
+         self.readonly = readonly
+         self.worker = worker
+@@ -149,6 +149,11 @@
+         self.model_device = next(self.model.parameters()).device
+         require(mode in ('daily', 'acceptance'), 'B3_MODE_INVALID')
+         self.mode = mode
++        require(not on_demand or (mode=='daily' and contract_store is None and not readonly),
++                'B3_ON_DEMAND_DAILY_ONLY')
++        self.on_demand = on_demand
++        self.dispatch_restore = []
++        self.dispatch_bound = False
+         self.contract_store = contract_store
+         self.daily_warnings = []
+         self.daily_suspended = False
+@@ -396,25 +401,11 @@
+             if contract_store is not None:self._pin_control_boundaries()
+             self.configure_seconds=time.monotonic()-started
+             return
+-        self._install_dispatchers()
+-        self._install_kv_dispatchers()
+-        from .quant import install as install_quant
+-        install_quant(self)
+-        from .rope import install as install_rope
+-        install_rope(self)
+-        from .sampling import install as install_sampling
+-        install_sampling(self)
+-        from .vision import install as install_vision
+-        install_vision(self)
+-        from .alias import install as install_alias
+-        install_alias(self)
+-        from .native import install_residuals
+-        install_residuals(self)
+-        from .communication import install as install_communication
+-        install_communication(self)
+-        from .opaque_consumers import install as install_opaque_consumers
+-        if self.opaque_probe_error is None:install_opaque_consumers(self)
+-        self._pin_control_boundaries()
++        if on_demand:
++            from .runner_adapters import select_adapter
++            self.runner_adapter = select_adapter(self)
++        else:
++            self._bind_dispatch()
+         if contract_store is not None:
+             from .module_contracts import ModuleContracts
+             self.module_contracts = ModuleContracts(self)
+@@ -440,6 +431,68 @@
+             self.kv_backend_contracts = KVBackendContracts(self)
+         self.configure_seconds = time.monotonic() - started
+ 
++    def _bind_dispatch(self):
++        if self.dispatch_bound:
++            self._identity_current()
++            return
++        try:
++            self._install_all()
++            self.dispatch_bound = True
++        except BaseException:
++            if self.on_demand:
++                self._drop_dispatch()
++            raise
++
++    def _drop_dispatch(self):
++        if not self.on_demand:return
++        try:
++            self._identity_current()
++            for hook in self.dispatch_hooks:
++                hook.remove()
++            for obj, key, fn, present, previous in reversed(self.dispatch_restore):
++                require(getattr(obj,key) is fn, 'B3_DISPATCH_BINDING_CHANGED_RESTART_REQUIRED')
++                if present:setattr(obj,key,previous)
++                else:delattr(obj,key)
++            self.dispatch_hooks.clear()
++            self.dispatch_restore.clear()
++            self.permanent_bindings.clear()
++            self.global_bindings.clear()
++            self.kv_dispatchers.clear()
++            self.dispatch_bound=False
++        except BaseException:
++            self.quarantined=True
++            raise
++
++    def set_measurement(self, enabled):
++        require(not self.in_step and not self.quarantined,'B3_INFLIGHT_OR_QUARANTINED')
++        if self.on_demand and self.owner is None:
++            self.runner_adapter.require_idle()
++            if enabled:self._bind_dispatch()
++            else:self._drop_dispatch()
++        self.measurement=enabled
++        self.logits.clear()
++
++    def _install_all(self):
++        self._install_dispatchers()
++        self._install_kv_dispatchers()
++        from .quant import install as install_quant
++        install_quant(self)
++        from .rope import install as install_rope
++        install_rope(self)
++        from .sampling import install as install_sampling
++        install_sampling(self)
++        from .vision import install as install_vision
++        install_vision(self)
++        from .alias import install as install_alias
++        install_alias(self)
++        from .native import install_residuals
++        install_residuals(self)
++        from .communication import install as install_communication
++        install_communication(self)
++        from .opaque_consumers import install as install_opaque_consumers
++        if self.opaque_probe_error is None:install_opaque_consumers(self)
++        self._pin_control_boundaries()
++
+     def _install_dispatchers(self):
+         unique = {}
+         for name, pairs in self.target_cache.items():
+@@ -479,6 +532,7 @@
+         for entry in entries.values():entry["warnings"] = list(self.daily_warnings)
+         return dict(rank=self.rank, mode=self.mode, boot_id=self.boot_id, configure_seconds=self.configure_seconds,
+                     recipes=entries, configured_once=True, **({'shared_contracts': shared} if shared is not None else {}),
++                    observer_on_demand=self.on_demand and hasattr(self,'runner_adapter'),
+                     model_step_observer=any(obj is self.runner and name=='execute_model'
+                         for obj,name,_ in self.permanent_bindings),
+                     installed_dispatchers=len(self.dispatch_hooks), audit=self.audit())
+@@ -494,7 +548,10 @@
+         require(existing is None or (isinstance(existing, types.MethodType) and
+                 existing.__self__ is obj and existing.__func__ is getattr(type(obj), name)),
+                 'B3_FOREIGN_METHOD_WRAPPER:' + name)
++        present = name in vars(obj)
+         setattr(obj, name, fn)
++        if permanent and getattr(self,'on_demand',False):
++            self.dispatch_restore.append((obj,name,fn,present,existing))
+         if permanent:
+             self.permanent_bindings.append((obj,name,fn))
+         else:
+@@ -503,7 +560,8 @@
+ 
+     def _pin_control_boundaries(self):
+         from .runner_adapters import select_adapter
+-        self.runner_adapter = select_adapter(self)
++        if not self.on_demand:
++            self.runner_adapter = select_adapter(self)
+         self.runner_adapter.bind()
+ 
+     def _checked_step_replies(self,rows,binding):
+@@ -695,13 +753,14 @@
+         self.auto_clean_pending = None
+         names = [n for n, _ in pairs] + [n + '.fused.' + s for n, _ in fused for s in ('q_norm', 'k_norm')]
+         require(names and len(set(names)) == len(names), 'B3_TARGET_CENSUS')
++        cycle_counts = torch.zeros((len(names), 3), dtype=torch.int64, device=self.model_device)
+         self.owner, self.generation = owner, generation
+         self.recipe, self.recipe_sha256, self.row = definition, digest, definition['row']
+         self.targets, self.indices = names, {n: i for i, n in enumerate(names)}
+         self.call_ordinals = [0] * len(names)
+         from .effect_changes import EffectChanges
+         self.effect_changes = EffectChanges() if self.mode == 'daily' else None
+-        self.counts = torch.zeros((len(names), 3), dtype=torch.int64, device=self.model_device)
++        self.counts = cycle_counts
+         from .frame_evidence import FrameEvidence
+         self.frame_evidence=FrameEvidence(capacity=8192 if self.mode=='acceptance' else 256)
+         self.acceptance_trace=None;self.trace_pending.clear()
+@@ -721,6 +780,7 @@
+         self.kv_ledger = None  # Never attribute an earlier owner's KV proofs to this cycle.
+         self.kv_layouts = {}
+         try:
++            if self.on_demand:self._bind_dispatch()
+             if definition['kind'] in ('transient', 'logits', 'quant', 'input', 'rope', 'matmul', 'attention', 'sampling', 'vision', 'alias', 'communication'):
+                 pass  # Dispatchers were installed once; owner/indices activate them.
+             elif definition['kind'].startswith('native_'):
+@@ -980,6 +1040,17 @@
+         self.weight_pointers.clear()
+         self.kv_pointers.clear()
+         self.parents.clear()
++        if getattr(self,'on_demand',False):
++            if not self.measurement:self._drop_dispatch()
++            self.counts=self.counts.cpu()
++            if not self.measurement and self.model_device.type=='npu':
++                # All evidence has been materialized in previous, and no live
++                # requests or leases remain. Only release unused allocator blocks.
++                self.effect_changes=None
++                self.fence()
++                self.idle_allocator=[(torch.npu.memory_allocated(),torch.npu.memory_reserved())]
++                torch.npu.empty_cache()
++                self.idle_allocator.append((torch.npu.memory_allocated(),torch.npu.memory_reserved()))
+         self.owner = None
+         self.daily_suspended = False
+         self.auto_clean_pending = None
+@@ -994,6 +1065,7 @@
+         hccl=self.hccl_native.audit() if self.hccl_native is not None else dict(state=0,buffer_bytes=0,library_sha256=None)
+         return dict(rank=self.rank, owner=self.owner,
+                     control_members=list(self.control_members),data_members=list(self.group.members),
++                    idle_allocator=getattr(self,'idle_allocator',None),
+                     active_hooks=len(self.targets) if self.owner is not None and self.recipe['kind'] in ('transient', 'logits') else len(self.hooks),
+                     installed_dispatchers=len(self.dispatch_hooks),
+                     installed_kv_dispatchers=len(self.kv_dispatchers),
+--- a/fault_injection/b3/opaque_consumers.py
++++ b/fault_injection/b3/opaque_consumers.py
+@@ -86,5 +86,8 @@
+             return original(*args,**kwargs)
+         if runtime.owner is None or getattr(runtime,'daily_suspended',False) or not runtime.pending:return original(*args,**kwargs)
+         return observe(runtime,original,(bound['a'],bound['b']),lambda:original(*args,**kwargs))
++    if getattr(runtime,'on_demand',False):
++        key='fused_gdn_gating'
++        runtime.dispatch_restore.append((DeviceOperator,key,wrapper,key in vars(DeviceOperator),vars(DeviceOperator).get(key)))
+     setattr(DeviceOperator,'fused_gdn_gating',staticmethod(wrapper))
+     runtime.global_bindings.append((DeviceOperator,'fused_gdn_gating',wrapper))
+--- a/fault_injection/b3/sampling.py
++++ b/fault_injection/b3/sampling.py
+@@ -70,5 +70,7 @@
+             r.counts[0,2].add_(1)
+         return result
+     if module.random_sample is not original:raise ValueError('B3_SAMPLER_BINDING_CHANGED')
++    if getattr(runtime,'on_demand',False):
++        runtime.dispatch_restore.append((module,'random_sample',sample,True,original))
+     module.random_sample=sample
+     runtime.global_bindings.append((module,'random_sample',sample))
+--- a/src/demoncat/runtime/vllm_ascend/worker_extension/b3_extension.py
++++ b/src/demoncat/runtime/vllm_ascend/worker_extension/b3_extension.py
+@@ -13,7 +13,8 @@
+                 raise ValueError('B3_ACCEPTANCE_AUTHORITY_REQUIRED')
+             from fault_injection.b3.role_binding import startup_candidates
+             from fault_injection.b3.role_observations import startup_observations
+-            self._b3_candidate=Runtime(self,mode=mode,role_candidates=startup_candidates(os.environ),
++            self._b3_candidate=Runtime(self,mode=mode,
++                on_demand=os.environ.get('DCAT_P3_ON_DEMAND')=='1',role_candidates=startup_candidates(os.environ),
+                 role_capture=startup_observations(os.environ,getattr(self,'rank',None)))
+         return self._b3_candidate
+ 
+@@ -66,6 +67,14 @@
+             elif action=='request_state_reset':
+                 from fault_injection.b3.state_reset_dispatch import reset
+                 value=reset(runtime,payload)
++                if (getattr(runtime,'on_demand',False) and payload.get('phase')=='commit'
++                        and value.get('request_state_resolved') and runtime.model_device.type=='npu'):
++                    import torch as pt
++                    runtime.fence()
++                    stats=lambda:(pt.npu.memory_allocated(),pt.npu.memory_reserved())
++                    before=stats()
++                    pt.npu.empty_cache()
++                    runtime.idle_allocator.extend([before,stats()])
+             elif action=='status':value=runtime.status()
+             elif action=='audit':value=runtime.audit()
+             elif action=='evidence':value=runtime.evidence(payload.get('request_id'))
+@@ -92,7 +101,7 @@
+                 value=runtime.score(**payload)
+             elif action=='measurement':
+                 if set(payload)!={'enabled'} or type(payload['enabled']) is not bool:raise ValueError('B3_MEASUREMENT_BOOLEAN_REQUIRED')
+-                runtime.measurement=payload['enabled'];runtime.logits.clear()
++                runtime.set_measurement(payload['enabled'])
+                 value=dict(rank=runtime.rank,measurement=runtime.measurement)
+             else:raise ValueError('B3_UNKNOWN_CONTROL')
+             return dict(ok=True,rank=runtime.rank,value=value,**({'contract':identity} if identity else {}))
+--- a/dcatpfi_tools/b3_serve.py
++++ b/dcatpfi_tools/b3_serve.py
+@@ -107,7 +107,7 @@
+                 # A plain idle response is never evidence of a finite baseline.
+                 json.dumps(body, allow_nan=False)
+                 return body, []
+-            if not all(row['value'].get('model_step_observer',True) for row in c.catalogue):
++            if not all(row['value'].get('model_step_observer',True) or row['value'].get('observer_on_demand',False) for row in c.catalogue):
+                 if internal:raise ValueError('M2_MODEL_STEP_OBSERVER_UNAVAILABLE')
+                 # An all-unknown environment exposes list/show and leaves
+                 # ordinary inference usable; it cannot inject any capability.
+--- /dev/null
++++ b/experiments/v11_20261206/test_on_demand.py
+@@ -0,0 +1,43 @@
++import unittest
++from types import SimpleNamespace
++from test_runner_adapters import PreparedRunner,BatchRunner
++from fault_injection.b3.runtime import Runtime
++from fault_injection.b3.group import Group
++
++class OnDemand(unittest.TestCase):
++    def start(self, runner):
++        worker=SimpleNamespace(rank=0,model_runner=runner)
++        return Runtime(worker,group=Group((0,),0),exchange=lambda e:[e],mode='daily',on_demand=True)
++    def test_cycles(self):
++        for cls in (BatchRunner,PreparedRunner):
++            runner=cls()
++            original=runner.execute_model.__func__
++            r=self.start(runner)
++            self.assertFalse(r.bootstrap()['model_step_observer'])
++            self.assertTrue(r.bootstrap()['observer_on_demand'])
++            for i in (1,2):
++                self.assertIs(runner.execute_model.__func__,original)
++                r.enable('b3.row18.norm_output','a',i)
++                self.assertTrue(r.dispatch_bound)
++                runner.execute_model(SimpleNamespace(num_scheduled_tokens={'x':1}))
++                if cls is PreparedRunner:runner.sample_tokens()
++                r.clean('a',i)
++                self.assertIs(runner.execute_model.__func__,original)
++                self.assertFalse(r.dispatch_bound or r.permanent_bindings or r.dispatch_hooks or r.global_bindings)
++    def test_measurement(self):
++        r=self.start(BatchRunner())
++        r.set_measurement(True)
++        self.assertTrue(r.dispatch_bound)
++        r.enable('b3.row18.norm_output','a',1)
++        r.clean('a',1)
++        self.assertTrue(r.dispatch_bound)
++        r.set_measurement(False)
++        self.assertFalse(r.dispatch_bound)
++    def test_foreign(self):
++        r=self.start(BatchRunner())
++        r.enable('b3.row18.norm_output','a',1)
++        foreign=lambda *args:None
++        r.runner.execute_model=foreign
++        with self.assertRaises(ValueError):r.clean('a',1)
++        self.assertIs(r.runner.execute_model,foreign)
++        self.assertTrue(r.quarantined)
