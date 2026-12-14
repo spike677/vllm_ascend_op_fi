@@ -1,0 +1,875 @@
+{
+  "dummy": true,
+  "manifest_sha256": "c833eb7816de436d33211bf113f75ea8b9168ef76cd07f097a02db8004256246",
+  "observations": {
+    "6": {
+      "after": 52117,
+      "base": 52117,
+      "control": [
+        {
+          "alias": true,
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "scatter_cache_sk -> npu_sparse_flash_mla"
+          ],
+          "detached": false,
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "input_tail": [
+            "e2d224a872e341e409b0c2ac2a8b9ea31dce8324a1edf2dc7d70dff94cc19cf9",
+            "0e1d759a33b87dd0579d60ab2322a68f92ac1e081c3ee9c81ef9035f2a175d94"
+          ],
+          "mla": 1,
+          "mode": 6,
+          "mutated": 260298,
+          "n": 4098,
+          "offset": 0,
+          "original": "c301f0ddd1cc3ad539b6c09036dc348aa764b412ad45c4c37b2fff128f6d12ac",
+          "output": "f7c39261631e321280f362abcce8f4a16a112b7cc1293b0e062c686c12e29d70",
+          "owner": "dcat-blue-1214-v41-dsrope-r2-6-observe",
+          "phase": "observe",
+          "pid": 177,
+          "positions": [
+            4098
+          ],
+          "prefix": true,
+          "prefix_rotated": "9e509b76dd2a913f4e1c17f0bdbf290d8d6d207b55482e89960c6c76d624955c",
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "rotated": "0dae9946b04727d00efa58ef63766c31b101ddd248a267e45c3db09d31a48284",
+          "scatter": 1,
+          "scattered": "0dae9946b04727d00efa58ef63766c31b101ddd248a267e45c3db09d31a48284",
+          "seen": "0dae9946b04727d00efa58ef63766c31b101ddd248a267e45c3db09d31a48284",
+          "shapes": [
+            [
+              4098,
+              1,
+              1,
+              512
+            ],
+            [
+              4098,
+              1,
+              32,
+              512
+            ],
+            [
+              4098,
+              1,
+              32,
+              512
+            ]
+          ],
+          "site": "language_model.model.layers.0.self_attn.kv_norm",
+          "slots": [
+            [
+              35,
+              127
+            ],
+            [
+              34,
+              0
+            ],
+            [
+              34,
+              1
+            ]
+          ],
+          "stride": [
+            512,
+            512,
+            512,
+            1
+          ],
+          "table": [
+            "cd7e9627ec9cd9a96d820930586698c4c1e67f2958a3b5f08db3371cb4826368",
+            "0b3ec3f8af953d32615fc76bdf8bc56c22c0db896c10c027a85478c456a280ad",
+            "8a3caadf188995b1c7150e7994addfcd3173a00e810007615d5790d28550cc67",
+            "29b6bc00af5b296616f1fdb4d6e90ed3deb9b2c5fe3a29553c458f5a63ae1abf",
+            "39ea7f25e044ca20b4d4e569f24c50a4fc31aa36d987dd2d9742967bca550ccd"
+          ],
+          "tail": "3aef0571e9c1f7ea5821a2de94fe00ed099868809644f70293b97cf9bd9db73b",
+          "tail_rotated": [
+            "cdeba873559e41dac7ab0406cfbdb19292393ed6e6e3a9c294d826ca808d1e9d",
+            "bc9e079ccb8a51eb5a9d308d45d8165d9dda108579c4f5be165798c82992bf3c"
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "used": [
+            "8a3caadf188995b1c7150e7994addfcd3173a00e810007615d5790d28550cc67",
+            "29b6bc00af5b296616f1fdb4d6e90ed3deb9b2c5fe3a29553c458f5a63ae1abf",
+            "39ea7f25e044ca20b4d4e569f24c50a4fc31aa36d987dd2d9742967bca550ccd"
+          ],
+          "value_shape": [
+            4098,
+            512
+          ],
+          "writes": 0
+        },
+        {
+          "alias": true,
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "scatter_cache_sk -> npu_sparse_flash_mla"
+          ],
+          "detached": false,
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "input_tail": [
+            "e2d224a872e341e409b0c2ac2a8b9ea31dce8324a1edf2dc7d70dff94cc19cf9",
+            "0e1d759a33b87dd0579d60ab2322a68f92ac1e081c3ee9c81ef9035f2a175d94"
+          ],
+          "mla": 1,
+          "mode": 6,
+          "mutated": 260298,
+          "n": 4098,
+          "offset": 0,
+          "original": "c301f0ddd1cc3ad539b6c09036dc348aa764b412ad45c4c37b2fff128f6d12ac",
+          "output": "f7c39261631e321280f362abcce8f4a16a112b7cc1293b0e062c686c12e29d70",
+          "owner": "dcat-blue-1214-v41-dsrope-r2-6-observe",
+          "phase": "observe",
+          "pid": 178,
+          "positions": [
+            4098
+          ],
+          "prefix": true,
+          "prefix_rotated": "9e509b76dd2a913f4e1c17f0bdbf290d8d6d207b55482e89960c6c76d624955c",
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "rotated": "0dae9946b04727d00efa58ef63766c31b101ddd248a267e45c3db09d31a48284",
+          "scatter": 1,
+          "scattered": "0dae9946b04727d00efa58ef63766c31b101ddd248a267e45c3db09d31a48284",
+          "seen": "0dae9946b04727d00efa58ef63766c31b101ddd248a267e45c3db09d31a48284",
+          "shapes": [
+            [
+              4098,
+              1,
+              1,
+              512
+            ],
+            [
+              4098,
+              1,
+              32,
+              512
+            ],
+            [
+              4098,
+              1,
+              32,
+              512
+            ]
+          ],
+          "site": "language_model.model.layers.0.self_attn.kv_norm",
+          "slots": [
+            [
+              35,
+              127
+            ],
+            [
+              34,
+              0
+            ],
+            [
+              34,
+              1
+            ]
+          ],
+          "stride": [
+            512,
+            512,
+            512,
+            1
+          ],
+          "table": [
+            "cd7e9627ec9cd9a96d820930586698c4c1e67f2958a3b5f08db3371cb4826368",
+            "0b3ec3f8af953d32615fc76bdf8bc56c22c0db896c10c027a85478c456a280ad",
+            "8a3caadf188995b1c7150e7994addfcd3173a00e810007615d5790d28550cc67",
+            "29b6bc00af5b296616f1fdb4d6e90ed3deb9b2c5fe3a29553c458f5a63ae1abf",
+            "39ea7f25e044ca20b4d4e569f24c50a4fc31aa36d987dd2d9742967bca550ccd"
+          ],
+          "tail": "3aef0571e9c1f7ea5821a2de94fe00ed099868809644f70293b97cf9bd9db73b",
+          "tail_rotated": [
+            "cdeba873559e41dac7ab0406cfbdb19292393ed6e6e3a9c294d826ca808d1e9d",
+            "bc9e079ccb8a51eb5a9d308d45d8165d9dda108579c4f5be165798c82992bf3c"
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "used": [
+            "8a3caadf188995b1c7150e7994addfcd3173a00e810007615d5790d28550cc67",
+            "29b6bc00af5b296616f1fdb4d6e90ed3deb9b2c5fe3a29553c458f5a63ae1abf",
+            "39ea7f25e044ca20b4d4e569f24c50a4fc31aa36d987dd2d9742967bca550ccd"
+          ],
+          "value_shape": [
+            4098,
+            512
+          ],
+          "writes": 0
+        }
+      ],
+      "fault": 52117,
+      "live": [
+        {
+          "alias": true,
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 256,
+          "consumers": [
+            "scatter_cache_sk -> npu_sparse_flash_mla"
+          ],
+          "detached": false,
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "input_tail": [
+            "e2d224a872e341e409b0c2ac2a8b9ea31dce8324a1edf2dc7d70dff94cc19cf9",
+            "0e1d759a33b87dd0579d60ab2322a68f92ac1e081c3ee9c81ef9035f2a175d94"
+          ],
+          "mla": 1,
+          "mode": 6,
+          "mutated": 260213,
+          "n": 4098,
+          "offset": 0,
+          "original": "c301f0ddd1cc3ad539b6c09036dc348aa764b412ad45c4c37b2fff128f6d12ac",
+          "output": "33179969c5413664e7573cf76de7691e914c4f3179f20739fdbf3fe314ad0605",
+          "owner": "dcat-blue-1214-v41-dsrope-r2-6-inject",
+          "phase": "inject",
+          "pid": 177,
+          "positions": [
+            4098
+          ],
+          "prefix": true,
+          "prefix_rotated": "9e509b76dd2a913f4e1c17f0bdbf290d8d6d207b55482e89960c6c76d624955c",
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "rotated": "7552c50afb9a3be96c043a4032c7a6f7ab46779d2b30c6ba49a0ce30ca93bfb5",
+          "scatter": 1,
+          "scattered": "7552c50afb9a3be96c043a4032c7a6f7ab46779d2b30c6ba49a0ce30ca93bfb5",
+          "seen": "7552c50afb9a3be96c043a4032c7a6f7ab46779d2b30c6ba49a0ce30ca93bfb5",
+          "shapes": [
+            [
+              4098,
+              1,
+              1,
+              512
+            ],
+            [
+              4098,
+              1,
+              32,
+              512
+            ],
+            [
+              4098,
+              1,
+              32,
+              512
+            ]
+          ],
+          "site": "language_model.model.layers.0.self_attn.kv_norm",
+          "slots": [
+            [
+              35,
+              127
+            ],
+            [
+              34,
+              0
+            ],
+            [
+              34,
+              1
+            ]
+          ],
+          "stride": [
+            512,
+            512,
+            512,
+            1
+          ],
+          "table": [
+            "cd7e9627ec9cd9a96d820930586698c4c1e67f2958a3b5f08db3371cb4826368",
+            "0b3ec3f8af953d32615fc76bdf8bc56c22c0db896c10c027a85478c456a280ad",
+            "8a3caadf188995b1c7150e7994addfcd3173a00e810007615d5790d28550cc67",
+            "29b6bc00af5b296616f1fdb4d6e90ed3deb9b2c5fe3a29553c458f5a63ae1abf",
+            "39ea7f25e044ca20b4d4e569f24c50a4fc31aa36d987dd2d9742967bca550ccd"
+          ],
+          "tail": "dcf56db0e5840d0e8da1ea5e6e18e968683f017aab6515942c5c602527d7d8ea",
+          "tail_rotated": [
+            "e2d224a872e341e409b0c2ac2a8b9ea31dce8324a1edf2dc7d70dff94cc19cf9",
+            "bc7ac38830f84162b5da46609fd74228581bde065782a6a3ffaab01421795f49"
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "used": [
+            "8a3caadf188995b1c7150e7994addfcd3173a00e810007615d5790d28550cc67",
+            "cd7e9627ec9cd9a96d820930586698c4c1e67f2958a3b5f08db3371cb4826368",
+            "0b3ec3f8af953d32615fc76bdf8bc56c22c0db896c10c027a85478c456a280ad"
+          ],
+          "value_shape": [
+            4098,
+            512
+          ],
+          "writes": 1
+        },
+        {
+          "alias": true,
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 256,
+          "consumers": [
+            "scatter_cache_sk -> npu_sparse_flash_mla"
+          ],
+          "detached": false,
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "input_tail": [
+            "e2d224a872e341e409b0c2ac2a8b9ea31dce8324a1edf2dc7d70dff94cc19cf9",
+            "0e1d759a33b87dd0579d60ab2322a68f92ac1e081c3ee9c81ef9035f2a175d94"
+          ],
+          "mla": 1,
+          "mode": 6,
+          "mutated": 260213,
+          "n": 4098,
+          "offset": 0,
+          "original": "c301f0ddd1cc3ad539b6c09036dc348aa764b412ad45c4c37b2fff128f6d12ac",
+          "output": "33179969c5413664e7573cf76de7691e914c4f3179f20739fdbf3fe314ad0605",
+          "owner": "dcat-blue-1214-v41-dsrope-r2-6-inject",
+          "phase": "inject",
+          "pid": 178,
+          "positions": [
+            4098
+          ],
+          "prefix": true,
+          "prefix_rotated": "9e509b76dd2a913f4e1c17f0bdbf290d8d6d207b55482e89960c6c76d624955c",
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "rotated": "7552c50afb9a3be96c043a4032c7a6f7ab46779d2b30c6ba49a0ce30ca93bfb5",
+          "scatter": 1,
+          "scattered": "7552c50afb9a3be96c043a4032c7a6f7ab46779d2b30c6ba49a0ce30ca93bfb5",
+          "seen": "7552c50afb9a3be96c043a4032c7a6f7ab46779d2b30c6ba49a0ce30ca93bfb5",
+          "shapes": [
+            [
+              4098,
+              1,
+              1,
+              512
+            ],
+            [
+              4098,
+              1,
+              32,
+              512
+            ],
+            [
+              4098,
+              1,
+              32,
+              512
+            ]
+          ],
+          "site": "language_model.model.layers.0.self_attn.kv_norm",
+          "slots": [
+            [
+              35,
+              127
+            ],
+            [
+              34,
+              0
+            ],
+            [
+              34,
+              1
+            ]
+          ],
+          "stride": [
+            512,
+            512,
+            512,
+            1
+          ],
+          "table": [
+            "cd7e9627ec9cd9a96d820930586698c4c1e67f2958a3b5f08db3371cb4826368",
+            "0b3ec3f8af953d32615fc76bdf8bc56c22c0db896c10c027a85478c456a280ad",
+            "8a3caadf188995b1c7150e7994addfcd3173a00e810007615d5790d28550cc67",
+            "29b6bc00af5b296616f1fdb4d6e90ed3deb9b2c5fe3a29553c458f5a63ae1abf",
+            "39ea7f25e044ca20b4d4e569f24c50a4fc31aa36d987dd2d9742967bca550ccd"
+          ],
+          "tail": "dcf56db0e5840d0e8da1ea5e6e18e968683f017aab6515942c5c602527d7d8ea",
+          "tail_rotated": [
+            "e2d224a872e341e409b0c2ac2a8b9ea31dce8324a1edf2dc7d70dff94cc19cf9",
+            "bc7ac38830f84162b5da46609fd74228581bde065782a6a3ffaab01421795f49"
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "used": [
+            "8a3caadf188995b1c7150e7994addfcd3173a00e810007615d5790d28550cc67",
+            "cd7e9627ec9cd9a96d820930586698c4c1e67f2958a3b5f08db3371cb4826368",
+            "0b3ec3f8af953d32615fc76bdf8bc56c22c0db896c10c027a85478c456a280ad"
+          ],
+          "value_shape": [
+            4098,
+            512
+          ],
+          "writes": 1
+        }
+      ]
+    },
+    "15": {
+      "after": 41018,
+      "base": 41018,
+      "control": [
+        {
+          "alias": true,
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "scatter_cache_sk -> npu_sparse_flash_mla"
+          ],
+          "detached": false,
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "input_tail": [
+            "2355146aaecd6d63054eba13ba37788d91288d9f34d3c9c1caacc8938a48ab2f",
+            "9147a7fe0e78f67a8b65cbd08239a1e7cd062a86dc989f1564ee8c84f9a5b873"
+          ],
+          "mla": 1,
+          "mode": 15,
+          "mutated": 3657,
+          "n": 64,
+          "offset": 0,
+          "original": "901b9b685ce4e015a60e118362f9b84799a96b290bf7ad165c3d3d330025ad25",
+          "output": "bd602439b70027dfd165352faa40c5a7e09f6da2806760216abdebecbd590b59",
+          "owner": "dcat-blue-1214-v41-dsrope-r2-15-observe",
+          "phase": "observe",
+          "pid": 177,
+          "positions": [
+            64
+          ],
+          "prefix_rotated": "032a819334a835223467b5c1c0f7a54203a3655150ce398b7644e0e4f089105a",
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "rotated": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "scatter": 1,
+          "scattered": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "seen": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "shapes": [
+            [
+              64,
+              1,
+              1,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ]
+          ],
+          "site": "language_model.model.layers.0.self_attn.kv_norm",
+          "slots": [
+            [
+              2,
+              61
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              2,
+              63
+            ]
+          ],
+          "stride": [
+            512,
+            512,
+            512,
+            1
+          ],
+          "tail": "4f22e2f4d3ba75f761a3c5732ca7c11a2cf5b8b2daf1b7feadf10423b95bf186",
+          "tail_rotated": [
+            "da1d8ba55e8f269ea2d237b8f88a268a2e9bf25724ac113c3d3210a36a9336ae",
+            "9f7e55e3273800d916f7ebf4d3d942b9b680d5f3113136bc03178e48a435c068"
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 0
+        },
+        {
+          "alias": true,
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 0,
+          "consumers": [
+            "scatter_cache_sk -> npu_sparse_flash_mla"
+          ],
+          "detached": false,
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "input_tail": [
+            "2355146aaecd6d63054eba13ba37788d91288d9f34d3c9c1caacc8938a48ab2f",
+            "9147a7fe0e78f67a8b65cbd08239a1e7cd062a86dc989f1564ee8c84f9a5b873"
+          ],
+          "mla": 1,
+          "mode": 15,
+          "mutated": 3657,
+          "n": 64,
+          "offset": 0,
+          "original": "901b9b685ce4e015a60e118362f9b84799a96b290bf7ad165c3d3d330025ad25",
+          "output": "bd602439b70027dfd165352faa40c5a7e09f6da2806760216abdebecbd590b59",
+          "owner": "dcat-blue-1214-v41-dsrope-r2-15-observe",
+          "phase": "observe",
+          "pid": 178,
+          "positions": [
+            64
+          ],
+          "prefix_rotated": "032a819334a835223467b5c1c0f7a54203a3655150ce398b7644e0e4f089105a",
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "rotated": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "scatter": 1,
+          "scattered": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "seen": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "shapes": [
+            [
+              64,
+              1,
+              1,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ]
+          ],
+          "site": "language_model.model.layers.0.self_attn.kv_norm",
+          "slots": [
+            [
+              2,
+              61
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              2,
+              63
+            ]
+          ],
+          "stride": [
+            512,
+            512,
+            512,
+            1
+          ],
+          "tail": "4f22e2f4d3ba75f761a3c5732ca7c11a2cf5b8b2daf1b7feadf10423b95bf186",
+          "tail_rotated": [
+            "da1d8ba55e8f269ea2d237b8f88a268a2e9bf25724ac113c3d3210a36a9336ae",
+            "9f7e55e3273800d916f7ebf4d3d942b9b680d5f3113136bc03178e48a435c068"
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 0
+        }
+      ],
+      "fault": 41018,
+      "live": [
+        {
+          "alias": true,
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 3657,
+          "consumers": [
+            "scatter_cache_sk -> npu_sparse_flash_mla"
+          ],
+          "detached": true,
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "input_tail": [
+            "2355146aaecd6d63054eba13ba37788d91288d9f34d3c9c1caacc8938a48ab2f",
+            "9147a7fe0e78f67a8b65cbd08239a1e7cd062a86dc989f1564ee8c84f9a5b873"
+          ],
+          "mla": 1,
+          "mode": 15,
+          "mutated": 3657,
+          "n": 64,
+          "offset": 0,
+          "original": "901b9b685ce4e015a60e118362f9b84799a96b290bf7ad165c3d3d330025ad25",
+          "output": "826ea067da1807213ad351d4fbd7ac560e81cf73e60c45e3398b8f1d81bfd650",
+          "owner": "dcat-blue-1214-v41-dsrope-r2-15-inject",
+          "phase": "inject",
+          "pid": 177,
+          "positions": [
+            64
+          ],
+          "prefix_rotated": "032a819334a835223467b5c1c0f7a54203a3655150ce398b7644e0e4f089105a",
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "rotated": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "scatter": 1,
+          "scattered": "901b9b685ce4e015a60e118362f9b84799a96b290bf7ad165c3d3d330025ad25",
+          "seen": "901b9b685ce4e015a60e118362f9b84799a96b290bf7ad165c3d3d330025ad25",
+          "shapes": [
+            [
+              64,
+              1,
+              1,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ]
+          ],
+          "site": "language_model.model.layers.0.self_attn.kv_norm",
+          "slots": [
+            [
+              2,
+              61
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              2,
+              63
+            ]
+          ],
+          "stride": [
+            512,
+            512,
+            512,
+            1
+          ],
+          "tail": "339bf1d0eaa88cb96f056d2b8e4d1ffce4c56a97453cda1879c3cc9a0cee00a7",
+          "tail_rotated": [
+            "da1d8ba55e8f269ea2d237b8f88a268a2e9bf25724ac113c3d3210a36a9336ae",
+            "9f7e55e3273800d916f7ebf4d3d942b9b680d5f3113136bc03178e48a435c068"
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 1
+        },
+        {
+          "alias": true,
+          "bytes_check": [],
+          "calls": 1,
+          "changed": 3657,
+          "consumers": [
+            "scatter_cache_sk -> npu_sparse_flash_mla"
+          ],
+          "detached": true,
+          "dtype": "torch.bfloat16",
+          "ep": [
+            0,
+            1
+          ],
+          "input_tail": [
+            "2355146aaecd6d63054eba13ba37788d91288d9f34d3c9c1caacc8938a48ab2f",
+            "9147a7fe0e78f67a8b65cbd08239a1e7cd062a86dc989f1564ee8c84f9a5b873"
+          ],
+          "mla": 1,
+          "mode": 15,
+          "mutated": 3657,
+          "n": 64,
+          "offset": 0,
+          "original": "901b9b685ce4e015a60e118362f9b84799a96b290bf7ad165c3d3d330025ad25",
+          "output": "826ea067da1807213ad351d4fbd7ac560e81cf73e60c45e3398b8f1d81bfd650",
+          "owner": "dcat-blue-1214-v41-dsrope-r2-15-inject",
+          "phase": "inject",
+          "pid": 178,
+          "positions": [
+            64
+          ],
+          "prefix_rotated": "032a819334a835223467b5c1c0f7a54203a3655150ce398b7644e0e4f089105a",
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "rotated": "c95c8bdc6d309d9e064ed117b0a214565a49e6626c70c1b395fd5fe8e5f65760",
+          "scatter": 1,
+          "scattered": "901b9b685ce4e015a60e118362f9b84799a96b290bf7ad165c3d3d330025ad25",
+          "seen": "901b9b685ce4e015a60e118362f9b84799a96b290bf7ad165c3d3d330025ad25",
+          "shapes": [
+            [
+              64,
+              1,
+              1,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ],
+            [
+              64,
+              1,
+              32,
+              512
+            ]
+          ],
+          "site": "language_model.model.layers.0.self_attn.kv_norm",
+          "slots": [
+            [
+              2,
+              61
+            ],
+            [
+              2,
+              62
+            ],
+            [
+              2,
+              63
+            ]
+          ],
+          "stride": [
+            512,
+            512,
+            512,
+            1
+          ],
+          "tail": "339bf1d0eaa88cb96f056d2b8e4d1ffce4c56a97453cda1879c3cc9a0cee00a7",
+          "tail_rotated": [
+            "da1d8ba55e8f269ea2d237b8f88a268a2e9bf25724ac113c3d3210a36a9336ae",
+            "9f7e55e3273800d916f7ebf4d3d942b9b680d5f3113136bc03178e48a435c068"
+          ],
+          "tp": [
+            0,
+            1
+          ],
+          "value_shape": [
+            64,
+            512
+          ],
+          "writes": 1
+        }
+      ]
+    }
+  },
+  "qualification_granted": false,
+  "rows": {
+    "6": {
+      "axes": {
+        "answer_changed": false,
+        "conformance": "4095 位置保留，4096 和 4097 改读 cos/sin 第 0 和 1 行",
+        "inference": "小样首 token 未变化",
+        "injection": "双 rank 写入、消费通过",
+        "injection_proven": true,
+        "recovery": "请求内临时计算，解除和空闲审计通过，首 token 恢复",
+        "recovery_proven": true
+      },
+      "description": "双 rank 旋转、实际散写与 MLA 读取通过",
+      "gap": "真实部署尚待验证",
+      "method": "4095 位置保留，4096 和 4097 改读 cos/sin 第 0 和 1 行",
+      "site": "language_model.model.layers.0.self_attn.kv_norm"
+    },
+    "15": {
+      "axes": {
+        "answer_changed": false,
+        "conformance": "联合 KV 旋转写入独立副本，原别名未更新，散写与 MLA 使用旧值",
+        "inference": "小样首 token 未变化",
+        "injection": "双 rank 写入、消费通过",
+        "injection_proven": true,
+        "recovery": "请求内临时计算，解除和空闲审计通过，首 token 恢复",
+        "recovery_proven": true
+      },
+      "description": "双 rank 旋转、实际散写与 MLA 读取通过",
+      "gap": "真实部署尚待验证",
+      "method": "联合 KV 旋转写入独立副本，原别名未更新，散写与 MLA 使用旧值",
+      "site": "language_model.model.layers.0.self_attn.kv_norm"
+    }
+  },
+  "state": {
+    "closed": true,
+    "elapsed": 173.24901414400665,
+    "phase": "FINISHED"
+  },
+  "window": "dcat-blue-1214-v41-dsrope-r2"
+}
