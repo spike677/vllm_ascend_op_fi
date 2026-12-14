@@ -100,3 +100,14 @@ V4.1 trialset-r2 初始化 113 秒退出，异常为 std::logic_error，basic_st
 回填 20 个窗口的 1212 条按 rank 记录。没有到达变体的初始化异常独立记录。首败、原文、文件 SHA、复测次数及组件注册表拒绝均可查。历史尝试标记 audit_only，不改变当前资格。
 
 接续顺序为正式命令入口回归、通用发现及并行组、Qwen4 真实权重及 Qwen3.8 rc1 对照、工具 r1。真实模型尚未按新流程验收，暂不发布标签。小样缺口以诊断为止，A3、八卡、真实 DeepSeek 与闭源确认留给黄区。
+
+## 15:04 · dcat 命令链复测
+
+蓝区模拟 dcat 前端 → 实际 CFE → b3_registry → b3_cli → 本机专用 PositionControl → Worker 集合 RPC。每个位置独立执行 inject、4 token 推理、query、clean 和恢复推理。逐项核对进程退出码、命令回执、rank/PID、位置、实际消费者、清理证明和恢复 token 序列。每轮只允许该实例与冻结预测对齐后选择已通过的位置。这里的“正式 dcat 入口”指命令链，底层使用专用试验提供方，不代表现网常规 Runtime 已支持这些位置。没有执行黄区 ELF 或签发正式资格。
+
+| 小样 | 位置通过 | 变体通过 | 命令回执 | 原件清单 SHA256 |
+|---|---:|---:|---:|---|
+| [V4](entry-regression/v4-entry-r2.md) | 90/90 | 34 | 270 | 0c2b98c03f5eb3589e6167543fdb3f45ef3626b2af1a8787307eb4c9e0913c09 |
+| [V4.1](entry-regression/v41-entry-r2.md) | 77/77 | 34 | 231 | f2a388274c686d8e2d62101c00510e6e7426493e9c239f2099728ed189dea281 |
+
+[按位置登记的命令原件摘要](entry-regression/capability-records.json)。小样输出变化只作旁证。Qwen4 与 Qwen3.8 的新版通用流程尚待验证，未打黄区开发工具标签。

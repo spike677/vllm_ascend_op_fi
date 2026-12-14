@@ -263,6 +263,12 @@ class Experiment(Discovery):
                 assert not hasattr(self,'_position14')
                 current=self._position14=Step(self.model_runner,g)
                 current.arm(n,k)
+                row.update(current.result)
+            elif action=='status':
+                step=self._position14
+                assert step.result['name']==n and step.result['site']==k and step.geometry==g
+                torch.npu.synchronize()
+                row.update(step.result)
             else:
                 assert action=='close'
                 s=self._position14

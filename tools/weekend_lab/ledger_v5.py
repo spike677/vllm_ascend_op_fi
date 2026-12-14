@@ -11,9 +11,12 @@ def collect(model,rev):
     stage=plan['stage']
     folder=OUT/('prediction-v5-'+str(stage))
     assert plan==read(folder,model) and read(path,'state')['phase']=='FINISHED'
-    item=identity(inputs,read(path,'launch'))
+    item=identity(inputs,read(path,'launch'),read(path,'census14-end')[0]['geometry'])
+    if rev.startswith('entry-'):
+        folder=OUT/'entry-regression'
+        folder.mkdir(exist_ok=True)
     db=CapabilityRecords(folder/'capability-records.json',model,item)
-    rows=register(db,plan,read(path,'recipes'),read(path,'census14-end'),lambda k:read(path,k),manifest)
+    rows=register(db,plan,read(path,'recipes'),read(path,'census14-end'),lambda k:read(path,k),manifest,commands=rev.startswith('entry-'))
     counts=collections.Counter(r['prediction']['state'] for r in rows.values())
     assert counts==plan['counts']
     dimensions={k:collections.Counter(r[k] for r in rows.values()) for k in ('cost','verification','entry')}
