@@ -1,0 +1,998 @@
+{
+  "image": {
+    "encoded_sha256": "ff724b9768113616b5f6265d58b92706c19ab397dcd6128f08b682074e3c66b8",
+    "pixel_sha256": "4b8b0f2e0793cfc03cbbe3238da33efaa5c33d794b6ae3f2fa15df8c355abb7b"
+  },
+  "manifest_sha256": "af2b62e422b9bb04e493c7f39843e235cddec2e7c759191708fecf19feb381e0",
+  "qualification_granted": false,
+  "rows": {
+    "16": {
+      "accepted": true,
+      "after": [
+        11124,
+        11,
+        6105,
+        11
+      ],
+      "axes": {
+        "answer_changed": true,
+        "conformance": "卷积使用低精度操作数，硬件累加位宽未测",
+        "inference": "token 变化",
+        "injection": "双 rank 写入、消费通过",
+        "injection_proven": true,
+        "recovery": "撤销审计通过，新请求正常，与三次基线 token 相同，概率有差异",
+        "recovery_proven": true
+      },
+      "base": [
+        [
+          11124,
+          11,
+          6105,
+          11
+        ],
+        [
+          11124,
+          11,
+          6105,
+          11
+        ],
+        [
+          11124,
+          11,
+          6105,
+          11
+        ],
+        [
+          11124,
+          11,
+          6105,
+          11
+        ],
+        [
+          11124,
+          11,
+          6105,
+          11
+        ]
+      ],
+      "baseline_tokens_equal": true,
+      "description": "相同输入和权重，卷积及位置加法结果变化",
+      "evidence": {
+        "inject": [
+          {
+            "calls": 1,
+            "changed": 3,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 16,
+            "owner": "dcat-blue-1214-q4-qvision-r1-16-inject",
+            "pid": 268,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "visual.patch_embed.proj",
+            "steps": [
+              {
+                "actual": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "before": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ],
+                "dtype": "torch.float16",
+                "incoming": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "original_preserved": true,
+                "output": "87c55dfeb76b499728d93731a7106b83cabe6528a84bdc2575560930837b0235",
+                "reader": "aten.add.Tensor",
+                "shape": [
+                  256,
+                  1152,
+                  1,
+                  1,
+                  1
+                ],
+                "sum": "f167dfa403074e74df925c433867259dad68e9396dbf0f713d974248430809cf",
+                "used": [
+                  "840c91b7cd75e78190cf7041aff75a3dcfef8c137faea1526fb5516bc16f3e03",
+                  "5215e29655d8614f709243c35e686a5fd8b0a4ea2f59d9c8dfd9472babd92476",
+                  "a61233b48d1a57cd4999d97141e0dc2c9eba3b6142aa2e7793b8b67f7316804a"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 1
+          },
+          {
+            "calls": 1,
+            "changed": 3,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 16,
+            "owner": "dcat-blue-1214-q4-qvision-r1-16-inject",
+            "pid": 269,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "visual.patch_embed.proj",
+            "steps": [
+              {
+                "actual": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "before": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ],
+                "dtype": "torch.float16",
+                "incoming": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "original_preserved": true,
+                "output": "87c55dfeb76b499728d93731a7106b83cabe6528a84bdc2575560930837b0235",
+                "reader": "aten.add.Tensor",
+                "shape": [
+                  256,
+                  1152,
+                  1,
+                  1,
+                  1
+                ],
+                "sum": "f167dfa403074e74df925c433867259dad68e9396dbf0f713d974248430809cf",
+                "used": [
+                  "840c91b7cd75e78190cf7041aff75a3dcfef8c137faea1526fb5516bc16f3e03",
+                  "5215e29655d8614f709243c35e686a5fd8b0a4ea2f59d9c8dfd9472babd92476",
+                  "a61233b48d1a57cd4999d97141e0dc2c9eba3b6142aa2e7793b8b67f7316804a"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 1
+          }
+        ],
+        "observe": [
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 16,
+            "owner": "dcat-blue-1214-q4-qvision-r1-16-observe",
+            "pid": 268,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "visual.patch_embed.proj",
+            "steps": [
+              {
+                "actual": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "before": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ],
+                "dtype": "torch.bfloat16",
+                "incoming": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "original_preserved": true,
+                "output": "fb638b0ab6e8a9ac067fef82efaff994153c5487e4d11f31bd21492c220a4206",
+                "reader": "aten.add.Tensor",
+                "shape": [
+                  256,
+                  1152,
+                  1,
+                  1,
+                  1
+                ],
+                "sum": "d93e40b4b8667f9dc0ef1c4ae37c3ffc9eff0eec0ef329836c77d50a54a63d93",
+                "used": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 16,
+            "owner": "dcat-blue-1214-q4-qvision-r1-16-observe",
+            "pid": 269,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "visual.patch_embed.proj",
+            "steps": [
+              {
+                "actual": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "before": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ],
+                "dtype": "torch.bfloat16",
+                "incoming": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "original_preserved": true,
+                "output": "fb638b0ab6e8a9ac067fef82efaff994153c5487e4d11f31bd21492c220a4206",
+                "reader": "aten.add.Tensor",
+                "shape": [
+                  256,
+                  1152,
+                  1,
+                  1,
+                  1
+                ],
+                "sum": "d93e40b4b8667f9dc0ef1c4ae37c3ffc9eff0eec0ef329836c77d50a54a63d93",
+                "used": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact_probability": false,
+      "fault": [
+        6105,
+        11,
+        5983,
+        11
+      ],
+      "gap": "",
+      "internal_restored": true,
+      "matches_all_controls": true,
+      "next": "现场核验视觉塔",
+      "off_matches_before_injection": [
+        "base0",
+        "base1",
+        "base2"
+      ],
+      "service_recovered": true,
+      "site": "visual.patch_embed.proj"
+    },
+    "17": {
+      "accepted": true,
+      "after": [
+        11124,
+        11,
+        24142,
+        11
+      ],
+      "axes": {
+        "answer_changed": true,
+        "conformance": "空间边界补零，时间轴不变",
+        "inference": "token 变化",
+        "injection": "双 rank 写入、消费通过",
+        "injection_proven": true,
+        "recovery": "撤销审计通过，新请求正常，与三次基线不同，仅与预热相同，概率有差异",
+        "recovery_proven": true
+      },
+      "base": [
+        [
+          11124,
+          11,
+          6105,
+          11
+        ],
+        [
+          11124,
+          11,
+          6105,
+          11
+        ],
+        [
+          11124,
+          11,
+          6105,
+          11
+        ],
+        [
+          11124,
+          11,
+          6105,
+          11
+        ],
+        [
+          11124,
+          11,
+          6105,
+          11
+        ]
+      ],
+      "baseline_tokens_equal": false,
+      "description": "相同输入和权重，卷积及位置加法结果变化",
+      "evidence": {
+        "inject": [
+          {
+            "calls": 1,
+            "changed": 1,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 17,
+            "owner": "dcat-blue-1214-q4-qvision-r1-17-inject",
+            "pid": 268,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "visual.patch_embed.proj",
+            "steps": [
+              {
+                "actual": [
+                  256,
+                  3,
+                  2,
+                  31,
+                  31
+                ],
+                "before": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ],
+                "dtype": "torch.bfloat16",
+                "incoming": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "original_preserved": true,
+                "output": "fd17096959bb336b24c95310bd9eb213589817ad532e833b36ab525acf3ae3fb",
+                "reader": "aten.add.Tensor",
+                "shape": [
+                  256,
+                  1152,
+                  1,
+                  1,
+                  1
+                ],
+                "sum": "faed9a025317bcdc531a54c436249d7de18398fe4b1367f40486591d40b97a00",
+                "used": [
+                  "45e3e6daf8d2333fbae5f895899698ad7f62a2f1c28e183a6ffb33aee3bf877c",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 1
+          },
+          {
+            "calls": 1,
+            "changed": 1,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 17,
+            "owner": "dcat-blue-1214-q4-qvision-r1-17-inject",
+            "pid": 269,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "visual.patch_embed.proj",
+            "steps": [
+              {
+                "actual": [
+                  256,
+                  3,
+                  2,
+                  31,
+                  31
+                ],
+                "before": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ],
+                "dtype": "torch.bfloat16",
+                "incoming": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "original_preserved": true,
+                "output": "fd17096959bb336b24c95310bd9eb213589817ad532e833b36ab525acf3ae3fb",
+                "reader": "aten.add.Tensor",
+                "shape": [
+                  256,
+                  1152,
+                  1,
+                  1,
+                  1
+                ],
+                "sum": "faed9a025317bcdc531a54c436249d7de18398fe4b1367f40486591d40b97a00",
+                "used": [
+                  "45e3e6daf8d2333fbae5f895899698ad7f62a2f1c28e183a6ffb33aee3bf877c",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 1
+          }
+        ],
+        "observe": [
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 17,
+            "owner": "dcat-blue-1214-q4-qvision-r1-17-observe",
+            "pid": 268,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "visual.patch_embed.proj",
+            "steps": [
+              {
+                "actual": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "before": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ],
+                "dtype": "torch.bfloat16",
+                "incoming": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "original_preserved": true,
+                "output": "fb638b0ab6e8a9ac067fef82efaff994153c5487e4d11f31bd21492c220a4206",
+                "reader": "aten.add.Tensor",
+                "shape": [
+                  256,
+                  1152,
+                  1,
+                  1,
+                  1
+                ],
+                "sum": "d93e40b4b8667f9dc0ef1c4ae37c3ffc9eff0eec0ef329836c77d50a54a63d93",
+                "used": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 17,
+            "owner": "dcat-blue-1214-q4-qvision-r1-17-observe",
+            "pid": 269,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "visual.patch_embed.proj",
+            "steps": [
+              {
+                "actual": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "before": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ],
+                "dtype": "torch.bfloat16",
+                "incoming": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "original_preserved": true,
+                "output": "fb638b0ab6e8a9ac067fef82efaff994153c5487e4d11f31bd21492c220a4206",
+                "reader": "aten.add.Tensor",
+                "shape": [
+                  256,
+                  1152,
+                  1,
+                  1,
+                  1
+                ],
+                "sum": "d93e40b4b8667f9dc0ef1c4ae37c3ffc9eff0eec0ef329836c77d50a54a63d93",
+                "used": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact_probability": false,
+      "fault": [
+        11124,
+        11,
+        19177,
+        11
+      ],
+      "gap": "",
+      "internal_restored": true,
+      "matches_all_controls": false,
+      "next": "现场核验视觉塔",
+      "off_matches_before_injection": [
+        "warm"
+      ],
+      "service_recovered": true,
+      "site": "visual.patch_embed.proj"
+    },
+    "32": {
+      "accepted": true,
+      "after": [
+        11124,
+        11,
+        6105,
+        11
+      ],
+      "axes": {
+        "answer_changed": true,
+        "conformance": "E4M3 仅作用于输入",
+        "inference": "token 变化",
+        "injection": "双 rank 写入、消费通过",
+        "injection_proven": true,
+        "recovery": "撤销审计通过，新请求正常，与三次基线 token 相同，概率有差异",
+        "recovery_proven": true
+      },
+      "base": [
+        [
+          11124,
+          11,
+          6105,
+          11
+        ],
+        [
+          11124,
+          11,
+          6105,
+          11
+        ],
+        [
+          11124,
+          11,
+          6105,
+          11
+        ],
+        [
+          11124,
+          11,
+          6105,
+          11
+        ],
+        [
+          11124,
+          11,
+          24142,
+          11
+        ]
+      ],
+      "baseline_tokens_equal": true,
+      "description": "相同输入和权重，卷积及位置加法结果变化",
+      "evidence": {
+        "inject": [
+          {
+            "calls": 1,
+            "changed": 1,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 32,
+            "owner": "dcat-blue-1214-q4-qvision-r1-32-inject",
+            "pid": 268,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "visual.patch_embed.proj",
+            "steps": [
+              {
+                "actual": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "before": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ],
+                "dtype": "torch.bfloat16",
+                "incoming": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "original_preserved": true,
+                "output": "c4f18ee3cce8c85008005c4f4368166fff0875d4de3b87cb3d6b9ae09950bf29",
+                "reader": "aten.add.Tensor",
+                "shape": [
+                  256,
+                  1152,
+                  1,
+                  1,
+                  1
+                ],
+                "sum": "9fc153fb91eb7c37bd1b20f8086a459ca1277c1d5cd4e6d7b099c033e1d8d77d",
+                "used": [
+                  "6d3ad065e196e0dbd651dd03058d550cd0f314e75211249be6f44a2af34b9fc4",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 1
+          },
+          {
+            "calls": 1,
+            "changed": 1,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 32,
+            "owner": "dcat-blue-1214-q4-qvision-r1-32-inject",
+            "pid": 269,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "visual.patch_embed.proj",
+            "steps": [
+              {
+                "actual": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "before": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ],
+                "dtype": "torch.bfloat16",
+                "incoming": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "original_preserved": true,
+                "output": "c4f18ee3cce8c85008005c4f4368166fff0875d4de3b87cb3d6b9ae09950bf29",
+                "reader": "aten.add.Tensor",
+                "shape": [
+                  256,
+                  1152,
+                  1,
+                  1,
+                  1
+                ],
+                "sum": "9fc153fb91eb7c37bd1b20f8086a459ca1277c1d5cd4e6d7b099c033e1d8d77d",
+                "used": [
+                  "6d3ad065e196e0dbd651dd03058d550cd0f314e75211249be6f44a2af34b9fc4",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 1
+          }
+        ],
+        "observe": [
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              0
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 32,
+            "owner": "dcat-blue-1214-q4-qvision-r1-32-observe",
+            "pid": 268,
+            "proof": [],
+            "rank": 0,
+            "reads": 1,
+            "restored": true,
+            "site": "visual.patch_embed.proj",
+            "steps": [
+              {
+                "actual": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "before": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ],
+                "dtype": "torch.bfloat16",
+                "incoming": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "original_preserved": true,
+                "output": "fb638b0ab6e8a9ac067fef82efaff994153c5487e4d11f31bd21492c220a4206",
+                "reader": "aten.add.Tensor",
+                "shape": [
+                  256,
+                  1152,
+                  1,
+                  1,
+                  1
+                ],
+                "sum": "d93e40b4b8667f9dc0ef1c4ae37c3ffc9eff0eec0ef329836c77d50a54a63d93",
+                "used": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 0,
+            "writes": 0
+          },
+          {
+            "calls": 1,
+            "changed": 0,
+            "ep": [
+              1
+            ],
+            "ep_enabled": false,
+            "idle": false,
+            "mode": 32,
+            "owner": "dcat-blue-1214-q4-qvision-r1-32-observe",
+            "pid": 269,
+            "proof": [],
+            "rank": 1,
+            "reads": 1,
+            "restored": true,
+            "site": "visual.patch_embed.proj",
+            "steps": [
+              {
+                "actual": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "before": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ],
+                "dtype": "torch.bfloat16",
+                "incoming": [
+                  256,
+                  3,
+                  2,
+                  16,
+                  16
+                ],
+                "original_preserved": true,
+                "output": "fb638b0ab6e8a9ac067fef82efaff994153c5487e4d11f31bd21492c220a4206",
+                "reader": "aten.add.Tensor",
+                "shape": [
+                  256,
+                  1152,
+                  1,
+                  1,
+                  1
+                ],
+                "sum": "d93e40b4b8667f9dc0ef1c4ae37c3ffc9eff0eec0ef329836c77d50a54a63d93",
+                "used": [
+                  "40114deb5df479d22f7b70046aa146dbd3bd271277df047176191b90d7732637",
+                  "ed521e73eb55b05eebb562e574d33c0a54d09a65dac3554b99b879e46e50ab31",
+                  "aea1e6ce4e4d9145f3470c0af3668ef1a8a52a5850aa6953085036f7c592b631"
+                ]
+              }
+            ],
+            "tp": [
+              0,
+              1
+            ],
+            "tp_rank": 1,
+            "writes": 0
+          }
+        ]
+      },
+      "exact_probability": false,
+      "fault": [
+        11855,
+        11,
+        5983,
+        11
+      ],
+      "gap": "",
+      "internal_restored": true,
+      "matches_all_controls": false,
+      "next": "现场核验视觉塔",
+      "off_matches_before_injection": [
+        "base0",
+        "base1",
+        "base2"
+      ],
+      "service_recovered": true,
+      "site": "visual.patch_embed.proj"
+    }
+  },
+  "state": {
+    "closed": true,
+    "elapsed": 647.9437090719584,
+    "phase": "FINISHED"
+  },
+  "window": "dcat-blue-1214-q4-qvision-r1"
+}

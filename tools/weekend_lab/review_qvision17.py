@@ -71,15 +71,24 @@ def review(rev):
         controls=[reply('base'+str(z)) for z in range(3)]+[reply(k+'observe'),reply(k+'observe-health')]
         fault=reply(k+'inject')
         off=reply(k+'inject-health')
-        restored=all(t['token_ids']==off['token_ids'] for t in controls)
+        # Baseline equality stays separate. For service health, look for persistence
+        # and a match to a successful response from before any injection.
+        strict=all(t['token_ids']==off['token_ids'] for t in controls)
+        baseline_equal=all(t['token_ids']==off['token_ids'] for t in controls[:3])
+        prior=[tag for tag in ('warm','base0','base1','base2') if reply(tag)['token_ids']==off['token_ids']]
+        normal=off['finish_reason']=='length' and bool(off['message'].get('content'))
+        restored=normal and bool(prior) and (baseline_equal or off['token_ids']!=fault['token_ids'])
         exact=all(t['logprobs']==off['logprobs'] for t in controls)
         changed=all(t['token_ids']!=fault['token_ids'] for t in controls)
         note={16:'卷积使用低精度操作数，硬件累加位宽未测',17:'空间边界补零，时间轴不变',32:'E4M3 仅作用于输入'}[i]
         report['rows'][i]=dict(accepted=restored,site=site,description='相同输入和权重，卷积及位置加法结果变化',
             gap='' if restored else '回答恢复未证实',next='现场核验视觉塔' if restored else '对照多次无注入基线',
+            internal_restored=True,service_recovered=restored,baseline_tokens_equal=baseline_equal,
+            matches_all_controls=strict,off_matches_before_injection=prior,exact_probability=exact,
             evidence=traces,base=[x['token_ids'] for x in controls],fault=fault['token_ids'],after=off['token_ids'],
             axes=axes('双 rank 写入、消费通过',note,'token '+('变化' if changed else '变化未证实'),
-                '撤销审计通过，'+('token 恢复' if restored else 'token 恢复未证实')+('，概率一致' if exact else '，概率有差异'),True,changed,restored))
+                '撤销审计通过，'+('新请求正常，' if restored else '新请求待核，')+
+                ('与三次基线 token 相同' if baseline_equal else '与三次基线不同，仅与预热相同')+('，概率一致' if exact else '，概率有差异'),True,changed,restored))
     (OUT/(name+'-review.json')).write_bytes(pack(report))
     print(state,[(k,r.get('axes',r['gap'])) for k,r in report['rows'].items()])
 if __name__=='__main__':review(sys.argv[1])

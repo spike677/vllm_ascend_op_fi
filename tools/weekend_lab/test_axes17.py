@@ -67,3 +67,26 @@ class Findings(unittest.TestCase):
         self.assertEqual(len(r['controls']),r['control_count'])
         self.assertEqual(r['exceeded_by_reference'][0],r['exceeded'])
         self.assertTrue(all(v['equal_tokens'] for v in r['controls'].values()))
+
+    def test_hccl_identity(self):
+        import torch
+        from test_more14 import extract
+        env=dict(torch=torch)
+        extract('qhccl17.py','def reference','def load',env)
+        check,reference=env['check'],env['reference']
+        from qhccl_1214 import build
+        x=torch.tensor([127,-127,.5,1.5,2]).bfloat16()
+        out,step=reference(x)
+        self.assertEqual(out.tolist(),[127,-127,0,2,2])
+        self.assertEqual(step,1.)
+        rows=[dict(phase=k,symbol='HcclAllReduce',result=0,order=2,pid=3,count=105,send='0x12',state=2)
+              for k in ['quantized_before_real_hccl','entry','real_completed']]
+        check(rows,3,18,105,True)
+        for item in [rows[:-1],rows[::-1],rows+[rows[0]]]:
+            with self.assertRaises(AssertionError):check(item,3,18,105,True)
+        for delta in [dict(pid=2),dict(send='0x13'),dict(count=104),dict(order=1),dict(result=5),dict(state=0)]:
+            with self.assertRaises(AssertionError):check([dict(rows[0],**delta),*rows[1:]],3,18,105,True)
+        _,files,_=build('q4','qhccl-test')
+        self.assertIn(b'libblue_hccl_quant.so',files['launch.sh'])
+        self.assertEqual(files['launch.sh'].count(b'export LD_PRELOAD='),1)
+        self.assertNotIn(b'LD_PRELOAD',files['run_window.py'])
