@@ -140,18 +140,23 @@ def main():
             rc1_generic_names=sorted(g.intersection(receipts)) if s=='q38' else [],generic_sites={k:tests.get((s,k)) for k in sorted(g)},library_sites=sum(tests.get((s,k),0) for k in lib))
         if s in ('v4','v41'):
             assert seen==[7,9,10,11,12,18,19,30,31,37,38]
+    from coverage_scopes import decorate
+    grid=decorate(rows,models,summary)
     out=dict(proposals='AWAIT_OWNER_REVIEW',qualification_granted=False,
              counting_policy=contract['counting_policy'],sources=SOURCES,rows=rows,summary=summary,
              specialist_only=sorted(k for k in reviews if not k.startswith('q4.row')))
     lines=['# 41 行证据矩阵 · 代表方案待负责人确认','',
-        '单元格依次给出建议项的符合程度、这一行的最高证据阶段、实际测过的变体。静态格沿用左侧建议来源和名称。仅扩展项有证据时，建议项仍为未验证。所有计数按库行去重。','',
+        '历史 0.18 环境为 v11 方案口径，未逐项复核镜像摘要。静态格沿用左侧建议来源和名称。仅扩展项有证据时，建议项仍为未验证。所有计数按库行去重。','',
         'Qwen3.8 阶段使用 81f5cdd2 实际截图与 65 份日常验收记录（53 份经迁移核对，12 份来自 c22）。正式入口指蓝区 rc1 命令截图，非黄区 ELF。符合程度仅采纳原 0.26 合同中逐项实机复核的结论。截图库 35 复用库 28，按配方只在 28 计一次。Qwen4 路由有读取记录，基线不稳定。V4 系列使用 dummy 权重，蓝区模拟 dcat 通过仍按小样开发记录。当前没有新增正式资格。','',
-        '|库行|故障|建议来源及变体|Qwen3.8 rc1|Qwen4|V4|V4.1|','|---:|---|---|---|---|---|---|']
+        *grid]
     for r in rows:
         cells=[]
         for x in r['models'].values():
             names=[('B.3 ' if k in r['variants'] else '')+r['variants'].get(k,k) for k in x['observed']]
-            cells.append(' · '.join([x['conformance'],x['stage']]+names))
+            flags=''.join('●' if value else '○' for value in x['progress'].values())
+            cells.append(' · '.join([x['conformance'],x['stage']+' / '+x['representative_stage'],flags]+names+([x['condition']+' · '+x['basis']] if x['condition'] else [])+(['视觉分支 '+next(v['condition'] for v in x['variant_details'] if '.visual_' in v['name'])] if r['row']==20 else [])))
+        old=r['v11_scope']
+        cells.append('—' if not old else old['provider']+' · '+old['model']+' · 0.18 系列 · '+('TP1' if old['tp'] else 'TP 待核')+' · '+old['status'])
         lines.append('|'+ '|'.join([str(r['row']),r['fault'],r['proposed'] if r['proposed']!='—' else r['disposition']]+cells)+'|')
     lines+=['','## 代表选择与两条代码线对照','',
             'v11 列按历史库行映射。公共 8 仍欠 CP 归属证明。公共 41.tail_column 是后期 KV 实现，不能回填旧库 41。第 33 行 Source105 只有首层、首个 decode 的单点记录。配置类在运行中注入范围标不适用。','',
@@ -166,9 +171,13 @@ def main():
     for k in [*lib,*sorted(g)]:
         lines.append(f"|{k}|{lib.get(k,'通用，不计行')}|{tests.get(('v4',k),'')}|{tests.get(('v41',k),'')}|")
     lines+=['','## 后续顺序','',
-        '先完成 Qwen4 和开发工具 r1。此后优先没有任何变体证据的库行，按每项工作能补的独立行数排序。V4 系列 KV 先看 14、40、41，再看 Attention 及输出投影、RoPE 和 MoE。第 38 行入口与 Native HCCL 必须分别验证。小样能说明缺口时停止扩展。','']
+        'Qwen4 优先实机，DeepSeek 同步离线。第一批 23、22、6、24、13、2、21、3，另验真实 Batch 和原生 HCCL。第二批 14、40、41、15、27、26、20。第三批 8、28、33、34、35、39。第 38 行入口与 Native HCCL 必须分别验证。能在蓝区以公开源码或配置切换验证的继续开发，A3 专属、TP8 实机、真实权重和闭源路径留给黄区。','']
     (O/'matrix41.md').write_bytes('\n'.join(lines).encode())
     (O/'matrix41.json').write_bytes((json.dumps(out,indent=2,ensure_ascii=False)+'\n').encode())
+    daily=O/'daily.md'
+    marker='## 早期窗口记录（保留原始时间顺序）'
+    body=daily.read_text('utf8').split(marker)[-1].strip().removeprefix('# 12 月 14 日开发进展').strip()
+    daily.write_bytes(('\n'.join(['# 12 月 14 日开发进展','']+grid[:-4])+'\n\n'+marker+'\n\n'+body+'\n').encode())
     print({k:t['rows_with_evidence'] for k,t in summary.items()})
 
 

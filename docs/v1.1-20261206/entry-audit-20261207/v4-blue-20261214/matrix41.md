@@ -1,52 +1,74 @@
 # 41 行证据矩阵 · 代表方案待负责人确认
 
-单元格依次给出建议项的符合程度、这一行的最高证据阶段、实际测过的变体。静态格沿用左侧建议来源和名称。仅扩展项有证据时，建议项仍为未验证。所有计数按库行去重。
+历史 0.18 环境为 v11 方案口径，未逐项复核镜像摘要。静态格沿用左侧建议来源和名称。仅扩展项有证据时，建议项仍为未验证。所有计数按库行去重。
 
 Qwen3.8 阶段使用 81f5cdd2 实际截图与 65 份日常验收记录（53 份经迁移核对，12 份来自 c22）。正式入口指蓝区 rc1 命令截图，非黄区 ELF。符合程度仅采纳原 0.26 合同中逐项实机复核的结论。截图库 35 复用库 28，按配方只在 28 计一次。Qwen4 路由有读取记录，基线不稳定。V4 系列使用 dummy 权重，蓝区模拟 dcat 通过仍按小样开发记录。当前没有新增正式资格。
 
-|库行|故障|建议来源及变体|Qwen3.8 rc1|Qwen4|V4|V4.1|
-|---:|---|---|---|---|---|---|
-|1|rope_scaling 配置错误|配置类|不适用 · 静态|不适用 · 静态|不适用 · 静态|不适用 · 静态|
-|2|持久权重重量化或参数扰动|B.3 b3.row2.weight_requant|未验证 · 正式入口 · B.3 weight.requant_bias · B.3 weight.sign_corruption|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|3|SwiGLU/gate 数值精度分歧|B.3 b3.row3.activation_precision|效果代理 · 正式入口 · B.3 activation.swiglu_precision|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|4|离线量化校准数据分布不匹配|配置类|不适用 · 静态|不适用 · 静态|不适用 · 静态|不适用 · 静态|
-|5|所需 RoPE 形态缺失|不适用|不适用 · 静态|不适用 · 静态|不适用 · 静态|不适用 · 静态|
-|6|cos/sin 读取错误行|v11 22.wrong_row|未验证 · 正式入口 · B.3 rope.position_clip|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|7|MLP 部分 token 行贡献丢失|B.3 b3.row7.mlp_contribution_loss|效果代理 · 正式入口 · B.3 projection.input_attenuation · B.3 mlp.contribution_loss|未验证 · 静态|未验证 · 小样开发 · B.3 projection.input_attenuation · B.3 mlp.contribution_loss|未验证 · 小样开发 · B.3 projection.input_attenuation · B.3 mlp.contribution_loss|
-|8|有效激活行被 padding/零行替换|v11 8.restore_offset|未验证 · 静态|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|9|重量化饱和|B.3 b3.row9.quant_saturation|限定范围满足 · 正式入口 · B.3 quant.saturation|未验证 · 静态|未验证 · 小样开发 · B.3 quant.saturation|未验证 · 小样开发 · B.3 quant.saturation|
-|10|批共享 scale 导致分辨率拥挤|B.3 b3.row10.batch_scale_crowding|效果代理 · 正式入口 · B.3 quant.batch_scale_crowding · B.3 quant.scale_overestimate|未验证 · 静态|未验证 · 小样开发 · B.3 quant.scale_overestimate|未验证 · 小样开发 · B.3 quant.scale_overestimate|
-|11|激活重量化错误|B.3 b3.row11.activation_requant|限定范围满足 · 正式入口 · B.3 quant.activation_requant|未验证 · 静态|未验证 · 小样开发 · B.3 quant.activation_requant|未验证 · 小样开发 · B.3 quant.activation_requant|
-|12|原始描述缺失，历史仅有 logits 错误/列替换线索|B.3 b3.row12.vocabulary_collapse|未验证 · 正式入口 · B.3 lm_head.vocabulary_collapse|未验证 · 静态|未验证 · 小样开发 · B.3 lm_head.vocabulary_collapse|未验证 · 小样开发 · B.3 lm_head.vocabulary_collapse|
-|13|router 量化噪声改变路由|Q4 扩展 q4.row13.router_quant_noise|未验证 · 静态|未验证 · 真实权重 · q4.row13.router_quant_noise|未验证 · 静态|未验证 · 静态|
-|14|旋转后 K cache 精度损失|B.3 b3.row14.key_integer_quant.token_post|未验证 · 正式入口 · B.3 kv.key_quant.int4.token_post · B.3 kv.key_quant.int4.head_post · B.3 kv.key_quant.fp8_coarse.token_post · B.3 kv.key_quant.fp8_coarse.head_post · B.3 kv.key_quant.int4.token_pre · B.3 kv.key_quant.int4.head_pre · B.3 kv.key_quant.fp8_coarse.token_pre · B.3 kv.key_quant.fp8_coarse.head_pre|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|15|ND 别名写入丢失|B.3 b3.row15.alias_write_loss|未验证 · 正式入口 · B.3 attention.alias_write_loss|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|16|卷积计算精度降低|B.3 b3.row16.visual_compute_precision|未验证 · 正式入口 · B.3 vision.compute_precision|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|17|卷积空间 padding 错误|B.3 b3.row17.spatial_padding|未验证 · 正式入口 · B.3 vision.spatial_padding · B.3 vision.output_gain|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|18|API 数值缩放错误|v11 18.api_half|未验证 · 正式入口 · B.3 norm.output_gain|未验证 · 静态|未验证 · 小样开发 · B.3 norm.output_gain|未验证 · 小样开发 · B.3 norm.output_gain|
-|19|矩阵乘累加精度或顺序错误|B.3 b3.row19.accumulation_precision|未验证 · 正式入口 · B.3 lm_head.accumulation_precision|未验证 · 静态|未验证 · 小样开发 · B.3 lm_head.accumulation_precision|未验证 · 小样开发 · B.3 lm_head.accumulation_precision|
-|20|输入缓冲区错用；历史也列视觉操作数精度变体|B.3 b3.row20.input_buffer_swap|未验证 · 正式入口 · B.3 projection.input_buffer_swap · B.3 vision.operand_quant|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|21|权重 scale 持久损坏|B.3 b3.row21.weight_scale_corruption|未验证 · 正式入口 · B.3 weight.scale_corruption|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|22|位置编码读取错误行|B.3 b3.row22.position_row_swap|未验证 · 正式入口 · B.3 rope.position_row_swap|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|23|矩阵乘内部溢出导致非有限输出|B.3 b3.row23.nonfinite_projection|效果代理 · 正式入口 · B.3 projection.nonfinite|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|24|采样指数噪声偏差|B.3 b3.row24.sampling_noise_bias|未验证 · 正式入口 · B.3 sampling.noise_bias|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|25|独立 HCCL 故障工具的通信问题|不适用|不适用 · 静态|不适用 · 静态|不适用 · 静态|不适用 · 静态|
-|26|attention 输出写到错误目的区|B.3 b3.row26.attention_destination|未验证 · 正式入口 · B.3 attention.destination_misdirect|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|27|与第15行相同的 ND alias 问题|v11 15.alias_detach|未验证 · 静态|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|28|attention softmax 分母重放错误|v11 28.fia.denominator_replay|未验证 · 真实权重 · B.3 attention.denominator_proxy|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|29|特定硬件条件下的缺陷|不适用|不适用 · 静态|不适用 · 静态|不适用 · 静态|不适用 · 静态|
-|30|归一化方差计算错误|B.3 b3.row30.norm_variance_under|效果代理 · 正式入口 · B.3 norm.variance_over · B.3 norm.variance_under|未验证 · 静态|未验证 · 小样开发 · B.3 norm.variance_over · B.3 norm.variance_under|未验证 · 小样开发 · B.3 norm.variance_over · B.3 norm.variance_under|
-|31|重量化路径或 scale 传递错误|B.3 b3.row31.scale_transfer_corruption|限定范围满足 · 正式入口 · B.3 quant.scale_transfer_corruption · B.3 quant.requant_path|未验证 · 静态|未验证 · 小样开发 · B.3 quant.scale_transfer_corruption · B.3 quant.requant_path|未验证 · 小样开发 · B.3 quant.scale_transfer_corruption · B.3 quant.requant_path|
-|32|卷积输入/计算精度错误|B.3 b3.row32.visual_input_quant|未验证 · 正式入口 · B.3 vision.input_quant|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|33|paged decode 累加故障|v11 33.paged_decode|未验证 · 静态|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|34|图融合相关错误的有限精度代理|研究 split-K（代理）|未验证 · 静态|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|35|分母重放相关的错误输出|v11 28.fia.denominator_replay|未验证 · 静态|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|36|BIOS 配置问题|配置类|不适用 · 静态|不适用 · 静态|不适用 · 静态|不适用 · 静态|
-|37|量化舍入偏差|B.3 b3.row37.rounding_bias|效果代理 · 正式入口 · B.3 quant.rounding_bias|未验证 · 静态|未验证 · 小样开发 · B.3 quant.rounding_bias|未验证 · 小样开发 · B.3 quant.rounding_bias|
-|38|TP 通信量化误差|B.3 b3.row38.communication_quant.native|未验证 · 正式入口 · B.3 comm.allreduce_quant.entry · B.3 comm.allreduce_quant.native|未验证 · 静态|未验证 · 小样开发 · B.3 comm.allreduce_quant.entry|未验证 · 小样开发 · B.3 comm.allreduce_quant.entry|
-|39|矩阵乘累加范围异常|B.3 b3.row39.accumulation_range|未验证 · 正式入口 · B.3 matmul.accumulation_range|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|40|KV 更新写入错误槽位|B.3 b3.row40.kv_misdirect.in_block|未验证 · 正式入口 · B.3 kv.misdirect.in_block · B.3 kv.misdirect.cross_block|未验证 · 静态|未验证 · 静态|未验证 · 静态|
-|41|原始描述缺失；旧记录输入替换与后续 KV 尾部映射冲突|v11 20.buffer_substitute|未验证 · 正式入口 · B.3 kv.tail_corruption|未验证 · 静态|未验证 · 静态|未验证 · 静态|
+## 按模型与平台统计
+
+|模型 · A2 证据|任一变体|建议代表|尚无实测的独立库行|
+|---|---:|---:|---|
+|Qwen3.8 rc1|29/32|25/32|8、33、34|
+|Qwen4|1/33|1/33|2、3、6、7、8、9、10、11、12、14、15、16、17、18、19、20、21、22、23、24、26、28、30、31、32、33、34、37、38、39、40、41|
+|V4|11/30|8/30|2、3、6、8、13、14、15、20、21、22、23、24、26、28、33、34、39、40、41|
+|V4.1|11/33|8/33|2、3、6、8、13、14、15、16、17、20、21、22、23、24、26、28、32、33、34、39、40、41|
+
+独立运行时配方沿用原清单。配置、选型、独立工具及复用的 1、4、5、25、27、35、36 单列。下表另从 41 行逐行计算，只排除制品不具备和硬件分支不启用。A3、A5 仅列静态范围，不迁移 A2 成绩。
+
+|模型|全库 A2 任一 / 代表|A3 范围|A5 范围|
+|---|---|---|---|
+|Qwen3.8 rc1|29/39 · 25/39|39|39|
+|Qwen4|1/40 · 1/40|40|40|
+|V4|11/37 · 8/37|37|37|
+|V4.1|11/40 · 8/40|40|40|
+
+29 仅限 310P。Qwen3.8 无第 13 行路由。V4 0731 无视觉配置，排除 16、17、32。第 20 行保留非视觉变体。V4.1 的 FP4 packed KV 在 A2/A3 关闭，在 A5 保留，普通 KV 仍计入。详见 [启用条件](activation.md)。
+
+下表顺序为建议代表符合程度、任一 / 代表证据阶段、定位 / 实现 / 试注入 / 产品入口、实际变体及本轮限制。● 已有证据，○ 未证实。定位含源码候选。历史列按原部署计，完整范围同步写进 JSON 各格的 history_reference。
+
+|库行|故障|建议来源及变体|Qwen3.8 rc1|Qwen4|V4|V4.1|v11 既有部署与资格|
+|---:|---|---|---|---|---|---|---|
+|1|rope_scaling 配置错误|配置类|启动参数对照 · 静态 / 启动参数对照 · ○○○○|启动参数对照 · 静态 / 启动参数对照 · ○○○○|启动参数对照 · 静态 / 启动参数对照 · ○○○○|启动参数对照 · 静态 / 启动参数对照 · ○○○○|—|
+|2|持久权重重量化或参数扰动|B.3 b3.row2.weight_requant|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 weight.requant_bias · B.3 weight.sign_corruption|未验证 · 静态 / 静态 · ●●○● · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 核验真实格式及预打包副本，跟踪权重读取并恢复|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 核验真实格式及预打包副本，跟踪权重读取并恢复|—|
+|3|SwiGLU/gate 数值精度分歧|B.3 b3.row3.activation_precision|效果代理 · 正式入口 / 正式入口 · ●●●● · B.3 activation.swiglu_precision|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 先识别共享专家与路由专家，融合边界不能按独立模块授予|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 先识别共享专家与路由专家，融合边界不能按独立模块授予|—|
+|4|离线量化校准数据分布不匹配|配置类|离线校准制品对照 · 静态 / 离线校准制品对照 · ○○○○|离线校准制品对照 · 静态 / 离线校准制品对照 · ○○○○|离线校准制品对照 · 静态 / 离线校准制品对照 · ○○○○|离线校准制品对照 · 静态 / 离线校准制品对照 · ○○○○|—|
+|5|所需 RoPE 形态缺失|不适用|架构选型 · 静态 / 架构选型 · ○○○○|架构选型 · 静态 / 架构选型 · ○○○○|架构选型 · 静态 / 架构选型 · ○○○○|架构选型 · 静态 / 架构选型 · ○○○○|—|
+|6|cos/sin 读取错误行|v11 22.wrong_row|未验证 · 正式入口 / 静态 · ●●●● · B.3 rope.position_clip|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 对齐位置和有效 token，核对读入行|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 对齐位置和有效 token，核对读入行|22.wrong_row · Qwen3-0.6B · 0.18 系列 · TP1 · C2 28/28，C3 56/56|
+|7|MLP 部分 token 行贡献丢失|B.3 b3.row7.mlp_contribution_loss|效果代理 · 正式入口 / 正式入口 · ●●●● · B.3 projection.input_attenuation · B.3 mlp.contribution_loss|未验证 · 静态 / 静态 · ●●○● · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 projection.input_attenuation · B.3 mlp.contribution_loss|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 projection.input_attenuation · B.3 mlp.contribution_loss|—|
+|8|有效激活行被 padding/零行替换|v11 8.restore_offset|未验证 · 静态 / 静态 · ○○○○ · 部署配置未启用 · 第 8 行需要 CP，蓝区未启用上下文并行|未验证 · 静态 / 静态 · ○○○○ · 部署配置未启用 · 第 8 行需要 CP，蓝区未启用上下文并行|未验证 · 静态 / 静态 · ●○○○ · 部署配置未启用 · 第 8 行需要 CP，蓝区未启用上下文并行|未验证 · 静态 / 静态 · ●○○○ · 部署配置未启用 · 第 8 行需要 CP，蓝区未启用上下文并行|8.restore_offset · DeepSeek-V2-Lite W8A8 · 0.18 系列 · TP1 · C2 26/26，C3 52/52，MoE 路径|
+|9|重量化饱和|B.3 b3.row9.quant_saturation|限定范围满足 · 正式入口 / 正式入口 · ●●●● · B.3 quant.saturation|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 quant.saturation|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 quant.saturation|—|
+|10|批共享 scale 导致分辨率拥挤|B.3 b3.row10.batch_scale_crowding|效果代理 · 正式入口 / 正式入口 · ●●●● · B.3 quant.batch_scale_crowding · B.3 quant.scale_overestimate|未验证 · 静态 / 静态 · ○○○○ · 部署配置未启用 · max_num_seqs=1，新普查需单开多序列配置|未验证 · 小样开发 / 静态 · ●●●○ · B.3 quant.scale_overestimate · 部署配置未启用 · max_num_seqs=1，真实批共享未启用，单序列替代变体另计|未验证 · 小样开发 / 静态 · ●●●○ · B.3 quant.scale_overestimate · 部署配置未启用 · max_num_seqs=1，真实批共享未启用，单序列替代变体另计|quant.batch_shared_scale · DeepSeek 投影 · 0.18 系列 · TP 待核 · C2/C3 未授予|
+|11|激活重量化错误|B.3 b3.row11.activation_requant|限定范围满足 · 正式入口 / 正式入口 · ●●●● · B.3 quant.activation_requant|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 quant.activation_requant|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 quant.activation_requant|—|
+|12|原始描述缺失，历史仅有 logits 错误/列替换线索|B.3 b3.row12.vocabulary_collapse|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 lm_head.vocabulary_collapse|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 lm_head.vocabulary_collapse|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 lm_head.vocabulary_collapse|—|
+|13|router 量化噪声改变路由|Q4 扩展 q4.row13.router_quant_noise|不适用 · 静态 / 不适用 · ○○○○ · 制品不具备 · text_config.intermediate_size=17408，64 层 dense，双 rank 专家与路由计数为零|未验证 · 真实权重 / 真实权重 · ●●●○ · q4.row13.router_quant_noise|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · num_hash_layers=3，四层仅层 3 候选，需关联父模块打分与专家选择|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 读取实际哈希边界，需关联父模块打分与专家选择|—|
+|14|旋转后 K cache 精度损失|B.3 b3.row14.key_integer_quant.token_post|未验证 · 正式入口 / 真实权重 · ●●●● · B.3 kv.key_quant.int4.token_post · B.3 kv.key_quant.int4.head_post · B.3 kv.key_quant.fp8_coarse.token_post · B.3 kv.key_quant.fp8_coarse.head_post · B.3 kv.key_quant.int4.token_pre · B.3 kv.key_quant.int4.head_pre · B.3 kv.key_quant.fp8_coarse.token_pre · B.3 kv.key_quant.fp8_coarse.head_pre|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · SWA 先核对 K/V 是否共享，禁止把联合向量当独立 K，后验压缩缓存|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · SWA 先核对 K/V 是否共享，禁止把联合向量当独立 K，后验压缩缓存|—|
+|15|ND 别名写入丢失|B.3 b3.row15.alias_write_loss|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 attention.alias_write_loss|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 先证明自然别名，不制造虚假消费者|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 先证明自然别名，不制造虚假消费者|—|
+|16|卷积计算精度降低|B.3 b3.row16.visual_compute_precision|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 vision.compute_precision · 测试请求未触发 · rc1 已有记录，本次 survey-r1 没有图片|未验证 · 静态 / 静态 · ○○○○ · 部署配置未启用 · vision_config 存在，--language-model-only 且 image=0，新普查被外部中止|不适用 · 静态 / 不适用 · ○○○○ · 制品不具备 · 0731 config.json 无 vision_config|未验证 · 静态 / 静态 · ●○○○ · 部署配置未启用 · vision_config.num_hidden_layers=32，蓝区 --language-model-only，vl_model.py:75|—|
+|17|卷积空间 padding 错误|B.3 b3.row17.spatial_padding|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 vision.spatial_padding · B.3 vision.output_gain · 测试请求未触发 · rc1 已有记录，本次 survey-r1 没有图片|未验证 · 静态 / 静态 · ○○○○ · 部署配置未启用 · vision_config 存在，--language-model-only 且 image=0，新普查被外部中止|不适用 · 静态 / 不适用 · ○○○○ · 制品不具备 · 0731 config.json 无 vision_config|未验证 · 静态 / 静态 · ●○○○ · 部署配置未启用 · vision_config.num_hidden_layers=32，蓝区 --language-model-only，vl_model.py:75|17.spatial_padding · Qwen3-VL-2B · 0.18 系列 · TP1 · C2 1/1，C3 2/2，Torch 单投影|
+|18|API 数值缩放错误|v11 18.api_half|未验证 · 正式入口 / 静态 · ●●●● · B.3 norm.output_gain|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 小样开发 / 静态 · ●●●○ · B.3 norm.output_gain|未验证 · 小样开发 / 静态 · ●●●○ · B.3 norm.output_gain|18.api_half · Qwen3-0.6B · 0.18 系列 · TP1 · C2 113/113，C3 226/226|
+|19|矩阵乘累加精度或顺序错误|B.3 b3.row19.accumulation_precision|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 lm_head.accumulation_precision|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 lm_head.accumulation_precision|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 lm_head.accumulation_precision|—|
+|20|输入缓冲区错用；历史也列视觉操作数精度变体|B.3 b3.row20.input_buffer_swap|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 projection.input_buffer_swap · B.3 vision.operand_quant · 视觉分支 测试请求未触发|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证 · 视觉分支 部署配置未启用|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 只换输入，明确指针、有效行和生命周期 · 视觉分支 制品不具备|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 只换输入，明确指针、有效行和生命周期 · 视觉分支 部署配置未启用|20.buffer_substitute · DeepSeek-V2-Lite W8A8 · 0.18 系列 · TP1 · C2 135/135，C3 270/270，输入替换|
+|21|权重 scale 持久损坏|B.3 b3.row21.weight_scale_corruption|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 weight.scale_corruption|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 只选有真实 scale 读取的层，核对所有派生副本|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 只选有真实 scale 读取的层，核对所有派生副本|—|
+|22|位置编码读取错误行|B.3 b3.row22.position_row_swap|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 rope.position_row_swap|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 读写只限当前行和有效位置，保留 inverse 区分|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 读写只限当前行和有效位置，保留 inverse 区分|22.wrong_row · Qwen3-0.6B · 0.18 系列 · TP1 · C2 28/28，C3 56/56|
+|23|矩阵乘内部溢出导致非有限输出|B.3 b3.row23.nonfinite_projection|效果代理 · 正式入口 / 正式入口 · ●●●● · B.3 projection.nonfinite|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 只改投影输出最后有效行，禁止直接改整个 MoE 返回|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 只改投影输出最后有效行，禁止直接改整个 MoE 返回|39.output_proxy · Qwen3-0.6B · 0.18 系列 · TP1 · C2 28/28，C3 失败|
+|24|采样指数噪声偏差|B.3 b3.row24.sampling_noise_bias|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 sampling.noise_bias · 测试请求未触发 · 文本回归未覆盖随机采样|未验证 · 静态 / 静态 · ○○○○ · 测试请求未触发 · 文本回归未覆盖随机采样|未验证 · 静态 / 静态 · ●○○○ · 测试请求未触发 · temperature=0，缺随机采样请求|未验证 · 静态 / 静态 · ●○○○ · 测试请求未触发 · temperature=0，缺随机采样请求|—|
+|25|独立 HCCL 故障工具的通信问题|不适用|独立 HCCL 工具 · 静态 / 独立 HCCL 工具 · ○○○○|独立 HCCL 工具 · 静态 / 独立 HCCL 工具 · ○○○○|独立 HCCL 工具 · 静态 / 独立 HCCL 工具 · ○○○○|独立 HCCL 工具 · 静态 / 独立 HCCL 工具 · ○○○○|—|
+|26|attention 输出写到错误目的区|B.3 b3.row26.attention_destination|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 attention.destination_misdirect|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 核对输出和 residual 地址，不等同于原始 FIA 指针错误|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 核对输出和 residual 地址，不等同于原始 FIA 指针错误|26.fia_destination · SmolLM2-135M · 0.18 系列 · TP1 · C2 29/29，C3 58/58|
+|27|与第15行相同的 ND alias 问题|v11 15.alias_detach|复用 15 · 静态 / 复用 15 · ○○○○|复用 15 · 静态 / 复用 15 · ○○○○|复用 15 · 静态 / 复用 15 · ●○○○|复用 15 · 静态 / 复用 15 · ●○○○|—|
+|28|attention softmax 分母重放错误|v11 28.fia.denominator_replay|未验证 · 真实权重 / 静态 · ●●●● · B.3 attention.denominator_proxy|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 确认 TND 真实归一化点，输出缩放仅代理|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 确认 TND 真实归一化点，输出缩放仅代理|—|
+|29|特定硬件条件下的缺陷|不适用|不适用 · 静态 / 不适用 · ○○○○ · 硬件分支不启用 · 库 29 依赖 310P，当前平台 A2|不适用 · 静态 / 不适用 · ○○○○ · 硬件分支不启用 · 库 29 依赖 310P，当前平台 A2|不适用 · 静态 / 不适用 · ○○○○ · 硬件分支不启用 · 库 29 依赖 310P，当前平台 A2|不适用 · 静态 / 不适用 · ○○○○ · 硬件分支不启用 · 库 29 依赖 310P，当前平台 A2|—|
+|30|归一化方差计算错误|B.3 b3.row30.norm_variance_under|效果代理 · 正式入口 / 正式入口 · ●●●● · B.3 norm.variance_over · B.3 norm.variance_under|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 norm.variance_over · B.3 norm.variance_under|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 norm.variance_over · B.3 norm.variance_under|—|
+|31|重量化路径或 scale 传递错误|B.3 b3.row31.scale_transfer_corruption|限定范围满足 · 正式入口 / 正式入口 · ●●●● · B.3 quant.scale_transfer_corruption · B.3 quant.requant_path|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 quant.scale_transfer_corruption · B.3 quant.requant_path|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 quant.scale_transfer_corruption · B.3 quant.requant_path|—|
+|32|卷积输入/计算精度错误|B.3 b3.row32.visual_input_quant|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 vision.input_quant · 测试请求未触发 · rc1 已有记录，本次 survey-r1 没有图片|未验证 · 静态 / 静态 · ○○○○ · 部署配置未启用 · vision_config 存在，--language-model-only 且 image=0，新普查被外部中止|不适用 · 静态 / 不适用 · ○○○○ · 制品不具备 · 0731 config.json 无 vision_config|未验证 · 静态 / 静态 · ●○○○ · 部署配置未启用 · vision_config.num_hidden_layers=32，蓝区 --language-model-only，vl_model.py:75|—|
+|33|paged decode 累加故障|v11 33.paged_decode|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 重新证实当前内核、ABI、形状与分区，禁止搬用老 tiling|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 重新证实当前内核、ABI、形状与分区，禁止搬用老 tiling|33.paged_decode · Qwen3-0.6B FP16 · 0.18 系列 · TP1 · Source105 单点，C2/C3 未授予|
+|34|图融合相关错误的有限精度代理|研究 split-K（代理）|未验证 · 静态 / 静态 · ○○○○ · 部署配置未启用 · --enforce-eager，缺融合对照|未验证 · 静态 / 静态 · ○○○○ · 部署配置未启用 · --enforce-eager，缺融合对照|未验证 · 静态 / 静态 · ●○○○ · 部署配置未启用 · --enforce-eager，缺同 shape 图融合开关对照|未验证 · 静态 / 静态 · ●○○○ · 部署配置未启用 · --enforce-eager，缺同 shape 图融合开关对照|—|
+|35|分母重放相关的错误输出|v11 28.fia.denominator_replay|复用 28 · 静态 / 复用 28 · ○○○○|复用 28 · 静态 / 复用 28 · ○○○○|复用 28 · 静态 / 复用 28 · ●○○○|复用 28 · 静态 / 复用 28 · ●○○○|—|
+|36|BIOS 配置问题|配置类|BIOS 配置 · 静态 / BIOS 配置 · ○○○○|BIOS 配置 · 静态 / BIOS 配置 · ○○○○|BIOS 配置 · 静态 / BIOS 配置 · ○○○○|BIOS 配置 · 静态 / BIOS 配置 · ○○○○|—|
+|37|量化舍入偏差|B.3 b3.row37.rounding_bias|效果代理 · 正式入口 / 正式入口 · ●●●● · B.3 quant.rounding_bias|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 quant.rounding_bias|未验证 · 小样开发 / 小样开发 · ●●●○ · B.3 quant.rounding_bias|—|
+|38|TP 通信量化误差|B.3 b3.row38.communication_quant.native|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 comm.allreduce_quant.entry · B.3 comm.allreduce_quant.native|未验证 · 静态 / 静态 · ●●○● · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 小样开发 / 静态 · ●●●○ · B.3 comm.allreduce_quant.entry|未验证 · 小样开发 / 静态 · ●●●○ · B.3 comm.allreduce_quant.entry|—|
+|39|矩阵乘累加范围异常|B.3 b3.row39.accumulation_range|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 matmul.accumulation_range|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 验证乘加内部范围，对照输入和输出，保留溢出边界|未验证 · 静态 / 静态 · ●○○○ · 工具未适配 · 验证乘加内部范围，对照输入和输出，保留溢出边界|39.matmul_range · Qwen3-0.6B · 0.18 系列 · TP1 · C2 113/113，C3 226/226|
+|40|KV 更新写入错误槽位|B.3 b3.row40.kv_misdirect.in_block|未验证 · 正式入口 / 正式入口 · ●●●● · B.3 kv.misdirect.in_block · B.3 kv.misdirect.cross_block|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ●○○○ · 测试请求未触发 · 短请求缺跨块与压缩读写证明，需记录 slot_mapping 与真实页边界|未验证 · 静态 / 静态 · ●○○○ · 测试请求未触发 · 短请求缺跨块与压缩读写证明，需记录 slot_mapping 与真实页边界|—|
+|41|原始描述缺失；旧记录输入替换与后续 KV 尾部映射冲突|v11 20.buffer_substitute|未验证 · 正式入口 / 静态 · ●●●● · B.3 kv.tail_corruption|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 缺当前实例已验证的绑定，需普查或补开发验证|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 先补原文再决定目标，不互认两种机制|未验证 · 静态 / 静态 · ○○○○ · 工具未适配 · 先补原文再决定目标，不互认两种机制|20.buffer_substitute · DeepSeek-V2-Lite W8A8 · 0.18 系列 · TP1 · C2 135/135，C3 270/270；另有公共 41.tail_column，Qwen3-0.6B C2 28/28，C3 56/56|
 
 ## 代表选择与两条代码线对照
 
@@ -177,4 +199,4 @@ v11 列按历史库行映射。公共 8 仍欠 CP 归属证明。公共 41.tail_
 
 ## 后续顺序
 
-先完成 Qwen4 和开发工具 r1。此后优先没有任何变体证据的库行，按每项工作能补的独立行数排序。V4 系列 KV 先看 14、40、41，再看 Attention 及输出投影、RoPE 和 MoE。第 38 行入口与 Native HCCL 必须分别验证。小样能说明缺口时停止扩展。
+Qwen4 优先实机，DeepSeek 同步离线。第一批 23、22、6、24、13、2、21、3，另验真实 Batch 和原生 HCCL。第二批 14、40、41、15、27、26、20。第三批 8、28、33、34、35、39。第 38 行入口与 Native HCCL 必须分别验证。能在蓝区以公开源码或配置切换验证的继续开发，A3 专属、TP8 实机、真实权重和闭源路径留给黄区。

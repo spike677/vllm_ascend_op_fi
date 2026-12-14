@@ -1,0 +1,125 @@
+"""Pinned historical qualifications and deployment-specific row counting."""
+import json
+from pathlib import Path
+
+LEGACY_COMMIT='c282d74ac4afebe33179b5d3dc04c53885b559c6'
+LEGACY={
+ 6:('22.wrong_row','Qwen3-0.6B','C2 28/28，C3 56/56'),
+ 8:('8.restore_offset','DeepSeek-V2-Lite W8A8','C2 26/26，C3 52/52，MoE 路径'),
+ 10:('quant.batch_shared_scale','DeepSeek 投影','C2/C3 未授予'),
+ 17:('17.spatial_padding','Qwen3-VL-2B','C2 1/1，C3 2/2，Torch 单投影'),
+ 18:('18.api_half','Qwen3-0.6B','C2 113/113，C3 226/226'),
+ 20:('20.buffer_substitute','DeepSeek-V2-Lite W8A8','C2 135/135，C3 270/270，输入替换'),
+ 22:('22.wrong_row','Qwen3-0.6B','C2 28/28，C3 56/56'),
+ 23:('39.output_proxy','Qwen3-0.6B','C2 28/28，C3 失败'),
+ 26:('26.fia_destination','SmolLM2-135M','C2 29/29，C3 58/58'),
+ 33:('33.paged_decode','Qwen3-0.6B FP16','Source105 单点，C2/C3 未授予'),
+ 39:('39.matmul_range','Qwen3-0.6B','C2 113/113，C3 226/226'),
+ 41:('20.buffer_substitute','DeepSeek-V2-Lite W8A8','C2 135/135，C3 270/270；另有公共 41.tail_column，Qwen3-0.6B C2 28/28，C3 56/56'),
+}
+
+def legacy(row):
+    if row not in LEGACY:return None
+    item,model,status=LEGACY[row]
+    return dict(provider=item,model=model,status=status,tp=1 if row!=10 else None,
+                image='vLLM-Ascend 0.18 系列（历史方案，未逐窗复核镜像摘要）',
+                commit=LEGACY_COMMIT,path='experiments/c2c3_closure_20261117/C2_C3_MATRIX.md',
+                transferable=False)
+
+# Independent runtime injection recipes are a fixed subset of the 41 original issues.
+OUTSIDE={1:'启动参数对照',4:'离线校准制品对照',5:'架构选型',25:'独立 HCCL 工具',27:'复用 15',35:'复用 28',36:'BIOS 配置'}
+ART,HW,DEP,REQ,TOOL=('制品不具备','硬件分支不启用','部署配置未启用','测试请求未触发','工具未适配')
+VIS=(16,17,32)
+PLATFORMS=('A2','A3','A5')
+
+def condition(i,s,platform,visual=False):
+    if i==29:return (HW,'库 29 依赖 310P，当前平台 '+platform)
+    if s=='q38' and i==13:return (ART,'text_config.intermediate_size=17408，64 层 dense，双 rank 专家与路由计数为零')
+    if i in VIS or visual:
+        return { 'v4':(ART,'0731 config.json 无 vision_config'),
+          'v41':(DEP,'vision_config.num_hidden_layers=32，蓝区 --language-model-only，vl_model.py:75'),
+          'q38':(REQ,'rc1 已有记录，本次 survey-r1 没有图片'),
+          'q4':(DEP,'vision_config 存在，--language-model-only 且 image=0，新普查被外部中止')}[s]
+    if s=='q4' and i==10:return DEP,'max_num_seqs=1，新普查需单开多序列配置'
+    if s in ('q38','q4') and i==34:return DEP,'--enforce-eager，缺融合对照'
+    if s in ('q38','q4') and i==24:return REQ,'文本回归未覆盖随机采样'
+    if i==8:return DEP,'第 8 行需要 CP，蓝区未启用上下文并行'
+    if s in ('v4','v41'):
+        if i==10:return DEP,'max_num_seqs=1，真实批共享未启用，单序列替代变体另计'
+        if i==24:return REQ,'temperature=0，缺随机采样请求'
+        if i==34:return DEP,'--enforce-eager，缺同 shape 图融合开关对照'
+        if i==40:return REQ,'短请求缺跨块与压缩读写证明，需记录 slot_mapping 与真实页边界'
+        if i==13:return TOOL,('num_hash_layers=3，四层仅层 3 候选' if s=='v4' else '读取实际哈希边界')+'，需关联父模块打分与专家选择'
+    return None,None
+
+def decorate(rows,models,summary):
+    from collections import Counter
+    refs={k:json.loads((Path(__file__).resolve().parents[2]/'docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214'/('development-'+k+'.json')).read_bytes()) for k in ('v4','v41')}
+    for r in rows:
+        i=r['row']
+        r['v11_scope']=legacy(i)
+        for s,x in r['models'].items():
+            typ,why=condition(i,s,'A2')
+            x['per_platform']={}
+            for platform in PLATFORMS:
+                kind,reason=condition(i,s,platform)
+                omit=kind in (ART,HW)
+                x['per_platform'][platform]=dict(in_scope=not omit,independent=not omit and i not in OUTSIDE,
+                       exclusion=kind if omit else None,basis=reason if omit else None)
+                if s=='v41' and i in (14,40,41):
+                    x['per_platform'][platform]['packed_kv']=dict(in_scope=platform=='A5',
+                      exclusion=None if platform=='A5' else HW,basis='dsa_v41.py:837 + device/device_op.py:52,1068')
+            cell=x['per_platform']['A2']
+            x.update(denominator=cell['independent'],exclusion=cell['exclusion'],other_scope=OUTSIDE.get(i))
+            if i in OUTSIDE:x['conformance']=OUTSIDE[i]
+            if cell['exclusion']:x['conformance']='不适用'
+            for v in x['variant_details']:
+                if i in VIS or i==20 and '.visual_' in v['name']:
+                    k,detail=condition(i,s,'A2',True)
+                    v.update(condition=k,note=detail)
+                    if k==ART:v['conformance']='不适用'
+            if i==13 and s=='q38':x['variant_details']=[]
+            actual=x['observed']
+            rep_obj=next((v for v in x['variant_details'] if r['proposed']==v['source']+' '+v['name']),None)
+            x['representative_stage']=rep_obj['stage'] if rep_obj else '静态'
+            if not x['denominator']:x['representative_stage']=OUTSIDE.get(i,'不适用')
+            job=next((z for z in refs.get(s,{}).get('jobs',[]) if z['row']==i),None)
+            if not typ and x['denominator'] and not actual:
+                typ=TOOL
+                why=(job['work'] if job else '缺当前实例已验证的绑定，需普查或补开发验证')
+            x.update(condition=typ,basis=why,history_reference=r['v11_scope'])
+            bound=s=='q4' and i in (2,7,38)
+            located=bool(actual or bound or (job and job['source'] and i!=41 and cell['in_scope']))
+            x['progress']=dict(located=located,implemented=bool(actual or bound),trial=bool(actual),
+                product_entry=bound or any(v.get('rc1') for v in x['variant_details']))
+            x['scope_note']='实测和产品入口分别核对，历史资格不转移'
+            if bound:x['scope_note']='12 日 Q4 原产品 supported 清单，未计新普查'
+            if actual and s in ('v4','v41'):x['scope_note']='已通过蓝区开发入口，未证明产品入口'
+            if s=='q4' and i==13:x['scope_note']='产品专项开发开关，仅工程恢复，未登记'
+    for s,z in summary.items():
+        z['platforms']={}
+        for p in PLATFORMS:
+            z['platforms'][p]={field:[r['row'] for r in rows if r['models'][s]['per_platform'][p][field]]
+                                for field in ('in_scope','independent')}
+        cells=[r for r in rows if r['models'][s]['denominator']]
+        any_rows=[r['row'] for r in cells if r['models'][s]['observed']]
+        rep=[r['row'] for r in cells if r['models'][s]['representative_tested']]
+        assert set(rep)<=set(any_rows)
+        z.update(denominator=len(cells),applicable=[r['row'] for r in cells],any_variant=any_rows,
+                 representative=rep,missing=[r['row'] for r in cells if r['row'] not in any_rows])
+        z['conformance']=Counter(r['models'][s]['conformance'] for r in rows)
+    lines=['## 按模型与平台统计','',
+           '|模型 · A2 证据|任一变体|建议代表|尚无实测的独立库行|','|---|---:|---:|---|']
+    for s,name in models.items():
+        z=summary[s]
+        lines.append(f"|{name}|{len(z['any_variant'])}/{z['denominator']}|{len(z['representative'])}/{z['denominator']}|"+
+                     '、'.join(map(str,z['missing']))+'|')
+    lines+=['','独立运行时配方沿用原清单。配置、选型、独立工具及复用的 1、4、5、25、27、35、36 单列。下表另从 41 行逐行计算，只排除制品不具备和硬件分支不启用。A3、A5 仅列静态范围，不迁移 A2 成绩。','','|模型|全库 A2 任一 / 代表|A3 范围|A5 范围|','|---|---|---|---|']
+    for s,name in models.items():
+        z=summary[s]
+        a,b,c=[len(z['platforms'][k]['in_scope']) for k in PLATFORMS]
+        lines.append(f"|{name}|{len(z['any_variant'])}/{a} · {len(z['representative'])}/{a}|{b}|{c}|")
+    lines+=['','29 仅限 310P。Qwen3.8 无第 13 行路由。V4 0731 无视觉配置，排除 16、17、32。第 20 行保留非视觉变体。V4.1 的 FP4 packed KV 在 A2/A3 关闭，在 A5 保留，普通 KV 仍计入。详见 [启用条件](activation.md)。','',
+            '下表顺序为建议代表符合程度、任一 / 代表证据阶段、定位 / 实现 / 试注入 / 产品入口、实际变体及本轮限制。● 已有证据，○ 未证实。定位含源码候选。历史列按原部署计，完整范围同步写进 JSON 各格的 history_reference。','',
+            '|库行|故障|建议来源及变体|Qwen3.8 rc1|Qwen4|V4|V4.1|v11 既有部署与资格|','|---:|---|---|---|---|---|---|---|']
+    return lines
