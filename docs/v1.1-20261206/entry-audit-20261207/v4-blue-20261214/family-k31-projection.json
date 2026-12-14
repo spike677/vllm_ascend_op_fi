@@ -1,0 +1,59 @@
+{
+  "architecture": "KimiK31ForConditionalGeneration",
+  "excluded": [
+    "vision",
+    "draft",
+    "weights",
+    "TP8",
+    "optional rotation files",
+    "original inter-layer distances"
+  ],
+  "family": "KDA",
+  "layers": [
+    {
+      "attention": "KDA",
+      "experts": 0,
+      "moe": false,
+      "original": 0,
+      "weights": {
+        "FLOAT": 15,
+        "W8A8_DYNAMIC": 6
+      }
+    },
+    {
+      "attention": "KDA",
+      "experts": 896,
+      "moe": true,
+      "original": 1,
+      "weights": {
+        "FLOAT": 17,
+        "W4A8_DYNAMIC": 2688,
+        "W8A8_DYNAMIC": 8
+      }
+    },
+    {
+      "attention": "DSA",
+      "experts": 896,
+      "moe": true,
+      "original": 3,
+      "weights": {
+        "FLOAT": 16,
+        "W4A8_DYNAMIC": 2688,
+        "W8A8_DYNAMIC": 9
+      }
+    }
+  ],
+  "original_depth": 93,
+  "projected_sha256": {
+    "config.json": "3fdc055cfa29beb83d1fb79c3272d86cfdf27d7f37d00d12e6bf3fa3e66634ca",
+    "quant_model_description.json": "41b469c7bfa45639403099c0bb9a2ef1eb9575b565d69078287ec703b8114689"
+  },
+  "qualification_granted": false,
+  "source": {
+    "files": {
+      "config.json": "aef78b673bd3f14ac9f46c3c4ed6aa290b665c665600ab5ff92e666c5549a9a8",
+      "quant_model_description.json": "ece7a6b4f173dd7d294385394e41c22a2b241b38ae96f4665e38cdef75f80be5"
+    },
+    "model": "Eco-Tech/Kimi-K3.1-Pro-w4a8"
+  }
+}

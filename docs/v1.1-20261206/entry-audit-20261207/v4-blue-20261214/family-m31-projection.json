@@ -1,0 +1,58 @@
+{
+  "architecture": "MiniMaxM3SparseForConditionalGeneration",
+  "excluded": [
+    "vision",
+    "draft",
+    "weights",
+    "TP8",
+    "optional rotation files",
+    "original inter-layer distances"
+  ],
+  "family": "MSA",
+  "layers": [
+    {
+      "attention": "MSA",
+      "experts": 0,
+      "moe": false,
+      "original": 0,
+      "weights": {
+        "FLOAT": 6,
+        "W8A8_DYNAMIC": 9
+      }
+    },
+    {
+      "attention": "MSA",
+      "experts": 128,
+      "moe": true,
+      "original": 3,
+      "weights": {
+        "FLOAT": 7,
+        "W8A8_DYNAMIC": 393
+      }
+    },
+    {
+      "attention": "MSA",
+      "experts": 128,
+      "moe": true,
+      "original": 6,
+      "weights": {
+        "FLOAT": 7,
+        "W4A8_DYNAMIC": 384,
+        "W8A8_DYNAMIC": 9
+      }
+    }
+  ],
+  "original_depth": 60,
+  "projected_sha256": {
+    "config.json": "43219f17d8da84dea8e8c9031edb514e7bd1a8ef0dd7718fa1e39df9bb1fc47c",
+    "quant_model_description.json": "96b102a09226bff0bae5be4d1eff9aa057d2e35dced95b28a2a2675311c86bda"
+  },
+  "qualification_granted": false,
+  "source": {
+    "files": {
+      "config.json": "9e4be56ff47cb5620248c20507c90d707125a5ba5a6faedc17d291064b00f64a",
+      "quant_model_description.json": "839ed9cba9c511371fe2fabf71f8579bfac1a36834bf90e946f82aaf1f196048"
+    },
+    "model": "vllm-ascend/MiniMax-M3.1-Flash-W4A8"
+  }
+}

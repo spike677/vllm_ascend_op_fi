@@ -1,0 +1,237 @@
+{
+  "inject": [
+    {
+      "before": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "bytes_check": [],
+      "calls": 1,
+      "changed": 6101,
+      "consumer": "AscendGemmaRMSNorm",
+      "donor": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "dtype": "torch.bfloat16",
+      "ep": [
+        0,
+        1
+      ],
+      "input_sha": "8cc7a0cba32f6dee812a8221c111b29d96d86bc5b52b930320415cf009e55900",
+      "lease": 0,
+      "original": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "output": "a77c474a76ed51caa334a3ed2225a15215ba3850ea0fe1af21ddc246c6a9f325",
+      "owner": "dcat-blue-1214-m3-family-r1-20-inject",
+      "pid": 172,
+      "pointer": 20623362886144,
+      "rank": 0,
+      "reader_sha": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "reads": 1,
+      "ref": "a77c474a76ed51caa334a3ed2225a15215ba3850ea0fe1af21ddc246c6a9f325",
+      "restored": true,
+      "restored_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "seen": [
+        64,
+        6144
+      ],
+      "shape": [
+        64,
+        6144
+      ],
+      "site": "model.language_model.model.layers.0.input_layernorm",
+      "tp": [
+        0,
+        1
+      ],
+      "writes": 1
+    },
+    {
+      "before": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "bytes_check": [],
+      "calls": 1,
+      "changed": 6101,
+      "consumer": "AscendGemmaRMSNorm",
+      "donor": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "dtype": "torch.bfloat16",
+      "ep": [
+        0,
+        1
+      ],
+      "input_sha": "8cc7a0cba32f6dee812a8221c111b29d96d86bc5b52b930320415cf009e55900",
+      "lease": 0,
+      "original": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "output": "a77c474a76ed51caa334a3ed2225a15215ba3850ea0fe1af21ddc246c6a9f325",
+      "owner": "dcat-blue-1214-m3-family-r1-20-inject",
+      "pid": 173,
+      "pointer": 20623362886144,
+      "rank": 1,
+      "reader_sha": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "reads": 1,
+      "ref": "a77c474a76ed51caa334a3ed2225a15215ba3850ea0fe1af21ddc246c6a9f325",
+      "restored": true,
+      "restored_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "seen": [
+        64,
+        6144
+      ],
+      "shape": [
+        64,
+        6144
+      ],
+      "site": "model.language_model.model.layers.0.input_layernorm",
+      "tp": [
+        0,
+        1
+      ],
+      "writes": 1
+    }
+  ],
+  "manifest_sha256": "6646f39dc018b87c5ff3a8f85d70028e6cb991d2cc33a1142ada67884a9acdf4",
+  "mapping": {
+    "architecture": "MiniMaxM3SparseForConditionalGeneration",
+    "excluded": [
+      "vision",
+      "draft",
+      "weights",
+      "TP8",
+      "optional rotation files",
+      "original inter-layer distances"
+    ],
+    "family": "MSA",
+    "layers": [
+      {
+        "attention": "dense",
+        "experts": 0,
+        "moe": false,
+        "original": 0,
+        "weights": {
+          "FLOAT": 5,
+          "W8A8_DYNAMIC": 6
+        }
+      },
+      {
+        "attention": "MSA",
+        "experts": 128,
+        "moe": true,
+        "original": 3,
+        "weights": {
+          "FLOAT": 10,
+          "W8A8_DYNAMIC": 390
+        }
+      }
+    ],
+    "original_depth": 60,
+    "projected_sha256": {
+      "config.json": "1a4b2fed5bf357bd0ba8faf03f27c3ec0a371ba7588e954d098307dfda0417e2",
+      "quant_model_description.json": "a093029e6e5ffe12ed040133c19bfd2abbd2f55ba4069a4b55f2409b6f928a1a"
+    },
+    "qualification_granted": false,
+    "source": {
+      "files": {
+        "config.json": "16ad0c085eeb54faff0bb793ad5d56cc54b8f50934ab9276a6a737be79883f65",
+        "quant_model_description.json": "95436401532f833eb2a84f96ae73ea5ca4c9e9763c4b8fdb7bc4e9512d972bd2"
+      },
+      "model": "Eco-Tech/MiniMax-M3-w8a8-0626"
+    }
+  },
+  "observe": [
+    {
+      "before": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "bytes_check": [],
+      "calls": 1,
+      "changed": 0,
+      "consumer": "AscendGemmaRMSNorm",
+      "donor": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "dtype": "torch.bfloat16",
+      "ep": [
+        0,
+        1
+      ],
+      "input_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "lease": 0,
+      "original": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "output": "1c5d285bc971012f557c2a59d41404d5a381a9d0b563d65d9355ed9c14de86a1",
+      "owner": "dcat-blue-1214-m3-family-r1-20-observe",
+      "pid": 172,
+      "pointer": 20623362886144,
+      "rank": 0,
+      "reader_sha": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "reads": 1,
+      "ref": "a77c474a76ed51caa334a3ed2225a15215ba3850ea0fe1af21ddc246c6a9f325",
+      "restored": true,
+      "restored_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "seen": [
+        64,
+        6144
+      ],
+      "shape": [
+        64,
+        6144
+      ],
+      "site": "model.language_model.model.layers.0.input_layernorm",
+      "tp": [
+        0,
+        1
+      ],
+      "writes": 0
+    },
+    {
+      "before": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "bytes_check": [],
+      "calls": 1,
+      "changed": 0,
+      "consumer": "AscendGemmaRMSNorm",
+      "donor": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "dtype": "torch.bfloat16",
+      "ep": [
+        0,
+        1
+      ],
+      "input_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "lease": 0,
+      "original": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "output": "1c5d285bc971012f557c2a59d41404d5a381a9d0b563d65d9355ed9c14de86a1",
+      "owner": "dcat-blue-1214-m3-family-r1-20-observe",
+      "pid": 173,
+      "pointer": 20623362886144,
+      "rank": 1,
+      "reader_sha": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "reads": 1,
+      "ref": "a77c474a76ed51caa334a3ed2225a15215ba3850ea0fe1af21ddc246c6a9f325",
+      "restored": true,
+      "restored_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "seen": [
+        64,
+        6144
+      ],
+      "shape": [
+        64,
+        6144
+      ],
+      "site": "model.language_model.model.layers.0.input_layernorm",
+      "tp": [
+        0,
+        1
+      ],
+      "writes": 0
+    }
+  ],
+  "passed": true,
+  "pids": {
+    "0": 172,
+    "1": 173
+  },
+  "qualification_granted": false,
+  "state": {
+    "closed": true,
+    "elapsed": 293.46529332204955,
+    "phase": "FINISHED"
+  },
+  "tokens": [
+    [
+      38662
+    ],
+    [
+      38662
+    ],
+    [
+      38662
+    ]
+  ],
+  "window": "dcat-blue-1214-m3-family-r1"
+}

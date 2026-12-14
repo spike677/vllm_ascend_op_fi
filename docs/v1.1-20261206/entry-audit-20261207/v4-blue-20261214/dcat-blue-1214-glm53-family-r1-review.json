@@ -1,0 +1,247 @@
+{
+  "inject": [
+    {
+      "before": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "bytes_check": [],
+      "calls": 1,
+      "changed": 6101,
+      "consumer": "AscendRMSNorm",
+      "donor": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "dtype": "torch.bfloat16",
+      "ep": [
+        0,
+        1
+      ],
+      "input_sha": "8cc7a0cba32f6dee812a8221c111b29d96d86bc5b52b930320415cf009e55900",
+      "lease": 0,
+      "original": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "output": "bdbc38ebbf0b4558530dd27ab2e3344837625ad8a03af702c6e008503798b0f8",
+      "owner": "dcat-blue-1214-glm53-family-r1-20-inject",
+      "pid": 173,
+      "pointer": 20623361077248,
+      "rank": 0,
+      "reader_sha": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "reads": 1,
+      "ref": "bdbc38ebbf0b4558530dd27ab2e3344837625ad8a03af702c6e008503798b0f8",
+      "restored": true,
+      "restored_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "seen": [
+        64,
+        6144
+      ],
+      "shape": [
+        64,
+        6144
+      ],
+      "site": "model.layers.0.input_layernorm",
+      "tp": [
+        0,
+        1
+      ],
+      "writes": 1
+    },
+    {
+      "before": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "bytes_check": [],
+      "calls": 1,
+      "changed": 6101,
+      "consumer": "AscendRMSNorm",
+      "donor": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "dtype": "torch.bfloat16",
+      "ep": [
+        0,
+        1
+      ],
+      "input_sha": "8cc7a0cba32f6dee812a8221c111b29d96d86bc5b52b930320415cf009e55900",
+      "lease": 0,
+      "original": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "output": "bdbc38ebbf0b4558530dd27ab2e3344837625ad8a03af702c6e008503798b0f8",
+      "owner": "dcat-blue-1214-glm53-family-r1-20-inject",
+      "pid": 174,
+      "pointer": 20623361077248,
+      "rank": 1,
+      "reader_sha": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "reads": 1,
+      "ref": "bdbc38ebbf0b4558530dd27ab2e3344837625ad8a03af702c6e008503798b0f8",
+      "restored": true,
+      "restored_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "seen": [
+        64,
+        6144
+      ],
+      "shape": [
+        64,
+        6144
+      ],
+      "site": "model.layers.0.input_layernorm",
+      "tp": [
+        0,
+        1
+      ],
+      "writes": 1
+    }
+  ],
+  "manifest_sha256": "9c6eebe62a5edf5f72a0be89d31996be50e83db7c104d39882a5b67e13fe56b9",
+  "mapping": {
+    "architecture": "GlmMoeDsaForCausalLM",
+    "excluded": [
+      "vision",
+      "draft",
+      "weights",
+      "TP8",
+      "optional rotation files",
+      "original inter-layer distances"
+    ],
+    "family": "DSA",
+    "layers": [
+      {
+        "attention": "full",
+        "experts": 0,
+        "moe": false,
+        "original": 0,
+        "weights": {
+          "FLOAT": 8,
+          "W8A8_DYNAMIC": 8
+        }
+      },
+      {
+        "attention": "shared",
+        "experts": 256,
+        "moe": true,
+        "original": 3,
+        "weights": {
+          "FLOAT": 6,
+          "W8A8_DYNAMIC": 775
+        }
+      },
+      {
+        "attention": "full",
+        "experts": 256,
+        "moe": true,
+        "original": 6,
+        "weights": {
+          "FLOAT": 9,
+          "W8A8_DYNAMIC": 776
+        }
+      }
+    ],
+    "original_depth": 78,
+    "projected_sha256": {
+      "config.json": "b849ae427cc4f4ef6aa18e6369ff6c6287abf9049e54ee96a9bfbeae8ddc4d09",
+      "quant_model_description.json": "42c55725d33e30d34f496c1294b7bc84d1bec44e3f4172b906f0f0cc03742263"
+    },
+    "qualification_granted": false,
+    "source": {
+      "files": {
+        "config.json": "ca8f2f47b07919a514c0ca223dc2ea2bc7445afaa5ac76c013a3784e096426ca",
+        "quant_model_description.json": "ddff020caf4158859060a932e90c52339f6cf3274694ba3bb9f7bfc153ae2378"
+      },
+      "model": "Eco-Tech/GLM-5.3-w8a8c8"
+    }
+  },
+  "observe": [
+    {
+      "before": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "bytes_check": [],
+      "calls": 1,
+      "changed": 0,
+      "consumer": "AscendRMSNorm",
+      "donor": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "dtype": "torch.bfloat16",
+      "ep": [
+        0,
+        1
+      ],
+      "input_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "lease": 0,
+      "original": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "output": "acf73860e76a97e4a992c375afe9bca78fc3e165d590df1df2933320c6553109",
+      "owner": "dcat-blue-1214-glm53-family-r1-20-observe",
+      "pid": 173,
+      "pointer": 20623361077248,
+      "rank": 0,
+      "reader_sha": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "reads": 1,
+      "ref": "bdbc38ebbf0b4558530dd27ab2e3344837625ad8a03af702c6e008503798b0f8",
+      "restored": true,
+      "restored_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "seen": [
+        64,
+        6144
+      ],
+      "shape": [
+        64,
+        6144
+      ],
+      "site": "model.layers.0.input_layernorm",
+      "tp": [
+        0,
+        1
+      ],
+      "writes": 0
+    },
+    {
+      "before": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "bytes_check": [],
+      "calls": 1,
+      "changed": 0,
+      "consumer": "AscendRMSNorm",
+      "donor": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "dtype": "torch.bfloat16",
+      "ep": [
+        0,
+        1
+      ],
+      "input_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "lease": 0,
+      "original": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "output": "acf73860e76a97e4a992c375afe9bca78fc3e165d590df1df2933320c6553109",
+      "owner": "dcat-blue-1214-glm53-family-r1-20-observe",
+      "pid": 174,
+      "pointer": 20623361077248,
+      "rank": 1,
+      "reader_sha": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "reads": 1,
+      "ref": "bdbc38ebbf0b4558530dd27ab2e3344837625ad8a03af702c6e008503798b0f8",
+      "restored": true,
+      "restored_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "seen": [
+        64,
+        6144
+      ],
+      "shape": [
+        64,
+        6144
+      ],
+      "site": "model.layers.0.input_layernorm",
+      "tp": [
+        0,
+        1
+      ],
+      "writes": 0
+    }
+  ],
+  "passed": true,
+  "pids": {
+    "0": 173,
+    "1": 174
+  },
+  "qualification_granted": false,
+  "state": {
+    "closed": true,
+    "elapsed": 132.30318842298584,
+    "phase": "FINISHED"
+  },
+  "tokens": [
+    [
+      0
+    ],
+    [
+      0
+    ],
+    [
+      0
+    ]
+  ],
+  "window": "dcat-blue-1214-glm53-family-r1"
+}

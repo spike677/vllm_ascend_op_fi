@@ -1,0 +1,47 @@
+{
+  "architecture": "MiniMaxM3SparseForConditionalGeneration",
+  "excluded": [
+    "vision",
+    "draft",
+    "weights",
+    "TP8",
+    "optional rotation files",
+    "original inter-layer distances"
+  ],
+  "family": "MSA",
+  "layers": [
+    {
+      "attention": "dense",
+      "experts": 0,
+      "moe": false,
+      "original": 0,
+      "weights": {
+        "FLOAT": 5,
+        "W8A8_DYNAMIC": 6
+      }
+    },
+    {
+      "attention": "MSA",
+      "experts": 128,
+      "moe": true,
+      "original": 3,
+      "weights": {
+        "FLOAT": 10,
+        "W8A8_DYNAMIC": 390
+      }
+    }
+  ],
+  "original_depth": 60,
+  "projected_sha256": {
+    "config.json": "1a4b2fed5bf357bd0ba8faf03f27c3ec0a371ba7588e954d098307dfda0417e2",
+    "quant_model_description.json": "a093029e6e5ffe12ed040133c19bfd2abbd2f55ba4069a4b55f2409b6f928a1a"
+  },
+  "qualification_granted": false,
+  "source": {
+    "files": {
+      "config.json": "16ad0c085eeb54faff0bb793ad5d56cc54b8f50934ab9276a6a737be79883f65",
+      "quant_model_description.json": "95436401532f833eb2a84f96ae73ea5ca4c9e9763c4b8fdb7bc4e9512d972bd2"
+    },
+    "model": "Eco-Tech/MiniMax-M3-w8a8-0626"
+  }
+}

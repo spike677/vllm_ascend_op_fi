@@ -1,0 +1,72 @@
+{
+  "failure.txt": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/dcat-blue-1214-k31-family-r1/run_window.py\", line 136, in main\n    assert proc.poll() is None,'SERVER_EXIT'\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: SERVER_EXIT\n",
+  "manifest_sha256": "f9d26b684247de0bfeeb882db0d6a304b9453f793ca5937376fc8ae98c08c9e0",
+  "mapping": {
+    "architecture": "KimiK31ForConditionalGeneration",
+    "excluded": [
+      "vision",
+      "draft",
+      "weights",
+      "TP8",
+      "optional rotation files",
+      "original inter-layer distances"
+    ],
+    "family": "KDA",
+    "layers": [
+      {
+        "attention": "KDA",
+        "experts": 0,
+        "moe": false,
+        "original": 0,
+        "weights": {
+          "FLOAT": 15,
+          "W8A8_DYNAMIC": 6
+        }
+      },
+      {
+        "attention": "KDA",
+        "experts": 896,
+        "moe": true,
+        "original": 1,
+        "weights": {
+          "FLOAT": 17,
+          "W4A8_DYNAMIC": 2688,
+          "W8A8_DYNAMIC": 8
+        }
+      },
+      {
+        "attention": "DSA",
+        "experts": 896,
+        "moe": true,
+        "original": 3,
+        "weights": {
+          "FLOAT": 16,
+          "W4A8_DYNAMIC": 2688,
+          "W8A8_DYNAMIC": 9
+        }
+      }
+    ],
+    "original_depth": 93,
+    "projected_sha256": {
+      "config.json": "3fdc055cfa29beb83d1fb79c3272d86cfdf27d7f37d00d12e6bf3fa3e66634ca",
+      "quant_model_description.json": "41b469c7bfa45639403099c0bb9a2ef1eb9575b565d69078287ec703b8114689"
+    },
+    "qualification_granted": false,
+    "source": {
+      "files": {
+        "config.json": "aef78b673bd3f14ac9f46c3c4ed6aa290b665c665600ab5ff92e666c5549a9a8",
+        "quant_model_description.json": "ece7a6b4f173dd7d294385394e41c22a2b241b38ae96f4665e38cdef75f80be5"
+      },
+      "model": "Eco-Tech/Kimi-K3.1-Pro-w4a8"
+    }
+  },
+  "passed": false,
+  "qualification_granted": false,
+  "state": {
+    "closed": true,
+    "elapsed": 32.784396291011944,
+    "phase": "FAILED"
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/vllm-workspace/vllm/vllm/entrypoints/openai/api_server.py\", line 59, in <module>\n    main()\n  File \"/vllm-workspace/vllm/vllm/entrypoints/launchers/api_server/entry.py\", line 232, in main\n    uvloop.run(run_server(args))\n  File \"/usr/local/python3.12.16/lib/python3.12/site-packages/uvloop/__init__.py\", line 96, in run\n    return __asyncio.run(\n           ^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.16/lib/python3.12/asyncio/runners.py\", line 195, in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.16/lib/python3.12/asyncio/runners.py\", line 118, in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"uvloop/loop.pyx\", line 1515, in uvloop.loop.Loop.run_until_complete\n  File \"/usr/local/python3.12.16/lib/python3.12/site-packages/uvloop/__init__.py\", line 48, in wrapper\n    return await main\n           ^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/entrypoints/launchers/api_server/entry.py\", line 177, in run_server\n    await run_server_worker(listen_address, sock, args, **uvicorn_kwargs)\n  File \"/vllm-workspace/vllm/vllm/entrypoints/launchers/api_server/entry.py\", line 195, in run_server_worker\n    async with build_async_engine_client(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.16/lib/python3.12/contextlib.py\", line 210, in __aenter__\n    return await anext(self.gen)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/entrypoints/launchers/api_server/entry.py\", line 61, in build_async_engine_client\n    async with build_async_engine_client_from_engine_args(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.16/lib/python3.12/contextlib.py\", line 210, in __aenter__\n    return await anext(self.gen)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/entrypoints/launchers/api_server/entry.py\", line 83, in build_async_engine_client_from_engine_args\n    vllm_config = engine_args.create_engine_config(usage_context=usage_context)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/engine/arg_utils.py\", line 2240, in create_engine_config\n    model_config = self.create_model_config()\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/engine/arg_utils.py\", line 1955, in create_model_config\n    return ModelConfig(\n           ^^^^^^^^^^^^\n  File \"/usr/local/python3.12.16/lib/python3.12/site-packages/pydantic/_internal/_dataclasses.py\", line 121, in __init__\n    s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)\npydantic_core._pydantic_core.ValidationError: 1 validation error for ModelConfig\n  Value error, The repository /evidence contains custom code which must be executed to correctly load the model. You can inspect the repository content at /evidence .\n You can inspect the repository content at https://hf.co//evidence.\nPlease pass the argument `trust_remote_code=True` to allow custom code to be run. [type=value_error, input_value=ArgsKwargs((), {'model': ...nderer_num_workers': 1}), input_type=ArgsKwargs]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\n[ERROR] 2026-12-14-10:55:14 (PID:9, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception\n",
+  "window": "dcat-blue-1214-k31-family-r1"
+}

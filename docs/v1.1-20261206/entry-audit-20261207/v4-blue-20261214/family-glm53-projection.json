@@ -1,0 +1,57 @@
+{
+  "architecture": "GlmMoeDsaForCausalLM",
+  "excluded": [
+    "vision",
+    "draft",
+    "weights",
+    "TP8",
+    "optional rotation files",
+    "original inter-layer distances"
+  ],
+  "family": "DSA",
+  "layers": [
+    {
+      "attention": "full",
+      "experts": 0,
+      "moe": false,
+      "original": 0,
+      "weights": {
+        "FLOAT": 8,
+        "W8A8_DYNAMIC": 8
+      }
+    },
+    {
+      "attention": "shared",
+      "experts": 256,
+      "moe": true,
+      "original": 3,
+      "weights": {
+        "FLOAT": 6,
+        "W8A8_DYNAMIC": 775
+      }
+    },
+    {
+      "attention": "full",
+      "experts": 256,
+      "moe": true,
+      "original": 6,
+      "weights": {
+        "FLOAT": 9,
+        "W8A8_DYNAMIC": 776
+      }
+    }
+  ],
+  "original_depth": 78,
+  "projected_sha256": {
+    "config.json": "b849ae427cc4f4ef6aa18e6369ff6c6287abf9049e54ee96a9bfbeae8ddc4d09",
+    "quant_model_description.json": "42c55725d33e30d34f496c1294b7bc84d1bec44e3f4172b906f0f0cc03742263"
+  },
+  "qualification_granted": false,
+  "source": {
+    "files": {
+      "config.json": "ca8f2f47b07919a514c0ca223dc2ea2bc7445afaa5ac76c013a3784e096426ca",
+      "quant_model_description.json": "ddff020caf4158859060a932e90c52339f6cf3274694ba3bb9f7bfc153ae2378"
+    },
+    "model": "Eco-Tech/GLM-5.3-w8a8c8"
+  }
+}

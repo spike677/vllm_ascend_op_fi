@@ -1,0 +1,248 @@
+{
+  "inject": [
+    {
+      "before": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "bytes_check": [],
+      "calls": 1,
+      "changed": 6101,
+      "consumer": "AscendGemmaRMSNorm",
+      "donor": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "dtype": "torch.bfloat16",
+      "ep": [
+        0,
+        1
+      ],
+      "input_sha": "8cc7a0cba32f6dee812a8221c111b29d96d86bc5b52b930320415cf009e55900",
+      "lease": 0,
+      "original": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "output": "a77c474a76ed51caa334a3ed2225a15215ba3850ea0fe1af21ddc246c6a9f325",
+      "owner": "dcat-blue-1214-m31-family-r1-20-inject",
+      "pid": 173,
+      "pointer": 20623363192320,
+      "rank": 0,
+      "reader_sha": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "reads": 1,
+      "ref": "a77c474a76ed51caa334a3ed2225a15215ba3850ea0fe1af21ddc246c6a9f325",
+      "restored": true,
+      "restored_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "seen": [
+        64,
+        6144
+      ],
+      "shape": [
+        64,
+        6144
+      ],
+      "site": "model.language_model.model.layers.0.input_layernorm",
+      "tp": [
+        0,
+        1
+      ],
+      "writes": 1
+    },
+    {
+      "before": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "bytes_check": [],
+      "calls": 1,
+      "changed": 6101,
+      "consumer": "AscendGemmaRMSNorm",
+      "donor": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "dtype": "torch.bfloat16",
+      "ep": [
+        0,
+        1
+      ],
+      "input_sha": "8cc7a0cba32f6dee812a8221c111b29d96d86bc5b52b930320415cf009e55900",
+      "lease": 0,
+      "original": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "output": "a77c474a76ed51caa334a3ed2225a15215ba3850ea0fe1af21ddc246c6a9f325",
+      "owner": "dcat-blue-1214-m31-family-r1-20-inject",
+      "pid": 174,
+      "pointer": 20623363192320,
+      "rank": 1,
+      "reader_sha": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "reads": 1,
+      "ref": "a77c474a76ed51caa334a3ed2225a15215ba3850ea0fe1af21ddc246c6a9f325",
+      "restored": true,
+      "restored_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "seen": [
+        64,
+        6144
+      ],
+      "shape": [
+        64,
+        6144
+      ],
+      "site": "model.language_model.model.layers.0.input_layernorm",
+      "tp": [
+        0,
+        1
+      ],
+      "writes": 1
+    }
+  ],
+  "manifest_sha256": "4aff20df276f4f28bc0dc8cca98a769ba615d37bc26f7c78a1ceba77c7aec35e",
+  "mapping": {
+    "architecture": "MiniMaxM3SparseForConditionalGeneration",
+    "excluded": [
+      "vision",
+      "draft",
+      "weights",
+      "TP8",
+      "optional rotation files",
+      "original inter-layer distances"
+    ],
+    "family": "MSA",
+    "layers": [
+      {
+        "attention": "MSA",
+        "experts": 0,
+        "moe": false,
+        "original": 0,
+        "weights": {
+          "FLOAT": 6,
+          "W8A8_DYNAMIC": 9
+        }
+      },
+      {
+        "attention": "MSA",
+        "experts": 128,
+        "moe": true,
+        "original": 3,
+        "weights": {
+          "FLOAT": 7,
+          "W8A8_DYNAMIC": 393
+        }
+      },
+      {
+        "attention": "MSA",
+        "experts": 128,
+        "moe": true,
+        "original": 6,
+        "weights": {
+          "FLOAT": 7,
+          "W4A8_DYNAMIC": 384,
+          "W8A8_DYNAMIC": 9
+        }
+      }
+    ],
+    "original_depth": 60,
+    "projected_sha256": {
+      "config.json": "43219f17d8da84dea8e8c9031edb514e7bd1a8ef0dd7718fa1e39df9bb1fc47c",
+      "quant_model_description.json": "96b102a09226bff0bae5be4d1eff9aa057d2e35dced95b28a2a2675311c86bda"
+    },
+    "qualification_granted": false,
+    "source": {
+      "files": {
+        "config.json": "9e4be56ff47cb5620248c20507c90d707125a5ba5a6faedc17d291064b00f64a",
+        "quant_model_description.json": "839ed9cba9c511371fe2fabf71f8579bfac1a36834bf90e946f82aaf1f196048"
+      },
+      "model": "vllm-ascend/MiniMax-M3.1-Flash-W4A8"
+    }
+  },
+  "observe": [
+    {
+      "before": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "bytes_check": [],
+      "calls": 1,
+      "changed": 0,
+      "consumer": "AscendGemmaRMSNorm",
+      "donor": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "dtype": "torch.bfloat16",
+      "ep": [
+        0,
+        1
+      ],
+      "input_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "lease": 0,
+      "original": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "output": "1c5d285bc971012f557c2a59d41404d5a381a9d0b563d65d9355ed9c14de86a1",
+      "owner": "dcat-blue-1214-m31-family-r1-20-observe",
+      "pid": 173,
+      "pointer": 20623363192320,
+      "rank": 0,
+      "reader_sha": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "reads": 1,
+      "ref": "a77c474a76ed51caa334a3ed2225a15215ba3850ea0fe1af21ddc246c6a9f325",
+      "restored": true,
+      "restored_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "seen": [
+        64,
+        6144
+      ],
+      "shape": [
+        64,
+        6144
+      ],
+      "site": "model.language_model.model.layers.0.input_layernorm",
+      "tp": [
+        0,
+        1
+      ],
+      "writes": 0
+    },
+    {
+      "before": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "bytes_check": [],
+      "calls": 1,
+      "changed": 0,
+      "consumer": "AscendGemmaRMSNorm",
+      "donor": "cc75733df7c90110f75b7aab0c95619d42f1f880defe6631304ea137f805b10a",
+      "dtype": "torch.bfloat16",
+      "ep": [
+        0,
+        1
+      ],
+      "input_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "lease": 0,
+      "original": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "output": "1c5d285bc971012f557c2a59d41404d5a381a9d0b563d65d9355ed9c14de86a1",
+      "owner": "dcat-blue-1214-m31-family-r1-20-observe",
+      "pid": 174,
+      "pointer": 20623363192320,
+      "rank": 1,
+      "reader_sha": "159f108a36dba0f6c9b3064c5e9aa4a1f2022ad67707c863abf2609ba31c2356",
+      "reads": 1,
+      "ref": "a77c474a76ed51caa334a3ed2225a15215ba3850ea0fe1af21ddc246c6a9f325",
+      "restored": true,
+      "restored_sha": "42da0b3848fa49dfcaabb9e3e8831529592c0c1e402190dda16ffa1ec2d74195",
+      "seen": [
+        64,
+        6144
+      ],
+      "shape": [
+        64,
+        6144
+      ],
+      "site": "model.language_model.model.layers.0.input_layernorm",
+      "tp": [
+        0,
+        1
+      ],
+      "writes": 0
+    }
+  ],
+  "passed": true,
+  "pids": {
+    "0": 173,
+    "1": 174
+  },
+  "qualification_granted": false,
+  "state": {
+    "closed": true,
+    "elapsed": 280.64239638199797,
+    "phase": "FINISHED"
+  },
+  "tokens": [
+    [
+      0
+    ],
+    [
+      0
+    ],
+    [
+      0
+    ]
+  ],
+  "window": "dcat-blue-1214-m31-family-r1"
+}
