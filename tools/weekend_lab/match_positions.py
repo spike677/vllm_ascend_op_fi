@@ -44,7 +44,21 @@ def candidates(name,role,workers):
     def floating(key):
         desc=[first(e.get(key,{}).get('first')) for e in events]
         return all_ranks([d['dtype'] in FLOAT and d.get('device')=='npu' and not d.get('nz') if d else None for d in desc])
-    if target=='logits':
+    if target=='kv':
+        kind='只改映射'
+        for key in sorted(set().union(*(w['kv'] for w in workers))):
+            if not key.endswith('.swa_cache_layer'):continue
+            desc=[]
+            for w in workers:
+                view=w['kv'].get(key)
+                while isinstance(view,list) and view:view=view[0]
+                desc.append(view or {})
+            layout=all(d.get('dtype')=='bfloat16' and d['shape'][1:]==[128,1,512] and
+                       d.get('contiguous') and d.get('device')=='npu' for d in desc)
+            # The outer attention ran. Its exact kernel input remains unknown
+            # until the page table proves the SWA prefill boundary.
+            sites.append(generic(key,None if seen(key.rsplit('.',2)[0]) else False,layout,True))
+    elif target=='logits':
         sites.append(generic('@logits',seen('@logits'),floating('@logits'),True))
     elif target=='weight' or role=='decoder.lm_head':
         for key in sorted(set().union(*(r['params'] for r in workers))):
