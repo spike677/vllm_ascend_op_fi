@@ -159,6 +159,23 @@
         24
       ]
     },
+    "v41@06e2275a1e9892ef00415dc5840a579c1eee1fa539d262c3a28079166dc79493": {
+      "model": "v41",
+      "identity": "06e2275a1e9892ef00415dc5840a579c1eee1fa539d262c3a28079166dc79493",
+      "sites": {
+        "ds.row2.indexer_requant": 1,
+        "ds.row21.indexer_scale": 1
+      },
+      "source": "development",
+      "receipts": [
+        "dcat-blue-1214-v41-more-r2.json"
+      ],
+      "qualification_granted": false,
+      "rows": [
+        2,
+        21
+      ]
+    },
     "v41@7fec1b40d15c0eb460ee3ddc17cc59ab7ce63c8a8ff7b0b7762dde32beb0b901": {
       "model": "v41",
       "identity": "7fec1b40d15c0eb460ee3ddc17cc59ab7ce63c8a8ff7b0b7762dde32beb0b901",
@@ -172,6 +189,21 @@
       "qualification_granted": false,
       "rows": [
         23
+      ]
+    },
+    "v41@4d441d18db69b6055d35309b1b18a332ba2b69f2e8d614a8bdf35024ce6e8e32": {
+      "model": "v41",
+      "identity": "4d441d18db69b6055d35309b1b18a332ba2b69f2e8d614a8bdf35024ce6e8e32",
+      "sites": {
+        "ds.row13.router_quant_noise": 1
+      },
+      "source": "development",
+      "receipts": [
+        "dcat-blue-1214-v41-routing-r2.json"
+      ],
+      "qualification_granted": false,
+      "rows": [
+        13
       ]
     }
   },
@@ -4247,6 +4279,28 @@
       "archive": "dcat-blue-1214-v41-more-r1/failure.txt",
       "reason": "optype [TransData].\\n        Failed to select engine for [trans_TransData_0][TransData].[FUNC:operator()][FILE:engine_place.cc][LINE:154]\\n        RunAllSubgraphs failed, graph=online.[FUNC:RunAllSubgraphs][FILE:engine_place.cc][LINE:127]\\n        build graph failed, graph id:0, ret:4294967295[FUNC:BuildModelWithGraphId][FILE:ge_generator.cc][LINE:1665]\\n        [Build][SingleOpModel]call ge interface generator.BuildSingleOpModel failed. ge result = 4294967295[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:138]\\n        [Build][Op]Fail to build op model[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:123]\\n        build op model failed, result = 500002[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:123]\\n\\n'}\n",
       "stage": "window"
+    },
+    {
+      "model": "v41",
+      "sha256": "00ad607a8b00b68a86ad5c702910e25b40e3dc6413e75c3552270b0434301abe",
+      "name": "ds.row22.rotary_q_previous",
+      "archive": "dcat-blue-1214-v41-routing-r2",
+      "reason": {
+        "reason": "TARGET_CONSUMER_OR_WRITE_UNPROVEN",
+        "stage": "observe"
+      },
+      "stage": "22"
+    },
+    {
+      "model": "v41",
+      "sha256": "00ad607a8b00b68a86ad5c702910e25b40e3dc6413e75c3552270b0434301abe",
+      "name": "ds.row3.shared_activation_precision",
+      "archive": "dcat-blue-1214-v41-routing-r2",
+      "reason": {
+        "reason": "TARGET_CONSUMER_OR_WRITE_UNPROVEN",
+        "stage": "inject"
+      },
+      "stage": "3"
     }
   ],
   "archive_root": ".codex-tmp/weekend-1212",
@@ -4273,7 +4327,9 @@
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-projection-r1.json": "f2caf0118ea44b9ded19cce90ff7ffcfff88dae47c4a6628554e38ca1d73b1cd",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v4-projection-r2.json": "0376766670cd89554371ecb565d84fd60d6e1d40e269569ba348313731e65ad5",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v41-more-r1.json": "453bae9fbe9dbcd35db20512b0682c3d1bc05db1d597e7bf1ffe70257f1ebb04",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v41-more-r2.json": "351481e7d49b75e31eb89a3af99b1425553cf2c66652c0a1c90c46bb386fd40f",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v41-projection-r1.json": "da11c668f11cdfee67e1afc1680a10fdf0d270e2ebb0f082b10105abd74b9303",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/local-trials/dcat-blue-1214-v41-routing-r2.json": "ca883650f945951ba8ce3d62170dcb09f1bc6e6bd63ac048124682022f99e497",
     "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/entry-regression/capability-records.json": "3441854d4fc4f76e3328a2a4941e840455392a1dfbe8cd666b0d7fc16ffb5b59"
   },
   "rows": [
@@ -4858,7 +4914,7 @@
           "scope_note": "已通过蓝区开发入口，未证明产品入口"
         },
         "v41": {
-          "stage": "静态",
+          "stage": "小样开发",
           "conformance": "未验证",
           "variant_details": [
             {
@@ -4896,9 +4952,28 @@
                 "recovery": "待核",
                 "conformance": "未验证"
               }
+            },
+            {
+              "name": "ds.row2.indexer_requant",
+              "source": "DeepSeek 开发",
+              "stage": "小样开发",
+              "positions": 1,
+              "evidence": "local-trials/dcat-blue-1214-v41-more-r2.json",
+              "conformance": "未验证",
+              "failures": [],
+              "stages": {
+                "source": true,
+                "instance": true,
+                "path": true,
+                "injected": true,
+                "recovery": "恢复有回执",
+                "conformance": "未验证"
+              }
             }
           ],
-          "observed": [],
+          "observed": [
+            "ds.row2.indexer_requant"
+          ],
           "representative_tested": false,
           "per_platform": {
             "A2": {
@@ -4924,25 +4999,25 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "已检查",
-          "reason_status": "原因待核",
+          "execution": "试注入成功",
+          "reason_status": "仅当前实测适配位置，未迁移代表变体资格",
           "current_survey": "已检查",
           "condition": null,
-          "basis": null,
+          "basis": "仅当前实测适配位置，未迁移代表变体资格",
           "history_reference": null,
           "progress": {
             "located": true,
-            "implemented": false,
-            "trial": false,
+            "implemented": true,
+            "trial": true,
             "product_entry": false
           },
           "six_stages": {
             "source": true,
-            "instance": false,
-            "path": false,
-            "injected": false,
+            "instance": true,
+            "path": true,
+            "injected": true,
             "recovery": [
-              "待核"
+              "恢复有回执"
             ],
             "conformance": "未验证"
           },
@@ -4956,7 +5031,7 @@
             72,
             73
           ],
-          "scope_note": "实测和产品入口分别核对，历史资格不转移"
+          "scope_note": "已通过蓝区开发入口，未证明产品入口"
         }
       },
       "v11_scope": null
@@ -8735,10 +8810,30 @@
           "scope_note": "实测和产品入口分别核对，历史资格不转移"
         },
         "v41": {
-          "stage": "静态",
+          "stage": "小样开发",
           "conformance": "未验证",
-          "variant_details": [],
-          "observed": [],
+          "variant_details": [
+            {
+              "name": "ds.row13.router_quant_noise",
+              "source": "DeepSeek 开发",
+              "stage": "小样开发",
+              "positions": 1,
+              "evidence": "local-trials/dcat-blue-1214-v41-routing-r2.json",
+              "conformance": "未验证",
+              "failures": [],
+              "stages": {
+                "source": true,
+                "instance": true,
+                "path": true,
+                "injected": true,
+                "recovery": "恢复有回执",
+                "conformance": "未验证"
+              }
+            }
+          ],
+          "observed": [
+            "ds.row13.router_quant_noise"
+          ],
           "representative_tested": false,
           "per_platform": {
             "A2": {
@@ -8764,30 +8859,30 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "已检查",
-          "reason_status": "读取实际哈希边界，需关联父模块打分与专家选择",
+          "execution": "试注入成功",
+          "reason_status": "仅当前实测适配位置，未迁移代表变体资格",
           "current_survey": "已检查",
-          "condition": "工具未适配",
-          "basis": "读取实际哈希边界，需关联父模块打分与专家选择",
+          "condition": null,
+          "basis": "仅当前实测适配位置，未迁移代表变体资格",
           "history_reference": null,
           "progress": {
             "located": true,
-            "implemented": false,
-            "trial": false,
+            "implemented": true,
+            "trial": true,
             "product_entry": false
           },
           "six_stages": {
             "source": true,
-            "instance": false,
-            "path": false,
-            "injected": false,
+            "instance": true,
+            "path": true,
+            "injected": true,
             "recovery": [
-              "待核"
+              "恢复有回执"
             ],
             "conformance": "未验证"
           },
           "historical_failures": [],
-          "scope_note": "实测和产品入口分别核对，历史资格不转移"
+          "scope_note": "已通过蓝区开发入口，未证明产品入口"
         }
       },
       "v11_scope": null
@@ -12693,7 +12788,7 @@
           "scope_note": "已通过蓝区开发入口，未证明产品入口"
         },
         "v41": {
-          "stage": "静态",
+          "stage": "小样开发",
           "conformance": "未验证",
           "variant_details": [
             {
@@ -12713,9 +12808,28 @@
                 "recovery": "待核",
                 "conformance": "未验证"
               }
+            },
+            {
+              "name": "ds.row21.indexer_scale",
+              "source": "DeepSeek 开发",
+              "stage": "小样开发",
+              "positions": 1,
+              "evidence": "local-trials/dcat-blue-1214-v41-more-r2.json",
+              "conformance": "未验证",
+              "failures": [],
+              "stages": {
+                "source": true,
+                "instance": true,
+                "path": true,
+                "injected": true,
+                "recovery": "恢复有回执",
+                "conformance": "未验证"
+              }
             }
           ],
-          "observed": [],
+          "observed": [
+            "ds.row21.indexer_scale"
+          ],
           "representative_tested": false,
           "per_platform": {
             "A2": {
@@ -12741,25 +12855,25 @@
           "exclusion": null,
           "other_scope": null,
           "representative_stage": "静态",
-          "execution": "已检查",
-          "reason_status": "原因待核",
+          "execution": "试注入成功",
+          "reason_status": "仅当前实测适配位置，未迁移代表变体资格",
           "current_survey": "已检查",
           "condition": null,
-          "basis": null,
+          "basis": "仅当前实测适配位置，未迁移代表变体资格",
           "history_reference": null,
           "progress": {
             "located": true,
-            "implemented": false,
-            "trial": false,
+            "implemented": true,
+            "trial": true,
             "product_entry": false
           },
           "six_stages": {
             "source": true,
-            "instance": false,
-            "path": false,
-            "injected": false,
+            "instance": true,
+            "path": true,
+            "injected": true,
             "recovery": [
-              "待核"
+              "恢复有回执"
             ],
             "conformance": "未验证"
           },
@@ -12769,7 +12883,7 @@
             88,
             89
           ],
-          "scope_note": "实测和产品入口分别核对，历史资格不转移"
+          "scope_note": "已通过蓝区开发入口，未证明产品入口"
         }
       },
       "v11_scope": null
@@ -20951,13 +21065,16 @@
     },
     "v41": {
       "rows_with_evidence": [
+        2,
         7,
         9,
         10,
         11,
         12,
+        13,
         18,
         19,
+        21,
         23,
         24,
         30,
@@ -20970,10 +21087,10 @@
         "不适用": 1
       },
       "stage": {
-        "静态": 28,
-        "小样开发": 13
+        "静态": 25,
+        "小样开发": 16
       },
-      "variants": 16,
+      "variants": 19,
       "rc1_generic_names": [],
       "generic_sites": {
         "generic.activation.bitflip_exponent": 3,
@@ -20997,7 +21114,7 @@
         "generic.weight.random": 3,
         "generic.weight.zero": 3
       },
-      "library_sites": 31,
+      "library_sites": 34,
       "platforms": {
         "A2": {
           "in_scope": [
@@ -21274,13 +21391,16 @@
         41
       ],
       "any_variant": [
+        2,
         7,
         9,
         10,
         11,
         12,
+        13,
         18,
         19,
+        21,
         23,
         24,
         30,
@@ -21301,17 +21421,14 @@
         37
       ],
       "missing": [
-        2,
         3,
         6,
         8,
-        13,
         14,
         15,
         16,
         17,
         20,
-        21,
         22,
         26,
         28,

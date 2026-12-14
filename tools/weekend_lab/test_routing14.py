@@ -12,9 +12,20 @@ class Routing(unittest.TestCase):
 
     def test_plans(self):
         for slot in ('v4','v41'):
-            _,files=build(slot,'routing-test')
+            _,files=build(slot,'routing-r1')
             self.assertIn('routing_probe.Paths',json.loads(files['launch.json']))
             self.assertIn(b'(22,3,13)',files['run_window.py'])
+
+    def test_float_isolated(self):
+        for slot in ('v4','v41'):
+            _,src=build(slot,'routing-r2')
+            _,alt=build(slot,'routing-r3')
+            self.assertEqual(src['config.json'],alt['config.json'])
+            base=json.loads(src['quant_model_description.json'])
+            new=json.loads(alt['quant_model_description.json'])
+            self.assertEqual(len([k for k,v in base.items() if new.get(k)!=v]),12)
+            self.assertEqual(new['layers.3.ffn.experts.0.w1.weight'],base['layers.3.ffn.experts.0.w1.weight'])
+            self.assertIn(b'for mode in (22,3):',alt['run_window.py'])
 
     def test_operands(self):
         x=torch.arange(64).view(-1,1)

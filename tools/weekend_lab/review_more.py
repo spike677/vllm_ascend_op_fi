@@ -85,6 +85,12 @@ def review(model,rev):
                         else:
                             assert r['writes']==1 and r['changed']>0 and len(r['bytes_check'])=={2:1,21:2}.get(mode,0)
                             assert all(x['bytes']>0 and x['before_sha256']==x['restored_sha256'] for x in r['bytes_check'])
+        if mode==22:
+            observed={r['rank']:r for r in read('observe-close')}
+            for row in read('inject-close'):
+                base=observed[row['rank']]
+                assert base['input_sha']==row['input_sha'] and base['before']==row['before']
+                assert base['output_sha']!=row['output_sha']
         assert len(sites)==1 and len(set(ids.values()))==2
         if '.indexer.wq_b.' in next(iter(sites)):key=INDEXER[mode]
         result['proofs'][key]=dict(site=next(iter(sites)),observe=read('observe-close'),inject=read('inject-close'),

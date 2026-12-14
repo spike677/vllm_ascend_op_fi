@@ -134,11 +134,21 @@ def build(model,rev):
     spec=[cmd[cmd.index('--entrypoint')+2]]+cmd[cmd.index('--entrypoint')+4:]
     spec[spec.index('--worker-extension-cls')+1]='<discovery-or-product>'
     assert sha(pack(spec))==data['identity']['configuration_sha256']
+    if rev=='qproduct-r2':
+        # Only the discovery service ran with reduced cache space. Restore the tested
+        # product deployment and repeat the full live recipe checks before a write.
+        cmd[i]='0.8'
+        spec[spec.index('--gpu-memory-utilization')+1]='0.8'
+        data['identity']['discovery_configuration_sha256']=data['identity']['configuration_sha256']
+        data['identity']['configuration_sha256']=sha(pack(spec))
+        data['identity']['control']='restore prior product KV reservation, validate all bindings live'
     cmd[cmd.index('dcat.task=daily-20261209')]='dcat.task=contracts-'+name
     old=(previous/'validation.json').read_bytes()
     config=json.loads(old)
     config['recipes']={k:'text' for k in targets}
     script=(previous/'launch.sh').read_bytes()
+    if rev=='qproduct-r2':
+        script=b'export PYTHONFAULTHANDLER=1\n'+script
     assert script.count(sha(old).encode())==1
     files.update({'launch.sh':script.replace(sha(old).encode(),sha(pack(config)).encode()),
         'validation.json':pack(config),'launch.json':pack(cmd),'request.json':(previous/'request.json').read_bytes(),

@@ -1,0 +1,318 @@
+{
+  "accepted": [
+    "ds.row13.router_quant_noise"
+  ],
+  "args": [
+    "--tensor-parallel-size",
+    "2",
+    "--enable-expert-parallel",
+    "--distributed-executor-backend",
+    "mp",
+    "--dtype",
+    "bfloat16",
+    "--load-format",
+    "dummy",
+    "--skip-tokenizer-init",
+    "--quantization",
+    "ascend",
+    "--language-model-only",
+    "--enforce-eager",
+    "--no-enable-prefix-caching",
+    "--no-async-scheduling",
+    "--block-size",
+    "128",
+    "--max-model-len",
+    "2048",
+    "--max-num-seqs",
+    "1",
+    "--max-num-batched-tokens",
+    "2048",
+    "--gpu-memory-utilization",
+    "0.64",
+    "--seed",
+    "42",
+    "--worker-extension-cls",
+    "routing_probe.Paths"
+  ],
+  "build": {
+    "address_ranges.py": "15f3537caa369551643bfdb8a27358739d22bad58cad44c9fc862890b7b58c47",
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "control.py": "f78caeac3ea8ca3d43c1f03458e4784a7c8456d9f686264700968ac984c268c3",
+    "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl": "1a2e4980686198917a16eaf27a31b3280d6398a960a445ec106e0280bc97e245",
+    "demoncat_fault39_core-0.3.0rc8-py3-none-any.whl": "d4d10a34601eaa562ed0e917bbcd084317ab68119a6fde6fe9c2b0dfb6bacbfd",
+    "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+    "demoncatpfi-0.4.0rc8-py3-none-any.whl": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8",
+    "geometry.py": "6b1a5d3283f0777cc8af5c191760d62ca6da3cf12a7776a2f7243227b8a42a9c",
+    "launch.sh": "821851ee27ce742d91e906f377aedc52f9414501baf7138b2590beb070494aa2",
+    "projection_probe.py": "ff9e1635e7886921a6e2713fb4627372b4e353d60fb5bc3ac622b1fc089df812",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+    "routing_probe.py": "7ace726fb39b7dd246bb81f03a9f48344eeda085d3d27263dc8e08e3b9fa76d5",
+    "service.sh": "92f0439270b6c8662f61824e7e3e32418244269985a511020fc3dbc4faba129e",
+    "trial_worker.py": "d469df658e74aa680293491f7e8dcc731e87dc897389db336a2bb1250e0b8d8c",
+    "trial_worker41.py": "f603ca257e575dc1cb19873b0e9a5a94b4ffb43d951c7276f593fac5594e8d7e"
+  },
+  "closed": true,
+  "elapsed": 157.26222979999147,
+  "failures": [
+    {
+      "archive": "dcat-blue-1214-v41-routing-r2",
+      "name": "ds.row22.rotary_q_previous",
+      "reason": {
+        "reason": "TARGET_CONSUMER_OR_WRITE_UNPROVEN",
+        "stage": "observe"
+      },
+      "stage": "22"
+    },
+    {
+      "archive": "dcat-blue-1214-v41-routing-r2",
+      "name": "ds.row3.shared_activation_precision",
+      "reason": {
+        "reason": "TARGET_CONSUMER_OR_WRITE_UNPROVEN",
+        "stage": "inject"
+      },
+      "stage": "3"
+    }
+  ],
+  "identity": "4d441d18db69b6055d35309b1b18a332ba2b69f2e8d614a8bdf35024ce6e8e32",
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "input_sha256": "e7f506043bbdd5d1a61381afc2e6688c0dfa6f9c86cd7254ddb88ab75e3cbf56",
+  "manifest_sha256": "00ad607a8b00b68a86ad5c702910e25b40e3dc6413e75c3552270b0434301abe",
+  "model": "v41",
+  "owner_pid": {
+    "0": 176,
+    "1": 177
+  },
+  "proofs": {
+    "ds.row13.router_quant_noise": {
+      "after": [
+        41018
+      ],
+      "audit": "idle",
+      "base": [
+        41018
+      ],
+      "exact": true,
+      "fault": [
+        41018
+      ],
+      "inject": [
+        {
+          "before": "e8ea3d412b3b0b5d12d0a2e3f42c4a0f31d8de0ff4e10d015f006bd4e24b7a5f",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "language_model.model.layers.0.mlp",
+            "language_model.model.layers.1.mlp",
+            "language_model.model.layers.2.mlp",
+            "language_model.model.layers.3.mlp"
+          ],
+          "changed": 24514,
+          "consumers": [
+            "_select_experts -> quant_method.apply"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "experts": 384,
+          "hash_routing": false,
+          "ids": "290254568f6e25bdbe5147a7772f71e4ac2b237359ee0c1ad353827bbf21ea7b",
+          "internal_router": true,
+          "mode": 13,
+          "owner": "dcat-blue-1214-v41-routing-r2-13-inject",
+          "phase": "inject",
+          "pid": 176,
+          "producer": "e8ea3d412b3b0b5d12d0a2e3f42c4a0f31d8de0ff4e10d015f006bd4e24b7a5f",
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "score_shape": [
+            64,
+            384
+          ],
+          "selected_input": "e8ea3d412b3b0b5d12d0a2e3f42c4a0f31d8de0ff4e10d015f006bd4e24b7a5f",
+          "selected_shape": [
+            64,
+            384
+          ],
+          "selection": [
+            64,
+            6
+          ],
+          "site": "language_model.model.layers.3.mlp.gate",
+          "topk": 6,
+          "tp": [
+            0,
+            1
+          ],
+          "weights": "c9dcbcf42dc1ffff6c3f29b78fe7b6e3830367fb9e77f556c42d900ce2cd7aea",
+          "writes": 1,
+          "written": "4b0af0b5474b04efab3285a46a6432d21a02f41d43736214791f664ab5407e43"
+        },
+        {
+          "before": "e8ea3d412b3b0b5d12d0a2e3f42c4a0f31d8de0ff4e10d015f006bd4e24b7a5f",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "language_model.model.layers.0.mlp",
+            "language_model.model.layers.1.mlp",
+            "language_model.model.layers.2.mlp",
+            "language_model.model.layers.3.mlp"
+          ],
+          "changed": 24514,
+          "consumers": [
+            "_select_experts -> quant_method.apply"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "experts": 384,
+          "hash_routing": false,
+          "ids": "290254568f6e25bdbe5147a7772f71e4ac2b237359ee0c1ad353827bbf21ea7b",
+          "internal_router": true,
+          "mode": 13,
+          "owner": "dcat-blue-1214-v41-routing-r2-13-inject",
+          "phase": "inject",
+          "pid": 177,
+          "producer": "e8ea3d412b3b0b5d12d0a2e3f42c4a0f31d8de0ff4e10d015f006bd4e24b7a5f",
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "score_shape": [
+            64,
+            384
+          ],
+          "selected_input": "e8ea3d412b3b0b5d12d0a2e3f42c4a0f31d8de0ff4e10d015f006bd4e24b7a5f",
+          "selected_shape": [
+            64,
+            384
+          ],
+          "selection": [
+            64,
+            6
+          ],
+          "site": "language_model.model.layers.3.mlp.gate",
+          "topk": 6,
+          "tp": [
+            0,
+            1
+          ],
+          "weights": "c9dcbcf42dc1ffff6c3f29b78fe7b6e3830367fb9e77f556c42d900ce2cd7aea",
+          "writes": 1,
+          "written": "4b0af0b5474b04efab3285a46a6432d21a02f41d43736214791f664ab5407e43"
+        }
+      ],
+      "observe": [
+        {
+          "before": "e8ea3d412b3b0b5d12d0a2e3f42c4a0f31d8de0ff4e10d015f006bd4e24b7a5f",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "language_model.model.layers.0.mlp",
+            "language_model.model.layers.1.mlp",
+            "language_model.model.layers.2.mlp",
+            "language_model.model.layers.3.mlp"
+          ],
+          "changed": 0,
+          "consumers": [
+            "_select_experts -> quant_method.apply"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "experts": 384,
+          "hash_routing": false,
+          "ids": "88b4e241f6544178eab21bd27abd5afdc66818f238ef170741f14e2b0a6656ad",
+          "internal_router": true,
+          "mode": 13,
+          "owner": "dcat-blue-1214-v41-routing-r2-13-observe",
+          "phase": "observe",
+          "pid": 176,
+          "producer": "e8ea3d412b3b0b5d12d0a2e3f42c4a0f31d8de0ff4e10d015f006bd4e24b7a5f",
+          "rank": 0,
+          "reads": 1,
+          "restored": true,
+          "score_shape": [
+            64,
+            384
+          ],
+          "selected_input": "e8ea3d412b3b0b5d12d0a2e3f42c4a0f31d8de0ff4e10d015f006bd4e24b7a5f",
+          "selected_shape": [
+            64,
+            384
+          ],
+          "selection": [
+            64,
+            6
+          ],
+          "site": "language_model.model.layers.3.mlp.gate",
+          "topk": 6,
+          "tp": [
+            0,
+            1
+          ],
+          "weights": "1c8380f42e36a23acf35b98ccbd638f3786aec61c4abac8a5b9c81c41f129ba8",
+          "writes": 0
+        },
+        {
+          "before": "e8ea3d412b3b0b5d12d0a2e3f42c4a0f31d8de0ff4e10d015f006bd4e24b7a5f",
+          "bytes_check": [],
+          "calls": 1,
+          "candidates": [
+            "language_model.model.layers.0.mlp",
+            "language_model.model.layers.1.mlp",
+            "language_model.model.layers.2.mlp",
+            "language_model.model.layers.3.mlp"
+          ],
+          "changed": 0,
+          "consumers": [
+            "_select_experts -> quant_method.apply"
+          ],
+          "ep": [
+            0,
+            1
+          ],
+          "experts": 384,
+          "hash_routing": false,
+          "ids": "88b4e241f6544178eab21bd27abd5afdc66818f238ef170741f14e2b0a6656ad",
+          "internal_router": true,
+          "mode": 13,
+          "owner": "dcat-blue-1214-v41-routing-r2-13-observe",
+          "phase": "observe",
+          "pid": 177,
+          "producer": "e8ea3d412b3b0b5d12d0a2e3f42c4a0f31d8de0ff4e10d015f006bd4e24b7a5f",
+          "rank": 1,
+          "reads": 1,
+          "restored": true,
+          "score_shape": [
+            64,
+            384
+          ],
+          "selected_input": "e8ea3d412b3b0b5d12d0a2e3f42c4a0f31d8de0ff4e10d015f006bd4e24b7a5f",
+          "selected_shape": [
+            64,
+            384
+          ],
+          "selection": [
+            64,
+            6
+          ],
+          "site": "language_model.model.layers.3.mlp.gate",
+          "topk": 6,
+          "tp": [
+            0,
+            1
+          ],
+          "weights": "1c8380f42e36a23acf35b98ccbd638f3786aec61c4abac8a5b9c81c41f129ba8",
+          "writes": 0
+        }
+      ],
+      "site": "language_model.model.layers.3.mlp.gate"
+    }
+  },
+  "qualification_granted": false,
+  "scope": "TP2 EP2 dummy B1 one token",
+  "window": "dcat-blue-1214-v41-routing-r2"
+}

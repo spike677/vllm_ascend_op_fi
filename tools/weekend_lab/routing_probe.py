@@ -75,6 +75,9 @@ def install(ev,pins,model,cfg,mode,live):
             ev['reader_input']=digest(torch.stack([cos,sin],dim=1))
             result=base(x,cos,sin,*a,**kw)
             ev['rotated']=int((before!=x[-1]).sum().item())
+            ev['input_nonzero']=int(torch.count_nonzero(before).item())
+            ev['output_sha']=digest(x[-1])
+            ev['input_sha']=digest(before)
             if ev['rotated'] and ev['reader_input']==ev.get('written',ev['before']):
                 hit('inplace_partial_rotary_mul')
             return result
@@ -91,6 +94,7 @@ def install(ev,pins,model,cfg,mode,live):
             result=base(*a,**kw)
             if same(kw.get('weight_scale'),shared.gate_up_proj.weight_scale_fp32):
                 ev['paths'].append('fused')
+                ev['source_nonzero']=int(torch.count_nonzero(result[0]).item())
                 q,s=result
                 if q.ndim==2 and q.dtype==torch.int8 and q.shape[0]==s.numel() and torch.isfinite(s).all().item():
                     ev['calls']+=1
@@ -110,6 +114,8 @@ def install(ev,pins,model,cfg,mode,live):
             from fault_injection.b3.primitives import mantissa
             x=base(*a,**kw)
             ev['paths'].append('unfused')
+            ev['source_nonzero']=int(torch.count_nonzero(x).item())
+            ev['dtype']=str(x.dtype)
             if x.dtype in (torch.bfloat16,torch.float16,torch.float32):
                 ev['calls']+=1
                 cache['x']=replace(x,mantissa(x,0))
