@@ -15,3 +15,9 @@
 - 24。V2 的 `worker/v2/model_runner.py` 第 1369 至 1371 行调用 sampler。`worker/v2/sample/gumbel.py` 第 164 至 167 行在 Triton 核内产生 Gumbel 噪声并加至 logits，第 217 至 242 行返回所选 token。但 vllm_ascend/triton_kernel_overrides.py 第 90、123 行将上游 gumbel_sample 映射到 categorical_sample。对应 ops/triton/sample/categorical_sample.py 的 SHA256 为 bb47a7b5285fe266a3119b254ed53dd6bb0eead44e1d37f991e9b772b30ecf3a，第 211 至 259 行按分块质量与均匀随机阈值选块，第 305 行区分随机与贪心。这两个候选都没有直接暴露指数噪声张量。须核验实际采样后端，不能用改 seed、改 temperature 或改最终 token 代替。若实测仅此分支可用，需另审采样内核定点修改。
 - 28、33。模型的 `gbsa.py` 第 114 至 133 行存在直接写输出和先返回再拷贝两条路径，前者要求输出连续且存在 `torch.ops._C_ascend.npu_generic_block_sparse_attention_out`。框架 `ops/gbsa.py` 默认不返回 softmax LSE。候选为核对 LSE、有效块和选中键的归一化贡献。仅改输出不能证明分母被重复累加。CANN 实现中 arch22 的 generic_block_sparse_attention_kernel_arch22.h 第 106 行绑定 softmaxLse。内核重放及 tiling 变更未进行。第 33 行另需实际 launch、布局、页表有效范围及三种形状。
 - 38。[本镜像的无设备 ABI 检查](abi-q4.json) 检查了已有 B.3 库及重编产物。B.3 的 hccl_quant.cpp 将值截到正负 1，和原库要求的 INT8 不一致。另已定位历史 `experiments/blue_rows14_40_38_20261201/hccl_quant.cpp`，采用 absMax/127 与 [-128,127]。须在当前镜像复核对应动态库、精确的私有发送缓冲、真实 HcclAllReduce 完成和撤销结果。
+
+## 后续验证
+
+第 38 行的 [TP2 原生通信回执](dcat-blue-1214-q4-qhccl-r1-review.json) 已补齐。真实 HcclAllReduce 第 2052 次调用，两个 rank 的形状均为 2327 × 2048，改动元素分别为 4593216 和 4553098。发送地址与私有缓冲一致，量化后字节与 absMax/127 独立参考一致。原缓冲保持，库已撤销，4 个 token 一致。概率有波动。旧入口变体另存，仅按当前代表统计。
+
+[黄区通用预检](../../../../tools/weekend_lab/q4_field17.py) 在蓝区用容器实际启动引用定位镜像。若用标签，要求标签和已运行容器同时匹配固定配置 ID。若以配置 ID 启动，直接核对完整 ID。蓝区没有保留这个本地标签。[只读实测](q4-field17-blue.json) 核对了设备映射、启动参数、模型只读绑定和所有制品的摘要。工具仅适用于独立 API 进程和显式设备映射，未处理入口脚本将模型路径作为位置参数的情况。启动实参只保留允许字段和整体摘要。黄区运行时仍要采集每个 Worker 的设备型号、实际组、制品和进程身份，并与审查快照核对。禁止将蓝区卡号、激活资格或 DeepSeek 的 TP8 参数用于黄区 Qwen4。

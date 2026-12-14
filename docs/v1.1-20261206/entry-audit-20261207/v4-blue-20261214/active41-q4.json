@@ -1,14 +1,14 @@
 {
   "counts": {
     "不支持": 1,
-    "原机理实现": 0,
+    "原机理实现": 1,
     "复用第 15 行": 1,
     "复用第 28 行": 1,
     "效果代理": 1,
     "未结论": 8,
     "硬件不适用": 1,
     "配置类": 4,
-    "限定范围实现": 24
+    "限定范围实现": 23
   },
   "injection_rows": [
     2,
@@ -80,9 +80,9 @@
     }
   },
   "metric_counts": {
-    "answer_changed": 10,
+    "answer_changed": 9,
     "injected": 27,
-    "original": 0,
+    "original": 1,
     "proxy": 1,
     "recovered": 27,
     "undecided": 8,
@@ -98,7 +98,6 @@
       19,
       21,
       32,
-      38,
       39
     ],
     "injected": [
@@ -130,7 +129,9 @@
       40,
       41
     ],
-    "original": [],
+    "original": [
+      38
+    ],
     "proxy": [
       39
     ],
@@ -1160,24 +1161,25 @@
     },
     {
       "a3": "无现场回执",
-      "answer_changed": true,
+      "answer_changed": false,
       "applicability": "真实权重 TP2 文本",
-      "blue": "写入、消费、清理、审计通过。文字变化，清理后文字恢复，4 token 恢复，logprob 基线波动",
-      "conclusion": "限定范围实现",
-      "conformance": "TP 入口量化，Native 待验",
+      "blue": "HcclAllReduce 私有发送缓冲与 INT8 参考逐位一致，真实通信完成",
+      "conclusion": "原机理实现",
+      "conformance": "原生 HCCL，absMax/127 量化与反量化",
       "evidence": [
         "dcat-blue-1214-q4-qproduct-r4-review.json",
-        "q4-product-effects17.json"
+        "q4-product-effects17.json",
+        "dcat-blue-1214-q4-qhccl-r1-review.json"
       ],
       "fault": "TP 通信量化误差",
-      "gap": "TP 入口已验证，B.3 为 INT2，原库要求 INT8。缺原精度库与 HCCL 调用实测",
-      "inference": "文字变化",
+      "gap": "",
+      "inference": "token 未证实变化",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
-      "method": "b3.row38.communication_quant.entry",
-      "next": "核对 TP 组与实际通信读者，Native 需动态库和 SHA",
-      "position": "真实 collective 缓冲区",
-      "recovery": "审计空闲，token 恢复，概率波动",
+      "method": "BF16 私有发送缓冲按 absMax/127 做 INT8 量化及反量化",
+      "next": "黄区实际组和库身份核验",
+      "position": "@tp.all_reduce/HcclAllReduce",
+      "recovery": "撤销及缓冲归零，token 一致，概率有差异",
       "recovery_proven": true,
       "resource_state": {
         "b3.row38.communication_quant.entry": "BINDING_OBSERVED",

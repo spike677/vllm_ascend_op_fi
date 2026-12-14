@@ -1,0 +1,344 @@
+{
+  "abi": {
+    "hccl": "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libhccl.so",
+    "hccl_sha256": "5e6358c993749f9cc0a2c7fd28ec13d842a2603d3a0746dd59fd54abc08b580f",
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "native": "/native/libblue_hccl_quant.so",
+    "sha256": "e8180591ab91cf848b000636bda6b29e18bd2ebb9341b1dacc21a29573c90e11",
+    "symbols": [
+      "blue_hccl_arm",
+      "blue_hccl_state",
+      "blue_hccl_disarm",
+      "blue_hccl_buffer_bytes",
+      "blue_hccl_copy_quantized",
+      "blue_hccl_changed",
+      "blue_hccl_scale",
+      "blue_hccl_error",
+      "HcclAllReduce",
+      "blue_quant_bf16"
+    ]
+  },
+  "inject": [
+    {
+      "calls": 1,
+      "changed": 4593216,
+      "ep": [
+        0
+      ],
+      "ep_enabled": false,
+      "idle": false,
+      "mode": 38,
+      "native_idle": true,
+      "owner": "dcat-blue-1214-q4-qhccl-r1-38-inject",
+      "pending": false,
+      "pid": 325,
+      "proof": [],
+      "rank": 0,
+      "reads": 1,
+      "restored": true,
+      "site": "@tp.all_reduce/HcclAllReduce",
+      "steps": [
+        {
+          "before": "4d8929a918413be9c9dd6b986b195908bd0d8eaea50076eeb28f2c90c492e3e3",
+          "caller_preserved": true,
+          "changed": 4593216,
+          "expected_scale": 0.029158463701605797,
+          "log": [
+            {
+              "count": 4765696,
+              "order": 2052,
+              "phase": "quantized_before_real_hccl",
+              "pid": 325,
+              "result": 0,
+              "send": "0x12cfe203c000",
+              "state": 2,
+              "symbol": "HcclAllReduce"
+            },
+            {
+              "count": 4765696,
+              "order": 2052,
+              "phase": "entry",
+              "pid": 325,
+              "result": 0,
+              "send": "0x12cfe203c000",
+              "state": 2,
+              "symbol": "HcclAllReduce"
+            },
+            {
+              "count": 4765696,
+              "order": 2052,
+              "phase": "real_completed",
+              "pid": 325,
+              "result": 0,
+              "send": "0x12cfe203c000",
+              "state": 2,
+              "symbol": "HcclAllReduce"
+            }
+          ],
+          "log_sha256": "19c18576db7bd40b0b956441be641893aa7bcd111c1f7c76bdf01ae3a74d28a0",
+          "output": "2ea81c76305e22ec8f9d91d330c34dbadbbd73a6f03089765224aa7680b75802",
+          "quantized": "ea193797487595537b5484ebd653a6089d0aad081b538d0709d101969d73170f",
+          "reference": "ea193797487595537b5484ebd653a6089d0aad081b538d0709d101969d73170f",
+          "scale": 0.029158463701605797,
+          "send": "0x12cfe203c000",
+          "shape": [
+            2327,
+            2048
+          ]
+        }
+      ],
+      "tp": [
+        0,
+        1
+      ],
+      "tp_rank": 0,
+      "writes": 1
+    },
+    {
+      "calls": 1,
+      "changed": 4553098,
+      "ep": [
+        1
+      ],
+      "ep_enabled": false,
+      "idle": false,
+      "mode": 38,
+      "native_idle": true,
+      "owner": "dcat-blue-1214-q4-qhccl-r1-38-inject",
+      "pending": false,
+      "pid": 326,
+      "proof": [],
+      "rank": 1,
+      "reads": 1,
+      "restored": true,
+      "site": "@tp.all_reduce/HcclAllReduce",
+      "steps": [
+        {
+          "before": "25fc94b965f958864756b3260f9b496a7f51e9858b36b2541f1cc28945066be3",
+          "caller_preserved": true,
+          "changed": 4553098,
+          "expected_scale": 0.020792322233319283,
+          "log": [
+            {
+              "count": 4765696,
+              "order": 2052,
+              "phase": "quantized_before_real_hccl",
+              "pid": 326,
+              "result": 0,
+              "send": "0x12cfe203c000",
+              "state": 2,
+              "symbol": "HcclAllReduce"
+            },
+            {
+              "count": 4765696,
+              "order": 2052,
+              "phase": "entry",
+              "pid": 326,
+              "result": 0,
+              "send": "0x12cfe203c000",
+              "state": 2,
+              "symbol": "HcclAllReduce"
+            },
+            {
+              "count": 4765696,
+              "order": 2052,
+              "phase": "real_completed",
+              "pid": 326,
+              "result": 0,
+              "send": "0x12cfe203c000",
+              "state": 2,
+              "symbol": "HcclAllReduce"
+            }
+          ],
+          "log_sha256": "05c102e8221f4455da3fe6396a9c934c0e8a95f8d7f051311ce16130e331b7e7",
+          "output": "2ea81c76305e22ec8f9d91d330c34dbadbbd73a6f03089765224aa7680b75802",
+          "quantized": "942434686ea0f11078c72d0243eed7ca5a9a2854538a12547266680a4918561c",
+          "reference": "942434686ea0f11078c72d0243eed7ca5a9a2854538a12547266680a4918561c",
+          "scale": 0.020792322233319283,
+          "send": "0x12cfe203c000",
+          "shape": [
+            2327,
+            2048
+          ]
+        }
+      ],
+      "tp": [
+        0,
+        1
+      ],
+      "tp_rank": 1,
+      "writes": 1
+    }
+  ],
+  "manifest_sha256": "800d0b024b09e108440bb09b127e7b0716f74c937437329463826ebc957f5767",
+  "observe": [
+    {
+      "calls": 1,
+      "changed": 0,
+      "ep": [
+        0
+      ],
+      "ep_enabled": false,
+      "idle": false,
+      "mode": 38,
+      "native_idle": true,
+      "owner": "dcat-blue-1214-q4-qhccl-r1-38-observe",
+      "pid": 325,
+      "proof": [],
+      "rank": 0,
+      "reads": 1,
+      "restored": true,
+      "site": "@tp.all_reduce/HcclAllReduce",
+      "steps": [
+        {
+          "before": "4d8929a918413be9c9dd6b986b195908bd0d8eaea50076eeb28f2c90c492e3e3",
+          "caller_preserved": true,
+          "log": [
+            {
+              "count": 4765696,
+              "order": 1396,
+              "phase": "entry",
+              "pid": 325,
+              "result": 0,
+              "send": "0x12cfe203c000",
+              "state": 0,
+              "symbol": "HcclAllReduce"
+            }
+          ],
+          "log_sha256": "72cc70e9e47bde60d4911052f4fa8ba248274fe8d1b6e506d8c364a03021c12f",
+          "output": "1320d7c1976858a7630e8ed8676aefc8882885c9dff053602bf890e7cc965a2e",
+          "send": "0x12cfe203c000",
+          "shape": [
+            2327,
+            2048
+          ]
+        }
+      ],
+      "tp": [
+        0,
+        1
+      ],
+      "tp_rank": 0,
+      "writes": 0
+    },
+    {
+      "calls": 1,
+      "changed": 0,
+      "ep": [
+        1
+      ],
+      "ep_enabled": false,
+      "idle": false,
+      "mode": 38,
+      "native_idle": true,
+      "owner": "dcat-blue-1214-q4-qhccl-r1-38-observe",
+      "pid": 326,
+      "proof": [],
+      "rank": 1,
+      "reads": 1,
+      "restored": true,
+      "site": "@tp.all_reduce/HcclAllReduce",
+      "steps": [
+        {
+          "before": "25fc94b965f958864756b3260f9b496a7f51e9858b36b2541f1cc28945066be3",
+          "caller_preserved": true,
+          "log": [
+            {
+              "count": 4765696,
+              "order": 1396,
+              "phase": "entry",
+              "pid": 326,
+              "result": 0,
+              "send": "0x12cfe203c000",
+              "state": 0,
+              "symbol": "HcclAllReduce"
+            }
+          ],
+          "log_sha256": "01a57defa7d8580de56c434df5f1e19cf401bf3c732e03ac3ba9e0e673f3309d",
+          "output": "1320d7c1976858a7630e8ed8676aefc8882885c9dff053602bf890e7cc965a2e",
+          "send": "0x12cfe203c000",
+          "shape": [
+            2327,
+            2048
+          ]
+        }
+      ],
+      "tp": [
+        0,
+        1
+      ],
+      "tp_rank": 1,
+      "writes": 0
+    }
+  ],
+  "qualification_granted": false,
+  "rows": {
+    "38": {
+      "accepted": true,
+      "axes": {
+        "answer_changed": false,
+        "conformance": "原生 HCCL，absMax/127 量化与反量化",
+        "inference": "token 未证实变化",
+        "injection": "双 rank 写入、消费通过",
+        "injection_proven": true,
+        "recovery": "撤销及缓冲归零，token 一致，概率有差异",
+        "recovery_proven": true
+      },
+      "baseline": [
+        [
+          220,
+          19,
+          11,
+          220
+        ],
+        [
+          220,
+          19,
+          11,
+          220
+        ],
+        [
+          220,
+          19,
+          11,
+          220
+        ],
+        [
+          220,
+          19,
+          11,
+          220
+        ],
+        [
+          220,
+          19,
+          11,
+          220
+        ]
+      ],
+      "description": "HcclAllReduce 私有发送缓冲与 INT8 参考逐位一致，真实通信完成",
+      "fault": [
+        220,
+        19,
+        11,
+        220
+      ],
+      "gap": "",
+      "method": "Native INT8",
+      "next": "黄区实际组和库身份核验",
+      "off": [
+        220,
+        19,
+        11,
+        220
+      ],
+      "site": "@tp.all_reduce/HcclAllReduce"
+    }
+  },
+  "state": {
+    "closed": true,
+    "elapsed": 820.3730871659936,
+    "phase": "FINISHED"
+  },
+  "window": "dcat-blue-1214-q4-qhccl-r1"
+}
