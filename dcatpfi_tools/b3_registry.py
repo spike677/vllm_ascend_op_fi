@@ -24,7 +24,7 @@ def cfe_text(names=NAMES):
     return '\n'.join(lines)
 
 
-def main(argv=None, *, names=NAMES):
+def main(argv=None, *, names=NAMES, transport=None):
     p=argparse.ArgumentParser(prog='dcatpfi-registry');commands=p.add_subparsers(dest='action',required=True)
     for action in ('list','show','enable','status','disable'):
         q=commands.add_parser(action)
@@ -52,7 +52,7 @@ def main(argv=None, *, names=NAMES):
         filters=['--row',str(row)]
     for attr,flag in (('layers','--layers'),('module_glob','--module-glob')):
         if getattr(a,attr,None) is not None:filters.extend([flag,getattr(a,attr)])
-    return cli_main([verb]+([name] if name else [])+filters)
+    return cli_main([verb]+([name] if name else [])+filters, names=names, transport=transport)
 
 
 if __name__=='__main__':raise SystemExit(main())

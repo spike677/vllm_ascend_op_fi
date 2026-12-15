@@ -13,7 +13,6 @@ class Admission:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        from starlette.responses import JSONResponse
         if scope['type'] != 'http' or scope['path'] == '/b3/control':
             return await self.app(scope, receive, send)
         controller = scope['app'].state.dcat_control
@@ -25,6 +24,7 @@ class Admission:
         except RuntimeError as exc:
             if str(exc) != 'B3_SERVICE_ISOLATED_RESTART_REQUIRED':
                 raise
+            from starlette.responses import JSONResponse
             return await JSONResponse(controller.failure, 503)(scope, receive, send)
 
 

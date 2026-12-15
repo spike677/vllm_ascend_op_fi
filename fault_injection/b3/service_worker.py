@@ -190,7 +190,12 @@ class ServiceExtension:
                     if self._dcat_measure and profile.model is Q4:
                         from .service_logits import LogitTap
                         self._dcat_tap = LogitTap(runner, rank)
+                    native = os.environ.get('DCAT_SERVICE_ENABLED') == '1'
+                    if native:
+                        from dcatpfi_tools.service_native import plugin_ready
+                        plugin_ready()
                     self._dcat_service_identity = dict(
+                        plugin=native, measure=self._dcat_measure,
                         rank=rank, boot=secrets.token_hex(16), pid=os.getpid(), tp=group, ep=ep,
                         profile=os.environ['DCAT_SERVICE_PROFILE'], software=software(),
                         hardware=torch.npu.get_device_name(torch.npu.current_device()),

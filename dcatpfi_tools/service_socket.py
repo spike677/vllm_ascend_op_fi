@@ -1,0 +1,119 @@
+"""One local administrative endpoint per engine, outside the inference route tree."""
+import asyncio
+import json
+import os
+from pathlib import Path
+import socket
+import stat
+
+MAX_REQUEST = 16384
+MAX_RESPONSE = 8 << 20
+
+
+def address():
+    raw = os.environ.get('DCAT_SERVICE_SOCKET', '')
+    path = Path(raw)
+    if not raw or not path.is_absolute() or path.resolve() != path or not path.name:
+        raise ValueError('SERVICE_LOCAL_SOCKET_REQUIRED')
+    folder = path.parent.stat()
+    if not stat.S_ISDIR(folder.st_mode) or folder.st_uid != os.geteuid() or folder.st_mode & 0o077:
+        raise ValueError('SERVICE_PRIVATE_DIRECTORY_REQUIRED')
+    return path
+
+
+def call(action, payload):
+    path = address()
+    node = path.lstat()
+    if not stat.S_ISSOCK(node.st_mode) or node.st_uid != os.geteuid() or node.st_mode & 0o077:
+        raise ValueError('SERVICE_SOCKET_OWNER')
+    wire = json.dumps(dict(action=action, payload=payload), allow_nan=False).encode()+b'\n'
+    if len(wire) > MAX_REQUEST:
+        raise ValueError('SERVICE_CONTROL_REQUEST_SIZE')
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+        sock.settimeout(600)
+        sock.connect(str(path))
+        sock.sendall(wire)
+        with sock.makefile('rb') as reply:
+            raw = reply.readline(MAX_RESPONSE+1)
+            if len(raw)>MAX_RESPONSE or not raw.endswith(b'\n'):
+                raise ValueError('SERVICE_INCOMPLETE_REPLY_CHECK_STATUS')
+            result = json.loads(raw)
+            if not isinstance(result, dict) or type(result.get('exit_code')) is not int:
+                raise ValueError('SERVICE_UNKNOWN_REPLY_CHECK_STATUS')
+            return result
+
+
+class LocalControl:
+    def __init__(self, controller):
+        self.controller = controller
+        self.server = self.node = None
+        self.closing = False
+        self.handlers = set()
+
+    async def start(self):
+        if self.server or self.closing:
+            raise RuntimeError('SERVICE_DUPLICATE_LISTENER')
+        self.path = address()
+        # Do not let the event loop unlink a different controller's socket on bind.
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            sock.bind(str(self.path))
+            self.node = self.path.lstat()
+            self.path.chmod(0o600)
+            sock.setblocking(False)
+            self.server = await asyncio.start_unix_server(self.handle, sock=sock, limit=MAX_REQUEST)
+        except BaseException:
+            sock.close()
+            self.remove_owned()
+            raise
+
+    def remove_owned(self):
+        if self.node is None:
+            return
+        try:
+            if os.path.samestat(self.node, self.path.lstat()):
+                self.path.unlink()
+        except FileNotFoundError:
+            pass
+        self.node = None
+
+    async def close(self):
+        self.closing = True
+        try:
+            if self.server:
+                self.server.close()
+                await self.server.wait_closed()
+            if self.handlers:
+                await asyncio.gather(*tuple(self.handlers), return_exceptions=True)
+        finally:
+            self.remove_owned()
+
+    async def handle(self, reader, writer):
+        task = asyncio.current_task()
+        self.handlers.add(task)
+        try:
+            try:
+                data = await asyncio.wait_for(reader.readline(), 8)
+                body = json.loads(data)
+                if (not data.endswith(b'\n') or len(data) > MAX_REQUEST or not isinstance(body, dict)
+                        or set(body) != {'action','payload'} or not isinstance(body['action'],str)
+                        or not isinstance(body['payload'],dict)):
+                    raise ValueError('SERVICE_BAD_COMMAND')
+            except (ValueError, asyncio.TimeoutError, RecursionError):
+                reply = dict(exit_code=4, code='SERVICE_BAD_COMMAND', state_unchanged=True)
+            else:
+                if self.closing:
+                    reply = dict(exit_code=4, code='SERVICE_STOPPING', state_unchanged=True)
+                else:
+                    # A client disconnect must not cancel a switch mid-transaction.
+                    reply = await self.controller.command(body['action'], body['payload'])
+            wire = json.dumps(reply, allow_nan=False, separators=(',', ':')).encode()+b'\n'
+            if len(wire)>MAX_RESPONSE:
+                wire = b'{"exit_code":5,"code":"SERVICE_RESPONSE_LIMIT_CHECK_STATUS"}\n'
+            writer.write(wire)
+            await asyncio.wait_for(writer.drain(), 10)
+        except (OSError, asyncio.TimeoutError):
+            pass
+        finally:
+            writer.close()
+            self.handlers.discard(task)

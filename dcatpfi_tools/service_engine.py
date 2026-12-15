@@ -22,6 +22,10 @@ def _state(core):
 
 def service_boundary(self, action, token):
     """Acquisition and the foreign pause test must be a single engine operation."""
+    if action == 'identity':
+        from .service_native import plugin_ready
+        from .service_install import installed_files
+        return dict(plugin=plugin_ready(), sha256=installed_files()['sha256'])
     held = getattr(self, '_dcat_pause', None)
     if action == 'acquire':
         if held or self.is_scheduler_paused():

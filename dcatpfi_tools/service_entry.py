@@ -23,7 +23,14 @@ def run(registry=False):
     except (ValueError, RuntimeError) as exc:
         print(str(exc), file=sys.stderr)
         return 4
-    return b3_registry.main(names=names) if registry else b3_cli.main()
+    from .service_socket import call
+    # Only the explicit, isolated historical launcher uses its local HTTP transport.
+    native = os.environ.get('DCAT_SERVICE_ENABLED') == '1' or bool(os.environ.get('DCAT_SERVICE_SOCKET'))
+    if native and os.environ.get('DCAT_B3_URL'):
+        print('SERVICE_CONFLICTING_CONTROL', file=sys.stderr)
+        return 4
+    transport = None if not native and os.environ.get('DCAT_B3_URL') else call
+    return (b3_registry if registry else b3_cli).main(names=names, transport=transport)
 
 
 def dcat():

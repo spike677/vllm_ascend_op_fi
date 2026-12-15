@@ -167,7 +167,7 @@ def _render(values,result):
             '已开启，本次命中和消费已证实' if result.get('verification',{}).get('status')=='HIT_AND_CONSUMER_PROVEN' else '已开启，可发送推理请求']
 
 
-def main(argv=None):
+def main(argv=None, *, transport=None, names=None):
     values=parse(sys.argv[1:] if argv is None else argv)
     base=os.environ.get('DCAT_B3_URL','http://127.0.0.1:18949')
     try:
@@ -182,7 +182,7 @@ def main(argv=None):
             if config and values.verb in ('list','show'):
                 from .position_view import view
                 result=view(config,values.name,values.row)
-            else:result=execute(routed,lambda action,payload:call(base,action,payload))
+            else:result=execute(routed,transport or (lambda action,payload:call(base,action,payload)))
         except (KeyError,ValueError,OSError) as error:
             if config and values.verb in ('list','show'):
                 result=dict(exit_code=4,code=str(error))
@@ -190,7 +190,7 @@ def main(argv=None):
         except Exception as error:result=dict(exit_code=5,code=str(error),control_transport_error=True)
         result['public_name']=values.name
         result['source_metadata']=PUBLIC.get(values.name)
-        if values.verb=='list':result['public_catalogue']={n:e for n,e in PUBLIC.items() if values.row is None or values.row in e['source_rows']}
+        if values.verb=='list':result['public_catalogue']={n:e for n,e in PUBLIC.items() if (names is None or n in names) and (values.row is None or values.row in e['source_rows'])}
     try:
         if not (os.environ.get('DCAT_CAPABILITY_DEPLOYMENT') and values.verb in ('list','show')):
             result['ledger_view']=record_result(values,result)

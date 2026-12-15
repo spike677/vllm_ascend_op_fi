@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "demoncatpfi"
-version = "0.5.0.dev2026121501"
+version = "0.5.0.dev2026121502"
 description = "Owner-scoped model fault lifecycle with structural routing and explicit native integration contracts"
 requires-python = ">=3.10"
 
@@ -12,6 +12,9 @@ requires-python = ">=3.10"
 dcat = "dcatpfi_tools.service_entry:dcat"
 dcatpfi-registry = "dcatpfi_tools.service_entry:registry"
 dcatpfi-service = "dcatpfi_tools.service_entry:host"
+
+[project.entry-points."vllm.general_plugins"]
+dcatpfi_service = "dcatpfi_tools.service_native:register"
 
 [project.optional-dependencies]
 transformers = ["transformers==5.5.4"]
