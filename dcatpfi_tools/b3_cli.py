@@ -46,7 +46,7 @@ def parse(argv):
     values=parser.parse_args(words)
     if values.verb in ('show','inject','clean') and not values.name:parser.error('此命令需要机制名')
     if values.row is not None and values.verb!='list':parser.error("--row 只用于 list")
-    if (values.layers or values.module_glob) and values.verb != 'inject':parser.error('目标筛选只用于 inject')
+    if (values.layers is not None or values.module_glob is not None) and values.verb != 'inject':parser.error('目标筛选只用于 inject')
     return values
 
 
@@ -115,15 +115,29 @@ def render(values,result):
                 text=warning.get('code','SOURCE_IDENTITY_UNVALIDATED')+(':'+warning['key'] if warning.get('key') else '')
                 if text not in warnings:warnings.append(text)
         if warnings:lines.append('警告：源码身份未验证；'+', '.join(warnings))
-    if result['exit_code']==0 and values.verb in ('inject','query','clean') and rows and len(rows)!=2:
-        lines.append('警告：当前 TP 组合未验证')
+    if result['exit_code']==0 and values.verb in ('inject','query','clean') and rows:
+        env = result.get('environment') or {}
+        if (env.get('state') == 'available_unvalidated' or
+                (not env and any(r.get('value',{}).get('environment',{}).get('state') ==
+                                  'available_unvalidated' for r in rows))):
+            lines.append('警告：当前部署未验证')
     return lines
 
 
 def _render(values,result):
     code=result['exit_code'];name=values.name or 'B.3'
     if code:
-        return [f'[未完成] {name}',str(result.get('code','部分 rank 拒绝，请查看详情')),
+        error = result.get('code','部分 rank 拒绝，请查看详情')
+        reason = str(result.get('reason',''))
+        if 'SERVICE_READ_ONLY' in reason:
+            error = '只读发现，当前实例未授权试验'
+        elif 'SERVICE_TRIAL_' in reason:
+            error = '当前试验授权与实例、有效期或选点不符'
+        else:
+            error = {'B3_TARGET_FILTER_EMPTY':'筛选范围未命中已发现的目标',
+                     'B3_TARGET_FILTER_LAYERS':'层号或区间无效',
+                     'B3_TARGET_FILTER_GLOB':'模块匹配表达式无效'}.get(error,error)
+        return [f'[未完成] {name}',str(error),
                 '服务已隔离，需要重启专用实例' if result.get('recovery_required') else
                 '已恢复，可以继续服务' if result.get('recovery_proven') else
                 '未改动状态，服务可继续' if result.get('state_unchanged') and result.get('service_healthy',True) else '请查看服务状态']

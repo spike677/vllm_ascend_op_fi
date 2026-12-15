@@ -2,7 +2,6 @@
 import hashlib
 import json
 from importlib import metadata
-import inspect
 import os
 from pathlib import Path
 import subprocess
@@ -75,10 +74,24 @@ def main():
         finally:
             setattr(args, field, old)
     deployment = profiles.PROFILES[profile]
-    check(not deployment.trial and deployment.tp==8 and deployment.ep==v41,'PROFILE_POLICY')
-    sites=worker.resolve_sites(None,deployment,tuple(worker.RECIPES))
-    check(len(sites)==9 and all('SERVICE_GROUP_DEVICE_UNVERIFIED' in s.get('reason','')
-                                 for s in sites.values()),'UNEXPECTED_TRIAL')
+    check(deployment.tp==8 and deployment.ep==v41,'PROFILE_POLICY')
+    if hasattr(deployment, 'trial'):
+        check(not deployment.trial, 'UNEXPECTED_TRIAL')
+        sites=worker.resolve_sites(None,deployment,tuple(worker.RECIPES))
+        check(len(sites)==9 and all('SERVICE_GROUP_DEVICE_UNVERIFIED' in s.get('reason','')
+                                    for s in sites.values()),'UNEXPECTED_TRIAL')
+    else:
+        from fault_injection.b3.service_admission import permit
+        check(len(worker.RECIPES)==9 and not os.environ.get('DCAT_SERVICE_TRIAL_FILE'),'NO_OPERATOR')
+        sites={}
+        for name in worker.RECIPES:
+            try:
+                permit(name, None, 0, (), {})
+            except ValueError as exc:
+                check(str(exc)=='SERVICE_READ_ONLY','READ_ONLY')
+                sites[name]=dict(reason=str(exc),binding='model not loaded')
+            else:
+                raise ValueError('UNEXPECTED_TRIAL')
     import configparser
     subprocess.run(['dcat','--help'], check=True, capture_output=True)
     subprocess.run(['dcatpfi-registry','export-cfe','--output','/tmp/candidate.cfe'], check=True)

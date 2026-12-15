@@ -33,7 +33,7 @@ def serve(rank, pipe):
                                    software={'sha256': 'cpu'}, capacity=8, prefix=True, eager=True,
                                    method='v1' if ep else 'v2', async_scheduling=True, ep=group[::-1] if ep else None)
         elif stage == 'resolve':
-            row['sites'] = {n: dict(site='test') for n in payload['names']}
+            row['sites'] = {n: dict(site='test',permit='fixture',witness='fixture') for n in payload['names']}
         elif stage == 'step':
             runner.execute_model(Obj(num_scheduled_tokens={'first': 2, 'last': 1}, total_num_scheduled_tokens=3, scheduled_spec_decode_tokens={}))
             row.update(calls=runner.calls)

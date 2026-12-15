@@ -4,6 +4,8 @@ import secrets
 import time
 
 from fault_injection.b3.service_catalogue import describe
+from fault_injection.b3.target_filter import select
+from fault_injection.b3.environment import fingerprint
 from fault_injection.b3.service_worker import RECIPES, software
 from .b3_control import Ingress, checked
 from .service_engine import boundary, fence
@@ -28,7 +30,7 @@ class Controller:
         self.engine, self.timeout = engine, timeout
         self.members = ()
         self.world = engine.vllm_config.parallel_config.tensor_parallel_size
-        check(self.world in (2, 8), 'SERVICE_TP_UNREVIEWED')
+        check(type(self.world) is int and self.world > 0, 'SERVICE_TP_UNREVIEWED')
         self.gate = Ingress()
         self.lock = asyncio.Lock()
         self.service = secrets.token_hex(16)
@@ -68,6 +70,8 @@ class Controller:
                 check(len(x['ep']) == self.world and set(x['ep']) == set(self.members), 'SERVICE_EP_GROUP')
             for k in ('capacity', 'prefix', 'async_scheduling', 'profile', 'ep'):
                 check(x[k] == self.identity[0][k], 'SERVICE_PROFILE_DRIFT:' + k)
+            for k in ('hardware', 'runtime', 'versions', 'plugin', 'measure'):
+                check(x.get(k) == self.identity[0].get(k), 'SERVICE_RUNTIME_DRIFT:' + k)
         self.prefix = self.identity[0]['prefix']
         check(type(self.prefix) is bool, 'SERVICE_PREFIX_UNKNOWN')
 
@@ -78,20 +82,28 @@ class Controller:
         for name in names:
             sites = [row['sites'][name] for row in rows]
             denied = [(row['rank'], s['reason']) for row, s in zip(rows, sites) if s.get('reason')]
+            group = {str(row['rank']): s for row,s in zip(rows,sites)}
             if denied:
-                result[name] = dict(reason=repr(denied))
-            elif not sites[0].get('site') or any(s != sites[0] for s in sites):
-                result[name] = dict(reason='SERVICE_SITE_DRIFT')
+                result[name] = dict(reason=repr(denied), discovery=group)
+            elif (not sites[0].get('site') or not sites[0].get('permit') or
+                  any(not s.get('witness') or any(s.get(k) != sites[0].get(k)
+                      for k in ('site','method','permit','replica')) for s in sites)):
+                result[name] = dict(reason='SERVICE_SITE_DRIFT', discovery=group)
             else:
-                result[name] = sites[0]
+                result[name] = dict(site=sites[0]['site'], permit=sites[0]['permit'], discovery=group)
         return result
+
+    def environment(self, name, site):
+        return dict(state='available_unvalidated' if site.get('site') else 'unavailable',
+                    reason=site.get('reason'), qualification_granted=False,
+                    environment_sha256=fingerprint(dict(name=name, site=site.get('site'),
+                        ranks=self.identity, recipe=recipe(name))))
 
     def metadata(self, x, name, site):
         supported = 'site' in site
         return dict(supported=supported, recipe=recipe(name), reason=site.get('reason'),
                     targets=[dict(name=site['site'])] if supported else [],
-                    environment=dict(state='available_unvalidated' if supported else 'unavailable',
-                                     reason=site.get('reason'), environment_sha256=x['software']['sha256']))
+                    environment=self.environment(name, site))
 
     async def inspect(self, action, payload):
         name = payload.get('name')
@@ -122,7 +134,10 @@ class Controller:
                          targets=[dict(name=active['site'], applied=counts.get('hits', 0),
                                        failed=counts.get('failed', 0)+report.get('rejected', 0))] if active else [])
             result.append(dict(rank=x['rank'], ok=True, value=v))
+        environment = (self.environment(self.current['name'],self.current) if self.current
+                       else dict(state='unknown', qualification_granted=False))
         return dict(exit_code=0, ranks=result, identity=self.identity, sites=sites, active_key=self.current,
+                    environment=environment,
                     service=self.service, inflight=self.gate.inflight,
                     qualification_granted=False)
 
@@ -141,7 +156,8 @@ class Controller:
             if enable:
                 if self.current:
                     return reject('SERVICE_ALREADY_ACTIVE')
-                if (set(payload) != {'owner', 'name'} or payload.get('name') not in RECIPES or
+                if (set(payload) - {'owner', 'name', 'target_filter'} or type(payload.get('name')) is not str
+                        or payload['name'] not in RECIPES or
                         type(payload.get('owner')) is not str or not payload['owner'].startswith('dcat-')
                         or len(payload['owner']) != 37):
                     return reject('SERVICE_RECIPE_OR_OWNER')
@@ -153,6 +169,13 @@ class Controller:
                 if 'site' not in selected:
                     return reject('SERVICE_ITEM_INAPPLICABLE', reason=selected['reason'])
                 site = selected['site']
+                if 'target_filter' in payload:
+                    try:
+                        if payload['target_filter'] is None:
+                            raise ValueError('B3_TARGET_FILTER_FIELDS')
+                        select([(site,None)], payload['target_filter'])
+                    except ValueError as exc:
+                        return reject(str(exc), site=site)
                 self.generation += 1
             elif action == 'clean':
                 if not self.current or payload != {'expected': self.current}:
@@ -163,6 +186,9 @@ class Controller:
             ctx = Transition(self.service, self.generation, owner, self.members, self.prefix, True,
                              False, 'enable' if enable else 'disable')
             evidence = dict(started_inflight=self.gate.inflight, stamp=ctx.stamp(), name=name, site=site)
+            if enable:
+                evidence['permit'] = selected['permit']
+                evidence['discovery'] = selected['discovery']
             start = time.monotonic()
             try:
                 reply = await asyncio.wait_for(self.switch(ctx, name, evidence, start), self.timeout)
@@ -171,6 +197,7 @@ class Controller:
                     return self.failure
                 reply = reject('SERVICE_INGRESS_DRAIN_TIMEOUT')
             reply.update(elapsed_seconds=time.monotonic()-start, evidence=evidence,
+                         environment=self.environment(name, evidence),
                          qualification_granted=False)
             return reply
 
@@ -187,7 +214,8 @@ class Controller:
                 async def proof(stage, rows):
                     evidence[stage] = await fence(self.engine, self.gate, ctx, token, stage, rows)
                 async def apply(stage):
-                    rows = await self.rpc(stage, stamp=ctx.stamp(), name=name, site=evidence['site'])
+                    rows = await self.rpc(stage, stamp=ctx.stamp(), name=name, site=evidence['site'],
+                                          permit=evidence.get('permit'))
                     if not checked(rows, self.members):
                         evidence['first_refusal'] = rows
                         raise ValueError('SERVICE_' + stage.upper() + '_REFUSED')

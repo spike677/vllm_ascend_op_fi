@@ -32,18 +32,13 @@ def plugin_ready():
 
 def validate(args):
     plugin_ready()
-    from fault_injection.b3.service_profiles import PROFILES, QWEN4_VLLM_VERSION, V41_VLLM_VERSION, V41
-    from .frozen_identity import version_label
+    from fault_injection.b3.service_profiles import PROFILES
     profile = PROFILES.get(os.environ.get('DCAT_SERVICE_PROFILE'))
     require(profile is not None, 'SERVICE_PROFILE')
-    label = version_label(metadata.version('vllm'))
-    if profile.model is V41:
-        require(label['public'] == V41_VLLM_VERSION, 'SERVICE_UNREVIEWED_IMAGE')
-    else:
-        require(label['normalized'] == version_label(QWEN4_VLLM_VERSION)['normalized'], 'SERVICE_UNREVIEWED_IMAGE')
     require(not os.environ.get('VLLM_SERVER_DEV_MODE') and not os.environ.get('DCAT_B3_URL'),
             'SERVICE_CONFLICTING_CONTROL')
-    require(args.enforce_eager and args.tensor_parallel_size == profile.tp, 'SERVICE_EAGER_OR_TP')
+    require(args.enforce_eager and type(args.tensor_parallel_size) is int and args.tensor_parallel_size > 0
+            and profile.tp in (None, args.tensor_parallel_size), 'SERVICE_EAGER_OR_TP')
     require(getattr(args,'api_server_count',1) in (None,1) and getattr(args,'data_parallel_size',1)==1
             and getattr(args,'pipeline_parallel_size',1)==1 and getattr(args,'prefill_context_parallel_size',1)==1,
             'SERVICE_UNREVIEWED_FRONTEND_OR_GROUP')

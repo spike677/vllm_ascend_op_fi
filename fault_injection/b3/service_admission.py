@@ -1,0 +1,127 @@
+"""Read-only runtime attestation and opt-in, instance-scoped development trials.
+
+An operator may supply a private, read-only file on the isolated deployment.
+No client command carries permission. Nothing here registers a qualification.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+import time
+
+from .environment import fingerprint
+from .service_profiles import Q4, V41
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def identify(runner):
+    cfg = runner.vllm_config.model_config
+    outer = getattr(cfg, 'hf_config', None)
+    text = getattr(cfg, 'hf_text_config', None)
+    family = (getattr(outer, 'model_type', None), getattr(text, 'model_type', None))
+    architectures = tuple(getattr(outer, 'architectures', None) or ())
+    if family == ('qwen4_moe', 'qwen4_moe_text') and 'Qwen4MoeForConditionalGeneration' in architectures:
+        return Q4
+    if family == ('deepseek_v41', 'deepseek_v41_text') and 'DeepseekV41ForCausalLM' in architectures:
+        return V41
+    return None
+
+
+def runner_api(runner):
+    kind = type(runner).__module__
+    if kind == 'vllm_ascend.worker.v2.model_runner' and callable(getattr(runner, 'prepare_inputs', None)):
+        return 'v2'
+    if kind == 'vllm_ascend.worker.v1.model_runner' and callable(getattr(runner, '_prepare_inputs', None)):
+        return 'v1'
+    return 'unknown'
+
+
+def deployment(runner):
+    config = runner.vllm_config
+    pc = config.parallel_config
+    profile = identify(runner)
+    cfg = getattr(config.model_config, 'hf_text_config', None)
+    fields = ('model_type','num_hidden_layers','hidden_size','num_attention_heads',
+              'num_key_value_heads','head_dim','index_source_layer_ids','kv_source_layer_ids',
+              'compress_ratios','index_n_heads','index_head_dim','q_lora_rank')
+    return dict(model_role=profile.role if profile else None, runner=runner_api(runner),
+                config_sha256=fingerprint({k:getattr(cfg, k, None) for k in fields}),
+                tp_size=pc.tensor_parallel_size, ep_enabled=pc.enable_expert_parallel,
+                pcp=getattr(pc, 'prefill_context_parallel_size', 1),
+                dcp=getattr(pc, 'decode_context_parallel_size', 1),
+                dp=pc.data_parallel_size, pp=pc.pipeline_parallel_size,
+                dbo=getattr(pc, 'enable_dbo', False), lora=config.lora_config is not None,
+                external_kv=config.kv_transfer_config is not None,
+                speculative=config.speculative_config is not None,
+                eager=config.model_config.enforce_eager,
+                prefix=config.cache_config.enable_prefix_caching,
+                asynchronous=config.scheduler_config.async_scheduling,
+                capacity=config.scheduler_config.max_num_seqs)
+
+
+def ownership(runner, target, role, rank, tp):
+    """The replica is not split. Q plus gate is column-parallel, KV may replicate."""
+    cfg = runner.vllm_config.model_config.hf_text_config
+    shard = tp.index(rank)
+    size = len(tp)
+    if role is V41:
+        require(tuple(target.weight.shape) == (cfg.q_lora_rank, cfg.index_n_heads*cfg.index_head_dim),
+                'SERVICE_REPLICA_GEOMETRY')
+        return dict(layout='replicated', heads=[0, cfg.index_n_heads])
+    require(role is Q4, 'SERVICE_MODEL_UNKNOWN')
+    heads, kv = cfg.num_attention_heads, cfg.num_key_value_heads
+    dim = cfg.head_dim
+    require(heads % size == 0 and (kv % size == 0 or size % kv == 0) and
+            target.total_num_heads == heads * 2 and target.total_num_kv_heads == kv and
+            target.head_size == dim, 'SERVICE_GATE_OR_KV_LAYOUT')
+    local = heads // size
+    width = max(1, kv // size)
+    start = shard * kv // size
+    return dict(layout='q_gate_k_v', q=[shard*local,(shard+1)*local],
+                kv=[start, start+width], columns=[2*local*dim, width*dim, width*dim])
+
+
+def location_identity(identity, site, method, owner, operands):
+    # Boot changes on restart. Never transfer an approval to a replacement group.
+    common = {k:identity[k] for k in ('boot','rank','hardware','tp','ep','profile',
+                                      'runtime','versions','measure','plugin')}
+    return fingerprint(dict(**common, implementation=identity['software']['sha256'],
+                            site=site, adapter=method, ownership=owner, operands=operands))
+
+
+def _unique(items):
+    obj = dict(items)
+    require(len(items)==len(obj), 'SERVICE_TRIAL_DUPLICATE_FIELD')
+    return obj
+
+
+def permit(name, witness, rank, tp, boots):
+    """Re-read only at discovery and before enable. Rollback never uses this file."""
+    raw = os.environ.get('DCAT_SERVICE_TRIAL_FILE')
+    require(raw, 'SERVICE_READ_ONLY')
+    path = Path(raw)
+    require(path.exists(), 'SERVICE_READ_ONLY')
+    require(path.is_absolute() and path.resolve() == path and path.is_file(),
+            'SERVICE_TRIAL_PATH')
+    with path.open('rb') as f:
+        node = os.fstat(f.fileno())
+        require(stat.S_ISREG(node.st_mode) and node.st_nlink==1 and node.st_size<=65536 and
+                (os.name=='nt' or (node.st_uid in (0,os.geteuid()) and not node.st_mode & 0o377)),
+                'SERVICE_TRIAL_OWNERSHIP')
+        data = f.read(65537)
+    doc = json.loads(data, object_pairs_hook=_unique)
+    require(isinstance(doc,dict) and set(doc)=={'scope','expires','boots','targets'} and
+            isinstance(doc['targets'], dict) and
+            doc['scope']=='isolated-development' and type(doc['expires']) is int and
+            time.time() < doc['expires'] <= time.time()+7200, 'SERVICE_TRIAL_SCOPE')
+    keys = {str(r) for r in tp}
+    require(set(boots)==keys and doc['boots']==boots, 'SERVICE_TRIAL_GROUP')
+    allow = doc['targets'].get(name)
+    require(isinstance(allow,dict) and set(allow)==keys and allow[str(rank)]==witness,
+            'SERVICE_TRIAL_TARGET')
+    return hashlib.sha256(data).hexdigest()

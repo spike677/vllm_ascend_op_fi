@@ -7,7 +7,8 @@ from .service_projection import PROJECTIONS, PersistentOperands
 from .quant_squeeze import Squeeze
 from .quant_squeeze_v2 import SqueezeV2, require
 from .quant_squeeze_v1 import SqueezeV1, index_projection
-from .readonly_v2_rows import is_v2
+from importlib import metadata
+from .service_admission import identify, deployment, ownership, runner_api, location_identity, permit
 
 from .service_profiles import Q4, V41, PROFILES, group_members
 
@@ -37,42 +38,41 @@ def fingerprint(module):
 
 
 def choose(runner):
+    """Resolve the model role independently of the runner scheduler ABI."""
     import torch
     import torch_npu
     config = runner.vllm_config
     pc = config.parallel_config
-    require(config.model_config.enforce_eager and not getattr(pc, 'enable_dbo', False), 'D032_RUNNER_EAGER')
     world = pc.tensor_parallel_size
-    require(world in (2, 8) and pc.data_parallel_size == pc.pipeline_parallel_size == 1,
-            'D032_GROUP')
-    require(not config.kv_transfer_config and not config.speculative_config and not config.lora_config,
-            'D032_SPECIAL_PATH')
+    require(type(world) is int and world > 0, 'D032_GROUP')
     cfg = config.model_config.hf_text_config
-    if not is_v2(runner):
-        require(pc.enable_expert_parallel, 'D032_V1_EP')
+    role = identify(runner)
+    api = runner_api(runner)
+    require(role is not None, 'SERVICE_MODEL_UNKNOWN')
+    if role is V41:
         name, module = index_projection(runner.model, cfg, torch_npu.get_npu_format)
-        return name, module, SqueezeV1
-    require(not pc.enable_expert_parallel, 'D032_Q4_EP')
+        return name, module, SqueezeV1 if api == 'v1' else None
     obj = runner.model.get_submodule(SITE)
-    require(type(obj.quant_method.quant_method).__name__ == Q4.method, 'D032_METHOD')
+    scheme = obj.quant_method.quant_method
+    require(type(scheme).__name__ == Q4.method and scheme.act_quant_type == torch.int8
+            and not getattr(obj, '_fused_preprocess_managed', False)
+            and getattr(obj, 'bias', None) is None, 'D032_METHOD')
     w, s = obj.weight, obj.weight_scale
-    require(w.dtype == torch.int8 and torch_npu.get_npu_format(w) == Q4.storage_format and s.dtype == torch.bfloat16
+    require(w.dtype == torch.int8 and torch_npu.get_npu_format(w) == Q4.storage_format
+            and s.dtype == torch.bfloat16 and w.device == s.device
             and torch.isfinite(s).all().item(), 'D032_DTYPE')
-    heads = int(getattr(obj, 'total_num_heads', cfg.num_attention_heads))
-    kv = int(getattr(obj, 'total_num_kv_heads', cfg.num_key_value_heads))
-    dim = int(getattr(obj, 'head_size', getattr(cfg, 'head_dim', cfg.hidden_size//heads)))
+    heads, kv, dim = obj.total_num_heads, obj.total_num_kv_heads, obj.head_size
     widths = [heads//world*dim, max(1, kv//world)*dim, max(1, kv//world)*dim]
     require(heads%world == 0 and (kv%world == 0 or world%kv == 0)
             and list(obj.output_partition_sizes) in (widths, [sum(widths)])
             and list(w.shape) == [cfg.hidden_size, sum(widths)] and cfg.hidden_size == Q4.hidden
-            and (world != 2 or sum(widths) == Q4.tp2_width)
             and s.shape == (sum(widths),), 'D032_SEGMENTS')
     for t in (w, s):
         require(t.is_contiguous() and not t.requires_grad and not t.storage_offset()
                 and t.untyped_storage().nbytes() == t.numel()*t.element_size(), 'D032_LAYOUT')
-        require(sum(p.untyped_storage().data_ptr() == t.untyped_storage().data_ptr()
+        require(sum(p.device == t.device and p.untyped_storage().data_ptr() == t.untyped_storage().data_ptr()
                     for _, p in runner.model.named_parameters(remove_duplicate=False)) == 1, 'D032_ALIAS')
-    return SITE, obj, SqueezeV2
+    return SITE, obj, SqueezeV2 if api == 'v2' else None
 
 
 class Binding:
@@ -140,23 +140,60 @@ class Binding:
         return dict(final=final, **self.audit())
 
 
-def resolve_sites(runner, profile, names):
-    """Resolve only requested roles. Failures cannot block other families or service startup."""
-    sites, roles = {}, {}
+def trial_checks(runner, profile, name, target, adapter, identity):
+    config = deployment(runner)
+    require(identity['runtime'] == config, 'SERVICE_CONFIG_DRIFT')
+    require(identify(runner) is profile.model and profile.tp in (None, config['tp_size'])
+            and profile.ep in (None, config['ep_enabled']), 'SERVICE_PROFILE_MISMATCH')
+    require(adapter is not None, 'SERVICE_SCHEDULER_ADAPTER')
+    require(config['eager'] and not config['dbo'] and config['pp']==config['dp']==1, 'D032_RUNNER_EAGER')
+    require(config['pcp']==config['dcp']==1, 'SERVICE_CP_ROWS_UNPROVEN')
+    require(not config['external_kv'], 'SERVICE_CACHE_RECLAMATION_UNPROVEN')
+    require(not config['speculative'] and not config['lora'], 'SERVICE_ROW_MAPPING_UNPROVEN')
+    require(callable(getattr(runner, 'execute_model', None)), 'SERVICE_RUNNER_PROTOCOL')
+    spec = RECIPES[name]
+    if spec.mode == 'shared_int8':
+        require(config['capacity'] >= 2, 'SERVICE_SINGLE_SEQUENCE')
+    if spec.mode == 'weight_scale':
+        import torch
+        fp32 = getattr(target, 'weight_scale_fp32', None)
+        if fp32 is not None:
+            require(fp32.dtype == torch.float32 and fp32.device == target.weight_scale.device
+                    and torch.equal(fp32, target.weight_scale.float()), 'QMM_SCALE_FP32')
+    if spec.mode == 'previous' and profile.model is Q4:
+        layer = runner.model.get_submodule(SITE.rsplit('.',1)[0])
+        require(not getattr(layer, 'use_qsa_hotpath', False), 'SERVICE_SHARED_READER_UNPROVEN')
+
+
+def candidate(runner, identity):
+    site, target, adapter = choose(runner)
+    role = identify(runner)
+    owner = ownership(runner, target, role, identity['rank'], identity['tp'])
+    method = adapter.__name__ if adapter else None
+    operands = fingerprint(target)
+    facts = dict(site=site, method=method, ownership=owner,
+                 witness=location_identity(identity, site, method, owner, operands),
+                 replica=operands if role is V41 else None)
+    return facts, target, adapter
+
+
+def resolve_sites(runner, profile, names, identity, boots):
+    """Read-only inventory remains visible on an unapproved instance."""
+    sites = {}
+    chosen = None
     for name in names:
         require(name in RECIPES, 'SERVICE_RECIPE')
+        item = {}
         try:
-            require(profile.trial, 'SERVICE_GROUP_DEVICE_UNVERIFIED')
-            spec = RECIPES[name]
-            if spec.mode == 'shared_int8':
-                require(runner.vllm_config.scheduler_config.max_num_seqs >= 2, 'SERVICE_SINGLE_SEQUENCE')
-            role = profile.model.role
-            if role not in roles:
-                path, _, adapter = choose(runner)
-                roles[role] = dict(site=path, method=adapter.__name__)
-            sites[name] = roles[role]
+            if chosen is None:
+                chosen = candidate(runner, identity)
+            facts, target, adapter = chosen
+            item.update(facts)
+            trial_checks(runner, profile, name, target, adapter, identity)
+            item['permit'] = permit(name, facts['witness'], identity['rank'], identity['tp'], boots)
         except Exception as exc:
-            sites[name] = dict(reason=type(exc).__name__ + ' ' + str(exc)[:220])
+            item['reason'] = type(exc).__name__ + ' ' + str(exc)[:220]
+        sites[name] = item
     return sites
 
 
@@ -169,25 +206,26 @@ class ServiceExtension:
         rank = int(self.rank)
         try:
             profile = PROFILES.get(os.environ.get('DCAT_SERVICE_PROFILE'))
-            require(profile and not os.environ.get('VLLM_SERVER_DEV_MODE'), 'SERVICE_PROFILE')
+            enabling = (stage in ('drained','applied') and data['stamp']['action']=='enable')
+            if stage in ('identity','resolve') or enabling:
+                require(profile and not os.environ.get('VLLM_SERVER_DEV_MODE'), 'SERVICE_PROFILE')
             with torch.inference_mode():
                 runner = self.model_runner
                 config = runner.vllm_config
                 pc = config.parallel_config
-                require(profile.tp == pc.tensor_parallel_size and profile.ep == pc.enable_expert_parallel
-                        and profile.model is (Q4 if is_v2(runner) else V41), 'SERVICE_RUNNER')
-                group = group_members(get_tp_group(), rank, profile.tp)
+                world = pc.tensor_parallel_size
+                group = group_members(get_tp_group(), rank, world)
                 ep = None
                 if pc.enable_expert_parallel:
                     from vllm.distributed.parallel_state import get_ep_group
-                    ep = group_members(get_ep_group(), rank, profile.tp)
+                    ep = group_members(get_ep_group(), rank, world)
                     require(set(ep) == set(group), 'SERVICE_EP_GROUP')
                 if not hasattr(self, '_dcat_service_identity'):
                     require(stage == 'identity', 'SERVICE_NOT_CONFIGURED')
                     self._dcat_measure = os.environ.get('DCAT_SERVICE_MEASURE') == 'isolated'
                     self._dcat_binding = None
                     self._dcat_tap = None
-                    if self._dcat_measure and profile.model is Q4:
+                    if self._dcat_measure and identify(runner) is Q4 and runner_api(runner)=='v2':
                         from .service_logits import LogitTap
                         self._dcat_tap = LogitTap(runner, rank)
                     native = os.environ.get('DCAT_SERVICE_ENABLED') == '1'
@@ -195,7 +233,8 @@ class ServiceExtension:
                         from dcatpfi_tools.service_native import plugin_ready
                         plugin_ready()
                     self._dcat_service_identity = dict(
-                        plugin=native, measure=self._dcat_measure,
+                        plugin=native, measure=self._dcat_measure, runtime=deployment(runner),
+                        versions={k:metadata.version(k) for k in ('vllm','vllm-ascend','torch','torch-npu')},
                         rank=rank, boot=secrets.token_hex(16), pid=os.getpid(), tp=group, ep=ep,
                         profile=os.environ['DCAT_SERVICE_PROFILE'], software=software(),
                         hardware=torch.npu.get_device_name(torch.npu.current_device()),
@@ -205,14 +244,15 @@ class ServiceExtension:
                         eager=config.model_config.enforce_eager)
                 identity = self._dcat_service_identity
                 binding = self._dcat_binding
-                require(identity['tp'] == group and identity['ep'] == ep and
-                        identity['profile'] == os.environ['DCAT_SERVICE_PROFILE'], 'SERVICE_GROUP_DRIFT')
+                require(identity['tp'] == group and identity['ep'] == ep, 'SERVICE_GROUP_DRIFT')
+                if stage == 'resolve' or enabling:
+                    require(identity['profile'] == os.environ['DCAT_SERVICE_PROFILE'], 'SERVICE_PROFILE_DRIFT')
                 row = dict(rank=rank, ok=True, boot=identity['boot'])
                 if stage == 'identity':
                     return dict(row, identity=identity)
                 require(data['boots'][str(rank)] == identity['boot'], 'SERVICE_BOOT')
                 if stage == 'resolve':
-                    return dict(row, sites=resolve_sites(runner, profile, data['names']))
+                    return dict(row, sites=resolve_sites(runner, profile, data['names'], identity, data['boots']))
                 if stage == 'status':
                     return dict(row, binding=binding.key if binding else None,
                                 report=binding.snapshot() if binding else dict(idle=True, pins=0),
@@ -224,10 +264,15 @@ class ServiceExtension:
                           binding.live.frame is None)), 'SERVICE_READER')
                 stamp = data['stamp']
                 name = data['name']
-                require(name in RECIPES and profile.trial, 'SERVICE_UNREVIEWED')
-                if stage == 'drained' and stamp['action'] == 'enable':
-                    site, module, adapter = choose(runner)
+                require(name in RECIPES, 'SERVICE_UNREVIEWED')
+                if enabling:
+                    facts, module, adapter = candidate(runner, identity)
+                    site = facts['site']
                     require(site == data['site'], 'SERVICE_TARGET_DRIFT')
+                    trial_checks(runner, profile, name, module, adapter, identity)
+                    approval = permit(name, facts['witness'], rank, group, data['boots'])
+                    require(approval == data['permit'], 'SERVICE_TRIAL_DRIFT')
+                if stage == 'drained' and stamp['action'] == 'enable':
                     if binding is None or binding.site != site:
                         if binding is not None:
                             binding.audit()

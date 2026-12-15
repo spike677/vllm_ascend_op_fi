@@ -74,7 +74,7 @@ def arguments():
     args = parser(flexible()).parse_args()
     api.configure_logging_from_args(args)
     validate(args)
-    if (args.host != '127.0.0.1' or not args.enforce_eager or args.tensor_parallel_size != PROFILES[profile].tp
+    if (args.host != '127.0.0.1' or not args.enforce_eager or PROFILES[profile].tp not in (None,args.tensor_parallel_size)
             or getattr(args, 'uds', None) or getattr(args, 'api_server_count', 1) not in (None, 1)
             or args.worker_extension_cls != 'fault_injection.b3.service_worker.ServiceExtension'
             or os.environ.get('VLLM_SERVER_DEV_MODE')):

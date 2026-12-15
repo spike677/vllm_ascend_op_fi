@@ -69,7 +69,7 @@ class Engine:
             item = dict(rank=rank, boot=str(rank), ok=True)
             if stage == 'resolve':
                 item['sites'] = {n: (dict(reason='wrong geometry') if rank == 1 and
-                                    n == getattr(self, 'unavailable', None) else dict(site='qkv_proj'))
+                                    n == getattr(self, 'unavailable', None) else dict(site='qkv_proj',permit='fixture',witness='fixture'))
                                  for n in data['names']}
             elif stage == 'status':
                 item.update(binding=binding.key, report=binding.snapshot(), trace=None)

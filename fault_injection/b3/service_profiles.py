@@ -45,17 +45,18 @@ V41_VLLM_VERSION = '0.32.0'
 @dataclass(frozen=True)
 class Deployment:
     model: ProjectionProfile
-    tp: int
-    ep: bool
-    # TP8 only has CPU control evidence.
-    trial: bool
+    tp: int | None = None
+    ep: bool | None = None
 
 
+# The old names express operator expectations, never permission to inject.
 PROFILES = {
-    'q4-tp2': Deployment(Q4, 2, False, True),
-    'v41-tp2-ep2': Deployment(V41, 2, True, True),
-    'q4-tp8': Deployment(Q4, 8, False, False),
-    'v41-tp8-ep8': Deployment(V41, 8, True, False),
+    'q4': Deployment(Q4),
+    'v41': Deployment(V41),
+    'q4-tp2': Deployment(Q4, 2, False),
+    'v41-tp2-ep2': Deployment(V41, 2, True),
+    'q4-tp8': Deployment(Q4, 8, False),
+    'v41-tp8-ep8': Deployment(V41, 8, True),
 }
 
 
