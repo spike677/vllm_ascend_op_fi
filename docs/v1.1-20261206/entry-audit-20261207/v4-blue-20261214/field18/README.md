@@ -2,7 +2,7 @@
 
 ## Qwen4 镜像勘误（12 月 15 日）
 
-Qwen4 A2 与 A3 使用同一验证包、不同参考镜像。请先按[硬件与现场身份核对单](../review19/README.md)记录实际引用、ID、架构与部署。A3 专用镜像的无设备验证待完成。标签内旧说明以本勘误为准，A2 实测只适用于已验证的 A2 范围。
+Qwen4 A2 与 A3 使用同一验证包、不同参考镜像。请先按[硬件与现场身份核对单](../review19/README.md)记录实际引用、ID、架构与部署。A3 专用镜像无设备预检中。第 14、26、28、40 行在 QSA 快速路径下有明确拒绝条件，A3 先做发现，勿直接运行整组。标签中的旧说明以本次勘误为准。
 
 本次提供三个独立的验证环境。每次使用专用实例、一个全新的证据目录。现场可自行选卡、选模型路径和镜像引用。三个结果不能互相替代。黄区完成确认前均无产品资格。
 
@@ -41,12 +41,12 @@ KIT="$PWD/kit"
 
 ## Qwen4 · 分别执行 A2 和 A3
 
-每个环境按表中顺序运行四个独立 profile。先修改模型路径、设备和环境标识。蓝区 A2 参考镜像配置 ID 为 `sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7`。只记录实际镜像，不根据名称或 ID 拒绝。选卡数决定 TP。TP4、TP8 仅做过 CPU 模拟，EP 可用 `--ep` 显式启用。指定不同端口可传 `--port 端口号`。不要同时启动占用同一设备的两个服务。
+A3 先按[逐组核对与分行执行说明](../review19/README.md)操作。下列完整运行示例用于已按蓝区布局核对的 A2。先修改模型路径、设备和环境标识。蓝区 A2 参考镜像配置 ID 为 `sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7`。只记录实际镜像，不根据名称或 ID 拒绝。选卡数决定 TP。TP4、TP8 仅做过 CPU 模拟，EP 可用 `--ep` 显式启用。指定不同端口可传 `--port 端口号`。不要同时启动占用同一设备的两个服务。
 
 ```bash
 set -eu
 KIT="$PWD/kit"
-ZONE=a2  # A3 改为 a3，现场有其他实际引用时按实填写
+ZONE=a2  # A3 改为 a3，下面循环在 A3 仅做发现
 MODEL=/AIdata/JW/Qwen/Qwen4-35B-A3B
 case "$ZONE" in
   a2) IMAGE=quay.io/ascend/vllm-ascend:qwen4-35b-a3b ;;
@@ -61,7 +61,8 @@ do
   OUT="$PWD/$ZONE-$PROFILE-$RUN"
   NAME="dcat-q4-$ZONE-$PROFILE-$RUN"
   python3 -B start_q4.py launch "$OUT" "$KIT" "$MODEL" "$PROFILE" "$NAME" "${CARDS[@]}" --image "$IMAGE" --start
-  python3 -B start_q4.py run "$OUT" "$KIT"
+  python3 -B start_q4.py run "$OUT" "$KIT" --discover
+  if [ "$ZONE" = a2 ]; then python3 -B start_q4.py run "$OUT" "$KIT"; fi
   python3 -B start_q4.py stop "$OUT"
   python3 -B return18.py q4 "$KIT" "$OUT" "$OUT.txt"
 done
@@ -74,7 +75,7 @@ done
 |qvision-r1|19669|16、17、32|包内图片，确认视觉塔和实际 Conv3d 调用|
 |qhccl-r1|19671|38|专用进程预装只读 Native 库，核对全组顺序、发送副本与释放|
 
-去掉 `--start` 只打印计划。启动看 `STARTED` 和 `READY`。第一次 `run` 会保存 `field.json` 和各 Worker 的 41 行 `inventory.json`，之后逐项执行。单独普查用 `run "$OUT" "$KIT" --discover`。只做指定行可用 `run "$OUT" "$KIT" --row 7 --row 26`。同一服务可以继续尚未运行的行，已生成的行目录不能覆盖。单项执行结束看 `REVIEW_REQUIRED`，整组看 `FINISHED` 与 `BLOCKED` 列表。若脚本异常退出，先按下文隔离，再回传已有原件。结束只停止本次容器，输出 `STOPPED`。`FACTS` 后附本次有回执的行与文件 SHA256。
+去掉 `--start` 只打印计划。启动看 `STARTED` 和 `READY`。第一次 `run` 会保存 `field.json` 和各 Worker 的 41 行 `inventory.json`，A2 之后逐项执行。A3 仅做发现，按分行说明另行执行。单独普查用 `run "$OUT" "$KIT" --discover`。只做指定行可用 `run "$OUT" "$KIT" --row 7 --row 26`。同一服务可以继续尚未运行的行，已生成的行目录不能覆盖。单项执行结束看 `REVIEW_REQUIRED`，整组看 `FINISHED` 与 `BLOCKED` 列表。若脚本异常退出，先按下文隔离，再回传已有原件。结束只停止本次容器，输出 `STOPPED`。`FACTS` 后附本次有回执的行与文件 SHA256。
 
 第 38 行单独核对 `abi.json`，蓝区实测底层 HCCL 为 CANN 9.3.0.P253。镜像改名可直接用，HCCL 文件或导出接口变化时先做只读核对，不把不匹配的库带入通信。其余三组不依赖该库。
 ## 排期参考
