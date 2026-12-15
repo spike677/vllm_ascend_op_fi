@@ -36,6 +36,7 @@ def refusal_reasons(rows, fallback=None):
 
 def parse(argv):
     words=shlex.split(argv[0]) if len(argv)==1 else argv
+    if words==['list','fault']:words=['list']
     parser=argparse.ArgumentParser(prog='dcat')
     parser.add_argument('verb',choices=('list','show','inject','query','clean'))
     parser.add_argument('name',nargs='?')
@@ -66,6 +67,8 @@ def execute(values,request):
         recipes={r['value'].get('recipe',{}).get('name') for r in status['ranks'] if r['value'].get('owner') is not None}
         if recipes!={values.name}:return dict(exit_code=4,code='B3_NAMED_ACTIVE_RECIPE_MISMATCH',state_unchanged=True)
     payload=dict(name=values.name) if values.verb in ('show','inject') else {}
+    if values.verb=='clean' and status.get('active_key'):
+        payload['expected']=status['active_key']
     if values.verb=='inject':
         try:
             from .records import check_deployment
