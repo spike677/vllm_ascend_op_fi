@@ -1,0 +1,132 @@
+{
+  "architecture": "arm64",
+  "argv_sha256": "5c2b3f65550dc910df4843aca8208f3d8ae7fed418b783e7ab81338a35ebf9de",
+  "base": "trial_worker.Probe",
+  "checker_sha256": "bda4d14161fdf7c20db1f3eca508f86f578cd9a5a1f42d3d8bc95a3e3001a1b3",
+  "controller_cpu8": "PASSED",
+  "devices_used": false,
+  "hccl": {
+    "HcclAllReduce": "dlsym",
+    "collective_called": false,
+    "file": "/usr/local/Ascend/cann-9.2.1/aarch64-linux/lib64/libhccl.so",
+    "sha256": "da6dd17ffd21f288fa77066155fd83ddf50c26d1e2f82e6a6507670661596f22"
+  },
+  "image_id": "sha256:77aea90962507771cfaf5304c926ee3f3539907eb59d37edb560177e7e7b4033",
+  "imports": {
+    "dcatpfi_tools": "/usr/local/python3.12.16/lib/python3.12/site-packages/dcatpfi_tools/__init__.py",
+    "demoncat.runtime.vllm_ascend.worker_extension": "/usr/local/python3.12.16/lib/python3.12/site-packages/demoncat/runtime/vllm_ascend/worker_extension/__init__.py",
+    "demoncat_fault39": "/usr/local/python3.12.16/lib/python3.12/site-packages/demoncat_fault39/__init__.py",
+    "torch": "/usr/local/python3.12.16/lib/python3.12/site-packages/torch/__init__.py",
+    "torch_npu": "/usr/local/python3.12.16/lib/python3.12/site-packages/torch_npu/__init__.py",
+    "transformers": "/usr/local/python3.12.16/lib/python3.12/site-packages/transformers/__init__.py",
+    "vllm": "/vllm-workspace/vllm/vllm/__init__.py",
+    "vllm_ascend": "/vllm-workspace/vllm-ascend/vllm_ascend/__init__.py"
+  },
+  "increment": "increment_worker.Extension",
+  "installed": {
+    "dcatpfi_b3_candidate": [
+      "0.0.0.dev1",
+      240
+    ],
+    "demoncat_fault39_core": [
+      "0.3.0rc8",
+      15
+    ],
+    "demoncat_worker_extension": [
+      "0.3.0rc8",
+      206
+    ],
+    "demoncatpfi": [
+      "0.4.0rc8",
+      271
+    ]
+  },
+  "manifests": {
+    "increment": {
+      "count": 21,
+      "sha256": "17c20904b9ac7dd48943d5cd94bdd4f1191ae8bc01c071e88d7f7d4b44cae7d5"
+    },
+    "yellow-kit": {
+      "count": 16,
+      "sha256": "4ffc351afe3bcd2066e7d75442e24eff8521f893b17aefc839c8737ebf736554"
+    }
+  },
+  "model": "v4",
+  "model_loaded": false,
+  "op_schemas": {
+    "npu_add_rms_norm": [
+      "npu::npu_add_rms_norm(Tensor x1, Tensor x2, Tensor gamma, float epsilon=9.9999999999999995e-07) -> (Tensor, Tensor, Tensor)"
+    ],
+    "npu_apply_rotary_pos_emb": [
+      "npu::npu_apply_rotary_pos_emb(Tensor query, Tensor key, Tensor cos, Tensor sin, str layout=\"BSND\", str rotary_mode=\"half\") -> (Tensor, Tensor)"
+    ],
+    "npu_dynamic_quant": [
+      "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+    ],
+    "npu_fused_infer_attention_score": [
+      "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+      "npu::npu_fused_infer_attention_score.out(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False, Tensor? workspace=None, Tensor[] out) -> (Tensor, Tensor)"
+    ],
+    "npu_mla_prolog_v2": [
+      "npu::npu_mla_prolog_v2(Tensor token_x, Tensor weight_dq, Tensor weight_uq_qr, Tensor weight_uk, Tensor weight_dkv_kr, Tensor rmsnorm_gamma_cq, Tensor rmsnorm_gamma_ckv, Tensor rope_sin, Tensor rope_cos, Tensor cache_index, Tensor kv_cache, Tensor kr_cache, *, Tensor? dequant_scale_x=None, Tensor? dequant_scale_w_dq=None, Tensor? dequant_scale_w_uq_qr=None, Tensor? dequant_scale_w_dkv_kr=None, Tensor? quant_scale_ckv=None, Tensor? quant_scale_ckr=None, Tensor? smooth_scales_cq=None, float rmsnorm_epsilon_cq=1.0000000000000001e-05, float rmsnorm_epsilon_ckv=1.0000000000000001e-05, str cache_mode=\"PA_BSND\") -> (Tensor, Tensor, Tensor, Tensor, Tensor)"
+    ],
+    "npu_moe_distribute_combine_v2": [
+      "npu::npu_moe_distribute_combine_v2(Tensor expand_x, Tensor expert_ids, Tensor assist_info_for_combine, Tensor ep_send_counts, Tensor expert_scales, str group_ep, int ep_world_size, int ep_rank_id, int moe_expert_num, *, Tensor? tp_send_counts=None, Tensor? x_active_mask=None, Tensor? expand_scales=None, Tensor? shared_expert_x=None, Tensor? elastic_info=None, Tensor? ori_x=None, Tensor? const_expert_alpha_1=None, Tensor? const_expert_alpha_2=None, Tensor? const_expert_v=None, Tensor? performance_info=None, str group_tp=\"\", int tp_world_size=0, int tp_rank_id=0, int expert_shard_type=0, int shared_expert_num=1, int shared_expert_rank_num=0, int global_bs=0, int comm_quant_mode=0, str comm_alg=\"\", int zero_expert_num=0, int copy_expert_num=0, int const_expert_num=0) -> Tensor"
+    ],
+    "npu_moe_distribute_dispatch_v2": [
+      "npu::npu_moe_distribute_dispatch_v2(Tensor x, Tensor expert_ids, str group_ep, int ep_world_size, int ep_rank_id, int moe_expert_num, *, Tensor? scales=None, Tensor? x_active_mask=None, Tensor? expert_scales=None, Tensor? elastic_info=None, Tensor? performance_info=None, str group_tp=\"\", int tp_world_size=0, int tp_rank_id=0, int expert_shard_type=0, int shared_expert_num=1, int shared_expert_rank_num=0, int quant_mode=0, int global_bs=0, int expert_token_nums_type=1, str comm_alg=\"\", int zero_expert_num=0, int copy_expert_num=0, int const_expert_num=0, int? y_dtype=None, int? x_dtype=None, int? scales_dtype=None) -> (Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, Tensor)"
+    ],
+    "npu_moe_gating_top_k": [
+      "npu::npu_moe_gating_top_k(Tensor x, int k, *, Tensor? bias=None, Tensor? input_ids=None, Tensor? tid2eid=None, int k_group=1, int group_count=1, int group_select_mode=0, int renorm=0, int norm_type=0, bool out_flag=False, float routed_scaling_factor=1., float eps=9.9999999999999995e-21) -> (Tensor, Tensor, Tensor)"
+    ],
+    "npu_moe_init_routing_v2": [
+      "npu::npu_moe_init_routing_v2(Tensor x, Tensor expert_idx, *, Tensor? scale=None, Tensor? offset=None, int active_num=-1, int expert_capacity=-1, int expert_num=-1, int drop_pad_mode=0, int expert_tokens_num_type=0, bool expert_tokens_num_flag=False, int quant_mode=-1, int[2] active_expert_range=[], int row_idx_type=0, int? x_dtype=None) -> (Tensor, Tensor, Tensor, Tensor)"
+    ],
+    "npu_quant_matmul": [
+      "npu::npu_quant_matmul(Tensor x1, Tensor x2, Tensor scale, *, Tensor? offset=None, Tensor? pertoken_scale=None, Tensor? bias=None, int? output_dtype=None, int? x1_dtype=None, int? x2_dtype=None, int? pertoken_scale_dtype=None, int? scale_dtype=None, int[]? group_sizes=None, Tensor? y_scale=None) -> Tensor"
+    ],
+    "npu_rms_norm": [
+      "npu::npu_rms_norm(Tensor input, Tensor gamma, float epsilon=9.9999999999999995e-07) -> (Tensor, Tensor)"
+    ],
+    "npu_rotary_mul": [
+      "npu::npu_rotary_mul(Tensor input, Tensor r1, Tensor r2, str rotary_mode=\"half\", Tensor? rotate=None) -> Tensor"
+    ],
+    "npu_scatter_nd_update_": [
+      "npu::npu_scatter_nd_update_(Tensor(a!) input, Tensor indices, Tensor updates) -> Tensor(a!)"
+    ],
+    "npu_swiglu": [
+      "npu::npu_swiglu(Tensor input, int dim=-1) -> Tensor"
+    ]
+  },
+  "package": "v4-field18-2540c3dda06f.zip",
+  "plan_sha256": "0c9b03b8404463febfd72b9c1b9af7fe7b5f78369a48dd575ac0617550e5563b",
+  "qualification_granted": false,
+  "repo_digests": [
+    "quay.io/ascend/vllm-ascend@sha256:fae1284bda31842e712d203964f4dcefea9afe4deab20c5c4f6ae7a41ab5968c"
+  ],
+  "rows": {
+    "10": "b3.row10.scale_overestimate",
+    "11": "b3.row11.activation_requant",
+    "12": "b3.row12.vocabulary_collapse",
+    "18": "b3.row18.norm_output",
+    "19": "b3.row19.accumulation_precision",
+    "2": "b3.row2.weight_requant",
+    "21": "b3.row21.weight_scale_corruption",
+    "23": "b3.row23.nonfinite_projection",
+    "24": "b3.row24.sampling_noise_bias",
+    "30": "b3.row30.norm_variance_under",
+    "31": "b3.row31.scale_transfer_corruption",
+    "37": "b3.row37.rounding_bias",
+    "38": "b3.row38.communication_quant.entry",
+    "7": "b3.row7.mlp_contribution_loss",
+    "9": "b3.row9.quant_saturation"
+  },
+  "status": "PASSED",
+  "wheels": {
+    "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl": "1a2e4980686198917a16eaf27a31b3280d6398a960a445ec106e0280bc97e245",
+    "demoncat_fault39_core-0.3.0rc8-py3-none-any.whl": "d4d10a34601eaa562ed0e917bbcd084317ab68119a6fde6fe9c2b0dfb6bacbfd",
+    "demoncat_worker_extension-0.3.0rc8-py3-none-any.whl": "dcc451f4bd0dd49522bfbe9566a178a5cc8ddd16cabc53a105d920a9ef7b79b0",
+    "demoncatpfi-0.4.0rc8-py3-none-any.whl": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8"
+  },
+  "zip_sha256": "2540c3dda06f85766bddfa032ffa8746f28c57022a0ed2b3eeb1381be67a57c4"
+}

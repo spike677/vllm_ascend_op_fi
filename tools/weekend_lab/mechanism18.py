@@ -238,7 +238,10 @@ def apply_review(model, rows, released):
             scope=('A2 真实权重 TP2' if model=='q4' else 'A2 '+('独立 BF16' if i==3 else '量化')+'小样 TP2/EP2')
             if model=='q4' and i==10:scope+=' B8'
             if model=='q4' and i in (16,17,32):scope+=' 图片'
-            if i==6:scope+=' 4098 token'
+            if i==6:
+                spans={x['steps'][0]['length'] if model=='q4' else x['n'] for x in ws}
+                require(len(spans)==1 and min(spans)>4097,'position coverage')
+                scope+=' '+str(min(spans))+' token'
             ability='已验证'
             if model=='v41':
                 effect='内部偏差，首 token '+('改变' if r['answer_changed'] else '未变')+'，未评完整回答'
