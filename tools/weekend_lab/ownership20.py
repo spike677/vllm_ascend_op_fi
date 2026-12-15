@@ -22,6 +22,7 @@ GIT = ['git','--work-tree=.','-c','core.bare=false']
 START = {
     'dcat':'dcatpfi_tools.b3_cli','CFE/service':'dcatpfi_tools.service_entry', 'registry-legacy':'dcatpfi_tools.registry',
     'registry-b3':'dcatpfi_tools.b3_registry','serving':'dcatpfi_tools.service_api',
+    'native-plugin':'dcatpfi_tools.service_native','management':'dcatpfi_tools.service_socket',
     'worker':'fault_injection.b3.service_worker','install-test':'tools.weekend_lab.verify_install20','product-legacy':'dcatpfi_tools.product',
     'host-legacy':'dcatpfi_tools.serving_start','position':'dcatpfi_tools.position_admin',
     'discovery':'dcatpfi_field.__main__', 'field-worker':'dcatpfi_field.worker',

@@ -45,10 +45,18 @@ def read_archive(folder):
                         cleanup_warning=b'resource_tracker:' in log)
         if stage=='check' and state['phase']=='FINISHED':
             pre=read('check/precheck')
+            if pre.get('plain'):
+                check(not pre['plugin'] and not pre['devices_used'] and pre['argv'][:2]==['vllm','serve']
+                      and all(p not in pre['argv'] for p in pre['delta']),'PLAIN_PREFLIGHT')
+                info['plain_preflight']=pre
+                continue
             if 'launch' in pre:
                 check(pre['launch']==['vllm','serve',*pre['args']] and pre['local_only'] and
                       not pre['measure'] and not pre['devices_used'] and pre['plugin'],'NATIVE_PREFLIGHT')
                 info['native_preflight']={k:pre[k] for k in ('launch','middleware','local_only','measure','plugin')}
+                if 'acl' in pre:
+                    check(pre['acl'].startswith('/usr/local/Ascend/'),'CANN_PATH')
+                    info['native_preflight']['acl']=pre['acl']
             installed=pre['software']
             info['installed']=dict(version=installed['version'],sha256=installed['sha256'])
     return data, hashes, info
@@ -128,12 +136,29 @@ def review(rev):
         after=data['device/after.txt'].decode('utf8','replace')
         info['no_process_after']=[n for n in (2,5) if 'No running processes found in NPU '+str(n)+' ' in after]
     if 'device/listener.json' in data:
+        plain='plain_preflight' in info
         info['listener']=read('listener')
+        check(info['listener']['business_status']==404, 'ADMIN_LISTENER')
+        if 'device/chat.json' in data:
+            chat=read('chat')
+            info['chat']=(dict(applicable=True,completion_tokens=chat['usage']['completion_tokens'])
+                          if chat.get('choices') else dict(applicable=False,reason=chat['reason']))
+        if 'device/warm-up.json' in data:
+            warm=read('warm-up')
+            info['warmup']=dict(duration=warm['duration'],choices=len(warm['tokens']),sha256=hashes['device/warm-up.json'])
+        if 'device/completed.json' in data:
+            if plain:
+                check(read('completed')['argv']==info['plain_preflight']['argv'] and
+                      read('completed')['plain'] and 'device/identity.json' not in data,'PLAIN_COMMAND')
+            else:
+                check(read('identity')['entry']==info['native_preflight']['launch'],'LAUNCH_DRIFT')
+            check(info['release']['removed'] and info['guard_ended'],'RELEASE')
         if 'device/stream.json' in data and 'device/cancel.json' in data:
             stream,cancel=read('stream'),read('cancel')
             check(stream['frames'][-1]=='DONE' and len(cancel['frames'])==1 and
-                  not stream['inflight'] and not cancel['inflight'],'STREAM_CHECK')
-            info['stream']=dict(done=True,frames=len(stream['frames'])-1,disconnect_after=1,inflight=0)
+                  ((plain and stream['inflight'] is None and cancel['inflight'] is None) or
+                   (not plain and stream['inflight']==cancel['inflight']==0)),'STREAM_CHECK')
+            info['stream']=dict(done=True,frames=len(stream['frames'])-1,disconnect_after=1,inflight=cancel['inflight'])
     (OUTPUT/(rev+'-review.json')).write_bytes(pack(info))
     print(rev,info.get('device',info.get('check')),info['archive'],info.get('failure',''))
 

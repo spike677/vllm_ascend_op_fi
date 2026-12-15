@@ -140,9 +140,44 @@
                 },
                 "consumer": "npu_quant_matmul",
                 "file": "r5-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
                 "mode": "dcat",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
                 "passed": true,
                 "primitive": "weight",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
                 "public": "weight.requant_bias",
                 "ranks": [
                   {
@@ -289,31 +324,443 @@
                   }
                 ],
                 "real_elf": false,
+                "reassessed": false,
                 "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
                 "row": 2,
                 "semantic": "2.0.0",
-                "sha256": "6899c37ca28a5d452d4ba255fabccd68ec7ad1c7d1d94736dc9825089d9e0b07",
+                "sha256": "53a14eccb8ca224e76846d102c265330bc078e54718b024a99787ed4478ecb14",
+                "site": "language_model.model.layers.3.self_attn.qkv_proj",
+                "stage": "passed"
+              },
+              {
+                "adapter": "projection.1",
+                "audit": true,
+                "changed_text": false,
+                "changed_tokens": false,
+                "command_and_result_sha256": {
+                  "attempt-0/catalogue": "2fd43d0f6cd68fbd7817f066f450c1ebe999fb07451e772932fa75fe35fef0bb",
+                  "attempt-0/catalogue-command": "cafadb686f0db650b2c0f4fd1a746b4c8c51f290094db22453c282d5ccce8484",
+                  "attempt-0/weight-cfe/base": "fc47bea38c1a1e3d78391864de4d62012109d5341a99372f306993bd1d3551a1",
+                  "attempt-0/weight-cfe/close": "a49257371a4696ff779c7472519fa824bc27bf53d3343e1409206d8b3e2f5064",
+                  "attempt-0/weight-cfe/close-command": "a04e1a496e94d4523eb15c023d6fedd2b1e359fbbad6dbc067910ef74e8bfaaf",
+                  "attempt-0/weight-cfe/idle": "19e6a5e9e72c83fe929a8fa82d5b07ed24a12ea7176561c7107813b6a5acd169",
+                  "attempt-0/weight-cfe/idle-command": "82f4664fcee0194008419c1f1d3e29f6d8e43b2816d3f7189708071b1eb16a9f",
+                  "attempt-0/weight-cfe/open": "dec580ad498aef6c6cb2eda564e78158e46ce0ab84f01b9b163bc34bf86c5b1d",
+                  "attempt-0/weight-cfe/open-command": "360e4a1289edd4e453258e65ce99c7ff48504a07ac36e271c7a6ebb275a184c9",
+                  "attempt-0/weight-cfe/query-0": "89eee9f60a1bf42b9be8b2b421ca43d5e3d0ef592f836f4b20d2497fb24004f9",
+                  "attempt-0/weight-cfe/query-0-command": "14abfa37f56958c3784fad6e81caefd9bfcb9de491772f8689196bbe44a0d9c0",
+                  "attempt-0/weight-cfe/query-1": "fee7ebf40b72c580270a3794a39f2eb460eee4c4c3c9576c635b325ad4d523ee",
+                  "attempt-0/weight-cfe/query-1-command": "14abfa37f56958c3784fad6e81caefd9bfcb9de491772f8689196bbe44a0d9c0",
+                  "attempt-0/weight-cfe/query-2": "d011371a0280df00b27994dfece658fedebb9630a457c3171930b779d5c900b5",
+                  "attempt-0/weight-cfe/query-2-command": "14abfa37f56958c3784fad6e81caefd9bfcb9de491772f8689196bbe44a0d9c0",
+                  "attempt-0/weight-cfe/query-3": "ce5ed0a567ece7c640f18af45a7ae17fa36069f3c18b9e5ae5ea97b2db955157",
+                  "attempt-0/weight-cfe/query-3-command": "14abfa37f56958c3784fad6e81caefd9bfcb9de491772f8689196bbe44a0d9c0",
+                  "attempt-0/weight-cfe/restored": "4f6c97a309afc806904a1879abe42c762ef10ee9949e5f65d3c69a6984777ca1",
+                  "attempt-0/weight-cfe/show": "0032400eeec1f0743223f26b9375bb900842dd7406782769415d8fa3c322a80b",
+                  "attempt-0/weight-cfe/show-command": "4ebb03bd69c37a3ed72ae065784980480f0cefd6eba728fb7fd1f54f7c62778a",
+                  "attempt-0/weight-cfe/work-0": "99bf9aa0d30b7320afe4ed46800e2b860769b63db47b9b20117acc5a31027e56",
+                  "attempt-0/weight-cfe/work-1": "dc99bdda80c5ba0f83b5d2e73e107da0177db3b760f6107945db06efbcd58189",
+                  "attempt-0/weight-cfe/work-2": "17bb7a67e8a073f1319e974f0b535d4e72ab6d37e60b61381e050c820114ceec",
+                  "attempt-0/weight-cfe/work-3": "c8725ea9c06f0b8358dd7f2ff3d2ecdee3c65b8760dcf6881ff5f2c8c3af813d"
+                },
+                "consumer": "npu_quant_matmul",
+                "file": "r6-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
+                "mode": "cfe",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
+                "passed": true,
+                "primitive": "weight",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "public": "weight.requant_bias",
+                "ranks": [
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "1-multi": {
+                        "before": [
+                          "c9a28a027c1f966b6d69cb6c79460424b2c795ff4d33369206412d0ae760d1b5"
+                        ],
+                        "changed": [
+                          9435109
+                        ],
+                        "during": [
+                          "1f2292b927b5910d91b11857be130813ae93c0ba72d3aaf1037e40c858ec5eef"
+                        ],
+                        "writes": 1
+                      },
+                      "1-single": {
+                        "before": [
+                          "c9a28a027c1f966b6d69cb6c79460424b2c795ff4d33369206412d0ae760d1b5"
+                        ],
+                        "changed": [
+                          9435109
+                        ],
+                        "during": [
+                          "1f2292b927b5910d91b11857be130813ae93c0ba72d3aaf1037e40c858ec5eef"
+                        ],
+                        "writes": 1
+                      },
+                      "2-multi": {
+                        "before": [
+                          "c9a28a027c1f966b6d69cb6c79460424b2c795ff4d33369206412d0ae760d1b5"
+                        ],
+                        "changed": [
+                          9435109
+                        ],
+                        "during": [
+                          "1f2292b927b5910d91b11857be130813ae93c0ba72d3aaf1037e40c858ec5eef"
+                        ],
+                        "writes": 1
+                      },
+                      "2-single": {
+                        "before": [
+                          "c9a28a027c1f966b6d69cb6c79460424b2c795ff4d33369206412d0ae760d1b5"
+                        ],
+                        "changed": [
+                          9435109
+                        ],
+                        "during": [
+                          "1f2292b927b5910d91b11857be130813ae93c0ba72d3aaf1037e40c858ec5eef"
+                        ],
+                        "writes": 1
+                      },
+                      "3-multi": {
+                        "before": [
+                          "c9a28a027c1f966b6d69cb6c79460424b2c795ff4d33369206412d0ae760d1b5"
+                        ],
+                        "changed": [
+                          9435109
+                        ],
+                        "during": [
+                          "1f2292b927b5910d91b11857be130813ae93c0ba72d3aaf1037e40c858ec5eef"
+                        ],
+                        "writes": 1
+                      },
+                      "3-single": {
+                        "before": [
+                          "c9a28a027c1f966b6d69cb6c79460424b2c795ff4d33369206412d0ae760d1b5"
+                        ],
+                        "changed": [
+                          9435109
+                        ],
+                        "during": [
+                          "1f2292b927b5910d91b11857be130813ae93c0ba72d3aaf1037e40c858ec5eef"
+                        ],
+                        "writes": 1
+                      }
+                    },
+                    "physical_recovery": [
+                      {
+                        "before_sha256": "c9a28a027c1f966b6d69cb6c79460424b2c795ff4d33369206412d0ae760d1b5",
+                        "bytes": 9437184,
+                        "restored_sha256": "c9a28a027c1f966b6d69cb6c79460424b2c795ff4d33369206412d0ae760d1b5"
+                      }
+                    ],
+                    "physical_writes": 1,
+                    "rank": 0,
+                    "skipped": {},
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "9dbd0ee17e7208a8e9c933345d96d0b255f60b13aab3110432cd2798e1c38501",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "1d47b9af94ea2e3b9e0145d60586ecc694e0f5a7dd5f0a230b27dd1366cd5e71",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 5,
+                        "consumed": 5,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 2
+                        },
+                        "hits": 5,
+                        "matched": true,
+                        "membership": "9c4766f867de8ad1a826f15ca57c1ca381c06172a34ab87473c2f05c7a743c5e",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-single": 2,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 6,
+                        "matched": true,
+                        "membership": "2d8657abfcd2cf6f11b5fa0de5492a8ec8f8114963829bfbaf1efd9daa10b528",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 0
+                      }
+                    ]
+                  },
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "1-multi": {
+                        "before": [
+                          "cb0a11710e4aa6887fe91059816b2fcee54640e5bc651e1d0eb9fd0b6285bad7"
+                        ],
+                        "changed": [
+                          9435152
+                        ],
+                        "during": [
+                          "e05e7a55e43749de1d9d51d697b3319ab4f90aa7aec7765ffb4541b86228cd72"
+                        ],
+                        "writes": 1
+                      },
+                      "1-single": {
+                        "before": [
+                          "cb0a11710e4aa6887fe91059816b2fcee54640e5bc651e1d0eb9fd0b6285bad7"
+                        ],
+                        "changed": [
+                          9435152
+                        ],
+                        "during": [
+                          "e05e7a55e43749de1d9d51d697b3319ab4f90aa7aec7765ffb4541b86228cd72"
+                        ],
+                        "writes": 1
+                      },
+                      "2-multi": {
+                        "before": [
+                          "cb0a11710e4aa6887fe91059816b2fcee54640e5bc651e1d0eb9fd0b6285bad7"
+                        ],
+                        "changed": [
+                          9435152
+                        ],
+                        "during": [
+                          "e05e7a55e43749de1d9d51d697b3319ab4f90aa7aec7765ffb4541b86228cd72"
+                        ],
+                        "writes": 1
+                      },
+                      "2-single": {
+                        "before": [
+                          "cb0a11710e4aa6887fe91059816b2fcee54640e5bc651e1d0eb9fd0b6285bad7"
+                        ],
+                        "changed": [
+                          9435152
+                        ],
+                        "during": [
+                          "e05e7a55e43749de1d9d51d697b3319ab4f90aa7aec7765ffb4541b86228cd72"
+                        ],
+                        "writes": 1
+                      },
+                      "3-multi": {
+                        "before": [
+                          "cb0a11710e4aa6887fe91059816b2fcee54640e5bc651e1d0eb9fd0b6285bad7"
+                        ],
+                        "changed": [
+                          9435152
+                        ],
+                        "during": [
+                          "e05e7a55e43749de1d9d51d697b3319ab4f90aa7aec7765ffb4541b86228cd72"
+                        ],
+                        "writes": 1
+                      },
+                      "3-single": {
+                        "before": [
+                          "cb0a11710e4aa6887fe91059816b2fcee54640e5bc651e1d0eb9fd0b6285bad7"
+                        ],
+                        "changed": [
+                          9435152
+                        ],
+                        "during": [
+                          "e05e7a55e43749de1d9d51d697b3319ab4f90aa7aec7765ffb4541b86228cd72"
+                        ],
+                        "writes": 1
+                      }
+                    },
+                    "physical_recovery": [
+                      {
+                        "before_sha256": "cb0a11710e4aa6887fe91059816b2fcee54640e5bc651e1d0eb9fd0b6285bad7",
+                        "bytes": 9437184,
+                        "restored_sha256": "cb0a11710e4aa6887fe91059816b2fcee54640e5bc651e1d0eb9fd0b6285bad7"
+                      }
+                    ],
+                    "physical_writes": 1,
+                    "rank": 1,
+                    "skipped": {},
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "9dbd0ee17e7208a8e9c933345d96d0b255f60b13aab3110432cd2798e1c38501",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "1d47b9af94ea2e3b9e0145d60586ecc694e0f5a7dd5f0a230b27dd1366cd5e71",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 5,
+                        "consumed": 5,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 2
+                        },
+                        "hits": 5,
+                        "matched": true,
+                        "membership": "9c4766f867de8ad1a826f15ca57c1ca381c06172a34ab87473c2f05c7a743c5e",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-single": 2,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 6,
+                        "matched": true,
+                        "membership": "2d8657abfcd2cf6f11b5fa0de5492a8ec8f8114963829bfbaf1efd9daa10b528",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 0
+                      }
+                    ]
+                  }
+                ],
+                "real_elf": false,
+                "reassessed": false,
+                "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
+                "row": 2,
+                "semantic": "2.0.0",
+                "sha256": "c981f752626a2f67e51ae7c6d32f6e6e6b4c30e45e2142db52a32b715e1c1072",
                 "site": "language_model.model.layers.3.self_attn.qkv_proj",
                 "stage": "passed"
               }
             ],
+            "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+            "passed": [
+              "cfe",
+              "dcat"
+            ],
             "real_elf": false,
-            "status": "dcat 通过，CFE 待核"
+            "restrictions": [],
+            "status": "已通过"
           },
-          "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+          "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
             "basis": "整数权重加 96 并饱和到 INT8。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。",
             "complete_logits_comparison": false,
             "effect": "内部偏差",
             "evidence": [
-              "r5-review.json"
+              "r5-review.json",
+              "r6-review.json"
             ],
             "historical_reproduction": false,
             "level": "原机理一致"
           },
-          "native_serve": null,
+          "native_serve": {
+            "evidence": [],
+            "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+            "passed": [],
+            "real_elf": false,
+            "restrictions": [],
+            "status": "待实测"
+          },
           "public": "weight.requant_bias",
-          "reason": "目标、合同或生命周期变化，独立取证",
+          "reason": "缺同部署、同契约和同站点的双份回执",
           "registration": false,
           "reuse": false,
           "role": {
@@ -741,9 +1188,44 @@
                 },
                 "consumer": "npu_quant_matmul",
                 "file": "r5-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
                 "mode": "dcat",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
                 "passed": true,
                 "primitive": "saturation",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
                 "public": "quant.saturation",
                 "ranks": [
                   {
@@ -858,31 +1340,373 @@
                   }
                 ],
                 "real_elf": false,
+                "reassessed": false,
                 "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
                 "row": 9,
                 "semantic": "2.0.0",
-                "sha256": "6899c37ca28a5d452d4ba255fabccd68ec7ad1c7d1d94736dc9825089d9e0b07",
+                "sha256": "53a14eccb8ca224e76846d102c265330bc078e54718b024a99787ed4478ecb14",
+                "site": "language_model.model.layers.3.self_attn.qkv_proj",
+                "stage": "passed"
+              },
+              {
+                "adapter": "projection.1",
+                "audit": true,
+                "changed_text": false,
+                "changed_tokens": false,
+                "command_and_result_sha256": {
+                  "attempt-0/catalogue": "2fd43d0f6cd68fbd7817f066f450c1ebe999fb07451e772932fa75fe35fef0bb",
+                  "attempt-0/catalogue-command": "cafadb686f0db650b2c0f4fd1a746b4c8c51f290094db22453c282d5ccce8484",
+                  "attempt-0/saturation-cfe/base": "6625b3bb7ecf970fdaff16984a0402aa164c33e25489272bb56eed078a188d02",
+                  "attempt-0/saturation-cfe/close": "31b64ead9168463c12f032ebe907dff042b61208eddf41ad21642d51ffda7b55",
+                  "attempt-0/saturation-cfe/close-command": "7d97e52dbd97dad737562809cc5042d4bca0182d98fe45558225fd122191fcde",
+                  "attempt-0/saturation-cfe/idle": "717afe196377389923daee14164840fcde13875a517e43ad67436bcde999033a",
+                  "attempt-0/saturation-cfe/idle-command": "82f4664fcee0194008419c1f1d3e29f6d8e43b2816d3f7189708071b1eb16a9f",
+                  "attempt-0/saturation-cfe/open": "c3e2a5e9222bca88d54ed1348c1d6b5522a638cdaf80a6c8ceedec07c160b4da",
+                  "attempt-0/saturation-cfe/open-command": "a04a470e808327be9388c1e06162e24aefe0781ded10ab1fac96359d99291205",
+                  "attempt-0/saturation-cfe/query-0": "b500b7479fe34724b445f9c7e0420ceb3d13e9b3182da47370e667fdf6f6eaed",
+                  "attempt-0/saturation-cfe/query-0-command": "160d990d57dd4b6f251b46c7af9939951c8189963b2ea1608fd97c921d1e0707",
+                  "attempt-0/saturation-cfe/query-1": "ecc764bafb21caea6d405f653001177531c087113d8e67a2756888cb7cb68835",
+                  "attempt-0/saturation-cfe/query-1-command": "160d990d57dd4b6f251b46c7af9939951c8189963b2ea1608fd97c921d1e0707",
+                  "attempt-0/saturation-cfe/query-2": "6c17ac7766d3229e05953b5c88a5d187ae8757ba535c993dd986fc8baee54ff0",
+                  "attempt-0/saturation-cfe/query-2-command": "160d990d57dd4b6f251b46c7af9939951c8189963b2ea1608fd97c921d1e0707",
+                  "attempt-0/saturation-cfe/query-3": "0bddb10cf371db72c7b8ebe6ef92d0e09eebd59351e22ec322ab3fb474dc965b",
+                  "attempt-0/saturation-cfe/query-3-command": "160d990d57dd4b6f251b46c7af9939951c8189963b2ea1608fd97c921d1e0707",
+                  "attempt-0/saturation-cfe/restored": "5c996de37aca3c54e788784a5552af6ef709b8f2e36ee5fb945f350ad83490d3",
+                  "attempt-0/saturation-cfe/show": "76f3dbc3cda864445f5821476acab4ded95da8c23b7c06f13f130f98c281d5a3",
+                  "attempt-0/saturation-cfe/show-command": "d60bc6d3b4bb65365a3efe1ebf9bf016aded275eff1f34f2e44a1ec1f4ca0023",
+                  "attempt-0/saturation-cfe/work-0": "6cebe99d5b5ce4179a91b1cf1f75c02ac6e76daf20e323eb0cc20762edc0822d",
+                  "attempt-0/saturation-cfe/work-1": "f3eebb48e50069e30fac82975fdb0c659a3329f4930a71512647b9894316c352",
+                  "attempt-0/saturation-cfe/work-2": "e072244217593e3c22eadb75f4cef2fbd8265b37ef617e7d97aeae527306814b",
+                  "attempt-0/saturation-cfe/work-3": "3a0c84eef79818be68a389212a5f550365b14ed0348472c7267d4091138bbf99"
+                },
+                "consumer": "npu_quant_matmul",
+                "file": "r6-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
+                "mode": "cfe",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
+                "passed": true,
+                "primitive": "saturation",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "public": "quant.saturation",
+                "ranks": [
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "1-multi": {
+                        "changed": 36590,
+                        "changed_rows": 18,
+                        "changed_scales": 18,
+                        "saturated": 33249,
+                        "saturated_before": 8
+                      },
+                      "1-single": {
+                        "changed": 2047,
+                        "changed_rows": 1,
+                        "changed_scales": 1,
+                        "saturated": 1972,
+                        "saturated_before": 0
+                      },
+                      "2-multi": {
+                        "changed": 38648,
+                        "changed_rows": 19,
+                        "changed_scales": 19,
+                        "saturated": 35142,
+                        "saturated_before": 6
+                      },
+                      "2-single": {
+                        "changed": 4096,
+                        "changed_rows": 2,
+                        "changed_scales": 2,
+                        "saturated": 3941,
+                        "saturated_before": 0
+                      },
+                      "3-multi": {
+                        "changed": 40699,
+                        "changed_rows": 20,
+                        "changed_scales": 20,
+                        "saturated": 37230,
+                        "saturated_before": 8
+                      },
+                      "3-single": {
+                        "changed": 6143,
+                        "changed_rows": 3,
+                        "changed_scales": 3,
+                        "saturated": 5921,
+                        "saturated_before": 0
+                      }
+                    },
+                    "physical_recovery": [],
+                    "physical_writes": 0,
+                    "rank": 0,
+                    "skipped": {},
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "b439ada30dbbd1f70d7d37b9f64618ca9b921f0516e275f44690dec773688be1",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "366fa4aca5dab835e470207dad9e8a7f766cfbffd45813ca9ae5c2d1a642aeb1",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 5,
+                        "consumed": 5,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 2
+                        },
+                        "hits": 5,
+                        "matched": true,
+                        "membership": "1ee16ca8ae0a8d1b8dde45e314a331c7b8c00c772accf19cf61117e2cfc7ecb5",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 1,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 6,
+                        "matched": true,
+                        "membership": "27334d3aae16c5d319a7faf0c9613c09dd909afcee73d664f39a7c6b528f3e51",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 0
+                      }
+                    ]
+                  },
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "1-multi": {
+                        "changed": 36590,
+                        "changed_rows": 18,
+                        "changed_scales": 18,
+                        "saturated": 33249,
+                        "saturated_before": 8
+                      },
+                      "1-single": {
+                        "changed": 2047,
+                        "changed_rows": 1,
+                        "changed_scales": 1,
+                        "saturated": 1972,
+                        "saturated_before": 0
+                      },
+                      "2-multi": {
+                        "changed": 38648,
+                        "changed_rows": 19,
+                        "changed_scales": 19,
+                        "saturated": 35142,
+                        "saturated_before": 6
+                      },
+                      "2-single": {
+                        "changed": 4096,
+                        "changed_rows": 2,
+                        "changed_scales": 2,
+                        "saturated": 3941,
+                        "saturated_before": 0
+                      },
+                      "3-multi": {
+                        "changed": 40699,
+                        "changed_rows": 20,
+                        "changed_scales": 20,
+                        "saturated": 37230,
+                        "saturated_before": 8
+                      },
+                      "3-single": {
+                        "changed": 6143,
+                        "changed_rows": 3,
+                        "changed_scales": 3,
+                        "saturated": 5921,
+                        "saturated_before": 0
+                      }
+                    },
+                    "physical_recovery": [],
+                    "physical_writes": 0,
+                    "rank": 1,
+                    "skipped": {},
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "b439ada30dbbd1f70d7d37b9f64618ca9b921f0516e275f44690dec773688be1",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "366fa4aca5dab835e470207dad9e8a7f766cfbffd45813ca9ae5c2d1a642aeb1",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 5,
+                        "consumed": 5,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 2
+                        },
+                        "hits": 5,
+                        "matched": true,
+                        "membership": "1ee16ca8ae0a8d1b8dde45e314a331c7b8c00c772accf19cf61117e2cfc7ecb5",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 1,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 6,
+                        "matched": true,
+                        "membership": "27334d3aae16c5d319a7faf0c9613c09dd909afcee73d664f39a7c6b528f3e51",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 0
+                      }
+                    ]
+                  }
+                ],
+                "real_elf": false,
+                "reassessed": false,
+                "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
+                "row": 9,
+                "semantic": "2.0.0",
+                "sha256": "c981f752626a2f67e51ae7c6d32f6e6e6b4c30e45e2142db52a32b715e1c1072",
                 "site": "language_model.model.layers.3.self_attn.qkv_proj",
                 "stage": "passed"
               }
             ],
+            "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+            "passed": [
+              "cfe",
+              "dcat"
+            ],
             "real_elf": false,
-            "status": "dcat 通过，CFE 待核"
+            "restrictions": [],
+            "status": "已通过"
           },
-          "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+          "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
             "basis": "逐行尺度缩小到 1/256 并重算整数。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。借缩小尺度制造截断，未验证稀疏离群分布。",
             "complete_logits_comparison": false,
             "effect": "内部偏差",
             "evidence": [
-              "r5-review.json"
+              "r5-review.json",
+              "r6-review.json"
             ],
             "historical_reproduction": false,
             "level": "部分机理一致"
           },
-          "native_serve": null,
+          "native_serve": {
+            "evidence": [],
+            "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+            "passed": [],
+            "real_elf": false,
+            "restrictions": [],
+            "status": "待实测"
+          },
           "public": "quant.saturation",
-          "reason": "目标、合同或生命周期变化，独立取证",
+          "reason": "缺同部署、同契约和同站点的双份回执",
           "registration": false,
           "reuse": false,
           "role": {
@@ -1018,9 +1842,44 @@
                 },
                 "consumer": "npu_quant_matmul",
                 "file": "r5-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
                 "mode": "dcat",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
                 "passed": true,
                 "primitive": "shared_int8",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
                 "public": "quant.batch_scale_crowding",
                 "ranks": [
                   {
@@ -1505,31 +2364,479 @@
                   }
                 ],
                 "real_elf": false,
+                "reassessed": false,
                 "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
                 "row": 10,
                 "semantic": "2.0.0",
-                "sha256": "6899c37ca28a5d452d4ba255fabccd68ec7ad1c7d1d94736dc9825089d9e0b07",
+                "sha256": "53a14eccb8ca224e76846d102c265330bc078e54718b024a99787ed4478ecb14",
+                "site": "language_model.model.layers.3.self_attn.qkv_proj",
+                "stage": "passed"
+              },
+              {
+                "adapter": "projection.1",
+                "audit": true,
+                "changed_text": false,
+                "changed_tokens": false,
+                "command_and_result_sha256": {
+                  "attempt-0/catalogue": "2fd43d0f6cd68fbd7817f066f450c1ebe999fb07451e772932fa75fe35fef0bb",
+                  "attempt-0/catalogue-command": "cafadb686f0db650b2c0f4fd1a746b4c8c51f290094db22453c282d5ccce8484",
+                  "attempt-0/shared_int8-cfe/base": "eb808097cf1301c94e22e4f0101a6d33bed8804abadd45e4b54798d677ad95dd",
+                  "attempt-0/shared_int8-cfe/close": "598873fb2eeee2e2806c5c704b0c2ec4e0a863f5b14cef36062aea2f0f9102ca",
+                  "attempt-0/shared_int8-cfe/close-command": "16afa6496f230835c727b645477f68a3f363613ea971b17bde8e19d8f41a1b2d",
+                  "attempt-0/shared_int8-cfe/idle": "c769cde1a1bbe7c5a40088ec1e590e521b1f62d0a412e7b2767be4930b5feb6d",
+                  "attempt-0/shared_int8-cfe/idle-command": "82f4664fcee0194008419c1f1d3e29f6d8e43b2816d3f7189708071b1eb16a9f",
+                  "attempt-0/shared_int8-cfe/open": "db3aa7f3d59023564fbbb8cfc167c491b56c1c1e1ddfae975e7f675419411635",
+                  "attempt-0/shared_int8-cfe/open-command": "2f0f6c060e1a21e29f51546a13151833f325d92e56bcb44eeb9541ebdc5961e4",
+                  "attempt-0/shared_int8-cfe/query-0": "459c40b053422f787a3336eda2693327f15f2a99fa8ba4870675023b2dbc8ad5",
+                  "attempt-0/shared_int8-cfe/query-0-command": "34468bbe5f89572ef0e74e2000d7cfd22fbae96d5381f10394d06f871769b962",
+                  "attempt-0/shared_int8-cfe/query-1": "d356ce0bf5b82942d0848c889db32d1f98495504df55ae8391b4ca5f518f3f77",
+                  "attempt-0/shared_int8-cfe/query-1-command": "34468bbe5f89572ef0e74e2000d7cfd22fbae96d5381f10394d06f871769b962",
+                  "attempt-0/shared_int8-cfe/query-2": "8592fbb43725707dbd560421c2996a74c24f38e86e2c97ef20f25fec9d779813",
+                  "attempt-0/shared_int8-cfe/query-2-command": "34468bbe5f89572ef0e74e2000d7cfd22fbae96d5381f10394d06f871769b962",
+                  "attempt-0/shared_int8-cfe/query-3": "6ce3ca074953800dda2e347d6dd4031171e95f2e3e36385d351565c3bc93b795",
+                  "attempt-0/shared_int8-cfe/query-3-command": "34468bbe5f89572ef0e74e2000d7cfd22fbae96d5381f10394d06f871769b962",
+                  "attempt-0/shared_int8-cfe/restored": "17f523f93225447ed2e7e25ed74185f4b70302a6ce1417e322bec27c982a9014",
+                  "attempt-0/shared_int8-cfe/show": "f5b3e1bf863b56fc37370cca876a028c9908259db6224a27946d56b5f0f1b1fb",
+                  "attempt-0/shared_int8-cfe/show-command": "33ce31813f9106ba02bfca6bf7697e1440930e1c029b82f1f35b9db3a7092e8c",
+                  "attempt-0/shared_int8-cfe/work-0": "f5026c886d7bca27998b160493de3ac2b6399425696d9ec4a3ef07c8c814ccfb",
+                  "attempt-0/shared_int8-cfe/work-1": "f963ba6fb6e4046964c94c00c235a35d3548e5a8be1089beaf33d0200c2b3575",
+                  "attempt-0/shared_int8-cfe/work-2": "de20bc0f4ef85a37ed77a39de6a64416546d01492adedee13217ed2ccf9a4988",
+                  "attempt-0/shared_int8-cfe/work-3": "03a1abbd1027e6d1a38b7bce65c93b330a7fd3ba4dceb4421edba47440ea20e6"
+                },
+                "consumer": "npu_quant_matmul",
+                "file": "r6-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
+                "mode": "cfe",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
+                "passed": true,
+                "primitive": "shared_int8",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "public": "quant.batch_scale_crowding",
+                "ranks": [
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "2-multi": {
+                        "changed": 31068,
+                        "gain": 1,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            19
+                          ]
+                        ],
+                        "merged": 770519,
+                        "mode": "shared_int8",
+                        "one_scale": true,
+                        "requests": 2,
+                        "scale_increased": 1,
+                        "squeezed": 2,
+                        "zeros_delta": 844
+                      },
+                      "2-single": {
+                        "changed": 1605,
+                        "gain": 1,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            2
+                          ]
+                        ],
+                        "merged": 21215,
+                        "mode": "shared_int8",
+                        "one_scale": true,
+                        "requests": 2,
+                        "scale_increased": 1,
+                        "squeezed": 1,
+                        "zeros_delta": 10
+                      },
+                      "3-multi": {
+                        "changed": 33039,
+                        "gain": 1,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            2
+                          ],
+                          [
+                            2,
+                            20
+                          ]
+                        ],
+                        "merged": 824609,
+                        "mode": "shared_int8",
+                        "one_scale": true,
+                        "requests": 3,
+                        "scale_increased": 2,
+                        "squeezed": 3,
+                        "zeros_delta": 867
+                      },
+                      "3-single": {
+                        "changed": 2581,
+                        "gain": 1,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            2
+                          ],
+                          [
+                            2,
+                            3
+                          ]
+                        ],
+                        "merged": 39837,
+                        "mode": "shared_int8",
+                        "one_scale": true,
+                        "requests": 3,
+                        "scale_increased": 2,
+                        "squeezed": 2,
+                        "zeros_delta": 14
+                      }
+                    },
+                    "physical_recovery": [],
+                    "physical_writes": 0,
+                    "rank": 0,
+                    "skipped": {
+                      "NOT_CO_SCHEDULED": 12,
+                      "NO_NUMERICAL_CHANGE": 1
+                    },
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 0,
+                        "matched": true,
+                        "membership": "daefdbfa01375ef584943e98ff631b6d6f1ad082c1ef558edeb61652430acba5",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 4
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 0,
+                        "matched": true,
+                        "membership": "8d502836e00279f3d4c3b85aa9f919d50269963e2914bc715f3ad84627225870",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 4
+                      },
+                      {
+                        "attempts": 5,
+                        "consumed": 5,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 2
+                        },
+                        "hits": 3,
+                        "matched": true,
+                        "membership": "bcb38f2f786ffeb13ab3c6c242961f8edc74d6709e45057d5ef1e0a1ad5ff377",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 2
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 1,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 3,
+                        "matched": true,
+                        "membership": "f8114dcdb556703ca094dd8ecdcf19035ce9e56ff0560f4d140b680c54667c49",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 3
+                      }
+                    ]
+                  },
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "2-multi": {
+                        "changed": 31068,
+                        "gain": 1,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            19
+                          ]
+                        ],
+                        "merged": 770519,
+                        "mode": "shared_int8",
+                        "one_scale": true,
+                        "requests": 2,
+                        "scale_increased": 1,
+                        "squeezed": 2,
+                        "zeros_delta": 844
+                      },
+                      "2-single": {
+                        "changed": 1605,
+                        "gain": 1,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            2
+                          ]
+                        ],
+                        "merged": 21215,
+                        "mode": "shared_int8",
+                        "one_scale": true,
+                        "requests": 2,
+                        "scale_increased": 1,
+                        "squeezed": 1,
+                        "zeros_delta": 10
+                      },
+                      "3-multi": {
+                        "changed": 33039,
+                        "gain": 1,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            2
+                          ],
+                          [
+                            2,
+                            20
+                          ]
+                        ],
+                        "merged": 824609,
+                        "mode": "shared_int8",
+                        "one_scale": true,
+                        "requests": 3,
+                        "scale_increased": 2,
+                        "squeezed": 3,
+                        "zeros_delta": 867
+                      },
+                      "3-single": {
+                        "changed": 2581,
+                        "gain": 1,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            2
+                          ],
+                          [
+                            2,
+                            3
+                          ]
+                        ],
+                        "merged": 39837,
+                        "mode": "shared_int8",
+                        "one_scale": true,
+                        "requests": 3,
+                        "scale_increased": 2,
+                        "squeezed": 2,
+                        "zeros_delta": 14
+                      }
+                    },
+                    "physical_recovery": [],
+                    "physical_writes": 0,
+                    "rank": 1,
+                    "skipped": {
+                      "NOT_CO_SCHEDULED": 12,
+                      "NO_NUMERICAL_CHANGE": 1
+                    },
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 0,
+                        "matched": true,
+                        "membership": "daefdbfa01375ef584943e98ff631b6d6f1ad082c1ef558edeb61652430acba5",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 4
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 0,
+                        "matched": true,
+                        "membership": "8d502836e00279f3d4c3b85aa9f919d50269963e2914bc715f3ad84627225870",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 4
+                      },
+                      {
+                        "attempts": 5,
+                        "consumed": 5,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 2
+                        },
+                        "hits": 3,
+                        "matched": true,
+                        "membership": "bcb38f2f786ffeb13ab3c6c242961f8edc74d6709e45057d5ef1e0a1ad5ff377",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 2
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 1,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 3,
+                        "matched": true,
+                        "membership": "f8114dcdb556703ca094dd8ecdcf19035ce9e56ff0560f4d140b680c54667c49",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 3
+                      }
+                    ]
+                  }
+                ],
+                "real_elf": false,
+                "reassessed": false,
+                "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
+                "row": 10,
+                "semantic": "2.0.0",
+                "sha256": "c981f752626a2f67e51ae7c6d32f6e6e6b4c30e45e2142db52a32b715e1c1072",
                 "site": "language_model.model.layers.3.self_attn.qkv_proj",
                 "stage": "passed"
               }
             ],
+            "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+            "passed": [
+              "cfe",
+              "dcat"
+            ],
             "real_elf": false,
-            "status": "dcat 通过，CFE 待核"
+            "restrictions": [],
+            "status": "已通过"
           },
-          "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+          "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
             "basis": "真实同批有效行共享最大绝对值除以 127 的尺度。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。同批共享有效值最大尺度，实测正常码合并。原始具体离群样本及历史软件缺陷另待证。",
             "complete_logits_comparison": false,
             "effect": "内部偏差",
             "evidence": [
-              "r5-review.json"
+              "r5-review.json",
+              "r6-review.json"
             ],
             "historical_reproduction": false,
             "level": "原机理一致"
           },
-          "native_serve": null,
+          "native_serve": {
+            "evidence": [],
+            "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+            "passed": [],
+            "real_elf": false,
+            "restrictions": [],
+            "status": "待实测"
+          },
           "public": "quant.batch_scale_crowding",
-          "reason": "目标、合同或生命周期变化，独立取证",
+          "reason": "缺同部署、同契约和同站点的双份回执",
           "registration": false,
           "reuse": false,
           "role": {
@@ -1598,9 +2905,44 @@
                 },
                 "consumer": "npu_quant_matmul",
                 "file": "r5-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
                 "mode": "dcat",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
                 "passed": true,
                 "primitive": "requant_scale",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
                 "public": "quant.scale_overestimate",
                 "ranks": [
                   {
@@ -1755,31 +3097,541 @@
                   }
                 ],
                 "real_elf": false,
+                "reassessed": false,
                 "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
                 "row": 10,
                 "semantic": "2.0.0",
-                "sha256": "6899c37ca28a5d452d4ba255fabccd68ec7ad1c7d1d94736dc9825089d9e0b07",
+                "sha256": "53a14eccb8ca224e76846d102c265330bc078e54718b024a99787ed4478ecb14",
+                "site": "language_model.model.layers.3.self_attn.qkv_proj",
+                "stage": "passed"
+              },
+              {
+                "adapter": "projection.1",
+                "audit": true,
+                "changed_text": false,
+                "changed_tokens": false,
+                "command_and_result_sha256": {
+                  "attempt-0/catalogue": "2fd43d0f6cd68fbd7817f066f450c1ebe999fb07451e772932fa75fe35fef0bb",
+                  "attempt-0/catalogue-command": "cafadb686f0db650b2c0f4fd1a746b4c8c51f290094db22453c282d5ccce8484",
+                  "attempt-0/requant_scale-cfe/base": "55948648d8fac902d642dd4a54d149d851c1703dbc1652a157520510b1cbf3e7",
+                  "attempt-0/requant_scale-cfe/close": "afa3b61bd6b360824430a48620b0d2c103a72a82b10d4e8a8f548040e6e4f4d6",
+                  "attempt-0/requant_scale-cfe/close-command": "4ffd4ac2accc6548bbfc8a872fe564278c160f6dc08b7867457a1f29fd112619",
+                  "attempt-0/requant_scale-cfe/idle": "ed904c7d49a225d7276f719617b32f56bafa4b5319c58b3405b93aff6d56e6f1",
+                  "attempt-0/requant_scale-cfe/idle-command": "82f4664fcee0194008419c1f1d3e29f6d8e43b2816d3f7189708071b1eb16a9f",
+                  "attempt-0/requant_scale-cfe/open": "ec64bbb9fcdfe48afe1b9d7233981ab5f320d0af4a5efcf2928c3dbef0d62ffe",
+                  "attempt-0/requant_scale-cfe/open-command": "86d9367f2ee1da4b9c70183e5a9b3fb233035dbc966e4c1121fa652015fba918",
+                  "attempt-0/requant_scale-cfe/query-0": "27b5e9a804e3a7571186ad7a659289418d90bfaf61d69fc068525cb6e95eda3e",
+                  "attempt-0/requant_scale-cfe/query-0-command": "0363cb0947090381a66373a699edd41078a82d4cd2fd24d4c8db8a3052e99bce",
+                  "attempt-0/requant_scale-cfe/query-1": "fb335a331fb2036ee2247478669c892df7e71ab06d715c7f700cdd050bbd224a",
+                  "attempt-0/requant_scale-cfe/query-1-command": "0363cb0947090381a66373a699edd41078a82d4cd2fd24d4c8db8a3052e99bce",
+                  "attempt-0/requant_scale-cfe/query-2": "cf2b4b957a8f9b3878eed95d3c6150cbf8e074693e8a1446246ed15b28731e81",
+                  "attempt-0/requant_scale-cfe/query-2-command": "0363cb0947090381a66373a699edd41078a82d4cd2fd24d4c8db8a3052e99bce",
+                  "attempt-0/requant_scale-cfe/query-3": "15fbe323e0e975cf1921d56fe8ce82751fbd288229eaa34a9fc5aa7baea207d1",
+                  "attempt-0/requant_scale-cfe/query-3-command": "0363cb0947090381a66373a699edd41078a82d4cd2fd24d4c8db8a3052e99bce",
+                  "attempt-0/requant_scale-cfe/restored": "5f33babd6d01c70e9eca6560652eb78f38837f33681d3ca8924c065f0faba90b",
+                  "attempt-0/requant_scale-cfe/show": "241084c05ff5a9d94cce64991db78ebba0316a975d6a85c1ccdfedb7602e2e29",
+                  "attempt-0/requant_scale-cfe/show-command": "614efd8a0a2afd152d5272fb8c9e10ce5e97da8bc1ee37d6a20e1ead78f05e1e",
+                  "attempt-0/requant_scale-cfe/work-0": "541bda5e753882cb424a2beff8b095ee37864734818b4009cdc4a70bdfdc9bb7",
+                  "attempt-0/requant_scale-cfe/work-1": "2ed0ed1bf3e6070603e5662523bf1294bc6a0263dd4f8141c73b0a2d820a5e1f",
+                  "attempt-0/requant_scale-cfe/work-2": "aab190185d16de01b26845414b6b52fd6f40cc03c048e2ddf778341247349cc2",
+                  "attempt-0/requant_scale-cfe/work-3": "0a1c65848a3cb11014ff33ccb039f3772b3d8ecc1d1ed46d6aa6e2eb69939cc7"
+                },
+                "consumer": "npu_quant_matmul",
+                "file": "r6-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
+                "mode": "cfe",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
+                "passed": true,
+                "primitive": "requant_scale",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "public": "quant.scale_overestimate",
+                "ranks": [
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "1-multi": {
+                        "changed": 33150,
+                        "gain": 64,
+                        "intervals": [
+                          [
+                            0,
+                            18
+                          ]
+                        ],
+                        "merged": 33476238,
+                        "mode": "requant_scale",
+                        "one_scale": false,
+                        "requests": 1,
+                        "scale_increased": 1,
+                        "squeezed": 1,
+                        "zeros_delta": 32531
+                      },
+                      "1-single": {
+                        "changed": 1971,
+                        "gain": 64,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ]
+                        ],
+                        "merged": 1929832,
+                        "mode": "requant_scale",
+                        "one_scale": true,
+                        "requests": 1,
+                        "scale_increased": 1,
+                        "squeezed": 1,
+                        "zeros_delta": 1911
+                      },
+                      "2-multi": {
+                        "changed": 35113,
+                        "gain": 64,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            19
+                          ]
+                        ],
+                        "merged": 35411036,
+                        "mode": "requant_scale",
+                        "one_scale": false,
+                        "requests": 2,
+                        "scale_increased": 2,
+                        "squeezed": 2,
+                        "zeros_delta": 34432
+                      },
+                      "2-single": {
+                        "changed": 3945,
+                        "gain": 64,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            2
+                          ]
+                        ],
+                        "merged": 3838877,
+                        "mode": "requant_scale",
+                        "one_scale": false,
+                        "requests": 2,
+                        "scale_increased": 2,
+                        "squeezed": 2,
+                        "zeros_delta": 3815
+                      },
+                      "3-multi": {
+                        "changed": 37240,
+                        "gain": 64,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            2
+                          ],
+                          [
+                            2,
+                            20
+                          ]
+                        ],
+                        "merged": 37297729,
+                        "mode": "requant_scale",
+                        "one_scale": false,
+                        "requests": 3,
+                        "scale_increased": 3,
+                        "squeezed": 3,
+                        "zeros_delta": 36479
+                      },
+                      "3-single": {
+                        "changed": 5913,
+                        "gain": 64,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            2
+                          ],
+                          [
+                            2,
+                            3
+                          ]
+                        ],
+                        "merged": 5889434,
+                        "mode": "requant_scale",
+                        "one_scale": false,
+                        "requests": 3,
+                        "scale_increased": 3,
+                        "squeezed": 3,
+                        "zeros_delta": 5791
+                      }
+                    },
+                    "physical_recovery": [],
+                    "physical_writes": 0,
+                    "rank": 0,
+                    "skipped": {},
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "261112da7df3bb0e069f54832db945f7c53a2985bc2cede436c31903dc419348",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "52734df59213b2aa91d3dda7583f3b952e37904b9dbd96a5866ea9a57001e296",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 5,
+                        "consumed": 5,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 2
+                        },
+                        "hits": 5,
+                        "matched": true,
+                        "membership": "377a5c75fca7961303fa50de64d5b261fbe3080814905b07148ec66fe70ba8d2",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 1,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 6,
+                        "matched": true,
+                        "membership": "c3abe2784b1f9f1bb0bd9c76641877ef7e53396b301bd1dea2aebc66229e80ce",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 0
+                      }
+                    ]
+                  },
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "1-multi": {
+                        "changed": 33150,
+                        "gain": 64,
+                        "intervals": [
+                          [
+                            0,
+                            18
+                          ]
+                        ],
+                        "merged": 33476238,
+                        "mode": "requant_scale",
+                        "one_scale": false,
+                        "requests": 1,
+                        "scale_increased": 1,
+                        "squeezed": 1,
+                        "zeros_delta": 32531
+                      },
+                      "1-single": {
+                        "changed": 1971,
+                        "gain": 64,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ]
+                        ],
+                        "merged": 1929832,
+                        "mode": "requant_scale",
+                        "one_scale": true,
+                        "requests": 1,
+                        "scale_increased": 1,
+                        "squeezed": 1,
+                        "zeros_delta": 1911
+                      },
+                      "2-multi": {
+                        "changed": 35113,
+                        "gain": 64,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            19
+                          ]
+                        ],
+                        "merged": 35411036,
+                        "mode": "requant_scale",
+                        "one_scale": false,
+                        "requests": 2,
+                        "scale_increased": 2,
+                        "squeezed": 2,
+                        "zeros_delta": 34432
+                      },
+                      "2-single": {
+                        "changed": 3945,
+                        "gain": 64,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            2
+                          ]
+                        ],
+                        "merged": 3838877,
+                        "mode": "requant_scale",
+                        "one_scale": false,
+                        "requests": 2,
+                        "scale_increased": 2,
+                        "squeezed": 2,
+                        "zeros_delta": 3815
+                      },
+                      "3-multi": {
+                        "changed": 37240,
+                        "gain": 64,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            2
+                          ],
+                          [
+                            2,
+                            20
+                          ]
+                        ],
+                        "merged": 37297729,
+                        "mode": "requant_scale",
+                        "one_scale": false,
+                        "requests": 3,
+                        "scale_increased": 3,
+                        "squeezed": 3,
+                        "zeros_delta": 36479
+                      },
+                      "3-single": {
+                        "changed": 5913,
+                        "gain": 64,
+                        "intervals": [
+                          [
+                            0,
+                            1
+                          ],
+                          [
+                            1,
+                            2
+                          ],
+                          [
+                            2,
+                            3
+                          ]
+                        ],
+                        "merged": 5889434,
+                        "mode": "requant_scale",
+                        "one_scale": false,
+                        "requests": 3,
+                        "scale_increased": 3,
+                        "squeezed": 3,
+                        "zeros_delta": 5791
+                      }
+                    },
+                    "physical_recovery": [],
+                    "physical_writes": 0,
+                    "rank": 1,
+                    "skipped": {},
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "261112da7df3bb0e069f54832db945f7c53a2985bc2cede436c31903dc419348",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "52734df59213b2aa91d3dda7583f3b952e37904b9dbd96a5866ea9a57001e296",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 5,
+                        "consumed": 5,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 2
+                        },
+                        "hits": 5,
+                        "matched": true,
+                        "membership": "377a5c75fca7961303fa50de64d5b261fbe3080814905b07148ec66fe70ba8d2",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 1,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 6,
+                        "matched": true,
+                        "membership": "c3abe2784b1f9f1bb0bd9c76641877ef7e53396b301bd1dea2aebc66229e80ce",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 0
+                      }
+                    ]
+                  }
+                ],
+                "real_elf": false,
+                "reassessed": false,
+                "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
+                "row": 10,
+                "semantic": "2.0.0",
+                "sha256": "c981f752626a2f67e51ae7c6d32f6e6e6b4c30e45e2142db52a32b715e1c1072",
                 "site": "language_model.model.layers.3.self_attn.qkv_proj",
                 "stage": "passed"
               }
             ],
+            "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+            "passed": [
+              "cfe",
+              "dcat"
+            ],
             "real_elf": false,
-            "status": "dcat 通过，CFE 待核"
+            "restrictions": [],
+            "status": "已通过"
           },
-          "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+          "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
             "basis": "逐行尺度放大 64 倍后重新量化。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。人工放大尺度，证明正常值分辨率损失，未证明原输入有极端离群值。",
             "complete_logits_comparison": false,
             "effect": "内部偏差",
             "evidence": [
-              "r5-review.json"
+              "r5-review.json",
+              "r6-review.json"
             ],
             "historical_reproduction": false,
             "level": "部分机理一致"
           },
-          "native_serve": null,
+          "native_serve": {
+            "evidence": [],
+            "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+            "passed": [],
+            "real_elf": false,
+            "restrictions": [],
+            "status": "待实测"
+          },
           "public": "quant.scale_overestimate",
-          "reason": "目标、合同或生命周期变化，独立取证",
+          "reason": "缺同部署、同契约和同站点的双份回执",
           "registration": false,
           "reuse": false,
           "role": {
@@ -1915,9 +3767,44 @@
                 },
                 "consumer": "npu_quant_matmul",
                 "file": "r5-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
                 "mode": "dcat",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
                 "passed": true,
                 "primitive": "requant",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
                 "public": "quant.activation_requant",
                 "ranks": [
                   {
@@ -2032,31 +3919,373 @@
                   }
                 ],
                 "real_elf": false,
+                "reassessed": false,
                 "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
                 "row": 11,
                 "semantic": "2.0.0",
-                "sha256": "6899c37ca28a5d452d4ba255fabccd68ec7ad1c7d1d94736dc9825089d9e0b07",
+                "sha256": "53a14eccb8ca224e76846d102c265330bc078e54718b024a99787ed4478ecb14",
+                "site": "language_model.model.layers.3.self_attn.qkv_proj",
+                "stage": "passed"
+              },
+              {
+                "adapter": "projection.1",
+                "audit": true,
+                "changed_text": false,
+                "changed_tokens": false,
+                "command_and_result_sha256": {
+                  "attempt-0/catalogue": "2fd43d0f6cd68fbd7817f066f450c1ebe999fb07451e772932fa75fe35fef0bb",
+                  "attempt-0/catalogue-command": "cafadb686f0db650b2c0f4fd1a746b4c8c51f290094db22453c282d5ccce8484",
+                  "attempt-0/requant-cfe/base": "2937bd0396187dd9c983731f44f0d675334950a105bfde65cf12bce3bd5be1af",
+                  "attempt-0/requant-cfe/close": "74232d90c5ba56bf357ba22af437ed774b621cd6143ab862351bf32ae550226b",
+                  "attempt-0/requant-cfe/close-command": "b89065cb4cecd20dee2001620b8cbaa7cb878fd18d7b59b75a3f2504b9f51250",
+                  "attempt-0/requant-cfe/idle": "6f41c16ad96568b5c51697bfc746622b5e35e6e7317395e22c5515eac1755737",
+                  "attempt-0/requant-cfe/idle-command": "82f4664fcee0194008419c1f1d3e29f6d8e43b2816d3f7189708071b1eb16a9f",
+                  "attempt-0/requant-cfe/open": "72007df7fb9c6f463a0a7611f6f7273f19099189707ff878b1b8d1e3a004138a",
+                  "attempt-0/requant-cfe/open-command": "de18cce5d3a98b190bb4103b2bb87d9155a4a5b44c33c59eecd52df330d7e0a5",
+                  "attempt-0/requant-cfe/query-0": "e1f90eea9de9614acff1f66477d7074d313c20df59e350c33631e46e81da0eda",
+                  "attempt-0/requant-cfe/query-0-command": "2779f99cdb360e26ce35393bb5a4e16f66e47ced0b26861f40fbc5981cfc8587",
+                  "attempt-0/requant-cfe/query-1": "5c0af60638e81fde323a79a6c2fdeb70199aee95586def50400ecbf3844c6f79",
+                  "attempt-0/requant-cfe/query-1-command": "2779f99cdb360e26ce35393bb5a4e16f66e47ced0b26861f40fbc5981cfc8587",
+                  "attempt-0/requant-cfe/query-2": "af7dc28ca139e1077cdc144519fd70910070b50ea7a76b0a99a9ce26407547c2",
+                  "attempt-0/requant-cfe/query-2-command": "2779f99cdb360e26ce35393bb5a4e16f66e47ced0b26861f40fbc5981cfc8587",
+                  "attempt-0/requant-cfe/query-3": "2ec4a4326850aa470fa7f14ad6c5e13c9d6c119fcc22f35fec49d0fab94b2a0f",
+                  "attempt-0/requant-cfe/query-3-command": "2779f99cdb360e26ce35393bb5a4e16f66e47ced0b26861f40fbc5981cfc8587",
+                  "attempt-0/requant-cfe/restored": "2323502aef0c838227fdb35361b471bb2a04468fa3e5f2db1f44bb1b7026d401",
+                  "attempt-0/requant-cfe/show": "5b44ab272798d6b6131014caa06dd7639d982150346d3db001bb8c6432095475",
+                  "attempt-0/requant-cfe/show-command": "87068d09699c024de6b872e3247a889837415e6ea6403d18ff5a3135d092bb77",
+                  "attempt-0/requant-cfe/work-0": "f9785a1d10d3a2382f14b212d26f5fdbc36a1838a1f9a96136b60845b03dbe4a",
+                  "attempt-0/requant-cfe/work-1": "4a68f85747643d49c2d25e082c17765df1dfee76e9474dc75566839ac7d10f47",
+                  "attempt-0/requant-cfe/work-2": "53ec9e3bfdb7889ecbc1eaed19c10d65a763e21a7c27bdb529ec13bebdfb4c8a",
+                  "attempt-0/requant-cfe/work-3": "c7e0fc66468ef9c97cfffc634a7ee71eb228c341af8515a50bdd3e233df1ce47"
+                },
+                "consumer": "npu_quant_matmul",
+                "file": "r6-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
+                "mode": "cfe",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
+                "passed": true,
+                "primitive": "requant",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "public": "quant.activation_requant",
+                "ranks": [
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "1-multi": {
+                        "changed": 36593,
+                        "changed_rows": 18,
+                        "changed_scales": 0,
+                        "saturated": 33215,
+                        "saturated_before": 8
+                      },
+                      "1-single": {
+                        "changed": 2048,
+                        "changed_rows": 1,
+                        "changed_scales": 0,
+                        "saturated": 1967,
+                        "saturated_before": 0
+                      },
+                      "2-multi": {
+                        "changed": 38652,
+                        "changed_rows": 19,
+                        "changed_scales": 0,
+                        "saturated": 35145,
+                        "saturated_before": 7
+                      },
+                      "2-single": {
+                        "changed": 4096,
+                        "changed_rows": 2,
+                        "changed_scales": 0,
+                        "saturated": 3946,
+                        "saturated_before": 0
+                      },
+                      "3-multi": {
+                        "changed": 40684,
+                        "changed_rows": 20,
+                        "changed_scales": 0,
+                        "saturated": 37202,
+                        "saturated_before": 8
+                      },
+                      "3-single": {
+                        "changed": 6140,
+                        "changed_rows": 3,
+                        "changed_scales": 0,
+                        "saturated": 5910,
+                        "saturated_before": 0
+                      }
+                    },
+                    "physical_recovery": [],
+                    "physical_writes": 0,
+                    "rank": 0,
+                    "skipped": {},
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "d08f5fe7ae72a3871daf7633aa6cd27505281da1f1000f1c61dc82fc40e979b8",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "54b143d1706c86a76408b359bd9cdd3ca6cfa84662a95674c78c15083f12589a",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 5,
+                        "consumed": 5,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 2
+                        },
+                        "hits": 5,
+                        "matched": true,
+                        "membership": "ad3fc2a2a5bc0ab87a3455f68d0e86227e593046b2d437426ab895ffb23f66bf",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 1,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 6,
+                        "matched": true,
+                        "membership": "663611b321899ad7aa7334539c8c2b9efe8dbf62cea222b425502935f1c3c50c",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 0
+                      }
+                    ]
+                  },
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "1-multi": {
+                        "changed": 36593,
+                        "changed_rows": 18,
+                        "changed_scales": 0,
+                        "saturated": 33215,
+                        "saturated_before": 8
+                      },
+                      "1-single": {
+                        "changed": 2048,
+                        "changed_rows": 1,
+                        "changed_scales": 0,
+                        "saturated": 1967,
+                        "saturated_before": 0
+                      },
+                      "2-multi": {
+                        "changed": 38652,
+                        "changed_rows": 19,
+                        "changed_scales": 0,
+                        "saturated": 35145,
+                        "saturated_before": 7
+                      },
+                      "2-single": {
+                        "changed": 4096,
+                        "changed_rows": 2,
+                        "changed_scales": 0,
+                        "saturated": 3946,
+                        "saturated_before": 0
+                      },
+                      "3-multi": {
+                        "changed": 40684,
+                        "changed_rows": 20,
+                        "changed_scales": 0,
+                        "saturated": 37202,
+                        "saturated_before": 8
+                      },
+                      "3-single": {
+                        "changed": 6140,
+                        "changed_rows": 3,
+                        "changed_scales": 0,
+                        "saturated": 5910,
+                        "saturated_before": 0
+                      }
+                    },
+                    "physical_recovery": [],
+                    "physical_writes": 0,
+                    "rank": 1,
+                    "skipped": {},
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "d08f5fe7ae72a3871daf7633aa6cd27505281da1f1000f1c61dc82fc40e979b8",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "54b143d1706c86a76408b359bd9cdd3ca6cfa84662a95674c78c15083f12589a",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 5,
+                        "consumed": 5,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 2
+                        },
+                        "hits": 5,
+                        "matched": true,
+                        "membership": "ad3fc2a2a5bc0ab87a3455f68d0e86227e593046b2d437426ab895ffb23f66bf",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 1,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 6,
+                        "matched": true,
+                        "membership": "663611b321899ad7aa7334539c8c2b9efe8dbf62cea222b425502935f1c3c50c",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 0
+                      }
+                    ]
+                  }
+                ],
+                "real_elf": false,
+                "reassessed": false,
+                "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
+                "row": 11,
+                "semantic": "2.0.0",
+                "sha256": "c981f752626a2f67e51ae7c6d32f6e6e6b4c30e45e2142db52a32b715e1c1072",
                 "site": "language_model.model.layers.3.self_attn.qkv_proj",
                 "stage": "passed"
               }
             ],
+            "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+            "passed": [
+              "cfe",
+              "dcat"
+            ],
             "real_elf": false,
-            "status": "dcat 通过，CFE 待核"
+            "restrictions": [],
+            "status": "已通过"
           },
-          "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+          "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
             "basis": "量化前输入放大 256 倍再编码。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。",
             "complete_logits_comparison": false,
             "effect": "内部偏差",
             "evidence": [
-              "r5-review.json"
+              "r5-review.json",
+              "r6-review.json"
             ],
             "historical_reproduction": false,
             "level": "原机理一致"
           },
-          "native_serve": null,
+          "native_serve": {
+            "evidence": [],
+            "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+            "passed": [],
+            "real_elf": false,
+            "restrictions": [],
+            "status": "待实测"
+          },
           "public": "quant.activation_requant",
-          "reason": "目标、合同或生命周期变化，独立取证",
+          "reason": "缺同部署、同契约和同站点的双份回执",
           "registration": false,
           "reuse": false,
           "role": {
@@ -2720,9 +4949,44 @@
                 },
                 "consumer": "npu_quant_matmul",
                 "file": "r5-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
                 "mode": "dcat",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
                 "passed": true,
                 "primitive": "previous",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
                 "public": "projection.input_buffer_swap",
                 "ranks": [
                   {
@@ -2825,31 +5089,329 @@
                   }
                 ],
                 "real_elf": false,
+                "reassessed": false,
                 "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
                 "row": 20,
                 "semantic": "2.0.0",
-                "sha256": "6899c37ca28a5d452d4ba255fabccd68ec7ad1c7d1d94736dc9825089d9e0b07",
+                "sha256": "53a14eccb8ca224e76846d102c265330bc078e54718b024a99787ed4478ecb14",
+                "site": "language_model.model.layers.3.self_attn.qkv_proj",
+                "stage": "passed"
+              },
+              {
+                "adapter": "projection.1",
+                "audit": true,
+                "changed_text": false,
+                "changed_tokens": false,
+                "command_and_result_sha256": {
+                  "attempt-0/catalogue": "2fd43d0f6cd68fbd7817f066f450c1ebe999fb07451e772932fa75fe35fef0bb",
+                  "attempt-0/catalogue-command": "cafadb686f0db650b2c0f4fd1a746b4c8c51f290094db22453c282d5ccce8484",
+                  "attempt-0/previous-cfe/base": "83d9a8b4da1133c262f6c37d09ea74d6f4af91071a426168dabf1b0f3106bbe3",
+                  "attempt-0/previous-cfe/close": "6624c537f62dc9830642c4595d837186b677e7b99e907b24391c13c4a6e0daf1",
+                  "attempt-0/previous-cfe/close-command": "0d16eedb8df28f09da64cd4b6c7be48ca5a106e90b808d6ef9f9bb2ea4944ded",
+                  "attempt-0/previous-cfe/idle": "2147b26dabe078fa72946af6d04a6f2bb381d11d20dda962e8a4076051cb4d12",
+                  "attempt-0/previous-cfe/idle-command": "82f4664fcee0194008419c1f1d3e29f6d8e43b2816d3f7189708071b1eb16a9f",
+                  "attempt-0/previous-cfe/open": "5341efd61ceb52af038a218aa18158483f2a88932ace3e94180fb7436c0fac34",
+                  "attempt-0/previous-cfe/open-command": "373d542c5a3d3cfb50288020875b75dbc69e0a7415e3a1d05975e1bdec51be64",
+                  "attempt-0/previous-cfe/query-0": "3a108de596d93cb0ddd2c33a37acdf7ee104002a01ccb0e75ed203a360fdfd9e",
+                  "attempt-0/previous-cfe/query-0-command": "43d9a5182e64d6399c8db6df428279dad4910d53d04826ffd188cdb5f025fbaa",
+                  "attempt-0/previous-cfe/query-1": "2843dbce971e53740272e45a2f835105a50aea51d14a433208fcc436c3533fa6",
+                  "attempt-0/previous-cfe/query-1-command": "43d9a5182e64d6399c8db6df428279dad4910d53d04826ffd188cdb5f025fbaa",
+                  "attempt-0/previous-cfe/query-2": "011dfe577c0d5f864ed9d53a253fa6b9d2fca34a0d7abf757177813c8a8a2ade",
+                  "attempt-0/previous-cfe/query-2-command": "43d9a5182e64d6399c8db6df428279dad4910d53d04826ffd188cdb5f025fbaa",
+                  "attempt-0/previous-cfe/query-3": "af61d17b8e2e709e3924099d9128f7d2f6ff14d8676ccf01ef7d27f570a64641",
+                  "attempt-0/previous-cfe/query-3-command": "43d9a5182e64d6399c8db6df428279dad4910d53d04826ffd188cdb5f025fbaa",
+                  "attempt-0/previous-cfe/restored": "aa996611c2f3d26b834caddbf96f8bbc36b9f3da832938750f33c8db2afc4ed2",
+                  "attempt-0/previous-cfe/show": "282877125a462aea6eff3ddd100bb977db164f95f3643583543dfaf45d7c21bd",
+                  "attempt-0/previous-cfe/show-command": "d1035249e51c652b81b269a724ddb16cd29c41da07f2c1ee11a0f6aa22d1965a",
+                  "attempt-0/previous-cfe/work-0": "d68e70beb28e0a68f47a86659778582a627500a085959ff9fd975a1eb9206311",
+                  "attempt-0/previous-cfe/work-1": "fc9192f4acc341d2b63da7dfa7163c01bcd3053810a5b93e025f2b502a8f0eda",
+                  "attempt-0/previous-cfe/work-2": "5bc0166530370209dcd9bf6432bbf166d82ab364c3abd419216097930ffe5cd0",
+                  "attempt-0/previous-cfe/work-3": "ee166127ef412d538e7e071973c1ed0896e5705dbe930ba2b955679bdc0db533"
+                },
+                "consumer": "npu_quant_matmul",
+                "file": "r6-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
+                "mode": "cfe",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
+                "passed": true,
+                "primitive": "previous",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "public": "projection.input_buffer_swap",
+                "ranks": [
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "1-multi": {
+                        "adjacent_pairs": 1,
+                        "changed": 1981,
+                        "changed_rows": 1,
+                        "changed_scales": 0
+                      },
+                      "2-multi": {
+                        "adjacent_pairs": 1,
+                        "changed": 1964,
+                        "changed_rows": 1,
+                        "changed_scales": 0
+                      },
+                      "3-multi": {
+                        "adjacent_pairs": 1,
+                        "changed": 1983,
+                        "changed_rows": 1,
+                        "changed_scales": 0
+                      }
+                    },
+                    "physical_recovery": [],
+                    "physical_writes": 0,
+                    "rank": 0,
+                    "skipped": {
+                      "NO_ADJACENT_TOKEN": 12
+                    },
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 1,
+                        "matched": true,
+                        "membership": "488ab7d29940b28c40cf3096b5407f3b7bc848de3df8fb1d1e8bd167d93167f7",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 3
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 1,
+                        "matched": true,
+                        "membership": "9448a17419f16cc49a51c4dccfa0d16bcee7299a98484c8f81c18ca4b520a627",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 3
+                      },
+                      {
+                        "attempts": 5,
+                        "consumed": 5,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 2
+                        },
+                        "hits": 2,
+                        "matched": true,
+                        "membership": "4d396868042c0b1fb93e92b2487139901c78cf1cf759b2f8256cb61ecbc515ce",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 3
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 1,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 3,
+                        "matched": true,
+                        "membership": "247c9b5df2346c2673f68557a281dbadb6ec143d52e8ee0add11f56f9be97d5a",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 3
+                      }
+                    ]
+                  },
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "1-multi": {
+                        "adjacent_pairs": 1,
+                        "changed": 1981,
+                        "changed_rows": 1,
+                        "changed_scales": 0
+                      },
+                      "2-multi": {
+                        "adjacent_pairs": 1,
+                        "changed": 1964,
+                        "changed_rows": 1,
+                        "changed_scales": 0
+                      },
+                      "3-multi": {
+                        "adjacent_pairs": 1,
+                        "changed": 1983,
+                        "changed_rows": 1,
+                        "changed_scales": 0
+                      }
+                    },
+                    "physical_recovery": [],
+                    "physical_writes": 0,
+                    "rank": 1,
+                    "skipped": {
+                      "NO_ADJACENT_TOKEN": 12
+                    },
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 1,
+                        "matched": true,
+                        "membership": "488ab7d29940b28c40cf3096b5407f3b7bc848de3df8fb1d1e8bd167d93167f7",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 3
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 1,
+                        "matched": true,
+                        "membership": "9448a17419f16cc49a51c4dccfa0d16bcee7299a98484c8f81c18ca4b520a627",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 3
+                      },
+                      {
+                        "attempts": 5,
+                        "consumed": 5,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 2
+                        },
+                        "hits": 2,
+                        "matched": true,
+                        "membership": "4d396868042c0b1fb93e92b2487139901c78cf1cf759b2f8256cb61ecbc515ce",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 3
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-multi": 1,
+                          "2-single": 1,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 3,
+                        "matched": true,
+                        "membership": "247c9b5df2346c2673f68557a281dbadb6ec143d52e8ee0add11f56f9be97d5a",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 3
+                      }
+                    ]
+                  }
+                ],
+                "real_elf": false,
+                "reassessed": false,
+                "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
+                "row": 20,
+                "semantic": "2.0.0",
+                "sha256": "c981f752626a2f67e51ae7c6d32f6e6e6b4c30e45e2142db52a32b715e1c1072",
                 "site": "language_model.model.layers.3.self_attn.qkv_proj",
                 "stage": "passed"
               }
             ],
+            "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+            "passed": [
+              "cfe",
+              "dcat"
+            ],
             "real_elf": false,
-            "status": "dcat 通过，CFE 待核"
+            "restrictions": [],
+            "status": "已通过"
           },
-          "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+          "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
             "basis": "每个有效区间末行编码使用同序列前一行。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。",
             "complete_logits_comparison": false,
             "effect": "内部偏差",
             "evidence": [
-              "r5-review.json"
+              "r5-review.json",
+              "r6-review.json"
             ],
             "historical_reproduction": false,
             "level": "原机理一致"
           },
-          "native_serve": null,
+          "native_serve": {
+            "evidence": [],
+            "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+            "passed": [],
+            "real_elf": false,
+            "restrictions": [],
+            "status": "待实测"
+          },
           "public": "projection.input_buffer_swap",
-          "reason": "目标、合同或生命周期变化，独立取证",
+          "reason": "缺同部署、同契约和同站点的双份回执",
           "registration": false,
           "reuse": false,
           "role": {
@@ -2986,9 +5548,44 @@
                 },
                 "consumer": "npu_quant_matmul",
                 "file": "r5-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
                 "mode": "dcat",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
                 "passed": true,
                 "primitive": "weight_scale",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
                 "public": "weight.scale_corruption",
                 "ranks": [
                   {
@@ -3157,31 +5754,489 @@
                   }
                 ],
                 "real_elf": false,
+                "reassessed": false,
                 "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
                 "row": 21,
                 "semantic": "2.0.0",
-                "sha256": "6899c37ca28a5d452d4ba255fabccd68ec7ad1c7d1d94736dc9825089d9e0b07",
+                "sha256": "53a14eccb8ca224e76846d102c265330bc078e54718b024a99787ed4478ecb14",
                 "site": "language_model.model.layers.3.self_attn.qkv_proj",
                 "stage": "passed"
+              },
+              {
+                "adapter": "projection.1",
+                "audit": true,
+                "changed_text": true,
+                "changed_tokens": true,
+                "command_and_result_sha256": {
+                  "attempt-0/catalogue": "2fd43d0f6cd68fbd7817f066f450c1ebe999fb07451e772932fa75fe35fef0bb",
+                  "attempt-0/catalogue-command": "cafadb686f0db650b2c0f4fd1a746b4c8c51f290094db22453c282d5ccce8484",
+                  "attempt-0/weight_scale-cfe/base": "0d1555cb59c0e23dab65e9e8e7cff12f479feca7db8fc95c15b854aa7abbfc45",
+                  "attempt-0/weight_scale-cfe/close": "a0dc382d96f9c21e63762d7ff577ff2f150331dfca81bf6677f3dcfea0b851ba",
+                  "attempt-0/weight_scale-cfe/close-command": "e7a8aa2f3e8e7467cffda22894d3891106c58dc8f76754e59306bb761144cdd0",
+                  "attempt-0/weight_scale-cfe/idle": "c2d097bd840335b0e24fa3142c31af260de54f334ce476117fccb6aa24f83321",
+                  "attempt-0/weight_scale-cfe/idle-command": "82f4664fcee0194008419c1f1d3e29f6d8e43b2816d3f7189708071b1eb16a9f",
+                  "attempt-0/weight_scale-cfe/open": "a2ca3b7175a0189c60ded0681bb926af0f99596f2eae1f51f6f23e9418c1bf24",
+                  "attempt-0/weight_scale-cfe/open-command": "1cb4a4e990b72eff2bd39131397f8dabbc1e6332a875641f546cbb0c44cd3e68",
+                  "attempt-0/weight_scale-cfe/query-0": "04ac9c722b790e6de562277a952a58a256c1936d5c0ffa5efb3c135be0a049bc",
+                  "attempt-0/weight_scale-cfe/query-0-command": "a811637e0797ea6e5d0db76c867b28ffdb83c9955987b445bdb75586abd97484",
+                  "attempt-0/weight_scale-cfe/query-1": "e58e202dee1d5db270c8a565aba538c35c00196f7960e64e3a6205722348ee7e",
+                  "attempt-0/weight_scale-cfe/query-1-command": "a811637e0797ea6e5d0db76c867b28ffdb83c9955987b445bdb75586abd97484",
+                  "attempt-0/weight_scale-cfe/query-2": "3d8a0b714b78072aca9289a06da7ae6dd0afe987b504472a45d874bf5c2ca7c5",
+                  "attempt-0/weight_scale-cfe/query-2-command": "a811637e0797ea6e5d0db76c867b28ffdb83c9955987b445bdb75586abd97484",
+                  "attempt-0/weight_scale-cfe/query-3": "b0148edfb6639d9acf2cbc8e24e6ab15da5ef6f3c3de723386bc5d9078f2ffb0",
+                  "attempt-0/weight_scale-cfe/query-3-command": "a811637e0797ea6e5d0db76c867b28ffdb83c9955987b445bdb75586abd97484",
+                  "attempt-0/weight_scale-cfe/restored": "146a02f9a953c35207749d30357f6da7ce562bd0eb7d878f2d669fd277ebe74d",
+                  "attempt-0/weight_scale-cfe/show": "3c47b2dc999bc498e02f1e05d1f980d3279b5e8c3ad98c8dab3d111224d8bb06",
+                  "attempt-0/weight_scale-cfe/show-command": "4235ce8a02db24d2dab011dcece62874a8266036742cae198ef8c407cf37837d",
+                  "attempt-0/weight_scale-cfe/work-0": "23690f4980dbbcec4a3326008efed0c291fb8de0a59896391bcec0aa1c115bfd",
+                  "attempt-0/weight_scale-cfe/work-1": "a506875ce668268f79275c766b14af8e6158935b7af08fce65285a27150c217c",
+                  "attempt-0/weight_scale-cfe/work-2": "dea6497167b3317f025175816ab1f59d12a614c9d58de59be69b32613dc85b45",
+                  "attempt-0/weight_scale-cfe/work-3": "d38f6161761932fd893b1d19c62be63b6c6d89be19c36f6e7f940124af3cbb1b"
+                },
+                "consumer": "npu_quant_matmul",
+                "file": "r6-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
+                "mode": "cfe",
+                "native_serve": false,
+                "off_text_difference": true,
+                "off_token_difference": true,
+                "passed": true,
+                "primitive": "weight_scale",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "public": "weight.scale_corruption",
+                "ranks": [
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "1-multi": {
+                        "before": [
+                          "4a0cbfa457294b120087947dd7b9782d83eb61e948460e63aaf1bcb4ea1a1127",
+                          "db50244d1aa4faf7ff7d512bcf93820350f0549a360439085f8e551c1274ebae"
+                        ],
+                        "changed": [
+                          4608,
+                          4608
+                        ],
+                        "during": [
+                          "7a3e9bb0bd8a9e14cdf1431862f9a06bcae14c65f92680fb2fb95d632c2a5a56",
+                          "b6464f421cbf96744e05d2bc110062dff13fe443abe8c8218f72b1b035219a23"
+                        ],
+                        "writes": 1
+                      },
+                      "1-single": {
+                        "before": [
+                          "4a0cbfa457294b120087947dd7b9782d83eb61e948460e63aaf1bcb4ea1a1127",
+                          "db50244d1aa4faf7ff7d512bcf93820350f0549a360439085f8e551c1274ebae"
+                        ],
+                        "changed": [
+                          4608,
+                          4608
+                        ],
+                        "during": [
+                          "7a3e9bb0bd8a9e14cdf1431862f9a06bcae14c65f92680fb2fb95d632c2a5a56",
+                          "b6464f421cbf96744e05d2bc110062dff13fe443abe8c8218f72b1b035219a23"
+                        ],
+                        "writes": 1
+                      },
+                      "2-multi": {
+                        "before": [
+                          "4a0cbfa457294b120087947dd7b9782d83eb61e948460e63aaf1bcb4ea1a1127",
+                          "db50244d1aa4faf7ff7d512bcf93820350f0549a360439085f8e551c1274ebae"
+                        ],
+                        "changed": [
+                          4608,
+                          4608
+                        ],
+                        "during": [
+                          "7a3e9bb0bd8a9e14cdf1431862f9a06bcae14c65f92680fb2fb95d632c2a5a56",
+                          "b6464f421cbf96744e05d2bc110062dff13fe443abe8c8218f72b1b035219a23"
+                        ],
+                        "writes": 1
+                      },
+                      "2-single": {
+                        "before": [
+                          "4a0cbfa457294b120087947dd7b9782d83eb61e948460e63aaf1bcb4ea1a1127",
+                          "db50244d1aa4faf7ff7d512bcf93820350f0549a360439085f8e551c1274ebae"
+                        ],
+                        "changed": [
+                          4608,
+                          4608
+                        ],
+                        "during": [
+                          "7a3e9bb0bd8a9e14cdf1431862f9a06bcae14c65f92680fb2fb95d632c2a5a56",
+                          "b6464f421cbf96744e05d2bc110062dff13fe443abe8c8218f72b1b035219a23"
+                        ],
+                        "writes": 1
+                      },
+                      "3-multi": {
+                        "before": [
+                          "4a0cbfa457294b120087947dd7b9782d83eb61e948460e63aaf1bcb4ea1a1127",
+                          "db50244d1aa4faf7ff7d512bcf93820350f0549a360439085f8e551c1274ebae"
+                        ],
+                        "changed": [
+                          4608,
+                          4608
+                        ],
+                        "during": [
+                          "7a3e9bb0bd8a9e14cdf1431862f9a06bcae14c65f92680fb2fb95d632c2a5a56",
+                          "b6464f421cbf96744e05d2bc110062dff13fe443abe8c8218f72b1b035219a23"
+                        ],
+                        "writes": 1
+                      },
+                      "3-single": {
+                        "before": [
+                          "4a0cbfa457294b120087947dd7b9782d83eb61e948460e63aaf1bcb4ea1a1127",
+                          "db50244d1aa4faf7ff7d512bcf93820350f0549a360439085f8e551c1274ebae"
+                        ],
+                        "changed": [
+                          4608,
+                          4608
+                        ],
+                        "during": [
+                          "7a3e9bb0bd8a9e14cdf1431862f9a06bcae14c65f92680fb2fb95d632c2a5a56",
+                          "b6464f421cbf96744e05d2bc110062dff13fe443abe8c8218f72b1b035219a23"
+                        ],
+                        "writes": 1
+                      }
+                    },
+                    "physical_recovery": [
+                      {
+                        "before_sha256": "db50244d1aa4faf7ff7d512bcf93820350f0549a360439085f8e551c1274ebae",
+                        "bytes": 18432,
+                        "restored_sha256": "db50244d1aa4faf7ff7d512bcf93820350f0549a360439085f8e551c1274ebae"
+                      },
+                      {
+                        "before_sha256": "4a0cbfa457294b120087947dd7b9782d83eb61e948460e63aaf1bcb4ea1a1127",
+                        "bytes": 9216,
+                        "restored_sha256": "4a0cbfa457294b120087947dd7b9782d83eb61e948460e63aaf1bcb4ea1a1127"
+                      }
+                    ],
+                    "physical_writes": 1,
+                    "rank": 0,
+                    "skipped": {},
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "2f390388bd17368073bb23ed92540b01ea7b9aa899383c64902a401d31437de4",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "0a551e8d91010ff293863c343401366b4fdb3f1ab2eaea83724dbb71be875df0",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3,
+                          "2-multi": 1,
+                          "2-single": 1
+                        },
+                        "hits": 6,
+                        "matched": true,
+                        "membership": "88cfb74472b81fbce84962ac2dcd72bb4190015eb472f48bc46a1148d828f133",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-single": 2,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 6,
+                        "matched": true,
+                        "membership": "722da613c2a848994a3e0b98458167f89358f49aa24d624aa2a7fa36b09571af",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 0
+                      }
+                    ]
+                  },
+                  {
+                    "idle_audit": true,
+                    "metrics": {
+                      "1-multi": {
+                        "before": [
+                          "5e0a0f580cc19fe8720f1c069c5bc8e53cea5b67a3522d596ae0106ee9631e75",
+                          "b640ba6f72ef7ed55c7fbdc8bdf843e682217c628c94832eaa57e32f87cec115"
+                        ],
+                        "changed": [
+                          4608,
+                          4608
+                        ],
+                        "during": [
+                          "3d86ccb07d43c8314cacc8d0d958b2dd729408768ca606431fd47d242c1979a5",
+                          "45169228d955e02bd7c9b13f46660bcc318503586bca309cea1a6a2d22769a92"
+                        ],
+                        "writes": 1
+                      },
+                      "1-single": {
+                        "before": [
+                          "5e0a0f580cc19fe8720f1c069c5bc8e53cea5b67a3522d596ae0106ee9631e75",
+                          "b640ba6f72ef7ed55c7fbdc8bdf843e682217c628c94832eaa57e32f87cec115"
+                        ],
+                        "changed": [
+                          4608,
+                          4608
+                        ],
+                        "during": [
+                          "3d86ccb07d43c8314cacc8d0d958b2dd729408768ca606431fd47d242c1979a5",
+                          "45169228d955e02bd7c9b13f46660bcc318503586bca309cea1a6a2d22769a92"
+                        ],
+                        "writes": 1
+                      },
+                      "2-multi": {
+                        "before": [
+                          "5e0a0f580cc19fe8720f1c069c5bc8e53cea5b67a3522d596ae0106ee9631e75",
+                          "b640ba6f72ef7ed55c7fbdc8bdf843e682217c628c94832eaa57e32f87cec115"
+                        ],
+                        "changed": [
+                          4608,
+                          4608
+                        ],
+                        "during": [
+                          "3d86ccb07d43c8314cacc8d0d958b2dd729408768ca606431fd47d242c1979a5",
+                          "45169228d955e02bd7c9b13f46660bcc318503586bca309cea1a6a2d22769a92"
+                        ],
+                        "writes": 1
+                      },
+                      "2-single": {
+                        "before": [
+                          "5e0a0f580cc19fe8720f1c069c5bc8e53cea5b67a3522d596ae0106ee9631e75",
+                          "b640ba6f72ef7ed55c7fbdc8bdf843e682217c628c94832eaa57e32f87cec115"
+                        ],
+                        "changed": [
+                          4608,
+                          4608
+                        ],
+                        "during": [
+                          "3d86ccb07d43c8314cacc8d0d958b2dd729408768ca606431fd47d242c1979a5",
+                          "45169228d955e02bd7c9b13f46660bcc318503586bca309cea1a6a2d22769a92"
+                        ],
+                        "writes": 1
+                      },
+                      "3-multi": {
+                        "before": [
+                          "5e0a0f580cc19fe8720f1c069c5bc8e53cea5b67a3522d596ae0106ee9631e75",
+                          "b640ba6f72ef7ed55c7fbdc8bdf843e682217c628c94832eaa57e32f87cec115"
+                        ],
+                        "changed": [
+                          4608,
+                          4608
+                        ],
+                        "during": [
+                          "3d86ccb07d43c8314cacc8d0d958b2dd729408768ca606431fd47d242c1979a5",
+                          "45169228d955e02bd7c9b13f46660bcc318503586bca309cea1a6a2d22769a92"
+                        ],
+                        "writes": 1
+                      },
+                      "3-single": {
+                        "before": [
+                          "5e0a0f580cc19fe8720f1c069c5bc8e53cea5b67a3522d596ae0106ee9631e75",
+                          "b640ba6f72ef7ed55c7fbdc8bdf843e682217c628c94832eaa57e32f87cec115"
+                        ],
+                        "changed": [
+                          4608,
+                          4608
+                        ],
+                        "during": [
+                          "3d86ccb07d43c8314cacc8d0d958b2dd729408768ca606431fd47d242c1979a5",
+                          "45169228d955e02bd7c9b13f46660bcc318503586bca309cea1a6a2d22769a92"
+                        ],
+                        "writes": 1
+                      }
+                    },
+                    "physical_recovery": [
+                      {
+                        "before_sha256": "b640ba6f72ef7ed55c7fbdc8bdf843e682217c628c94832eaa57e32f87cec115",
+                        "bytes": 18432,
+                        "restored_sha256": "b640ba6f72ef7ed55c7fbdc8bdf843e682217c628c94832eaa57e32f87cec115"
+                      },
+                      {
+                        "before_sha256": "5e0a0f580cc19fe8720f1c069c5bc8e53cea5b67a3522d596ae0106ee9631e75",
+                        "bytes": 9216,
+                        "restored_sha256": "5e0a0f580cc19fe8720f1c069c5bc8e53cea5b67a3522d596ae0106ee9631e75"
+                      }
+                    ],
+                    "physical_writes": 1,
+                    "rank": 1,
+                    "skipped": {},
+                    "waves": [
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "2f390388bd17368073bb23ed92540b01ea7b9aa899383c64902a401d31437de4",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 4,
+                        "consumed": 4,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3
+                        },
+                        "hits": 4,
+                        "matched": true,
+                        "membership": "0a551e8d91010ff293863c343401366b4fdb3f1ab2eaea83724dbb71be875df0",
+                        "observed_max": 1,
+                        "requests": 1,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 3,
+                          "2-multi": 1,
+                          "2-single": 1
+                        },
+                        "hits": 6,
+                        "matched": true,
+                        "membership": "88cfb74472b81fbce84962ac2dcd72bb4190015eb472f48bc46a1148d828f133",
+                        "observed_max": 2,
+                        "requests": 2,
+                        "skips": 0
+                      },
+                      {
+                        "attempts": 6,
+                        "consumed": 6,
+                        "failed": 0,
+                        "histogram": {
+                          "1-multi": 1,
+                          "1-single": 1,
+                          "2-single": 2,
+                          "3-multi": 1,
+                          "3-single": 1
+                        },
+                        "hits": 6,
+                        "matched": true,
+                        "membership": "722da613c2a848994a3e0b98458167f89358f49aa24d624aa2a7fa36b09571af",
+                        "observed_max": 3,
+                        "requests": 3,
+                        "skips": 0
+                      }
+                    ]
+                  }
+                ],
+                "real_elf": false,
+                "reassessed": true,
+                "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
+                "row": 21,
+                "semantic": "2.0.0",
+                "sha256": "c981f752626a2f67e51ae7c6d32f6e6e6b4c30e45e2142db52a32b715e1c1072",
+                "site": "language_model.model.layers.3.self_attn.qkv_proj",
+                "stage": "OFF_TOKEN_DRIFT"
               }
             ],
+            "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+            "passed": [
+              "cfe",
+              "dcat"
+            ],
             "real_elf": false,
-            "status": "dcat 通过，CFE 待核"
+            "restrictions": [],
+            "status": "已通过（状态复核，保留首错）"
           },
-          "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+          "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
             "basis": "权重尺度全换为最大绝对值的 64 倍。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。",
             "complete_logits_comparison": false,
             "effect": "回答变化",
             "evidence": [
-              "r5-review.json"
+              "r5-review.json",
+              "r6-review.json"
             ],
             "historical_reproduction": false,
             "level": "原机理一致"
           },
-          "native_serve": null,
+          "native_serve": {
+            "evidence": [],
+            "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+            "passed": [],
+            "real_elf": false,
+            "restrictions": [],
+            "status": "待实测"
+          },
           "public": "weight.scale_corruption",
-          "reason": "目标、合同或生命周期变化，独立取证",
+          "reason": "缺同部署、同契约和同站点的双份回执",
           "registration": false,
           "reuse": false,
           "role": {
@@ -3775,9 +6830,44 @@
                 },
                 "consumer": "npu_quant_matmul",
                 "file": "r5-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
                 "mode": "dcat",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
                 "passed": true,
                 "primitive": "transfer",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
                 "public": "quant.scale_transfer_corruption",
                 "ranks": [
                   {
@@ -3884,18 +6974,27 @@
                   }
                 ],
                 "real_elf": false,
+                "reassessed": false,
                 "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
                 "row": 31,
                 "semantic": "2.0.0",
-                "sha256": "6899c37ca28a5d452d4ba255fabccd68ec7ad1c7d1d94736dc9825089d9e0b07",
+                "sha256": "53a14eccb8ca224e76846d102c265330bc078e54718b024a99787ed4478ecb14",
                 "site": "language_model.model.layers.3.self_attn.qkv_proj",
                 "stage": "passed"
               }
             ],
+            "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+            "passed": [
+              "dcat"
+            ],
             "real_elf": false,
+            "restrictions": [],
             "status": "dcat 通过，CFE 待核"
           },
-          "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+          "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
             "basis": "送入矩阵乘的激活尺度缩小到 1/256。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。",
             "complete_logits_comparison": false,
@@ -3906,9 +7005,16 @@
             "historical_reproduction": false,
             "level": "原机理一致"
           },
-          "native_serve": null,
+          "native_serve": {
+            "evidence": [],
+            "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+            "passed": [],
+            "real_elf": false,
+            "restrictions": [],
+            "status": "待实测"
+          },
           "public": "quant.scale_transfer_corruption",
-          "reason": "目标、合同或生命周期变化，独立取证",
+          "reason": "缺同部署、同契约和同站点的双份回执",
           "registration": false,
           "reuse": false,
           "role": {
@@ -4238,9 +7344,44 @@
                 },
                 "consumer": "npu_quant_matmul",
                 "file": "r5-review.json",
+                "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+                "injection_result": "verified",
                 "mode": "dcat",
+                "native_serve": false,
+                "off_text_difference": false,
+                "off_token_difference": false,
                 "passed": true,
                 "primitive": "floor_fixed",
+                "profiles": [
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 0,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "async_scheduling": true,
+                    "capacity": 8,
+                    "eager": true,
+                    "ep": null,
+                    "hardware": "Ascend910B4",
+                    "prefix": true,
+                    "profile": "q4-tp2",
+                    "rank": 1,
+                    "tp": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
                 "public": "quant.rounding_bias",
                 "ranks": [
                   {
@@ -4351,18 +7492,27 @@
                   }
                 ],
                 "real_elf": false,
+                "reassessed": false,
                 "recovered": true,
+                "recovery_method": "clean",
+                "recovery_result": "state_verified",
+                "reset_result": "not_used",
                 "row": 37,
                 "semantic": "2.0.0",
-                "sha256": "6899c37ca28a5d452d4ba255fabccd68ec7ad1c7d1d94736dc9825089d9e0b07",
+                "sha256": "53a14eccb8ca224e76846d102c265330bc078e54718b024a99787ed4478ecb14",
                 "site": "language_model.model.layers.3.self_attn.qkv_proj",
                 "stage": "passed"
               }
             ],
+            "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+            "passed": [
+              "dcat"
+            ],
             "real_elf": false,
+            "restrictions": [],
             "status": "dcat 通过，CFE 待核"
           },
-          "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+          "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
             "basis": "仅将可复算为最近舍入的元素改为向下取整。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。只验证原尺度的 floor 变体，负数与 trunc 已分开。",
             "complete_logits_comparison": false,
@@ -4373,9 +7523,16 @@
             "historical_reproduction": false,
             "level": "原机理一致"
           },
-          "native_serve": null,
+          "native_serve": {
+            "evidence": [],
+            "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+            "passed": [],
+            "real_elf": false,
+            "restrictions": [],
+            "status": "待实测"
+          },
           "public": "quant.rounding_bias",
-          "reason": "目标、合同或生命周期变化，独立取证",
+          "reason": "缺同部署、同契约和同站点的双份回执",
           "registration": false,
           "reuse": false,
           "role": {

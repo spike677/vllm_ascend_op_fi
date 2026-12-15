@@ -36,6 +36,13 @@ if V41:
 
 
 ARGS = [ARGS[1], *ARGS[2:], '--middleware', 'dcatpfi_tools.service_native.Middleware']
+PLAIN=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')=='plain'
+DELTA=['--worker-extension-cls','fault_injection.b3.service_worker.ServiceExtension',
+       '--middleware','dcatpfi_tools.service_native.Middleware']
+if ARGS[-len(DELTA):]!=DELTA:
+    raise ValueError('UNEXPECTED_LAUNCH_DIFF')
+if PLAIN:
+    ARGS=ARGS[:-len(DELTA)]
 LAUNCH = ['vllm', 'serve', *ARGS]
 
 
@@ -137,6 +144,9 @@ def stream_checks():
                 if cancel:
                     break
         check(bool(frames) and (frames[-1]!='DONE' if cancel else frames[-1]=='DONE'), 'STREAM')
+        if PLAIN:
+            save('cancel' if cancel else 'stream',dict(frames=frames,inflight=None))
+            continue
         deadline=time.monotonic()+60
         while True:
             post=status()
@@ -175,6 +185,25 @@ def cfe_catalogue():
 
 def launch():
     if sys.argv[1] == '--imports':
+        if PLAIN:
+            import importlib.util as util
+            from vllm.entrypoints.cli.serve import ServeSubcommand, FlexibleArgumentParser
+            from vllm.engine.arg_utils import AsyncEngineArgs
+            parser=FlexibleArgumentParser()
+            cli=ServeSubcommand()
+            cli.subparser_init(parser.add_subparsers())
+            args=parser.parse_args(LAUNCH[1:])
+            cli.validate(args)
+            args.model=args.model_tag
+            parsed=AsyncEngineArgs.from_cli_args(args)
+            check(not args.middleware and not getattr(args,'worker_extension_cls',None)
+                  and parsed.enforce_eager and parsed.model=='/model'
+                  and all(util.find_spec(m) is None for m in ('fault_injection','dcatpfi_tools'))
+                  and not any(os.environ.get(k) for k in ('DCAT_SERVICE_ENABLED','DCAT_SERVICE_SOCKET',
+                                                         'DCAT_SERVICE_MEASURE')),'PLAIN_SERVICE')
+            save('precheck',dict(plain=True,argv=LAUNCH,delta=DELTA,plugin=False,devices_used=False,
+                                 qualification_granted=False))
+            return
         from dcatpfi_tools.service_native import Middleware, validate, plugin_ready
         from dcatpfi_tools.service_control import software
         from vllm.entrypoints.cli.serve import ServeSubcommand, FlexibleArgumentParser

@@ -16,7 +16,7 @@ for path in "${paths[@]}"; do
 done
 export DCAT_SERVICE_ENABLED=1 DCAT_SERVICE_SOCKET=/tmp/dcatpfi/control.sock
 mkdir -m 700 /tmp/dcatpfi
-if [[ -n "${VLLM_PLUGINS:-}" && ",$VLLM_PLUGINS," != *,dcatpfi_service,* ]]; then
+if [[ "$3" == sweep && -n "${VLLM_PLUGINS:-}" && ",$VLLM_PLUGINS," != *,dcatpfi_service,* ]]; then
   export VLLM_PLUGINS="$VLLM_PLUGINS,dcatpfi_service"
 fi
 case "$2" in
@@ -27,14 +27,18 @@ esac
 export DCAT_TEST_URL=http://127.0.0.1:$port DCAT_B3_OPERATIONS=/evidence/ops
 export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
 cd /tmp
-python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl
+case "$3" in
+  plain) unset DCAT_SERVICE_ENABLED DCAT_SERVICE_SOCKET ;;
+  sweep) python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl ;;
+  *) exit 2 ;;
+esac
 case "$1" in
   --imports) test ! -e /dev/davinci_manager ;;
   --offline) test -f /model/config.json && test -e /dev/davinci2 && test -e /dev/davinci5 ;;
   *) exit 2 ;;
 esac
 if [[ "$1" == --imports ]]; then
-  python -B /trial/test_service_native20.py
+  if [[ "$3" == sweep ]]; then python -B /trial/test_service_native20.py; fi
   exec timeout -k 45s 3350s python -B /trial/service_probe20.py --imports
 fi
 exec timeout -k 45s 3350s python -B /trial/service_window_controller.py

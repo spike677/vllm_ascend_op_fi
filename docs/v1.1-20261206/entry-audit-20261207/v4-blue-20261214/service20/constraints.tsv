@@ -4,15 +4,15 @@ dcatpfi_tools/b3_host_entry.py	28d76478c2f219f35588c2c072e3f09d87b0dba6c9708485d
 dcatpfi_tools/b3_host_entry.py	28d76478c2f219f35588c2c072e3f09d87b0dba6c9708485df9cbc44e37d0d86	22	模型或部署	适配档案或冻结旧启动器，未授权的运行组合保持关闭	elif (upstream == '0.30.0' or upstream == version_label(QWEN4_VLLM_VERSION)['normalized']
 dcatpfi_tools/b3_host_entry.py	28d76478c2f219f35588c2c072e3f09d87b0dba6c9708485df9cbc44e37d0d86	25	模型或部署	适配档案或冻结旧启动器，未授权的运行组合保持关闭	qwen4 = upstream == version_label(QWEN4_VLLM_VERSION)['normalized']
 dcatpfi_tools/b3_host_entry.py	28d76478c2f219f35588c2c072e3f09d87b0dba6c9708485df9cbc44e37d0d86	35	模型或部署	适配档案或冻结旧启动器，未授权的运行组合保持关闭	raise ValueError('B3_HOST_RUNTIME_VERSION_UNREVIEWED:' + version)
-dcatpfi_tools/service_api.py	8468ec46e87ed35ee7da008df3bda7faf0e7e0911b5018186dce2b75ab9b9fb8	1	模型或部署	核查服务边界、组成员、框架分派和容量	"""Dedicated eager service. Keep the upstream OpenAI routes and request protocol."""
-dcatpfi_tools/service_api.py	8468ec46e87ed35ee7da008df3bda7faf0e7e0911b5018186dce2b75ab9b9fb8	17	算子约束	检查实际存储、形状、索引及资源边界	if scope['type'] != 'http' or scope['path'] == '/b3/control':
-dcatpfi_tools/service_api.py	8468ec46e87ed35ee7da008df3bda7faf0e7e0911b5018186dce2b75ab9b9fb8	28	模型或部署	核查服务边界、组成员、框架分派和容量	return await JSONResponse(controller.failure, 503)(scope, receive, send)
-dcatpfi_tools/service_api.py	8468ec46e87ed35ee7da008df3bda7faf0e7e0911b5018186dce2b75ab9b9fb8	64	模型或部署	核查服务边界、组成员、框架分派和容量	profile = os.environ.get('DCAT_SERVICE_PROFILE')
-dcatpfi_tools/service_api.py	8468ec46e87ed35ee7da008df3bda7faf0e7e0911b5018186dce2b75ab9b9fb8	68	模型或部署	核查服务边界、组成员、框架分派和容量	runtime = version_label(version('vllm'))
-dcatpfi_tools/service_api.py	8468ec46e87ed35ee7da008df3bda7faf0e7e0911b5018186dce2b75ab9b9fb8	69	算子约束	检查实际存储、形状、索引及资源边界	if (v41 and runtime['public'] != V41_VLLM_VERSION) or (not v41 and
-dcatpfi_tools/service_api.py	8468ec46e87ed35ee7da008df3bda7faf0e7e0911b5018186dce2b75ab9b9fb8	70	算子约束	检查实际存储、形状、索引及资源边界	runtime['normalized'] != version_label(QWEN4_VLLM_VERSION)['normalized']):
-dcatpfi_tools/service_api.py	8468ec46e87ed35ee7da008df3bda7faf0e7e0911b5018186dce2b75ab9b9fb8	77	算子约束	检查实际存储、形状、索引及资源边界	if (args.host != '127.0.0.1' or not args.enforce_eager or args.tensor_parallel_size != PROFILES[profile].tp
-dcatpfi_tools/service_api.py	8468ec46e87ed35ee7da008df3bda7faf0e7e0911b5018186dce2b75ab9b9fb8	80	模型或部署	核查服务边界、组成员、框架分派和容量	or os.environ.get('VLLM_SERVER_DEV_MODE')):
+dcatpfi_tools/service_api.py	0542114b7502fdaa3df83e2ef6d63b949caf3d512fd377a8490d0cda9e04ac85	1	模型或部署	核查服务边界、组成员、框架分派和容量	"""Dedicated eager service. Keep the upstream OpenAI routes and request protocol."""
+dcatpfi_tools/service_api.py	0542114b7502fdaa3df83e2ef6d63b949caf3d512fd377a8490d0cda9e04ac85	16	算子约束	检查实际存储、形状、索引及资源边界	if scope['type'] != 'http' or scope['path'] == '/b3/control':
+dcatpfi_tools/service_api.py	0542114b7502fdaa3df83e2ef6d63b949caf3d512fd377a8490d0cda9e04ac85	28	模型或部署	核查服务边界、组成员、框架分派和容量	return await JSONResponse(controller.failure, 503)(scope, receive, send)
+dcatpfi_tools/service_api.py	0542114b7502fdaa3df83e2ef6d63b949caf3d512fd377a8490d0cda9e04ac85	64	模型或部署	核查服务边界、组成员、框架分派和容量	profile = os.environ.get('DCAT_SERVICE_PROFILE')
+dcatpfi_tools/service_api.py	0542114b7502fdaa3df83e2ef6d63b949caf3d512fd377a8490d0cda9e04ac85	68	模型或部署	核查服务边界、组成员、框架分派和容量	runtime = version_label(version('vllm'))
+dcatpfi_tools/service_api.py	0542114b7502fdaa3df83e2ef6d63b949caf3d512fd377a8490d0cda9e04ac85	69	算子约束	检查实际存储、形状、索引及资源边界	if (v41 and runtime['public'] != V41_VLLM_VERSION) or (not v41 and
+dcatpfi_tools/service_api.py	0542114b7502fdaa3df83e2ef6d63b949caf3d512fd377a8490d0cda9e04ac85	70	算子约束	检查实际存储、形状、索引及资源边界	runtime['normalized'] != version_label(QWEN4_VLLM_VERSION)['normalized']):
+dcatpfi_tools/service_api.py	0542114b7502fdaa3df83e2ef6d63b949caf3d512fd377a8490d0cda9e04ac85	77	算子约束	检查实际存储、形状、索引及资源边界	if (args.host != '127.0.0.1' or not args.enforce_eager or args.tensor_parallel_size != PROFILES[profile].tp
+dcatpfi_tools/service_api.py	0542114b7502fdaa3df83e2ef6d63b949caf3d512fd377a8490d0cda9e04ac85	80	模型或部署	核查服务边界、组成员、框架分派和容量	or os.environ.get('VLLM_SERVER_DEV_MODE')):
 dcatpfi_tools/service_baseline.py	e44e72d9da2f0f880eae0ae3a8e1f557138a1b8d0f5a1fe86cbdd61611136ec0	13	模型或部署	核查服务边界、组成员、框架分派和容量	"""Review view only: require finite, identical repeated baseline requests."""
 dcatpfi_tools/service_baseline.py	e44e72d9da2f0f880eae0ae3a8e1f557138a1b8d0f5a1fe86cbdd61611136ec0	15	算子约束	检查实际存储、形状、索引及资源边界	proof=dict(mechanism='quant.batch_shared_scale' if case.get('batched') else 'service-baseline',workers=[])
 dcatpfi_tools/service_baseline.py	e44e72d9da2f0f880eae0ae3a8e1f557138a1b8d0f5a1fe86cbdd61611136ec0	16	算子约束	检查实际存储、形状、索引及资源边界	if sorted(w.get('rank',-1) for w in case.get('workers',[]))!=[0,1]:
@@ -79,26 +79,48 @@ dcatpfi_tools/service_control.py	ae209290dde417786279e1f237b23e97f1923b19ec64838
 dcatpfi_tools/service_control.py	ae209290dde417786279e1f237b23e97f1923b19ec648386bf4033aa6960d9aa	213	模型或部署	核查服务边界、组成员、框架分派和容量	check(await boundary(self.engine, 'release', token) is True, 'SERVICE_RESUME_FAILED')
 dcatpfi_tools/service_control.py	ae209290dde417786279e1f237b23e97f1923b19ec648386bf4033aa6960d9aa	217	模型或部署	核查服务边界、组成员、框架分派和容量	self.failure = dict(exit_code=5, recovery_required=True,
 dcatpfi_tools/service_control.py	ae209290dde417786279e1f237b23e97f1923b19ec648386bf4033aa6960d9aa	218	算子约束	检查实际存储、形状、索引及资源边界	code='服务已隔离，请重启专用实例。' + type(exc).__name__ + ' ' + str(exc)[:200],
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	1	模型或部署	核查服务边界、组成员、框架分派和容量	"""Q4 EngineCore extension. Control operations run on the scheduler thread."""
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	11	模型或部署	核查服务边界、组成员、框架分派和容量	if hasattr(core, 'pause_generation'):
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	24	模型或部署	核查服务边界、组成员、框架分派和容量	"""Acquisition and the foreign pause test must be a single engine operation."""
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	30	模型或部署	核查服务边界、组成员、框架分派和容量	if hasattr(self, 'pause_generation'):
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	31	模型或部署	核查服务边界、组成员、框架分派和容量	return self.pause_generation(mode='wait', clear_cache=False)
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	32	模型或部署	核查服务边界、组成员、框架分派和容量	return self.pause_scheduler(mode='wait', clear_cache=False)
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	33	模型或部署	核查服务边界、组成员、框架分派和容量	if not token or held != token or not self.is_scheduler_paused() or (hasattr(self, 'pause_generation') and not self.reject_new_requests):
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	39	算子约束	检查实际存储、形状、索引及资源边界	if state['has_work'] or state['requests'] or state['batch_queue'] or state['active_sequences']:
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	55	模型或部署	核查服务边界、组成员、框架分派和容量	return await engine.engine_core.call_utility_async('dcat_service_boundary', op, token)
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	59	模型或部署	核查服务边界、组成员、框架分派和容量	state = await boundary(engine, 'inspect', token)
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	60	算子约束	检查实际存储、形状、索引及资源边界	if state['requests'] or state['active_sequences'] or state['has_work'] or state['batch_queue']:
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	62	模型或部署	核查服务边界、组成员、框架分派和容量	evidence = dict(state, **ctx.stamp(), mode='wait', stage=stage, exclusive_control=True,
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	67	模型或部署	核查服务边界、组成员、框架分派和容量	post = await boundary(engine, 'inspect', token)
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	68	算子约束	检查实际存储、形状、索引及资源边界	if post['duplicates'] or post['aliases'] or post['has_work'] or post['requests']:
-dcatpfi_tools/service_engine.py	66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba	70	算子约束	检查实际存储、形状、索引及资源边界	evidence['prefix_reset'] = dict(post, success=ok, reset_running_requests=False,
-dcatpfi_tools/service_entry.py	0cf031664dc6e8ba1ef177ef1d194e52ba0493279763c07d6648db9f70bc3d46	8	算子约束	检查实际存储、形状、索引及资源边界	os.execv(sys.executable, [sys.executable, *(['-P'] if sys.version_info >= (3, 11) else []), '-B', '-m', 'dcatpfi_tools.service_api', *sys.argv[1:]])
-dcatpfi_tools/service_entry.py	0cf031664dc6e8ba1ef177ef1d194e52ba0493279763c07d6648db9f70bc3d46	25	模型或部署	核查服务边界、组成员、框架分派和容量	return 4
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	1	模型或部署	核查服务边界、组成员、框架分派和容量	"""Q4 EngineCore extension. Control operations run on the scheduler thread."""
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	11	模型或部署	核查服务边界、组成员、框架分派和容量	if hasattr(core, 'pause_generation'):
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	24	模型或部署	核查服务边界、组成员、框架分派和容量	"""Acquisition and the foreign pause test must be a single engine operation."""
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	34	模型或部署	核查服务边界、组成员、框架分派和容量	if hasattr(self, 'pause_generation'):
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	35	模型或部署	核查服务边界、组成员、框架分派和容量	return self.pause_generation(mode='wait', clear_cache=False)
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	36	模型或部署	核查服务边界、组成员、框架分派和容量	return self.pause_scheduler(mode='wait', clear_cache=False)
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	37	模型或部署	核查服务边界、组成员、框架分派和容量	if not token or held != token or not self.is_scheduler_paused() or (hasattr(self, 'pause_generation') and not self.reject_new_requests):
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	43	算子约束	检查实际存储、形状、索引及资源边界	if state['has_work'] or state['requests'] or state['batch_queue'] or state['active_sequences']:
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	59	模型或部署	核查服务边界、组成员、框架分派和容量	return await engine.engine_core.call_utility_async('dcat_service_boundary', op, token)
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	63	模型或部署	核查服务边界、组成员、框架分派和容量	state = await boundary(engine, 'inspect', token)
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	64	算子约束	检查实际存储、形状、索引及资源边界	if state['requests'] or state['active_sequences'] or state['has_work'] or state['batch_queue']:
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	66	模型或部署	核查服务边界、组成员、框架分派和容量	evidence = dict(state, **ctx.stamp(), mode='wait', stage=stage, exclusive_control=True,
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	71	模型或部署	核查服务边界、组成员、框架分派和容量	post = await boundary(engine, 'inspect', token)
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	72	算子约束	检查实际存储、形状、索引及资源边界	if post['duplicates'] or post['aliases'] or post['has_work'] or post['requests']:
+dcatpfi_tools/service_engine.py	1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803	74	算子约束	检查实际存储、形状、索引及资源边界	evidence['prefix_reset'] = dict(post, success=ok, reset_running_requests=False,
+dcatpfi_tools/service_entry.py	fdbd79575c506a5589be4cb08d58bc8eac15f1d2fba3b5e4a20fb0ecd4713f4f	8	算子约束	检查实际存储、形状、索引及资源边界	os.execv(sys.executable, [sys.executable, *(['-P'] if sys.version_info >= (3, 11) else []), '-B', '-m', 'dcatpfi_tools.service_api', *sys.argv[1:]])
+dcatpfi_tools/service_entry.py	fdbd79575c506a5589be4cb08d58bc8eac15f1d2fba3b5e4a20fb0ecd4713f4f	25	模型或部署	核查服务边界、组成员、框架分派和容量	return 4
+dcatpfi_tools/service_entry.py	fdbd79575c506a5589be4cb08d58bc8eac15f1d2fba3b5e4a20fb0ecd4713f4f	31	模型或部署	核查服务边界、组成员、框架分派和容量	return 4
 dcatpfi_tools/service_install.py	805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf	16	模型或部署	核查服务边界、组成员、框架分派和容量	versions = list(md.distributions(name='demoncatpfi'))
 dcatpfi_tools/service_install.py	805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf	17	模型或部署	核查服务边界、组成员、框架分派和容量	unique = {(str(Path(d.locate_file('')).resolve()), d.version): d for d in versions}
 dcatpfi_tools/service_install.py	805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf	36	模型或部署	核查服务边界、组成员、框架分派和容量	if not item.hash or item.hash.mode != 'sha256' or item.hash.value != check or rel in files:
+dcatpfi_tools/service_native.py	e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732	20	模型或部署	核查服务边界、组成员、框架分派和容量	matches = list(metadata.entry_points(group='vllm.general_plugins', name=PLUGIN))
+dcatpfi_tools/service_native.py	e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732	37	模型或部署	核查服务边界、组成员、框架分派和容量	profile = PROFILES.get(os.environ.get('DCAT_SERVICE_PROFILE'))
+dcatpfi_tools/service_native.py	e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732	39	模型或部署	核查服务边界、组成员、框架分派和容量	label = version_label(metadata.version('vllm'))
+dcatpfi_tools/service_native.py	e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732	41	算子约束	检查实际存储、形状、索引及资源边界	require(label['public'] == V41_VLLM_VERSION, 'SERVICE_UNREVIEWED_IMAGE')
+dcatpfi_tools/service_native.py	e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732	43	算子约束	检查实际存储、形状、索引及资源边界	require(label['normalized'] == version_label(QWEN4_VLLM_VERSION)['normalized'], 'SERVICE_UNREVIEWED_IMAGE')
+dcatpfi_tools/service_native.py	e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732	44	模型或部署	核查服务边界、组成员、框架分派和容量	require(not os.environ.get('VLLM_SERVER_DEV_MODE') and not os.environ.get('DCAT_B3_URL'),
+dcatpfi_tools/service_native.py	e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732	47	模型或部署	核查服务边界、组成员、框架分派和容量	require(getattr(args,'api_server_count',1) in (None,1) and getattr(args,'data_parallel_size',1)==1
+dcatpfi_tools/service_native.py	e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732	48	模型或部署	核查服务边界、组成员、框架分派和容量	and getattr(args,'pipeline_parallel_size',1)==1 and getattr(args,'prefill_context_parallel_size',1)==1,
+dcatpfi_tools/service_native.py	e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732	85	算子约束	检查实际存储、形状、索引及资源边界	if scope['type']=='http' and scope['path']=='/b3/control':
+dcatpfi_tools/service_native.py	e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732	87	模型或部署	核查服务边界、组成员、框架分派和容量	return await Response(status_code=404)(scope, receive, send)
+dcatpfi_tools/service_native.py	e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732	98	算子约束	检查实际存储、形状、索引及资源边界	await send(dict(type='lifespan.startup.failed',message=str(err)[:350]))
+dcatpfi_tools/service_socket.py	b62799bfb5220f5ac61da87d81302b5a347506d30ca54cae2b1eb95a9c97f448	9	模型或部署	核查服务边界、组成员、框架分派和容量	MAX_REQUEST = 16384
+dcatpfi_tools/service_socket.py	b62799bfb5220f5ac61da87d81302b5a347506d30ca54cae2b1eb95a9c97f448	10	模型或部署	核查服务边界、组成员、框架分派和容量	MAX_RESPONSE = 8 << 20
+dcatpfi_tools/service_socket.py	b62799bfb5220f5ac61da87d81302b5a347506d30ca54cae2b1eb95a9c97f448	19	模型或部署	核查服务边界、组成员、框架分派和容量	if not stat.S_ISDIR(folder.st_mode) or folder.st_uid != os.geteuid() or folder.st_mode & 0o077:
+dcatpfi_tools/service_socket.py	b62799bfb5220f5ac61da87d81302b5a347506d30ca54cae2b1eb95a9c97f448	27	模型或部署	核查服务边界、组成员、框架分派和容量	if not stat.S_ISSOCK(node.st_mode) or node.st_uid != os.geteuid() or node.st_mode & 0o077:
+dcatpfi_tools/service_socket.py	b62799bfb5220f5ac61da87d81302b5a347506d30ca54cae2b1eb95a9c97f448	33	模型或部署	核查服务边界、组成员、框架分派和容量	sock.settimeout(600)
+dcatpfi_tools/service_socket.py	b62799bfb5220f5ac61da87d81302b5a347506d30ca54cae2b1eb95a9c97f448	62	模型或部署	核查服务边界、组成员、框架分派和容量	self.path.chmod(0o600)
+dcatpfi_tools/service_socket.py	b62799bfb5220f5ac61da87d81302b5a347506d30ca54cae2b1eb95a9c97f448	96	模型或部署	核查服务边界、组成员、框架分派和容量	data = await asyncio.wait_for(reader.readline(), 8)
+dcatpfi_tools/service_socket.py	b62799bfb5220f5ac61da87d81302b5a347506d30ca54cae2b1eb95a9c97f448	103	模型或部署	核查服务边界、组成员、框架分派和容量	reply = dict(exit_code=4, code='SERVICE_BAD_COMMAND', state_unchanged=True)
+dcatpfi_tools/service_socket.py	b62799bfb5220f5ac61da87d81302b5a347506d30ca54cae2b1eb95a9c97f448	106	模型或部署	核查服务边界、组成员、框架分派和容量	reply = dict(exit_code=4, code='SERVICE_STOPPING', state_unchanged=True)
+dcatpfi_tools/service_socket.py	b62799bfb5220f5ac61da87d81302b5a347506d30ca54cae2b1eb95a9c97f448	114	模型或部署	核查服务边界、组成员、框架分派和容量	await asyncio.wait_for(writer.drain(), 10)
 dcatpfi_tools/service_transition_evidence.py	114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8	18	模型或部署	核查服务边界、组成员、框架分派和容量	or type(self.generation) is not int or self.generation < 1
 dcatpfi_tools/service_transition_evidence.py	114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8	21	模型或部署	核查服务边界、组成员、框架分派和容量	or any(type(r) is not int or r<0 for r in self.ranks)):
 dcatpfi_tools/service_transition_evidence.py	114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8	24	模型或部署	核查服务边界、组成员、框架分派和容量	raise ValueError('CACHE_CONFIGURATION_UNKNOWN')
@@ -331,134 +353,153 @@ fault_injection/b3/service_projection.py	4ca285927d9db584ef9343ded76017458ead53a
 fault_injection/b3/service_projection.py	4ca285927d9db584ef9343ded76017458ead53ae71e4c3147a64354095d93229	133	故障语义	按变体、强度和语义版本检查，改变需重测	target = (s.float().abs().amax()*64).expand_as(s).to(s).contiguous()
 fault_injection/b3/service_projection.py	4ca285927d9db584ef9343ded76017458ead53ae71e4c3147a64354095d93229	136	算子约束	检查实际存储、形状、索引及资源边界	snapshots = [DenseRegionSnapshot(t, 1<<20) for t in tensors]
 fault_injection/b3/service_projection.py	4ca285927d9db584ef9343ded76017458ead53ae71e4c3147a64354095d93229	150	算子约束	检查实际存储、形状、索引及资源边界	binding = [self.module.weight] if self.mode == 'weight' else [self.module.weight_scale]
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	22	模型或部署	核查服务边界、组成员、框架分派和容量	"""Verify executable package files against the installed wheel's RECORD."""
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	44	模型或部署	核查服务边界、组成员、框架分派和容量	require(config.model_config.enforce_eager and not getattr(pc, 'enable_dbo', False), 'D032_RUNNER_EAGER')
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	46	模型或部署	核查服务边界、组成员、框架分派和容量	require(world in (2, 8) and pc.data_parallel_size == pc.pipeline_parallel_size == 1,
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	61	模型或部署	核查服务边界、组成员、框架分派和容量	heads = int(getattr(obj, 'total_num_heads', cfg.num_attention_heads))
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	62	模型或部署	核查服务边界、组成员、框架分派和容量	kv = int(getattr(obj, 'total_num_kv_heads', cfg.num_key_value_heads))
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	63	模型或部署	核查服务边界、组成员、框架分派和容量	dim = int(getattr(obj, 'head_size', getattr(cfg, 'head_dim', cfg.hidden_size//heads)))
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	64	算子约束	检查实际存储、形状、索引及资源边界	widths = [heads//world*dim, max(1, kv//world)*dim, max(1, kv//world)*dim]
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	65	模型或部署	核查服务边界、组成员、框架分派和容量	require(heads%world == 0 and (kv%world == 0 or world%kv == 0)
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	68	模型或部署	核查服务边界、组成员、框架分派和容量	and (world != 2 or sum(widths) == Q4.tp2_width)
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	74	模型或部署	核查服务边界、组成员、框架分派和容量	for _, p in runner.model.named_parameters(remove_duplicate=False)) == 1, 'D032_ALIAS')
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	79	模型或部署	核查服务边界、组成员、框架分派和容量	"""One generation per service. Request completion alone never removes a binding."""
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	85	模型或部署	核查服务边界、组成员、框架分派和容量	self.generation = 0
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	105	算子约束	检查实际存储、形状、索引及资源边界	key = (stamp['service'], stamp['owner'], stamp['generation'], name)
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	110	算子约束	检查实际存储、形状、索引及资源边界	require(self.live is None and key[2] > self.generation, 'D032_STALE')
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	116	算子约束	检查实际存储、形状、索引及资源边界	require(self.live is None and key[2] > self.generation, 'D032_STALE')
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	117	算子约束	检查实际存储、形状、索引及资源边界	self.generation, self.key = key[2], key
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	119	算子约束	检查实际存储、形状、索引及资源边界	if self.live.spec.mode in ('weight','weight_scale'):
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	144	模型或部署	核查服务边界、组成员、框架分派和容量	"""Resolve only requested roles. Failures cannot block other families or service startup."""
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	151	算子约束	检查实际存储、形状、索引及资源边界	if spec.mode == 'shared_int8':
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	152	模型或部署	核查服务边界、组成员、框架分派和容量	require(runner.vllm_config.scheduler_config.max_num_seqs >= 2, 'SERVICE_SINGLE_SEQUENCE')
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	159	算子约束	检查实际存储、形状、索引及资源边界	sites[name] = dict(reason=type(exc).__name__ + ' ' + str(exc)[:220])
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	171	模型或部署	核查服务边界、组成员、框架分派和容量	profile = PROFILES.get(os.environ.get('DCAT_SERVICE_PROFILE'))
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	172	模型或部署	核查服务边界、组成员、框架分派和容量	require(profile and not os.environ.get('VLLM_SERVER_DEV_MODE'), 'SERVICE_PROFILE')
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	194	模型或部署	核查服务边界、组成员、框架分派和容量	rank=rank, boot=secrets.token_hex(16), pid=os.getpid(), tp=group, ep=ep,
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	195	算子约束	检查实际存储、形状、索引及资源边界	profile=os.environ['DCAT_SERVICE_PROFILE'], software=software(),
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	203	算子约束	检查实际存储、形状、索引及资源边界	require(identity['tp'] == group and identity['ep'] == ep and
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	204	算子约束	检查实际存储、形状、索引及资源边界	identity['profile'] == os.environ['DCAT_SERVICE_PROFILE'], 'SERVICE_GROUP_DRIFT')
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	205	算子约束	检查实际存储、形状、索引及资源边界	row = dict(rank=rank, ok=True, boot=identity['boot'])
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	208	算子约束	检查实际存储、形状、索引及资源边界	require(data['boots'][str(rank)] == identity['boot'], 'SERVICE_BOOT')
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	210	算子约束	检查实际存储、形状、索引及资源边界	return dict(row, sites=resolve_sites(runner, profile, data['names']))
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	216	模型或部署	核查服务边界、组成员、框架分派和容量	require(getattr(runner, 'execute_model_state', None) is None and
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	243	算子约束	检查实际存储、形状、索引及资源边界	pending_streams=0, pending_outputs=0, async_scheduling=identity['async_scheduling'],
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	247	模型或部署	核查服务边界、组成员、框架分派和容量	return dict(rank=rank, ok=False, boot=getattr(self, '_dcat_service_identity', {}).get('boot'),
-fault_injection/b3/service_worker.py	f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d	248	算子约束	检查实际存储、形状、索引及资源边界	error=type(exc).__name__ + ' ' + str(exc)[:220])
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	26	测试参数	只影响蓝区验证驱动	tokens = 1 if V41 else 4
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	27	测试参数	只影响蓝区验证驱动	normal = [list(range(30,94))] if V41 else SAMPLE['prompt'][:1]
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	30	测试参数	只影响蓝区验证驱动	waves += [SAMPLE['prompt'][:2], SAMPLE['prompt'][:3]]
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	32	测试参数	只影响蓝区验证驱动	waves = [SAMPLE['prompt'], SAMPLE['prompt']]
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	37	测试参数	只影响蓝区验证驱动	all(r['value']['supported'] for r in before['ranks']), 'SHOW')
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	38	测试参数	只影响蓝区验证驱动	base = infer('base',waves[-1],tokens)
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	49	测试参数	只影响蓝区验证驱动	infer(f'work-{i}',batch,tokens)
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	56	测试参数	只影响蓝区验证驱动	all(r['value']['owner']==key['owner'] for r in state['ranks']), 'CLEAN_OWNER')
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	60	测试参数	只影响蓝区验证驱动	and closed['evidence']['stamp']['generation']==key['key'][2],'CLEAN_PROOF')
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	61	测试参数	只影响蓝区验证驱动	restored = infer('restored',waves[-1],tokens)
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	64	测试参数	只影响蓝区验证驱动	check(base['tokens']==restored['tokens'],'OFF_TOKEN_DRIFT')
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	65	测试参数	只影响蓝区验证驱动	ranks = {x['rank'] for x in end['identity']}
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	66	测试参数	只影响蓝区验证驱动	check(len(closed['ranks'])==len(ranks) and {r['rank'] for r in closed['ranks']}==ranks,'CLEAN_GROUP')
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	67	测试参数	只影响蓝区验证驱动	for r in closed['ranks']:
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	81	测试参数	只影响蓝区验证驱动	item, = [r['value'] for r in view['ranks'] if r['rank']==rank]
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	89	测试参数	只影响蓝区验证驱动	delta={k:v-batches.get(k,0) for k,v in rpt['batches'].items()}
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	91	测试参数	只影响蓝区验证驱动	per_rank.append(dict(requests=len(batch),calls=counts['consumed']-prior['consumed'],
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	94	测试参数	只影响蓝区验证驱动	prior,batches=counts,rpt['batches']
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	98	测试参数	只影响蓝区验证驱动	check(len({r['waves'][i]['membership'] for r in facts})==1,'GROUP_JOIN')
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	101	测试参数	只影响蓝区验证驱动	ok = all((w['hits']==0 if w['requests']==1 and public==B8 else w['hits']>0)
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	102	测试参数	只影响蓝区验证驱动	and (w['requests']==1 or w['actual_multiple']) for r in facts for w in r['waves'])
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	104	测试参数	只影响蓝区验证驱动	state='passed' if ok else 'needs_review',mode=phase,
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	129	测试参数	只影响蓝区验证驱动	if V41 and public=='quant.scale_overestimate':
-tools/weekend_lab/service_executor20.py	7b41b957047925ce289df272da52199d7bff1dc8e09b97650ec6db2cf27b9a1c	132	测试参数	只影响蓝区验证驱动	label=CONTRACTS[internal].mode+'-'+phase
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	15	测试参数	只影响蓝区验证驱动	SAMPLE = json.loads(Path('/trial/prompts.json').read_bytes())
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	16	测试参数	只影响蓝区验证驱动	B8 = 'quant.batch_scale_crowding'
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	17	测试参数	只影响蓝区验证驱动	GAIN = 'quant.scale_overestimate'
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	18	测试参数	只影响蓝区验证驱动	ARGS = ['--model', '/model', '--served-model-name', 'acceptance', '--host', '127.0.0.1', '--port', PORT,
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	19	测试参数	只影响蓝区验证驱动	'--tensor-parallel-size', '2', '--distributed-executor-backend', 'mp', '--dtype', 'bfloat16',
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	20	测试参数	只影响蓝区验证驱动	'--quantization', 'ascend', '--enforce-eager', '--enable-prefix-caching', '--async-scheduling',
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	21	测试参数	只影响蓝区验证驱动	'--enable-prompt-tokens-details', '--max-model-len', '8192', '--max-num-seqs', '8',
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	22	测试参数	只影响蓝区验证驱动	'--max-num-batched-tokens', '8192', '--seed', '42', '--language-model-only',
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	23	测试参数	只影响蓝区验证驱动	'--limit-mm-per-prompt', '{"image":0,"video":0}', '--gpu-memory-utilization', '0.8',
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	27	测试参数	只影响蓝区验证驱动	V41 = os.environ['DCAT_SERVICE_PROFILE'] == 'v41-tp2-ep2'
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	29	测试参数	只影响蓝区验证驱动	ARGS = ['--model', '/model', '--served-model-name', 'micro41', '--host', '127.0.0.1', '--port', PORT,
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	30	测试参数	只影响蓝区验证驱动	'--tensor-parallel-size', '2', '--enable-expert-parallel', '--distributed-executor-backend', 'mp',
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	31	测试参数	只影响蓝区验证驱动	'--dtype', 'bfloat16', '--load-format', 'dummy', '--skip-tokenizer-init', '--quantization', 'ascend',
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	32	测试参数	只影响蓝区验证驱动	'--language-model-only', '--enforce-eager', '--no-enable-prefix-caching', '--no-async-scheduling',
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	33	测试参数	只影响蓝区验证驱动	'--block-size', '128', '--max-model-len', '2048', '--max-num-seqs', '1',
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	34	测试参数	只影响蓝区验证驱动	'--max-num-batched-tokens', '2048', '--gpu-memory-utilization', '0.64', '--seed', '42',
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	51	测试参数	只影响蓝区验证驱动	p = sp.run(argv, text=True, capture_output=True, timeout=220)
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	54	测试参数	只影响蓝区验证驱动	check(p.returncode == expected, label+' EXIT '+str(p.returncode)+' '+p.stdout[:170]+p.stderr[-160:])
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	55	测试参数	只影响蓝区验证驱动	location, = [s[10:] for s in p.stdout.splitlines() if s.startswith('JSON_FILE=')]
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	63	测试参数	只影响蓝区验证驱动	return urllib.request.Request(BASE+path, data=json.dumps(body).encode('utf-8'),
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	64	测试参数	只影响蓝区验证驱动	headers={'Content-Type': 'application/json'}, method='POST')
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	68	测试参数	只影响蓝区验证驱动	body = dict(model='acceptance', prompt=prompts, temperature=0, seed=42, max_tokens=n,
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	69	测试参数	只影响蓝区验证驱动	logprobs=5, return_token_ids=True, ignore_eos=True)
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	71	测试参数	只影响蓝区验证驱动	body.update(model='micro41', prompt=prompts[0])
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	76	测试参数	只影响蓝区验证驱动	def infer(label, prompts, n=4):
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	80	测试参数	只影响蓝区验证驱动	with urllib.request.urlopen(request_json('/v1/completions', body), timeout=600 if label in ('warm-up', 'base') else 180) as reply:
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	83	测试参数	只影响蓝区验证驱动	(OUT/(label+'-http.txt')).write_bytes(exc.read())
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	88	测试参数	只影响蓝区验证驱动	check([x['index'] for x in ordered] == list(range(len(prompts))), label+' INDEX')
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	89	测试参数	只影响蓝区验证驱动	cached = (answer['usage'].get('prompt_tokens_details') or {}).get('cached_tokens')
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	90	测试参数	只影响蓝区验证驱动	result = dict(tokens=[c.get('token_ids') or c['logprobs']['tokens'] for c in ordered],
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	92	测试参数	只影响蓝区验证驱动	text=[c['text'] for c in ordered], prompts=prompts)
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	94	测试参数	只影响蓝区验证驱动	check(all(len(row) == n for row in result['tokens']), label+' TOKENS')
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	99	测试参数	只影响蓝区验证驱动	with urllib.request.urlopen(request_json('/b3/control', dict(action='status', payload={})), timeout=45) as r:
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	141	测试参数	只影响蓝区验证驱动	scope = dict(type='http', path=path, method='POST', root_path='', app=app)
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	142	测试参数	只影响蓝区验证驱动	request = request_json(path, dict(model='acceptance'))
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	143	测试参数	只影响蓝区验证驱动	check(request.get_header('Content-type') == 'application/json' and
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	144	测试参数	只影响蓝区验证驱动	request.get_method() == 'POST' and json.loads(request.data)['model'] == 'acceptance',
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	145	测试参数	只影响蓝区验证驱动	'REQUEST_JSON')
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	148	测试参数	只影响蓝区验证驱动	check(parsed.model == '/model' and parsed.enforce_eager and parsed.max_num_seqs == (1 if V41 else 8)
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	149	测试参数	只影响蓝区验证驱动	and parsed.async_scheduling == (not V41) and parsed.enable_prefix_caching == (not V41), 'API_ARGS')
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	157	测试参数	只影响蓝区验证驱动	samples = [[list(range(30,94))]] if V41 else [SAMPLE['prompt'][:n] for n in (1,2,3,8)]
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	159	测试参数	只影响蓝区验证驱动	parsed_body = CompletionRequest.model_validate(completion(sample, 1 if V41 else 4))
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	160	测试参数	只影响蓝区验证驱动	check(parsed_body.return_token_ids and parsed_body.prompt == (sample[0] if V41 else sample),
-tools/weekend_lab/service_probe20.py	d7565d3ef10283a8ee259d5e77aefa09422bf3e7f8976bfa416daf515c37201b	161	测试参数	只影响蓝区验证驱动	'REQUEST_PROTOCOL')
-tools/weekend_lab/service_window20.py	0c273229ec33ff594d79ad30754d5adbe9362bb2d82028eeaf2df0db834a81dc	1	测试参数	只影响蓝区验证驱动	"""One isolated service. Verify immutable inputs and model, then bound the lifetime."""
-tools/weekend_lab/service_window20.py	0c273229ec33ff594d79ad30754d5adbe9362bb2d82028eeaf2df0db834a81dc	16	测试参数	只影响蓝区验证驱动	'quant_model_description.json':'09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa'}
-tools/weekend_lab/service_window20.py	0c273229ec33ff594d79ad30754d5adbe9362bb2d82028eeaf2df0db834a81dc	41	测试参数	只影响蓝区验证驱动	variant = json.loads((HERE/'profile.json').read_bytes())['model']
-tools/weekend_lab/service_window20.py	0c273229ec33ff594d79ad30754d5adbe9362bb2d82028eeaf2df0db834a81dc	42	测试参数	只影响蓝区验证驱动	require(variant in ('q4', 'v41') or (variant in A3_PINS and not device), 'MODEL_PROFILE')
-tools/weekend_lab/service_window20.py	0c273229ec33ff594d79ad30754d5adbe9362bb2d82028eeaf2df0db834a81dc	50	测试参数	只影响蓝区验证驱动	require(state['free'] >= 10*1024**3, 'SPACE')
-tools/weekend_lab/service_window20.py	0c273229ec33ff594d79ad30754d5adbe9362bb2d82028eeaf2df0db834a81dc	57	测试参数	只影响蓝区验证驱动	state['model'] = V41_CONFIG if is_v41 else artifacts(model)
-tools/weekend_lab/service_window20.py	0c273229ec33ff594d79ad30754d5adbe9362bb2d82028eeaf2df0db834a81dc	58	测试参数	只影响蓝区验证驱动	require(is_v41 or state['model'] == BLUE_MODEL, 'MODEL_DRIFT')
-tools/weekend_lab/service_window20.py	0c273229ec33ff594d79ad30754d5adbe9362bb2d82028eeaf2df0db834a81dc	61	测试参数	只影响蓝区验证驱动	require(all('No running processes found in NPU %s'%i in before for i in (2, 5)), 'BUSY')
-tools/weekend_lab/service_window20.py	0c273229ec33ff594d79ad30754d5adbe9362bb2d82028eeaf2df0db834a81dc	64	测试参数	只影响蓝区验证驱动	sock.bind(('127.0.0.1', 19731 if is_v41 else 19729))
-tools/weekend_lab/service_window20.py	0c273229ec33ff594d79ad30754d5adbe9362bb2d82028eeaf2df0db834a81dc	70	测试参数	只影响蓝区验证驱动	args[args.index(str(MODEL)+':/model:ro')] = str(model)+':/model:ro'
-tools/weekend_lab/service_window20.py	0c273229ec33ff594d79ad30754d5adbe9362bb2d82028eeaf2df0db834a81dc	75	测试参数	只影响蓝区验证驱动	rc = sp.run(args, stdout=log, stderr=sp.STDOUT, timeout=3510).returncode
-tools/weekend_lab/service_window20.py	0c273229ec33ff594d79ad30754d5adbe9362bb2d82028eeaf2df0db834a81dc	82	测试参数	只影响蓝区验证驱动	state.update(phase='FAILED', error=str(exc)[:200])
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	32	测试参数	只影响蓝区验证驱动	check(identity and len({x['rank'] for x in identity})==len(identity) and
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	34	测试参数	只影响蓝区验证驱动	all([x['rank'] for x in identity]==x['tp'] for x in identity),'MEMBERS')
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	36	测试参数	只影响蓝区验证驱动	build=sha(Path('/trial/build.json')),profile=sha(Path('/trial/profile.json')))
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	43	测试参数	只影响蓝区验证驱动	check([x['rank'] for x in query['ranks']]==[x['rank'] for x in query['identity']],'RANK_SET')
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	44	测试参数	只影响蓝区验证驱动	for x in query['ranks']:
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	64	测试参数	只影响蓝区验证驱动	for x in close['ranks']),'RESUME_AUDIT')
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	72	测试参数	只影响蓝区验证驱动	deadline=time.monotonic()+3150
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	75	测试参数	只影响蓝区验证驱动	cause='window_timeout'
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	78	测试参数	只影响蓝区验证驱动	while time.monotonic()<min(started+1580,deadline):
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	81	测试参数	只影响蓝区验证驱动	with urllib.request.urlopen(trial.BASE+'/health',timeout=6) as r:
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	82	测试参数	只影响蓝区验证驱动	if r.status==200:break
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	87	测试参数	只影响蓝区验证驱动	raise RuntimeError('STARTUP_TIMEOUT')
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	88	测试参数	只影响蓝区验证驱动	trial.infer('warm-up',[list(range(30,94))] if trial.V41 else trial.SAMPLE['prompt'],1 if trial.V41 else 4)
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	97	测试参数	只影响蓝区验证驱动	for index in range(16):
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	105	测试参数	只影响蓝区验证驱动	rc=sp.run([sys.executable,'-B',str(driver),str(folder)],timeout=seconds).returncode
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	128	测试参数	只影响蓝区验证驱动	cause += ':'+type(error).__name__+':'+str(error)[:120]
-tools/weekend_lab/service_window_controller.py	594d116b8abfb3a54e23748cfa3913c76d1f723fadf12f8fd2ba35a442c1c729	133	测试参数	只影响蓝区验证驱动	process.wait(100)
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	22	模型或部署	核查服务边界、组成员、框架分派和容量	"""Verify executable package files against the installed wheel's RECORD."""
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	44	模型或部署	核查服务边界、组成员、框架分派和容量	require(config.model_config.enforce_eager and not getattr(pc, 'enable_dbo', False), 'D032_RUNNER_EAGER')
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	46	模型或部署	核查服务边界、组成员、框架分派和容量	require(world in (2, 8) and pc.data_parallel_size == pc.pipeline_parallel_size == 1,
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	61	模型或部署	核查服务边界、组成员、框架分派和容量	heads = int(getattr(obj, 'total_num_heads', cfg.num_attention_heads))
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	62	模型或部署	核查服务边界、组成员、框架分派和容量	kv = int(getattr(obj, 'total_num_kv_heads', cfg.num_key_value_heads))
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	63	模型或部署	核查服务边界、组成员、框架分派和容量	dim = int(getattr(obj, 'head_size', getattr(cfg, 'head_dim', cfg.hidden_size//heads)))
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	64	算子约束	检查实际存储、形状、索引及资源边界	widths = [heads//world*dim, max(1, kv//world)*dim, max(1, kv//world)*dim]
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	65	模型或部署	核查服务边界、组成员、框架分派和容量	require(heads%world == 0 and (kv%world == 0 or world%kv == 0)
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	68	模型或部署	核查服务边界、组成员、框架分派和容量	and (world != 2 or sum(widths) == Q4.tp2_width)
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	74	模型或部署	核查服务边界、组成员、框架分派和容量	for _, p in runner.model.named_parameters(remove_duplicate=False)) == 1, 'D032_ALIAS')
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	79	模型或部署	核查服务边界、组成员、框架分派和容量	"""One generation per service. Request completion alone never removes a binding."""
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	85	模型或部署	核查服务边界、组成员、框架分派和容量	self.generation = 0
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	105	算子约束	检查实际存储、形状、索引及资源边界	key = (stamp['service'], stamp['owner'], stamp['generation'], name)
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	110	算子约束	检查实际存储、形状、索引及资源边界	require(self.live is None and key[2] > self.generation, 'D032_STALE')
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	116	算子约束	检查实际存储、形状、索引及资源边界	require(self.live is None and key[2] > self.generation, 'D032_STALE')
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	117	算子约束	检查实际存储、形状、索引及资源边界	self.generation, self.key = key[2], key
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	119	算子约束	检查实际存储、形状、索引及资源边界	if self.live.spec.mode in ('weight','weight_scale'):
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	144	模型或部署	核查服务边界、组成员、框架分派和容量	"""Resolve only requested roles. Failures cannot block other families or service startup."""
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	151	算子约束	检查实际存储、形状、索引及资源边界	if spec.mode == 'shared_int8':
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	152	模型或部署	核查服务边界、组成员、框架分派和容量	require(runner.vllm_config.scheduler_config.max_num_seqs >= 2, 'SERVICE_SINGLE_SEQUENCE')
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	159	算子约束	检查实际存储、形状、索引及资源边界	sites[name] = dict(reason=type(exc).__name__ + ' ' + str(exc)[:220])
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	171	模型或部署	核查服务边界、组成员、框架分派和容量	profile = PROFILES.get(os.environ.get('DCAT_SERVICE_PROFILE'))
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	172	模型或部署	核查服务边界、组成员、框架分派和容量	require(profile and not os.environ.get('VLLM_SERVER_DEV_MODE'), 'SERVICE_PROFILE')
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	199	模型或部署	核查服务边界、组成员、框架分派和容量	rank=rank, boot=secrets.token_hex(16), pid=os.getpid(), tp=group, ep=ep,
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	200	算子约束	检查实际存储、形状、索引及资源边界	profile=os.environ['DCAT_SERVICE_PROFILE'], software=software(),
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	208	算子约束	检查实际存储、形状、索引及资源边界	require(identity['tp'] == group and identity['ep'] == ep and
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	209	算子约束	检查实际存储、形状、索引及资源边界	identity['profile'] == os.environ['DCAT_SERVICE_PROFILE'], 'SERVICE_GROUP_DRIFT')
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	210	算子约束	检查实际存储、形状、索引及资源边界	row = dict(rank=rank, ok=True, boot=identity['boot'])
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	213	算子约束	检查实际存储、形状、索引及资源边界	require(data['boots'][str(rank)] == identity['boot'], 'SERVICE_BOOT')
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	215	算子约束	检查实际存储、形状、索引及资源边界	return dict(row, sites=resolve_sites(runner, profile, data['names']))
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	221	模型或部署	核查服务边界、组成员、框架分派和容量	require(getattr(runner, 'execute_model_state', None) is None and
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	248	算子约束	检查实际存储、形状、索引及资源边界	pending_streams=0, pending_outputs=0, async_scheduling=identity['async_scheduling'],
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	252	模型或部署	核查服务边界、组成员、框架分派和容量	return dict(rank=rank, ok=False, boot=getattr(self, '_dcat_service_identity', {}).get('boot'),
+fault_injection/b3/service_worker.py	6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594	253	算子约束	检查实际存储、形状、索引及资源边界	error=type(exc).__name__ + ' ' + str(exc)[:220])
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	27	测试参数	只影响蓝区验证驱动	tokens = 1 if V41 else 4
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	28	测试参数	只影响蓝区验证驱动	normal = [list(range(30,94))] if V41 else SAMPLE['prompt'][:1]
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	31	测试参数	只影响蓝区验证驱动	waves += [SAMPLE['prompt'][:2], SAMPLE['prompt'][:3]]
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	33	测试参数	只影响蓝区验证驱动	waves = [SAMPLE['prompt'], SAMPLE['prompt']]
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	38	测试参数	只影响蓝区验证驱动	all(r['value']['supported'] for r in before['ranks']), 'SHOW')
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	39	测试参数	只影响蓝区验证驱动	base = infer('base',waves[-1],tokens)
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	50	测试参数	只影响蓝区验证驱动	infer(f'work-{i}',batch,tokens)
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	57	测试参数	只影响蓝区验证驱动	all(r['value']['owner']==key['owner'] for r in state['ranks']), 'CLEAN_OWNER')
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	61	测试参数	只影响蓝区验证驱动	and closed['evidence']['stamp']['generation']==key['key'][2],'CLEAN_PROOF')
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	62	测试参数	只影响蓝区验证驱动	restored = infer('restored',waves[-1],tokens)
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	66	测试参数	只影响蓝区验证驱动	ranks = {x['rank'] for x in end['identity']}
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	73	测试参数	只影响蓝区验证驱动	item, = [r['value'] for r in view['ranks'] if r['rank']==rank]
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	81	测试参数	只影响蓝区验证驱动	delta={k:v-batches.get(k,0) for k,v in rpt['batches'].items()}
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	83	测试参数	只影响蓝区验证驱动	per_rank.append(dict(requests=len(batch),calls=counts['consumed']-prior['consumed'],
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	86	测试参数	只影响蓝区验证驱动	prior,batches=counts,rpt['batches']
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	91	测试参数	只影响蓝区验证驱动	check(len({r['waves'][i]['membership'] for r in facts})==1,'GROUP_JOIN')
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	94	测试参数	只影响蓝区验证驱动	ok = all((w['hits']==0 if w['requests']==1 and public==B8 else w['hits']>0)
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	95	测试参数	只影响蓝区验证驱动	and (w['requests']==1 or w['actual_multiple']) for r in facts for w in r['waves'])
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	102	测试参数	只影响蓝区验证驱动	state='passed' if ok else 'needs_review',mode=phase,
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	120	测试参数	只影响蓝区验证驱动	priority=['quant.scale_overestimate','weight.scale_corruption','quant.scale_transfer_corruption',
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	121	测试参数	只影响蓝区验证驱动	'quant.rounding_bias','quant.batch_scale_crowding']
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	130	测试参数	只影响蓝区验证驱动	if public=='quant.scale_overestimate':
+tools/weekend_lab/service_executor20.py	27a0ea31a7a5ec94127003f8739a9c260d845153b702f9a4806625c41b78d4d6	133	测试参数	只影响蓝区验证驱动	label=CONTRACTS[internal].mode+'-'+phase
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	15	测试参数	只影响蓝区验证驱动	SAMPLE = json.loads(Path('/trial/prompts.json').read_bytes())
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	16	测试参数	只影响蓝区验证驱动	B8 = 'quant.batch_scale_crowding'
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	17	测试参数	只影响蓝区验证驱动	GAIN = 'quant.scale_overestimate'
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	18	测试参数	只影响蓝区验证驱动	ARGS = ['--model', '/model', '--served-model-name', 'acceptance', '--host', '127.0.0.1', '--port', PORT,
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	19	测试参数	只影响蓝区验证驱动	'--tensor-parallel-size', '2', '--distributed-executor-backend', 'mp', '--dtype', 'bfloat16',
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	20	测试参数	只影响蓝区验证驱动	'--quantization', 'ascend', '--enforce-eager', '--enable-prefix-caching', '--async-scheduling',
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	21	测试参数	只影响蓝区验证驱动	'--enable-prompt-tokens-details', '--max-model-len', '8192', '--max-num-seqs', '8',
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	22	测试参数	只影响蓝区验证驱动	'--max-num-batched-tokens', '8192', '--seed', '42', '--language-model-only',
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	23	测试参数	只影响蓝区验证驱动	'--limit-mm-per-prompt', '{"image":0,"video":0}', '--gpu-memory-utilization', '0.8',
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	27	测试参数	只影响蓝区验证驱动	V41 = os.environ['DCAT_SERVICE_PROFILE'] == 'v41-tp2-ep2'
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	29	测试参数	只影响蓝区验证驱动	ARGS = ['--model', '/model', '--served-model-name', 'micro41', '--host', '127.0.0.1', '--port', PORT,
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	30	测试参数	只影响蓝区验证驱动	'--tensor-parallel-size', '2', '--enable-expert-parallel', '--distributed-executor-backend', 'mp',
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	31	测试参数	只影响蓝区验证驱动	'--dtype', 'bfloat16', '--load-format', 'dummy', '--skip-tokenizer-init', '--quantization', 'ascend',
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	32	测试参数	只影响蓝区验证驱动	'--language-model-only', '--enforce-eager', '--no-enable-prefix-caching', '--no-async-scheduling',
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	33	测试参数	只影响蓝区验证驱动	'--block-size', '128', '--max-model-len', '2048', '--max-num-seqs', '1',
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	34	测试参数	只影响蓝区验证驱动	'--max-num-batched-tokens', '2048', '--gpu-memory-utilization', '0.64', '--seed', '42',
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	39	测试参数	只影响蓝区验证驱动	PLAIN=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')=='plain'
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	62	测试参数	只影响蓝区验证驱动	p = sp.run(argv, text=True, capture_output=True, timeout=220)
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	65	测试参数	只影响蓝区验证驱动	check(p.returncode == expected, label+' EXIT '+str(p.returncode)+' '+p.stdout[:170]+p.stderr[-160:])
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	66	测试参数	只影响蓝区验证驱动	location, = [s[10:] for s in p.stdout.splitlines() if s.startswith('JSON_FILE=')]
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	74	测试参数	只影响蓝区验证驱动	return urllib.request.Request(BASE+path, data=json.dumps(body).encode('utf-8'),
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	75	测试参数	只影响蓝区验证驱动	headers={'Content-Type': 'application/json'}, method='POST')
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	79	测试参数	只影响蓝区验证驱动	body = dict(model='acceptance', prompt=prompts, temperature=0, seed=42, max_tokens=n,
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	80	测试参数	只影响蓝区验证驱动	logprobs=5, return_token_ids=True, ignore_eos=True)
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	82	测试参数	只影响蓝区验证驱动	body.update(model='micro41', prompt=prompts[0])
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	87	测试参数	只影响蓝区验证驱动	def infer(label, prompts, n=4):
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	91	测试参数	只影响蓝区验证驱动	with urllib.request.urlopen(request_json('/v1/completions', body), timeout=600 if label in ('warm-up', 'base') else 180) as reply:
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	94	测试参数	只影响蓝区验证驱动	(OUT/(label+'-http.txt')).write_bytes(exc.read())
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	99	测试参数	只影响蓝区验证驱动	check([x['index'] for x in ordered] == list(range(len(prompts))), label+' INDEX')
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	100	测试参数	只影响蓝区验证驱动	cached = (answer['usage'].get('prompt_tokens_details') or {}).get('cached_tokens')
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	101	测试参数	只影响蓝区验证驱动	result = dict(tokens=[c.get('token_ids') or c['logprobs']['tokens'] for c in ordered],
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	103	测试参数	只影响蓝区验证驱动	text=[c['text'] for c in ordered], prompts=prompts)
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	105	测试参数	只影响蓝区验证驱动	check(all(len(row) == n for row in result['tokens']), label+' TOKENS')
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	116	测试参数	只影响蓝区验证驱动	save('chat',dict(applicable=False,reason='tokenizer disabled in V4.1 micro'))
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	118	测试参数	只影响蓝区验证驱动	body=dict(model='acceptance',messages=[dict(role='user',content='Name one primary color.')],
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	119	测试参数	只影响蓝区验证驱动	temperature=0,max_tokens=8,stream=False)
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	120	测试参数	只影响蓝区验证驱动	with urllib.request.urlopen(request_json('/v1/chat/completions',body),timeout=180) as reply:
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	123	测试参数	只影响蓝区验证驱动	and out['usage']['completion_tokens']>0, 'CHAT')
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	128	测试参数	只影响蓝区验证驱动	payload = completion([list(range(30,94))] if V41 else SAMPLE['prompt'][:1], 8)
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	133	测试参数	只影响蓝区验证驱动	with urllib.request.urlopen(request_json('/v1/completions',payload), timeout=180) as reply:
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	137	测试参数	只影响蓝区验证驱动	content=line[5:].strip()
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	150	测试参数	只影响蓝区验证驱动	deadline=time.monotonic()+60
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	157	测试参数	只影响蓝区验证驱动	check(post['active_key'] is None and all(r['value']['report']['idle'] for r in post['ranks']), 'STREAM_OFF')
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	200	测试参数	只影响蓝区验证驱动	and parsed.enforce_eager and parsed.model=='/model'
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	231	测试参数	只影响蓝区验证驱动	('api_server_count',2),('enforce_eager',False)]:
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	248	测试参数	只影响蓝区验证驱动	scope = dict(type='http', path=path, method='POST', root_path='', app=app)
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	249	测试参数	只影响蓝区验证驱动	request = request_json(path, dict(model='acceptance'))
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	250	测试参数	只影响蓝区验证驱动	check(request.get_header('Content-type') == 'application/json' and
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	251	测试参数	只影响蓝区验证驱动	request.get_method() == 'POST' and json.loads(request.data)['model'] == 'acceptance',
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	252	测试参数	只影响蓝区验证驱动	'REQUEST_JSON')
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	255	测试参数	只影响蓝区验证驱动	check(parsed.model == '/model' and parsed.enforce_eager and parsed.max_num_seqs == (1 if V41 else 8)
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	256	测试参数	只影响蓝区验证驱动	and parsed.async_scheduling == (not V41) and parsed.enable_prefix_caching == (not V41), 'API_ARGS')
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	264	测试参数	只影响蓝区验证驱动	samples = [[list(range(30,94))]] if V41 else [SAMPLE['prompt'][:n] for n in (1,2,3,8)]
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	266	测试参数	只影响蓝区验证驱动	parsed_body = CompletionRequest.model_validate(completion(sample, 1 if V41 else 4))
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	267	测试参数	只影响蓝区验证驱动	check(parsed_body.return_token_ids and parsed_body.prompt == (sample[0] if V41 else sample),
+tools/weekend_lab/service_probe20.py	13984af18e16c159abce5eeaf938e9f701851b304282a359962608570e8b5d7b	268	测试参数	只影响蓝区验证驱动	'REQUEST_PROTOCOL')
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	1	测试参数	只影响蓝区验证驱动	"""One isolated service. Verify immutable inputs and model, then bound the lifetime."""
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	16	测试参数	只影响蓝区验证驱动	'quant_model_description.json':'09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa'}
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	41	测试参数	只影响蓝区验证驱动	profile = json.loads((HERE/'profile.json').read_bytes())
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	42	测试参数	只影响蓝区验证驱动	variant = profile['model']
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	43	测试参数	只影响蓝区验证驱动	operation = profile['operation']
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	44	测试参数	只影响蓝区验证驱动	require(operation in ('plain','sweep'), 'OPERATION')
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	45	测试参数	只影响蓝区验证驱动	require(variant in ('q4', 'v41') or (variant in A3_PINS and not device), 'MODEL_PROFILE')
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	53	测试参数	只影响蓝区验证驱动	require(state['free'] >= 10*1024**3, 'SPACE')
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	60	测试参数	只影响蓝区验证驱动	state['model'] = V41_CONFIG if is_v41 else artifacts(model)
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	61	测试参数	只影响蓝区验证驱动	require(is_v41 or state['model'] == BLUE_MODEL, 'MODEL_DRIFT')
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	64	测试参数	只影响蓝区验证驱动	require(all('No running processes found in NPU %s'%i in before for i in (2, 5)), 'BUSY')
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	67	测试参数	只影响蓝区验证驱动	sock.bind(('127.0.0.1', 19731 if is_v41 else 19729))
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	73	测试参数	只影响蓝区验证驱动	args[args.index(str(MODEL)+':/model:ro')] = str(model)+':/model:ro'
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	74	测试参数	只影响蓝区验证驱动	args.extend([variant.split('-')[0],operation])
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	78	测试参数	只影响蓝区验证驱动	rc = sp.run(args, stdout=log, stderr=sp.STDOUT, timeout=3510).returncode
+tools/weekend_lab/service_window20.py	9f1dc0da12aba618b5a300b4d737a57f1cc56e8f2dcccdb67db09ef3c17fa897	85	测试参数	只影响蓝区验证驱动	state.update(phase='FAILED', error=str(exc)[:200])
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	32	测试参数	只影响蓝区验证驱动	check(identity and len({x['rank'] for x in identity})==len(identity) and
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	34	测试参数	只影响蓝区验证驱动	all([x['rank'] for x in identity]==x['tp'] for x in identity),'MEMBERS')
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	36	测试参数	只影响蓝区验证驱动	build=sha(Path('/trial/build.json')),profile=sha(Path('/trial/profile.json')))
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	43	测试参数	只影响蓝区验证驱动	check([x['rank'] for x in query['ranks']]==[x['rank'] for x in query['identity']],'RANK_SET')
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	44	测试参数	只影响蓝区验证驱动	for x in query['ranks']:
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	64	测试参数	只影响蓝区验证驱动	for x in close['ranks']),'RESUME_AUDIT')
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	73	测试参数	只影响蓝区验证驱动	deadline=time.monotonic()+3150
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	76	测试参数	只影响蓝区验证驱动	cause='window_timeout'
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	79	测试参数	只影响蓝区验证驱动	while time.monotonic()<min(started+1580,deadline):
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	82	测试参数	只影响蓝区验证驱动	with urllib.request.urlopen(trial.BASE+'/health',timeout=6) as r:
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	83	测试参数	只影响蓝区验证驱动	if r.status==200:break
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	88	测试参数	只影响蓝区验证驱动	raise RuntimeError('STARTUP_TIMEOUT')
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	90	测试参数	只影响蓝区验证驱动	urllib.request.urlopen(trial.request_json('/b3/control',dict(action='status',payload={})),timeout=5)
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	92	测试参数	只影响蓝区验证驱动	check(err.code==404,'ADMIN_ROUTE')
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	96	测试参数	只影响蓝区验证驱动	trial.infer('warm-up',[list(range(30,94))] if trial.V41 else trial.SAMPLE['prompt'],1 if trial.V41 else 4)
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	101	测试参数	只影响蓝区验证驱动	trial.infer('baseline',[list(range(30,94))] if trial.V41 else trial.SAMPLE['prompt'][:3],
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	102	测试参数	只影响蓝区验证驱动	1 if trial.V41 else 4)
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	114	测试参数	只影响蓝区验证驱动	for index in range(16):
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	122	测试参数	只影响蓝区验证驱动	rc=sp.run([sys.executable,'-B',str(driver),str(folder)],timeout=seconds).returncode
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	145	测试参数	只影响蓝区验证驱动	cause += ':'+type(error).__name__+':'+str(error)[:120]
+tools/weekend_lab/service_window_controller.py	69ae2011f86687bfa71b8d59a76b1cbf8895271934526087512140bcacd320a6	150	测试参数	只影响蓝区验证驱动	process.wait(100)

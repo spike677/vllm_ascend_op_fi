@@ -68,7 +68,8 @@ def safe_resume(session, marker):
 def launch():
     # All files installed before the window remain immutable. A tool-only correction
     # can arrive on the read-only trial mount after explicit review of the first error.
-    from dcatpfi_tools.service_control import software
+    if not trial.PLAIN:
+        from dcatpfi_tools.service_control import software
     deadline=time.monotonic()+3150
     launcher=trial.LAUNCH
     process=sp.Popen(launcher)
@@ -95,6 +96,13 @@ def launch():
         trial.infer('warm-up',[list(range(30,94))] if trial.V41 else trial.SAMPLE['prompt'],1 if trial.V41 else 4)
         trial.stream_checks()
         trial.chat_check()
+        if trial.PLAIN:
+            check(not Path('/tmp/dcatpfi/control.sock').exists(),'UNEXPECTED_SOCKET')
+            trial.infer('baseline',[list(range(30,94))] if trial.V41 else trial.SAMPLE['prompt'][:3],
+                        1 if trial.V41 else 4)
+            activate(EVIDENCE/'completed.json',dict(plain=True,argv=launcher,qualification_granted=False))
+            cause='plain'
+            return
         listing=trial.command('initial','list fault')
         session=receipt_id(listing)
         check(all(x['software']['sha256']==software()['sha256'] for x in listing['identity']),'BUILD')

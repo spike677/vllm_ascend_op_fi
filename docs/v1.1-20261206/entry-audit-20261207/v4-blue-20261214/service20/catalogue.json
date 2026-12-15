@@ -1,12 +1,14 @@
 {
-  "build": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+  "build": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
   "installed_files": {
-    "dcatpfi_tools/service_api.py": "8468ec46e87ed35ee7da008df3bda7faf0e7e0911b5018186dce2b75ab9b9fb8",
+    "dcatpfi_tools/service_api.py": "0542114b7502fdaa3df83e2ef6d63b949caf3d512fd377a8490d0cda9e04ac85",
     "dcatpfi_tools/service_baseline.py": "e44e72d9da2f0f880eae0ae3a8e1f557138a1b8d0f5a1fe86cbdd61611136ec0",
     "dcatpfi_tools/service_control.py": "ae209290dde417786279e1f237b23e97f1923b19ec648386bf4033aa6960d9aa",
-    "dcatpfi_tools/service_engine.py": "66698a646b89e3755a8d674450a27fada36446f9e3beaf3ffe21e0423cac50ba",
-    "dcatpfi_tools/service_entry.py": "0cf031664dc6e8ba1ef177ef1d194e52ba0493279763c07d6648db9f70bc3d46",
+    "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+    "dcatpfi_tools/service_entry.py": "fdbd79575c506a5589be4cb08d58bc8eac15f1d2fba3b5e4a20fb0ecd4713f4f",
     "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+    "dcatpfi_tools/service_native.py": "e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732",
+    "dcatpfi_tools/service_socket.py": "b62799bfb5220f5ac61da87d81302b5a347506d30ca54cae2b1eb95a9c97f448",
     "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
     "demoncat/runtime/vllm_ascend/worker_extension/qwen38/physical_storage_witness.py": "45cc527866fd2cb32c9ccb04dd19b0192e8f0f65e7de58e1e58ffd169a280122",
     "fault_injection/b3/primitives.py": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
@@ -20,7 +22,7 @@
     "fault_injection/b3/service_logits.py": "aa91d3c52c6a65771af28d15f1aef0158b3c8e8c4c2844718a8d6d4aa9ff45d8",
     "fault_injection/b3/service_profiles.py": "eb5fe12c148b17e2210507ef31f3219bf471bdbda1142a05fceea9cb389455ef",
     "fault_injection/b3/service_projection.py": "4ca285927d9db584ef9343ded76017458ead53ae71e4c3147a64354095d93229",
-    "fault_injection/b3/service_worker.py": "f40b8ccf07b623f3efd28334e37c477baa589822afc285e00bf79a9e3be1b73d",
+    "fault_injection/b3/service_worker.py": "6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594",
     "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7"
   },
   "public": {
@@ -840,7 +842,7 @@
       "version": "B.3"
     },
     "projection.input_buffer_swap": {
-      "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+      "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
       "legacy": [
         {
           "handler": "input_buffer_swap",
@@ -932,7 +934,7 @@
       "version": "B.3"
     },
     "quant.activation_requant": {
-      "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+      "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
       "legacy": [
         {
           "handler": "requant",
@@ -1003,7 +1005,7 @@
       "status": "development"
     },
     "quant.batch_scale_crowding": {
-      "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+      "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
       "legacy": [
         {
           "handler": "batch",
@@ -1095,7 +1097,7 @@
       "version": "B.3"
     },
     "quant.rounding_bias": {
-      "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+      "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
       "legacy": [
         {
           "handler": "floor",
@@ -1166,7 +1168,7 @@
       "status": "development"
     },
     "quant.saturation": {
-      "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+      "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
       "legacy": [
         {
           "handler": "saturation",
@@ -1237,7 +1239,7 @@
       "status": "development"
     },
     "quant.scale_overestimate": {
-      "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+      "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
       "legacy": [
         {
           "handler": "scale_over",
@@ -1308,7 +1310,7 @@
       "status": "development"
     },
     "quant.scale_transfer_corruption": {
-      "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+      "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
       "legacy": [
         {
           "handler": "scale_transfer",
@@ -1626,7 +1628,7 @@
       "version": "B.3"
     },
     "weight.requant_bias": {
-      "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+      "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
       "legacy": [
         {
           "handler": "weight_requant",
@@ -1698,7 +1700,7 @@
       "status": "development"
     },
     "weight.scale_corruption": {
-      "implementation": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9",
+      "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
       "legacy": [
         {
           "handler": "weight_scale",

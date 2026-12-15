@@ -38,7 +38,10 @@ def run(device, inputs):
     require(inputs == digest(description), 'INPUTS')
     for name, h in json.loads(description).items():
         require(name == Path(name).name and digest((HERE/name).read_bytes()) == h, 'FILES')
-    variant = json.loads((HERE/'profile.json').read_bytes())['model']
+    profile = json.loads((HERE/'profile.json').read_bytes())
+    variant = profile['model']
+    operation = profile['operation']
+    require(operation in ('plain','sweep'), 'OPERATION')
     require(variant in ('q4', 'v41') or (variant in A3_PINS and not device), 'MODEL_PROFILE')
     is_v41 = variant.split('-')[0] == 'v41'
     pin = A3_PINS.get(variant, V41_PIN if is_v41 else PIN)
@@ -68,7 +71,7 @@ def run(device, inputs):
         args[args.index(PIN)] = pin
         if is_v41:
             args[args.index(str(MODEL)+':/model:ro')] = str(model)+':/model:ro'
-        args.append(variant.split('-')[0])
+        args.extend([variant.split('-')[0],operation])
         state['phase'] = 'RUNNING'
         write(out/'begin.json', state)
         with (out/'trial.log').open('xb') as log:

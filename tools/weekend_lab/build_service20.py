@@ -8,6 +8,7 @@ import tempfile
 import zipfile
 
 from check_squeeze_wheel19 import PACKAGES, run
+from service_build_gate import verify as audit_dependencies
 from q4_compare19 import D, KIT, R, sha, pack, check, read, digest
 
 ROOT = D.parents[1]
@@ -30,19 +31,21 @@ def wheel(commit, dest):
             samples.append(artifact.read_bytes())
         check(samples[0] == samples[1], 'REPRODUCE')
         with zipfile.ZipFile(artifact) as f:
+            graph = audit_dependencies(f)
             included = [p for p in f.namelist() if p.endswith('.py')]
             check(all((base/('src/'+p if p.startswith('demoncat/') else p)).read_bytes() == f.read(p) for p in included), 'SOURCE_DRIFT')
             check('fault_injection/b3/service_worker.py' in included, 'BINDING')
         name = dest / artifact.name
         name.write_bytes(samples[0])
     return dict(commit=ref, wheel=name.name, sha256=digest(name), clean_builds=2,
-                archive=sha(data), verified_sources=len(included), qualification_granted=False)
+                archive=sha(data), verified_sources=len(included), dependencies=graph, qualification_granted=False)
 
 
-def inputs(dest, ref, model='q4'):
+def inputs(dest, ref, model='q4', operation='sweep'):
     dest.mkdir(parents=True, exist_ok=False)
     check(model in ('q4','v41','q4-a3','v41-a3'), 'MODEL')
-    (dest/'profile.json').write_bytes(pack(dict(model=model)))
+    check(operation in ('sweep','plain') and (operation=='sweep' or model in ('q4','v41')), 'OPERATION')
+    (dest/'profile.json').write_bytes(pack(dict(model=model,operation=operation)))
     result = wheel(ref, dest)
     (dest/'build.json').write_bytes(pack(result))
     check(digest(KIT) == read(R/'a2-check.json')['zip_sha256'], 'SAMPLE_DRIFT')

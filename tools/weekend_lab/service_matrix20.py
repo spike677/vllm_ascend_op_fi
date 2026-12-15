@@ -6,6 +6,7 @@ import sys
 from zipfile import ZipFile
 
 from field_baseline19 import review_fact, LEVELS
+from service_reuse20 import pair,can_correlate
 from q4_preflight19 import O, D, sha, read, check
 from q4_compare19 import pack
 ROOT=D.parents[1]
@@ -62,6 +63,10 @@ def judgment(spec,test):
              and v['recovered'] and v['audit'] and v['ranks'] and all(r['metrics'] for r in v['ranks'])]
     if not records:
         return dict(level='证据不足',effect='未核实',basis='本版缺少同一契约的完整写读及恢复证明')
+    # Explicit decisions for only the nine reviewed projection contracts.
+    original={'weight','shared_int8','requant','previous','weight_scale','transfer','floor_fixed'}
+    if spec['semantic_version']!='2.0.0' or spec['mode'] not in original|{'saturation','requant_scale'}:
+        return dict(level='证据不足',effect='待审',basis='未审查该语义版本')
     label='原机理一致'
     reason=spec['relation']+'。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。'
     if spec['mode']=='requant_scale':
@@ -80,16 +85,16 @@ def judgment(spec,test):
                        'token 变化' if any(v['changed_tokens'] for v in records) else '内部偏差')
 
 
-def table(m,variants,build):
+def table(m,variants,build,development):
     prior = read(O/'upgrade19'/(m+'-baseline.json'))
     check(sha((O/'field18'/prior['name']).read_bytes())==prior['sha256'],'BASELINE')
     facts=read(O/('active41-'+m+'.json'))['rows']
     lines=['# '+('Qwen4' if m=='q4' else 'DeepSeek V4.1')+' · 41 行复核','',
            '开发证据来自 '+prior['tag']+' 对应的现场验证驱动和蓝区实测。机理和效果均绑定原版本。'
-           '主线列对应已安装的开发制品和专用启动器。用户原生启动入口、真实 ELF、A3 设备和闭源路径待验证。'
+           '专项列对应已安装的 .dev1501 与专用启动器。原生列对应 .dev1503 的 vllm serve 和独立控制通道。真实 ELF、A3 设备和闭源路径待现场验证。'
            '逐行原文、时机、消费者、差异及 SHA 见 [JSON]('+m+'-41.json)。','',
-           '|库行|旧包注入|旧包机理|范围|旧包效果|主线接线|开发制品 dcat 与 CFE 契约|本版机理及效果|配置及现场|',
-           '|---:|---|---|---|---|---|---|---|---|']
+           '|库行|旧包注入|旧包机理|范围|旧包效果|主线接线|专项 dcat 与 CFE|原生 dcat 与 CFE|专项机理及效果|配置及现场|',
+           '|---:|---|---|---|---|---|---|---|---|---|']
     results=[]
     for i,(old,a) in enumerate(zip(prior['rows'],facts),1):
         check(a['row']==old['row']==i,'ORDER')
@@ -103,14 +108,18 @@ def table(m,variants,build):
             if v.get('semantic',{}).get('row')!=i:continue
             spec=v['semantic']
             role=v['profiles'][m]
-            test=service_result(m,public,build)
+            test=service_result(m,public,development,False)
+            native=service_result(m,public,build,True)
+            eligible=can_correlate(test,native)
             items.append(dict(public=public,contract=spec,role=role,implementation=v['implementation'],
-                              evidence=test,mechanism=judgment(spec,test),native_serve=None,
-                              registration=False,site='待现场',reuse=False,
-                              reason='目标、合同或生命周期变化，独立取证'))
+                              evidence=test,mechanism=judgment(spec,test),native_serve=native,
+                              registration=False,site='待现场',reuse=eligible,
+                              reason=('仅关联同一部署与契约的量化配对测量。原生入口独立复验，见 measurement-reuse.json'
+                                      if eligible else '缺同部署、同契约和同站点的双份回执')))
         changed='E'+str(receipt['effect']) if receipt else '—'
         same=[v['public'] for v in items]
         result=' / '.join(v['evidence']['status'] for v in items) or '未测'
+        settled=' / '.join(v['native_serve']['status'] for v in items) or '未迁入'
         finding=' / '.join(v['mechanism']['level']+' · '+v['mechanism']['effect'] for v in items) or '—'
         reason=old['excluded'] or calc.get('difference') or a['gap']
         if not items and old['experimental_entry']:reason='下一迁移批次。'+(reason or '')
@@ -126,39 +135,49 @@ def table(m,variants,build):
         config=('双卡测试配置' if m=='q4' else '单序列小样') if items else '—'
         lines.append(f"|{i}|{status}|{grade}|{scope if receipt else '—'}|{changed}|"
                      +('、'.join(same) or '待迁移' if old['experimental_entry'] or same else '—')+
-                     f'|{result}|{finding}|{config}，现场待核|')
+                     f'|{result}|{settled}|{finding}|{config}，现场待核|')
     check(len(results)==41,'ROWS')
     (OUT/(m+'-41.md')).write_bytes(('\n'.join(lines)+'\n').encode())
     (OUT/(m+'-41.json')).write_bytes(pack(dict(source=prior['sha256'],tag=prior['tag'],rows=results)))
     print(m,Counter(x['mechanism'] for x in results if x['legacy_receipt']))
 
 
-def service_result(model,public,build):
+def service_result(model,public,build,native):
     records=[]
+    restricted=[]
     for path in sorted(OUT.glob('*-review.json')):
         doc=read(path)
         if not doc.get('profiles') or doc['build']['sha256']!=build['sha256']:continue
         if doc['profiles'][0].get('profile','').split('-')[0]!=model:continue
+        if 'SERVICE_SINGLE_SEQUENCE' in doc.get('closed',{}).get(public,''):
+            restricted.append(path.name)
         for item in doc.get('validated',[]):
+            if bool(item.get('native_serve'))!=native:continue
             if item['public']==public and item['mode'] in ('dcat','cfe'):
-                records.append(dict(file=path.name,sha256=sha(path.read_bytes()),**item))
+                records.append(dict(file=path.name,sha256=sha(path.read_bytes()),image=doc['device']['image'],
+                                    profiles=doc['profiles'],**item))
     modes={r['mode'] for r in records if r['passed']}
     if 'dcat' in modes:
         status='已通过' if 'cfe' in modes else 'dcat 通过，CFE 待核'
     elif records:status='未通过或待补证'
     else:status='待实测'
-    if model=='v41' and public=='quant.batch_scale_crowding' and not modes:
-        status='单序列未合批'
-    return dict(status=status,evidence=records,real_elf=False)
+    if any(r.get('reassessed') and r['passed'] for r in records):
+        status+='（状态复核，保留首错）'
+    if restricted and not modes:status='单序列受限，多请求待验'
+    return dict(status=status,evidence=records,real_elf=False,restrictions=restricted,
+                implementation=build['sha256'],passed=sorted(modes))
 
 
-def main(folder):
+def main(folder,previous):
+    matching=pair(previous,folder)
+    (OUT/'measurement-reuse.json').write_bytes(pack(matching))
     build=read(folder/'build.json')
+    development=read(previous/'build.json')
     check(sha((folder/build['wheel']).read_bytes())==build['sha256'],'WHEEL')
     variants=catalog(build,folder)
     for m in ('q4','v41'):
-        table(m,variants,build)
+        table(m,variants,build,development)
 
 
 if __name__=='__main__':
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]),Path(sys.argv[2]))
