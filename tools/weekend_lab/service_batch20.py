@@ -118,6 +118,8 @@ def main():
             '计算机理一致不代表复现历史芯片和软件缺陷。每个部署按自身资格单独审查。','']
     from join_admission21 import batch
     batch(result,lines)
+    import join_contract22
+    join_contract22.batch(result,lines)
     (ROOT/'batch1.json').write_bytes(pack(result))
     (ROOT/'batch1.md').write_bytes(('\n'.join(lines)).encode())
 

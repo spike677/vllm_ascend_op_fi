@@ -98,6 +98,9 @@ def replay(rev, model, *, reader=False, artifact=None):
     multi=model=='v41' and all(x['capacity']==8 for x in doc['profiles'])
     measure=multi and doc['listener']['measure']
     operation=('multi-measure' if measure else 'multi') if multi else ('admission-load' if load else 'admission')
+    if multi and load:
+        check(not measure,'LOAD_MEASUREMENT')
+        operation='multi-load'
     manifest=json.loads(data['in/inputs.json'])
     check(all(sha((folder/'in'/k).read_bytes())==h for k,h in manifest.items()),'INPUTS')
     parsed=json.loads(data['check/precheck.json'])['parsed']

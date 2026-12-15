@@ -190,6 +190,12 @@ def main():
         combined['admission21']=active
         for entry in active:
             print(entry['window'],[g['index'] for g in entry['gates'] if g['complete']])
+    import join_contract22
+    latest=join_contract22.gates(GATES)
+    if latest:
+        combined['contract22']=latest
+        for entry in latest:
+            print(entry['window'],[g['index'] for g in entry['gates'] if g['complete']])
     (ROOT/'gates.json').write_bytes(pack(combined))
     for x in reports:
         print(x['window'],[g['index'] for g in x['gates'] if g['complete']],x['missing_measurement'])

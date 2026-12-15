@@ -9,31 +9,31 @@
     "vme1",
     "qread2",
     "vad7",
-    "qald7",
     "vm7",
     "plainvm7",
-    "vme7"
+    "vme7",
+    "vml7"
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
   "current_window": {
+    "name": "qald7",
+    "manual": true,
+    "scope": "dev1507 Qwen4 A2 TP2 三个代表变体的带载切换、并发、缓存和撤权复核",
+    "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+    "guard": 1797336080.7029662
+  },
+  "last_window": {
     "name": "qad7",
     "manual": true,
     "scope": "dev1507 Qwen4 A2 TP2 量化投影 9 变体，两入口、重开、撤权后恢复和 QSA 双读者",
     "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
-    "guard": 1797335173.88075
-  },
-  "last_window": {
-    "name": "plainq4",
-    "manual": true,
-    "scope": "Qwen4 无扩展同序 114 条业务对照",
-    "wheel": null,
-    "guard": 1797334304.1668704,
-    "archive": "66a476209d5a685b9add881f345314613969408d64b82ea2f3828c7e501ed90e",
+    "guard": 1797335173.88075,
+    "archive": "35ffcd2a2abb13736b78dc61b7990eadc402ba48220e76d66a80471d9cefbdd3",
     "release": {
-      "elapsed": 770.7957223319681,
+      "elapsed": 802.8098625669954,
       "exit": 0,
-      "reason": "plain",
+      "reason": "completed",
       "removed": true
     },
     "guard_ended": true,
@@ -41,8 +41,13 @@
       2,
       5
     ],
-    "injection": false,
-    "clean_sequence": 114
+    "injection": true,
+    "verified": 19,
+    "checks": 19,
+    "control": "qad7-control.json",
+    "dual_readers": "qad7-readers.json",
+    "drift": 5,
+    "paired": "qad7-outputs.json"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -250,6 +255,27 @@
       "injection": false,
       "scope_failure": "Readers.__init__ missing source, both ranks before authorization",
       "clean_sequence": 114
+    },
+    {
+      "name": "plainq4",
+      "manual": true,
+      "scope": "Qwen4 无扩展同序 114 条业务对照",
+      "wheel": null,
+      "guard": 1797334304.1668704,
+      "archive": "66a476209d5a685b9add881f345314613969408d64b82ea2f3828c7e501ed90e",
+      "release": {
+        "elapsed": 770.7957223319681,
+        "exit": 0,
+        "reason": "plain",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": false,
+      "clean_sequence": 114
     }
   ],
   "preflight_refusals": [
@@ -275,6 +301,13 @@
       "q3": "42bc5f44176ce48f5a86950fdfbc16c5585ab31e429c92305c24eb4bcf2e8186",
       "v2": "0375a6a79a213656d69f5fce752bd536f4704be5c3fea80793126f4e3a76fa2d",
       "v3": "0375a6a79a213656d69f5fce752bd536f4704be5c3fea80793126f4e3a76fa2d"
+    },
+    "multi_load_precheck": {
+      "profile": "v41-tp2-ep2",
+      "capacity": 8,
+      "operation": "multi-load",
+      "devices_used": false,
+      "inputs_sha256": "7830612d1802f06014e1d49b27426e47f002b93d2384abcaf74fee486db77138"
     }
   },
   "control_sequence": {

@@ -54,6 +54,7 @@ def reviewed_scope(build,profile):
             (CONTRACT_WHEEL,'q4','admission-load'):LOAD_TARGETS,
             (CONTRACT_WHEEL,'v41','admission'):REVIEWED-{SHARED},
             (CONTRACT_WHEEL,'v41','multi'):REVIEWED,
+            (CONTRACT_WHEEL,'v41','multi-load'):LOAD_TARGETS,
             (CONTRACT_WHEEL,'v41','multi-measure'):REVIEWED}
     require(key in scopes,'NOT_THIS_EXPERIMENT')
     return scopes[key]
@@ -62,7 +63,7 @@ def reviewed_scope(build,profile):
 def plan(discovery,begin,build,profile):
     scope=reviewed_scope(build,profile)
     v41=profile['model']=='v41'
-    multi=v41 and profile['operation'] in ('multi','multi-measure')
+    multi=v41 and profile['operation'] in ('multi','multi-measure','multi-load')
     measured=profile['operation']=='multi-measure'
     check_reader=not v41 and build['sha256'] in (QSA_WHEEL,CONTRACT_WHEEL)
     pin,model,site=V41 if v41 else Q4

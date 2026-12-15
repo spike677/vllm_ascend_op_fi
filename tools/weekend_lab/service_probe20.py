@@ -38,9 +38,9 @@ if V41:
 ARGS = [ARGS[1], *ARGS[2:], '--middleware', 'dcatpfi_tools.service_native.Middleware']
 OPERATION=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')
 PLAIN=OPERATION in ('plain','multi-plain')
-MULTI=OPERATION in ('multi','multi-measure','multi-plain')
+MULTI=OPERATION in ('multi','multi-measure','multi-plain','multi-load')
 MEASURE=OPERATION=='multi-measure'
-SCOPED=OPERATION in ('admission','admission-load','multi','multi-measure')
+SCOPED=OPERATION in ('admission','admission-load','multi','multi-measure','multi-load')
 if MULTI:
     if not V41 or ARGS[ARGS.index('--max-num-seqs')+1]!='1':
         raise ValueError('MICRO_ONLY')
@@ -275,9 +275,17 @@ def launch():
         check(shutil.which('dcatpfi-service') and shutil.which('dcatpfi-registry'),'ENTRY')
         cfe_catalogue()
         import service_executor20
-        if OPERATION in ('load','admission-load'):
+        if OPERATION in ('load','admission-load','multi-load'):
             import service_load20
-            check(not V41 and all(isinstance(p,str) for p in SAMPLE['prompt']) and len(SAMPLE['prompt'])==8,'LOAD_INPUT')
+            check(V41==(OPERATION=='multi-load') and len(SAMPLE['prompt'])==8 and
+                  all(isinstance(p,list if V41 else str) and p for p in SAMPLE['prompt']),'LOAD_INPUT')
+            if V41:
+                from vllm.entrypoints.openai.completion.protocol import CompletionRequest
+                for batch,n in service_load20.micro_cases():
+                    body=CompletionRequest.model_validate(completion(batch,n))
+                    check(body.return_token_ids and body.prompt==(batch[0] if len(batch)==1 else batch)
+                          and body.max_tokens==n and all(len(p)+n<=parsed.max_model_len for p in batch),
+                          'MICRO_REQUEST')
         import service_window_controller
         parsed_model=None
         if SCOPED:

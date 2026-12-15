@@ -100,7 +100,7 @@ class Driver(unittest.TestCase):
                 trial.plan(*args)
 
     def test_multi_requires_its_own_profile_and_proof(self):
-        for op in ('multi','multi-measure'):
+        for op in ('multi','multi-measure','multi-load'):
             args=records(True)
             args[3]['operation']=op
             with self.assertRaisesRegex(ValueError,'NOT_THIS_EXPERIMENT'):
@@ -114,7 +114,8 @@ class Driver(unittest.TestCase):
                 trial.plan(*args)
             for v in args[0]['sites'][trial.SHARED]['discovery'].values():
                 v['reason']='ValueError SERVICE_READ_ONLY'
-            self.assertEqual(set(trial.plan(*args)['targets']),trial.REVIEWED)
+            self.assertEqual(set(trial.plan(*args)['targets']),
+                             trial.LOAD_TARGETS if op=='multi-load' else trial.REVIEWED)
             args[0]['identity'][0]['measure']=op!='multi-measure'
             with self.assertRaisesRegex(ValueError,'UNREVIEWED_GROUP'):
                 trial.plan(*args)

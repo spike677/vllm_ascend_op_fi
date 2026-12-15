@@ -15,6 +15,10 @@ REPRESENTATIVES=(B8,'quant.scale_overestimate','weight.scale_corruption')
 P=SAMPLE['prompt']
 A='The archive contains a blue notebook and a red pencil. '*148
 B='The archive contains a white notebook and a black pencil. '*148
+if trial.V41:
+    # Token IDs only, within the reviewed short-context fixture. No tokenizer.
+    A=list(range(200,328))*3
+    B=list(range(330,458))*3
 
 
 def prompts():
@@ -40,6 +44,14 @@ def load_switch(label, action, name, deployment, key):
         reply=command(label,action+' '+name)
         active.result()
     return reply
+
+
+def micro_cases():
+    yield P[:1],128
+    for batch in (*prompts(),P[:2],P,[A+P[3],P[5]]):
+        yield batch,4
+    for i,p in enumerate(P):
+        yield [p if i%2==0 else A+p],8
 
 
 def parallel(size):
@@ -104,8 +116,10 @@ def main():
     deployment=identity['id']
     initial=status()
     idle(initial,deployment)
-    check(all(x['async_scheduling'] and x['capacity']==8 and x['prefix'] and not x['measure'] and
-              x['plugin'] and x['profile']=='q4-tp2' for x in initial['identity']),'CONFIG')
+    micro=trial.OPERATION=='multi-load'
+    check(micro==trial.V41 and all(x['async_scheduling'] is (not micro) and x['capacity']==8
+              and x['prefix'] is (not micro) and not x['measure'] and x['plugin'] and
+              x['profile']==('v41-tp2-ep2' if micro else 'q4-tp2') for x in initial['identity']),'CONFIG')
     parent=Path(sys.argv[1])
     for i,public in enumerate(REPRESENTATIVES):
         folder=parent/('load-'+str(i))
@@ -115,7 +129,7 @@ def main():
         hashes={p.relative_to(EVIDENCE).as_posix():sha(p) for p in sorted(folder.iterdir()) if p.is_file()}
         activate(EVIDENCE/('load-'+str(i)+'.json'),dict(deployment=deployment,public=public,files=hashes))
     idle(status(),deployment)
-    if trial.OPERATION=='admission-load':
+    if trial.OPERATION in ('admission-load','multi-load'):
         from service_trial21 import revoke
         from dcatpfi_tools.b3_public_names import PUBLIC
         trial.OUT=parent

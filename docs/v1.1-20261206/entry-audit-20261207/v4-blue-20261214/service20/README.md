@@ -2,13 +2,15 @@
 
 本页只索引两款模型的迁移进度。正式验收候选尚未发布。保留 [选择服务主线的决定](decisions.md)、[Qwen4 41 行](q4-41.md)、[V4.1 41 行](v41-41.md) 和 [逐变体目录](catalogue.json)。库行、公开名、实际部署、计算机理、推理效果和资格分别核对。
 
+[dev1507 使用说明](native-dev7.md)与[当前目录](catalogue-dev7.json)对应同一 wheel。[Qwen4 双入口](q4-dev7.json)覆盖 8 行 9 个变体，见[索引读者](qad7-readers.json)、[输出对照](qad7-outputs.json)和[七项验收](gates.json)中的 `contract22`。历史结果不合并到新制品的通过数。归一化与位置按[各自角色](role-review22.md)核对。
+
 [dev1505 使用说明](native-dev5.md)配套[变体目录](catalogue-dev5.json)和[首窗复核](identity21.md)。[开发制品准入与回归范围](admission21.md)保留 dev1504 的规则，以下历史七项实机记录对应 dev1503。新制品和旧制品按实际安装身份分别验收。
 
 [两模型源码审查](source-review21.md)分别列出每个原库行的证据、限制和下一项验证。
 
 ## 当前执行
 
-内部逐批归档。两款模型可独立完成的开发与验证闭环，再以最终候选的总索引和七项证明统一报请。既有试验包、标签、资格和 LATEST 保持原状。见[量化投影内部验收范围](field-batch21.md)、[QSA 双读者审查](qsa-input21.md)、[dev1505 准入记录](q4-dev5.json)及[首窗无扩展对照](qad2-control.json)。清理后多次 token 差异另作配对复核，保留首次预热不一致。
+内部逐批归档。两款模型可独立完成的开发与验证闭环，再以最终候选的总索引和七项证明统一报请。既有试验包、标签、资格和 LATEST 保持原状。见[量化投影内部验收范围](field-batch21.md)、[QSA 双读者审查](qsa-input21.md)、[dev1505 准入记录](q4-dev5.json)及[首窗无扩展对照](qad2-control.json)。清理后多次 token 差异已完成[同序对照](sequence22.md)，保留首次预热不一致。
 
 ## 历史制品 dev1503 的七项验收
 

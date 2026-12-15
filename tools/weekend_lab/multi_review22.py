@@ -156,6 +156,54 @@ def compare(formal,baseline,measure):
                 real_weights=False,field_elf=False,a3_hardware=False,qualification_granted=False)
 
 
+def bind_review(items, measurement, decisions, proof_sha):
+    expected={('v41',item['public']) for item in items}
+    check(len(items)==len(expected)==len(measurement)==len(decisions)
+          and expected==set(decisions)=={('v41',r['public']) for r in measurement},'MANUAL_SET')
+    linked=[]
+    for item in items:
+        name=item['public']
+        decision=decisions['v41',name]
+        fact,=[r for r in measurement if r['public']==name]
+        check(item['row']==fact['row']==int(decision['row']) and
+              decision['evidence_sha256']==proof_sha and
+              item['routes']==sorted(k for k,v in fact['formal'].items() if v),'MANUAL_BINDING')
+        check(not item['calculation_reuse'] and not item['mechanism_reference'],'CROSS_CAPACITY_REUSE')
+        if fact['independent_measurement'] and fact['recovery'] and all(fact['formal'].values()):
+            linked.append(name)
+            item.update(mechanism=decision['level'],mechanism_reference=proof_sha,calculation_reuse=False,
+                        independent_review=decision)
+        else:
+            check(decision['level']=='证据不足','UNPROVEN_MECHANISM')
+    return sorted(linked)
+
+
+def reviewed(formal,baseline,measure,load):
+    from gates_admission21 import evidence
+    from projection_review21 import decisions, CONTRACTS, pinned
+    pinned(ROOT.parent.parent/'fault-contracts-41.json',CONTRACTS)
+    path=ROOT/'v41-multi-dev7.json'
+    table=ROOT/'v41-multi-dev7.tsv'
+    proof=compare(formal,baseline,measure)
+    check(pack(proof)==path.read_bytes(),'MULTI_REPLAY')
+    result=evidence('v41',formal,baseline,load,wheel=CONTRACT_WHEEL)
+    check(result['scope']==proof['product']['scope'] and result['control']==proof['exact_control'],
+          'MIXED_CONTROLS')
+    result['linked']=bind_review(result['records'],proof['rows'],decisions(table),sha(path.read_bytes()))
+    result['independent_measurement']=dict(window=measure,source=path.name,sha256=sha(path.read_bytes()),
+                                          review_sha256=sha(table.read_bytes()))
+    # A fresh, independently reviewed calculation substitutes for historical reuse here.
+    result['reuse']=False
+    result['measured']=len(result['linked'])==len(result['records'])
+    return result
+
+
+def checked_measurements(result):
+    measure=result['independent_measurement']['window']
+    check(result==reviewed(result['window'],result['baseline'],measure,result['load']),'MEASUREMENT_DRIFT')
+    return [measure+'-review.json','v41-multi-dev7.tsv','v41-multi-dev7.json']
+
+
 if __name__=='__main__':
     import sys
     result=compare(*sys.argv[1:])

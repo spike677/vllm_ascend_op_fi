@@ -18,6 +18,7 @@ class Gate(unittest.TestCase):
 
     def test_missing_load_evidence(self):
         self.assertIs(load_result('q4',{},None),False)
+        self.assertIs(load_result('v41',{'profiles':[{'capacity':8}]},None),False)
         self.assertIsNone(load_result('v41',{},None))
 
     def test_current_entry(self):

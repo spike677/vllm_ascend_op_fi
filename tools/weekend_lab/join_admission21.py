@@ -6,7 +6,7 @@ from service_trial21 import WHEEL
 from source_review21 import group_identity, validate_routes
 
 U=O/'service20'
-H='## 当前准入制品 dev1505'
+H='## 历史准入制品 dev1505'
 LABELS={'q4':'Qwen4','v41':'DeepSeek V4.1'}
 
 

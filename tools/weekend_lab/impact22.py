@@ -67,7 +67,7 @@ def add_review(model):
     md=path.with_suffix('.md')
     title='## 蓝区工作范围与现场边界'
     lines=[md.read_text(encoding='utf8').partition(title)[0].rstrip(),'',title,'',
-           '状态取自[逐项复核记录](impact22.tsv)。已验指本次蓝区部署下的双入口、消费和恢复，'
+           '此表为 dev1505 范围快照。状态取自[逐项复核记录](impact22.tsv)。已验指本次蓝区部署下的双入口、消费和恢复，'
            '仍受该制品公共门槛约束。下列数字不授予现场资格。'
            '首错列指本次准入及适配的已关联首错，空项表示没有关联的新记录。历史专项保留在各行 JSON。','',
            '本表均由蓝区跟进。现场独有的事实和核查步骤见[分派复核](dispatch22.md)。'

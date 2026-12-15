@@ -3,10 +3,12 @@ from service_recovery20 import check,check_clean,check_output
 from service_audit20 import validate_wave
 
 
-def boundary(op, action):
+def boundary(op, action, *, prefix=True):
     facts=op['evidence']
     check(facts['stamp']['action']==action and facts['applied']['proof']['resume_allowed']
-          and facts['applied']['proof']['prefix_reset_verified'],'TRANSITION')
+          and facts['applied']['proof']['prefix_reset_verified'] is prefix,'TRANSITION')
+    if not prefix:
+        check(facts['applied']['engine'].get('prefix_reset') is None,'UNEXPECTED_RESET')
     for stage in ('drained','applied'):
         x=facts[stage]['engine']
         check(x['mode']=='wait' and all(x[k] for k in ('paused','admission_closed','exclusive_control',
@@ -38,6 +40,17 @@ def cache_proof(runs,previous):
                 baseline_checked=own or (bool(inherited) and (base[1]['cached'] or 0)>0))
 
 
+def verify_disabled(runs, identity):
+    # Never accept absent cache counters as proof of a successful invalidation.
+    check(len(identity)==2 and {w['rank'] for w in identity}=={0,1} and
+          all(w['profile']=='v41-tp2-ep2' and w['capacity']==8 and w['tp']==w['ep']==[0,1]
+              and w['async_scheduling'] is False and w['prefix'] is False for w in identity),'MICRO_CONFIG')
+    check(len(runs)==3 and all(len(sequence)==3 and
+          all(s['cached'] is None or type(s['cached']) is int and s['cached']==0 for s in sequence)
+          for sequence in runs),'UNEXPECTED_PREFIX_HIT')
+    return dict(enabled=False, hit_tested=False, invalidation_tested=False, mode='disabled_control')
+
+
 def review_load(read,hashes,info):
     session=read('identity')['id']
     image=info['device']['image']
@@ -67,7 +80,9 @@ def review_load(read,hashes,info):
               and closed['evidence']['stamp']['generation']==key['key'][2],'OWNER')
         check(duplicate.get('code')=='SERVICE_ALREADY_ACTIVE','DUPLICATE')
         check_clean(closed,end,persistent)
-        switches=[boundary(opened,'enable'),boundary(closed,'disable')]
+        micro=all(p['profile']=='v41-tp2-ep2' for p in end['identity'])
+        check(end['identity'] and all(p['prefix'] is (not micro) for p in end['identity']),'LOAD_CACHE')
+        switches=[boundary(opened,'enable',prefix=not micro),boundary(closed,'disable',prefix=not micro)]
         cache=[]
         runs=[[],[],[]]
         after=[]
@@ -78,7 +93,7 @@ def review_load(read,hashes,info):
             for items,x in zip(runs,samples):
                 items.append(x)
             after.append(check_output(samples[0],samples[2],end['identity'],image,development=True))
-        proof=cache_proof(runs,previous)
+        proof=verify_disabled(runs,end['identity']) if micro else cache_proof(runs,previous)
         previous=dict(name=name,restored=runs[2])
         for action,expected in (('open',None),('close',key)):
             observed=get(action+'-inflight')
@@ -116,9 +131,12 @@ def review_load(read,hashes,info):
                   not r['final']['first_failure'] and not r['final']['attempts']['failed']
                   for r in closed['ranks']),'CLOSE_REQUEST')
         conditions=dict(under_load=all(i['inflight'] and i['wait']>0 for i in switches),
-                        cache=all(proof[k] for k in ('baseline_checked','active_reset','restored_reset')),
                         intervals=all(v['concurrent'] is not False for v in stats.values()),
                         consumer=all(x['matched'] for v in stats.values() for x in v['ranks']))
+        if micro:
+            conditions['cache_disabled']=proof['mode']=='disabled_control'
+        else:
+            conditions['cache']=all(proof[k] for k in ('baseline_checked','active_reset','restored_reset'))
         summaries.append(dict(public=name,workloads=stats,switches=switches,conditions=conditions,
                               cache=cache,cache_proof=proof,restored=after,duplicate=duplicate.get('code'),audit=True,
                               passed=all(conditions.values())))

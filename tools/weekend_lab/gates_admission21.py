@@ -149,7 +149,7 @@ def load_result(model,run,load):
     if load:
         return stress(load,run)
     # The single-sequence V4.1 sample cannot attest concurrent scheduling.
-    return False if model=='q4' else None
+    return False if model=='q4' or any(p['capacity']>1 for p in run.get('profiles',[])) else None
 
 
 def evidence(model, rev, plain, load, *, wheel=WHEEL):
