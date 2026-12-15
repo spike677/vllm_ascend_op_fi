@@ -12,7 +12,17 @@ def _integers(value):
     return value.detach().cpu().tolist()
 
 
-def locations(swa, spans, cache):
+def causal_band(swa, window):
+    """Only use the reduced reader range for the proven causal, non-rebased MLA path."""
+    require(type(window) is int and window>0 and swa.ori_mask_mode==4
+            and swa.ori_win_left==window-1 and swa.ori_win_right==0
+            and swa.ori_sparse_indices is None and swa.ori_topk_length is None
+            and swa.replay_block_table is None and swa.replay_seq_lens is None,
+            'TEXT_SWA_CAUSAL_BAND')
+    return window-1
+
+
+def locations(swa, spans, cache, *, window, proof):
     """Tie V1 request order to query ranges, absolute positions and original KV pages."""
     n=swa.num_actual_tokens
     count=swa.num_reqs
@@ -21,6 +31,7 @@ def locations(swa, spans, cache):
             and swa.replay_block_table is None and cache.ndim==4
             and cache.dtype==torch.bfloat16 and tuple(cache.shape[1:])==(size,1,512),
             'TEXT_SWA_LAYOUT_OR_REPLAY')
+    left=causal_band(swa,window)
     validate_spans(spans,n)
     require([s.start for s in spans]==[0]+[s.stop for s in spans[:-1]] and spans[-1].stop==n,
             'TEXT_SWA_TOKEN_ORDER')
@@ -45,10 +56,46 @@ def locations(swa, spans, cache):
             page=table[i][block]
             require(0<page<len(cache) and coords[k]==[page,off],'TEXT_SWA_SLOT_MISMATCH')
             require(owned.setdefault(page,(i,block))==(i,block),'TEXT_SWA_SHARED_DESTINATION')
+    # Each new query sees [position - left, position]. The union starts at
+    # the FIRST query, even during chunked prefill. Never exclude a partial page.
+    # A recycled page number may still occur in an older Worker table column.
+    live=[]
+    stale=0
+    witness=None
     for i,row in enumerate(table):
-        for block,page in enumerate(row[:(lengths[i]+size-1)//size]):
+        start=positions[spans[i].start]
+        floor=max(0,start-left)
+        first=floor//size
+        stop=(lengths[i]+size-1)//size
+        require(stop<=len(row),'TEXT_SWA_SHORT_TABLE')
+        pages=row[first:stop]
+        for block,page in enumerate(pages,first):
+            require(0<page<len(cache),'TEXT_SWA_READER_PAGE')
             require(page not in owned or owned[page]==(i,block),'TEXT_SWA_SHARED_READER')
+        require(len(set(pages))==len(pages),'TEXT_SWA_REPEATED_READER')
+        live.append((first,pages))
+        for block,page in enumerate(row[:first]):
+            if page in owned:
+                stale+=1
+                if witness is None:
+                    witness=dict(reader=i,block=block,page=page,end_exclusive=(block+1)*size,
+                                 first_query=start,first_read=floor,writer=list(owned[page]))
+    proof.update(left=left,live=live,stale=stale,witness=witness,lengths=lengths,boundaries=boundaries)
     return coords
+
+
+def check_reader(swa,window,proof,kw):
+    """Check the actual native call, including the live table after the stream join."""
+    left=causal_band(swa,window)
+    require(left==proof['left'] and kw.get('ori_mask_mode')==4 and
+            kw.get('ori_win_left')==left and kw.get('ori_win_right')==0 and
+            kw['ori_sparse_indices'] is None and kw['ori_topk_length'] is None,
+            'TEXT_SWA_MASK_DRIFT')
+    require(_integers(kw['seqused_ori_kv'])==proof['lengths'] and
+            _integers(kw['cu_seqlens_q'])==proof['boundaries'],'TEXT_SWA_RANGE_DRIFT')
+    rows=_integers(kw['ori_block_table'])
+    require(len(rows)==len(proof['live']) and all(row[first:first+len(pages)]==pages
+            for row,(first,pages) in zip(rows,proof['live'])),'TEXT_SWA_TABLE_DRIFT')
 
 
 def operands(full_pair, live_pair, positions, spans, rule):

@@ -14,7 +14,7 @@ from .service_admission import location_identity
 from .service_catalogue import ROTARY
 from .service_prepared_text import TextOperand, valid_delta
 from .service_qsa_input import _digest
-from .service_swa_map import locations, operands
+from .service_swa_map import locations, operands, check_reader
 from .service_v41_text import DSA, MODEL, SOURCES, first_decoder, decoder_heads
 
 ROPE='vllm_ascend.ops.rope_dsv4'
@@ -53,7 +53,8 @@ class SWAReader(TextOperand):
             n=swa.num_actual_tokens
             info=self.frame(n)
             cache=x.cache
-            coords=locations(swa,info[0],cache)
+            proof={}
+            coords=locations(swa,info[0],cache,window=attn.window_size,proof=proof)
             pair=metadata.rope(attn.rotary_emb.layername,n)
             positions=swa.positions[:n]
             co,si,donors=operands(x.tables,pair,positions,info[0],x.spec)
@@ -70,7 +71,7 @@ class SWAReader(TextOperand):
                              overlap=x.impl.multistream_dsv4_dsa_overlap,
                              operand=[_hash(co),_hash(si)],reference=[_hash(t) for t in pair])
             x.pending=dict(phase='prepare',info=info,metrics=delta,swa=swa,shape=n,
-                           original=pair,pair=(co,si),positions=positions,coords=coords)
+                           original=pair,pair=(co,si),positions=positions,coords=coords,proof=proof)
         except Exception as exc:
             self.failure(exc)
         output=base(attn,hidden_states,metadata,metadata_by_prefix)
@@ -144,6 +145,7 @@ class SWAReader(TextOperand):
                     same(kw.get('ori_block_table'),swa.block_table[:count]) and
                     same(kw.get('cu_seqlens_q'),swa.query_start_loc[:count+1]) and
                     same(kw.get('seqused_ori_kv'),swa.seq_lens[:count]),'TEXT_SWA_READER')
+            check_reader(swa,self.live.module.window_size,state['proof'],kw)
             idx=swa.slot_mapping[:n]
             require(idx.cpu().tolist()==state['coords'],'TEXT_SWA_SLOT_DRIFT')
             used=cache[idx[:,0].long(),idx[:,1].long(),0]
@@ -157,7 +159,12 @@ class SWAReader(TextOperand):
         self.live.pending=None
         try:
             require(isinstance(result,tuple) and result[0].shape==q.shape,'TEXT_SWA_MLA_OUTPUT')
+            proof=state['proof']
             self.finish(state['info'],n,result[0],state['metrics'],state.get('source'))
+            self.live.checked_bands+=1
+            self.live.expired_aliases+=proof['stale']
+            if self.live.expired_sample is None:
+                self.live.expired_sample=proof['witness']
         except Exception as exc:
             self.failure(exc)
         return result
@@ -171,6 +178,9 @@ class V41Rotary(SqueezeV1):
         self.dsa=sys.modules[DSA]
         self.cache=memory(module)
         self.tables=table(module)
+        self.checked_bands=0
+        self.expired_aliases=0
+        self.expired_sample=None
         self.path=SWAReader(self)
         require(self.bound(),'TEXT_SWA_REBOUND')
 
@@ -207,7 +217,9 @@ class V41Rotary(SqueezeV1):
         return super().execute(forward,scheduler_output,*args,**kwargs)
 
     def report(self):
-        return dict(super().report(),role=self.spec.role.key,reader=self.spec.role.reader('v41'))
+        return dict(super().report(),role=self.spec.role.key,reader=self.spec.role.reader('v41'),
+                    swa_band=dict(window=self.module.window_size,checked=self.checked_bands,
+                                  expired_aliases=self.expired_aliases,sample=self.expired_sample))
 
 
 def rotary_candidate(runner,identity):

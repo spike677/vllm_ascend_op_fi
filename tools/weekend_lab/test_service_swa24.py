@@ -16,12 +16,43 @@ class PageMap(unittest.TestCase):
         table[0,31:33]=torch.tensor([2,4])
         table[1,0]=6
         self.swa=Obj(num_actual_tokens=4,num_reqs=2,storage_block_size=128,replay_block_table=None,
+                     replay_seq_lens=None,ori_mask_mode=4,ori_win_left=127,ori_win_right=0,
+                     ori_sparse_indices=None,ori_topk_length=None,
                      query_start_loc=torch.tensor([0,3,4]),positions=torch.tensor([4095,4096,4097,7]),
                      seq_lens=torch.tensor([4098,8]),block_table=table,
                      slot_mapping=torch.tensor([[2,127],[4,0],[4,1],[6,7]]))
 
+    def locations(self):
+        self.proof={}
+        return locations(self.swa,self.spans,self.cache,window=128,proof=self.proof)
+
+    def test_stale_column_and_live_partial_page(self):
+        self.swa.block_table[0,30]=6
+        self.locations()
+        self.assertEqual(self.proof['stale'],1)
+        self.assertEqual(self.proof['witness']['first_read'],3968)
+        # Include block 30 when the FIRST query shifts left by one token.
+        self.swa.positions[:3]=torch.tensor([4094,4095,4096])
+        self.swa.seq_lens[0]=4097
+        self.swa.slot_mapping[:3]=torch.tensor([[2,126],[2,127],[4,0]])
+        with self.assertRaisesRegex(ValueError,'SHARED_READER'):
+            self.locations()
+        self.swa.block_table[0,30]=0
+        with self.assertRaisesRegex(ValueError,'READER_PAGE'):
+            self.locations()
+
+    def test_no_mask_inference(self):
+        for key,v in [('ori_win_left',126),('ori_win_right',1),('ori_mask_mode',0),
+                      ('ori_sparse_indices',torch.ones(1)),('ori_topk_length',torch.ones(1)),
+                      ('replay_seq_lens',self.swa.seq_lens)]:
+            with self.subTest(key=key):
+                self.setUp()
+                setattr(self.swa,key,v)
+                with self.assertRaisesRegex(ValueError,'CAUSAL_BAND'):
+                    self.locations()
+
     def test_chunk_decode_cross_block(self):
-        self.assertEqual(locations(self.swa,self.spans,self.cache),self.swa.slot_mapping.tolist())
+        self.assertEqual(self.locations(),self.swa.slot_mapping.tolist())
         cos=torch.arange(4120).remainder(17).reshape(-1,1,1,1).expand(-1,1,1,64).bfloat16()
         sin=-cos
         p=self.swa.positions
@@ -44,10 +75,10 @@ class PageMap(unittest.TestCase):
                 if mismatch=='slot': self.swa.slot_mapping[1,0]=5
                 if mismatch=='position': self.swa.positions[3]=0
                 if mismatch=='order': self.swa.query_start_loc[1]=1
-                if mismatch=='other_reader': self.swa.block_table[0,0]=6
+                if mismatch=='other_reader': self.swa.block_table[0,31]=6
                 if mismatch=='replay': self.swa.replay_block_table=self.swa.block_table
                 if mismatch=='duplicate_destination':
                     self.swa.slot_mapping[3,0]=4
                     self.swa.block_table[1,0]=4
                 with self.assertRaisesRegex(ValueError,'TEXT_SWA'):
-                    locations(self.swa,self.spans,self.cache)
+                    self.locations()

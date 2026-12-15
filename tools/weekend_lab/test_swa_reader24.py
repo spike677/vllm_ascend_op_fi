@@ -25,6 +25,7 @@ class Layer:
         self.ds=Obj(scatter_cache_sk=self.scatter)
         self.cache=torch.zeros(7,128,1,512,dtype=torch.bfloat16)
         self.attn=nn.Module()
+        self.attn.window_size=128
         self.attn.v41_impl=self
         self.attn.packed_cache_ops=None
         self.attn.rotary_emb=Obj(layername='swa')
@@ -33,6 +34,8 @@ class Layer:
         table[0,31:33]=torch.tensor([2,4])
         table[1,0]=6
         self.swa=Obj(num_actual_tokens=4,num_reqs=2,storage_block_size=128,replay_block_table=None,
+                     replay_seq_lens=None,ori_mask_mode=4,ori_win_left=127,ori_win_right=0,
+                     ori_sparse_indices=None,ori_topk_length=None,
                      query_start_loc=torch.tensor([0,3,4]),positions=torch.tensor([4095,4096,4097,7]),
                      seq_lens=torch.tensor([4098,8]),block_table=table,
                      slot_mapping=torch.tensor([[2,127],[4,0],[4,1],[6,7]]))
@@ -67,7 +70,10 @@ class Layer:
         if self.case=='bypass':
             return q
         swa=metadata.swa
-        return self.ops.npu_sparse_flash_mla(q,ori_kv=self.cache if self.case!='copy' else self.cache.clone(),
+        if self.case=='page_drift':
+            swa.block_table[0,31]=3
+        return self.ops.npu_sparse_flash_mla(q,ori_mask_mode=4,ori_win_left=128 if self.case=='mask_drift' else 127,
+            ori_win_right=0,ori_sparse_indices=None,ori_topk_length=None,ori_kv=self.cache if self.case!='copy' else self.cache.clone(),
             cmp_ratio=0,layout_kv='PA_BBND',ori_block_table=swa.block_table,cu_seqlens_q=swa.query_start_loc,
             seqused_ori_kv=swa.seq_lens)[0]
 
@@ -116,6 +122,18 @@ class SWAChain(unittest.TestCase):
             self.assertEqual(self.live.report()['attempts']['hits'],0)
             self.assertEqual(self.live.report()['attempts']['failed'],i)
         self.assertEqual(self.layer.rotated,3)
+
+    def test_live_call_band(self):
+        self.layer.swa.block_table[0,30]=6
+        self.r.execute_model(self.p)
+        proof=self.live.report()['swa_band']
+        self.assertEqual((proof['checked'],proof['expired_aliases']),(1,1))
+        self.assertEqual(proof['sample']['writer'],[1,0])
+        for k in ('mask_drift','page_drift'):
+            self.layer.case=k
+            self.r.execute_model(self.p)
+        self.assertEqual(self.live.report()['swa_band']['checked'],1)
+        self.assertEqual(self.live.report()['attempts']['failed'],2)
 
     def test_no_mla_replay(self):
         self.layer.case='error'
