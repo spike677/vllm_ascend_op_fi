@@ -353,6 +353,36 @@ def build(model):
     record=dict(model=model,counts=counts,injection_rows=hits,rows=rows,qualification_granted=False)
     from mechanism18 import apply_review,render
     metrics=apply_review(model,rows,[] if q else cases)
+    delivery=OUT/'field18'/'release.json'
+    if delivery.is_file():
+        from v4_1214 import sha
+        published=json.loads(delivery.read_bytes())
+        if published.get('schema')!='yellow-field-18' or published['qualification_granted']:
+            raise ValueError('FIELD_RELEASE')
+        bundle=published['models'][model]
+        if sha((delivery.parent/bundle['zip']).read_bytes())!=bundle['zip_sha256']:
+            raise ValueError('ZIP_DRIFT')
+        receipts={}
+        for entry in bundle['windows']:
+            p=OUT/'review18'/entry['review']
+            if sha(p.read_bytes())!=entry['review_sha256']:raise ValueError('REVIEW_DRIFT')
+            meta=json.loads(p.read_bytes())
+            if not meta['closed'] or meta['zip_sha256']!=bundle['zip_sha256']:raise ValueError('WRONG_SESSION')
+            for k,x in meta['rows'].items():
+                if int(k) in receipts or x['version']!=bundle['versions'][k] or not x['observed']:raise ValueError('ROW')
+                receipts[int(k)]=dict(source=entry['review'],version=x['version'],route=x['route'],provisional=x['provisional'],
+                        profile=meta['profile'],site=x['site'],scope=bundle['blue_scope'],
+                        token_change=bool(x['phases']['inject']['changed']),restored_tokens=x['phases']['inject']['restored_tokens'])
+        if sorted(receipts)!=bundle['packaged']:raise ValueError('UNPROVEN_PACKAGE')
+        metrics['yellow_executable']=sorted(receipts)
+        record['field_tag']=bundle['tag']
+        for r in rows:
+            i=r['row']
+            r['field_validation']=receipts.get(i)
+            r['yellow']=bundle['tag']+(' 暂定' if receipts[i]['provisional'] else ' 可执行') if i in receipts else '仅发现，未入包'
+        metrics['field_provisional']=[i for i in metrics['yellow_executable'] if receipts[i]['provisional']]
+        metrics['field_token_changed']=[i for i in metrics['yellow_executable'] if receipts[i]['token_change']]
+        metrics['field_token_restored']=[i for i in metrics['yellow_executable'] if receipts[i]['restored_tokens']]
     record['disposition_counts']=counts
     for row in rows:
         if row['injection_proven']:row['conclusion']=row['mechanism']

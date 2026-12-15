@@ -315,6 +315,17 @@ def render(doc):
         if p and p.get('control'):link+=' [对照]('+p['control']+')'
         if p and p.get('quantized_control'):link+=' [量化对照]('+p['quantized_control']+')'
         lines.append(row(r['row'],c['modified'],c['timing'],c['consumer'],c['difference'],link))
+    if doc.get('field_tag'):
+        lines+=['','## 验证包实跑','',
+             '本次包内驱动在蓝区 A2 执行。上表汇总历次已核对证据，下表单列本包本次请求。未标为入包的行只发现。黄区三个组合尚无现场回执。','',
+             '|行|验证包|配置|蓝区选点|执行路线|生成 token 变化|清理后 token 恢复|本轮回执|','|---|---|---|---|---|---|---|---|']
+        for r in rows:
+            f=r.get('field_validation')
+            if f:
+                lines.append(row(r['row'],r['yellow'],f['profile'],f['site'],f['route'],
+                          '有' if f['token_change'] else '无','是' if f['restored_tokens'] else '需复核',
+                          '[回执](review18/'+f['source']+')'))
+            else:lines.append(row(r['row'],r['yellow'],'—','—','—','—','—','—'))
     return lines
 
 if __name__=='__main__':
