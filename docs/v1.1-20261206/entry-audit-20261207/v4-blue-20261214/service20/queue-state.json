@@ -7,30 +7,22 @@
     "plainvm1",
     "vm1",
     "vme1",
-    "qread2",
-    "vme7",
-    "vml7"
+    "qread2"
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": {
-    "name": "vm7",
-    "manual": true,
-    "scope": "dev1507 V4.1 A2 TP2/EP2 容量 8 小样，9 变体双入口、独立调度证据与重开",
-    "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
-    "guard": 1797337577.360597
-  },
+  "current_window": null,
   "last_window": {
-    "name": "plainvm7",
+    "name": "vml7b",
     "manual": true,
-    "scope": "DeepSeek V4.1 A2 TP2/EP2 容量 8 无插件原生对照，不执行故障注入",
-    "wheel": null,
-    "guard": 1797337336.6644797,
-    "archive": "659eec05b09729ab8c4656c3971b55ac6e1737b501583260b6541eeaa388bd98",
+    "scope": "dev1507 原制品、相同输入重试 V4.1 容量 8 带载，首窗因端口冲突未启动容器",
+    "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+    "guard": 1797338402.760664,
+    "archive": "3e1e10876ec468f8b556ce3e488b6a97d4a6d8fb1167a60c2aa3a958f39f8b46",
     "release": {
-      "elapsed": 179.14273580699228,
+      "elapsed": 255.6759367219638,
       "exit": 0,
-      "reason": "plain",
+      "reason": "completed",
       "removed": true
     },
     "guard_ended": true,
@@ -38,10 +30,18 @@
       2,
       5
     ],
-    "injection": false,
+    "injection": true,
     "capacity": 8,
-    "trial": false,
-    "plugin": false
+    "representatives": 3,
+    "under_load": true,
+    "actual_maxima": [
+      1,
+      2,
+      8
+    ],
+    "cache": false,
+    "async_scheduling": false,
+    "restored": 9
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -345,6 +345,96 @@
       "variants": 8,
       "capacity": 1,
       "off_token_drift": 0
+    },
+    {
+      "name": "plainvm7",
+      "manual": true,
+      "scope": "DeepSeek V4.1 A2 TP2/EP2 容量 8 无插件原生对照，不执行故障注入",
+      "wheel": null,
+      "guard": 1797337336.6644797,
+      "archive": "659eec05b09729ab8c4656c3971b55ac6e1737b501583260b6541eeaa388bd98",
+      "release": {
+        "elapsed": 179.14273580699228,
+        "exit": 0,
+        "reason": "plain",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": false,
+      "capacity": 8,
+      "trial": false,
+      "plugin": false
+    },
+    {
+      "name": "vm7",
+      "manual": true,
+      "scope": "dev1507 V4.1 A2 TP2/EP2 容量 8 小样，9 变体双入口、独立调度证据与重开",
+      "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+      "guard": 1797337577.360597,
+      "archive": "a258e10a5a0d658c38e151abac96486dfea7653d9bc9f27bd04d4f56a8c6aa3d",
+      "release": {
+        "elapsed": 255.2810641110409,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true,
+      "verified": 19,
+      "variants": 9,
+      "capacity": 8,
+      "off_token_drift": 0,
+      "extra_measurement": false
+    },
+    {
+      "name": "vme7",
+      "manual": true,
+      "scope": "dev1507 V4.1 A2 TP2/EP2 容量 8 小样，独立诊断 9 变体，同题测量与恢复",
+      "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+      "guard": 1797337900.524978,
+      "archive": "b50597e496f36a86e6c6301e864db0d86e6657ae35b5b02b605b0796e530be76",
+      "release": {
+        "elapsed": 224.63119740097318,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true,
+      "verified": 9,
+      "variants": 9,
+      "capacity": 8,
+      "off_token_drift": 0,
+      "extra_measurement": true
+    },
+    {
+      "name": "vml7",
+      "manual": true,
+      "scope": "dev1507 V4.1 A2 容量 8 小样，3 个代表带载切换及真实同批，同步调度、前缀缓存关闭",
+      "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+      "guard": 1797338184.1115289,
+      "injection": false,
+      "container_started": false,
+      "failed_precondition": "127.0.0.1:19731 EADDRINUSE",
+      "archive": "90fc22d5460740bd9c8dd7e174ee07c44b2381610ff229aa6679b7d1f44ed916",
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "release": null
     }
   ],
   "preflight_refusals": [
@@ -358,7 +448,10 @@
     }
   ],
   "held_inputs": {
-    "qread2": "保留预检与同一 wheel，qread3 加入首轮许可前的只读等节奏对照，避免重复加载。"
+    "qread2": "保留预检与同一 wheel，qread3 加入首轮许可前的只读等节奏对照，避免重复加载。",
+    "plainvm1": "只保留历史预检。dev1507 在独立目录完成容量 8 验证，不重新执行该输入。",
+    "vm1": "只保留历史预检。dev1507 在独立目录完成容量 8 验证，不重新执行该输入。",
+    "vme1": "只保留历史预检。dev1507 在独立目录完成容量 8 验证，不重新执行该输入。"
   },
   "contract_review": {
     "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
@@ -386,5 +479,23 @@
     "receipts": "sequence22.json",
     "sha256": "1c611105fb55817b5760ffabeb1d638a2c6376ad2a2163a6829d36845fd28915",
     "exact_control_overridden": false
+  },
+  "retry_precheck": {
+    "name": "vml7b",
+    "reason": "EADDRINUSE prior to container start",
+    "same_inputs_as": "vml7",
+    "sha256": "7830612d1802f06014e1d49b27426e47f002b93d2384abcaf74fee486db77138",
+    "files": 19
+  },
+  "next_manual_review": {
+    "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+    "rows": [
+      18,
+      30,
+      6,
+      22
+    ],
+    "stage": "installed_cpu_and_preflight",
+    "scheduled": false
   }
 }

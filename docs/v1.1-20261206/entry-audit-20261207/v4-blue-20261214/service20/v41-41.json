@@ -98,6 +98,40 @@
         "reopen": 1
       },
       "window": "vad7"
+    },
+    {
+      "build": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+      "capacity": 8,
+      "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+      "limits": {},
+      "mechanism_counts": {
+        "原机理一致": 5,
+        "效果代理": 1,
+        "部分机理一致": 3
+      },
+      "model": "v41",
+      "off_token_delta": 0,
+      "qualification_granted": false,
+      "recovered": 9,
+      "routes": [
+        19,
+        19
+      ],
+      "rows": {
+        "cfe": 8,
+        "dcat": 8,
+        "reopen": 1
+      },
+      "source": "v41-multi-dev7-reviewed.json",
+      "source_sha256": "6123d96b5a0210f256e1565b7cf5bfb341376b8b4ae51d0724e58e1c478bf892",
+      "text_change_rows": [],
+      "token_change_rows": [],
+      "variants": {
+        "cfe": 9,
+        "dcat": 9,
+        "reopen": 1
+      },
+      "window": "vm7"
     }
   ],
   "rows": [
@@ -308,6 +342,29 @@
           "text_changed": false,
           "token_changed": false,
           "window": "vad7"
+        },
+        {
+          "capacity": 8,
+          "consumer": "npu_quant_matmul",
+          "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "部分机理一致",
+          "model": "v41",
+          "public": "weight.requant_bias",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "940b38dfef740b87e11fa02ae4e815e30de0415d5cc758274af6c4bbf3683f13",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 2,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-multi-dev7-reviewed.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vm7"
         }
       ],
       "criteria": {
@@ -1877,6 +1934,29 @@
           "text_changed": false,
           "token_changed": false,
           "window": "vad7"
+        },
+        {
+          "capacity": 8,
+          "consumer": "npu_quant_matmul",
+          "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "原机理一致",
+          "model": "v41",
+          "public": "quant.saturation",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "940b38dfef740b87e11fa02ae4e815e30de0415d5cc758274af6c4bbf3683f13",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 9,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-multi-dev7-reviewed.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vm7"
         }
       ],
       "criteria": {
@@ -3013,6 +3093,53 @@
           "text_changed": false,
           "token_changed": false,
           "window": "vad7"
+        },
+        {
+          "capacity": 8,
+          "consumer": "npu_quant_matmul",
+          "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "原机理一致",
+          "model": "v41",
+          "public": "quant.batch_scale_crowding",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "940b38dfef740b87e11fa02ae4e815e30de0415d5cc758274af6c4bbf3683f13",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 10,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-multi-dev7-reviewed.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vm7"
+        },
+        {
+          "capacity": 8,
+          "consumer": "npu_quant_matmul",
+          "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "原机理一致",
+          "model": "v41",
+          "public": "quant.scale_overestimate",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "940b38dfef740b87e11fa02ae4e815e30de0415d5cc758274af6c4bbf3683f13",
+          "routes": [
+            "cfe",
+            "dcat",
+            "reopen"
+          ],
+          "row": 10,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-multi-dev7-reviewed.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vm7"
         }
       ],
       "criteria": {
@@ -4198,6 +4325,29 @@
           "text_changed": false,
           "token_changed": false,
           "window": "vad7"
+        },
+        {
+          "capacity": 8,
+          "consumer": "npu_quant_matmul",
+          "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "部分机理一致",
+          "model": "v41",
+          "public": "quant.activation_requant",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "940b38dfef740b87e11fa02ae4e815e30de0415d5cc758274af6c4bbf3683f13",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 11,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-multi-dev7-reviewed.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vm7"
         }
       ],
       "criteria": {
@@ -5974,6 +6124,29 @@
           "text_changed": false,
           "token_changed": false,
           "window": "vad7"
+        },
+        {
+          "capacity": 8,
+          "consumer": "npu_quant_matmul",
+          "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "原机理一致",
+          "model": "v41",
+          "public": "projection.input_buffer_swap",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "940b38dfef740b87e11fa02ae4e815e30de0415d5cc758274af6c4bbf3683f13",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 20,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-multi-dev7-reviewed.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vm7"
         }
       ],
       "criteria": {
@@ -7025,6 +7198,29 @@
           "text_changed": false,
           "token_changed": false,
           "window": "vad7"
+        },
+        {
+          "capacity": 8,
+          "consumer": "npu_quant_matmul",
+          "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "原机理一致",
+          "model": "v41",
+          "public": "weight.scale_corruption",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "940b38dfef740b87e11fa02ae4e815e30de0415d5cc758274af6c4bbf3683f13",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 21,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-multi-dev7-reviewed.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vm7"
         }
       ],
       "criteria": {
@@ -8976,6 +9172,29 @@
           "text_changed": false,
           "token_changed": false,
           "window": "vad7"
+        },
+        {
+          "capacity": 8,
+          "consumer": "npu_quant_matmul",
+          "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "效果代理",
+          "model": "v41",
+          "public": "quant.scale_transfer_corruption",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "940b38dfef740b87e11fa02ae4e815e30de0415d5cc758274af6c4bbf3683f13",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 31,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-multi-dev7-reviewed.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vm7"
         }
       ],
       "criteria": {
@@ -10334,6 +10553,29 @@
           "text_changed": false,
           "token_changed": false,
           "window": "vad7"
+        },
+        {
+          "capacity": 8,
+          "consumer": "npu_quant_matmul",
+          "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "部分机理一致",
+          "model": "v41",
+          "public": "quant.rounding_bias",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "940b38dfef740b87e11fa02ae4e815e30de0415d5cc758274af6c4bbf3683f13",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 37,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-multi-dev7-reviewed.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vm7"
         }
       ],
       "criteria": {
