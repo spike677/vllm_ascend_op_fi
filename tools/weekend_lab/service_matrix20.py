@@ -1,0 +1,164 @@
+"""Join B.3, two frozen field baselines, installed contracts and per-window evidence."""
+from collections import Counter
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+from field_baseline19 import review_fact, LEVELS
+from q4_preflight19 import O, D, sha, read, check
+from q4_compare19 import pack
+ROOT=D.parents[1]
+sys.path.insert(0,str(ROOT))
+from dcatpfi_tools.b3_public_names import PUBLIC
+from fault_injection.b3.catalogue import LIBRARY
+from fault_injection.b3.generic_catalogue import MODES
+from fault_injection.b3.service_catalogue import CONTRACTS,describe
+from fault_injection.b3.service_profiles import Q4,V41
+
+OUT=O/'service20'
+GRADES={v:k for k,v in LEVELS.items()}
+
+
+def catalog(build,folder):
+    generic={'generic.'+k+'.'+v for k,modes in MODES.items() for v in modes}
+    internal=[i for v in PUBLIC.values() for i in v['internal_names']]
+    check(len(internal)==len(set(internal))==len(LIBRARY)+len(generic) and
+          set(internal)==set(LIBRARY)|generic,'INTERNAL_ROUTES')
+    check(len(PUBLIC)==65 and len(LIBRARY)==47 and len(generic)==20,'B3_COUNT')
+    with ZipFile(folder/build['wheel']) as z:
+        for part in ('fault_injection/b3/catalogue','fault_injection/b3/generic_catalogue',
+                     'fault_injection/b3/service_catalogue','fault_injection/b3/service_profiles',
+                     'dcatpfi_tools/b3_public_names'):
+            check(z.read(part+'.py')==(ROOT/(part+'.py')).read_bytes(),'CATALOGUE_SOURCE')
+        projection={name:sha(z.read(name)) for name in z.namelist()
+                    if name.endswith('.py') and (name.startswith(('fault_injection/b3/service_',
+                       'fault_injection/b3/quant_squeeze','dcatpfi_tools/service_')) or
+                       name.endswith(('physical_storage_witness.py','primitives.py','storage.py')))}
+    variants={}
+    for name,v in PUBLIC.items():
+        source=v['internal_name']
+        check(source in v['internal_names'],'MISSING_CANONICAL')
+        item=dict(source=source,sources=v['internal_names'],source_rows=v['source_rows'],
+                  legacy=[LIBRARY.get(n,dict(handler='generic',name=n)) for n in v['internal_names']])
+        if source in CONTRACTS:
+            selected=describe(source)
+            selected.pop('scope')
+            item.update(semantic=selected,profiles={'q4':Q4.__dict__,'v41':V41.__dict__},
+                        implementation=build['sha256'],status='development',qualification_granted=False)
+        else:
+            item.update(status='legacy-frozen',version='B.3',reason='未迁入本批，不输出到服务 CFE')
+        variants[name]=item
+    check({v['source'] for v in variants.values() if 'semantic' in v}==set(CONTRACTS),'SERVICE_NAMES')
+    (OUT/'catalogue.json').write_bytes(pack(dict(public=variants,installed_files=projection,build=build['sha256'])))
+    return variants
+
+
+def judgment(spec,test):
+    # Only exact-contract observations with independent per-rank metrics can enter.
+    records=[v for v in test['evidence'] if v['passed'] and v['semantic']==spec['semantic_version']
+             and v['primitive']==spec['mode'] and v['adapter']==spec['adapter_version']
+             and v['row']==spec['row'] and v['consumer']==spec['consumer']
+             and v['recovered'] and v['audit'] and v['ranks'] and all(r['metrics'] for r in v['ranks'])]
+    if not records:
+        return dict(level='证据不足',effect='未核实',basis='本版缺少同一契约的完整写读及恢复证明')
+    label='原机理一致'
+    reason=spec['relation']+'。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。'
+    if spec['mode']=='requant_scale':
+        label='部分机理一致'
+        reason+='人工放大尺度，证明正常值分辨率损失，未证明原输入有极端离群值。'
+    elif spec['mode']=='shared_int8':
+        reason+='同批共享有效值最大尺度，实测正常码合并。原始具体离群样本及历史软件缺陷另待证。'
+    elif spec['mode']=='saturation':
+        label='部分机理一致'
+        reason+='借缩小尺度制造截断，未验证稀疏离群分布。'
+    elif spec['mode']=='floor_fixed':
+        reason+='只验证原尺度的 floor 变体，负数与 trunc 已分开。'
+    return dict(level=label,basis=reason,historical_reproduction=False,
+                evidence=sorted({v['file'] for v in records}),complete_logits_comparison=False,
+                effect='回答变化' if any(v['changed_text'] for v in records) else
+                       'token 变化' if any(v['changed_tokens'] for v in records) else '内部偏差')
+
+
+def table(m,variants,build):
+    prior = read(O/'upgrade19'/(m+'-baseline.json'))
+    check(sha((O/'field18'/prior['name']).read_bytes())==prior['sha256'],'BASELINE')
+    facts=read(O/('active41-'+m+'.json'))['rows']
+    lines=['# '+('Qwen4' if m=='q4' else 'DeepSeek V4.1')+' · 41 行复核','',
+           '开发证据来自 '+prior['tag']+' 对应的现场验证驱动和蓝区实测。机理和效果均绑定原版本。'
+           '主线列对应已安装的开发制品和专用启动器。用户原生启动入口、真实 ELF、A3 设备和闭源路径待验证。'
+           '逐行原文、时机、消费者、差异及 SHA 见 [JSON]('+m+'-41.json)。','',
+           '|库行|旧包注入|旧包机理|范围|旧包效果|主线接线|开发制品 dcat 与 CFE 契约|本版机理及效果|配置及现场|',
+           '|---:|---|---|---|---|---|---|---|---|']
+    results=[]
+    for i,(old,a) in enumerate(zip(prior['rows'],facts),1):
+        check(a['row']==old['row']==i,'ORDER')
+        receipt=review_fact(m,a,a.get('field_validation'),old['version'],prior['sha256'])
+        grade=GRADES.get(receipt['grade'] if receipt else None,'证据不足')
+        scope='A2 TP2 真实权重' if m=='q4' else 'A2 TP2 EP2 小样'
+        status='已验证' if receipt else ('旧包待核' if old['version'] else '未入包')
+        calc=a['calculation']
+        items=[]
+        for public,v in variants.items():
+            if v.get('semantic',{}).get('row')!=i:continue
+            spec=v['semantic']
+            role=v['profiles'][m]
+            test=service_result(m,public,build)
+            items.append(dict(public=public,contract=spec,role=role,implementation=v['implementation'],
+                              evidence=test,mechanism=judgment(spec,test),native_serve=None,
+                              registration=False,site='待现场',reuse=False,
+                              reason='目标、合同或生命周期变化，独立取证'))
+        changed='E'+str(receipt['effect']) if receipt else '—'
+        same=[v['public'] for v in items]
+        result=' / '.join(v['evidence']['status'] for v in items) or '未测'
+        finding=' / '.join(v['mechanism']['level']+' · '+v['mechanism']['effect'] for v in items) or '—'
+        reason=old['excluded'] or calc.get('difference') or a['gap']
+        if not items and old['experimental_entry']:reason='下一迁移批次。'+(reason or '')
+        results.append(dict(row=i,original=old['original'],requirement=calc['requirement'],
+                   criteria=calc['criteria'],change=calc['modified'],timing=calc['timing'],
+                   consumer=calc['consumer'],difference=calc['difference'],legacy_version=old['version'],
+                   legacy_receipt=receipt,legacy_injection=status,mechanism=grade,effect=changed,
+                   historical_reproduction=False,verification=old['blue_scope'],reason=reason,
+                   original_entry=old['stages'],deployment=old['validation_profile'],
+                   original_recovery=old['recovery'],checks=old['checks'],product=items,
+                   development_injection=a['injection_proven'],development_recovery=a['recovery_proven'],
+                   field_validation=None,qualification_granted=False))
+        config=('双卡测试配置' if m=='q4' else '单序列小样') if items else '—'
+        lines.append(f"|{i}|{status}|{grade}|{scope if receipt else '—'}|{changed}|"
+                     +('、'.join(same) or '待迁移' if old['experimental_entry'] or same else '—')+
+                     f'|{result}|{finding}|{config}，现场待核|')
+    check(len(results)==41,'ROWS')
+    (OUT/(m+'-41.md')).write_bytes(('\n'.join(lines)+'\n').encode())
+    (OUT/(m+'-41.json')).write_bytes(pack(dict(source=prior['sha256'],tag=prior['tag'],rows=results)))
+    print(m,Counter(x['mechanism'] for x in results if x['legacy_receipt']))
+
+
+def service_result(model,public,build):
+    records=[]
+    for path in sorted(OUT.glob('*-review.json')):
+        doc=read(path)
+        if not doc.get('profiles') or doc['build']['sha256']!=build['sha256']:continue
+        if doc['profiles'][0].get('profile','').split('-')[0]!=model:continue
+        for item in doc.get('validated',[]):
+            if item['public']==public and item['mode'] in ('dcat','cfe'):
+                records.append(dict(file=path.name,sha256=sha(path.read_bytes()),**item))
+    modes={r['mode'] for r in records if r['passed']}
+    if 'dcat' in modes:
+        status='已通过' if 'cfe' in modes else 'dcat 通过，CFE 待核'
+    elif records:status='未通过或待补证'
+    else:status='待实测'
+    if model=='v41' and public=='quant.batch_scale_crowding' and not modes:
+        status='单序列未合批'
+    return dict(status=status,evidence=records,real_elf=False)
+
+
+def main(folder):
+    build=read(folder/'build.json')
+    check(sha((folder/build['wheel']).read_bytes())==build['sha256'],'WHEEL')
+    variants=catalog(build,folder)
+    for m in ('q4','v41'):
+        table(m,variants,build)
+
+
+if __name__=='__main__':
+    main(Path(sys.argv[1]))

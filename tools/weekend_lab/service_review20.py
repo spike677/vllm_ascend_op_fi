@@ -108,14 +108,9 @@ def review(rev):
     def read(name):return json.loads(data['device/'+name+'.json'])
     if rev=='r4':
         info['concurrency']=concurrent(read,data,hashes)
-    if 'device/catalogue.json' in data:
-        listing=read('catalogue')
-        info['profiles']=[{k:r.get(k) for k in ('rank','ep','tp','capacity','prefix','async_scheduling','eager')}
-                          for r in listing['identity']]
-        check(all(r['software']['sha256']==info['installed']['sha256'] for r in listing['identity']),
-              'INSTALLATION')
-    if 'device/assessment.json' in data and 'items' in read('assessment'):
-        info['items']=read('assessment')['items']
+    if 'device/initial.json' in data or 'device/catalogue.json' in data:
+        from service_audit20 import validate_archive
+        validate_archive(data,read,hashes,info)
     if 'device/trial.log' in data and info['device']['result']!='FINISHED':
         info['failure']=data['device/trial.log'].decode('utf8','replace').splitlines()[-1][:145]
     (OUTPUT/(rev+'-review.json')).write_bytes(pack(info))

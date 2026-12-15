@@ -1,3 +1,5 @@
+> 2026-12-15 当前的 Qwen4 和 DeepSeek V4.1 入口见[交付索引](docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/README.md)。以下为历史版本记录。
+
 > 2026-12-01：[Qwen3.8 三个推理异常案例：双 rank、全模型 mix 统计](experiments/qwen38_demo_cases_20261201/QWEN38_THREE_FAULT_CASES.md)。C1/C2 采首两步；C3 保留原八请求批次，采至目标异常步。A2 BLUE_COMBINATION 实验；产品 4 token 与研究 alias 512 token 分开记录，不授予 A3 资格。
 
 > 2026-11-30：新增公共 31/34 的开发与 Qwen3.8 TP2 实机证据见 [机制说明](docs/worker_core_v1/rows31_34_20261130.md) 和 [组合验收记录](docs/worker_core_v1/rows31_34_qwen38_20261130.md)。逐配置报告通过与未通过项，不授予 A3 或普通产品部署资格；既有冻结发行物不变。

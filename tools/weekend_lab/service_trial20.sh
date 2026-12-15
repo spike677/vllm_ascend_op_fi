@@ -9,11 +9,11 @@ export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 export LD_LIBRARY_PATH=/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64/common:"$LD_LIBRARY_PATH"
 export DCAT_SERVICE_MEASURE=isolated
 case "$2" in
-  q4) export DCAT_SERVICE_PROFILE=q4-tp2 ;;
-  v41) export DCAT_SERVICE_PROFILE=v41-tp2-ep2 VLLM_USE_V2_MODEL_RUNNER=0 ;;
+  q4) port=19729; export DCAT_SERVICE_PROFILE=q4-tp2 ;;
+  v41) port=19731; export DCAT_SERVICE_PROFILE=v41-tp2-ep2 VLLM_USE_V2_MODEL_RUNNER=0 ;;
   *) exit 2 ;;
 esac
-export DCAT_B3_URL=http://127.0.0.1:19729 DCAT_B3_OPERATIONS=/evidence/ops
+export DCAT_B3_URL=http://127.0.0.1:$port DCAT_B3_OPERATIONS=/evidence/ops
 export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
 cd /tmp
 python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl

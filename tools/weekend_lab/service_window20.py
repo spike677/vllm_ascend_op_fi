@@ -61,7 +61,7 @@ def run(device, inputs):
             require(all('No running processes found in NPU %s'%i in before for i in (2, 5)), 'BUSY')
             state['scan'] = preflight(out)
             with socket.socket() as sock:
-                sock.bind(('127.0.0.1', 19729))
+                sock.bind(('127.0.0.1', 19731 if is_v41 else 19729))
         args = cmd(device, out)
         require(args[-2] == '/trial/d032_trial19.sh', 'CONTAINER_TEMPLATE')
         args[-2] = '/trial/service_trial20.sh'

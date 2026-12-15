@@ -6,14 +6,16 @@ import shutil
 import subprocess as sp
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 OUT = Path('/evidence')
 BASE = os.environ['DCAT_B3_URL']
+PORT = str(urllib.parse.urlsplit(BASE).port)
 SAMPLE = json.loads(Path('/trial/prompts.json').read_bytes())
 B8 = 'quant.batch_scale_crowding'
 GAIN = 'quant.scale_overestimate'
-ARGS = ['--model', '/model', '--served-model-name', 'acceptance', '--host', '127.0.0.1', '--port', '19729',
+ARGS = ['--model', '/model', '--served-model-name', 'acceptance', '--host', '127.0.0.1', '--port', PORT,
         '--tensor-parallel-size', '2', '--distributed-executor-backend', 'mp', '--dtype', 'bfloat16',
         '--quantization', 'ascend', '--enforce-eager', '--enable-prefix-caching', '--async-scheduling',
         '--enable-prompt-tokens-details', '--max-model-len', '8192', '--max-num-seqs', '8',
@@ -24,7 +26,7 @@ ARGS = ['--model', '/model', '--served-model-name', 'acceptance', '--host', '127
 
 V41 = os.environ['DCAT_SERVICE_PROFILE'] == 'v41-tp2-ep2'
 if V41:
-    ARGS = ['--model', '/model', '--served-model-name', 'micro41', '--host', '127.0.0.1', '--port', '19729',
+    ARGS = ['--model', '/model', '--served-model-name', 'micro41', '--host', '127.0.0.1', '--port', PORT,
             '--tensor-parallel-size', '2', '--enable-expert-parallel', '--distributed-executor-backend', 'mp',
             '--dtype', 'bfloat16', '--load-format', 'dummy', '--skip-tokenizer-init', '--quantization', 'ascend',
             '--language-model-only', '--enforce-eager', '--no-enable-prefix-caching', '--no-async-scheduling',
