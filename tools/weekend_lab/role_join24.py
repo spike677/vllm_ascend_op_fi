@@ -9,7 +9,7 @@ from q4_compare19 import pack
 from q4_preflight19 import check, sha, read
 from service_review20 import OUTPUT, read_archive
 from service_audit20 import validate_archive
-from service_trial21 import ROLE_WHEEL
+from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL
 
 
 def load(tag,measure):
@@ -19,7 +19,7 @@ def load(tag,measure):
     info=read(OUTPUT/(tag+'-review.json'))
     scope=read(OUTPUT/(tag+'-scope.json'))
     check(proof['archive']==info['archive'] and proof['guard_ended'] and
-          info['build']['sha256']==scope['artifact']==ROLE_WHEEL and
+          info['build']['sha256']==scope['artifact'] in ROLE_BUILDS and
           info['listener']['measure']==scope['measures_enabled']==measure and
           info['release']['removed'] and info['release']['exit']==0 and
           info['no_process_after']==[2,5] and not info['qualification_granted'],'PROFILE')
@@ -52,6 +52,10 @@ def load(tag,measure):
             text_change=row['changed_text'],off_change=row['off_token_difference'],recovery=row['recovery_result'],
             audit=row['audit'],proof=hashes['device/'+folder+'result.json'],
             query=hashes['device/'+folder+'query-3.json'])
+        if scope['artifact']==SWA_WHEEL:
+            from role_review24 import checked_band
+            item['routes'][row['mode']]['band']={str(v['rank']):checked_band(v['value']['report'])
+                                                  for v in view['ranks']}
         if measure:
             item['sample_by_rank']={str(x['rank']):x['metrics'] for x in row['ranks']}
             check(all(item['sample_by_rank'].values()),'MISSING_WITNESS')
@@ -92,6 +96,50 @@ def expected_environment(env, extra):
     return expected
 
 
+def compare_rotary_capacity(row,other,env,archive,source):
+    # Only a reviewed pair of boots may correlate SWA observations. No change to
+    # the runtime discovery, page/offset checks, grants, or deployment identity.
+    check(env['wheel'] in ROLE_BUILDS,'SWA_ARTIFACT')
+    review=read(OUTPUT/('swa-pool24.json' if env['wheel']==ROLE_WHEEL else 'swa-pool28.json'))
+    found=[x for x in review['pairs'] if x['formal_archive']==archive
+             and x['measurement_archive']==source]
+    check(len(found)==1,'BINDING_DRIFT')
+    record=found[0]
+    recipe=row['recipe']
+    check(env['wheel']==review['wheel'] in ROLE_BUILDS and env['image']==review['image']
+          and recipe['name']==record['source'] and recipe['consumer']=='npu_sparse_flash_mla'
+          and recipe['adapter_version']=='rotary.1' and recipe['scope']=='language_model.model.layers.0.self_attn'
+          and not record['transfer_physical_slots'] and not record['qualification_granted'],'SWA_SCOPE')
+    left,right=row['dispatch'],other['dispatch']
+    check(left.keys()==right.keys()==other['sample_by_rank'].keys()=={'0','1'},'SWA_RANKS')
+    check(len(env['workers'])==2 and all(
+            w['runtime']['max_model_len']==w['runtime']['max_batched_tokens']==record['limit']
+            and w['runtime']['capacity']==8 and w['runtime']['runner']=='v1'
+            and not any(w['runtime'][k] for k in ('prefix','external_kv','speculative','asynchronous'))
+            for w in env['workers']),'SWA_CONFIG')
+    facts={}
+    for r in sorted(left):
+        original,measured=left[r],right[r]
+        a,b=(x['replica']['geometry'] for x in (original,measured))
+        check(a==[record['formal_pages'],128,1,512] and b==[record['measured_pages'],128,1,512]
+              and a[0]!=b[0] and min(a[0],b[0])>8*((record['limit']+127)//128)
+              and original['method']=='V41Rotary' and original['replica']['dtype']=='torch.bfloat16'
+              and original['dispatch']['sources']['vllm_ascend.attention.dsa_v41']==review['dsa']
+              and dict(original,replica=dict(original['replica'],geometry=b))==measured,'SWA_IDENTITY')
+        samples=other['sample_by_rank'][r]
+        check(samples and all(s['geometry']==b and s['reader']==recipe['consumer'] and
+              s['mapping'] and s['overlap']==original['dispatch']['overlap'] and
+              len(s['cache_read'])==64 for s in samples.values()),'SWA_RECORDED_SHAPE')
+        points=[coord for sample in samples.values() for coord in sample['mapping']]
+        check(all(0<=pos<record['limit'] and 0<page<b[0] and offset==pos%128
+                  for pos,_,page,offset in points),'SWA_POOL_WITNESS')
+        facts[r]=dict(formal_geometry=a,measured_geometry=b,measured_samples=len(points),
+                      measured_page_min=min(x[2] for x in points),measured_page_max=max(x[2] for x in points))
+    return dict(comparison='logical_role_only',formal_and_measurement_identical=False,
+                review_sha256=sha(pack(record)),measurement_dispatch=right,geometry=facts,
+                transfer_physical_slots=False)
+
+
 def join(formal,measured):
     env,actual,archive,_=load(formal,False)
     menv,details,source,trace=load(measured,True)
@@ -108,7 +156,9 @@ def join(formal,measured):
     check(actual.keys()==details.keys(),'PUBLIC_SET')
     for name,row in actual.items():
         other=details[name]
-        check(all(row[k]==other[k] for k in ('recipe','dispatch','inputs')),'BINDING_DRIFT')
+        check(all(row[k]==other[k] for k in ('recipe','inputs')),'BINDING_DRIFT')
+        if row['dispatch']!=other['dispatch']:
+            row['comparison']=compare_rotary_capacity(row,other,env,archive,source)
         check({'dcat','cfe'}<=row['routes'].keys() and other['routes'].keys()=={'dcat'},'ROUTES')
         row['measurement']=other['routes']['dcat']
         row['samples']=other['sample_by_rank']

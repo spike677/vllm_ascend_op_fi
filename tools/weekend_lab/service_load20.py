@@ -12,7 +12,7 @@ from service_recovery20 import check_clean, check_output
 from service_window_controller import EVIDENCE, idle, receipt_id, sha, activate
 
 REPRESENTATIVES=(B8,'quant.scale_overestimate','weight.scale_corruption')
-if trial.OPERATION=='roles-load':
+if trial.OPERATION in ('roles-load','roles-long-load'):
     from dcatpfi_tools.b3_public_names import PUBLIC
     from service_trial21 import ROLE_STRESS
     names={v['internal_name']:k for k,v in PUBLIC.items()}
@@ -25,6 +25,15 @@ if trial.V41:
     # Token IDs only, within the reviewed short-context fixture. No tokenizer.
     A=list(range(200,328))*3
     B=list(range(330,458))*3
+    if trial.OPERATION=='roles-long-load':
+        # 4098 tokens on the first request. Parallel trials keep their original mix.
+        A=(A*11)[:4098-len(P[0])]
+        B=(B*11)[:4098-len(P[1])]
+
+
+# The 8-way HTTP timing probe uses one 384-token prefix on each odd request,
+# independent of the 4098-token boundary probed by the other request groups.
+PARALLEL_A=A[:384] if trial.V41 else A
 
 
 def prompts():
@@ -57,12 +66,12 @@ def micro_cases():
     for batch in (*prompts(),P[:2],P,[A+P[3],P[5]]):
         yield batch,4
     for i,p in enumerate(P):
-        yield [p if i%2==0 else A+p],8
+        yield [p if i%2==0 else PARALLEL_A+p],8
 
 
 def parallel(size):
     with ThreadPoolExecutor(size) as pool:
-        futures=[pool.submit(infer,f'parallel-{size}-{i}',[P[i] if i%2==0 else A+P[i]],8)
+        futures=[pool.submit(infer,f'parallel-{size}-{i}',[P[i] if i%2==0 else PARALLEL_A+P[i]],8)
                  for i in range(size)]
         return [job.result() for job in futures]
 
@@ -135,7 +144,7 @@ def main():
         hashes={p.relative_to(EVIDENCE).as_posix():sha(p) for p in sorted(folder.iterdir()) if p.is_file()}
         activate(EVIDENCE/('load-'+str(i)+'.json'),dict(deployment=deployment,public=public,files=hashes))
     idle(status(),deployment)
-    if trial.OPERATION in ('admission-load','multi-load','roles-load'):
+    if trial.OPERATION in ('admission-load','multi-load','roles-load','roles-long-load'):
         from service_trial21 import revoke
         from dcatpfi_tools.b3_public_names import PUBLIC
         trial.OUT=parent

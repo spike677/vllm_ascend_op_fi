@@ -10,15 +10,16 @@ from role_export24 import reviewed_groups
 from role_join24 import join
 from service_accept20 import ROOT, GATES, ROWS, deployed, documented_command, linux_checks, receipt
 from service_plain_review20 import compare
-from service_trial21 import ROLE_WHEEL, ROLE_STRESS
+from service_trial21 import ROLE_WHEEL, SWA_WHEEL, ROLE_STRESS
 
 
-def verify_install():
+def verify_install(wheel=ROLE_WHEEL):
     images=('q2','q3','v2','v3')
-    names,usage=installed_evidence(ROLE_WHEEL,'dev8',Path('.codex-tmp/wheel24-a'),
+    version,folder={ROLE_WHEEL:('dev8','wheel24-a'),SWA_WHEEL:('dev9','wheel28-a')}[wheel]
+    names,usage=installed_evidence(wheel,version,Path('.codex-tmp')/folder,
                                    ROWS+Counter([6,18,22,30,30]),images)
     for target in images:
-        roles=read(ROOT/f'tp8-{target}-dev8.json')['roles']
+        roles=read(ROOT/f'tp8-{target}-{version}.json')['roles']
         check(roles['public']=={k:v['source'] for k,v in names.items()} and not roles['bound']
               and roles['files'] and all(v['matched'] and len(v['sha256'])==64
                                          for v in roles['files'].values()),'STATIC_SCOPE')
@@ -60,20 +61,21 @@ def matched_routes(model,run,names,proof):
     return len(expected)
 
 
-def match_scope(tag,model,mode,names,usage):
+def match_scope(tag,model,mode,names,usage,*,wheel=ROLE_WHEEL):
     run=receipt(tag)
-    deployed(run,ROLE_WHEEL)
-    scope=replay(tag,model,artifact=ROLE_WHEEL)
+    deployed(run,wheel)
+    scope=replay(tag,model,artifact=wheel)
     check(scope==read(ROOT/(tag+'-scope.json')) and scope['profile']==dict(model=model,operation=mode)
           and not scope['unavailable'] and scope['reverted_to_read_only']
           and scope['route_count']==scope['verified_routes']>0 and not scope['measures_enabled']
           and set(scope['targets'])<={item['source'] for item in names.values()},'PERMIT_SCOPE')
-    check(expected_argv(usage,model,mode=='roles-long')==run['native_preflight']['launch'],'COMMAND_LINE')
+    check(expected_argv(usage,model,mode in ('roles-long','roles-long-load'))==run['native_preflight']['launch'],'COMMAND_LINE')
     return run,scope
 
 
-def load_checks(tag,model,names,usage,deployment):
-    run,scope=match_scope(tag,model,'roles-load',names,usage)
+def load_checks(tag,model,names,usage,deployment,long_run=False,*,wheel=ROLE_WHEEL):
+    mode='roles-long-load' if long_run else 'roles-load'
+    run,scope=match_scope(tag,model,mode,names,usage,wheel=wheel)
     check(scope['group']['deployment_sha256']==deployment and
           set(scope['targets'])==set(ROLE_STRESS),'LOAD_DEPLOYMENT')
     out=[]
@@ -151,28 +153,39 @@ def reviewed_recovery(controls,pressure,joined):
 
 
 def summarize(model,tag,measure,plain,stress=None,long_run=False):
-    names,usage=verify_install()
-    window,scope=match_scope(tag,model,'roles-long' if long_run else 'roles',names,usage)
+    wheel=read(ROOT/(tag+'-scope.json'))['artifact']
+    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9'}[wheel]
+    names,usage=verify_install(wheel)
+    window,scope=match_scope(tag,model,'roles-long' if long_run else 'roles',names,usage,wheel=wheel)
     group=scope['group']['deployment_sha256']
     joined=join(tag,measure)
     check(joined==read(ROOT/(tag+'-join.json')) and joined['formal_archive']==window['archive']
-          and joined['artifact']==ROLE_WHEEL,'JOIN')
+          and joined['artifact']==wheel,'JOIN')
     variants=joined['variants']
     check({names[p]['source'] for p in variants}==set(scope['targets']),'CHECKPOINTS')
     expected=Counter([6] if long_run else [18,30,30,22]+([6] if model=='q4' else []))
+    if wheel==SWA_WHEEL:
+        check(model=='v41','SWA_MODEL')
+        expected=Counter([6 if long_run else 22])
     check(Counter(v['recipe']['row'] for v in variants.values())==expected,'PLANNED_ROWS')
     count=matched_routes(model,window,names,variants)
     linux=linux_checks(tag,window)
     tables=verify_tables(model,tag)
     controls=baseline(tag,plain,model)
-    pressure=load_checks(stress,model,names,usage,group) if stress else None
+    pressure=load_checks(stress,model,names,usage,group,long_run,wheel=wheel) if stress else None
     refs=[tag+'-scope.json',tag+'-review.json',tag+'-join.json',measure+'-review.json',
           measure+'-scope.json',tag+'-control.json',plain+'-review.json',
           'install-dev8.json','build-dev8.json','catalogue-dev8.json','native-dev8.md',
           'cpu-dev8.json','cpu-dev8-groups.json','role-decisions24.tsv','active-criteria24.tsv']
     refs.extend('tp8-'+k+'-dev8.json' for k in ('q2','q3','v2','v3'))
+    refs=[f.replace('-dev8.',f'-{version}.').replace('-dev8-groups.',f'-{version}-groups.') for f in refs]
     if stress:
         refs.extend([stress+'-scope.json',stress+'-review.json'])
+    if model=='v41':
+        if wheel==ROLE_WHEEL:
+            refs.append('swa-pool24.json')
+        elif any('comparison' in r for r in variants.values()):
+            refs.append('swa-pool28.json')
     if model=='q4':
         refs.extend([tag+'-outputs.json',tag+'-logits.json'])
     status=dict.fromkeys(GATES,'verified')
@@ -183,11 +196,34 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
     if (controls['verified'] or controls.get('state_review')) and pressure and not any(
             r['off_token_drift'] for r in pressure['evidence']):
         status[GATES[-1]]='verified'
-    return dict(model=model,artifact=ROLE_WHEEL,formal=tag,measured=measure,formal_archive=window['archive'],
+    return dict(model=model,artifact=wheel,formal=tag,measured=measure,formal_archive=window['archive'],
                 measured_archive=joined['measurement_archive'],installation=joined['install'],deployment=group,
                 profiles=window['profiles'],native_linux=linux,tables=tables,
                 variants=sorted(variants),rows=sorted(expected),checkpoints=count,
                 off_token_differences=sum(x['off_token_difference'] for x in window['validated']),
                 control=controls,load=pressure,gates=status,passed=sum(v=='verified' for v in status.values()),
-                sources={k:sha((ROOT/k).read_bytes()) for k in refs},scope='blue_dev1508_isolated_tp2',
+                sources={k:sha((ROOT/k).read_bytes()) for k in refs},scope='blue_dev1508_isolated_tp2' if wheel==ROLE_WHEEL else 'blue_dev1509_rotary_tp2',
                 qualification_granted=False,field_validated=False,real_elf=False,release_authorized=False)
+
+def reports():
+    """Refresh only adjudicated pairs. Unfinished load trials remain pending."""
+    items=[]
+    for model,formal,measure,plain,pressure,long_run in [
+            ('q4','qt8','qte8','qtplain8','qtl8',False),
+            ('v41','vt8','vte8','plainvm7','vtl8',False),
+            ('v41','vl8','vle8','plainvl8','vlt8',True),
+            ('v41','vt9','vte9','plainvm7','vtl9',False),
+            ('v41','vl9','vle9','plainvl8','vlt9',True)]:
+        if not (ROOT/(formal+'-join.json')).exists():
+            continue
+        controlled=(ROOT/(pressure+'-scope.json')).exists()
+        row=summarize(model,formal,measure,plain,pressure if controlled else None,long_run)
+        name=formal+'-gates.json'
+        payload=pack(row)
+        (ROOT/name).write_bytes(payload)
+        items.append(dict(model=model,formal=formal,deployment=row['deployment'],artifact=row['artifact'],
+                          rows=row['rows'],variants=row['variants'],checkpoints=row['checkpoints'],
+                          source=name,sha256=sha(payload),gates=row['gates'],passed=row['passed'],
+                          qualification_granted=False,real_elf=False))
+        print(formal,row['passed'],row['checkpoints'])
+    return items

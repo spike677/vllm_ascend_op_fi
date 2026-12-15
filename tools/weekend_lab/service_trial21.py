@@ -20,10 +20,12 @@ V41=('sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1',
 QSA_WHEEL='f7bcbe2ed9c78941a661cc0ac6de1d713cf11eee3871faffaa5d952e18369ffb'
 CONTRACT_WHEEL='284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb'
 ROLE_WHEEL='2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c'
+SWA_WHEEL='6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a'
+ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL)
 NORM_NAMES=frozenset(('b3.row18.norm_output','b3.row30.norm_variance_over','b3.row30.norm_variance_under'))
 CLIP='b3.row6.position_clip'
 TEXT_NAMES=NORM_NAMES|{'b3.row22.position_row_swap',CLIP}
-TEXT_OPS=('roles','roles-measure','roles-long','roles-long-measure','roles-load')
+TEXT_OPS=('roles','roles-measure','roles-long','roles-long-measure','roles-load','roles-long-load')
 ROLE_STRESS=('b3.row30.norm_variance_over','b3.row22.position_row_swap')
 QSA_TARGET='b3.row20.input_buffer_swap'
 QSA_PATH='41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f'
@@ -49,7 +51,7 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
-    return REVIEWED|TEXT_NAMES if build['sha256']==ROLE_WHEEL else REVIEWED
+    return REVIEWED|TEXT_NAMES if build['sha256'] in ROLE_BUILDS else REVIEWED
 
 
 def text_waves():
@@ -80,8 +82,17 @@ def reviewed_scope(build,profile):
         scopes[ROLE_WHEEL,'v41',operation]=TEXT_NAMES-{CLIP}
     for model in ('q4','v41'):
         scopes[ROLE_WHEEL,model,'roles-load']=frozenset(ROLE_STRESS)
+    scopes[ROLE_WHEEL,'v41','roles-long-load']=frozenset(ROLE_STRESS)
     for operation in ('roles-long','roles-long-measure'):
         scopes[ROLE_WHEEL,'v41',operation]=frozenset({CLIP})
+    # Isolate the V4.1 SWA correction to the two rotary variants. The load
+    # contrast keeps its norm predecessor on the same service.
+    for operation in ('roles','roles-measure'):
+        scopes[SWA_WHEEL,'v41',operation]=frozenset({'b3.row22.position_row_swap'})
+    for operation in ('roles-long','roles-long-measure'):
+        scopes[SWA_WHEEL,'v41',operation]=frozenset({CLIP})
+    for operation in ('roles-load','roles-long-load'):
+        scopes[SWA_WHEEL,'v41',operation]=frozenset(ROLE_STRESS)
     require(key in scopes,'NOT_THIS_EXPERIMENT')
     return scopes[key]
 
@@ -132,7 +143,7 @@ def plan(discovery,begin,build,profile):
     scope=reviewed_scope(build,profile)
     v41=profile['model']=='v41'
     text=profile['operation'] in TEXT_OPS
-    long_case=profile['operation'] in ('roles-long','roles-long-measure')
+    long_case=profile['operation'] in ('roles-long','roles-long-measure','roles-long-load')
     multi=v41 and (text or profile['operation'] in ('multi','multi-measure','multi-load'))
     measured=profile['operation'] in ('multi-measure','roles-measure','roles-long-measure')
     check_reader=not v41 and build['sha256'] in (QSA_WHEEL,CONTRACT_WHEEL)
@@ -192,7 +203,7 @@ def plan(discovery,begin,build,profile):
                     type(first['hot']) is bool and type(first['shared_eligible']) is bool, 'QSA_SCOPE')
         if name in scope:
             targets[name]={k:f['witness'] for k,f in group.items()}
-    if text and profile['operation']!='roles-load':
+    if text and not profile['operation'].endswith('-load'):
         require(targets and set(targets)<=scope,'NO_ELIGIBLE_TEXT_SITE')
     else:
         require(set(targets)==scope,'INCOMPLETE_REVIEWED_SCOPE')
@@ -220,7 +231,7 @@ def authorize(trial,session,check_session,software_sha):
     read=lambda p:json.loads(Path(p).read_bytes())
     build=read('/trial/build.json')
     require(digest((Path('/trial')/build['wheel']).read_bytes())==build['sha256']
-            and build['sha256'] in (WHEEL,QSA_WHEEL,CONTRACT_WHEEL,ROLE_WHEEL),'WHEEL')
+            and build['sha256'] in (WHEEL,QSA_WHEEL,CONTRACT_WHEEL,*ROLE_BUILDS),'WHEEL')
     discovery=trial.command('read-only','list fault')
     require(check_session(discovery)==session and
             all(x['software']['sha256']==software_sha for x in discovery['identity']),'WORKER_IDENTITY')

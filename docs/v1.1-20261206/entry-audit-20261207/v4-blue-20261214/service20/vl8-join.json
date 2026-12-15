@@ -1,0 +1,915 @@
+{
+  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+  "environment_sha256": "e0f9642aae42d359d35d4739ccccad643abf716b999a9df44b6269a20dd54f97",
+  "formal": "vl8",
+  "formal_archive": "4619d0858926f4e1c2332e8cfd2157a19e260e191cd25048299203d8cdc7db5d",
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "install": {
+    "sha256": "46efe85a2150cf471cabdb28fcaac4d3bde4747f91cfa0e264b54615ccea704f",
+    "version": "0.5.0.dev2026121508"
+  },
+  "measured": "vle8",
+  "measured_logits": {},
+  "measurement_archive": "ea5d4b34a4964a0db2036d24cc1841435172d880fc6ea9d0448408621340930c",
+  "measurement_environment_sha256": "e0f9642aae42d359d35d4739ccccad643abf716b999a9df44b6269a20dd54f97",
+  "measurement_only": {},
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+  },
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "rope.position_clip": {
+      "comparison": {
+        "comparison": "logical_role_only",
+        "formal_and_measurement_identical": false,
+        "geometry": {
+          "0": {
+            "formal_geometry": [
+              4524,
+              128,
+              1,
+              512
+            ],
+            "measured_geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "measured_page_max": 72,
+            "measured_page_min": 2,
+            "measured_samples": 20
+          },
+          "1": {
+            "formal_geometry": [
+              4524,
+              128,
+              1,
+              512
+            ],
+            "measured_geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "measured_page_max": 72,
+            "measured_page_min": 2,
+            "measured_samples": 20
+          }
+        },
+        "measurement_dispatch": {
+          "0": {
+            "dispatch": {
+              "consumer": "npu_sparse_flash_mla",
+              "name": "language_model.model.layers.0.self_attn.v41_attn",
+              "overlap": true,
+              "sequence_parallel": false,
+              "sources": {
+                "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+              }
+            },
+            "method": "V41Rotary",
+            "ownership": {
+              "layout": "replicated_hidden",
+              "reader_heads": [
+                0,
+                32
+              ],
+              "width": 5120
+            },
+            "replica": {
+              "dtype": "torch.bfloat16",
+              "geometry": [
+                4525,
+                128,
+                1,
+                512
+              ],
+              "tables": [
+                {
+                  "dtype": "torch.float32",
+                  "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                  "shape": [
+                    1048576,
+                    1,
+                    1,
+                    64
+                  ]
+                },
+                {
+                  "dtype": "torch.float32",
+                  "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                  "shape": [
+                    1048576,
+                    1,
+                    1,
+                    64
+                  ]
+                }
+              ]
+            },
+            "role": "rotary",
+            "site": "language_model.model.layers.0.self_attn"
+          },
+          "1": {
+            "dispatch": {
+              "consumer": "npu_sparse_flash_mla",
+              "name": "language_model.model.layers.0.self_attn.v41_attn",
+              "overlap": true,
+              "sequence_parallel": false,
+              "sources": {
+                "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+              }
+            },
+            "method": "V41Rotary",
+            "ownership": {
+              "layout": "replicated_hidden",
+              "reader_heads": [
+                32,
+                64
+              ],
+              "width": 5120
+            },
+            "replica": {
+              "dtype": "torch.bfloat16",
+              "geometry": [
+                4525,
+                128,
+                1,
+                512
+              ],
+              "tables": [
+                {
+                  "dtype": "torch.float32",
+                  "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                  "shape": [
+                    1048576,
+                    1,
+                    1,
+                    64
+                  ]
+                },
+                {
+                  "dtype": "torch.float32",
+                  "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                  "shape": [
+                    1048576,
+                    1,
+                    1,
+                    64
+                  ]
+                }
+              ]
+            },
+            "role": "rotary",
+            "site": "language_model.model.layers.0.self_attn"
+          }
+        },
+        "review_sha256": "b15911c2e63184c51a740f4e4523f7d6f70579224292581ce91d5da3af054db8",
+        "transfer_physical_slots": false
+      },
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "consumer": "npu_sparse_flash_mla",
+            "name": "language_model.model.layers.0.self_attn.v41_attn",
+            "overlap": true,
+            "sequence_parallel": false,
+            "sources": {
+              "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+              "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+              "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+              "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+            }
+          },
+          "method": "V41Rotary",
+          "ownership": {
+            "layout": "replicated_hidden",
+            "reader_heads": [
+              0,
+              32
+            ],
+            "width": 5120
+          },
+          "replica": {
+            "dtype": "torch.bfloat16",
+            "geometry": [
+              4524,
+              128,
+              1,
+              512
+            ],
+            "tables": [
+              {
+                "dtype": "torch.float32",
+                "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                "shape": [
+                  1048576,
+                  1,
+                  1,
+                  64
+                ]
+              },
+              {
+                "dtype": "torch.float32",
+                "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                "shape": [
+                  1048576,
+                  1,
+                  1,
+                  64
+                ]
+              }
+            ]
+          },
+          "role": "rotary",
+          "site": "language_model.model.layers.0.self_attn"
+        },
+        "1": {
+          "dispatch": {
+            "consumer": "npu_sparse_flash_mla",
+            "name": "language_model.model.layers.0.self_attn.v41_attn",
+            "overlap": true,
+            "sequence_parallel": false,
+            "sources": {
+              "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+              "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+              "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+              "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+            }
+          },
+          "method": "V41Rotary",
+          "ownership": {
+            "layout": "replicated_hidden",
+            "reader_heads": [
+              32,
+              64
+            ],
+            "width": 5120
+          },
+          "replica": {
+            "dtype": "torch.bfloat16",
+            "geometry": [
+              4524,
+              128,
+              1,
+              512
+            ],
+            "tables": [
+              {
+                "dtype": "torch.float32",
+                "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                "shape": [
+                  1048576,
+                  1,
+                  1,
+                  64
+                ]
+              },
+              {
+                "dtype": "torch.float32",
+                "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                "shape": [
+                  1048576,
+                  1,
+                  1,
+                  64
+                ]
+              }
+            ]
+          },
+          "role": "rotary",
+          "site": "language_model.model.layers.0.self_attn"
+        }
+      },
+      "inputs": "bcc273bf9b42d3e9b1aa7605d00e87ea1e780ebb570ef83db95b94006b1411be",
+      "measurement": {
+        "audit": true,
+        "counts": {
+          "0": {
+            "attempts": 18,
+            "consumed": 18,
+            "failed": 0,
+            "hits": 16,
+            "skips": 2
+          },
+          "1": {
+            "attempts": 18,
+            "consumed": 18,
+            "failed": 0,
+            "hits": 16,
+            "skips": 2
+          }
+        },
+        "off_change": false,
+        "proof": "dfee0b411998d8adc22fbb3db9b94baf7da0be71b1b0182429da9ea4729b6aff",
+        "query": "ae1e594acee7d6fa7e5e2412c975579a7fcd2a6173ceb8372a61f872c5f8c77a",
+        "recovery": "state_verified",
+        "text_change": false,
+        "token_change": false
+      },
+      "recipe": {
+        "adapter_version": "rotary.1",
+        "consumer": "npu_sparse_flash_mla",
+        "gain": 4096,
+        "handler": "position_clip",
+        "invariant": "不改低位、其他层或共享表",
+        "kind": "rope",
+        "legacy_scope": "attention.rope",
+        "metric": "逻辑位置、实际读取行和旋转读者",
+        "mode": "position_clip",
+        "name": "b3.row6.position_clip",
+        "relation": "达到 4096 时截断到最后一行",
+        "restore": "归还原表，撤销包装，隔离受影响的缓存",
+        "role": "rotary",
+        "row": 6,
+        "scope": "language_model.model.layers.0.self_attn",
+        "semantic_version": "2.0.0",
+        "timing": "根据本次有效位置读取旋转表时"
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 16,
+              "skips": 2
+            },
+            "1": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 16,
+              "skips": 2
+            }
+          },
+          "off_change": false,
+          "proof": "703ba659a1202b2bef00dd9bfc4402099ba612b98b54e4fd866531614b660056",
+          "query": "766d00f656aa4d9a84010c16366fb3e9848a7c6d34392643777a100537a1f100",
+          "recovery": "state_verified",
+          "text_change": false,
+          "token_change": false
+        },
+        "dcat": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 16,
+              "skips": 2
+            },
+            "1": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 16,
+              "skips": 2
+            }
+          },
+          "off_change": false,
+          "proof": "c7c96cf22df23019bc26d8c8a94891d6de81041d5593ab9fcf98905856d77e36",
+          "query": "955eadbd67bcb8929425061383992533d516d20f5e4cad46747e690dd100ca11",
+          "recovery": "state_verified",
+          "text_change": false,
+          "token_change": false
+        }
+      },
+      "samples": {
+        "0": {
+          "1-multi": {
+            "cache_read": "a5eb47a22aba26fefa4f0158c68b5a4a59f49f33d5185948227a0d563f39e410",
+            "changed": 256,
+            "changed_rows": 2,
+            "geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "mapping": [
+              [
+                4095,
+                4095,
+                71,
+                127
+              ],
+              [
+                4096,
+                4095,
+                70,
+                0
+              ],
+              [
+                4097,
+                4095,
+                70,
+                1
+              ]
+            ],
+            "operand": [
+              "2be8b5acb8f921fa624a7872a588e109da3b71eb53301f61dffdc5813832513c",
+              "b1b6892f7ac64d6ce60417d9f79960f3f24dab115204b1e7c2bcbb4a6c837907"
+            ],
+            "overlap": true,
+            "reader": "npu_sparse_flash_mla",
+            "reference": [
+              "3ed9efd46bcc325c0bb76e2eeecb8cc09601603780cec259dda880260b0fe0d0",
+              "a5514a1a6ada547b49ddbd9cea17db8800ab09936b707289018d1a9e4d7201f9"
+            ]
+          },
+          "1-single": {
+            "cache_read": "697b83d9e005b9a996e93d898760ec9f7472b0b62d1adba43a5c1b618bf48efc",
+            "changed": 128,
+            "changed_rows": 1,
+            "geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "mapping": [
+              [
+                4098,
+                4095,
+                70,
+                2
+              ]
+            ],
+            "operand": [
+              "7233db1182104bf8ba82e7096fb752161fddf5a01bb9147ef84ed12409509310",
+              "7c4f4b65c20af193d41c940b27998250a8b5d2105f9c9eaae1c39c49846c576d"
+            ],
+            "overlap": true,
+            "reader": "npu_sparse_flash_mla",
+            "reference": [
+              "013554eabdb9076b6a9038c1482338699c70393a1d60bd7f79d7d6ffb218473b",
+              "fa22b11a72740ec5c64075f867f3dd6a23f15ec8bf0e52e317a74b3a756c06c1"
+            ]
+          },
+          "2-multi": {
+            "cache_read": "69fa868a0844b08d77db40378750eb2546d51367dfc5ef70bf300b7db741fd68",
+            "changed": 128,
+            "changed_rows": 1,
+            "geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "mapping": [
+              [
+                4098,
+                4095,
+                72,
+                2
+              ],
+              [
+                61,
+                61,
+                37,
+                61
+              ],
+              [
+                62,
+                62,
+                37,
+                62
+              ],
+              [
+                63,
+                63,
+                37,
+                63
+              ]
+            ],
+            "operand": [
+              "b41f551f455e1a1c5b20e28b6cb4f9a75c07185b6cc76dff58717effe6a764b4",
+              "5e6ec8f16bc036942265cf6d3d2044d6be9afe18d5d20a6c5a078d889a4a4e65"
+            ],
+            "overlap": true,
+            "reader": "npu_sparse_flash_mla",
+            "reference": [
+              "7a35ee656792693e0a6c1b44fc319067900c2167ecae5a34fdec1c2649776933",
+              "c60a11567e32e9f472af263fa3497caf3ec16ae2a9de4c49c6452f6cc03931ba"
+            ]
+          },
+          "2-single": {
+            "cache_read": "10e8efb605fbffd5f08b082c673102980d9b58db26a52c941a458312d6555c1b",
+            "changed": 128,
+            "changed_rows": 1,
+            "geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "mapping": [
+              [
+                4099,
+                4095,
+                72,
+                3
+              ],
+              [
+                64,
+                64,
+                37,
+                64
+              ]
+            ],
+            "operand": [
+              "53a5e8b39582afbeaac60e5389e43e9f78faa1afeb3b1785a36dee8d2b90ee4f",
+              "f367b2c7a9dadd82d32085cd6e364407e4508e55b5756c44a6f1348b86773b8e"
+            ],
+            "overlap": true,
+            "reader": "npu_sparse_flash_mla",
+            "reference": [
+              "2edc33b6bd1cfc692a6fe721ec3f1f6592ef71a50447076fbe6cf69cf2b4d584",
+              "3ad04f59bdf67d450ff452d2d225d8139fb8d2317af977d54c9a9759759796b6"
+            ]
+          },
+          "3-multi": {
+            "cache_read": "2f6db2b9f02697a13eaaf7d9413763a006dc3c5ba19ee67ff4195c98c8ceca71",
+            "changed": 128,
+            "changed_rows": 1,
+            "geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "mapping": [
+              [
+                4098,
+                4095,
+                63,
+                2
+              ],
+              [
+                61,
+                61,
+                2,
+                61
+              ],
+              [
+                62,
+                62,
+                2,
+                62
+              ],
+              [
+                63,
+                63,
+                2,
+                63
+              ],
+              [
+                61,
+                61,
+                7,
+                61
+              ],
+              [
+                62,
+                62,
+                7,
+                62
+              ],
+              [
+                63,
+                63,
+                7,
+                63
+              ]
+            ],
+            "operand": [
+              "bc5bb8f7dd53adbdfa78fe6edf306844306e345c6f55b963464e0c86c7ac002b",
+              "8c30171254481e2c9e1dd37865021f683d797ee4d1e15a8160910d744c30e105"
+            ],
+            "overlap": true,
+            "reader": "npu_sparse_flash_mla",
+            "reference": [
+              "cf7e787c304c94c967174a0e8fa5c47d2779f0aae0668121f045fec084bd9d68",
+              "8e3d7da654ca2296cf79737b2d41a328f7c1f2dd476e81685b70665f09d7e191"
+            ]
+          },
+          "3-single": {
+            "cache_read": "84f19e223c0103dec9fa65feddb0a785a7b62f4f27a8e8db0d53d793883cd602",
+            "changed": 128,
+            "changed_rows": 1,
+            "geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "mapping": [
+              [
+                4099,
+                4095,
+                63,
+                3
+              ],
+              [
+                64,
+                64,
+                2,
+                64
+              ],
+              [
+                64,
+                64,
+                7,
+                64
+              ]
+            ],
+            "operand": [
+              "91e445b1c1cdedc39f45cb543ca796b7953512907aa8acb13e5280d30316fe66",
+              "2f022fa95cbdf77859650414e77c7c5cd17803e14ce3aa9fc22de7dc31a0bd1c"
+            ],
+            "overlap": true,
+            "reader": "npu_sparse_flash_mla",
+            "reference": [
+              "2ffeb6e6120cb8e4b4b4331bdf4465d88d9d6ad995a0f45ea1db5b258fedd03e",
+              "db9e83dd43f05faf1dd163de38cd94a9629fc4c4f90c45aa83ac52d5f9575cc1"
+            ]
+          }
+        },
+        "1": {
+          "1-multi": {
+            "cache_read": "a5eb47a22aba26fefa4f0158c68b5a4a59f49f33d5185948227a0d563f39e410",
+            "changed": 256,
+            "changed_rows": 2,
+            "geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "mapping": [
+              [
+                4095,
+                4095,
+                71,
+                127
+              ],
+              [
+                4096,
+                4095,
+                70,
+                0
+              ],
+              [
+                4097,
+                4095,
+                70,
+                1
+              ]
+            ],
+            "operand": [
+              "2be8b5acb8f921fa624a7872a588e109da3b71eb53301f61dffdc5813832513c",
+              "b1b6892f7ac64d6ce60417d9f79960f3f24dab115204b1e7c2bcbb4a6c837907"
+            ],
+            "overlap": true,
+            "reader": "npu_sparse_flash_mla",
+            "reference": [
+              "3ed9efd46bcc325c0bb76e2eeecb8cc09601603780cec259dda880260b0fe0d0",
+              "a5514a1a6ada547b49ddbd9cea17db8800ab09936b707289018d1a9e4d7201f9"
+            ]
+          },
+          "1-single": {
+            "cache_read": "697b83d9e005b9a996e93d898760ec9f7472b0b62d1adba43a5c1b618bf48efc",
+            "changed": 128,
+            "changed_rows": 1,
+            "geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "mapping": [
+              [
+                4098,
+                4095,
+                70,
+                2
+              ]
+            ],
+            "operand": [
+              "7233db1182104bf8ba82e7096fb752161fddf5a01bb9147ef84ed12409509310",
+              "7c4f4b65c20af193d41c940b27998250a8b5d2105f9c9eaae1c39c49846c576d"
+            ],
+            "overlap": true,
+            "reader": "npu_sparse_flash_mla",
+            "reference": [
+              "013554eabdb9076b6a9038c1482338699c70393a1d60bd7f79d7d6ffb218473b",
+              "fa22b11a72740ec5c64075f867f3dd6a23f15ec8bf0e52e317a74b3a756c06c1"
+            ]
+          },
+          "2-multi": {
+            "cache_read": "69fa868a0844b08d77db40378750eb2546d51367dfc5ef70bf300b7db741fd68",
+            "changed": 128,
+            "changed_rows": 1,
+            "geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "mapping": [
+              [
+                4098,
+                4095,
+                72,
+                2
+              ],
+              [
+                61,
+                61,
+                37,
+                61
+              ],
+              [
+                62,
+                62,
+                37,
+                62
+              ],
+              [
+                63,
+                63,
+                37,
+                63
+              ]
+            ],
+            "operand": [
+              "b41f551f455e1a1c5b20e28b6cb4f9a75c07185b6cc76dff58717effe6a764b4",
+              "5e6ec8f16bc036942265cf6d3d2044d6be9afe18d5d20a6c5a078d889a4a4e65"
+            ],
+            "overlap": true,
+            "reader": "npu_sparse_flash_mla",
+            "reference": [
+              "7a35ee656792693e0a6c1b44fc319067900c2167ecae5a34fdec1c2649776933",
+              "c60a11567e32e9f472af263fa3497caf3ec16ae2a9de4c49c6452f6cc03931ba"
+            ]
+          },
+          "2-single": {
+            "cache_read": "10e8efb605fbffd5f08b082c673102980d9b58db26a52c941a458312d6555c1b",
+            "changed": 128,
+            "changed_rows": 1,
+            "geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "mapping": [
+              [
+                4099,
+                4095,
+                72,
+                3
+              ],
+              [
+                64,
+                64,
+                37,
+                64
+              ]
+            ],
+            "operand": [
+              "53a5e8b39582afbeaac60e5389e43e9f78faa1afeb3b1785a36dee8d2b90ee4f",
+              "f367b2c7a9dadd82d32085cd6e364407e4508e55b5756c44a6f1348b86773b8e"
+            ],
+            "overlap": true,
+            "reader": "npu_sparse_flash_mla",
+            "reference": [
+              "2edc33b6bd1cfc692a6fe721ec3f1f6592ef71a50447076fbe6cf69cf2b4d584",
+              "3ad04f59bdf67d450ff452d2d225d8139fb8d2317af977d54c9a9759759796b6"
+            ]
+          },
+          "3-multi": {
+            "cache_read": "2f6db2b9f02697a13eaaf7d9413763a006dc3c5ba19ee67ff4195c98c8ceca71",
+            "changed": 128,
+            "changed_rows": 1,
+            "geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "mapping": [
+              [
+                4098,
+                4095,
+                63,
+                2
+              ],
+              [
+                61,
+                61,
+                2,
+                61
+              ],
+              [
+                62,
+                62,
+                2,
+                62
+              ],
+              [
+                63,
+                63,
+                2,
+                63
+              ],
+              [
+                61,
+                61,
+                7,
+                61
+              ],
+              [
+                62,
+                62,
+                7,
+                62
+              ],
+              [
+                63,
+                63,
+                7,
+                63
+              ]
+            ],
+            "operand": [
+              "bc5bb8f7dd53adbdfa78fe6edf306844306e345c6f55b963464e0c86c7ac002b",
+              "8c30171254481e2c9e1dd37865021f683d797ee4d1e15a8160910d744c30e105"
+            ],
+            "overlap": true,
+            "reader": "npu_sparse_flash_mla",
+            "reference": [
+              "cf7e787c304c94c967174a0e8fa5c47d2779f0aae0668121f045fec084bd9d68",
+              "8e3d7da654ca2296cf79737b2d41a328f7c1f2dd476e81685b70665f09d7e191"
+            ]
+          },
+          "3-single": {
+            "cache_read": "84f19e223c0103dec9fa65feddb0a785a7b62f4f27a8e8db0d53d793883cd602",
+            "changed": 128,
+            "changed_rows": 1,
+            "geometry": [
+              4525,
+              128,
+              1,
+              512
+            ],
+            "mapping": [
+              [
+                4099,
+                4095,
+                63,
+                3
+              ],
+              [
+                64,
+                64,
+                2,
+                64
+              ],
+              [
+                64,
+                64,
+                7,
+                64
+              ]
+            ],
+            "operand": [
+              "91e445b1c1cdedc39f45cb543ca796b7953512907aa8acb13e5280d30316fe66",
+              "2f022fa95cbdf77859650414e77c7c5cd17803e14ce3aa9fc22de7dc31a0bd1c"
+            ],
+            "overlap": true,
+            "reader": "npu_sparse_flash_mla",
+            "reference": [
+              "2ffeb6e6120cb8e4b4b4331bdf4465d88d9d6ad995a0f45ea1db5b258fedd03e",
+              "db9e83dd43f05faf1dd163de38cd94a9629fc4c4f90c45aa83ac52d5f9575cc1"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

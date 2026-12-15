@@ -6,7 +6,7 @@ from q4_preflight19 import check, read, sha
 from service_audit20 import validate_archive
 from service_review20 import read_archive, OUTPUT
 from source_review21 import group_identity, validate_routes
-from service_trial21 import WHEEL, QSA_WHEEL, CONTRACT_WHEEL, QSA_TARGET, plan, ROLE_WHEEL, TEXT_OPS
+from service_trial21 import WHEEL, QSA_WHEEL, CONTRACT_WHEEL, QSA_TARGET, plan, ROLE_BUILDS, TEXT_OPS
 
 
 def same_session(facts, reference):
@@ -71,8 +71,8 @@ def revoked_binding(permit, opened, marker, closed, idle, ranks, *, reader=False
 
 def replay(rev, model, *, reader=False, artifact=None):
     artifact=artifact or (QSA_WHEEL if reader else WHEEL)
-    text=artifact==ROLE_WHEEL
-    check(artifact in (WHEEL, QSA_WHEEL, CONTRACT_WHEEL, ROLE_WHEEL) and reader==(artifact==QSA_WHEEL),
+    text=artifact in ROLE_BUILDS
+    check(artifact in (WHEEL, QSA_WHEEL, CONTRACT_WHEEL, *ROLE_BUILDS) and reader==(artifact==QSA_WHEEL),
           'UNREVIEWED_BUILD_SCOPE')
     folder=Path('.codex-tmp/dcat-blue-1215-service-'+rev)
     doc=read(OUTPUT/(rev+'-review.json'))
@@ -104,7 +104,7 @@ def replay(rev, model, *, reader=False, artifact=None):
         operation='multi-load'
     if text:
         operation=profile['operation']
-        check(operation in TEXT_OPS and (operation=='roles-load')==load and operation.endswith('-measure')==measure,
+        check(operation in TEXT_OPS and operation.endswith('-load')==load and operation.endswith('-measure')==measure,
               'ROLE_OPERATION')
     manifest=json.loads(data['in/inputs.json'])
     check(all(sha((folder/'in'/k).read_bytes())==h for k,h in manifest.items()),'INPUTS')

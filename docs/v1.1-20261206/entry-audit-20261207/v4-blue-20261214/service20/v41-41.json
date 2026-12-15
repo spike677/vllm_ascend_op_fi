@@ -139,10 +139,129 @@
     "legacy": "criteria and requirement remain historical",
     "references": {
       "active-criteria24.tsv": "642dac850f7c3cd66d8d476ebcdde2698600b5ec1a4e5935d720abce1cf6b5d5",
-      "role-decisions24.tsv": "76d617fcaf0a8600a0de706dabddc73718fb6a878d58986adc196e4a9ba9d394"
+      "role-decisions24.tsv": "6aad2f4b393e1c0b0f76b9e5827eb307870ef12b1d12d37043058b8d202d6943"
     }
   },
-  "roles24": [],
+  "roles24": [
+    {
+      "archive": "ea2b6f7b7b96ddc08da6020288dd8ba9ff8533861c02a8a5e56962603444c7d3",
+      "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "configuration": {
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "installation": {
+          "sha256": "46efe85a2150cf471cabdb28fcaac4d3bde4747f91cfa0e264b54615ccea704f",
+          "version": "0.5.0.dev2026121508"
+        },
+        "model": {
+          "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+          "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+        },
+        "profiles": [
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c"
+      },
+      "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+      "formal": "vt8",
+      "measured": "vte8",
+      "measurement_archive": "35987bec97cc6157a97e579f1ef20fe501b5efc59c36251370df9dbad54b2e36",
+      "qualification_granted": false,
+      "sha256": "0d80911b1c47ee1e44ce37b89cbff428e7c002fb7d64382702cf9e31ac0a2d62",
+      "source": "vt8-join.json"
+    },
+    {
+      "archive": "4619d0858926f4e1c2332e8cfd2157a19e260e191cd25048299203d8cdc7db5d",
+      "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "configuration": {
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "installation": {
+          "sha256": "46efe85a2150cf471cabdb28fcaac4d3bde4747f91cfa0e264b54615ccea704f",
+          "version": "0.5.0.dev2026121508"
+        },
+        "model": {
+          "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+          "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+        },
+        "profiles": [
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c"
+      },
+      "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+      "formal": "vl8",
+      "measured": "vle8",
+      "measurement_archive": "ea5d4b34a4964a0db2036d24cc1841435172d880fc6ea9d0448408621340930c",
+      "qualification_granted": false,
+      "sha256": "ed279ae51b08aa896ac38120a05d634871d272d88846191c60e1f0f93d894fc0",
+      "source": "vl8-join.json"
+    }
+  ],
   "rows": [
     {
       "active_rule": {
@@ -1649,7 +1768,262 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "rotary.1",
+          "comparison": {
+            "comparison": "logical_role_only",
+            "formal_and_measurement_identical": false,
+            "geometry": {
+              "0": {
+                "formal_geometry": [
+                  4524,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_geometry": [
+                  4525,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_page_max": 72,
+                "measured_page_min": 2,
+                "measured_samples": 20
+              },
+              "1": {
+                "formal_geometry": [
+                  4524,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_geometry": [
+                  4525,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_page_max": 72,
+                "measured_page_min": 2,
+                "measured_samples": 20
+              }
+            },
+            "measurement_dispatch": {
+              "0": {
+                "dispatch": {
+                  "consumer": "npu_sparse_flash_mla",
+                  "name": "language_model.model.layers.0.self_attn.v41_attn",
+                  "overlap": true,
+                  "sequence_parallel": false,
+                  "sources": {
+                    "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                    "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                    "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                    "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+                  }
+                },
+                "method": "V41Rotary",
+                "ownership": {
+                  "layout": "replicated_hidden",
+                  "reader_heads": [
+                    0,
+                    32
+                  ],
+                  "width": 5120
+                },
+                "replica": {
+                  "dtype": "torch.bfloat16",
+                  "geometry": [
+                    4525,
+                    128,
+                    1,
+                    512
+                  ],
+                  "tables": [
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    },
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    }
+                  ]
+                },
+                "role": "rotary",
+                "site": "language_model.model.layers.0.self_attn"
+              },
+              "1": {
+                "dispatch": {
+                  "consumer": "npu_sparse_flash_mla",
+                  "name": "language_model.model.layers.0.self_attn.v41_attn",
+                  "overlap": true,
+                  "sequence_parallel": false,
+                  "sources": {
+                    "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                    "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                    "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                    "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+                  }
+                },
+                "method": "V41Rotary",
+                "ownership": {
+                  "layout": "replicated_hidden",
+                  "reader_heads": [
+                    32,
+                    64
+                  ],
+                  "width": 5120
+                },
+                "replica": {
+                  "dtype": "torch.bfloat16",
+                  "geometry": [
+                    4525,
+                    128,
+                    1,
+                    512
+                  ],
+                  "tables": [
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    },
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    }
+                  ]
+                },
+                "role": "rotary",
+                "site": "language_model.model.layers.0.self_attn"
+              }
+            },
+            "review_sha256": "b15911c2e63184c51a740f4e4523f7d6f70579224292581ce91d5da3af054db8",
+            "transfer_physical_slots": false
+          },
+          "counterexample": "仅有 4098 长度、单次回退、取模回绕或在旋转后改值都不成立。跨窗仅按逻辑计算核对，不复用物理槽。",
+          "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+          "field_validated": false,
+          "finding": "两 rank 均记录 4095、4096、4097 实际读行 4095、4095、4095，跨两物理页，偏移 127、0、1。值经旋转、scatter、MLA，同批短题低位不变。证明截断关系，未复现原缓存容量不足。",
+          "formal": "vl8",
+          "gain": "4096",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 16,
+                "skips": 2
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 16,
+                "skips": 2
+              }
+            },
+            "off_change": false,
+            "proof": "dfee0b411998d8adc22fbb3db9b94baf7da0be71b1b0182429da9ea4729b6aff",
+            "query": "ae1e594acee7d6fa7e5e2412c975579a7fcd2a6173ceb8372a61f872c5f8c77a",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "v41",
+          "public": "rope.position_clip",
+          "qualification_granted": false,
+          "reader": "npu_sparse_flash_mla",
+          "role": "rotary",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 16,
+                  "skips": 2
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 16,
+                  "skips": 2
+                }
+              },
+              "off_change": false,
+              "proof": "703ba659a1202b2bef00dd9bfc4402099ba612b98b54e4fd866531614b660056",
+              "query": "766d00f656aa4d9a84010c16366fb3e9848a7c6d34392643777a100537a1f100",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 16,
+                  "skips": 2
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 16,
+                  "skips": 2
+                }
+              },
+              "off_change": false,
+              "proof": "c7c96cf22df23019bc26d8c8a94891d6de81041d5593ab9fcf98905856d77e36",
+              "query": "955eadbd67bcb8929425061383992533d516d20f5e4cad46747e690dd100ca11",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "6",
+          "site": "language_model.model.layers.0.self_attn",
+          "source": "vl8-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 6,
       "timing": "4098 个提示 token 的旋转读前，4095 不动",
       "verification": "A2 量化小样 TP2/EP2 4098 token",
@@ -5962,7 +6336,132 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "norm.1",
+          "comparison": null,
+          "counterexample": "投影准备收到原始对象、只改 padding 或直接修改 logits 时均不成立。",
+          "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+          "field_validated": false,
+          "finding": "第 0 层 input_layernorm 返回后放大有效行，DSA 与投影准备接收同一张量。两 rank 的 64 行样本各改变 322121 个元素。与 30 两方向的操作数摘要不同，后续 Q 的摘要却相同，不认定差异继续传播。未复现历史 api_half 的精度转换。",
+          "formal": "vt8",
+          "gain": "256",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              }
+            },
+            "off_change": false,
+            "proof": "74da92a47ccc439e70fd4b779c024b50ff7ff91ad9043f220759e8ba7c7a2ec0",
+            "query": "f41ddd9c34e7ab973cd484419540c0de33cd09b420211c6a7778dc29f944dc0f",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "v41",
+          "public": "norm.output_gain",
+          "qualification_granted": false,
+          "reader": "dsa_v41_forward",
+          "role": "norm",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "9b5871fc036e08399531d070f7dc59f8de4e862a2f25b306bb8bdb5f8db45ca0",
+              "query": "7d84f21a9300e4026c583161b672c8a964628ee26361c6bbf9813cbfcb984b2e",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "28ca8ee691e1796a3eb2aaa62874eef9e1d023d167ba71d9c73a09cb69edbc3b",
+              "query": "f04d39ab41e10faa06d9960579fdd6ef2802bc7aa77daea210a58deb197573f9",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "reopen": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "41f13a1b007680f66d9f92d5176ea5451f91a84615e63ca4054eb8036095289a",
+              "query": "e0fc095278b6806699dfb1226538c0846c09e47f3caafbbeb87ce5c847fc5fd4",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "18",
+          "site": "language_model.model.layers.0.input_layernorm",
+          "source": "vt8-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 18,
       "timing": "API 返回后，注意力前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -8451,7 +8950,262 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "rotary.1",
+          "comparison": {
+            "comparison": "logical_role_only",
+            "formal_and_measurement_identical": false,
+            "geometry": {
+              "0": {
+                "formal_geometry": [
+                  9057,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_geometry": [
+                  9060,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_page_max": 10,
+                "measured_page_min": 2,
+                "measured_samples": 20
+              },
+              "1": {
+                "formal_geometry": [
+                  9057,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_geometry": [
+                  9060,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_page_max": 10,
+                "measured_page_min": 2,
+                "measured_samples": 20
+              }
+            },
+            "measurement_dispatch": {
+              "0": {
+                "dispatch": {
+                  "consumer": "npu_sparse_flash_mla",
+                  "name": "language_model.model.layers.0.self_attn.v41_attn",
+                  "overlap": true,
+                  "sequence_parallel": false,
+                  "sources": {
+                    "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                    "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                    "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                    "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+                  }
+                },
+                "method": "V41Rotary",
+                "ownership": {
+                  "layout": "replicated_hidden",
+                  "reader_heads": [
+                    0,
+                    32
+                  ],
+                  "width": 5120
+                },
+                "replica": {
+                  "dtype": "torch.bfloat16",
+                  "geometry": [
+                    9060,
+                    128,
+                    1,
+                    512
+                  ],
+                  "tables": [
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    },
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    }
+                  ]
+                },
+                "role": "rotary",
+                "site": "language_model.model.layers.0.self_attn"
+              },
+              "1": {
+                "dispatch": {
+                  "consumer": "npu_sparse_flash_mla",
+                  "name": "language_model.model.layers.0.self_attn.v41_attn",
+                  "overlap": true,
+                  "sequence_parallel": false,
+                  "sources": {
+                    "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                    "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                    "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                    "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+                  }
+                },
+                "method": "V41Rotary",
+                "ownership": {
+                  "layout": "replicated_hidden",
+                  "reader_heads": [
+                    32,
+                    64
+                  ],
+                  "width": 5120
+                },
+                "replica": {
+                  "dtype": "torch.bfloat16",
+                  "geometry": [
+                    9060,
+                    128,
+                    1,
+                    512
+                  ],
+                  "tables": [
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    },
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    }
+                  ]
+                },
+                "role": "rotary",
+                "site": "language_model.model.layers.0.self_attn"
+              }
+            },
+            "review_sha256": "4727dc7ae685f18ee18120fd12635df7de4b98c5d55d2ffe6e94ecf0317469c8",
+            "transfer_physical_slots": false
+          },
+          "counterexample": "查错物理页、跨请求取上一 token 或只错 4096 边界均不能证明读前一逻辑行。",
+          "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+          "field_validated": false,
+          "finding": "第 0 层 SWA 在旋转调用处取前一逻辑行。两 rank 的 64 行样本各有 63 行变化，63 读 62，解码 64 读 63。沿原槽发布并由 MLA 读取。符合错误表行计算定义，未确认历史内核缺陷。正式和测量池容量单列。",
+          "formal": "vt8",
+          "gain": "1",
+          "grade": "原机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              }
+            },
+            "off_change": false,
+            "proof": "e41150a68831781684c4fd0d376c701b243369c89810e3ff540079f9fbaaf3dc",
+            "query": "6a6b0a89eec08e1609bc3177285db12a6885a9fe9d057e489a48639cdfd7fc07",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "v41",
+          "public": "rope.position_row_swap",
+          "qualification_granted": false,
+          "reader": "npu_sparse_flash_mla",
+          "role": "rotary",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "8f6830f9123e86123c365cd83ecef6ec66502e91718b24a5f2eb103fe837f96f",
+              "query": "d7d24ea90b09a96407971239b1fdde0367a87c6fd8ec4c0a565a96c837e1e405",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "25af3b964a9112ebb70601cffc78a9219303a62203d67baf5e61904e97df5adb",
+              "query": "df03ce5ffbb59cdde6952c97e61b0798148d7914d1d49cc41541381e49b5e620",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "22",
+          "site": "language_model.model.layers.0.self_attn",
+          "source": "vt8-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 22,
       "timing": "64 token 旋转读前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -9170,7 +9924,206 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "norm.1",
+          "comparison": null,
+          "counterexample": "直接除以 8、一起缩放 epsilon 或未进入实际投影均不能证明本契约。",
+          "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+          "field_validated": false,
+          "finding": "第 0 层以原输入二阶矩乘 64 重算，保留 1e-20 和原权重，权重偏移为零。两 rank 记录投影读入同一改写对象，未见三个归一化变体间的投影 Q 摘要差异。缺历史训练方差错误根因。",
+          "formal": "vt8",
+          "gain": "64",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              }
+            },
+            "off_change": false,
+            "proof": "b2de12614173bb2adb969bc727804c3d87c8bdf7d112719577199d14f12d3b56",
+            "query": "339ec82c77603744688ad7bc21b75d5e31d535c3df45121667a48868fa13fef1",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "v41",
+          "public": "norm.variance_over",
+          "qualification_granted": false,
+          "reader": "dsa_v41_forward",
+          "role": "norm",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "09f5c35ebe3dc107fb3ab0e16532c53f9e3c11a6a1d967789aaf2a5e1d7f4fc2",
+              "query": "808e74759529de29b4b6b1e00bbcf3482ddb272351925da65e7938f71aff06f8",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "30222238c07c3df92d44afedc34f98a83fc372cc8fb94f720e1e86c2f58b63ab",
+              "query": "2e5b53e1757ae3552eb254b095476e61df49a1cf5554a43b21f4c1a2ceb8fc9c",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "30",
+          "site": "language_model.model.layers.0.input_layernorm",
+          "source": "vt8-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        },
+        {
+          "adapter": "norm.1",
+          "comparison": null,
+          "counterexample": "固定输出乘 8 在低范数时与二阶矩重算不同。不可由下游输出相同推断没有写入。",
+          "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+          "field_validated": false,
+          "finding": "第 0 层使用 1/64 二阶矩和原 epsilon 1e-20，沿原下游投影消费。放大与缩小两项的操作数 SHA 不同，输出 token 未变。仅验证推理分母偏小。",
+          "formal": "vt8",
+          "gain": "0.015625",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              }
+            },
+            "off_change": false,
+            "proof": "3b7d93d56076d11109fa929faf7f62071e8cf375eb5baef9ea45c5c1f7cee8f4",
+            "query": "45f95b1db6dfbd780c8f2879986959d9525c5481f19d66c5d47cc5c629737bac",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "v41",
+          "public": "norm.variance_under",
+          "qualification_granted": false,
+          "reader": "dsa_v41_forward",
+          "role": "norm",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "df51a928af38dfe8c56d27b4b2d5315b8af12afd156a10c8ac17d461e272ea17",
+              "query": "c68625538afc9b79341d956e4d8c5b6287e0155c4a67e3bf246c860de203bf44",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "101d400164296c6c4a910777620e5ff2631d8c6f2794b7d983aa842b3ab3e1b8",
+              "query": "58f2e14272fd93c133623ac44829492831aaf44f3e84ed9dc46e8394b9b4ca77",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "30",
+          "site": "language_model.model.layers.0.input_layernorm",
+          "source": "vt8-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 30,
       "timing": "归一化已经结束",
       "verification": "A2 量化小样 TP2/EP2",

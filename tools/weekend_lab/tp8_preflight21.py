@@ -123,7 +123,13 @@ def main():
     deployment = profiles.PROFILES[profile]
     check(deployment.tp==8 and deployment.ep==v41,'PROFILE_POLICY')
     extra_proof={}
-    if metadata.version('demoncatpfi')=='0.5.0.dev2026121508':
+    # Select the manifest by installed capabilities. Missing contracts must
+    # also be detected when a damaged wheel reports only the legacy nine.
+    installed={p.as_posix() for p in metadata.files('demoncatpfi')}
+    has_text='fault_injection/b3/service_text.py' in installed
+    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121508','0.5.0.dev2026121509'):
+        check(has_text,'MISSING_ROLE_MODULE')
+    if has_text or 'b3.row22.position_row_swap' in worker.RECIPES:
         extra_proof=role_sources(v41,worker)
     if hasattr(deployment, 'trial'):
         check(not deployment.trial, 'UNEXPECTED_TRIAL')

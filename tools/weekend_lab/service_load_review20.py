@@ -51,13 +51,28 @@ def verify_disabled(runs, identity):
     return dict(enabled=False, hit_tested=False, invalidation_tested=False, mode='disabled_control')
 
 
+def check_role_reader(recipe, report, name, micro):
+    # dev1508 QSA reports fused_steps. DSA and SWA have separate reader contracts.
+    expected = ({'norm':'dsa_v41_forward','rotary':'npu_sparse_flash_mla'} if micro else
+                {'norm':'rotary_emb.forward','rotary':'_forward_prepared'})
+    role = recipe['role']
+    check(role in expected and recipe['name']==name and role==report['role']
+          and recipe['consumer']==report['reader']==expected[role]
+          and report['readers']==sum(int(k.split('-')[0])*n for k,n in report['batches'].items())>0,
+          'LOAD_ROLE_READER')
+    if micro:
+        check('fused_steps' not in report, 'LOAD_V41_DISPATCH')
+    else:
+        check(type(report.get('fused_steps')) is int and report['fused_steps']==0, 'LOAD_QSA_DISPATCH')
+
+
 def review_load(read,hashes,info):
     session=read('identity')['id']
     image=info['device']['image']
     summaries=[]
     previous=None
-    from service_trial21 import ROLE_STRESS,ROLE_WHEEL
-    role_load=info.get('build',{}).get('sha256')==ROLE_WHEEL
+    from service_trial21 import ROLE_STRESS,ROLE_BUILDS,SWA_WHEEL
+    role_load=info.get('build',{}).get('sha256') in ROLE_BUILDS
     cases=len(ROLE_STRESS) if role_load else 3
     if role_load:
         check({p for p in hashes if p.startswith('device/load-') and p.endswith('.json') and p.count('/')==1}
@@ -121,10 +136,11 @@ def review_load(read,hashes,info):
                 check(x['value']['owner']==key['owner'] and not report['examples'] and
                       report['persistent_writes']==int(persistent),'READER')
                 if role_load:
-                    recipe=x['value']['recipe']
-                    check(recipe['name']==ROLE_STRESS[i] and recipe['consumer']==report['reader']
-                          and recipe['role']==report['role'] and not report['fused_steps'],'LOAD_ROLE_READER')
+                    check_role_reader(x['value']['recipe'],report,ROLE_STRESS[i],micro)
                 wave=validate_wave(report,prior[x['rank']],n,shared)
+                if role_load and info['build']['sha256']==SWA_WHEEL and report['role']=='rotary':
+                    from role_review24 import checked_band
+                    wave['band']=checked_band(report)
                 ranks.append(dict(rank=x['rank'],**wave))
                 prior[x['rank']]=report
             check(len({x['membership'] for x in ranks})==1,'MEMBERSHIP')

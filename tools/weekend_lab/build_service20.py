@@ -45,7 +45,7 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
     dest.mkdir(parents=True, exist_ok=False)
     check(model in ('q4','v41','q4-a3','v41-a3'), 'MODEL')
     check(operation in ('roles','roles-measure','roles-load') and model in ('q4','v41') or
-          operation in ('roles-long','roles-long-measure') and model=='v41' or
+          operation in ('roles-long','roles-long-measure','roles-long-load') and model=='v41' or
           operation=='sweep' or operation=='admission' and model in ('q4','v41') or operation=='plain' and model in ('q4','v41') or
           operation in ('load','admission-load') and model=='q4' or operation in ('multi','multi-measure','multi-plain','multi-load') and model=='v41',
           'OPERATION')

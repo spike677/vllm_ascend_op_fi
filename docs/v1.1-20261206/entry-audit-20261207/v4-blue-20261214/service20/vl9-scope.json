@@ -1,0 +1,97 @@
+{
+  "artifact": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a",
+  "group": {
+    "archive": "5f4270a40d8c82e4cacc2c4951e52323284cf7f5d72e1eb0af3f367e7ee000e1",
+    "deployment": {
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": {
+        "sha256": "bebd6693c812359d8f9dd7b01d867d5c111e8cde127f5bd4e40347ff8b61dc29",
+        "version": "0.5.0.dev2026121509"
+      },
+      "model": {
+        "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+        "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+      },
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "wheel": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a"
+    },
+    "deployment_sha256": "78c0a5fa2e7a8cf3d4fa852ae0e0698e9d6beafd524d0cdfb88825c615740cd4",
+    "group_sha256": "7b2397e56a77f9e1c47184b66bf3c2622121ca739618160f4f6bc2b3c8786895",
+    "ranks": [
+      0,
+      1
+    ]
+  },
+  "measures_enabled": false,
+  "parsed": {
+    "architectures": [
+      "DeepseekV41ForCausalLM"
+    ],
+    "outer": "deepseek_v41",
+    "parser": "DeepseekV41Config",
+    "role": "index_query",
+    "source": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "text": "deepseek_v41",
+    "text_parser": "DeepseekV41Config"
+  },
+  "profile": {
+    "model": "v41",
+    "operation": "roles-long"
+  },
+  "qualification_granted": false,
+  "real_elf": false,
+  "reverted_to_read_only": true,
+  "revoked_before_clean": {
+    "sha256": "49eec5bbbb22f4ecd6e5bd2b9b11c18026c29cccb26502efbbfb5caf8ec806bf",
+    "variant": "rope.position_clip"
+  },
+  "route_count": 2,
+  "sha256": {
+    "attempt-0/after-revoke": "e79140d5c58898a612f832043b687c14ff1b49c56de43f709252fca33a4120c3",
+    "identity": "d7ef8215f9ffe17fcd55d2f64914fc174542054a11ba5ba46709f9a3d0c7d13f",
+    "initial": "bb1bc5f2934d1abdb5e09ecd78a95ac4b5dde1bbfa5924172f523455bba0d5a3",
+    "read-only": "e79140d5c58898a612f832043b687c14ff1b49c56de43f709252fca33a4120c3",
+    "release": "bcc9ed0c64971e562ed543408e44e20baf11174498c476d86bb775532183f8cd",
+    "scoped-trial": "ae3d67cb0891cfce37a7da6914afaeb499ed5a44f5d5fe155532f99713880f02"
+  },
+  "targets": [
+    "b3.row6.position_clip"
+  ],
+  "unavailable": {},
+  "verified_routes": 2
+}

@@ -7,6 +7,37 @@ from role_native24 import worker_pids
 
 
 class Window(unittest.TestCase):
+    def test_separate_load_dispatch(self):
+        from service_load_review20 import check_role_reader
+        for micro,reader in ((True,'dsa_v41_forward'),(False,'rotary_emb.forward')):
+            recipe=dict(role='norm',name='test',consumer=reader)
+            report=dict(role='norm',reader=reader,readers=2,batches={'2-single':1},attempts=dict(consumed=1))
+            if not micro:
+                report['fused_steps']=0
+            check_role_reader(recipe,report,'test',micro)
+            for bad in (dict(reader='other'),dict(readers=1),dict(fused_steps=1)):
+                with self.assertRaises(ValueError):
+                    check_role_reader(recipe,dict(report,**bad),'test',micro)
+            if not micro:
+                del report['fused_steps']
+                with self.assertRaisesRegex(ValueError,'LOAD_QSA_DISPATCH'):
+                    check_role_reader(recipe,report,'test',micro)
+
+    def test_native_mask_witness(self):
+        from role_review24 import checked_band
+        sample=dict(reader=1,block=0,page=7,writer=[0,1],first_query=255,
+                    first_read=128,end_exclusive=128)
+        proof=dict(window=128,checked=2,expired_aliases=1,sample=sample)
+        report=dict(swa_band=proof,role='rotary',reader='npu_sparse_flash_mla',
+                    attempts=dict(failed=0,attempts=2,consumed=2),first_failure=None)
+        self.assertEqual(checked_band(report),proof)
+        for change in (dict(checked=1),dict(window=256),dict(expired_aliases=0),
+                       dict(sample=None),dict(sample=dict(sample,first_read=127)),
+                       dict(sample=dict(sample,first_read=127,first_query=254)),
+                       dict(sample=dict(sample,writer=[1,0]))):
+            with self.assertRaisesRegex(ValueError,'SWA_'):
+                checked_band(dict(report,swa_band=dict(proof,**change)))
+
     def test_log_rank_pairs(self):
         for suffix in ('','_EP{}'):
             lines=['(Worker_TP%d%s pid=%d)'%(i,suffix.format(i),99+i) for i in (1,0)]
@@ -63,3 +94,38 @@ class Evidence(unittest.TestCase):
                 reviewed_recovery(dict(controls,**changed),stress,joined)
         with self.assertRaises(ValueError):
             reviewed_recovery(controls,dict(stress,archive='0'*64),joined)
+
+class PoolEvidence(unittest.TestCase):
+    def test_no_binding_or_receipt_substitution(self):
+        from role_join24 import compare_rotary_capacity
+        for tag in ('vt8','vl8'):
+            d=read(ROOT/(tag+'-join.json'))
+            item,=[v for v in d['variants'].values() if v['recipe']['role']=='rotary']
+            other=dict(dispatch=item['comparison']['measurement_dispatch'],sample_by_rank=item['samples'])
+            record,=[r for r in read(ROOT/'swa-pool24.json')['pairs'] if r['formal_archive']==d['formal_archive']]
+            env=dict(wheel=d['artifact'],image=d['image'],workers=[dict(runtime=dict(
+                max_model_len=record['limit'],max_batched_tokens=record['limit'],capacity=8,
+                runner='v1',prefix=False,external_kv=False,speculative=False,asynchronous=False)) for _ in range(2)])
+            def apply(obj,source=d['measurement_archive']):
+                return compare_rotary_capacity(item,obj,env,d['formal_archive'],source)
+            self.assertEqual(apply(other),item['comparison'])
+            with self.assertRaises(ValueError):
+                apply(other,'f'*64)
+            for change in ('reader','page','offset','geometry','stream','count'):
+                x=copy.deepcopy(other)
+                dispatch=x['dispatch']['1']
+                sample=x['sample_by_rank']['1']['1-multi']
+                if change=='reader':
+                    dispatch['method']='unrelated'
+                if change=='page':
+                    sample['mapping'][0][2]=record['measured_pages']
+                if change=='offset':
+                    sample['mapping'][0][3]+=1
+                if change=='geometry':
+                    dispatch['replica']['geometry'][1]=64
+                if change=='stream':
+                    dispatch['dispatch']['overlap']=not dispatch['dispatch']['overlap']
+                if change=='count':
+                    dispatch['replica']['geometry'][0]+=1
+                with self.subTest(tag=tag,change=change),self.assertRaises(ValueError):
+                    apply(x)

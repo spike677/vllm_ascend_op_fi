@@ -42,7 +42,7 @@ def run(device, inputs):
     variant = profile['model']
     operation = profile['operation']
     require(operation in ('roles','roles-measure','roles-load') and variant in ('q4','v41') or
-            operation in ('roles-long','roles-long-measure') and variant=='v41' or
+            operation in ('roles-long','roles-long-measure','roles-long-load') and variant=='v41' or
             operation in ('plain','sweep') or operation=='admission' and variant in ('q4','v41') or operation in ('load','admission-load') and variant=='q4' or
             operation in ('multi','multi-measure','multi-plain','multi-load') and variant=='v41','OPERATION')
     require(variant in ('q4', 'v41') or (variant in A3_PINS and not device), 'MODEL_PROFILE')

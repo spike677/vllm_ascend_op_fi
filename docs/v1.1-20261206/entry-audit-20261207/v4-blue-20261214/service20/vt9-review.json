@@ -1,0 +1,692 @@
+{
+  "archive": "620c899f11f239d1ce5524e57f1d6d9843f395aee26b06f53d360f142b84f471",
+  "build": {
+    "archive": "16b174d7c218de43d70d69a74d1013da0eae4f63b1c3b25f33540549040e6e16",
+    "clean_builds": 2,
+    "commit": "da5efcc986a194d2cd785f6ad5923773a26511cf",
+    "dependencies": {
+      "denied": 798,
+      "edges": 1663,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 407
+    },
+    "qualification_granted": false,
+    "sha256": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a",
+    "verified_sources": 407,
+    "wheel": "demoncatpfi-0.5.0.dev2026121509-py3-none-any.whl"
+  },
+  "chat": {
+    "applicable": false,
+    "reason": "tokenizer disabled in V4.1 micro"
+  },
+  "check": {
+    "error": null,
+    "files": 5,
+    "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+    "result": "FINISHED",
+    "seconds": 49.85,
+    "sha256": "4d096be6faaed3e8716d23ed900b65b5f68f0ce60d52b33281a63707167f84e1"
+  },
+  "cleanup_warning": true,
+  "closed": {
+    "norm.output_gain": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "norm.variance_over": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "norm.variance_under": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "projection.input_buffer_swap": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "quant.activation_requant": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "quant.batch_scale_crowding": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "quant.rounding_bias": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "quant.saturation": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "quant.scale_overestimate": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "quant.scale_transfer_corruption": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "rope.position_clip": "[(0, 'ValueError TEXT_TRIGGER_OUTSIDE_CAPACITY'), (1, 'ValueError TEXT_TRIGGER_OUTSIDE_CAPACITY')]",
+    "weight.requant_bias": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "weight.scale_corruption": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]"
+  },
+  "device": {
+    "error": null,
+    "files": 129,
+    "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+    "result": "FINISHED",
+    "seconds": 219.3,
+    "sha256": "a9ac8ea894c61abc41bb8fa8121963bffb3f5edcec177ba074f6334cc71cb245"
+  },
+  "files": 141,
+  "guard_ended": true,
+  "inputs": "0454c449b5028987ef5c729b207129ec20df58b4e06ec57ef22c03fb36207310",
+  "installed": {
+    "sha256": "bebd6693c812359d8f9dd7b01d867d5c111e8cde127f5bd4e40347ff8b61dc29",
+    "version": "0.5.0.dev2026121509"
+  },
+  "listener": {
+    "business_status": 404,
+    "measure": false,
+    "socket_only": true
+  },
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+  },
+  "native_preflight": {
+    "acl": "/usr/local/Ascend/cann-9.2.1/python/site-packages/acl.so",
+    "launch": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "micro41",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19731",
+      "--tensor-parallel-size",
+      "2",
+      "--enable-expert-parallel",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--load-format",
+      "dummy",
+      "--skip-tokenizer-init",
+      "--quantization",
+      "ascend",
+      "--language-model-only",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--no-async-scheduling",
+      "--block-size",
+      "128",
+      "--max-model-len",
+      "2048",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "2048",
+      "--gpu-memory-utilization",
+      "0.64",
+      "--seed",
+      "42",
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "local_only": true,
+    "measure": false,
+    "middleware": [
+      "Middleware",
+      "ScalingMiddleware",
+      "CORSMiddleware",
+      "PrometheusInstrumentatorMiddleware"
+    ],
+    "plugin": true
+  },
+  "no_process_after": [
+    2,
+    5
+  ],
+  "profiles": [
+    {
+      "async_scheduling": false,
+      "capacity": 8,
+      "eager": true,
+      "ep": [
+        0,
+        1
+      ],
+      "hardware": "Ascend910B4",
+      "prefix": false,
+      "profile": "v41-tp2-ep2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": false,
+      "capacity": 8,
+      "eager": true,
+      "ep": [
+        0,
+        1
+      ],
+      "hardware": "Ascend910B4",
+      "prefix": false,
+      "profile": "v41-tp2-ep2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 210.31010404101107,
+    "exit": 0,
+    "reason": "completed",
+    "removed": true
+  },
+  "stops": 2,
+  "stream": {
+    "disconnect_after": 1,
+    "done": true,
+    "frames": 8,
+    "inflight": 0
+  },
+  "validated": [
+    {
+      "adapter": "rotary.1",
+      "audit": true,
+      "changed_text": false,
+      "changed_tokens": false,
+      "command_and_result_sha256": {
+        "attempt-0/catalogue": "bb3e024663ae60ca1005d6ca85e8f6ee21605559cc3d0b5323716590ed805e15",
+        "attempt-0/catalogue-command": "cafadb686f0db650b2c0f4fd1a746b4c8c51f290094db22453c282d5ccce8484",
+        "attempt-0/previous_position-cfe/base": "111e0ade86f07507a7f82bdfa4a408b3327156c6052b4d60fcaf363508560320",
+        "attempt-0/previous_position-cfe/close": "d079baa6aa941367b71cd1a018238480a98b9553ba434a7bb053ca11b43fc78c",
+        "attempt-0/previous_position-cfe/close-command": "15014eb9795119709200eda29523bfdcfd0f7fdea41b475e0570548781938bf5",
+        "attempt-0/previous_position-cfe/idle": "e51b160ca060132d181b68e677e3db275def63606f36d5eca66f7459c2012fa0",
+        "attempt-0/previous_position-cfe/idle-command": "82f4664fcee0194008419c1f1d3e29f6d8e43b2816d3f7189708071b1eb16a9f",
+        "attempt-0/previous_position-cfe/open": "ddf0e31e403f13ae18330c9473a8e0969a2f293d923cf75a7a04163fbcde4e34",
+        "attempt-0/previous_position-cfe/open-command": "e16e246add2f0d781e814faf2bff367438a60fd926eb1b5370681fa92d6a1468",
+        "attempt-0/previous_position-cfe/query-0": "86e164ad7f7bdc018e3c2a4a40f751747c3757c47130403a31a985476dd53c26",
+        "attempt-0/previous_position-cfe/query-0-command": "a247067ac1901a74640e57ffde9bc4239a4f277aed12d478007a30ef626fb09f",
+        "attempt-0/previous_position-cfe/query-1": "e4a6d94269565e3cd245ba1bacbf4efc90d7b815c7d2c39bd50b40456ed4bb7f",
+        "attempt-0/previous_position-cfe/query-1-command": "a247067ac1901a74640e57ffde9bc4239a4f277aed12d478007a30ef626fb09f",
+        "attempt-0/previous_position-cfe/query-2": "26cd8815abdbf13183324af9976ed8ac004acc2509d843455d29db61e81b9ddd",
+        "attempt-0/previous_position-cfe/query-2-command": "a247067ac1901a74640e57ffde9bc4239a4f277aed12d478007a30ef626fb09f",
+        "attempt-0/previous_position-cfe/query-3": "9f023d31a3a7de2e7aed7f310bfca500c641f493f780cf6f46be525ff023ee44",
+        "attempt-0/previous_position-cfe/query-3-command": "a247067ac1901a74640e57ffde9bc4239a4f277aed12d478007a30ef626fb09f",
+        "attempt-0/previous_position-cfe/restored": "de4268c785dbb6b16f15290d5d3c6d19eca5f0814306a1cb8d6c6b61efca9005",
+        "attempt-0/previous_position-cfe/show": "311cd141c18bdec6cd4ad6477e3901756b8e8b0820c9c32619c870c424b201ac",
+        "attempt-0/previous_position-cfe/show-command": "a7c48dba4ca34177423773de926630d58e4dd7c01e0c3c52a231d704e9f235f2",
+        "attempt-0/previous_position-cfe/work-0": "6c43bbc52379c7f0fbcf7ec66e57b35d5cbd26d6ae4405597abe7abfcb5626bb",
+        "attempt-0/previous_position-cfe/work-1": "4e9e5f277ebf9c788ffc69b0c011d07ea2471879a7c8c0ef6b0ef31d34cff589",
+        "attempt-0/previous_position-cfe/work-2": "780058d144b82ac2fa31284211e3ca644da066c24569a617bf592c5590b71b0e",
+        "attempt-0/previous_position-cfe/work-3": "60ec7bb0aa4f378e009a24111c42329f36601981c80a730f5bb4f8d24016b55b"
+      },
+      "consumer": "npu_sparse_flash_mla",
+      "injection_result": "verified",
+      "measured_native": false,
+      "mode": "cfe",
+      "native_serve": true,
+      "off_text_difference": false,
+      "off_token_difference": false,
+      "passed": true,
+      "primitive": "previous_position",
+      "public": "rope.position_row_swap",
+      "ranks": [
+        {
+          "idle_audit": true,
+          "metrics": {},
+          "physical_recovery": [],
+          "physical_writes": 0,
+          "rank": 0,
+          "skipped": {},
+          "waves": [
+            {
+              "attempts": 4,
+              "consumed": 4,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3
+              },
+              "hits": 4,
+              "matched": true,
+              "membership": "5db499cb3269c52619344355967af077a179d16f0de475d8fba3b45dde9ed436",
+              "observed_max": 1,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 4,
+              "consumed": 4,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3
+              },
+              "hits": 4,
+              "matched": true,
+              "membership": "68a108035f9ccc96d6f785aeda409c977652e5feba67d951336c5b61b8e508f2",
+              "observed_max": 1,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "cf5ecf3d0d71f4ab589ca02d683a9a8c3cd4e05ab43753127d8f09e4968830fc",
+              "observed_max": 2,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "2-single": 1,
+                "3-multi": 1,
+                "3-single": 2
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "ea53c8feb3f526ec9d003cdcf6831705241993700dc27181f02399e408c8d181",
+              "observed_max": 3,
+              "requests": 3,
+              "skips": 0
+            }
+          ]
+        },
+        {
+          "idle_audit": true,
+          "metrics": {},
+          "physical_recovery": [],
+          "physical_writes": 0,
+          "rank": 1,
+          "skipped": {},
+          "waves": [
+            {
+              "attempts": 4,
+              "consumed": 4,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3
+              },
+              "hits": 4,
+              "matched": true,
+              "membership": "5db499cb3269c52619344355967af077a179d16f0de475d8fba3b45dde9ed436",
+              "observed_max": 1,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 4,
+              "consumed": 4,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3
+              },
+              "hits": 4,
+              "matched": true,
+              "membership": "68a108035f9ccc96d6f785aeda409c977652e5feba67d951336c5b61b8e508f2",
+              "observed_max": 1,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "cf5ecf3d0d71f4ab589ca02d683a9a8c3cd4e05ab43753127d8f09e4968830fc",
+              "observed_max": 2,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "2-single": 1,
+                "3-multi": 1,
+                "3-single": 2
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "ea53c8feb3f526ec9d003cdcf6831705241993700dc27181f02399e408c8d181",
+              "observed_max": 3,
+              "requests": 3,
+              "skips": 0
+            }
+          ]
+        }
+      ],
+      "real_elf": false,
+      "reassessed": false,
+      "recovered": true,
+      "recovery_method": "clean",
+      "recovery_result": "state_verified",
+      "reset_result": "not_used",
+      "row": 22,
+      "semantic": "2.0.0",
+      "site": "language_model.model.layers.0.self_attn",
+      "stage": "passed"
+    },
+    {
+      "adapter": "rotary.1",
+      "audit": true,
+      "changed_text": false,
+      "changed_tokens": false,
+      "command_and_result_sha256": {
+        "attempt-0/catalogue": "bb3e024663ae60ca1005d6ca85e8f6ee21605559cc3d0b5323716590ed805e15",
+        "attempt-0/catalogue-command": "cafadb686f0db650b2c0f4fd1a746b4c8c51f290094db22453c282d5ccce8484",
+        "attempt-0/previous_position-dcat/base": "4a91c7506fbdbefadc200508565487d8974c1fd0c2fa160ea64c1f1a9f4e3b65",
+        "attempt-0/previous_position-dcat/close": "cd9d6c591c70d29a600e69f7be4257aaccc64e97f3c149db60b0db19da2ef81e",
+        "attempt-0/previous_position-dcat/close-command": "7806137e79a96ec70fe110c1a14886d2b4abbd30212c26d6315b9f4ae4135e70",
+        "attempt-0/previous_position-dcat/idle": "e51b160ca060132d181b68e677e3db275def63606f36d5eca66f7459c2012fa0",
+        "attempt-0/previous_position-dcat/idle-command": "82f4664fcee0194008419c1f1d3e29f6d8e43b2816d3f7189708071b1eb16a9f",
+        "attempt-0/previous_position-dcat/open": "a70baf180de88d12d8af0f747a335abbf5317662dae6c6ab53596e3476f4cb2a",
+        "attempt-0/previous_position-dcat/open-command": "6ae35479476226513c9acd0dd0397cff535c63c01db13155633b390e1119410c",
+        "attempt-0/previous_position-dcat/query-0": "d07d43d729af65a5a83c6a6838014529b735f36a8a1eaa5bfcc669b37a5d77b1",
+        "attempt-0/previous_position-dcat/query-0-command": "477ecc4a2a2234f3d6799ec42451dda76137ff1964bcf77b6e14bd37878b1fc8",
+        "attempt-0/previous_position-dcat/query-1": "9330f1bd1e883695e7cd5b97a3b25abbfdea8e844d546eaf29c44b93c74e38b7",
+        "attempt-0/previous_position-dcat/query-1-command": "477ecc4a2a2234f3d6799ec42451dda76137ff1964bcf77b6e14bd37878b1fc8",
+        "attempt-0/previous_position-dcat/query-2": "25756d3913b2e1fd8089b6461fb57486262ef0bc2e6e4023501512d8bfda0b1f",
+        "attempt-0/previous_position-dcat/query-2-command": "477ecc4a2a2234f3d6799ec42451dda76137ff1964bcf77b6e14bd37878b1fc8",
+        "attempt-0/previous_position-dcat/query-3": "3f0460d888b5487188b274a4eb435c71f5de3fd48c0fbddd0673a47ce44a0ac6",
+        "attempt-0/previous_position-dcat/query-3-command": "477ecc4a2a2234f3d6799ec42451dda76137ff1964bcf77b6e14bd37878b1fc8",
+        "attempt-0/previous_position-dcat/restored": "cd35f12e3e598190926760db4cfa0e03fe26fe7f35158d8d04e65d5822607025",
+        "attempt-0/previous_position-dcat/show": "311cd141c18bdec6cd4ad6477e3901756b8e8b0820c9c32619c870c424b201ac",
+        "attempt-0/previous_position-dcat/show-command": "a7c48dba4ca34177423773de926630d58e4dd7c01e0c3c52a231d704e9f235f2",
+        "attempt-0/previous_position-dcat/work-0": "f24d02221f58125fd91f7174d1469a6269c798f951d70216ff4d78cea9b98c69",
+        "attempt-0/previous_position-dcat/work-1": "6c1b6943b39e01aad4593ba5b6ddb4787c57c7b48a3be457a3c201f43f8f4bd9",
+        "attempt-0/previous_position-dcat/work-2": "d6071918099fd6011e9aba65a7cbaf52c81e1432acf24c5d3408695693079283",
+        "attempt-0/previous_position-dcat/work-3": "e844b09c98dbfbda8584cc6cf0ec2c8069c61a4e6076d5e6e9d4df118d6838dc"
+      },
+      "consumer": "npu_sparse_flash_mla",
+      "injection_result": "verified",
+      "measured_native": false,
+      "mode": "dcat",
+      "native_serve": true,
+      "off_text_difference": false,
+      "off_token_difference": false,
+      "passed": true,
+      "primitive": "previous_position",
+      "public": "rope.position_row_swap",
+      "ranks": [
+        {
+          "idle_audit": true,
+          "metrics": {},
+          "physical_recovery": [],
+          "physical_writes": 0,
+          "rank": 0,
+          "skipped": {},
+          "waves": [
+            {
+              "attempts": 4,
+              "consumed": 4,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3
+              },
+              "hits": 4,
+              "matched": true,
+              "membership": "6c83e237d3a3bb91c3dbae5297b5be796d09300599f33c2ec1e3ce3f387022d9",
+              "observed_max": 1,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 4,
+              "consumed": 4,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3
+              },
+              "hits": 4,
+              "matched": true,
+              "membership": "bd5a98239bd5444ae9632899d40c237d48c76ce0e752d5af28de75358b53fc5d",
+              "observed_max": 1,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "9188a476bd6b4313ef91ebc3f041940e411652b5c68e6aa363d79c3a09b858a2",
+              "observed_max": 2,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "2-single": 1,
+                "3-multi": 1,
+                "3-single": 2
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "e26d8ac2e74e60095c52f8fc54ab9ade1bbc91bc4e6d1c0808b95c3a56648e82",
+              "observed_max": 3,
+              "requests": 3,
+              "skips": 0
+            }
+          ]
+        },
+        {
+          "idle_audit": true,
+          "metrics": {},
+          "physical_recovery": [],
+          "physical_writes": 0,
+          "rank": 1,
+          "skipped": {},
+          "waves": [
+            {
+              "attempts": 4,
+              "consumed": 4,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3
+              },
+              "hits": 4,
+              "matched": true,
+              "membership": "6c83e237d3a3bb91c3dbae5297b5be796d09300599f33c2ec1e3ce3f387022d9",
+              "observed_max": 1,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 4,
+              "consumed": 4,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3
+              },
+              "hits": 4,
+              "matched": true,
+              "membership": "bd5a98239bd5444ae9632899d40c237d48c76ce0e752d5af28de75358b53fc5d",
+              "observed_max": 1,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "9188a476bd6b4313ef91ebc3f041940e411652b5c68e6aa363d79c3a09b858a2",
+              "observed_max": 2,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "2-single": 1,
+                "3-multi": 1,
+                "3-single": 2
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "e26d8ac2e74e60095c52f8fc54ab9ade1bbc91bc4e6d1c0808b95c3a56648e82",
+              "observed_max": 3,
+              "requests": 3,
+              "skips": 0
+            }
+          ]
+        }
+      ],
+      "real_elf": false,
+      "reassessed": false,
+      "recovered": true,
+      "recovery_method": "clean",
+      "recovery_result": "state_verified",
+      "reset_result": "not_used",
+      "row": 22,
+      "semantic": "2.0.0",
+      "site": "language_model.model.layers.0.self_attn",
+      "stage": "passed"
+    }
+  ],
+  "warmup": {
+    "choices": 1,
+    "duration": 24.37591008201707,
+    "sha256": "3a0b8110420b5d514db5b48040c73b6a813b2975d57c70a65306a55c1c34f30d"
+  },
+  "window": {
+    "finished": 1797345767.1940181,
+    "free": 63649447936,
+    "free_after": 63642288128,
+    "started": 1797345547.8902037
+  },
+  "workers": [
+    {
+      "boot_sha256": "98da4944d59bba00407d84832974eaebcb151f088dc4b4092ca53b92e42e7338",
+      "loaded": {
+        "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+        "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+        "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+        "dcatpfi_tools/service_native.py": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+        "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
+        "fault_injection/__init__.py": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813",
+        "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+        "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+        "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+        "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+        "fault_injection/b3/primitives.py": "8a4b63a91ebabac104b1af8937b8d8ecb9526aa84ce9ded8444bdd1a584fb4fb",
+        "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+        "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+        "fault_injection/b3/quant_squeeze_join.py": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+        "fault_injection/b3/quant_squeeze_v1.py": "ccdf7c12e14770e688306b0ba97a96a4a9b883504e5796add5bb4bca388d8620",
+        "fault_injection/b3/quant_squeeze_v1_rows.py": "38d3ba87d9299cc98da30c98b88980ec494167c6014cdc529ea00f64a212915d",
+        "fault_injection/b3/quant_squeeze_v2.py": "6eb29b299fae2258ea48feb647d7f19d2fa956de7b4f5fa55913392b78d7febf",
+        "fault_injection/b3/readonly_v2_rows.py": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+        "fault_injection/b3/service_admission.py": "6017f63af1e0e321f4bbdf66f19391b6d50348bf4da56f3567e8d687902227c5",
+        "fault_injection/b3/service_catalogue.py": "b4dc2090f87fa693b0f730107ab6268a395690972ae7be8faaffb3f43211f7c1",
+        "fault_injection/b3/service_profiles.py": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+        "fault_injection/b3/service_projection.py": "16718f47e7692832296ed838cbdf65d8a07ac4303ee2a436efa419d7dd1cf15a",
+        "fault_injection/b3/service_qsa_input.py": "135e39dc56f5b2a01b771be3f07bc87b89232dd9fdeb04384a3c5c590b66d419",
+        "fault_injection/b3/service_worker.py": "c15d9783967154e7836dea22258f26135c8ee1eeac504004c12e5da34031b632",
+        "fault_injection/b3/stack.py": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+        "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+        "fault_injection/capabilities.py": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6",
+        "fault_injection/catalog.py": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210",
+        "fault_injection/core.py": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737",
+        "fault_injection/coverage.py": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4",
+        "fault_injection/delivery_scope.py": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e",
+        "fault_injection/environment.py": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076",
+        "fault_injection/lifecycle.py": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d",
+        "fault_injection/providers.py": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "location": "site-packages",
+      "rank": 0
+    },
+    {
+      "boot_sha256": "1514d43d000ce5fc9b5718b177a3ef2cb89a0f0110138697af24970bb82ee81f",
+      "loaded": {
+        "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+        "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+        "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+        "dcatpfi_tools/service_native.py": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+        "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
+        "fault_injection/__init__.py": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813",
+        "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+        "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+        "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+        "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+        "fault_injection/b3/primitives.py": "8a4b63a91ebabac104b1af8937b8d8ecb9526aa84ce9ded8444bdd1a584fb4fb",
+        "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+        "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+        "fault_injection/b3/quant_squeeze_join.py": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+        "fault_injection/b3/quant_squeeze_v1.py": "ccdf7c12e14770e688306b0ba97a96a4a9b883504e5796add5bb4bca388d8620",
+        "fault_injection/b3/quant_squeeze_v1_rows.py": "38d3ba87d9299cc98da30c98b88980ec494167c6014cdc529ea00f64a212915d",
+        "fault_injection/b3/quant_squeeze_v2.py": "6eb29b299fae2258ea48feb647d7f19d2fa956de7b4f5fa55913392b78d7febf",
+        "fault_injection/b3/readonly_v2_rows.py": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+        "fault_injection/b3/service_admission.py": "6017f63af1e0e321f4bbdf66f19391b6d50348bf4da56f3567e8d687902227c5",
+        "fault_injection/b3/service_catalogue.py": "b4dc2090f87fa693b0f730107ab6268a395690972ae7be8faaffb3f43211f7c1",
+        "fault_injection/b3/service_profiles.py": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+        "fault_injection/b3/service_projection.py": "16718f47e7692832296ed838cbdf65d8a07ac4303ee2a436efa419d7dd1cf15a",
+        "fault_injection/b3/service_qsa_input.py": "135e39dc56f5b2a01b771be3f07bc87b89232dd9fdeb04384a3c5c590b66d419",
+        "fault_injection/b3/service_worker.py": "c15d9783967154e7836dea22258f26135c8ee1eeac504004c12e5da34031b632",
+        "fault_injection/b3/stack.py": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+        "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+        "fault_injection/capabilities.py": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6",
+        "fault_injection/catalog.py": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210",
+        "fault_injection/core.py": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737",
+        "fault_injection/coverage.py": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4",
+        "fault_injection/delivery_scope.py": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e",
+        "fault_injection/environment.py": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076",
+        "fault_injection/lifecycle.py": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d",
+        "fault_injection/providers.py": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "location": "site-packages",
+      "rank": 1
+    }
+  ]
+}

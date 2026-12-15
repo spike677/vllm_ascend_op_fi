@@ -169,7 +169,7 @@ def launch():
         idle(status(),session)
         activate(EVIDENCE/'identity.json',dict(id=session,sites=listing['sites'],entry=launcher))
         marker=EVIDENCE/'last-state.json'
-        driver=DRIVER.with_name('service_load20.py') if trial.OPERATION in ('load','admission-load','multi-load','roles-load') else DRIVER
+        driver=DRIVER.with_name('service_load20.py') if trial.OPERATION in ('load','admission-load','multi-load','roles-load','roles-long-load') else DRIVER
         # No automatic retry. A corrected executor must be explicitly staged and hashed.
         for index in range(16):
             check(process.poll() is None,'SERVICE_EXIT')

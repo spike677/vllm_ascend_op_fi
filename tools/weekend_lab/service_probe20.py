@@ -38,11 +38,11 @@ if V41:
 ARGS = [ARGS[1], *ARGS[2:], '--middleware', 'dcatpfi_tools.service_native.Middleware']
 OPERATION=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')
 PLAIN=OPERATION in ('plain','multi-plain')
-ROLES=OPERATION in ('roles','roles-measure','roles-long','roles-long-measure','roles-load')
+ROLES=OPERATION in ('roles','roles-measure','roles-long','roles-long-measure','roles-load','roles-long-load')
 LONG_CONTROL=Path('/trial/long-control.json').is_file()
 if LONG_CONTROL and (not V41 or OPERATION!='multi-plain'):
     raise ValueError('LONG_PLAIN_PROFILE')
-LONG_MICRO=OPERATION in ('roles-long','roles-long-measure') or LONG_CONTROL
+LONG_MICRO=OPERATION in ('roles-long','roles-long-measure','roles-long-load') or LONG_CONTROL
 MULTI=(ROLES and V41) or OPERATION in ('multi','multi-measure','multi-plain','multi-load')
 MEASURE=OPERATION in ('multi-measure','roles-measure','roles-long-measure')
 SCOPED=ROLES or OPERATION in ('admission','admission-load','multi','multi-measure','multi-load')
@@ -312,9 +312,9 @@ def launch():
         check(shutil.which('dcatpfi-service') and shutil.which('dcatpfi-registry'),'ENTRY')
         cfe_catalogue()
         import service_executor20
-        if OPERATION in ('load','admission-load','multi-load','roles-load'):
+        if OPERATION in ('load','admission-load','multi-load','roles-load','roles-long-load'):
             import service_load20
-            check((OPERATION=='roles-load' or V41==(OPERATION=='multi-load')) and len(SAMPLE['prompt'])==8 and
+            check((OPERATION in ('roles-load','roles-long-load') or V41==(OPERATION=='multi-load')) and len(SAMPLE['prompt'])==8 and
                   all(isinstance(p,list if V41 else str) and p for p in SAMPLE['prompt']),'LOAD_INPUT')
             if V41:
                 from vllm.entrypoints.openai.completion.protocol import CompletionRequest

@@ -196,6 +196,9 @@ def main():
         combined['contract22']=latest
         for entry in latest:
             print(entry['window'],[g['index'] for g in entry['gates'] if g['complete']])
+    if (ROOT/'qt8-state-review.json').exists():
+        from role_gates24 import reports as role_reports
+        combined['roles24']=role_reports()
     (ROOT/'gates.json').write_bytes(pack(combined))
     for x in reports:
         print(x['window'],[g['index'] for g in x['gates'] if g['complete']],x['missing_measurement'])

@@ -6,9 +6,9 @@ from decimal import Decimal
 from q4_compare19 import pack
 from q4_preflight19 import check, read, sha
 from service_review20 import OUTPUT
-from service_trial21 import ROLE_WHEEL
+from service_trial21 import ROLE_BUILDS
 
-HEADER='## 当前判据和 dev1508 归一化与位置回执'
+HEADER='## 当前判据和归一化与位置回执'
 
 
 def table(name):
@@ -28,7 +28,8 @@ def binding(review,proof):
           review['finding'] and review['counterexample'],'MANUAL_DECISION')
     return dict(**review,role=recipe['role'],site=recipe['scope'],adapter=recipe['adapter_version'],
                 writes_and_consumption=True,routes=proof['routes'],
-                measurement=proof['measurement'],historical_reproduction=False,
+                measurement=proof['measurement'],comparison=proof.get('comparison'),
+                historical_reproduction=False,
                 field_validated=False,qualification_granted=False)
 
 
@@ -45,12 +46,12 @@ def reviewed_groups(model):
         observed=doc['variants']
         check(doc['formal']==tag and scope['profile']['model']==model and
               scope['group']['archive']==doc['formal_archive'] and
-              doc['artifact']==scope['artifact']==ROLE_WHEEL and not scope['measures_enabled'] and
+              doc['artifact']==scope['artifact'] in ROLE_BUILDS and not scope['measures_enabled'] and
               not doc['real_elf'] and not doc['qualification_granted'],'JOIN_IDENTITY')
         check(len(records)==len(observed) and {r['public'] for r in records}==observed.keys(),'HAND_REVIEW')
         results=[binding(r,observed[r['public']]) for r in records]
         deployment=scope['group']['deployment_sha256']
-        yield dict(formal=tag,source=name,sha256=sha((OUTPUT/name).read_bytes()),artifact=ROLE_WHEEL,
+        yield dict(formal=tag,source=name,sha256=sha((OUTPUT/name).read_bytes()),artifact=doc['artifact'],
                    archive=doc['formal_archive'],measured=doc['measured'],
                    measurement_archive=doc['measurement_archive'],deployment=deployment,
                    configuration=scope['group']['deployment'],qualification_granted=False),results

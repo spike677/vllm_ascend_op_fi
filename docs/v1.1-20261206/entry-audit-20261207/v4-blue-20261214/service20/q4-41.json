@@ -104,7 +104,7 @@
     "legacy": "criteria and requirement remain historical",
     "references": {
       "active-criteria24.tsv": "642dac850f7c3cd66d8d476ebcdde2698600b5ec1a4e5935d720abce1cf6b5d5",
-      "role-decisions24.tsv": "76d617fcaf0a8600a0de706dabddc73718fb6a878d58986adc196e4a9ba9d394"
+      "role-decisions24.tsv": "6aad2f4b393e1c0b0f76b9e5827eb307870ef12b1d12d37043058b8d202d6943"
     }
   },
   "roles24": [
@@ -2035,6 +2035,7 @@
       "roles24": [
         {
           "adapter": "rotary.1",
+          "comparison": null,
           "counterexample": "将两行读成 0 和 1 是回绕。仅一行越界、首个正确行缺失或只见请求长度都不能证明本契约。",
           "deployment": "0b5e9e841fd483f50ab8bfd13ef6792cec46f776b82188b8bcad9917af72d77f",
           "field_validated": false,
@@ -9108,6 +9109,7 @@
       "roles24": [
         {
           "adapter": "norm.1",
+          "comparison": null,
           "counterexample": "只改变采样输出或融合路径未读 q_norm 时不能认定。核对原 gamma、填充、入口和读者。",
           "deployment": "0b5e9e841fd483f50ab8bfd13ef6792cec46f776b82188b8bcad9917af72d77f",
           "field_validated": false,
@@ -12321,6 +12323,7 @@
       "roles24": [
         {
           "adapter": "rotary.1",
+          "comparison": null,
           "counterexample": "跨序列取前一物理行、改变整张共享表或仅在 4096 边界截断都不成立。",
           "deployment": "0b5e9e841fd483f50ab8bfd13ef6792cec46f776b82188b8bcad9917af72d77f",
           "field_validated": false,
@@ -13102,6 +13105,7 @@
       "roles24": [
         {
           "adapter": "norm.1",
+          "comparison": null,
           "counterexample": "在低范数输入上，直接把原输出除以 8 与改变二阶矩后加原 epsilon 可以区分。",
           "deployment": "0b5e9e841fd483f50ab8bfd13ef6792cec46f776b82188b8bcad9917af72d77f",
           "field_validated": false,
@@ -13200,6 +13204,7 @@
         },
         {
           "adapter": "norm.1",
+          "comparison": null,
           "counterexample": "低范数时固定乘 8 不是同一计算。epsilon 被同时缩小或替代结果未经旋转读取均不成立。",
           "deployment": "0b5e9e841fd483f50ab8bfd13ef6792cec46f776b82188b8bcad9917af72d77f",
           "field_validated": false,

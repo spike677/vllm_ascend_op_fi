@@ -42,6 +42,21 @@ def args(v41=False,long=False,measured=False):
 
 
 class RoleTrial(unittest.TestCase):
+    def test_swa_impact_scope(self):
+        for long in (False,True):
+            for measured in (False,True):
+                parts=args(True,long,measured)
+                parts[2]['sha256']=t.SWA_WHEEL
+                self.assertEqual(set(t.plan(*parts)['targets']),
+                                 {t.CLIP if long else 'b3.row22.position_row_swap'})
+            parts=args(True,long)
+            parts[2]['sha256']=t.SWA_WHEEL
+            parts[3]['operation']+='-load'
+            self.assertEqual(set(t.plan(*parts)['targets']),set(t.ROLE_STRESS))
+        for model,mode in [('q4','roles'),('v41','admission'),('v41','multi')]:
+            with self.assertRaisesRegex(ValueError,'NOT_THIS_EXPERIMENT'):
+                t.reviewed_scope(dict(sha256=t.SWA_WHEEL),dict(model=model,operation=mode))
+
     def test_immutable_scopes(self):
         for measured in (True,False):
             for v41,long in ((False,False),(True,False),(True,True)):
@@ -91,6 +106,16 @@ class RoleTrial(unittest.TestCase):
             self.assertLess(sum(map(len,batch)),8192)
 
 class StressScope(unittest.TestCase):
+    def test_long_roles_load_pinned_to_capacity(self):
+        for micro,long_run,reason in [(True,False,'TEXT_RUNTIME'),(False,False,'NOT_THIS_EXPERIMENT')]:
+            params=args(micro,long_run)
+            params[-1]['operation']='roles-long-load'
+            with self.assertRaisesRegex(ValueError,reason):
+                t.plan(*params)
+        params=args(True,True)
+        params[-1]['operation']='roles-long-load'
+        self.assertEqual(set(t.plan(*params)['targets']),set(t.ROLE_STRESS))
+
     def test_only_the_two_reader_paths(self):
         for micro in (True,False):
             discovery,begin,build,profile=args(micro)

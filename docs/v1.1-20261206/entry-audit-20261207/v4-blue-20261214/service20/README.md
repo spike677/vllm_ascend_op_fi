@@ -4,7 +4,7 @@
 
 本页只索引两款模型的迁移进度。正式验收候选尚未发布。保留 [选择服务主线的决定](decisions.md)、[Qwen4 41 行](q4-41.md)、[V4.1 41 行](v41-41.md) 和 [逐变体目录](catalogue.json)。库行、公开名、实际部署、计算机理、推理效果和资格分别核对。
 
-[dev1508 使用说明](native-dev8.md)覆盖归一化与位置两类。[Qwen4 第二批](qt8-gates.json)按开发状态逐项复核，见[带载证据](qtl8-review.json)与[单次清理后差异](qt8-state-review.json)。V4.1 的[常规窗口](vt8-review.json)和[长上下文无扩展对照](plainvl8-review.json)分别保留，不跨部署累计。两款模型的已验证范围和未结案项继续由各自 41 行矩阵记录。
+[dev1508 使用说明](native-dev8.md)覆盖归一化与位置两类。[Qwen4 第二批](qt8-gates.json)按开发状态逐项复核，见[带载证据](qtl8-review.json)与[单次清理后差异](qt8-state-review.json)。V4.1 的[常规](vt8-join.json)、[长上下文](vl8-join.json)与[无扩展对照](plainvl8-review.json)分别存证。[带载首错](vtl8-failure.json)影响第 22 行。dev1509 对两个使用该滑窗读者的变体定点回归，实测按制品和部署分别核对。两款模型的已验证范围和未结案项继续由各自 41 行矩阵记录。
 
 [dev1507 使用说明](native-dev7.md)与[当前目录](catalogue-dev7.json)对应同一 wheel。[Qwen4 双入口](q4-dev7.json)覆盖 8 行 9 个变体，见[索引读者](qad7-readers.json)、[输出对照](qad7-outputs.json)和[七项验收](gates.json)中的 `contract22`。历史结果不合并到新制品的通过数。归一化与位置按[各自角色](role-review22.md)核对。
 

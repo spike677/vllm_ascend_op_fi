@@ -53,11 +53,34 @@ def role_metrics(recipe,records):
         return {}
     return result
 
+def checked_band(report):
+    facts=report['swa_band']
+    counts=report['attempts']
+    check(report['role']=='rotary' and report['reader']=='npu_sparse_flash_mla'
+          and facts['window']==128 and facts['checked']==counts['attempts']==counts['consumed']>0
+          and counts['failed']==0 and not report['first_failure'],'SWA_NATIVE_READER')
+    n=facts['expired_aliases']
+    s=facts['sample']
+    check(type(n) is int and n>=0 and (s is None)==(n==0),'SWA_ALIAS_SAMPLE')
+    if s is not None:
+        check(s['page']>0 and s['end_exclusive']==(s['block']+1)*128
+              and 0<s['end_exclusive']<=s['first_read']==max(0,s['first_query']-facts['window']+1)
+              and s['writer']!=[s['reader'],s['block']],'SWA_EXPIRED_RANGE')
+    return facts
+
+
+def role_catalogue(doc):
+    from service_trial21 import ROLE_WHEEL,SWA_WHEEL
+    from q4_preflight19 import read
+    from service_review20 import OUTPUT
+    return read(OUTPUT/{ROLE_WHEEL:'catalogue-dev8.json',SWA_WHEEL:'catalogue-dev9.json'}[doc['build']['sha256']])
+
+
 def validate_roles(doc,group,grant,expected,parsed,profile,data,hashes,get,*,keys):
     from q4_preflight19 import read
     from service_review20 import OUTPUT
     from service_trial21 import reviewed_scope,CLIP,text_waves
-    catalogue=read(OUTPUT/'catalogue-dev8.json')
+    catalogue=role_catalogue(doc)
     listing=get('initial')
     scope=reviewed_scope(doc['build'],profile)
     check(catalogue['build']==doc['build']['sha256'] and not doc['qualification_granted'],'ROLE_BUILD')
@@ -115,16 +138,22 @@ def validate_roles(doc,group,grant,expected,parsed,profile,data,hashes,get,*,key
 def validate_stress(doc,group,grant,expected,parsed,profile,data,hashes,get,*,keys):
     from q4_preflight19 import read
     from service_review20 import OUTPUT
-    from service_trial21 import ROLE_STRESS,ROLE_WHEEL
-    catalogue=read(OUTPUT/'catalogue-dev8.json')
-    check(profile['operation']=='roles-load' and not doc['listener']['measure'] and
-          catalogue['build']==doc['build']['sha256']==ROLE_WHEEL and
+    from service_trial21 import ROLE_STRESS,ROLE_BUILDS
+    catalogue=role_catalogue(doc)
+    check(profile['operation'] in ('roles-load','roles-long-load') and not doc['listener']['measure'] and
+          catalogue['build']==doc['build']['sha256'] in ROLE_BUILDS and
           set(expected['targets'])==set(ROLE_STRESS),'STRESS_SCOPE')
     by_source={v['source']:k for k,v in catalogue['public'].items()}
     names=[by_source[t] for t in ROLE_STRESS]
     check([r['public'] for r in doc['representatives']]==names,'STRESS_NAMES')
     for i,pub in enumerate(names):
         prefix,={p.rsplit('/',1)[0]+'/' for p in get('load-'+str(i))['files']}
+        if profile['operation']=='roles-long-load':
+            check(profile['model']=='v41' and
+                  all([len(s) for s in get(prefix+phase+'-0')['prompts']]==[4098]
+                      for phase in ('base','active','restored')) and
+                  [len(s) for s in get(prefix+'mixed')['prompts']]==[4098,62],
+                  'LONG_STRESS_INPUT')
         grant_open=get(prefix+'open')
         source=ROLE_STRESS[i]
         check(grant_open['evidence']['permit']==grant['permit'] and
@@ -136,7 +165,7 @@ def validate_stress(doc,group,grant,expected,parsed,profile,data,hashes,get,*,ke
             check(recipe['scope']==grant_open['active_key']['site'] and
                   recipe['consumer']==item['profiles'][profile['model']]['role_reader'] and
                   all(recipe[k]==v for k,v in item['semantic'].items() if k!='consumer'),'STRESS_ROLE')
-    return dict(group=group,artifact=ROLE_WHEEL,profile=profile,parsed=parsed,
+    return dict(group=group,artifact=doc['build']['sha256'],profile=profile,parsed=parsed,
                 unavailable={},targets=sorted(expected['targets']),reverted_to_read_only=True,
                 route_count=len(names),measures_enabled=False,real_elf=False,qualification_granted=False,
                 verified_routes=sum(1 for r in doc['representatives'] if r['passed']),

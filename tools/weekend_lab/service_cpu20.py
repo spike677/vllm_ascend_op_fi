@@ -22,7 +22,7 @@ ROLE_TESTS=('test_service_position_ops','test_service_text24','test_v41_text24',
 def suites_for(wheel):
     with ZipFile(wheel) as archive:
         added = 'fault_injection/b3/service_text.py' in archive.namelist()
-        if 'dev2026121508' in wheel.name and not added:
+        if any(v in wheel.name for v in ('dev2026121508','dev2026121509')) and not added:
             raise ValueError('ROLE_ADAPTER_MISSING')
     return TESTS + (ROLE_TESTS if added else ())
 
