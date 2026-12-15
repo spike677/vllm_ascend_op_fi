@@ -1,0 +1,87 @@
+{
+  "devices_used": false,
+  "gbsa_fallback": {
+    "module": "cann_ops_transformer.ops.attention.generic_block_sparse_attention",
+    "params": {
+      "generic_block_sparse_attention": [
+        "args",
+        "kwargs"
+      ],
+      "generic_block_sparse_attention_metadata": [
+        "args",
+        "kwargs"
+      ]
+    },
+    "sha256": "9d6582154c80221e4ae0020c6740d01131406df1d2939ac281eee440cc67bdd7",
+    "source": "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/cann_ops_transformer/ops/attention/generic_block_sparse_attention/__init__.py"
+  },
+  "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+  "image_pythonpath": true,
+  "libraries": {
+    "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/lib/libcust_opapi.so": {
+      "dependencies": [
+        "linux-vdso.so.1",
+        "libnnopbase.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libnnopbase.so",
+        "libprofapi.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libprofapi.so",
+        "libopapi_math.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libopapi_math.so",
+        "libops_base.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libops_base.so",
+        "libstdc++.so.6 => /lib/aarch64-linux-gnu/libstdc++.so.6",
+        "libgcc_s.so.1 => /lib/aarch64-linux-gnu/libgcc_s.so.1",
+        "libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6",
+        "/lib/ld-linux-aarch64.so.1",
+        "libexe_graph.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libexe_graph.so",
+        "libacl_rt.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libacl_rt.so",
+        "libregister.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libregister.so",
+        "libdummy_tls.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libdummy_tls.so",
+        "libdl.so.2 => /lib/aarch64-linux-gnu/libdl.so.2",
+        "libascend_dump.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libascend_dump.so",
+        "libruntime.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libruntime.so",
+        "libopp_registry.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libopp_registry.so",
+        "libgraph.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libgraph.so",
+        "libmetadef.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libmetadef.so",
+        "libc_sec.so => /usr/local/Ascend/driver/lib64/common/libc_sec.so",
+        "libm.so.6 => /lib/aarch64-linux-gnu/libm.so.6",
+        "libpthread.so.0 => /lib/aarch64-linux-gnu/libpthread.so.0",
+        "libascendalog.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libascendalog.so",
+        "libmmpa.so => /usr/local/Ascend/driver/lib64/common/libmmpa.so",
+        "libgraph_base.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libgraph_base.so",
+        "libplatform.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libplatform.so",
+        "libunified_dlog.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libunified_dlog.so",
+        "liberror_manager.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/liberror_manager.so",
+        "librt.so.1 => /lib/aarch64-linux-gnu/librt.so.1",
+        "libascend_protobuf.so.3.13.0.0 => /usr/local/Ascend/cann-9.3.0.P253/lib64/libascend_protobuf.so.3.13.0.0",
+        "libascend_hal.so => /usr/local/Ascend/driver/lib64/driver/libascend_hal.so",
+        "libruntime_common.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libruntime_common.so",
+        "libascend_watchdog.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libascend_watchdog.so",
+        "libascend_trace.so => /usr/local/Ascend/cann-9.3.0.P253/lib64/libascend_trace.so"
+      ],
+      "export_sha256": "7bccfc00c94c28339cc7027cfb9c734520933a7a05ec2078b92c3d30cc36ba81",
+      "exports": 403,
+      "sha256": "bd5089a79244ef202e25ad51f079935be46510c2df7542e848646860a5534997",
+      "soc_imports": [
+        "NnopbaseAddSocNameList",
+        "_ZNK2op12PlatformInfo17GetSocLongVersionEv"
+      ]
+    },
+    "/vllm-workspace/vllm-ascend/vllm_ascend/libvllm_ascend_kernels.so": {
+      "dependencies": [
+        "linux-vdso.so.1",
+        "libc_sec.so => /usr/local/Ascend/driver/lib64/common/libc_sec.so",
+        "libstdc++.so.6 => /lib/aarch64-linux-gnu/libstdc++.so.6",
+        "libgcc_s.so.1 => /lib/aarch64-linux-gnu/libgcc_s.so.1",
+        "libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6",
+        "/lib/ld-linux-aarch64.so.1",
+        "libm.so.6 => /lib/aarch64-linux-gnu/libm.so.6"
+      ],
+      "export_sha256": "66810ab3c20f27e2c34ccc900801f3a84dd3e2c081bee47371771f709be1a555",
+      "exports": 1100,
+      "sha256": "fc8ff8287ef7677328676efd671558fda279d5a866fbcce663f54a47013990d0",
+      "soc_imports": [
+        "aclrtGetSocName"
+      ]
+    }
+  },
+  "operator_called": false,
+  "probe_sha256": "d096b5ab15f8b91e06bf0a83114c08efebbb9d2da2a9ccf95b20dcde172c5292",
+  "qualification_granted": false
+}

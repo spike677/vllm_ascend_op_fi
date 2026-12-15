@@ -2,9 +2,9 @@
 
 ## 源码条件
 
-[Qwen4 A2](service-q4-a2.json) 与 [DeepSeek V4.1 A3](service-v41-a3.json) 均按归档 SHA、镜像配置 ID 和每文件摘要核对。记录含九个实际安装文件的方法名、参数名、控制条件和行号。A3 实例执行前仍需核对目标镜像及最终生效配置。
+[Qwen4 A2](service-q4-a2.json)、[Qwen4 A3](service-q4-a3.json) 与 [DeepSeek V4.1 A3](service-v41-a3.json) 均按归档 SHA、镜像配置 ID 和每文件摘要核对。记录含九个实际安装文件的方法名、参数名、控制条件和行号。两款 Qwen4 镜像这九个文件的摘要与方法记录一致，以下 Qwen4 列适用于两者。硬件分派、异步在途和缓存失效仍须按实际实例核对。
 
-|检查边界|Qwen4 开发镜像 A2|V4.1 0.32rc1 A3|
+|检查边界|Qwen4 A2 与 A3|V4.1 0.32rc1 A3|
 |---|---|---|
 |公开 pause_generation(wait)|async_llm.py 1010 → core.py 2478，多进程路径将新请求标为可重试拒绝|async_llm.py 952 → core.py 2061 调用调度暂停，新入队项等待|
 |本地调度暂停|core.py 2431 的 wait 设 PAUSED_NEW，继续排空|core.py 2061 同样保留排空路径|

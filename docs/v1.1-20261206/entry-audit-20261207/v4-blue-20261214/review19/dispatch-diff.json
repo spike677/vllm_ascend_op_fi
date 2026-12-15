@@ -1,0 +1,1029 @@
+{
+  "custom_header_includes": {
+    "a2_count": 45,
+    "a2_only": [],
+    "a3_count": 53,
+    "a3_only": [
+      "aclnnInner_dispatch_ffn_combine.h",
+      "aclnnInner_dispatch_ffn_combine_bf16.h",
+      "aclnnInner_dispatch_ffn_combine_w4_a8.h",
+      "aclnn_dispatch_ffn_combine.h",
+      "aclnn_dispatch_ffn_combine_bf16.h",
+      "aclnn_dispatch_ffn_combine_w4_a8.h",
+      "aclnn_grouped_matmul_situ_quant_msd.h",
+      "aclnn_grouped_matmul_situ_quant_msd_v2.h"
+    ],
+    "changed": [],
+    "same": 45
+  },
+  "devices_used": false,
+  "function_changes": {
+    "vllm_ascend/models/qwen4_exp/model_state.py": {
+      "AscendQwen4ExpModelState._prepare_ngram_context": {
+        "a2": {
+          "ast_sha256": "4ee8d32751dcae23fa1b21840e077c233c23e79654d4bfabbbf29a4e41c283c4",
+          "end": 145,
+          "start": 132
+        },
+        "a3": {
+          "ast_sha256": "4c0ab7046b2e96d6fa01615e3ef2f1cb4aa431a281bc36395a2dcc415246d16b",
+          "end": 156,
+          "start": 132
+        }
+      }
+    },
+    "vllm_ascend/models/qwen4_exp/qsa.py": {
+      "AscendPCPQSACompressedKeyCache.get_attn_backend": {
+        "a2": {
+          "ast_sha256": "14e1ca8c3cfe0eefb4b103b53bc4e79d71e75cfe2e0756cae0d05c3e3ea552c8",
+          "end": 1328,
+          "start": 1324
+        },
+        "a3": {
+          "ast_sha256": "d251eb143504b8084bbf58d9e2771a0daec0b8d9f98e54df109a4b46e9e174ac",
+          "end": 1325,
+          "start": 1321
+        }
+      },
+      "AscendQSACompressedKeyCache.get_attn_backend": {
+        "a2": {
+          "ast_sha256": "f511d6c7480b955a39533ca4c76d25ddb467a24a2d859407cba9490bca2bbfcf",
+          "end": 1222,
+          "start": 1218
+        },
+        "a3": {
+          "ast_sha256": "2ea22f74931ded542b433a4f3d235035d2dac4a61ae48c53fe97490cb97eb09e",
+          "end": 1219,
+          "start": 1215
+        }
+      },
+      "AscendQSAIndexer.project_qk": {
+        "a2": {
+          "ast_sha256": "460cec1096e6e86ea4027dcc453702b6dfabe5ba64e7fcd14fd1befa05c62726",
+          "end": 615,
+          "start": 591
+        },
+        "a3": {
+          "ast_sha256": "753d8afc4b710076272ab980716aca8eb8f349417539497d80be738ed19e212d",
+          "end": 612,
+          "start": 591
+        }
+      },
+      "module._qsa_shared_dynamic_quant_with_output": {
+        "a2": {
+          "ast_sha256": "b473b0f3c2b8531532438d69f5cab96054c2f9955c46fb79d09693a79cc31842",
+          "end": 1748,
+          "start": 1688
+        },
+        "a3": {
+          "ast_sha256": "e217d013413de2e7f7933e82b111ef1f0da23e8f2b676aded9d8b06a224db660",
+          "end": 1742,
+          "start": 1685
+        }
+      }
+    }
+  },
+  "kit_file_drift": {
+    "10": [],
+    "11": [],
+    "12": [],
+    "13": [],
+    "14": [
+      "vllm_ascend/models/qwen4_exp/qsa.py"
+    ],
+    "15": [],
+    "16": [],
+    "17": [],
+    "18": [],
+    "19": [],
+    "2": [],
+    "20": [],
+    "21": [],
+    "22": [
+      "vllm_ascend/models/qwen4_exp/qsa.py"
+    ],
+    "23": [],
+    "26": [],
+    "28": [
+      "vllm_ascend/models/qwen4_exp/qsa.py"
+    ],
+    "3": [],
+    "30": [],
+    "31": [],
+    "32": [],
+    "37": [],
+    "38": [],
+    "39": [],
+    "40": [
+      "vllm_ascend/models/qwen4_exp/qsa.py"
+    ],
+    "6": [
+      "vllm_ascend/models/qwen4_exp/qsa.py"
+    ],
+    "7": [],
+    "9": []
+  },
+  "operator_manifests": {
+    "a2": {
+      "ascend910b": {
+        "files": 140,
+        "ops": {
+          "add_rms_norm_bias": 3,
+          "attn_res_fwd_apt": 1,
+          "chunk_fwd_o_vllm": 4,
+          "chunk_gated_delta_rule_fwd_h_vllm": 4,
+          "compressor": 4,
+          "compressor_metadata": 6,
+          "dequant_situ_quant": 2,
+          "dequant_swiglu_quant": 3,
+          "fused_lightning_indexer_manage": 4,
+          "fused_quant_lightning_indexer_manage": 2,
+          "fused_scatter_copy_sparse_flash_attention": 4,
+          "fused_sparse_attention_overlap": 2,
+          "grouped_matmul_swiglu_quant": 5,
+          "grouped_matmul_swiglu_quant_v2": 7,
+          "grouped_matmul_swiglu_quant_weight_nz_tensor_list": 3,
+          "hc_post": 18,
+          "hc_pre": 2,
+          "hisparse_resolve_residency": 1,
+          "inplace_partial_rotary_mul": 10,
+          "k2q_csr_hist": 1,
+          "k2q_csr_meta": 1,
+          "k2q_csr_row_prefix": 1,
+          "k2q_csr_scatter": 1,
+          "k2q_csr_tile_prefix": 1,
+          "kv_quant_sparse_flash_attention_vllm": 2,
+          "mla_preprocess": 4,
+          "moe_gating_top_k_hash": 6,
+          "qsa_union_inputs": 1,
+          "rms_norm_cast": 2,
+          "rms_norm_dynamic_quant": 8,
+          "scatter_nd_update_sk": 16,
+          "sparse_attn_sharedkv": 2,
+          "sparse_flash_attention_vllm": 2,
+          "sparse_flash_mla_vllm": 1,
+          "transpose_kv_cache_by_block": 4,
+          "vllm_ascend_quant_lightning_indexer_v2": 2
+        }
+      },
+      "basic_conv2d.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "basic_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "basic_matmul_preload.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "basic_matmul_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "batched_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "common.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "common_func.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "config": {
+        "files": 38,
+        "ops": {
+          "ascend910b": 38
+        }
+      },
+      "conv3d_bias.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_aiv_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_common_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_local_padding_c_padding_common_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_padding_common_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_padding_multi_core_splitk_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_padding_streamk_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_single_core_splitk_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_small_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_w8a8_matmul_per_token_per_channel_dequant.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "fp8_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "gdn_fwd_h_kernel.hpp": {
+        "files": 2,
+        "ops": {
+          "<metadata>": 2
+        }
+      },
+      "gdn_fwd_o_kernel.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "gemm.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "group_gemm.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_k.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_k_per_token_dequant.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_m.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_m_per_tensor_per_channel_dequant_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_m_per_token_dequant.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_m_per_token_dequant_multistage_workspace.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_m_per_token_dequant_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "hardware.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "iterator.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "kernel_gemv_aic.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "kernel_gemv_aiv.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "kernel_utils.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "layout.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "matmul_activation.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "matmul_bias.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "matmul_epilogue.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "matmul_full_loadA.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "matmul_mix_fixpipe_opti.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "mem.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "mma.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "optimized_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "optimized_matmul_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "padding_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "padding_splitk_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "quant_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "quant_matmul_full_loadA_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "quant_matmul_multistage_workspace.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "quant_matmul_per_group_per_block_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "quant_multi_core_splitk_matmul_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "quant_optimized_matmul_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "set_fpc.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "simd.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "single_core_slicek_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "small_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "sparse_matmul_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "splitk_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "streamk_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "strided_batched_matmul_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "utils.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "w4a4_matmul_per_token_per_channel_dequant.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "w4a8_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "w8a16_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      }
+    },
+    "a3": {
+      "ascend910_93": {
+        "files": 157,
+        "ops": {
+          "add_rms_norm_bias": 3,
+          "attn_res_fwd_apt": 1,
+          "chunk_fwd_o_vllm": 4,
+          "chunk_gated_delta_rule_fwd_h_vllm": 4,
+          "compressor": 4,
+          "compressor_metadata": 6,
+          "dequant_situ_quant": 2,
+          "dequant_swiglu_quant": 3,
+          "dispatch_ffn_combine": 3,
+          "dispatch_ffn_combine_bf16": 4,
+          "dispatch_ffn_combine_w4_a8": 8,
+          "fused_lightning_indexer_manage": 4,
+          "fused_quant_lightning_indexer_manage": 2,
+          "fused_scatter_copy_sparse_flash_attention": 4,
+          "fused_sparse_attention_overlap": 2,
+          "grouped_matmul_situ_quant_msd": 2,
+          "grouped_matmul_swiglu_quant": 5,
+          "grouped_matmul_swiglu_quant_v2": 7,
+          "grouped_matmul_swiglu_quant_weight_nz_tensor_list": 3,
+          "hc_post": 18,
+          "hc_pre": 2,
+          "hisparse_resolve_residency": 1,
+          "inplace_partial_rotary_mul": 10,
+          "k2q_csr_hist": 1,
+          "k2q_csr_meta": 1,
+          "k2q_csr_row_prefix": 1,
+          "k2q_csr_scatter": 1,
+          "k2q_csr_tile_prefix": 1,
+          "kv_quant_sparse_flash_attention_vllm": 2,
+          "mla_preprocess": 4,
+          "moe_gating_top_k_hash": 6,
+          "qsa_union_inputs": 1,
+          "rms_norm_cast": 2,
+          "rms_norm_dynamic_quant": 8,
+          "scatter_nd_update_sk": 16,
+          "sparse_attn_sharedkv": 2,
+          "sparse_flash_attention_vllm": 2,
+          "sparse_flash_mla_vllm": 1,
+          "transpose_kv_cache_by_block": 4,
+          "vllm_ascend_quant_lightning_indexer_v2": 2
+        }
+      },
+      "basic_conv2d.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "basic_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "basic_matmul_preload.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "basic_matmul_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "batched_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "common.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "common_func.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "config": {
+        "files": 42,
+        "ops": {
+          "ascend910_93": 42
+        }
+      },
+      "conv3d_bias.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_aiv_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_common_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_local_padding_c_padding_common_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_padding_common_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_padding_multi_core_splitk_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_padding_streamk_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_single_core_splitk_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_small_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "dynamic_w8a8_matmul_per_token_per_channel_dequant.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "fp8_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "gdn_fwd_h_kernel.hpp": {
+        "files": 2,
+        "ops": {
+          "<metadata>": 2
+        }
+      },
+      "gdn_fwd_o_kernel.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "gemm.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "group_gemm.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_k.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_k_per_token_dequant.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_m.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_m_per_tensor_per_channel_dequant_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_m_per_token_dequant.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_m_per_token_dequant_multistage_workspace.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "grouped_matmul_slice_m_per_token_dequant_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "hardware.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "iterator.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "kernel_gemv_aic.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "kernel_gemv_aiv.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "kernel_utils.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "layout.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "matmul_activation.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "matmul_bias.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "matmul_epilogue.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "matmul_full_loadA.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "matmul_mix_fixpipe_opti.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "mem.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "mma.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "optimized_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "optimized_matmul_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "padding_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "padding_splitk_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "quant_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "quant_matmul_full_loadA_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "quant_matmul_multistage_workspace.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "quant_matmul_per_group_per_block_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "quant_multi_core_splitk_matmul_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "quant_optimized_matmul_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "set_fpc.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "simd.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "single_core_slicek_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "small_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "sparse_matmul_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "splitk_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "streamk_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "strided_batched_matmul_tla.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "utils.h": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "w4a4_matmul_per_token_per_channel_dequant.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "w4a8_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      },
+      "w8a16_matmul.hpp": {
+        "files": 1,
+        "ops": {
+          "<metadata>": 1
+        }
+      }
+    }
+  },
+  "python": {
+    "a2_count": 965,
+    "a2_only": [],
+    "a3_count": 969,
+    "a3_only": [
+      "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/dynamic/dispatch_ffn_combine.py",
+      "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/dynamic/dispatch_ffn_combine_bf16.py",
+      "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/dynamic/dispatch_ffn_combine_w4_a8.py",
+      "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/dynamic/grouped_matmul_situ_quant_msd.py"
+    ],
+    "changed": [
+      "vllm_ascend/_build_info.py",
+      "vllm_ascend/_version.py",
+      "vllm_ascend/models/qwen4_exp/model_state.py",
+      "vllm_ascend/models/qwen4_exp/qsa.py"
+    ],
+    "same": 961
+  },
+  "qualification_granted": false
+}

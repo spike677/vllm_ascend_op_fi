@@ -16,6 +16,8 @@ Q=A+'models/qwen4_exp/'
 HARD=A+'device/hardware_profile.py'
 CAP=Q+'capabilities.py'
 QSA=Q+'qsa.py'
+REVIEWED_QSA=('41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f',
+              '7a442219c595c78d552626403cfa562022c88043d96d4d883a49116d0719476e')
 W4=A+'quantization/methods/w4a8/w4a8.py'
 MOE=A+'ascend_forward_context.py'
 LEGACY=O/'review18'
@@ -169,7 +171,10 @@ def kit_guards(z):
 
 def assessment(i, active, diffs, schemas):
     if not active:return '未入包'
-    if diffs or schemas or i in CACHED:return '需要适配'
+    if schemas or i in CACHED:return '需要适配'
+    # Only the reviewed r1 QSA difference may be ancillary. The four guards
+    # above and any unknown file/signature change remain blockers.
+    if diffs and not (set(diffs)=={QSA} and i in BATCH|NORM|{15}):return '需要适配'
     if i in DIRECT:return '可复用'
     return '现场确认'
 
@@ -235,12 +240,16 @@ def classify(src_a,src_b,docs,schema_a,schema_b):
             different=[k for k,v in paths.items() if not v['a2'] or v['a2']!=v['a3']]
             status=assessment(i,spec,different,op_changed)
             review=advice(i) if spec else old['why_closed']
-            if different or op_changed:review='先复核源码或签名差异。'+review
+            pinned=sorted(k for k,h in spec['files'].items() if src_b.get(k,{}).get('sha256')!=h) if spec else []
+            if pinned:review='r1 清单所列 '+ '、'.join(Path(k).name for k in pinned)+' 摘要变化。'+review
+            if QSA in different and i==15:review='QSA 仅为补查，GDN 清单所列文件一致。另核 ChunkGatedDeltaRule 的精度和同步选项，确认算子选择。'+review
+            if set(different)-{QSA} or op_changed:review='先复核源码或签名差异。'+review
             rows.append(dict(row=i,assessment=status,condition=review,profile=old['profile'],
                 reference=old['registration'],target=old['object'],site=old['site_rule'],entry=old['entry'],
                 version=old['version'],consumer=old['blue_actual'].get('consumer') or old['reader'],
                 restore=old['restore'],native=old['native'],dispatch=old['dispatch'],files=paths,
-                difference=different,adapter_sha256=old['adapter_hashes'],same_source_locations=refs,
+                difference=different,kit_file_drift=pinned,guard_blocks_hotpath=bool(spec and i in CACHED),
+                adapter_sha256=old['adapter_hashes'],same_source_locations=refs,
                 schemas=sorted(ops),schema_changes=op_changed,onsite=None,qualification_granted=False))
     return rows,guards
 
@@ -264,6 +273,7 @@ def compare(a2='r1',a3='r1'):
     a,ma,da=receipt('a2',a2)
     b,mb,db=receipt('a3',a3)
     raw_a,raw_b=ma['files'],mb['files']
+    check((raw_a[QSA]['sha256'],raw_b[QSA]['sha256'])==REVIEWED_QSA,'UNREVIEWED_QSA')
     core=read(LEGACY/'targets.json')['q4']
     names={k for t in core['rows'].values() for k in t['files']}|{W4,CAP,QSA,MOE,A+'ops/fused_moe/shared_experts.py',
         A+'ascend_config.py',Q+'lightning_indexer.py',Q+'qsa_projection_quant.py'}
@@ -301,6 +311,9 @@ def compare(a2='r1',a3='r1'):
           ' · '.join(k+' '+str(v) for k,v in tally.items())+'。共 41 行，其中 28 行在包内。','',
           '可复用指在已查入口上没有发现额外的软件适配要求。需要适配指官方 A3 分派或字节差异与当前入口不相容。'
           '现场确认指分派取决于实例条件。未入包沿用开发基线的缺口。所有行的 A3 设备验证和现场资格仍待核实。','',
+          '清单 SHA 变化的行是 '+ '、'.join(str(x['row']) for x in rows if x['kit_file_drift'])+
+          '。没有其他阻塞时，这种差异会使 r1 转到可能写入的 L2。只读授权下使用[独立发现](../upgrade19/README.md)。'
+          '硬件能力表和[函数差异](dispatch-diff.json)均未证明运行时命中。','',
           '|库行|r1 入口|检查对象|判断|差异与下一步|','|---:|---|---|---|---|']
     for x in rows:
         text.append('|'+'|'.join(str(k).replace('|','/').replace('\n',' ') for k in

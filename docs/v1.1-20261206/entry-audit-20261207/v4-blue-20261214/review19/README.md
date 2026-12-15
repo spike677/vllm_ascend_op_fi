@@ -5,7 +5,7 @@
 |环境|官方镜像|检查范围|
 |---|---|---|
 |Qwen4 A2|`quay.io/ascend/vllm-ascend:qwen4-35b-a3b`|蓝区真实权重 TP2 已验证 28 行。保留原件，黄区核对本地实例|
-|Qwen4 A3|`quay.io/ascend/vllm-ascend:qwen4-35b-a3b-a3`|A3 专用镜像无设备检查待验证。正式验证前先看本页更新。黄区先采集身份|
+|Qwen4 A3|`quay.io/ascend/vllm-ascend:qwen4-35b-a3b-a3`|[原包无设备预检通过](findings.md)。补充的框架扩展导入退出 134。先采集身份并在真实设备上核对加载|
 |DeepSeek V4.1 A3|`quay.io/ascend/vllm-ascend:v0.32.0rc1-a3`|无设备检查和 A2 小样 25 行通过，完整权重 TP8/EP8 留现场|
 
 用[原包取件方法](../field18/README.md#取件和校验)解压 `yellow-kit-q4-r1`。确认提交 `28aceeb432e361c96d50d9ad24fb59c8a98f5957`，ZIP SHA256 为 `f202cd51719e9a820049c6aa2aa7f071c514b11ccd3e7c7d2ff75a8b90a67d15`。原标签内的 README 和校验表保持原字节。以下命令在解压后的 field18 目录分环境执行，替代旧版 Qwen4 启动变量。先按实际部署填 ZONE、IMAGE 和本地设备信息，记录实际引用，保留独立目录。
@@ -30,6 +30,12 @@ sha256sum "$ROOT"/{reference,actual}.txt
 ```
 
 核对实际设备系列、镜像架构、CANN、量化制品、TP/EP 与启动参数。A3 官方参考索引为 `sha256:fd7cf649218cb648b44723623e84264495744a0e076cc737c76e16b25e8a4f82`，ARM64 子清单为 `sha256:dfbfd027e5f8280efee444e06d92f1ecc20c4ab0532413801dbb7f2d4f637393`，ARM64 配置 ID 为 `sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49`。A2 的配置 ID 为 `sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7`。参考身份不能代填现场。改名不单独构成拒绝，配置、源码或绑定有变化时按受影响行处理。
+
+## 先确认授权范围与有效参数
+
+[41 行复核](rows41.md)中，8 行软件入口可复用，16 行须先核对现场分派，4 行在 QSA 快速路径下需适配，13 行不在原包内。第 6、14、22、28、40 行的清单还存在源码 SHA 差异。r1 的 L2 可能写入。两镜像均需在实际设备上核对框架扩展和 GBSA 注册，原包无设备安装通过不能替代这一步。
+
+仅做发现时，优先按[独立只读步骤](../upgrade19/README.md)使用原业务配置的隔离副本。以下原包命令采用专用测试配置，包含固定的容量、调度和缓存参数。若与现场不符，只保留差异记录，不在原服务执行。当前接入要求 `--enforce-eager`，不自动更改非 eager 服务，也不要求关闭 QSA。
 
 ## 在专用实例逐组执行
 

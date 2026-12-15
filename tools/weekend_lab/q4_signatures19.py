@@ -8,7 +8,8 @@ HEADERS=['cann_headers_1/aclnnop/aclnn_'+k+'.h' for k in (
     'lightning_indexer','generic_block_sparse_attention','generic_block_sparse_attention_metadata',
     'moe_distribute_dispatch_v2','moe_distribute_combine_v2','rotary_position_embedding','scatter_nd_update',
     'rms_norm','add_rms_norm')]+['cann_headers_1/hccl/hccl.h']
-OPTIONAL={'operators':'q4_fused19.py','cann-env':'q4_cann_env19.py','extension':'q4_extension19.py'}
+OPTIONAL={'operators':'q4_fused19.py','cann-env':'q4_cann_env19.py','extension':'q4_extension19.py',
+          'direct':'q4_direct19.py'}
 
 
 def read_inputs(zone,attempt='r1'):
@@ -36,6 +37,10 @@ def read_inputs(zone,attempt='r1'):
     for p,lib in c['libraries'].items():
         check(e['events'][0]['files'][p]==lib['sha256'],'LIBRARY_HASH')
         if p in source['native']:check(source['native'][p]['sha256']==lib['sha256'],'LIBRARY_SOURCE')
+    probe=portable['direct']
+    ext=probe['events'][0]
+    check(source['native'][ext['extension']]['sha256']==ext['sha256'],'EXTENSION_SHA')
+    check(not probe['hardware_dispatch_verified'],'DISPATCH')
     data={}
     syms={}
     pattern=re.compile(r'\b(aclnn[A-Z]\w+|HcclAllReduce)\s*\(([^;{}]*?)\)\s*;')
@@ -68,7 +73,13 @@ def compare():
                 for group,data in p.items()}
     changes={n:a[n]==b[n] for n in HEADERS}
     groups={k:normalized(src_a)[k]==normalized(src_b)[k] for k in OPTIONAL}
-    result=dict(headers_equal=changes,a2=a,a3=b,probes_equal=groups,devices_used=False,
+    def surface(item):
+        return dict(operators={mod:v.get('params') for mod,v in item['operators']['modules'].items() if v['status']=='IMPORTED'},
+                    schemas=item['operators']['schemas'],fallback=item['cann-env']['gbsa_fallback'])
+    def loads(item):
+        return {k:dict(loaded=item[k]['loaded'],exit_code=item[k]['exit_code']) for k in ('direct','extension')}
+    result=dict(python_surface_equal=surface(src_a)==surface(src_b),
+                extension_status=dict(a2=loads(src_a),a3=loads(src_b)),headers_equal=changes,a2=a,a3=b,probes_equal=groups,devices_used=False,
                 operator_called=False,qualification_granted=False)
     (R/'signatures.json').write_bytes(pack(result))
     print(sum(changes.values()),len(changes),groups)
