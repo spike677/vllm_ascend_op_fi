@@ -8,7 +8,6 @@
     "vm1",
     "vme1",
     "qread2",
-    "vad7",
     "vm7",
     "plainvm7",
     "vme7",
@@ -17,21 +16,21 @@
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
   "current_window": {
+    "name": "vad7",
+    "manual": true,
+    "scope": "dev1507 DeepSeek V4.1 A2 TP2/EP2 单序列量化小样，双入口与重开",
+    "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+    "guard": 1797337070.632629
+  },
+  "last_window": {
     "name": "qald7",
     "manual": true,
     "scope": "dev1507 Qwen4 A2 TP2 三个代表变体的带载切换、并发、缓存和撤权复核",
     "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
-    "guard": 1797336080.7029662
-  },
-  "last_window": {
-    "name": "qad7",
-    "manual": true,
-    "scope": "dev1507 Qwen4 A2 TP2 量化投影 9 变体，两入口、重开、撤权后恢复和 QSA 双读者",
-    "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
-    "guard": 1797335173.88075,
-    "archive": "35ffcd2a2abb13736b78dc61b7990eadc402ba48220e76d66a80471d9cefbdd3",
+    "guard": 1797336080.7029662,
+    "archive": "8ff20b3b0e6212ec7b4af474ed835ecdb1a280b629d66a6d08c2b28798a4dfb5",
     "release": {
-      "elapsed": 802.8098625669954,
+      "elapsed": 869.2580702810083,
       "exit": 0,
       "reason": "completed",
       "removed": true
@@ -42,12 +41,11 @@
       5
     ],
     "injection": true,
-    "verified": 19,
-    "checks": 19,
-    "control": "qad7-control.json",
-    "dual_readers": "qad7-readers.json",
-    "drift": 5,
-    "paired": "qad7-outputs.json"
+    "representatives": 3,
+    "cache": true,
+    "consumer": true,
+    "intervals": true,
+    "under_load": true
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -276,6 +274,32 @@
       ],
       "injection": false,
       "clean_sequence": 114
+    },
+    {
+      "name": "qad7",
+      "manual": true,
+      "scope": "dev1507 Qwen4 A2 TP2 量化投影 9 变体，两入口、重开、撤权后恢复和 QSA 双读者",
+      "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+      "guard": 1797335173.88075,
+      "archive": "35ffcd2a2abb13736b78dc61b7990eadc402ba48220e76d66a80471d9cefbdd3",
+      "release": {
+        "elapsed": 802.8098625669954,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true,
+      "verified": 19,
+      "checks": 19,
+      "control": "qad7-control.json",
+      "dual_readers": "qad7-readers.json",
+      "drift": 5,
+      "paired": "qad7-outputs.json"
     }
   ],
   "preflight_refusals": [
