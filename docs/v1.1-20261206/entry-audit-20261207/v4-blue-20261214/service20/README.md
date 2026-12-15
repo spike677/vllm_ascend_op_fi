@@ -6,7 +6,11 @@
 
 [两模型源码审查](source-review21.md)分别列出每个原库行的证据、限制和下一项验证。
 
-## 本批的七项验收
+## 当前执行
+
+内部逐批归档。两款模型可独立完成的开发与验证闭环，再以最终候选的总索引和七项证明统一报请。既有试验包、标签、资格和 LATEST 保持原状。见[量化投影内部验收范围](field-batch21.md)、[QSA 双读者审查](qsa-input21.md)、[dev1505 准入记录](q4-dev5.json)及[首窗无扩展对照](qad2-control.json)。清理后多次 token 差异另作配对复核，保留首次预热不一致。
+
+## 历史制品 dev1503 的七项验收
 
 [逐部署实测报告](batch1.md)及[逐项回执索引](batch1.json)分别列出行数、变体和重开次数。[七项验收索引](gates.json)按制品与部署保存依据和 SHA。离库 CPU 回归使用同一 wheel，见[安装后模块核验](cpu-dev3.json)。[首批计算分支审查](projection-review.md)附[逐变体复用与重测清单](projection-review.tsv)，旧包结论仅对应旧变体。[队列状态](queue-state.json)单独记录设备窗口。当前为开发分支，不切换 LATEST，无正式资格。
 

@@ -1,10 +1,14 @@
 """Negative checks for evidence joining. These fixtures never start a service."""
 import copy
 import unittest
-from gates_admission21 import case_passed, ROOT, read, receipt, documented_command
+from gates_admission21 import case_passed, ROOT, read, receipt, documented_command, load_result
 
 
 class Gate(unittest.TestCase):
+    def test_missing_load_evidence(self):
+        self.assertIs(load_result('q4',{},None),False)
+        self.assertIsNone(load_result('v41',{},None))
+
     def test_current_entry(self):
         for model, rev, capacity in [('q4','n2',8),('v41','vn2',1)]:
             args=documented_command((ROOT/'native-dev5.md').read_text(encoding='utf8'),model,capacity)

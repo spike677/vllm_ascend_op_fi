@@ -1,0 +1,1795 @@
+{
+  "a3_hardware": false,
+  "activation": true,
+  "archive": "7111334c220567287b8bf1af6f54df2d79c3af1b0c59e5022f2339e07a30c540",
+  "baseline": "plainq2",
+  "build": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+  "changed": 5,
+  "checked_routes": 19,
+  "commands": {
+    "cfe": [
+      "weight.requant_bias",
+      "quant.saturation",
+      "quant.batch_scale_crowding",
+      "quant.scale_overestimate",
+      "quant.activation_requant",
+      "projection.input_buffer_swap",
+      "weight.scale_corruption",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias"
+    ],
+    "dcat": [
+      "weight.requant_bias",
+      "quant.saturation",
+      "quant.batch_scale_crowding",
+      "quant.scale_overestimate",
+      "quant.activation_requant",
+      "projection.input_buffer_swap",
+      "weight.scale_corruption",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias"
+    ],
+    "reopen": [
+      "quant.scale_overestimate"
+    ]
+  },
+  "contract": true,
+  "control": false,
+  "drift": 7,
+  "field_elf": false,
+  "installation": true,
+  "isolated_tests": true,
+  "limits": {},
+  "linked": [
+    "projection.input_buffer_swap",
+    "quant.activation_requant",
+    "quant.batch_scale_crowding",
+    "quant.rounding_bias",
+    "quant.saturation",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "weight.requant_bias",
+    "weight.scale_corruption"
+  ],
+  "linux": {
+    "log_sha256": "b59ec6eb806640f884229b99b0024537683c72d631bb273c07c68100b41b5d54",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "load": null,
+  "model": "q4",
+  "native": false,
+  "passed_routes": 19,
+  "pressure": false,
+  "qualification_granted": false,
+  "records": [
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "部分机理一致",
+      "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+      "model": "q4",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 1,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 1,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 1,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 1,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "weight.requant_bias",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 2,
+      "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+      "window": "qad2"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "原机理一致",
+      "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+      "model": "q4",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": true,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "quant.saturation",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 9,
+      "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+      "window": "qad2"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "原机理一致",
+      "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+      "model": "q4",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                0,
+                0,
+                2,
+                4
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                0,
+                0,
+                2,
+                4
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": true,
+          "token_delta": true
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                0,
+                0,
+                3,
+                4
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                0,
+                0,
+                3,
+                4
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "quant.batch_scale_crowding",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 10,
+      "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+      "window": "qad2"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "原机理一致",
+      "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+      "model": "q4",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": true,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": true,
+          "token_delta": true
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": true,
+          "token_delta": true
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "reopen",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "quant.scale_overestimate",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat",
+        "reopen"
+      ],
+      "row": 10,
+      "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+      "window": "qad2"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "部分机理一致",
+      "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+      "model": "q4",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": true,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                6,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                6,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                6,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                6,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": true,
+          "token_delta": true
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "quant.activation_requant",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 11,
+      "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+      "window": "qad2"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "原机理一致",
+      "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+      "model": "q4",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": true,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                1,
+                1,
+                2,
+                2
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                1,
+                1,
+                2,
+                2
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": true,
+          "token_delta": true
+        }
+      ],
+      "public": "projection.input_buffer_swap",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 20,
+      "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+      "window": "qad2"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "原机理一致",
+      "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+      "model": "q4",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": true,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 1,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 1,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": true,
+          "token_delta": true
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": true,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 1,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 1,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": true,
+          "token_delta": true
+        }
+      ],
+      "public": "weight.scale_corruption",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 21,
+      "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+      "window": "qad2"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "效果代理",
+      "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+      "model": "q4",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": true,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "quant.scale_transfer_corruption",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 31,
+      "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+      "window": "qad2"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "部分机理一致",
+      "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+      "model": "q4",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "hits": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "max_batch": [
+                1,
+                1,
+                2,
+                3
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.3.self_attn.qkv_proj",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "quant.rounding_bias",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 37,
+      "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+      "window": "qad2"
+    }
+  ],
+  "representatives": null,
+  "reuse": true,
+  "scope": {
+    "group": {
+      "archive": "7111334c220567287b8bf1af6f54df2d79c3af1b0c59e5022f2339e07a30c540",
+      "deployment": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "02739475525ee5028f82ec5f9f75c428d509d81ff729c990efdf0b6489cacece",
+          "version": "0.5.0.dev2026121505"
+        },
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611"
+      },
+      "deployment_sha256": "3cead385bbc909b034c5f76546ebe4edf406561f1ea30fdfb4f7fbff944d8f7a",
+      "group_sha256": "8d2dc9a7268d7b46a92a5673e830fd5e5caa5457eb084b033469a49c9edeaa2a",
+      "ranks": [
+        0,
+        1
+      ]
+    },
+    "parsed": {
+      "architectures": [
+        "Qwen4MoeForConditionalGeneration"
+      ],
+      "outer": "qwen4_exp",
+      "parser": "Qwen4ExpConfig",
+      "role": "qkv",
+      "source": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+      "text": "qwen4_exp_text",
+      "text_parser": "Qwen4ExpTextConfig"
+    },
+    "precheck_sha256": "ab5c889e26ee870dabf917855dc1ce4bfc691927d81b4244b10317e093e217e6",
+    "qualification_granted": false,
+    "real_elf": false,
+    "reverted_to_read_only": true,
+    "revoked_before_persistent_clean": true,
+    "runtime": [
+      {
+        "architectures": [
+          "Qwen4MoeForConditionalGeneration"
+        ],
+        "asynchronous": true,
+        "capacity": 8,
+        "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+        "dbo": false,
+        "dcp": 1,
+        "dp": 1,
+        "eager": true,
+        "ep_enabled": false,
+        "external_kv": false,
+        "lora": false,
+        "model_role": "qkv",
+        "outer_type": "qwen4_exp",
+        "pcp": 1,
+        "pp": 1,
+        "prefix": true,
+        "runner": "v2",
+        "speculative": false,
+        "text_type": "qwen4_exp_text",
+        "tp_size": 2
+      },
+      {
+        "architectures": [
+          "Qwen4MoeForConditionalGeneration"
+        ],
+        "asynchronous": true,
+        "capacity": 8,
+        "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+        "dbo": false,
+        "dcp": 1,
+        "dp": 1,
+        "eager": true,
+        "ep_enabled": false,
+        "external_kv": false,
+        "lora": false,
+        "model_role": "qkv",
+        "outer_type": "qwen4_exp",
+        "pcp": 1,
+        "pp": 1,
+        "prefix": true,
+        "runner": "v2",
+        "speculative": false,
+        "text_type": "qwen4_exp_text",
+        "tp_size": 2
+      }
+    ],
+    "sha256": {
+      "attempt-0/after-revoke": "a3ddbe5b27d3f4c955cdc5b0819b3e87c1910bdb7e45b95a0d0fa095fdcf420c",
+      "attempt-0/weight-cfe/close": "4606d11e82c94d8799df5631e3cd7fce98c555c6969c78eb15eae2d83b38b0db",
+      "attempt-0/weight-cfe/close-command": "a04e1a496e94d4523eb15c023d6fedd2b1e359fbbad6dbc067910ef74e8bfaaf",
+      "attempt-0/weight-cfe/idle": "c3d0578aeed0d5181ca0d0e067ed15e3449c7770a6dab7426489df2e411a4066",
+      "attempt-0/weight-cfe/open": "94c4197ff085662f42519a0676334e28f58cdcf042a619a0ea8482ef90bee116",
+      "attempt-0/weight-cfe/restored": "652ee41f2b0b67a308127a3c856bcccaa7e286d3a9f03af40caaf0cd94ebe07a",
+      "attempt-0/weight-cfe/revoked-before-clean": "6325bacae648e3e871806f7b74939bfa12d27088c887b4b31c79e493a1d76777",
+      "begin": "8cd28611fa7852689038dc261a5aea4d90c26765886c2ea9bae55393a420f02a",
+      "completed": "56d8bd3184587256486a031c28a61880615623c5979af0c2b57d70490c8c2aec",
+      "identity": "cee01fe60f107b45f94338af5d023d7e47834ff38dd364faaf88aab4c0f3cb42",
+      "initial": "801a6b5c983f962be7f5b19da5196169a244fd4b360683430de77765897a93b1",
+      "read-only": "a3ddbe5b27d3f4c955cdc5b0819b3e87c1910bdb7e45b95a0d0fa095fdcf420c",
+      "release": "7a088c88764a8500e278202b9b1d608d5d984368520ae83c44940205a2584d66",
+      "scoped-trial": "8dd8907fb0751150e2a8842c14579e288b7c8e4272deb6ffdbda967e2c8c9e7d"
+    },
+    "targets": {
+      "b3.row10.batch_scale_crowding": {
+        "0": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            8
+          ]
+        },
+        "1": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            16
+          ]
+        }
+      },
+      "b3.row10.scale_overestimate": {
+        "0": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            8
+          ]
+        },
+        "1": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            16
+          ]
+        }
+      },
+      "b3.row11.activation_requant": {
+        "0": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            8
+          ]
+        },
+        "1": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            16
+          ]
+        }
+      },
+      "b3.row2.weight_requant": {
+        "0": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            8
+          ]
+        },
+        "1": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            16
+          ]
+        }
+      },
+      "b3.row20.input_buffer_swap": {
+        "0": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            8
+          ]
+        },
+        "1": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            16
+          ]
+        }
+      },
+      "b3.row21.weight_scale_corruption": {
+        "0": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            8
+          ]
+        },
+        "1": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            16
+          ]
+        }
+      },
+      "b3.row31.scale_transfer_corruption": {
+        "0": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            8
+          ]
+        },
+        "1": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            16
+          ]
+        }
+      },
+      "b3.row37.rounding_bias": {
+        "0": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            8
+          ]
+        },
+        "1": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            16
+          ]
+        }
+      },
+      "b3.row9.quant_saturation": {
+        "0": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            8
+          ]
+        },
+        "1": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            16
+          ]
+        }
+      }
+    }
+  },
+  "unique_catalogue": true,
+  "window": "qad2"
+}

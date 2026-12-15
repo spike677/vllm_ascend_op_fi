@@ -35,7 +35,11 @@ def read_archive(folder):
         contents={k[len(stage)+1:]:v for k,v in hashes.items()
                   if k.startswith(stage+'/') and k!=stage+'/files.json'}
         check(expected==contents and state['inputs']==info['inputs'],'EVIDENCE_DRIFT')
-        info[stage]=dict(image=state['image'],result=state['phase'],error=state.get('error'),
+        error = state.get('error')
+        if isinstance(error,str) and error.startswith('TARGET_DEVICE_ASSIGNED:'):
+            # Preserve the original alert in the archive. Omit third-party identifiers.
+            error = 'TARGET_DEVICE_ASSIGNED'
+        info[stage]=dict(image=state['image'],result=state['phase'],error=error,
                          files=len(expected),sha256=hashes[stage+'/files.json'],
                          seconds=round(state['finished']-state['started'],2))
         if stage=='device':

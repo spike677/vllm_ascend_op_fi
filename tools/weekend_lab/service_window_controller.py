@@ -110,6 +110,14 @@ def launch():
             single=trial.V41 and not trial.MULTI
             trial.infer('baseline',[list(range(30,94))] if single else trial.SAMPLE['prompt'][:3],
                         1 if single else 4)
+            if not trial.V41:
+                # Repeat the exact short prompts on an independent extension-free instance.
+                # Preserve the startup warmup and first baseline above, even if they differ.
+                for step in range(19):
+                    for phase in ('base', 'restored'):
+                        trial.infer(f'paired-{step:02d}-{phase}', trial.SAMPLE['prompt'][:3], 4)
+                    trial.infer(f'array-{step:02d}', trial.SAMPLE['prompt'], 4)
+                check(control_absent(True), 'UNEXPECTED_SOCKET')
             activate(EVIDENCE/'completed.json',dict(plain=True,argv=launcher,qualification_granted=False))
             cause='plain'
             return

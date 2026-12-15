@@ -1,0 +1,9 @@
+# 量化投影内部验收基线
+
+仅供蓝区内部回放和核查。两模型工程闭环后统一报请交付。先查看本件根目录的 manifest.json 确认模型和可复验范围。另一款模型的表供对照。正式资格、现场 ELF 和 A3 实机均未授予或确认。请使用已授权的隔离副本。
+
+1. 在本件根目录核对 `sha256sum -c SHA256SUMS`，核对外部交接记录的 ZIP 摘要。保留旧环境作为回退点。
+2. 打开[内部复验清单](evidence/v4-blue-20261214/service20/field-batch21.md)查看逐变体条件。按[安装、启动与回退](evidence/v4-blue-20261214/service20/native-dev5.md)只安装根目录唯一的 wheel。清单中的配置示例只适用于标明的环境。
+3. 先独立进行只读发现。现场实际配置与参考配置分别记录。试注入需要管理员独立核准，不能把参考参数或 CPU 结果作为现场放行证明。registered.cfe 为该安装制品导出的完整目录，请核对 manifest 中的适用项和限制。
+4. [验收证据](evidence/v4-blue-20261214/service20/gates.json)中 admission21 记录本次验证。查看[两模型首批明细](evidence/v4-blue-20261214/service20/batch1.md)以及 [Qwen4](evidence/v4-blue-20261214/service20/q4-41.md) 和 [V4.1](evidence/v4-blue-20261214/service20/v41-41.md) 的 41 行表。旧证据链接供追溯，旧包、旧授权和模型权重不随包分发。
+5. 现场差异按 [Qwen4 A2](evidence/v4-blue-20261214/upgrade19/q4-a2-41.md)、[Qwen4 A3](evidence/v4-blue-20261214/upgrade19/q4-a3-41.md) 和 [V4.1 A3](evidence/v4-blue-20261214/upgrade19/v41-a3-41.md) 的历史逐行限制核对。最终按实际镜像、分片、分派和读者取证。保留故障发生后的首份原件，反馈脱敏文字即可。

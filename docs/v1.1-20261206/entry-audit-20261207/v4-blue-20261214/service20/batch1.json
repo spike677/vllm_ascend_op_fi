@@ -1,4 +1,89 @@
 {
+  "admission21": [
+    {
+      "build": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+      "group": {
+        "archive": "7111334c220567287b8bf1af6f54df2d79c3af1b0c59e5022f2339e07a30c540",
+        "deployment": {
+          "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+          "installation": {
+            "sha256": "02739475525ee5028f82ec5f9f75c428d509d81ff729c990efdf0b6489cacece",
+            "version": "0.5.0.dev2026121505"
+          },
+          "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+          "profiles": [
+            {
+              "async_scheduling": true,
+              "capacity": 8,
+              "eager": true,
+              "ep": null,
+              "hardware": "Ascend910B4",
+              "prefix": true,
+              "profile": "q4-tp2",
+              "rank": 0,
+              "tp": [
+                0,
+                1
+              ]
+            },
+            {
+              "async_scheduling": true,
+              "capacity": 8,
+              "eager": true,
+              "ep": null,
+              "hardware": "Ascend910B4",
+              "prefix": true,
+              "profile": "q4-tp2",
+              "rank": 1,
+              "tp": [
+                0,
+                1
+              ]
+            }
+          ],
+          "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611"
+        },
+        "deployment_sha256": "3cead385bbc909b034c5f76546ebe4edf406561f1ea30fdfb4f7fbff944d8f7a",
+        "group_sha256": "8d2dc9a7268d7b46a92a5673e830fd5e5caa5457eb084b033469a49c9edeaa2a",
+        "ranks": [
+          0,
+          1
+        ]
+      },
+      "limits": {},
+      "linked": [
+        "projection.input_buffer_swap",
+        "quant.activation_requant",
+        "quant.batch_scale_crowding",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption",
+        "weight.requant_bias",
+        "weight.scale_corruption"
+      ],
+      "model": "q4",
+      "off_token_delta": 7,
+      "recovered": 9,
+      "routes": [
+        19,
+        19
+      ],
+      "rows": {
+        "cfe": 8,
+        "dcat": 8,
+        "reopen": 1
+      },
+      "sha256": "70d5db7dd8512661d4de9442e881cdf3187844cdbfbe2247f7bbfb38ccfac678",
+      "source": "q4-dev5.json",
+      "variants": {
+        "cfe": 9,
+        "dcat": 9,
+        "reopen": 1
+      },
+      "window": "qad2"
+    }
+  ],
   "artifact": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
   "deployments": [
     {

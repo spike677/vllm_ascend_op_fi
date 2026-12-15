@@ -12,23 +12,23 @@
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
   "current_window": {
-    "name": "qad2",
+    "name": "qald4",
     "manual": true,
-    "scope": "P2 Qwen4 按实际解析身份复测 9 变体双入口和撤权清理",
+    "scope": "P2 原输入按 3 个路径复核带载与缓存",
     "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
-    "guard": 1797329620.2957182
+    "guard": 1797331070.3292983
   },
   "last_window": {
-    "name": "qad1",
+    "name": "qald3",
     "manual": true,
-    "scope": "P2 Qwen4 9 变体双入口与撤销后清理",
-    "wheel": "ca9e55bb67c989c9fe36091d9b7e74ef59e09f15bc09bf051f37fa213f3364e4",
-    "guard": 1797328512.6303,
-    "archive": "be77609ae647d90b751b4829cd4d4117e5d377c870a9dbd63d6bc14e5f72585f",
+    "scope": "P2 Qwen4 同一份输入按 3 个路径定点复核带载与缓存",
+    "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+    "guard": 1797330825.3206701,
+    "archive": "d7a1085f55d57e50479f7496c9e777e74d5b829e00fa04f6d397b4c9dfa9494c",
     "release": {
-      "elapsed": 604.6945008171024,
-      "exit": 0,
-      "reason": "window_timeout:ValueError:UNREVIEWED_SITE:b3.row2.weight_requant:ValueError SERVICE_MODEL_UNKNOWN",
+      "elapsed": 56.01714604895096,
+      "exit": 1,
+      "reason": "window_timeout:ValueError:SERVICE_EXIT",
       "removed": true
     },
     "guard_ended": true,
@@ -37,8 +37,8 @@
       5
     ],
     "injection": false,
-    "stage": "read-only",
-    "error": "SERVICE_MODEL_UNKNOWN"
+    "error": "TRITON_GET_ARCH",
+    "stage": "startup"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -61,6 +61,65 @@
       ],
       "control": "n2-control.json",
       "injection": false
+    },
+    {
+      "name": "qad1",
+      "manual": true,
+      "scope": "P2 Qwen4 9 变体双入口与撤销后清理",
+      "wheel": "ca9e55bb67c989c9fe36091d9b7e74ef59e09f15bc09bf051f37fa213f3364e4",
+      "guard": 1797328512.6303,
+      "archive": "be77609ae647d90b751b4829cd4d4117e5d377c870a9dbd63d6bc14e5f72585f",
+      "release": {
+        "elapsed": 604.6945008171024,
+        "exit": 0,
+        "reason": "window_timeout:ValueError:UNREVIEWED_SITE:b3.row2.weight_requant:ValueError SERVICE_MODEL_UNKNOWN",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": false,
+      "stage": "read-only",
+      "error": "SERVICE_MODEL_UNKNOWN"
+    },
+    {
+      "name": "qad2",
+      "manual": true,
+      "scope": "P2 Qwen4 按实际解析身份复测 9 变体双入口和撤权清理",
+      "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+      "guard": 1797329620.2957182,
+      "archive": "7111334c220567287b8bf1af6f54df2d79c3af1b0c59e5022f2339e07a30c540",
+      "release": {
+        "elapsed": 776.3082495629787,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true
+    },
+    {
+      "name": "qald2",
+      "manual": true,
+      "scope": "P2 Qwen4 3 个带载代表项",
+      "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+      "guard": 1797330542.248997,
+      "stage": "device_preflight",
+      "service_started": false,
+      "injection": false,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "guard_ended": true,
+      "error": "TARGET_DEVICE_ASSIGNED",
+      "archive": "8776e7ebd829e60ee9296b6c8b73d8884d71adce69e54db45e949b5f8398892f"
     }
   ]
 }

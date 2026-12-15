@@ -135,6 +135,13 @@ def matrix_record(model, run, variant, key, variant_rows, signature, public):
                 limit=run['closed'].get(public),qualification_granted=False)
 
 
+def load_result(model,run,load):
+    if load:
+        return stress(load,run)
+    # The single-sequence V4.1 sample cannot attest concurrent scheduling.
+    return False if model=='q4' else None
+
+
 def evidence(model, rev, plain, load):
     names,usage=installation()
     run=receipt(rev)
@@ -167,7 +174,7 @@ def evidence(model, rev, plain, load):
             for mode in ('dcat','cfe','reopen')}
     measured={item['public'] for item in records if item['calculation_reuse']}
     ctrl=originals(rev,plain,run)
-    pressure=stress(load,run) if load else None
+    pressure=load_result(model,run,load)
     scenario=replay(load,model) if pressure else None
     if scenario:
         check(scenario['group']['deployment_sha256']==group['deployment_sha256'],'PRESSURE_PROFILE')

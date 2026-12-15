@@ -1,0 +1,58 @@
+{
+  "after": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+  "before": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+  "changed": {
+    "dcatpfi_tools/b3_cli.py": {
+      "after": "ce5b2ed57e74d23efab313644b8846251ca55f9e4e6800e8ac053f35aee06d74",
+      "before": "16b29c0e695591a2a4dd5860edd39a5aab2e9d91b1af113f2c7c826d1a525fa6",
+      "role": "过滤器输入与真实部署提示"
+    },
+    "dcatpfi_tools/service_api.py": {
+      "after": "fa13b02f493e6d1cb9f1eb651dd1ae6c37c1f661d959ac282ed5580e2661b175",
+      "before": "0542114b7502fdaa3df83e2ef6d63b949caf3d512fd377a8490d0cda9e04ac85",
+      "role": "启动时选用的部署配置"
+    },
+    "dcatpfi_tools/service_control.py": {
+      "after": "5efc96682b54e3b25348442c3f8d84e76450a2ce3717984e293b4df6798c4407",
+      "before": "ae209290dde417786279e1f237b23e97f1923b19ec648386bf4033aa6960d9aa",
+      "role": "成员、候选、授权、过滤和启停。新回执逐项核对"
+    },
+    "dcatpfi_tools/service_native.py": {
+      "after": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+      "before": "e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732",
+      "role": "通过实际接口识别部署"
+    },
+    "fault_injection/b3/service_admission.py": {
+      "after": "f5e8a976a167de57689324d2b679faac62edda5ac6240991f5985505718d0b83",
+      "before": null,
+      "role": "新增模型、Runner、布局、授权检查"
+    },
+    "fault_injection/b3/service_position_ops.py": {
+      "after": "6e3b70a1dac1ec783243cbe97936a243cdc5403579dba94647ae53aa61955e20",
+      "before": null,
+      "role": "未在本批目录注册。核实未加载"
+    },
+    "fault_injection/b3/service_profiles.py": {
+      "after": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+      "before": "eb5fe12c148b17e2210507ef31f3219bf471bdbda1142a05fceea9cb389455ef",
+      "role": "角色和部署预期分离"
+    },
+    "fault_injection/b3/service_worker.py": {
+      "after": "5b623c628ef8995725110cde931e52ad5869256bab879fb70f8a4064c34beea0",
+      "before": "6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594",
+      "role": "重新选择并核对真实对象，执行绑定主体未变"
+    }
+  },
+  "identical": 393,
+  "qualification_granted": false,
+  "same_ast": {
+    "dcatpfi_tools/service_api.py#Admission": "46ba57296149c70630d9fba6f77da5b6ff8977c3cfdf0a96564cd628ab77fd05",
+    "dcatpfi_tools/service_api.py#attach": "602575c49c06c5fb4df71351bc06dffa6a824b0e8afaf4eec42121fa6c4194cc",
+    "dcatpfi_tools/service_native.py#Middleware": "4ad8870f70262944f928bc5004ebd2b747b3e2d9beee5188d7570ecf67261de4",
+    "dcatpfi_tools/service_native.py#initialize": "67acd93ad29a3f3833788530b25115dec28f07023f74327218ce4ff402cd079f",
+    "dcatpfi_tools/service_native.py#register": "5f129b29a1cbb69447ef4c9fe55c36f049856696e611f3624f03d829d9896c6a",
+    "fault_injection/b3/service_worker.py#Binding": "023b5c26578f26203b63dd49fbe6c4665b827d4c056e05f9aff422f598ee0b19",
+    "fault_injection/b3/service_worker.py#fingerprint": "ebc42618de8c201c85b6a4eec241b734696e015a2c454a1fc418b2c9a3e81eb9",
+    "fault_injection/b3/service_worker.py#software": "43551ccff27d32be67c8d3bd56fc58c18d77f9b27cd0c80133fc7c7de6b94521"
+  }
+}

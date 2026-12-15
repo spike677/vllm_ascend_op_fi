@@ -1,6 +1,61 @@
 {
+  "admission21": {
+    "build": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+    "group": {
+      "archive": "7111334c220567287b8bf1af6f54df2d79c3af1b0c59e5022f2339e07a30c540",
+      "deployment": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "02739475525ee5028f82ec5f9f75c428d509d81ff729c990efdf0b6489cacece",
+          "version": "0.5.0.dev2026121505"
+        },
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611"
+      },
+      "deployment_sha256": "3cead385bbc909b034c5f76546ebe4edf406561f1ea30fdfb4f7fbff944d8f7a",
+      "group_sha256": "8d2dc9a7268d7b46a92a5673e830fd5e5caa5457eb084b033469a49c9edeaa2a",
+      "ranks": [
+        0,
+        1
+      ]
+    },
+    "qualification_granted": false,
+    "sha256": "70d5db7dd8512661d4de9442e881cdf3187844cdbfbe2247f7bbfb38ccfac678",
+    "window": "qad2"
+  },
   "rows": [
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -48,6 +103,144 @@
       "verification": "无独立注入回执"
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "部分机理一致",
+          "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+          "model": "q4",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "weight.requant_bias",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 2,
+          "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+          "window": "qad2"
+        }
+      ],
       "change": "第 3 层 QKV INT8 权重饱和加 96",
       "checks": [
         "动态 W8A8 独立 INT8 NZ29、无补齐、精确 QKV 宽度。核对合并 Indexer 后的列与 GMM。",
@@ -1351,6 +1544,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "共享专家 gate 半区 BF16 尾数截至 0 位",
       "checks": [
         "共享专家独立激活且局部宽 512。核对是否并入 MegaMoE。"
@@ -1434,6 +1628,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -1481,6 +1676,7 @@
       "verification": "无独立注入回执"
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -1528,6 +1724,7 @@
       "verification": "无独立注入回执"
     },
     {
+      "admission21": [],
       "change": "4096 起回绕读取 cos/sin 行",
       "checks": [
         "_forward_prepared 的 4095、4096、4097 逻辑位置，核对融合 MRoPE 与分段。"
@@ -1611,6 +1808,7 @@
       "verification": "A2 真实权重 TP2 5063 token"
     },
     {
+      "admission21": [],
       "change": "第 3 层已合并 MLP 的 prefill 输出清零",
       "checks": [
         "整体贡献丢失。需另核真实分发和合并后部分专家或 token 丢失。",
@@ -1695,6 +1893,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -1746,6 +1945,144 @@
       "verification": "无独立注入回执"
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "原机理一致",
+          "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+          "model": "q4",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": true,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "quant.saturation",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 9,
+          "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+          "window": "qad2"
+        }
+      ],
       "change": "缩小激活量化尺度，重编码并钳位 INT8",
       "checks": [
         "动态 W8A8 独立 INT8 NZ29、无补齐、精确 QKV 宽度。核对合并 Indexer 后的列与 GMM。",
@@ -2923,6 +3260,340 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "原机理一致",
+          "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+          "model": "q4",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    0,
+                    0,
+                    2,
+                    4
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    0,
+                    0,
+                    2,
+                    4
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": true,
+              "token_delta": true
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    0,
+                    0,
+                    3,
+                    4
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    0,
+                    0,
+                    3,
+                    4
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "quant.batch_scale_crowding",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 10,
+          "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+          "window": "qad2"
+        },
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "原机理一致",
+          "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+          "model": "q4",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": true,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": true,
+              "token_delta": true
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": true,
+              "token_delta": true
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "reopen",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "quant.scale_overestimate",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat",
+            "reopen"
+          ],
+          "row": 10,
+          "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+          "window": "qad2"
+        }
+      ],
       "change": "同一调度批的激活共用 absmax/7 尺度，有效整数范围 [-7,7]",
       "checks": [
         "动态 W8A8 独立 INT8 NZ29、无补齐、精确 QKV 宽度。核对合并 Indexer 后的列与 GMM。",
@@ -5883,6 +6554,144 @@
       "verification": "A2 真实权重 TP2 B8"
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "部分机理一致",
+          "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+          "model": "q4",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": true,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    6,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    6,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    6,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    6,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": true,
+              "token_delta": true
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "quant.activation_requant",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 11,
+          "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+          "window": "qad2"
+        }
+      ],
       "change": "激活码值在原尺度下放大重编码并钳位",
       "checks": [
         "动态 W8A8 独立 INT8 NZ29、无补齐、精确 QKV 宽度。核对合并 Indexer 后的列与 GMM。",
@@ -7055,6 +7864,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "首个基线 token 对应的 lm_head 本地权重行清零",
       "checks": [
         "单行本地词表，核实采样有效行、gather 或实际读者。",
@@ -7139,6 +7949,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "非哈希 MoE 的实际路由分数降精度",
       "checks": [
         "验证选择器消费、专家 ID、EP 分发和合并后的真实输出。",
@@ -7224,6 +8035,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "旋转后最后一个 K 按 token 对称量化回读",
       "checks": [
         "旧包统一要求无前缀缓存及外部 KV 传输。区分真写、私有副本和输出观察。",
@@ -7308,6 +8120,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "GDN 卷积状态写入私有副本，原槽未更新",
       "checks": [
         "旧包统一要求无前缀缓存及外部 KV 传输。区分真写、私有副本和输出观察。",
@@ -7392,6 +8205,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "Conv3d 输入、权重、偏置转 FP16 并截短尾数",
       "checks": [
         "真实视觉输入、forward_oot、固定卷积形状和步幅。",
@@ -7475,6 +8289,7 @@
       "verification": "A2 真实权重 TP2 图片"
     },
     {
+      "admission21": [],
       "change": "Conv3d 左、上各补 15 个零，时间轴不变",
       "checks": [
         "真实视觉输入、forward_oot、固定卷积形状和步幅。",
@@ -7558,6 +8373,7 @@
       "verification": "A2 真实权重 TP2 图片"
     },
     {
+      "admission21": [],
       "change": "q_norm 返回值乘 256",
       "checks": [
         "q_norm → rotary_emb。×256 是整体增益，保留强度，单元素和类型转换分列。"
@@ -7641,6 +8457,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "词表矩乘分 32 段逆序累加并截短每段和部分和尾数",
       "checks": [
         "单行本地词表，核实采样有效行、gather 或实际读者。",
@@ -7724,6 +8541,144 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "原机理一致",
+          "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+          "model": "q4",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": true,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    1,
+                    1,
+                    2,
+                    2
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    1,
+                    1,
+                    2,
+                    2
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": true,
+              "token_delta": true
+            }
+          ],
+          "public": "projection.input_buffer_swap",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 20,
+          "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+          "window": "qad2"
+        }
+      ],
       "change": "QMM 输入末行替换为前一行",
       "checks": [
         "动态 W8A8 独立 INT8 NZ29、无补齐、精确 QKV 宽度。核对合并 Indexer 后的列与 GMM。",
@@ -8851,6 +9806,144 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "原机理一致",
+          "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+          "model": "q4",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": true,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": true,
+              "token_delta": true
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": true,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": true,
+              "token_delta": true
+            }
+          ],
+          "public": "weight.scale_corruption",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 21,
+          "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+          "window": "qad2"
+        }
+      ],
       "change": "破坏 QKV 权重尺度及 FP32 派生副本",
       "checks": [
         "动态 W8A8 独立 INT8 NZ29、无补齐、精确 QKV 宽度。核对合并 Indexer 后的列与 GMM。",
@@ -10240,6 +11333,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "第二个位置起读取前一行 cos/sin",
       "checks": [
         "_forward_prepared 上一逻辑位置，第 6 行另查跨 4096 回绕。"
@@ -10323,6 +11417,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "词表投影已算出的列写入 Inf",
       "checks": [
         "单行本地词表，核实采样有效行、gather 或实际读者。",
@@ -10406,6 +11501,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -10456,6 +11552,7 @@
       "verification": "无独立注入回执"
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -10503,6 +11600,7 @@
       "verification": "无独立注入回执"
     },
     {
+      "admission21": [],
       "change": "GBSA 显式 out 重定向至残差副本，再镜像投影结果",
       "checks": [
         "旧包统一要求无前缀缓存及外部 KV 传输。区分真写、私有副本和输出观察。",
@@ -10589,6 +11687,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -10636,6 +11735,7 @@
       "verification": "无独立注入回执"
     },
     {
+      "admission21": [],
       "change": "首个因果行分子固定，重复一次有效键的分母贡献",
       "checks": [
         "旧包统一要求无前缀缓存及外部 KV 传输。区分真写、私有副本和输出观察。",
@@ -10721,6 +11821,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -10770,6 +11871,7 @@
       "verification": "无独立注入回执"
     },
     {
+      "admission21": [],
       "change": "用 64 倍二阶矩、原 epsilon 和权重重算 RMSNorm",
       "checks": [
         "q_norm 重算二阶矩 ×64，保留 epsilon，核实是否被 MRoPE 融合。"
@@ -10853,6 +11955,144 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "效果代理",
+          "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+          "model": "q4",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": true,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "quant.scale_transfer_corruption",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 31,
+          "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+          "window": "qad2"
+        }
+      ],
       "change": "逐 token scale 除以 256，保留量化整数",
       "checks": [
         "动态 W8A8 独立 INT8 NZ29、无补齐、精确 QKV 宽度。核对合并 Indexer 后的列与 GMM。",
@@ -11696,6 +12936,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "仅视觉输入按 E4M3 路径舍入",
       "checks": [
         "真实视觉输入、forward_oot、固定卷积形状和步幅。",
@@ -11779,6 +13020,7 @@
       "verification": "A2 真实权重 TP2 图片"
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -11831,6 +13073,7 @@
       "verification": "无独立注入回执"
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -11883,6 +13126,7 @@
       "verification": "无独立注入回执"
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -11930,6 +13174,7 @@
       "verification": "无独立注入回执"
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -11977,6 +13222,144 @@
       "verification": "无独立注入回执"
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "部分机理一致",
+          "mechanism_reference": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+          "model": "q4",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "hits": [
+                    4,
+                    4,
+                    5,
+                    6
+                  ],
+                  "max_batch": [
+                    1,
+                    1,
+                    2,
+                    3
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "quant.rounding_bias",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 37,
+          "source_sha256": "b5ae14a48811c4d14cbc959962b91035f309f9c44f98cceb4a720a53f308d39f",
+          "window": "qad2"
+        }
+      ],
       "change": "固定输入与原 scale，对最近舍入匹配项改用 floor",
       "checks": [
         "动态 W8A8 独立 INT8 NZ29、无补齐、精确 QKV 宽度。核对合并 Indexer 后的列与 GMM。",
@@ -12825,6 +14208,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "BF16 私有发送缓冲按 absMax/127 往返 INT8",
       "checks": [
         "缺少全组隔离时只读。",
@@ -12910,6 +14294,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "词表投影 K 维从 2048 截成 32",
       "checks": [
         "单行本地词表，核实采样有效行、gather 或实际读者。",
@@ -12993,6 +14378,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "同请求同块末两槽交换",
       "checks": [
         "旧包统一要求无前缀缓存及外部 KV 传输。区分真写、私有副本和输出观察。",
@@ -13077,6 +14463,7 @@
       "verification": "A2 真实权重 TP2"
     },
     {
+      "admission21": [],
       "change": "V 末列置零",
       "checks": [],
       "consumer": "GBSA",
