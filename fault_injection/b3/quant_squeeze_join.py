@@ -84,7 +84,7 @@ def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, sta
             nq,ns,reason = transform(source,q,scale,spans,spec)
         changed = None
         if spec.mode in ('weight','weight_scale'):
-            if persistent is None or persistent.mode != spec.mode:
+            if persistent is None or persistent.spec != spec:
                 raise ValueError('QMM_NO_PERSISTENT_OPERAND')
             if sample or not stats.counts['attempts']:
                 persistent.verify()

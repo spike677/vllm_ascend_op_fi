@@ -124,6 +124,9 @@ class SqueezeV2:
         if self.thread != threading.get_ident() or not same(
                 args[1] if len(args)>1 else kwargs.get('x2'), self.weight):
             return base(*args,**kwargs)
+        # One target call runs on the owner thread. The inner consumer records its
+        # own failures, whereas matching guards can reject before reaching it.
+        prior_failed = self.stats.counts['failed']
         executed = False
         output = None
         def consumer(*a,**kw):
@@ -138,7 +141,8 @@ class SqueezeV2:
             # substitute. Never replay a completed or attempted matmul.
             self.first_failure = self.first_failure or (str(exc)[:160] if str(exc).startswith('D032_')
                                                         else type(exc).__name__)
-            self.rejected += 1
+            if self.stats.counts['failed'] == prior_failed:
+                self.rejected += 1
             self.pending = None
             if not executed:
                 return base(*args,**kwargs)

@@ -28,9 +28,14 @@ def activation_precision(value):
     return result.to(torch.int16).view(torch.bfloat16).reshape(value.shape)
 
 
-def weight_requant(value):
+def weight_requant(value, *, gain=None):
     _tensor(value, torch.int8)
-    return (value.to(torch.int16) + 96).clamp(-128, 127).to(torch.int8)
+    if gain is None:
+        from .service_catalogue import CONTRACTS
+        gain = CONTRACTS['b3.row2.weight_requant'].gain
+    if type(gain) is not int or not 0 < gain <= 255:
+        raise ValueError('B3_WEIGHT_GAIN')
+    return (value.to(torch.int16) + gain).clamp(-128, 127).to(torch.int8)
 
 
 def bit_flip_sign(value):
@@ -110,16 +115,26 @@ def key_quant(value, *, granularity, format, pre_rope=None):
     return torch.where(valid, changed, value), valid
 
 
-def activation_quant(value, scale, mode):
+def activation_quant(value, scale, mode, *, gain=None):
     """Private QMM operand/scale replacement from a real dynamic quant pair."""
     if value.ndim != 2 or scale.numel() != value.shape[0]:
         raise ValueError('B3_REAL_TOKEN_SCALE_LAYOUT')
     s = scale.float().reshape(-1, 1)
+    if mode in ('saturation', 'requant'):
+        if gain is None:
+            from .service_catalogue import CONTRACTS
+            name = 'b3.row9.quant_saturation' if mode == 'saturation' else 'b3.row11.activation_requant'
+            gain = CONTRACTS[name].gain
+        if type(gain) not in (int, float) or not (
+                0 < gain < 1 if mode == 'saturation' else 1 < gain < float('inf')):
+            raise ValueError('B3_ACTIVATION_GAIN')
+    elif gain is not None:
+        raise ValueError('B3_UNUSED_GAIN')
     if mode == 'saturation':
-        s = s / 256
+        s = s * gain
         q = torch.round(value.float() / torch.where(s == 0, torch.ones_like(s), s)).clamp(-128, 127)
     elif mode == 'requant':
-        q = torch.round(value.float() * 256 / torch.where(s == 0, torch.ones_like(s), s)).clamp(-128, 127)
+        q = torch.round(value.float() * gain / torch.where(s == 0, torch.ones_like(s), s)).clamp(-128, 127)
     elif mode == 'floor':
         s = s * 64
         q = torch.floor(value.float() / torch.where(s == 0, torch.ones_like(s), s)).clamp(-128, 127)

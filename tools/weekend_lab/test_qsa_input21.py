@@ -1,5 +1,6 @@
 """Independent packet, dispatch and restoration checks for row 20."""
 from types import SimpleNamespace as Obj
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -109,6 +110,54 @@ class Cases(unittest.TestCase):
         self.assertIsNone(self.h.first_failure)
         self.assertEqual(2,self.h.events['restored_rows'])
 
+    def test_inspect_and_bind_actual_constructor(self):
+        # Only the framework, hardware and source bytes are fixtures. Exercise the
+        # production identity checks, Readers construction and binding without replacing them.
+        r=self.r
+        r.model=Obj(get_submodule=lambda path: r.layer if path==row.OWNER else None)
+        class Scheme:
+            act_quant_type=torch.int8
+            def apply(self):
+                raise AssertionError('discovery executed the model')
+        for m in (r.proj,r.side):
+            m.quant_method.quant_method=Scheme()
+        qsa=sys.modules[Layer.__module__]
+        profile=lambda:Obj(supports=lambda k:r.hot if k=='QSA' else None)
+        hardware=Obj(get_current_hardware_profile=profile,
+                     HardwareCapability=Obj(QWEN4EXP_QSA_HOTPATH='QSA'))
+        cap=Obj(use_qsa_hotpath=r.api.use_qsa_hotpath,get_current_hardware_profile=profile)
+        prep=Obj(can_reuse_qsa_dynamic_quant=r.api.can_reuse_qsa_dynamic_quant,
+                 prepare_qsa_dynamic_quant=object(),can_share_qsa_quant_input=object())
+        upstream=Obj()
+        modules=dict(zip(row.SOURCES,(cap,prep,hardware,Obj(AscendW8A8DynamicLinearMethod=Scheme),
+                         Obj(AscendLinearMethod=Method),upstream),strict=True))
+        exports=dict(AscendQwen4ExpQSAAttention=Layer,AscendQSAIndexer=Obj,
+                     upstream_qsa=upstream,PreparedLinearInput=Prepared,
+                     use_qsa_hotpath=cap.use_qsa_hotpath,**vars(prep))
+        hashes={id(v):row.SOURCES[k] for k,v in modules.items()}
+        modules[row.QSA]=qsa
+        with patch.dict(sys.modules,modules), patch.dict(vars(qsa),exports), \
+             patch.object(row,'_digest',side_effect=lambda m: hashes[id(m)]):
+            for source,branch in row.PATHS.items():
+                hashes[id(qsa)]=source
+                r.hot=branch=='module_call'
+                plan=row.inspect_readers(r,r.proj)
+                plan.current()
+                self.assertEqual(plan.describe()['qsa'],source)
+                self.assertEqual(plan.describe()['branch'],branch)
+                self.assertEqual(plan.describe()['hot'],r.hot)
+            self.assertEqual(r.calls,0)
+            self.h=row.QsaInputSwap(r,r.proj,r.ops,Projection('previous'))
+            self.h.attach()
+            try:
+                self.execute()
+                self.verify()
+            finally:
+                self.h.detach()
+            hashes[id(qsa)]='0'*64
+            with self.assertRaisesRegex(ValueError,'QSA_SOURCE_UNREVIEWED'):
+                row.inspect_readers(r,r.proj)
+
     def test_independent(self):
         self.r.shared=False
         self.configure()
@@ -131,11 +180,16 @@ class Cases(unittest.TestCase):
         self.verify()
         self.assertTrue(self.h.report()['dispatch']['hot'])
 
+    def one_failure(self):
+        report=self.h.report()
+        self.assertEqual(report['attempts']['failed']+report['rejected'],1,report)
+
     def test_missing_function_or_changed_hardware(self):
         self.configure()
         self.r.api.use_qsa_hotpath=None
         self.execute()
         self.assertIn('DISPATCH_CHANGED',self.h.first_failure)
+        self.one_failure()
         self.assertTrue(torch.equal(self.r.answers[0],self.r.saved))
 
     def test_fusion_missing_or_unknown(self):
@@ -154,6 +208,7 @@ class Cases(unittest.TestCase):
         self.mock.side_effect=[17,18,17,17,17,17,17]
         self.execute()
         self.assertIn('STREAM_CHANGED',self.h.first_failure)
+        self.one_failure()
         self.assertTrue(torch.equal(self.r.answers[0],self.r.saved))
 
     def test_alias_mismatch(self):
@@ -161,6 +216,7 @@ class Cases(unittest.TestCase):
         self.r.mismatch=True
         self.execute()
         self.assertIn('PACKET_ALIAS',self.h.first_failure)
+        self.one_failure()
         self.assertTrue(torch.equal(self.r.answers[0],self.r.saved))
 
     def test_missing_reader(self):
@@ -168,6 +224,7 @@ class Cases(unittest.TestCase):
         self.configure()
         self.execute()
         self.assertIn('READER_MISSING',self.h.first_failure)
+        self.one_failure()
         self.assertTrue(torch.equal(self.r.saved,self.r.actual))
 
     def test_duplicate_reader(self):
@@ -175,6 +232,7 @@ class Cases(unittest.TestCase):
         self.configure()
         self.execute()
         self.assertIn('INDEX_ORDER',self.h.first_failure)
+        self.one_failure()
         self.assertEqual(3,len(self.r.answers))
         self.assertTrue(torch.equal(self.r.saved,self.r.actual))
 
@@ -185,6 +243,7 @@ class Cases(unittest.TestCase):
             self.execute()
         self.assertTrue(torch.equal(self.r.saved,self.r.actual))
         self.assertEqual(1,len(self.r.answers))
+        self.one_failure()
 
     def test_no_replay_index(self):
         self.r.fail=2
@@ -193,3 +252,4 @@ class Cases(unittest.TestCase):
             self.execute()
         self.assertTrue(torch.equal(self.r.saved,self.r.actual))
         self.assertEqual(2,len(self.r.answers))
+        self.one_failure()

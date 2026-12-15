@@ -100,6 +100,27 @@ class Controls(unittest.IsolatedAsyncioTestCase):
     async def clean(self):
         return await self.control.command('clean', dict(expected=self.control.current))
 
+    async def test_failure_accounting_by_event(self):
+        self.assertEqual((await self.enable())['exit_code'],0)
+        runner=self.engine.workers[0].runner
+        batch=Obj(num_scheduled_tokens={'a':2,'b':1})
+        runner.fail=True
+        with self.assertRaisesRegex(RuntimeError,'NATIVE'):
+            runner.execute_model(batch)
+        first=await self.control.command('status',{})
+        self.assertEqual(runner.calls,1)
+        self.assertEqual([x['value']['targets'][0]['failed'] for x in first['ranks']],[1,0])
+        runner.fail=False
+        runner.execute_model(batch,invalid=True)
+        second=await self.control.command('status',{})
+        row=second['ranks'][0]['value']
+        self.assertEqual(runner.calls,2)
+        self.assertEqual(row['report']['attempts']['failed'],1)
+        self.assertEqual(row['report']['rejected'],1)
+        self.assertEqual(row['targets'][0]['failed'],2)
+        self.assertEqual((await self.control.command('status',{}))['ranks'],second['ranks'])
+        self.assertEqual((await self.clean())['exit_code'],0)
+
     async def test_persistent_reopen(self):
         c = self.control
         for i in range(2):

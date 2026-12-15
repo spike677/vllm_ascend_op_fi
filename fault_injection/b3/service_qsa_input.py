@@ -106,7 +106,8 @@ def inspect_readers(runner, target):
             'QSA_HARDWARE_UNKNOWN')
     eligible = prep.can_reuse_qsa_dynamic_quant(target, side)
     require(type(eligible) is bool, 'QSA_SHARE_UNKNOWN')
-    return Readers(owner, target, side, qsa, fn, hot, eligible)
+    return Readers(owner=owner, main=target, index=side, qsa=qsa, capability=fn,
+                   hot=hot, reusable=eligible, source=source)
 
 
 def _stream():
@@ -160,20 +161,20 @@ class QsaInputSwap(SqueezeV2):
         try:
             result = base(*args, **kw)
             t = self.transaction
-            if t.get('shared') and t['main_done'] and t['reads'] != 1:
+            if not self.first_failure and t.get('shared') and t['main_done'] and t['reads'] != 1:
                 self._reject(ValueError('QSA_SHARED_READER_MISSING'))
             return result
         finally:
             self.transaction = self.pending = self.scope = None
 
     def projection(self, base, *args, **kw):
-        if self.thread != threading.get_ident() or self.transaction is None:
+        if self.thread != threading.get_ident() or self.transaction is None or self.first_failure:
             return base(*args, **kw)
         t = self.transaction
         target = args[0] if args else kw.get('layer')
         value = args[1] if len(args)>1 else kw.get('x')
         try:
-            require(self.scope is None and not self.first_failure and t['stream']==_stream(),
+            require(self.scope is None and t['stream']==_stream(),
                     'QSA_PROJECTION_ORDER')
             require(target is self.plan.main or target is self.plan.index, 'QSA_FOREIGN_PROJECTION')
             self.scope = (target, value)
@@ -187,7 +188,8 @@ class QsaInputSwap(SqueezeV2):
 
     def dq(self, base, x, *args, **kw):
         out = super().dq(base, x, *args, **kw)
-        if self.thread == threading.get_ident() and self.transaction is not None and self.pending:
+        if (self.thread == threading.get_ident() and self.transaction is not None
+                and self.pending and not self.first_failure):
             try:
                 self.transaction['producer'] = _stream()
             except Exception as exc:
@@ -239,6 +241,10 @@ class QsaInputSwap(SqueezeV2):
         return result
 
     def qmm(self, base, *args, **kwargs):
+        # A failed precondition has already rejected this operation. Downstream
+        # wrappers on the original forward must not register the same event again.
+        if self.first_failure:
+            return base(*args, **kwargs)
         t = self.transaction
         w = args[1] if len(args)>1 else kwargs.get('x2')
         if t is not None and t['main_done'] and self.thread == threading.get_ident():
@@ -262,7 +268,11 @@ class QsaInputSwap(SqueezeV2):
             if not same(w,self.plan.index.weight):
                 return super().qmm(base,*args,**kwargs)
             # The real call must never be retried, including on an operator error.
-            result = base(*args,**kwargs)
+            try:
+                result = base(*args,**kwargs)
+            except Exception as exc:
+                self._reject(exc)
+                raise
             t['reads'] += 1
             self.events['index_after_restore' if t['shared'] else 'index_independent'] += 1
             return result

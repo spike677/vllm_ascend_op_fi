@@ -1,5 +1,6 @@
 """Additional approved QMM operand transforms on the same V1/V2 schedule join."""
 from dataclasses import dataclass
+import math
 
 import torch
 
@@ -12,6 +13,23 @@ from .storage import DenseRegionSnapshot, Snapshot
 class Projection:
     mode: str
     gain: float = 1
+
+    def __post_init__(self):
+        gain = self.gain
+        if type(gain) not in (int, float) or not math.isfinite(gain):
+            raise ValueError("QMM_GAIN")
+        if self.mode in ("previous", "floor_fixed"):
+            valid = gain == 1
+        elif self.mode in ("saturation", "transfer"):
+            valid = 0 < gain < 1
+        elif self.mode in ("requant", "weight_scale"):
+            valid = gain > 1
+        elif self.mode == "weight":
+            valid = type(gain) is int and 0 < gain <= 255
+        else:
+            raise ValueError("QMM_UNKNOWN_RECIPE")
+        if not valid:
+            raise ValueError("QMM_GAIN")
 
 
 from .service_catalogue import CONTRACTS
@@ -37,7 +55,7 @@ def transform_projection(x, q, scale, spans, spec):
     for run in spans:
         part = slice(run.start, run.stop)
         if mode in ('saturation', 'requant'):
-            code, factor = activation_quant(x[part], scale[part], mode)
+            code, factor = activation_quant(x[part], scale[part], mode, gain=spec.gain)
             nq[part] = code
             if mode == 'saturation':
                 ns[part] = factor
@@ -46,7 +64,7 @@ def transform_projection(x, q, scale, spans, spec):
                 continue
             nq[run.stop-1].copy_(q[run.stop-2])
         elif mode == 'transfer':
-            ns[part] = scale[part]/256
+            ns[part] = scale[part] * spec.gain
         elif mode == 'floor_fixed':
             s = scale[part].float().reshape(-1, 1)
             require(torch.all(torch.isfinite(s) & (s > 0)).item(), 'QMM_SCALE')
@@ -85,9 +103,11 @@ def projection_metrics(source, q, scale, nq, ns, spans, spec, persistent):
 
 class PersistentOperands:
     """Installed once under the controller's drain. Retain undo until exact release."""
-    def __init__(self, module, mode):
+    def __init__(self, module, spec):
+        require(type(spec) is Projection and spec.mode in ('weight', 'weight_scale'), 'QMM_PERSISTENT_SPEC')
         self.module = module
-        self.mode = mode
+        self.spec = spec
+        self.mode = spec.mode
         self.changes = []
         self.sealed = []
         self.restored = []
@@ -100,9 +120,9 @@ class PersistentOperands:
             require(w.dtype == torch.int8 and snap.size == w.numel()
                     and w.storage_offset() == 0 and w.is_contiguous(), 'QMM_UNPADDED_NZ')
             if snap.cpu:
-                require(torch.any(w != weight_requant(w)).item(), 'QMM_NO_CHANGE')
+                updated = weight_requant(w, gain=self.spec.gain)
+                require(torch.any(w != updated).item(), 'QMM_NO_CHANGE')
                 self.changes.append(snap)
-                updated = weight_requant(w)
                 self.changed.append(int((w != updated).sum().item()))
                 w.copy_(updated)
             else:
@@ -110,8 +130,8 @@ class PersistentOperands:
                 witness = snap.witness
                 require(witness.format == 29 and witness.read() == snap.saved, 'QMM_WEIGHT_IDENTITY')
                 raw = torch.frombuffer(bytearray(snap.saved), dtype=torch.int8)
-                updated = weight_requant(raw)
-                require(updated.shape == raw.shape and torch.equal(updated, (raw.int()+96).clamp(-128,127).to(raw))
+                updated = weight_requant(raw, gain=self.spec.gain)
+                require(updated.shape == raw.shape and torch.equal(updated, (raw.int()+self.spec.gain).clamp(-128,127).to(raw))
                         and torch.any(updated != raw).item(), 'QMM_WEIGHT_TRANSFORM')
                 self.changed.append(int((raw != updated).sum().item()))
                 payload = updated.numpy().tobytes()
@@ -130,7 +150,7 @@ class PersistentOperands:
             if derived is not None:
                 require(derived.dtype == torch.float32 and torch.equal(derived, s.float()), 'QMM_SCALE_FP32')
                 tensors.append(derived)
-            target = (s.float().abs().amax()*64).expand_as(s).to(s).contiguous()
+            target = (s.float().abs().amax()*self.spec.gain).expand_as(s).to(s).contiguous()
             require(torch.all(torch.isfinite(target) & (target > 0)).item()
                     and not torch.equal(target, s), 'QMM_SCALE_REPLACEMENT')
             snapshots = [DenseRegionSnapshot(t, 1<<20) for t in tensors]

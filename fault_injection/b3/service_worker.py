@@ -4,6 +4,7 @@ import os
 import secrets
 
 from .service_projection import PROJECTIONS, PersistentOperands
+from . import service_qsa_input
 from .quant_squeeze import Squeeze
 from .quant_squeeze_v2 import SqueezeV2, require
 from .quant_squeeze_v1 import SqueezeV1, index_projection
@@ -117,12 +118,11 @@ class Binding:
             self.generation, self.key = key[2], key
             factory = self.adapter
             if factory is SqueezeV2 and RECIPES[name].mode == 'previous':
-                from .service_qsa_input import QsaInputSwap
-                factory = QsaInputSwap
+                factory = service_qsa_input.QsaInputSwap
             self.live = factory(self.runner, self.target, self.ops, RECIPES[name], measure=self.measure)
             if self.live.spec.mode in ('weight','weight_scale'):
                 # Register undo before the first write. Rollback uses this same path.
-                self.live.persistent = PersistentOperands(self.target, self.live.spec.mode)
+                self.live.persistent = PersistentOperands(self.target, self.live.spec)
                 self.live.persistent.install()
             self.live.attach()
             require(self.matches(), 'D032_PINS')
@@ -166,8 +166,7 @@ def trial_checks(runner, profile, name, target, adapter, identity, selection):
                     and torch.equal(fp32, target.weight_scale.float()), 'QMM_SCALE_FP32')
     if spec.mode == 'previous' and profile.model is Q4:
         from .environment import fingerprint as digest
-        from .service_qsa_input import inspect_readers
-        plan = inspect_readers(runner, target)
+        plan = service_qsa_input.inspect_readers(runner, target)
         selection['dispatch'] = plan.describe()
         selection['witness'] = digest(dict(location=selection['witness'], dispatch=selection['dispatch']))
 
