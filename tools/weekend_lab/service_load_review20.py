@@ -15,10 +15,34 @@ def boundary(op, action):
     return dict(inflight=facts['started_inflight'],wait=facts['ingress_wait'],duration=op['elapsed_seconds'])
 
 
+def cache_proof(runs,previous):
+    """The first idle cycle is cold. Later cases may inherit precisely that clean idle workload."""
+    def cold(items):
+        return items[0]['cached']==items[2]['cached']==0 and (items[1]['cached'] or 0)>0
+    check(len(runs)==3 and all(len(stage)==3 and all(type(x['cached']) is int and x['cached']>=0
+          for x in stage) for stage in runs),'PREFIX_COUNTERS')
+    base,active,restored=runs
+    own=cold(base)
+    inherited=[]
+    if not own and previous:
+        before=previous['restored']
+        check(cold(before) and before[-1]['ended']<=base[0]['started'],'CLEAN_SEQUENCE')
+        for i,(prev,now) in enumerate(zip(before,base)):
+            check(prev['prompts']==now['prompts'] and prev['tokens']==now['tokens']
+                  and prev['text']==now['text'],'CLEAN_PREFIX_REFERENCE')
+            if i in (0,2) and now['cached']:
+                check(now['cached']==before[1]['cached'],'WARM_PREFIX_COUNT')
+                inherited.append(i)
+    return dict(cold_baseline=own,previous_clean=previous['name'] if inherited else None,
+                warm_idle_indices=inherited,active_reset=cold(active),restored_reset=cold(restored),
+                baseline_checked=own or (bool(inherited) and (base[1]['cached'] or 0)>0))
+
+
 def review_load(read,hashes,info):
     session=read('identity')['id']
     image=info['device']['image']
     summaries=[]
+    previous=None
     for i in range(3):
         rec=read('load-'+str(i))
         check(session==rec['deployment'] and all(hashes['device/'+p]==h for p,h in rec['files'].items()),'LOAD_FILES')
@@ -41,15 +65,27 @@ def review_load(read,hashes,info):
         check(key['key'][0]==end['service']==show['service'] and
               show['identity']==end['identity'] and closed['evidence']['stamp']['owner']==key['owner']
               and closed['evidence']['stamp']['generation']==key['key'][2],'OWNER')
+        check(duplicate.get('code')=='SERVICE_ALREADY_ACTIVE','DUPLICATE')
         check_clean(closed,end,persistent)
         switches=[boundary(opened,'enable'),boundary(closed,'disable')]
         cache=[]
+        runs=[[],[],[]]
         after=[]
         for j in range(3):
             samples=[get(phase+'-'+str(j)) for phase in ('base','active','restored')]
             check(samples[0]['prompts']==samples[1]['prompts']==samples[2]['prompts'],'PREFIX_SAMPLE')
             cache.append([x['cached'] for x in samples])
+            for items,x in zip(runs,samples):
+                items.append(x)
             after.append(check_output(samples[0],samples[2],end['identity'],image,development=True))
+        proof=cache_proof(runs,previous)
+        previous=dict(name=name,restored=runs[2])
+        for action,expected in (('open',None),('close',key)):
+            observed=get(action+'-inflight')
+            request=get(action+'-request')
+            check(observed['identity']==end['identity'] and observed['service']==end['service'] and
+                  observed['active_key']==expected and observed['inflight']>0 and
+                  len(request['tokens'])==1 and len(request['tokens'][0])==128,'LOAD_REQUEST')
         counts=[('one',1),('pair',2),('eight',8),('batch-1',1),('batch-2',2),('batch-8',8),('last',2)]
         members=[v['rank'] for v in end['identity']]
         stats={}
@@ -80,10 +116,10 @@ def review_load(read,hashes,info):
                   not r['final']['first_failure'] and not r['final']['attempts']['failed']
                   for r in closed['ranks']),'CLOSE_REQUEST')
         conditions=dict(under_load=all(i['inflight'] and i['wait']>0 for i in switches),
-                        cache=all(n==0 for line in (cache[0],cache[2]) for n in line) and min(cache[1])>0,
+                        cache=all(proof[k] for k in ('baseline_checked','active_reset','restored_reset')),
                         intervals=all(v['concurrent'] is not False for v in stats.values()),
                         consumer=all(x['matched'] for v in stats.values() for x in v['ranks']))
         summaries.append(dict(public=name,workloads=stats,switches=switches,conditions=conditions,
-                              cache=cache,restored=after,duplicate=duplicate.get('code'),audit=True,
+                              cache=cache,cache_proof=proof,restored=after,duplicate=duplicate.get('code'),audit=True,
                               passed=all(conditions.values())))
     info['representatives']=summaries

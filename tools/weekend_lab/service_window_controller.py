@@ -107,8 +107,9 @@ def launch():
         trial.chat_check()
         if trial.PLAIN:
             check(control_absent(True),'UNEXPECTED_SOCKET')
-            trial.infer('baseline',[list(range(30,94))] if trial.V41 else trial.SAMPLE['prompt'][:3],
-                        1 if trial.V41 else 4)
+            single=trial.V41 and not trial.MULTI
+            trial.infer('baseline',[list(range(30,94))] if single else trial.SAMPLE['prompt'][:3],
+                        1 if single else 4)
             activate(EVIDENCE/'completed.json',dict(plain=True,argv=launcher,qualification_granted=False))
             cause='plain'
             return

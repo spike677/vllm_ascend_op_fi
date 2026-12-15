@@ -8,6 +8,25 @@
 | Qwen4 A3 | `quay.io/ascend/vllm-ascend:qwen4-35b-a3b-a3` | 专用 ARM64 镜像，现场另核硬件、分片和融合算子 |
 | DeepSeek V4.1 A3 | `quay.io/ascend/vllm-ascend:v0.32.0rc1-a3` | 现场核 TP8/EP8、V1、真实权重及闭源路径。蓝区单序列 TP2/EP2 小样只作开发对照 |
 
+## 核对原始部署
+
+在目标宿主先核对对应容器的实际镜像配置 ID。下列名字由部署方填入当前实例的容器名。仅在独立验证副本安装产品。不要把路径、并行方式、端口、请求内容或私有启动参数回传到公开仓库。
+
+```bash
+docker inspect --format '{{.Config.Image}} {{.Image}}' "$container"
+```
+
+| 环境 | 本次比较用的 Linux ARM64 镜像配置 ID |
+|---|---|
+| Qwen4 A2 | `sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7` |
+| Qwen4 A3 | `sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49` |
+| V4.1 A3 | `sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c` |
+| V4.1 A2 开发小样 | `sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1` |
+
+保留原始部署命令，先在不安装 wheel 的副本上执行原命令和基线请求。下面两条蓝区服务命令去掉最后的 `--worker-extension-cls` 和 `--middleware` 两组选项及其取值，即为对应的原命令。保留原镜像已有插件。扩展空闲时复查相同请求、流式关闭、取消、启动和退出记录。镜像名相同仍须核对实际 ID、硬件、模型制品、有效参数和每个 Worker 的分片。现场不同的组合先做[独立只读发现](../upgrade19/)，无需为了普查预先开启故障。
+
+本批在 A2 开放的验证配置为 `q4-tp2` 及 `v41-tp2-ep2`。Qwen4 A3 专用镜像尚待当前 wheel 无设备复核。V4.1 A3 已有[无设备检查](van2-review.json)。两种 A3 的实际加载、通信组、融合路径、真实消费者、清理和审计留待现场。TP8 配置保留未开放状态。不得把 A2 小样命令当作 A3 真实服务参数。
+
 ## 准备环境
 
 在对应镜像已有的 vLLM、PyTorch、torch_npu 和 CANN 环境安装。保留原业务参数和镜像插件，只添加已审查的 Worker 扩展及位于现有中间件列表末尾的管理中间件。要求 eager、单 API 进程和独立管理目录。已有其他 Worker 扩展时先检查组合，不能直接覆盖。原业务 IP、端口和请求鉴权保持原样。
@@ -87,6 +106,51 @@ dcat "clean $name" && sample "$pair" && dcat "query"
 ```
 
 清除时等在途请求结束，必要时重置本服务的前缀缓存，可能增加排队和下一次预热耗时。核对恢复回执中每个 rank 的 `bytes_verified`、`restored`、`idle_audit` 和零租约，复查 `active_key` 为空、每个 Worker 空闲、pins 为零。按 choice index 比较新请求和基线 token。开发实例以逐 rank 状态、缓存失效及新请求正常完成作为恢复依据。单次输出差异单独记录，持续异常、非有限值与乱码需专项核查。正式稳定部署遵守预先约定的精确恢复要求。异常或超时保留第一份 JSON，停止新增试验。拒绝前已确认无改动且健康时才可继续。状态不明时隔离实例，勿重发 inject 或清除他人的绑定。
+
+## V4.1 蓝区小样复核
+
+在另一个独立环境按上文核对和安装同一个 wheel。沿用控制目录和插件设置，切换到下列小样配置。该实例只接收 token ID。单序列实例只验适用项，独立的多请求小样把容量设为 8。实际部署保留自身容量、异步与缓存设置。
+
+```bash
+export VLLM_USE_V2_MODEL_RUNNER=0 DCAT_SERVICE_PROFILE=v41-tp2-ep2
+vllm serve /model --served-model-name micro41 --host 127.0.0.1 --port 19731 \
+  --tensor-parallel-size 2 --enable-expert-parallel --distributed-executor-backend mp \
+  --dtype bfloat16 --load-format dummy --skip-tokenizer-init --quantization ascend \
+  --language-model-only --enforce-eager --no-enable-prefix-caching --no-async-scheduling \
+  --block-size 128 --max-model-len 2048 --max-num-seqs 1 --max-num-batched-tokens 2048 \
+  --gpu-memory-utilization 0.64 --seed 42 \
+  --worker-extension-cls fault_injection.b3.service_worker.ServiceExtension \
+  --middleware dcatpfi_tools.service_native.Middleware
+```
+
+在同一实例另一终端核对健康和空闲状态，再按上面的步骤开启逐行量化变体。此处不需要聊天模板。每次推理保留请求与返回的 token ID。
+
+```bash
+unset DCAT_B3_URL
+export DCAT_SERVICE_SOCKET=/tmp/dcatpfi/control.sock
+name=quant.scale_overestimate
+url=http://127.0.0.1:19731/v1/completions
+sample_v41() {
+  python -c 'import json, sys
+print(json.dumps(dict(model="micro41",prompt=list(range(30,94)),temperature=0,seed=42,
+                      max_tokens=1,return_token_ids=True,ignore_eos=True)))' |
+    curl -fsS --noproxy '*' -H 'Content-Type: application/json' "$url" --data-binary @- &&
+    printf '\n'
+}
+dcat "list fault" && dcat "show $name" && dcat "query" && sample_v41
+```
+
+确认基线和空闲审计后开启本轮，核对同一 owner 的两次命中，再清除。
+
+```bash
+dcat "inject $name" && sample_v41 && dcat "query $name" && sample_v41 && dcat "query $name"
+```
+
+确认当前仍为本轮绑定后单独执行清理。若中途请求报错，先核对状态和 owner，再按异常流程处理。
+
+```bash
+dcat "clean $name" && sample_v41 && dcat "query"
+```
 
 ## 回退
 

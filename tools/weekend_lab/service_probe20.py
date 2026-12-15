@@ -37,8 +37,8 @@ if V41:
 
 ARGS = [ARGS[1], *ARGS[2:], '--middleware', 'dcatpfi_tools.service_native.Middleware']
 OPERATION=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')
-PLAIN=OPERATION=='plain'
-MULTI=OPERATION in ('multi','multi-measure')
+PLAIN=OPERATION in ('plain','multi-plain')
+MULTI=OPERATION in ('multi','multi-measure','multi-plain')
 MEASURE=OPERATION=='multi-measure'
 if MULTI:
     if not V41 or ARGS[ARGS.index('--max-num-seqs')+1]!='1':

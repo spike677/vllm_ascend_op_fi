@@ -45,7 +45,7 @@ def inputs(dest, ref, model='q4', operation='sweep'):
     dest.mkdir(parents=True, exist_ok=False)
     check(model in ('q4','v41','q4-a3','v41-a3'), 'MODEL')
     check(operation=='sweep' or operation=='plain' and model in ('q4','v41') or
-          operation=='load' and model=='q4' or operation in ('multi','multi-measure') and model=='v41',
+          operation=='load' and model=='q4' or operation in ('multi','multi-measure','multi-plain') and model=='v41',
           'OPERATION')
     (dest/'profile.json').write_bytes(pack(dict(model=model,operation=operation)))
     result = wheel(ref, dest)

@@ -1,0 +1,92 @@
+"""Run the service CPU regression against a clean wheel in an isolated interpreter."""
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from zipfile import ZipFile
+
+TESTS=('test_squeeze_v1_19','test_squeeze_v2_19','test_service_projection20','test_service20',
+       'test_service_native20')
+
+
+def check(value,reason):
+    if not value:raise RuntimeError(reason)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def isolated(wheel):
+    base=Path.cwd().resolve()
+    dest=base/'installed'
+    check(sys.flags.isolated and 'PYTHONPATH' not in os.environ,'ENV')
+    if os.name=='nt' and os.environ.get('DCAT_CPU_DLL_DIR'):
+        # The test machine provides the VC runtime outside of System32.
+        dll=os.add_dll_directory(os.environ['DCAT_CPU_DLL_DIR'])
+    sys.path.insert(0,str(dest))
+    with ZipFile(wheel) as z:
+        source={p:sha(z.read(p)) for p in z.namelist() if p.endswith('.py')}
+    for p,expected in source.items():
+        check(sha((dest/p).read_bytes())==expected,'FILE:'+p)
+    suites=unittest.TestSuite()
+    fixtures={}
+    for name in TESTS:
+        path=base/(name+'.py')
+        fixtures[name]=sha(path.read_bytes())
+        spec=importlib.util.spec_from_file_location(name,path)
+        mod=importlib.util.module_from_spec(spec)
+        sys.modules[name]=mod
+        spec.loader.exec_module(mod)
+        suites.addTests(unittest.defaultTestLoader.loadTestsFromModule(mod))
+    names=sorted(t.id() for suite in suites for t in suite)
+    results=unittest.TextTestRunner().run(suites)
+    check(results.wasSuccessful() and len(names)==results.testsRun,'CPU')
+    loaded={}
+    for mod in list(sys.modules.values()):
+        name=getattr(mod,'__name__','')
+        if name.split('.')[0] in ('fault_injection','dcatpfi_tools','demoncat'):
+            file=Path(mod.__file__).resolve()
+            rel=file.relative_to(dest).as_posix()
+            check(rel in source and sha(file.read_bytes())==source[rel],'WRONG_IMPORT:'+rel)
+            loaded[rel]=source[rel]
+    check('fault_injection/b3/service_worker.py' in loaded and
+          'dcatpfi_tools/service_control.py' in loaded,'NOT_LOADED')
+    skipped={t.id():s for t,s in results.skipped}
+    result=dict(artifact=sha(wheel.read_bytes()),loaded=loaded,checked=len(source),
+                isolated=True,devices_used=False,fixtures=fixtures,
+                legacy_source_only={'test_service_transition19':'B.2 scheduler_control excluded. Test service_engine via test_service20.'},
+                passed=[n for n in names if n not in skipped],skipped=skipped,qualification_granted=False)
+    (base/'tested.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n',encoding='utf8')
+
+
+def main(root,report):
+    build=json.loads((root/'build.json').read_bytes())
+    wheel=(root/build['wheel']).resolve()
+    check(sha(wheel.read_bytes())==build['sha256'],'BUILD')
+    env=os.environ.copy()
+    env.pop('PYTHONPATH',None)
+    env['OMP_NUM_THREADS']='2'
+    py=[sys.executable,'-I','-B']
+    with tempfile.TemporaryDirectory() as tmp:
+        folder=Path(tmp)
+        for file in [Path(__file__),*(Path(__file__).with_name(m+'.py') for m in TESTS)]:
+            shutil.copyfile(file,folder/file.name)
+        subprocess.run(py+['-m','pip','install','--no-index','--no-deps','--no-compile','--quiet',
+                           '--target','installed',str(wheel)],cwd=tmp,env=env,check=True)
+        subprocess.run(py+['service_cpu20.py','--isolated',str(wheel)],cwd=tmp,env=env,check=True)
+        result=json.loads((folder/'tested.json').read_bytes())
+        check(result['artifact']==build['sha256'],'ARTIFACT')
+        report.write_bytes((json.dumps(result,sort_keys=True,indent=2)+'\n').encode())
+        print(result['checked'],len(result['loaded']),len(result['passed']),result['skipped'])
+
+
+if __name__=='__main__':
+    if sys.argv[1]=='--isolated':isolated(Path(sys.argv[2]))
+    else:main(Path(sys.argv[1]),Path(sys.argv[2]))

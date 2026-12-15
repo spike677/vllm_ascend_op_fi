@@ -1,0 +1,264 @@
+{
+  "deployments": [
+    {
+      "a3_hardware": false,
+      "archive": "b3f4471b7b19659796ab2f866f4c6c8b7ee639eaff74c0c0a99c3e9b3f012c39",
+      "build": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+      "capacity": 8,
+      "commands": {
+        "cfe": [
+          "projection.input_buffer_swap",
+          "quant.activation_requant",
+          "quant.batch_scale_crowding",
+          "quant.rounding_bias",
+          "quant.saturation",
+          "quant.scale_overestimate",
+          "quant.scale_transfer_corruption",
+          "weight.requant_bias",
+          "weight.scale_corruption"
+        ],
+        "dcat": [
+          "projection.input_buffer_swap",
+          "quant.activation_requant",
+          "quant.batch_scale_crowding",
+          "quant.rounding_bias",
+          "quant.saturation",
+          "quant.scale_overestimate",
+          "quant.scale_transfer_corruption",
+          "weight.requant_bias",
+          "weight.scale_corruption"
+        ],
+        "reopen": [
+          "quant.scale_overestimate"
+        ]
+      },
+      "complete": false,
+      "control": false,
+      "evidence": {
+        "batch1.json": "20457f7afb4d5ab159016ab5e3d507bf59ed1ee5ffcab9d0954365da485be0bd",
+        "catalogue.json": "77a250d8313c4d99bd2c3d45f08c0e3d80d7d3ece9cc299e8bfaf19d55803355",
+        "cpu-dev3.json": "356f2ec7ecd71fa2eb384d41162e162c2dbe02a55558562acc54b203518f4410",
+        "install-dev3.json": "a118a88a1e7660ad22c2dd182556f1c61e88d8c696fb5549f0957043c168f7fa",
+        "measurement-reuse.json": "43f5d34c8e95c0d43258932fb68d924ba8e36fa4c14f3363ec691b9c3a734d5e",
+        "n2-review.json": "ee768ee477249af7f3aaf45b8e84c9f0ef2723859c9af33df719caa1e8c947b6",
+        "native-usage.md": "e2abb580ce1770c48fcbc6c601e9789fc3874016049498a84236cee64c0e794a",
+        "q4-41.json": "d8efb47a9b7ab7410aeae4d7f3461f95b179a1cc5054aca0aff2c4c1c436094c",
+        "v41-41.json": "3637d1efe8804cf94e83ba3bad7e3a1adb0f34e646ecbd14e3a8edb31dd13812"
+      },
+      "gates": [
+        {
+          "complete": true,
+          "index": 1,
+          "name": "同一实现与生命周期"
+        },
+        {
+          "complete": true,
+          "index": 2,
+          "name": "离库安装与回退"
+        },
+        {
+          "complete": true,
+          "index": 3,
+          "name": "单项隔离"
+        },
+        {
+          "complete": true,
+          "index": 4,
+          "name": "能力目录唯一"
+        },
+        {
+          "complete": true,
+          "index": 5,
+          "name": "CFE 和 registry"
+        },
+        {
+          "complete": true,
+          "index": 6,
+          "name": "两张完整 41 行表"
+        },
+        {
+          "complete": false,
+          "index": 7,
+          "name": "原生用户入口"
+        }
+      ],
+      "linux": {
+        "log_sha256": "dccd55a3e4cea703a1afb6316d9442fb72c0c3125fa45fc42c8884eb13f8ee5e",
+        "passed": 7,
+        "suite": "test_service_native20"
+      },
+      "missing_measurement": [],
+      "model": "q4",
+      "profile": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "qualification_granted": false,
+      "restricted": {},
+      "scope": "A2 TP2 real",
+      "site_elf": false,
+      "under_load": false,
+      "window": "n2"
+    },
+    {
+      "a3_hardware": false,
+      "archive": "5dfd506a79f7c31ec8e327440179d102015148397d15c67c2a251c7bc144bbef",
+      "build": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+      "capacity": 1,
+      "commands": {
+        "cfe": [
+          "projection.input_buffer_swap",
+          "quant.activation_requant",
+          "quant.rounding_bias",
+          "quant.saturation",
+          "quant.scale_overestimate",
+          "quant.scale_transfer_corruption",
+          "weight.requant_bias",
+          "weight.scale_corruption"
+        ],
+        "dcat": [
+          "projection.input_buffer_swap",
+          "quant.activation_requant",
+          "quant.rounding_bias",
+          "quant.saturation",
+          "quant.scale_overestimate",
+          "quant.scale_transfer_corruption",
+          "weight.requant_bias",
+          "weight.scale_corruption"
+        ],
+        "reopen": [
+          "quant.scale_overestimate"
+        ]
+      },
+      "complete": false,
+      "control": false,
+      "evidence": {
+        "batch1.json": "20457f7afb4d5ab159016ab5e3d507bf59ed1ee5ffcab9d0954365da485be0bd",
+        "catalogue.json": "77a250d8313c4d99bd2c3d45f08c0e3d80d7d3ece9cc299e8bfaf19d55803355",
+        "cpu-dev3.json": "356f2ec7ecd71fa2eb384d41162e162c2dbe02a55558562acc54b203518f4410",
+        "install-dev3.json": "a118a88a1e7660ad22c2dd182556f1c61e88d8c696fb5549f0957043c168f7fa",
+        "measurement-reuse.json": "43f5d34c8e95c0d43258932fb68d924ba8e36fa4c14f3363ec691b9c3a734d5e",
+        "native-usage.md": "e2abb580ce1770c48fcbc6c601e9789fc3874016049498a84236cee64c0e794a",
+        "q4-41.json": "d8efb47a9b7ab7410aeae4d7f3461f95b179a1cc5054aca0aff2c4c1c436094c",
+        "v41-41.json": "3637d1efe8804cf94e83ba3bad7e3a1adb0f34e646ecbd14e3a8edb31dd13812",
+        "vn2-review.json": "739ac6d2a33168db53e9a0e9352bf118f59cc4ae906b2ecf1437255a97e2d981"
+      },
+      "gates": [
+        {
+          "complete": true,
+          "index": 1,
+          "name": "同一实现与生命周期"
+        },
+        {
+          "complete": true,
+          "index": 2,
+          "name": "离库安装与回退"
+        },
+        {
+          "complete": true,
+          "index": 3,
+          "name": "单项隔离"
+        },
+        {
+          "complete": true,
+          "index": 4,
+          "name": "能力目录唯一"
+        },
+        {
+          "complete": true,
+          "index": 5,
+          "name": "CFE 和 registry"
+        },
+        {
+          "complete": true,
+          "index": 6,
+          "name": "两张完整 41 行表"
+        },
+        {
+          "complete": false,
+          "index": 7,
+          "name": "原生用户入口"
+        }
+      ],
+      "linux": {
+        "log_sha256": "43195b58ee4220a3b984fad206c111ae9fe844b63443f0f0292fd9ac2c0d6a3f",
+        "passed": 7,
+        "suite": "test_service_native20"
+      },
+      "missing_measurement": [],
+      "model": "v41",
+      "profile": [
+        {
+          "async_scheduling": false,
+          "capacity": 1,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 1,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "qualification_granted": false,
+      "restricted": {
+        "quant.batch_scale_crowding": "[(0, 'ValueError SERVICE_SINGLE_SEQUENCE'), (1, 'ValueError SERVICE_SINGLE_SEQUENCE')]"
+      },
+      "scope": "A2 TP2 EP2 dummy",
+      "site_elf": false,
+      "under_load": null,
+      "window": "vn2"
+    }
+  ],
+  "published": false,
+  "qualification_granted": false
+}

@@ -16,7 +16,7 @@ for path in "${paths[@]}"; do
 done
 export DCAT_SERVICE_ENABLED=1 DCAT_SERVICE_SOCKET=/tmp/dcatpfi/control.sock
 mkdir -m 700 /tmp/dcatpfi
-if [[ "$3" != plain && -n "${VLLM_PLUGINS:-}" && ",$VLLM_PLUGINS," != *,dcatpfi_service,* ]]; then
+if [[ "$3" != plain && "$3" != multi-plain && -n "${VLLM_PLUGINS:-}" && ",$VLLM_PLUGINS," != *,dcatpfi_service,* ]]; then
   export VLLM_PLUGINS="$VLLM_PLUGINS,dcatpfi_service"
 fi
 case "$2" in
@@ -28,7 +28,7 @@ export DCAT_TEST_URL=http://127.0.0.1:$port DCAT_B3_OPERATIONS=/evidence/ops
 export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
 cd /tmp
 case "$3" in
-  plain) unset DCAT_SERVICE_ENABLED DCAT_SERVICE_SOCKET ;;
+  plain|multi-plain) unset DCAT_SERVICE_ENABLED DCAT_SERVICE_SOCKET ;;
   sweep|load|multi|multi-measure) python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl ;;
   *) exit 2 ;;
 esac
@@ -39,7 +39,7 @@ case "$1" in
 esac
 if [[ "$3" == multi-measure ]]; then export DCAT_SERVICE_MEASURE=isolated; fi
 if [[ "$1" == --imports ]]; then
-  if [[ "$3" != plain ]]; then python -B /trial/test_service_native20.py; fi
+  if [[ "$3" != plain && "$3" != multi-plain ]]; then python -B /trial/test_service_native20.py; fi
   exec timeout -k 45s 3350s python -B /trial/service_probe20.py --imports
 fi
 exec timeout -k 45s 3350s python -B /trial/service_window_controller.py
