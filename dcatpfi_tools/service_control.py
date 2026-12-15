@@ -25,10 +25,10 @@ def reject(code, **extra):
 
 
 class Controller:
-    members = (0, 1)
-
     def __init__(self, engine, *, timeout=150):
         self.engine, self.timeout = engine, timeout
+        self.members = tuple(range(engine.vllm_config.parallel_config.tensor_parallel_size))
+        check(len(self.members) in (2, 8), 'SERVICE_TP_UNREVIEWED')
         self.gate = Ingress()
         self.lock = asyncio.Lock()
         self.service = secrets.token_hex(16)
@@ -56,7 +56,9 @@ class Controller:
         for rank, x in enumerate(self.identity):
             check(x['rank'] == rank and x['tp'] == list(self.members) and x['eager'] is True
                   and x['software']['sha256'] == installed['sha256'], 'SERVICE_INSTALLATION')
-            for k in ('capacity', 'prefix', 'async_scheduling', 'site', 'method'):
+            if x.get('ep') is not None:
+                check(x['ep'] == list(self.members), 'SERVICE_EP_GROUP')
+            for k in ('capacity', 'prefix', 'async_scheduling', 'site', 'method', 'ep'):
                 check(x[k] == self.identity[0][k], 'SERVICE_PROFILE_DRIFT:' + k)
         self.prefix = self.identity[0]['prefix']
         check(type(self.prefix) is bool, 'SERVICE_PREFIX_UNKNOWN')

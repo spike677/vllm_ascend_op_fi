@@ -53,17 +53,26 @@ def attach(api):
 
 def arguments():
     from .b3_host_entry import api_components
-    api, setup, parser, flexible, validate, _ = api_components()
+    from .b3_host_entry import QWEN4_VLLM_VERSION
+    from importlib.metadata import version
+    from .frozen_identity import version_label
+    profile = os.environ.get('DCAT_SERVICE_PROFILE')
+    v41 = profile in ('v41-tp2-ep2', 'v41-tp8-ep8')
+    runtime = version_label(version('vllm'))
+    if (v41 and runtime['public'] != '0.32.0') or (not v41 and
+            runtime['normalized'] != version_label(QWEN4_VLLM_VERSION)['normalized']):
+        raise ValueError('SERVICE_UNREVIEWED_IMAGE')
+    api, setup, parser, flexible, validate, _ = api_components(allow_service_032=v41)
     setup()
     args = parser(flexible()).parse_args()
     api.configure_logging_from_args(args)
     validate(args)
-    if (args.host != '127.0.0.1' or not args.enforce_eager or args.tensor_parallel_size != 2
+    if (args.host != '127.0.0.1' or not args.enforce_eager or args.tensor_parallel_size not in (2, 8)
             or getattr(args, 'uds', None) or getattr(args, 'api_server_count', 1) not in (None, 1)
             or args.worker_extension_cls != 'fault_injection.b3.service_worker.ServiceExtension'
-            or os.environ.get('DCAT_SERVICE_PROFILE') != 'q4-tp2'
+            or profile not in ('q4-tp2', 'q4-tp8', 'v41-tp2-ep2', 'v41-tp8-ep8')
             or os.environ.get('VLLM_SERVER_DEV_MODE')):
-        raise ValueError('SERVICE_PRIVATE_EAGER_TP2_ONLY')
+        raise ValueError('SERVICE_PRIVATE_EAGER_ONLY')
     return api, args
 
 

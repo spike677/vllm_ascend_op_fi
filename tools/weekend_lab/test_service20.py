@@ -22,6 +22,7 @@ class Engine:
 
     def __init__(self):
         self.engine_core = self
+        self.vllm_config = Obj(parallel_config=Obj(tensor_parallel_size=2))
         self.batch_queue = []
         self.workers = []
         for _ in range(2):

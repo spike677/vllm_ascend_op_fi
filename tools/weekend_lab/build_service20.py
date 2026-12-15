@@ -1,0 +1,62 @@
+"""Build twice from git archive. Drivers are separate and may only use dcat and HTTP."""
+from pathlib import Path
+import io
+import json
+import sys
+import tarfile
+import tempfile
+import zipfile
+
+from check_squeeze_wheel19 import PACKAGES, run
+from q4_compare19 import D, KIT, R, sha, pack, check, read, digest
+
+ROOT = D.parents[1]
+
+
+def wheel(commit, dest):
+    git = ['git', '--work-tree=.', '-c', 'core.bare=false']
+    ref = run(git+['rev-parse', '--verify', '--end-of-options', commit+'^{commit}'], ROOT).decode().strip()
+    data = run(git+['archive', '--format=tar', ref, 'pyproject.toml', *PACKAGES], ROOT)
+    with tempfile.TemporaryDirectory(dir=ROOT/'.codex-tmp') as work:
+        samples = []
+        for k in ('first', 'second'):
+            base = Path(work)/k
+            with tarfile.open(fileobj=io.BytesIO(data)) as f:
+                check(all(p.isfile() or p.isdir() for p in f), 'GIT_FILES')
+                f.extractall(base, filter='data')
+            run([sys.executable, '-I', '-B', '-m', 'pip', 'wheel', '--no-deps', '--no-build-isolation',
+                 '--no-index', '--no-cache-dir', '--wheel-dir', str(base/'dist'), '.'], base)
+            artifact, = (base/'dist').glob('*.whl')
+            samples.append(artifact.read_bytes())
+        check(samples[0] == samples[1], 'REPRODUCE')
+        with zipfile.ZipFile(artifact) as f:
+            included = [p for p in f.namelist() if p.endswith('.py')]
+            check(all((base/p).read_bytes() == f.read(p) for p in included), 'SOURCE_DRIFT')
+            check('fault_injection/b3/service_worker.py' in included, 'BINDING')
+        name = dest / artifact.name
+        name.write_bytes(samples[0])
+    return dict(commit=ref, wheel=name.name, sha256=digest(name), clean_builds=2,
+                archive=sha(data), verified_sources=len(included), qualification_granted=False)
+
+
+def inputs(dest, ref, model='q4'):
+    dest.mkdir(parents=True, exist_ok=False)
+    check(model in ('q4','v41'), 'MODEL')
+    (dest/'profile.json').write_bytes(pack(dict(model=model)))
+    result = wheel(ref, dest)
+    (dest/'build.json').write_bytes(pack(result))
+    check(digest(KIT) == read(R/'a2-check.json')['zip_sha256'], 'SAMPLE_DRIFT')
+    with zipfile.ZipFile(KIT) as f:
+        (dest/'prompts.json').write_bytes(f.read('profiles/qbatch-r2/request.json'))
+    for src in (D/'service_window20.py', D/'service_trial20.sh', D/'service_probe20.py',
+                D/'d032_window19.py', D/'q4_field17.py', D.parent/'card_scan.py', D.parent/'p3_docker_inventory.py'):
+        (dest/src.name).write_bytes(src.read_bytes())
+    contents = {p.name: digest(p) for p in sorted(dest.iterdir())}
+    (dest/'inputs.json').write_bytes(pack(contents))
+    contents['inputs.json'] = digest(dest/'inputs.json')
+    (dest/'SHA256SUMS').write_bytes(''.join(h+'  '+n+'\n' for n, h in sorted(contents.items())).encode())
+    print(result, contents['inputs.json'])
+
+
+if __name__ == '__main__':
+    inputs(Path(sys.argv[1]), *sys.argv[2:])

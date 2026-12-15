@@ -7,10 +7,15 @@ def _state(core):
     pool = scheduler.kv_cache_manager.block_pool
     hashes = pool.cached_block_hash_to_block
     counts = list(scheduler.get_request_counts())
+    # 0.32 stores colliding blocks inside the value. Q4 has a separate map.
+    if hasattr(core, 'pause_generation'):
+        duplicates = len(hashes._dup_ids)
+    else:
+        duplicates = sum(isinstance(v, dict) for v in hashes._cache.values())
     return dict(has_work=core.has_work(), batch_queue=len(core.batch_queue or ()),
                 active_sequences=sum(counts), scheduler_counts=counts,
                 requests=len(scheduler.requests), paused=core.is_scheduler_paused(),
-                reusable_old_blocks=len(hashes._cache), duplicates=len(hashes._dup_ids),
+                reusable_old_blocks=len(hashes._cache), duplicates=duplicates,
                 aliases=len(pool.cached_block_hashes_by_block),
                 live_old_readers=pool.num_gpu_blocks-pool.get_num_free_blocks()-1)
 
@@ -22,8 +27,10 @@ def service_boundary(self, action, token):
         if held or self.is_scheduler_paused():
             return False
         self._dcat_pause = token
-        return self.pause_generation(mode='wait', clear_cache=False)
-    if not token or held != token or not self.is_scheduler_paused() or not self.reject_new_requests:
+        if hasattr(self, 'pause_generation'):
+            return self.pause_generation(mode='wait', clear_cache=False)
+        return self.pause_scheduler(mode='wait', clear_cache=False)
+    if not token or held != token or not self.is_scheduler_paused() or (hasattr(self, 'pause_generation') and not self.reject_new_requests):
         raise RuntimeError('SERVICE_PAUSE_LOST')
     if action == 'inspect':
         return _state(self)

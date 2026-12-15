@@ -1,0 +1,94 @@
+"""One isolated service. Verify immutable inputs and model, then bound the lifetime."""
+from d032_window19 import BASE, HERE, ROOT, MODEL, BLUE_MODEL, PIN, artifacts, cmd, write, require, digest, preflight
+import json
+import shutil
+from pathlib import Path
+import socket
+import subprocess as sp
+import sys
+import time
+
+
+V41_PIN = 'sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1'
+V41_CONFIG = {'config.json':'5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da',
+              'quant_model_description.json':'09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa'}
+
+
+def micro():
+    source = BASE/'dcat-blue-1214-v41-dsmass-r3'
+    target = ROOT/'micro'
+    target.mkdir(exist_ok=True)
+    for name, h in V41_CONFIG.items():
+        original = source/name
+        require(not original.is_symlink() and digest(original.read_bytes()) == h, 'MICRO_SOURCE')
+        p = target/name
+        if not p.exists():
+            with p.open('xb') as f:
+                f.write(original.read_bytes())
+        require(not p.is_symlink() and digest(p.read_bytes()) == h, 'MICRO_CONFIG')
+    return target
+
+
+def run(device, inputs):
+    require(ROOT.parent == BASE and ROOT.name.startswith('dcat-blue-1215-service-') and
+            HERE.name == 'in' and __debug__, 'SERVICE_DIRECTORY')
+    description = (HERE/'inputs.json').read_bytes()
+    require(inputs == digest(description), 'INPUTS')
+    for name, h in json.loads(description).items():
+        require(name == Path(name).name and digest((HERE/name).read_bytes()) == h, 'FILES')
+    variant = json.loads((HERE/'profile.json').read_bytes())['model']
+    require(variant in ('q4', 'v41'), 'MODEL_PROFILE')
+    is_v41 = variant == 'v41'
+    pin = V41_PIN if is_v41 else PIN
+    out = ROOT/('device' if device else 'check')
+    out.mkdir()
+    state = dict(started=time.time(), phase='CHECKING', inputs=inputs, devices_used=device, image=pin,
+                 qualification_granted=False, free=shutil.disk_usage('/home').free)
+    try:
+        require(state['free'] >= 10*1024**3, 'SPACE')
+        actual = sp.check_output(['docker', 'image', 'inspect', pin, '--format', '{{.Id}}'])
+        require(actual.decode().strip() == pin, 'IMAGE'
+        model = micro() if is_v41 else MODEL)
+        if device:
+            check = json.loads((ROOT/'check/state.json').read_bytes())
+            require(check['phase'] == 'FINISHED' and check['inputs'] == inputs, 'PREFLIGHT')
+            state['model'] = V41_CONFIG if is_v41 else artifacts(model)
+            require(is_v41 or state['model'] == BLUE_MODEL, 'MODEL_DRIFT')
+            before = sp.check_output(['npu-smi', 'info']).decode()
+            (out/'before.txt').write_text(before)
+            require(all('No running processes found in NPU %s'%i in before for i in (2, 5)), 'BUSY')
+            state['scan'] = preflight(out)
+            with socket.socket() as sock:
+                sock.bind(('127.0.0.1', 19729))
+        args = cmd(device, out)
+        require(args[-2] == '/trial/d032_trial19.sh', 'CONTAINER_TEMPLATE')
+        args[-2] = '/trial/service_trial20.sh'
+        if is_v41:
+            args[args.index(PIN)] = pin
+            args[args.index(str(MODEL)+':/model:ro')] = str(model)+':/model:ro'
+        args.append(variant)
+        state['phase'] = 'RUNNING'
+        write(out/'begin.json', state)
+        with (out/'trial.log').open('xb') as log:
+            rc = sp.run(args, stdout=log, stderr=sp.STDOUT, timeout=3510).returncode
+        state['exit'] = rc
+        require(rc == 0, 'SERVICE_PROBE_FAILED')
+        result = json.loads((out/('completed.json' if device else 'precheck.json')).read_bytes())
+        require(not result['qualification_granted'], 'BOUNDARY')
+        state['phase'] = 'FINISHED'
+    except BaseException as exc:
+        state.update(phase='FAILED', error=str(exc)[:200])
+        raise
+    finally:
+        state.update(finished=time.time(), free_after=shutil.disk_usage('/home').free)
+        if device:
+            (out/'after.txt').write_bytes(sp.check_output(['npu-smi', 'info']))
+        write(out/'state.json', state)
+        write(out/'files.json', {str(p.relative_to(out)): digest(p.read_bytes())
+                                for p in sorted(out.rglob('*')) if p.is_file()})
+        print(state['phase'], flush=True)
+
+
+if __name__ == '__main__':
+    require(sys.argv[1] in ('precheck', 'device'), 'COMMAND')
+    run(sys.argv[1] == 'device', sys.argv[2])

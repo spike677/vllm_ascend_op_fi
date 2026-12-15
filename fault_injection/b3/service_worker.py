@@ -61,7 +61,8 @@ def choose(runner):
     config = runner.vllm_config
     pc = config.parallel_config
     require(config.model_config.enforce_eager and not getattr(pc, 'enable_dbo', False), 'D032_RUNNER_EAGER')
-    require(pc.tensor_parallel_size == 2 and pc.data_parallel_size == pc.pipeline_parallel_size == 1,
+    world = pc.tensor_parallel_size
+    require(world in (2, 8) and pc.data_parallel_size == pc.pipeline_parallel_size == 1,
             'D032_GROUP')
     require(not config.kv_transfer_config and not config.speculative_config and not config.lora_config,
             'D032_SPECIAL_PATH')
@@ -79,10 +80,11 @@ def choose(runner):
     heads = int(getattr(obj, 'total_num_heads', cfg.num_attention_heads))
     kv = int(getattr(obj, 'total_num_kv_heads', cfg.num_key_value_heads))
     dim = int(getattr(obj, 'head_size', getattr(cfg, 'head_dim', cfg.hidden_size//heads)))
-    widths = [heads//2*dim, max(1, kv//2)*dim, max(1, kv//2)*dim]
-    require(heads%2 == 0 and (kv%2 == 0 or kv == 1)
+    widths = [heads//world*dim, max(1, kv//world)*dim, max(1, kv//world)*dim]
+    require(heads%world == 0 and (kv%world == 0 or world%kv == 0)
             and list(obj.output_partition_sizes) in (widths, [sum(widths)])
-            and list(w.shape) == [cfg.hidden_size, sum(widths)] == [2048, 4608]
+            and list(w.shape) == [cfg.hidden_size, sum(widths)] and cfg.hidden_size == 2048
+            and (world != 2 or sum(widths) == 4608)
             and s.shape == (sum(widths),), 'D032_SEGMENTS')
     for t in (w, s):
         require(t.is_contiguous() and not t.requires_grad and not t.storage_offset()
@@ -158,17 +160,25 @@ class ServiceExtension:
         from vllm.distributed.parallel_state import get_tp_group
         rank = int(self.rank)
         try:
-            require(os.environ.get('DCAT_SERVICE_PROFILE') in ('q4-tp2', 'v41-tp2-ep2')
+            require(os.environ.get('DCAT_SERVICE_PROFILE') in ('q4-tp2', 'v41-tp2-ep2', 'q4-tp8', 'v41-tp8-ep8')
                     and not os.environ.get('VLLM_SERVER_DEV_MODE'), 'SERVICE_PROFILE')
             with torch.inference_mode():
                 runner = self.model_runner
                 config = runner.vllm_config
                 tp = get_tp_group()
-                require(list(tp.ranks) == [0, 1] and int(tp.rank_in_group) == rank, 'SERVICE_GROUP')
+                world = config.parallel_config.tensor_parallel_size
+                group = list(range(world))
+                require(list(tp.ranks) == group and int(tp.rank_in_group) == rank, 'SERVICE_GROUP')
+                ep = None
+                if config.parallel_config.enable_expert_parallel:
+                    from vllm.distributed.parallel_state import get_ep_group
+                    ep = list(get_ep_group().ranks)
+                    require(ep == group and get_ep_group().rank_in_group == rank, 'SERVICE_EP_GROUP')
                 if not hasattr(self, '_dcat_service_identity'):
                     require(stage == 'identity', 'SERVICE_NOT_CONFIGURED')
                     name, module, adapter = choose(runner)
-                    require((adapter is SqueezeV2) == (os.environ['DCAT_SERVICE_PROFILE'] == 'q4-tp2'),
+                    expected = f'q4-tp{world}' if adapter is SqueezeV2 else f'v41-tp{world}-ep{world}'
+                    require(os.environ['DCAT_SERVICE_PROFILE'] == expected,
                             'SERVICE_RUNNER')
                     inspect = os.environ.get('DCAT_SERVICE_MEASURE') == 'isolated'
                     self._dcat_binding = Binding(runner, module, adapter, torch_npu, measure=inspect)
@@ -177,7 +187,7 @@ class ServiceExtension:
                         from .service_logits import LogitTap
                         self._dcat_tap = LogitTap(runner, rank)
                     self._dcat_service_identity = dict(
-                        rank=rank, boot=secrets.token_hex(16), pid=os.getpid(), tp=list(tp.ranks),
+                        rank=rank, boot=secrets.token_hex(16), pid=os.getpid(), tp=list(tp.ranks), ep=ep,
                         site=name, software=software(), method=adapter.__name__,
                         hardware=torch.npu.get_device_name(torch.npu.current_device()),
                         capacity=config.scheduler_config.max_num_seqs,
