@@ -53,6 +53,12 @@ def bind(spec,w):
     if i in (14,15,26,28,40,41):check(w.get('cache_private') is True,'CACHE')
     if i==38:check(w.get('collective_safe') is True,'COLLECTIVE')
 
+def qkv_bytes(layout,w):
+    height,width=layout['shape']
+    check(height>0 and width>0 and layout['dtype']=='torch.int8' and len(w['proof'])==1 and
+          w['proof'][0]['bytes']==height*width and w['written']!=w['proof'][0]['before_sha256'] and
+          w['steps'] and all(x['scale'] and x['output'] for x in w['steps']),'QKV_RESTORE')
+
 def validate_q(i,s,env,t):
     workers=env['workers']
     members=group([x['runtime'] for x in workers])
@@ -106,6 +112,19 @@ def validate_q(i,s,env,t):
                     check(len(slots)==len(set(slots))==2 and min(slots)>=0 and x['before']==x['restored'],'KV_RESTORE')
                     check(x['mapping']==(slots[::-1] if i==40 and step!='observe' else slots),'KV_ORIGIN')
                     if step=='observe':check(x['before']==x['written'],'KV_OBSERVE')
+            if i in (16,17,32):
+                from review_qvision17 import check as vision_check
+                for event in w['steps']:vision_check(i,event,step!='observe')
+            if step!='observe' and not w.get('non_owner'):
+                if i==2:qkv_bytes(selected[rank]['layout'],w)
+                if i in (3,6,9,14,15,18,20,22,30,31,37,40):
+                    from review_qkv17 import deviation
+                    check(deviation(i,w),'TENSOR_OR_CONSUMER')
+                if i in (11,21):check(any(x['dynamic'] and x['output'] for x in w['steps']),'QMM')
+                if i==12:check(any(x['output'] and 'logit' in x for x in w['steps']),'HEAD')
+                if i==13:check(any(x['input']!=x['modified'] and x['reader'] and x['ids'] and x['weights'] and x['output'] for x in w['steps']),'SELECT_EXPERTS')
+                if i in (19,39):check(all(x['reader']=='tp.all_gather' and x['output'] and x['contracted_k']==(32 if i==39 else workers[0]['runtime']['config']['hidden_size']) for x in w['steps']),'READ_GATHER')
+                if i==28:check(any(x['used']==x['replay']!=x['normal'] and x['denominator']==2 and x['valid']==[0] and x['reader'] for x in w['steps']),'DENOMINATOR')
             if i==23 and step!='observe':
                 check(any(x['inf'] and x['reader'] for x in w['steps']),'INF_CONSUMER')
             if i==38:check(audit[rank]['native_idle'],'NATIVE')
@@ -138,7 +157,7 @@ def validate_q(i,s,env,t):
                 for x in w['steps']:
                     check(all(t['symbol']=='HcclAllReduce' and not t['result'] and t['pid']==w['pid'] for t in x['log']),'HCCL_ID')
                     if step!='observe':
-                        check(x['quantized']==x['reference'] and x['changed']>0 and
+                        check(x['quantized']==x['reference'] and x['scale']==x['expected_scale'] and x['changed']>0 and
                             x['log'][0]['phase']=='quantized_before_real_hccl','HCCL_INT8')
             check(all(order==seq[0] for order in seq),'COLLECTIVE_SEQUENCE')
         for label in (step,step+'-health'):

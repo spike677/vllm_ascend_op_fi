@@ -8,7 +8,7 @@ import tempfile
 import unittest
 import zipfile
 from unittest.mock import patch
-from import18 import F,sha,one,rankset
+from import18 import F,sha,one,rankset,qkv_bytes
 from return18 import package
 import field_host18 as host
 import start_q4
@@ -63,6 +63,15 @@ class Host(unittest.TestCase):
             meta['arguments.json']=sha((root/'arguments.json').read_bytes())
             (root/'checksums.json').write_text(json.dumps(meta))
             with self.assertRaisesRegex(ValueError,'ARGUMENT_DRIFT'):host.profile(self.q,root)
+
+    def test_verify_each_local_snapshot_size(self):
+        for shape in ([2048,4608],[2048,2560],[2048,1536]):
+            size=shape[0]*shape[1]
+            w=dict(proof=[dict(before_sha256='a'*64,bytes=size)],written='b'*64,steps=[dict(scale=True,output='c'*64)])
+            layout=dict(dtype='torch.int8',shape=shape)
+            qkv_bytes(layout,w)
+            w['proof'][0]['bytes']=size+1
+            with self.assertRaisesRegex(ValueError,'QKV_RESTORE'):qkv_bytes(layout,w)
 
     def test_no_bad_mounts(self):
         for cards,path in (([0,0],self.root/'fresh'),([0],self.model/'child'),([0,1],self.q)):
