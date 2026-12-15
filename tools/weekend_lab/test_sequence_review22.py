@@ -1,7 +1,7 @@
 from unittest import TestCase
 from unittest.mock import patch
 
-from sequence_review22 import WIDTHS, idle_status, timeline, pack, sha
+from sequence_review22 import WIDTHS, alternatives, idle_status, timeline, pack, sha
 from sequence_control22 import ARCHIVE
 
 
@@ -16,6 +16,30 @@ class Controls(TestCase):
         for drift in ({'cached':1},{'started':.1},{'answers':[]},{'prompt_sha256':'reordered'}):
             with patch.dict(samples[50], drift), self.assertRaisesRegex(ValueError,'SCHEDULE_ORDER'):
                 timeline(samples,s)
+
+    def test_control_is_indexed_by_prompt_array_and_choice(self):
+        design={'prompts':['one','two','three']}
+        def sample(label,answer):
+            return dict(label=label,raw_sha256=sha(pack(label)),
+                        answers=[dict(text=str(v),tokens=[v]) for v in answer],
+                        prompt_sha256=sha(pack(design['prompts'][:len(answer)])))
+        base=sample('base',[0,2,3])
+        changed=sample('changed',[1,2,3])
+        short=sample('short',[1,2])
+        wrong_index=sample('reordered',[0,1,3])
+        wrong_text=sample('other_text',[1,2,3])
+        wrong_text['answers'][0]['text']='different'
+        controls={'plain':[short,wrong_index,wrong_text]}
+        item,=alternatives([(base,changed),(base,base)],controls,design)
+        match=item['controls']['plain']
+        self.assertEqual((match['same_array_count'],match['other_width_count']),(0,1))
+        self.assertFalse(item['present_at_next_baseline'])
+        self.assertEqual(match['other_width_example']['label'],'short')
+        controls['plain'].append(changed)
+        item,=alternatives([(base,changed)],controls,design)
+        self.assertEqual(item['controls']['plain']['same_array_example']['label'],'changed')
+        with patch.dict(short,{'prompt_sha256':'different'}),self.assertRaisesRegex(ValueError,'PREFIX_DRIFT'):
+            alternatives([(base,changed)],controls,design)
 
     def test_idle(self):
         ids=[dict(rank=i,tp=[0,1]) for i in [0,1]]

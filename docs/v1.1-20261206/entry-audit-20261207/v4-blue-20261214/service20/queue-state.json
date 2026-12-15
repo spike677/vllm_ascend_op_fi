@@ -8,30 +8,32 @@
     "vm1",
     "vme1",
     "qread2",
-    "qad7",
     "vad7",
-    "qald7"
+    "qald7",
+    "vm7",
+    "plainvm7",
+    "vme7"
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
   "current_window": {
+    "name": "qad7",
+    "manual": true,
+    "scope": "dev1507 Qwen4 A2 TP2 量化投影 9 变体，两入口、重开、撤权后恢复和 QSA 双读者",
+    "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+    "guard": 1797335173.88075
+  },
+  "last_window": {
     "name": "plainq4",
     "manual": true,
     "scope": "Qwen4 无扩展同序 114 条业务对照",
     "wheel": null,
-    "guard": 1797334304.1668704
-  },
-  "last_window": {
-    "name": "qread3",
-    "manual": true,
-    "scope": "dev1506 首次授权前 114 次同序列干净请求，第 20 行 QSA 主投影及索引读者双入口实证",
-    "wheel": "f7bcbe2ed9c78941a661cc0ac6de1d713cf11eee3871faffaa5d952e18369ffb",
-    "guard": 1797333375.6600757,
-    "archive": "407c06270acfd11fa762d97c1a4d5779ded76567300dd88aa5e9e07b0a374be6",
+    "guard": 1797334304.1668704,
+    "archive": "66a476209d5a685b9add881f345314613969408d64b82ea2f3828c7e501ed90e",
     "release": {
-      "elapsed": 815.8969218209386,
+      "elapsed": 770.7957223319681,
       "exit": 0,
-      "reason": "admission_setup:ValueError:UNREVIEWED_SITE:b3.row20.input_buffer_swap:TypeError Readers.__init__() missing 1 required positional argument: 'source'",
+      "reason": "plain",
       "removed": true
     },
     "guard_ended": true,
@@ -40,7 +42,6 @@
       5
     ],
     "injection": false,
-    "scope_failure": "Readers.__init__ missing source, both ranks before authorization",
     "clean_sequence": 114
   },
   "waiting_for_bulk_review": false,
@@ -227,6 +228,28 @@
         5
       ],
       "injection": false
+    },
+    {
+      "name": "qread3",
+      "manual": true,
+      "scope": "dev1506 首次授权前 114 次同序列干净请求，第 20 行 QSA 主投影及索引读者双入口实证",
+      "wheel": "f7bcbe2ed9c78941a661cc0ac6de1d713cf11eee3871faffaa5d952e18369ffb",
+      "guard": 1797333375.6600757,
+      "archive": "407c06270acfd11fa762d97c1a4d5779ded76567300dd88aa5e9e07b0a374be6",
+      "release": {
+        "elapsed": 815.8969218209386,
+        "exit": 0,
+        "reason": "admission_setup:ValueError:UNREVIEWED_SITE:b3.row20.input_buffer_swap:TypeError Readers.__init__() missing 1 required positional argument: 'source'",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": false,
+      "scope_failure": "Readers.__init__ missing source, both ranks before authorization",
+      "clean_sequence": 114
     }
   ],
   "preflight_refusals": [
@@ -253,5 +276,13 @@
       "v2": "0375a6a79a213656d69f5fce752bd536f4704be5c3fea80793126f4e3a76fa2d",
       "v3": "0375a6a79a213656d69f5fce752bd536f4704be5c3fea80793126f4e3a76fa2d"
     }
+  },
+  "control_sequence": {
+    "reference": "qad2",
+    "plain": "plainq4",
+    "pregrant": "qread3",
+    "receipts": "sequence22.json",
+    "sha256": "1c611105fb55817b5760ffabeb1d638a2c6376ad2a2163a6829d36845fd28915",
+    "exact_control_overridden": false
   }
 }

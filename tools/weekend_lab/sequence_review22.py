@@ -101,6 +101,37 @@ def distribution(xs):
     return [dict(index=i,tokens=list(t),text=s,count=n) for (i,t,s),n in sorted(values.items())]
 
 
+def alternatives(pairs,controls,design):
+    """Keep identical full arrays and identical prompt with a different array separate."""
+    entries=[]
+    base_hash=sha(pack(design['prompts'][:3]))
+    for step,(one,two) in enumerate(pairs):
+        check(one['prompt_sha256']==two['prompt_sha256']==base_hash,'THREE_PROMPTS')
+        for i in diff(one,two):
+            wanted=two['answers'][i]
+            def same(sample):
+                return i<len(sample['answers']) and all(sample['answers'][i][k]==wanted[k] for k in ('tokens','text'))
+            sources={}
+            for name,items in controls.items():
+                matches=[]
+                for s in items:
+                    width=len(s['answers'])
+                    check(s['prompt_sha256']==sha(pack(design['prompts'][:width])),'PREFIX_DRIFT')
+                    if same(s):
+                        matches.append(dict(label=s['label'],same_array=s['prompt_sha256']==base_hash,
+                                            choices=width,raw_sha256=s['raw_sha256']))
+                exact=[v for v in matches if v['same_array']]
+                other=[v for v in matches if not v['same_array']]
+                sources[name]=dict(same_array_count=len(exact),other_width_count=len(other),
+                                   same_array_example=next(iter(exact),None),other_width_example=next(iter(other),None))
+            next_answer=None if step+1==len(pairs) else pairs[step+1][0]
+            entries.append(dict(step=step,index=i,text=wanted['text'],tokens=wanted['tokens'],
+                       before_sha256=one['raw_sha256'],after_sha256=two['raw_sha256'],
+                       present_before_at=[j for j,(a,_) in enumerate(pairs[:step]) if same(a)],
+                       present_at_next_baseline=same(next_answer) if next_answer else None,controls=sources))
+    return entries
+
+
 def review(extension='qread3', plain='plainq4'):
     get,_,run,_,d,_=read_case('qad2')
     previous=audit('qad2','plainq2','plainq3')
@@ -122,6 +153,7 @@ def review(extension='qread3', plain='plainq4'):
                 three_choice_distributions=dict(trial_baselines=distribution(paired[::2]),
                     trial_after_clean=distribution(paired[1::2]),before_grant=distribution(same_width(dx)),
                     no_extension=distribution(same_width(ox))),
+                changed_answers=alternatives(previous['pairs'],dict(plain=ox,pregrant=dx),design),
                 unmatched_without_extension=sorted(field-values(plain_samples)),
                 unmatched_either_control=sorted(field-values(plain_samples+dx)),
                 full_logits_available=False,qualification_granted=False)
