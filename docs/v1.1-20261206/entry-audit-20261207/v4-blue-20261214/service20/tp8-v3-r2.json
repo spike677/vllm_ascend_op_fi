@@ -1,0 +1,110 @@
+{
+  "actual_field_parameters_verified": false,
+  "archive": "75c39a313dc8d04b0afa9924e453ffa0e020e79cf6abd76fd8bb990f2251fcfd",
+  "argv": [
+    "serve",
+    "/model",
+    "--tensor-parallel-size",
+    "8",
+    "--enforce-eager",
+    "--quantization",
+    "ascend",
+    "--worker-extension-cls",
+    "fault_injection.b3.service_worker.ServiceExtension",
+    "--middleware",
+    "dcatpfi_tools.service_native.Middleware",
+    "--host",
+    "127.0.0.1",
+    "--served-model-name",
+    "dsv41-w4a8-1017",
+    "--port",
+    "8020",
+    "--data-parallel-size",
+    "1",
+    "--data-parallel-size-local",
+    "1",
+    "--enable-expert-parallel",
+    "--no-enable-prefix-caching",
+    "--no-async-scheduling",
+    "--max-model-len",
+    "32768",
+    "--max-num-seqs",
+    "16",
+    "--max-num-batched-tokens",
+    "16384",
+    "--gpu-memory-utilization",
+    "0.9",
+    "--block-size",
+    "128",
+    "--tokenizer-mode",
+    "deepseek_v41",
+    "--reasoning-parser",
+    "deepseek_v41",
+    "--tool-call-parser",
+    "deepseek_v41",
+    "--enable-auto-tool-choice",
+    "--safetensors-load-strategy",
+    "lazy",
+    "--engram-config",
+    "{\"cpu_offload\":true,\"dp_shared_memory\":false}",
+    "--additional-config",
+    "{\"enable_cpu_binding\":true,\"enable_shared_expert_dp\":true}"
+  ],
+  "cfe": 9,
+  "devices_used": false,
+  "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+  "loaded_model": false,
+  "measurement": false,
+  "negative_arguments": 3,
+  "operators": {
+    "npu_dynamic_quant": "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)",
+    "npu_quant_matmul": "npu::npu_quant_matmul(Tensor x1, Tensor x2, Tensor scale, *, Tensor? offset=None, Tensor? pertoken_scale=None, Tensor? bias=None, int? output_dtype=None, int? x1_dtype=None, int? x2_dtype=None, int? pertoken_scale_dtype=None, int? scale_dtype=None, int[]? group_sizes=None, Tensor? y_scale=None) -> Tensor"
+  },
+  "plugin": true,
+  "probe_sha256": "64df660720b47efb6841c18e58fae8826f323fbc9a6c476d2e98b9b68083caaa",
+  "profile": "v41-tp8-ep8",
+  "qualified": false,
+  "scope": "reference arguments only",
+  "sites": {
+    "b3.row10.batch_scale_crowding": {
+      "reason": "ValueError SERVICE_GROUP_DEVICE_UNVERIFIED"
+    },
+    "b3.row10.scale_overestimate": {
+      "reason": "ValueError SERVICE_GROUP_DEVICE_UNVERIFIED"
+    },
+    "b3.row11.activation_requant": {
+      "reason": "ValueError SERVICE_GROUP_DEVICE_UNVERIFIED"
+    },
+    "b3.row2.weight_requant": {
+      "reason": "ValueError SERVICE_GROUP_DEVICE_UNVERIFIED"
+    },
+    "b3.row20.input_buffer_swap": {
+      "reason": "ValueError SERVICE_GROUP_DEVICE_UNVERIFIED"
+    },
+    "b3.row21.weight_scale_corruption": {
+      "reason": "ValueError SERVICE_GROUP_DEVICE_UNVERIFIED"
+    },
+    "b3.row31.scale_transfer_corruption": {
+      "reason": "ValueError SERVICE_GROUP_DEVICE_UNVERIFIED"
+    },
+    "b3.row37.rounding_bias": {
+      "reason": "ValueError SERVICE_GROUP_DEVICE_UNVERIFIED"
+    },
+    "b3.row9.quant_saturation": {
+      "reason": "ValueError SERVICE_GROUP_DEVICE_UNVERIFIED"
+    }
+  },
+  "software": {
+    "dcatpfi_tools.service_native": "e3d029dae87a25f230b0622a1215db49172f7a23bc15d91364b79be447e2a732",
+    "fault_injection.b3.service_profiles": "eb5fe12c148b17e2210507ef31f3219bf471bdbda1142a05fceea9cb389455ef",
+    "fault_injection.b3.service_worker": "6b74d0ce470a9c3669df0522419c32dab827ff411f459cb4f2151a70c55a9594"
+  },
+  "trial": false,
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7",
+    "vllm": "0.32.0+empty",
+    "vllm-ascend": "0.32.0rc1"
+  },
+  "wheel": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32"
+}

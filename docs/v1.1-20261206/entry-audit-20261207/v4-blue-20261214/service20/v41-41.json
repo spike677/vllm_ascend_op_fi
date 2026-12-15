@@ -532,14 +532,20 @@
           },
           "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
-            "basis": "整数权重加 96 并饱和到 INT8。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。",
+            "archive": "a3b4de73537dc1a708275d4d61c227d68982f857c2fd20537668578c57096970",
+            "basis": "首个比例 2 索引源的复制权重在两卡各改 5158045 字节。持久加偏置后经索引查询投影，未重新计算量化参数。",
             "complete_logits_comparison": false,
+            "counterexample": "两个副本摘要若不一致，或仅改主注意力的同名权重，不能认定全组生效。",
             "effect": "内部偏差",
             "evidence": [
               "v7-review.json"
             ],
+            "followup": "复用复制投影扰动。补复制摘要交叉核验，重量化另测。",
             "historical_reproduction": false,
-            "level": "原机理一致"
+            "level": "部分机理一致",
+            "receipt_sha256": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+            "review_sha256": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
+            "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
           },
           "multi_sample": {
             "evidence": {
@@ -559,8 +565,9 @@
               "status": "待实测"
             },
             "mechanism": {
-              "basis": "本版缺少同一契约的完整写读及恢复证明",
+              "basis": "尚无相同制品、站点、配置和完整回执的独立机理审查",
               "effect": "未核实",
+              "historical_reproduction": false,
               "level": "证据不足"
             },
             "registration": false,
@@ -1680,14 +1687,20 @@
           },
           "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
-            "basis": "逐行尺度缩小到 1/256 并重算整数。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。借缩小尺度制造截断，未验证稀疏离群分布。",
+            "archive": "a3b4de73537dc1a708275d4d61c227d68982f857c2fd20537668578c57096970",
+            "basis": "qr 进入索引投影，缩小真实 64 个逐行尺度并重编码，饱和端点 30→78008，后接旋转前的投影。未证明真实离群输入。",
             "complete_logits_comparison": false,
+            "counterexample": "若压缩选择绕过 wq_b，或仅在后续 query 量化上改值，不能沿用。",
             "effect": "内部偏差",
             "evidence": [
               "v7-review.json"
             ],
+            "followup": "复用首个索引源的除法和裁剪。现场核对 index_source 与压缩比例。",
             "historical_reproduction": false,
-            "level": "部分机理一致"
+            "level": "原机理一致",
+            "receipt_sha256": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+            "review_sha256": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
+            "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
           },
           "multi_sample": {
             "evidence": {
@@ -1707,8 +1720,9 @@
               "status": "待实测"
             },
             "mechanism": {
-              "basis": "本版缺少同一契约的完整写读及恢复证明",
+              "basis": "尚无相同制品、站点、配置和完整回执的独立机理审查",
               "effect": "未核实",
+              "historical_reproduction": false,
               "level": "证据不足"
             },
             "registration": false,
@@ -2178,8 +2192,9 @@
           },
           "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
-            "basis": "本版缺少同一契约的完整写读及恢复证明",
+            "basis": "尚无相同制品、站点、配置和完整回执的独立机理审查",
             "effect": "未核实",
+            "historical_reproduction": false,
             "level": "证据不足"
           },
           "multi_sample": {
@@ -2200,8 +2215,9 @@
               "status": "待实测"
             },
             "mechanism": {
-              "basis": "本版缺少同一契约的完整写读及恢复证明",
+              "basis": "尚无相同制品、站点、配置和完整回执的独立机理审查",
               "effect": "未核实",
+              "historical_reproduction": false,
               "level": "证据不足"
             },
             "registration": false,
@@ -2674,14 +2690,20 @@
           },
           "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
-            "basis": "逐行尺度放大 64 倍后重新量化。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。人工放大尺度，证明正常值分辨率损失，未证明原输入有极端离群值。",
+            "archive": "a3b4de73537dc1a708275d4d61c227d68982f857c2fd20537668578c57096970",
+            "basis": "一个序列的 64 行按原行尺度放大 64 倍，77987 个码变化，34632362 对异码碰撞。只证明单序列分辨率损失。",
             "complete_logits_comparison": false,
+            "counterexample": "64 个 token 不能当 64 个请求。只乘下游尺度没有编码合并。",
             "effect": "内部偏差",
             "evidence": [
               "v7-review.json"
             ],
+            "followup": "复用单序列结果。共享尺度另外验证，不计入本次 17 项。",
             "historical_reproduction": false,
-            "level": "部分机理一致"
+            "level": "原机理一致",
+            "receipt_sha256": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+            "review_sha256": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
+            "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
           },
           "multi_sample": {
             "evidence": {
@@ -2701,8 +2723,9 @@
               "status": "待实测"
             },
             "mechanism": {
-              "basis": "本版缺少同一契约的完整写读及恢复证明",
+              "basis": "尚无相同制品、站点、配置和完整回执的独立机理审查",
               "effect": "未核实",
+              "historical_reproduction": false,
               "level": "证据不足"
             },
             "registration": false,
@@ -3538,14 +3561,20 @@
           },
           "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
-            "basis": "量化前输入放大 256 倍再编码。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。",
+            "archive": "a3b4de73537dc1a708275d4d61c227d68982f857c2fd20537668578c57096970",
+            "basis": "索引投影输入重编码改变 81368 个码，尺度未改。端点与第 9 行相同，传播参数不同。历史参数 0.5 的定义未证。",
             "complete_logits_comparison": false,
+            "counterexample": "仅用投影输出或饱和数推断参数方向会误判。",
             "effect": "内部偏差",
             "evidence": [
               "v7-review.json"
             ],
+            "followup": "复用改码及读取。补重量化参考公式与逐元素对照。",
             "historical_reproduction": false,
-            "level": "原机理一致"
+            "level": "部分机理一致",
+            "receipt_sha256": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+            "review_sha256": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
+            "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
           },
           "multi_sample": {
             "evidence": {
@@ -3565,8 +3594,9 @@
               "status": "待实测"
             },
             "mechanism": {
-              "basis": "本版缺少同一契约的完整写读及恢复证明",
+              "basis": "尚无相同制品、站点、配置和完整回执的独立机理审查",
               "effect": "未核实",
+              "historical_reproduction": false,
               "level": "证据不足"
             },
             "registration": false,
@@ -4860,14 +4890,20 @@
           },
           "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
-            "basis": "每个有效区间末行编码使用同序列前一行。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。",
+            "archive": "a3b4de73537dc1a708275d4d61c227d68982f857c2fd20537668578c57096970",
+            "basis": "索引投影在 64 行有效序列内拷贝前一行，只有尾行 1236 个码变化，尺度不变，读完立即复原。",
             "complete_logits_comparison": false,
+            "counterexample": "行号来自物理槽或混入另一序列时，不能沿用单序列结论。",
             "effect": "内部偏差",
             "evidence": [
               "v7-review.json"
             ],
+            "followup": "复用单序列替换。多序列或分块另核逻辑相邻性及回收。",
             "historical_reproduction": false,
-            "level": "原机理一致"
+            "level": "原机理一致",
+            "receipt_sha256": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+            "review_sha256": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
+            "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
           },
           "multi_sample": {
             "evidence": {
@@ -4887,8 +4923,9 @@
               "status": "待实测"
             },
             "mechanism": {
-              "basis": "本版缺少同一契约的完整写读及恢复证明",
+              "basis": "尚无相同制品、站点、配置和完整回执的独立机理审查",
               "effect": "未核实",
+              "historical_reproduction": false,
               "level": "证据不足"
             },
             "registration": false,
@@ -5802,14 +5839,20 @@
           },
           "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
-            "basis": "权重尺度全换为最大绝对值的 64 倍。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。",
+            "archive": "a3b4de73537dc1a708275d4d61c227d68982f857c2fd20537668578c57096970",
+            "basis": "复制投影的主尺度和派生 FP32 各写 4096 项，当前 QMM 消费主尺度，排空后各按快照恢复。",
             "complete_logits_comparison": false,
+            "counterexample": "单卡完成或读者改为新的 packed scale 时需重新查清副本。",
             "effect": "内部偏差",
             "evidence": [
               "v7-review.json"
             ],
+            "followup": "复用主尺度与派生恢复。EP8 需逐成员核对参数和读取分支。",
             "historical_reproduction": false,
-            "level": "原机理一致"
+            "level": "原机理一致",
+            "receipt_sha256": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+            "review_sha256": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
+            "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
           },
           "multi_sample": {
             "evidence": {
@@ -5829,8 +5872,9 @@
               "status": "待实测"
             },
             "mechanism": {
-              "basis": "本版缺少同一契约的完整写读及恢复证明",
+              "basis": "尚无相同制品、站点、配置和完整回执的独立机理审查",
               "effect": "未核实",
+              "historical_reproduction": false,
               "level": "证据不足"
             },
             "registration": false,
@@ -7195,14 +7239,20 @@
           },
           "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
-            "basis": "送入矩阵乘的激活尺度缩小到 1/256。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。",
+            "archive": "a3b4de73537dc1a708275d4d61c227d68982f857c2fd20537668578c57096970",
+            "basis": "qr 的逐 token 尺度 64 项改变，编码改变 0 项，权重和主尺度都未重量化。索引变化也无法补足这个缺口。",
             "complete_logits_comparison": false,
+            "counterexample": "仅凭索引选择或 logits 改变推断权重量化属于误判。",
             "effect": "内部偏差",
             "evidence": [
               "v7-review.json"
             ],
+            "followup": "仅复用传递偏差。验证原始权重错误需新实现、原始参考和重测。",
             "historical_reproduction": false,
-            "level": "原机理一致"
+            "level": "效果代理",
+            "receipt_sha256": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+            "review_sha256": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
+            "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
           },
           "multi_sample": {
             "evidence": {
@@ -7222,8 +7272,9 @@
               "status": "待实测"
             },
             "mechanism": {
-              "basis": "本版缺少同一契约的完整写读及恢复证明",
+              "basis": "尚无相同制品、站点、配置和完整回执的独立机理审查",
               "effect": "未核实",
+              "historical_reproduction": false,
               "level": "证据不足"
             },
             "registration": false,
@@ -8216,14 +8267,20 @@
           },
           "implementation": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
           "mechanism": {
-            "basis": "仅将可复算为最近舍入的元素改为向下取整。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。只验证原尺度的 floor 变体，负数与 trunc 已分开。",
+            "archive": "a3b4de73537dc1a708275d4d61c227d68982f857c2fd20537668578c57096970",
+            "basis": "输入与尺度固定，40697 个码局部向下取整，20721 个负值与向零取整存在差异。未覆盖历史 trunc。",
             "complete_logits_comparison": false,
+            "counterexample": "若更换 qr、尺度或触发后续旋转后的再量化则失去单因素对照。",
             "effect": "内部偏差",
             "evidence": [
               "v7-review.json"
             ],
+            "followup": "复用 floor 证据。补负分数 trunc 变体及其读取和恢复。",
             "historical_reproduction": false,
-            "level": "原机理一致"
+            "level": "部分机理一致",
+            "receipt_sha256": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+            "review_sha256": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
+            "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
           },
           "multi_sample": {
             "evidence": {
@@ -8243,8 +8300,9 @@
               "status": "待实测"
             },
             "mechanism": {
-              "basis": "本版缺少同一契约的完整写读及恢复证明",
+              "basis": "尚无相同制品、站点、配置和完整回执的独立机理审查",
               "effect": "未核实",
+              "historical_reproduction": false,
               "level": "证据不足"
             },
             "registration": false,

@@ -159,7 +159,7 @@ def summarize(model,rev,plain,capacity,load=None):
             same and pressure is not False and by_route['reopen']=={'quant.scale_overestimate'}
             and by_route['dcat']==expected]
     files=['catalogue.json','cpu-dev3.json','install-dev3.json','q4-41.json','v41-41.json','native-usage.md',
-           rev+'-review.json','measurement-reuse.json','batch1.json']
+           rev+'-review.json','measurement-reuse.json','batch1.json','projection-review.tsv','projection-review.md','source-index21.json']
     for key in (rev+'-control',plain+'-review',(load or '')+'-review','vme1-review' if multi else ''):
         if key and (ROOT/(key+'.json')).exists():files.append(key+'.json')
     return dict(model=model,capacity=capacity,window=rev,archive=doc['archive'],build=wheel,linux=linux,

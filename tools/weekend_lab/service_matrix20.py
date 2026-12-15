@@ -6,6 +6,7 @@ import sys
 from zipfile import ZipFile
 
 from field_baseline19 import review_fact, LEVELS
+from projection_review21 import judgment
 from service_reuse20 import pair,can_correlate
 from q4_preflight19 import O, D, sha, read, check
 from q4_compare19 import pack
@@ -55,36 +56,6 @@ def catalog(build,folder):
     return variants
 
 
-def judgment(spec,test):
-    # Only exact-contract observations with independent per-rank metrics can enter.
-    records=[v for v in test['evidence'] if v['passed'] and v['semantic']==spec['semantic_version']
-             and v['primitive']==spec['mode'] and v['adapter']==spec['adapter_version']
-             and v['row']==spec['row'] and v['consumer']==spec['consumer']
-             and v['recovered'] and v['audit'] and v['ranks'] and all(r['metrics'] for r in v['ranks'])]
-    if not records:
-        return dict(level='证据不足',effect='未核实',basis='本版缺少同一契约的完整写读及恢复证明')
-    # Explicit decisions for only the nine reviewed projection contracts.
-    original={'weight','shared_int8','requant','previous','weight_scale','transfer','floor_fixed'}
-    if spec['semantic_version']!='2.0.0' or spec['mode'] not in original|{'saturation','requant_scale'}:
-        return dict(level='证据不足',effect='待审',basis='未审查该语义版本')
-    label='原机理一致'
-    reason=spec['relation']+'。实际 QMM 配对读取，逐 rank 指标和解除状态均核对。'
-    if spec['mode']=='requant_scale':
-        label='部分机理一致'
-        reason+='人工放大尺度，证明正常值分辨率损失，未证明原输入有极端离群值。'
-    elif spec['mode']=='shared_int8':
-        reason+='同批共享有效值最大尺度，实测正常码合并。原始具体离群样本及历史软件缺陷另待证。'
-    elif spec['mode']=='saturation':
-        label='部分机理一致'
-        reason+='借缩小尺度制造截断，未验证稀疏离群分布。'
-    elif spec['mode']=='floor_fixed':
-        reason+='只验证原尺度的 floor 变体，负数与 trunc 已分开。'
-    return dict(level=label,basis=reason,historical_reproduction=False,
-                evidence=sorted({v['file'] for v in records}),complete_logits_comparison=False,
-                effect='回答变化' if any(v['changed_text'] for v in records) else
-                       'token 变化' if any(v['changed_tokens'] for v in records) else '内部偏差')
-
-
 def table(m,variants,build,development):
     prior = read(O/'upgrade19'/(m+'-baseline.json'))
     check(sha((O/'field18'/prior['name']).read_bytes())==prior['sha256'],'BASELINE')
@@ -92,7 +63,7 @@ def table(m,variants,build,development):
     lines=['# '+('Qwen4' if m=='q4' else 'DeepSeek V4.1')+' · 41 行复核','',
            '开发证据来自 '+prior['tag']+' 对应的现场验证驱动和蓝区实测。机理和效果均绑定原版本。'
            '专项列对应已安装的 .dev2026121501 与专用启动器。原生列对应 .dev2026121503 的 vllm serve 和独立控制通道。真实 ELF、A3 设备和闭源路径待现场验证。'
-           '逐行原文、时机、消费者、差异及 SHA 见 [JSON]('+m+'-41.json)。','',
+           '专项机理仅对应[已逐项审查的原件](projection-review.md)。逐行原文、时机、消费者、差异及 SHA 见 [JSON]('+m+'-41.json)。','',
            '|库行|旧包注入|旧包机理|范围|旧包效果|主线接线|专项 dcat 与 CFE|原生 dcat 与 CFE|专项机理及效果|配置及现场|',
            '|---:|---|---|---|---|---|---|---|---|---|']
     results=[]
@@ -115,10 +86,10 @@ def table(m,variants,build,development):
             if m=='v41':
                 run=service_result(m,public,build,True,multi=True)
                 measure=service_result(m,public,build,True,multi=True,observation=True)
-                multi=dict(evidence=run,measurement=measure,mechanism=judgment(spec,measure),
+                multi=dict(evidence=run,measurement=measure,mechanism=judgment(m,public,spec,measure),
                            reuse=can_correlate(measure,run),registration=False)
             items.append(dict(public=public,contract=spec,role=role,implementation=v['implementation'],
-                              evidence=test,mechanism=judgment(spec,test),native_serve=native,multi_sample=multi,
+                              evidence=test,mechanism=judgment(m,public,spec,test),native_serve=native,multi_sample=multi,
                               registration=False,site='待现场',reuse=eligible,
                               reason=('仅关联同一部署与契约的量化配对测量。原生入口独立复验，见 measurement-reuse.json'
                                       if eligible else '缺同部署、同契约和同站点的双份回执')))
