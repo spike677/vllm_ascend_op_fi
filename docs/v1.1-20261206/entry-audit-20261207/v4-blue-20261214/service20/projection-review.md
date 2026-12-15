@@ -50,6 +50,6 @@ Qwen4 计 5 一致、3 部分、1 代理。V4.1 计 4 一致、3 部分、1 代�
 
 ### 目标镜像补查
 
-原四份归档未含 .cpp、.cc、.c 实现。补查镜像内框架 csrc、_cann_ops_custom、CANN 扩展与链接实际目标，详见[源码及镜像 SHA](source-index21.json)。其中 q2、v2、v3 的 liboptiling.so 分别解析到本镜像的 libcust_opmaster_rt2.0.so，独立记录实际摘要。Qwen4 A3 尚在下载，先使用已经核验的 Python 归档。Qwen4 A2 的 cann_ops_transformer/csrc/attention/lightning_indexer.cpp:131–213 把两返回值和候选分支分别转发到 aclnnLightningIndexerV2 和 V3。mc2/all_gather_quant_matmul.cpp:147–155 暴露另一契约。csrc/attention/rms_norm_dynamic_quant/op_kernel/rms_norm_dynamic_quant.cpp:19 是融合入口。均不能当成当前独立 QMM 的内核执行证据。第三方 examples 下的 quant_matmul.cpp 没有成为本次真实消费者的依据。独立 QMM 下层实现未由这些文件证实。
+原四份归档未含 .cpp、.cc、.c 实现。补查镜像内框架 csrc、_cann_ops_custom、CANN 扩展与链接实际目标，详见[源码及镜像 SHA](source-index21.json)。其中 q2、v2、v3 的 liboptiling.so 分别解析到本镜像的 libcust_opmaster_rt2.0.so，独立记录实际摘要。Qwen4 A3 此后已完成 [17 层校验与导入](q4-a3-import21.json)，并补取 1978 个 C/C++ 源文件，详见[增补审查](source-review21.md)。Qwen4 A2 的 cann_ops_transformer/csrc/attention/lightning_indexer.cpp:131–213 把两返回值和候选分支分别转发到 aclnnLightningIndexerV2 和 V3。mc2/all_gather_quant_matmul.cpp:147–155 暴露另一契约。csrc/attention/rms_norm_dynamic_quant/op_kernel/rms_norm_dynamic_quant.cpp:19 是融合入口。均不能当成当前独立 QMM 的内核执行证据。第三方 examples 下的 quant_matmul.cpp 没有成为本次真实消费者的依据。独立 QMM 下层实现未由这些文件证实。
 
 [V4.1 A3 参数核验](tp8-v3-r2.json)使用已发布验证脚本的并行与 Engram 参考参数、原生 serve 和新插件，只读挂载配置。验证算子 schema、插件和 CFE 三操作的结构，确认 dev1503 仍在选点之前拒绝全部九个变体。没有现场权重加载和八卡执行。实际部署参数、读者和资格均待核实。

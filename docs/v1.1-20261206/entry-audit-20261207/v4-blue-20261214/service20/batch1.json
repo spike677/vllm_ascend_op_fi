@@ -10,6 +10,54 @@
         84.3,
         84.26
       ],
+      "group": {
+        "archive": "b3f4471b7b19659796ab2f866f4c6c8b7ee639eaff74c0c0a99c3e9b3f012c39",
+        "deployment": {
+          "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+          "installation": {
+            "sha256": "7454c85da62e6203ea6d0015071e13ad647dc68bdaf352df30d71fcb840f1835",
+            "version": "0.5.0.dev2026121503"
+          },
+          "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+          "profiles": [
+            {
+              "async_scheduling": true,
+              "capacity": 8,
+              "eager": true,
+              "ep": null,
+              "hardware": "Ascend910B4",
+              "prefix": true,
+              "profile": "q4-tp2",
+              "rank": 0,
+              "tp": [
+                0,
+                1
+              ]
+            },
+            {
+              "async_scheduling": true,
+              "capacity": 8,
+              "eager": true,
+              "ep": null,
+              "hardware": "Ascend910B4",
+              "prefix": true,
+              "profile": "q4-tp2",
+              "rank": 1,
+              "tp": [
+                0,
+                1
+              ]
+            }
+          ],
+          "wheel": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32"
+        },
+        "deployment_sha256": "a914cfe3b6bc8b96ffb757390f96f6864b06a3103b272d5c6c809a4e6601c007",
+        "group_sha256": "faa3e068f73788d87bab8838bbd7ed7d93bfcf376ece2768c2710e4f37fde3b6",
+        "ranks": [
+          0,
+          1
+        ]
+      },
       "historical": {
         "answer_changed": 10,
         "field_provisional": 8,
@@ -415,6 +463,28 @@
           "version": "2.0.0"
         }
       ],
+      "review21": {
+        "counts": {
+          "原机理一致": 10,
+          "效果代理": 3,
+          "证据不足": 13,
+          "部分机理一致": 15
+        },
+        "inputs": {
+          "active41-q4.json": "5ba3ec77116f8d17a4fcb59ae404142d404e229b066fd6c372db5b432013fa77",
+          "fault-contracts-41.json": "1429ee87c76a56430c2d1f2f1c7fcb2170eb8af3c3a2cc4bd6c2f4c1d7848d1a",
+          "fault-contracts-41.source.json": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+          "projection-review.md": "4c1a609c9365036eae424aa957d339ab6c72f51e875b1b561d47c76b41aadf88",
+          "projection-review.tsv": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
+          "q4-baseline.json": "54c901ce29369e951c5084b889c1fa748f1ead370e8f9b1fdff9f5d938cf85ac",
+          "review-q4.md": "18a61e79e1f064bbb0eefc225b3ffbde25ab1fa6d6556e633ae2b7a09594fc36",
+          "source-index21.json": "809d6eb5289549002a43f47bae5839670d64136421f63f44287c1b49cb6d037a",
+          "source-review21.md": "97d81313e4f3500d0922fc3be96533f9c62d9c7a00dd3904d1bbc0518c593910"
+        },
+        "legacy_zip": "f202cd51719e9a820049c6aa2aa7f071c514b11ccd3e7c7d2ff75a8b90a67d15",
+        "reviewed_projection_variants": 9,
+        "reviewed_rows": 41
+      },
       "row_counts": {
         "cfe": 8,
         "dcat": 8
@@ -436,6 +506,63 @@
         84.27,
         84.26
       ],
+      "group": {
+        "archive": "5dfd506a79f7c31ec8e327440179d102015148397d15c67c2a251c7bc144bbef",
+        "deployment": {
+          "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+          "installation": {
+            "sha256": "7454c85da62e6203ea6d0015071e13ad647dc68bdaf352df30d71fcb840f1835",
+            "version": "0.5.0.dev2026121503"
+          },
+          "model": {
+            "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+            "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+          },
+          "profiles": [
+            {
+              "async_scheduling": false,
+              "capacity": 1,
+              "eager": true,
+              "ep": [
+                0,
+                1
+              ],
+              "hardware": "Ascend910B4",
+              "prefix": false,
+              "profile": "v41-tp2-ep2",
+              "rank": 0,
+              "tp": [
+                0,
+                1
+              ]
+            },
+            {
+              "async_scheduling": false,
+              "capacity": 1,
+              "eager": true,
+              "ep": [
+                0,
+                1
+              ],
+              "hardware": "Ascend910B4",
+              "prefix": false,
+              "profile": "v41-tp2-ep2",
+              "rank": 1,
+              "tp": [
+                0,
+                1
+              ]
+            }
+          ],
+          "wheel": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32"
+        },
+        "deployment_sha256": "0c963fec1f3775101ed674ed91bbba3b716d809ff688fec33a5c171ebb2f3a79",
+        "group_sha256": "92ca31129ff79d491eb64317ca13b73b9bc0f77cc3fc52eb7dedf7d847be1edb",
+        "ranks": [
+          0,
+          1
+        ]
+      },
       "historical": {
         "answer_changed": 0,
         "field_provisional": 7,
@@ -808,6 +935,28 @@
           "version": "2.0.0"
         }
       ],
+      "review21": {
+        "counts": {
+          "原机理一致": 8,
+          "效果代理": 3,
+          "证据不足": 16,
+          "部分机理一致": 14
+        },
+        "inputs": {
+          "active41-v41.json": "82f01583cb81db37ea055871d8d0ddf9de794552e45326c240367af467e9d8b0",
+          "fault-contracts-41.json": "1429ee87c76a56430c2d1f2f1c7fcb2170eb8af3c3a2cc4bd6c2f4c1d7848d1a",
+          "fault-contracts-41.source.json": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+          "projection-review.md": "4c1a609c9365036eae424aa957d339ab6c72f51e875b1b561d47c76b41aadf88",
+          "projection-review.tsv": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
+          "review-v41.md": "f816a2ad8b5e9f29aeefa91a7b7944a2b31247e27e59ef50ff62193e38cbb205",
+          "source-index21.json": "809d6eb5289549002a43f47bae5839670d64136421f63f44287c1b49cb6d037a",
+          "source-review21.md": "97d81313e4f3500d0922fc3be96533f9c62d9c7a00dd3904d1bbc0518c593910",
+          "v41-baseline.json": "8619735195397728b06a895d402c92743cface6f2860bb4d45f9966167cea2bb"
+        },
+        "legacy_zip": "839fe369570bafb032af52c5c8471bd2bcb3900f0a044ff8e3aa2259ae97c27d",
+        "reviewed_projection_variants": 8,
+        "reviewed_rows": 41
+      },
       "row_counts": {
         "cfe": 8,
         "dcat": 8

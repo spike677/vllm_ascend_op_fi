@@ -8,6 +8,7 @@ from zipfile import ZipFile
 from q4_preflight19 import O,check,read,sha
 from q4_compare19 import pack
 from service_review20 import read_archive
+from source_review21 import associate,group_identity,validate_routes
 
 ROOT=O/'service20'
 GATES=('同一实现与生命周期','离库安装与回退','单项隔离','能力目录唯一','CFE 和 registry',
@@ -106,7 +107,9 @@ def stress(rev,doc):
 
 def summarize(model,rev,plain,capacity,load=None):
     mats={m:read(ROOT/(m+'-41.json')) for m in ('q4','v41')}
-    for x in mats.values():
+    for model_key,x in mats.items():
+        before=pack(x)
+        check(x['source_review21']==associate(model_key,x['rows']) and before==pack(x),'STALE_ROW_REVIEW')
         check([r['row'] for r in x['rows']]==list(range(1,42)) and all(
               not r['qualification_granted'] and r['field_validation'] is None and
               all(k in r for k in ('requirement','change','consumer','mechanism','effect','development_recovery'))
@@ -158,7 +161,12 @@ def summarize(model,rev,plain,capacity,load=None):
     checks=[point,installation,CPU<=set(cpu['passed']),True,controls,True,
             same and pressure is not False and by_route['reopen']=={'quant.scale_overestimate'}
             and by_route['dcat']==expected]
-    files=['catalogue.json','cpu-dev3.json','install-dev3.json','q4-41.json','v41-41.json','native-usage.md',
+    identity=group_identity(doc)
+    validate_routes(doc,identity)
+    ledger=read(ROOT/'batch1.json')['deployments']
+    check([x['group'] for x in ledger if x['windows']==rev]==[identity],'DEPLOYMENT_DRIFT')
+    files=['review-q4.md','review-v41.md','source-review21.md','q4-41.md','v41-41.md','batch1.md',
+           'catalogue.json','cpu-dev3.json','install-dev3.json','q4-41.json','v41-41.json','native-usage.md',
            rev+'-review.json','measurement-reuse.json','batch1.json','projection-review.tsv','projection-review.md','source-index21.json']
     for key in (rev+'-control',plain+'-review',(load or '')+'-review','vme1-review' if multi else ''):
         if key and (ROOT/(key+'.json')).exists():files.append(key+'.json')

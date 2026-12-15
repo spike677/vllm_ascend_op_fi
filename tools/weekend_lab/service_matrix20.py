@@ -23,6 +23,17 @@ GRADES={v:k for k,v in LEVELS.items()}
 
 
 def catalog(build,folder):
+    # The old catalogue is a reviewed input for replay. Never assign current
+    # profile semantics to a wheel whose binding code has since changed.
+    if build['sha256']=='7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32':
+        src=OUT/'catalogue.json'
+        check(sha(src.read_bytes())=='77a250d8313c4d99bd2c3d45f08c0e3d80d7d3ece9cc299e8bfaf19d55803355',
+              'FROZEN_DEV3_CATALOGUE')
+        frozen=read(src)
+        check(frozen['build']==build['sha256'] and len(frozen['public'])==65,'CATALOGUE_ARTIFACT')
+        with ZipFile(folder/build['wheel']) as z:
+            check(all(sha(z.read(p))==h for p,h in frozen['installed_files'].items()),'FROZEN_SOURCE')
+        return frozen['public']
     generic={'generic.'+k+'.'+v for k,modes in MODES.items() for v in modes}
     internal=[i for v in PUBLIC.values() for i in v['internal_names']]
     check(len(internal)==len(set(internal))==len(LIBRARY)+len(generic) and
@@ -157,6 +168,8 @@ def main(folder,previous):
     variants=catalog(build,folder)
     for m in ('q4','v41'):
         table(m,variants,build,development)
+    from source_review21 import add_to_tables
+    add_to_tables()
 
 
 if __name__=='__main__':

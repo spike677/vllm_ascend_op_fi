@@ -28,6 +28,21 @@
       "qualification_granted": false,
       "reason": "核对启动 rope_scaling 与模型配置，另建错误配置对照",
       "requirement": "rope_scaling 配置错误",
+      "review21": {
+        "chain": "N/qsa.py:567–570 的 get_rope 在建模时读取 rope_parameters，Q/input_adapter.py:155–188 在请求前准备表。配置错误会系统性改变旋转频率，运行中换一行无法证明配置来源。",
+        "contract_excerpt": "- 故障原始描述：名称为 `rope_scaling` 配置问题。场景为 Qwen3.8 A3 TP2 推理，错误类别属于配置项。现象、根因链、触发 shape、定位过程原文缺失。现有结论是它属于配置说明，不需要故障注入。\n- 当前处理决定：只写配置说明。\n- 覆盖机制：无。\n- 已知边界和风险：`rope_scaling` 会影响位置编码语义，但它不是运行时注入点。配置错误应由部署校验拦截。",
+        "contract_location": "fault-contracts-41.json#/contracts/0",
+        "development_effect": "无独立效果结论",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "原文未给错值。比较两套受控配置与频率表、旋转后的 Q/K。A2/A3 都应按部署重建，排除第 6 行错址。",
+        "line": 9,
+        "qualification_granted": false,
+        "receipt_hashes": {},
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 1,
       "timing": "未执行",
       "verification": "无独立注入回执"
@@ -1299,6 +1314,38 @@
       "qualification_granted": false,
       "reason": "符合参数扰动分支，未声称复刻历史量化器",
       "requirement": "持久权重重量化或参数扰动",
+      "review21": {
+        "contract_excerpt": "- 故障原始描述：名称为 `weight/faulty_requant`、`weight/param_perturb` 的 v2 版本。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.quant`。现象是持久权重或 scale 被重量化、扰动后，派生副本和全部读取者都受影响。根因链是持久参数区域被修改后未同步恢复。具体触发 shape、定位过程和修复步骤原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.row2_weight`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：必须覆盖持久权重及其派生副本，不能只恢复当前调用看到的局部张量。",
+        "contract_location": "fault-contracts-41.json#/contracts/1",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342",
+          "dcat-blue-1214-q4-qkv-r1-input.json": "8ed95b7edbd26dd43ca75db21cad46b01f728933229391e0f41e809430c2621a",
+          "dcat-blue-1214-q4-qkv-r1-review.json": "b01a49dc45ef8f57d501378a6ee6a8b1ba5f88619e0d5a72af14cbaf714f2cc2",
+          "dcat-blue-1214-q4-qkv-r2-review.json": "6f7d5b640f1de4db7ad61952dd5c49053a3605a3b411b7265bfb829f02f32cee",
+          "q4-survey-r4-bindings-v4.json": "483a7fe501aaad505f0c942d69fe80230644c0f8cb2d19e7096be329dd8e19de"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "projection-review.tsv",
+        "variants": {
+          "weight.requant_bias": {
+            "basis": "第 3 层 QKV 两个 NZ 分片在排空后各加 96 并限幅，改变 9435109 和 9435152 字节，原址被多次读取。仅支持持久扰动分支。",
+            "counterexample": "若权重另有打包副本或读取旧权重，局部快照不足。没有浮点权重重新编码。",
+            "followup": "复用原址扰动及恢复。补独立打包副本排查。错误重量化另定变体才重测。",
+            "level": "部分机理一致",
+            "line": 2,
+            "model": "q4",
+            "public": "weight.requant_bias",
+            "row": "2",
+            "source": "projection-review.tsv"
+          }
+        }
+      },
       "row": 2,
       "timing": "首次读取前写入，跨步保持",
       "verification": "A2 真实权重 TP2"
@@ -1364,6 +1411,24 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。门控输入分歧已证实，仅共享专家",
       "requirement": "SwiGLU/gate 数值精度分歧",
+      "review21": {
+        "chain": "qroles17.py:29–59 选第 3 层独立 shared_expert.act_fn。把 BF16 宽 512 输入分成门和乘数，只有门的尾数截到零位，ops/activation.py:37–39 的 AscendSiluAndMul 实际消费。触发的是 gate 精度分歧。",
+        "contract_excerpt": "- 故障原始描述：名称为 `activation_mismatch/swiglu_divergence`，并保留配置说明。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.precision`。现象是 SwiGLU 分支出现数值差。边界原文明确“不是所有模型都有该调用”，因此只能对实际存在 gate 分支的模型生效。根因、完整触发 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖，同时保留配置说明。\n- 覆盖机制：`external.row3_gate_fp16_round`，覆盖类型为复用。实现状态为待核对。\n- 配置说明：gate 输出先按 fp16 精度取整，再进入后续乘法，属于局部精度改变，不能声称修改了 SwiGLU 的全部计算。\n- 已知边界和风险：黄区历史记录曾出现证据封装错误，后续登记只能使用重新绑定的正式原件。",
+        "contract_location": "fault-contracts-41.json#/contracts/2",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "原机理一致",
+        "limits": "核对另半区逐位相同及激活输出。融合专家、不同分片或没有实际调用时不能套用。临时输入不写权重，拆钩后新请求核对。",
+        "line": 10,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 3,
       "timing": "SwiGLU 激活与乘法前，up 半区不动",
       "verification": "A2 真实权重 TP2"
@@ -1396,6 +1461,21 @@
       "qualification_granted": false,
       "reason": "在制品构建阶段对照校准集与量化参数清单",
       "requirement": "离线量化校准数据分布不匹配",
+      "review21": {
+        "chain": "校准样本通过离线量化制品影响权重和尺度。W8A8 应用时读入的已经是结果。第 21 行临时改尺度不能还原训练样本分布。",
+        "contract_excerpt": "- 故障原始描述：名称为量化校准数据集分布。场景为 Qwen3.8 A3 TP2 推理，错误类别属于配置项。现象是校准数据分布会影响量化参数，但它不是运行时故障。根因链、触发条件、定位过程和修复方式原文缺失。\n- 当前处理决定：只写配置说明。\n- 覆盖机制：无。\n- 已知边界和风险：该问题应在模型量化准备阶段处理，不能通过运行时张量改写模拟。",
+        "contract_location": "fault-contracts-41.json#/contracts/3",
+        "development_effect": "无独立效果结论",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "两镜像均须给出校准集、转换参数和成对模型摘要。恢复原模型以消除预打包权重和派生缓存，运行时不单独开启。",
+        "line": 11,
+        "qualification_granted": false,
+        "receipt_hashes": {},
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 4,
       "timing": "未执行",
       "verification": "无独立注入回执"
@@ -1428,6 +1508,21 @@
       "qualification_granted": false,
       "reason": "对照实际旋转算子的 NeoX 与 interleave 模式，核实选型",
       "requirement": "所需 RoPE 形态缺失",
+      "review21": {
+        "chain": "N/qsa.py:567–592 建旋转对象。Q/qsa.py:1413–1426 的融合条件显式检查 is_neox_style 和交错布局。存在这个分支，不能据历史机型能力描述推断当前缺失。",
+        "contract_excerpt": "- 故障原始描述：名称为 GPT-NeoX RoPE 能力缺失。场景为当前 A3 不适用，错误类别为功能缺失。现象是当前实现不具备 GPT-NeoX 形态的 RoPE 能力。根因、触发条件、定位过程和修复方式原文缺失。\n- 当前处理决定：不执行，引用 `Y-D0`。这里的 `Y-D0` 是历史范围关闭记录。原台账没有给该行独立 Y-D 编号。\n- 覆盖机制：无。\n- 已知边界和风险：功能缺失不属于可注入故障，不能把“缺少能力”伪装成数值扰动。",
+        "contract_location": "fault-contracts-41.json#/contracts/4",
+        "development_effect": "无独立效果结论",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "先确认所需配对布局、可用实现与逻辑位置。未触发融合也可能走独立旋转。配置项无独立写入。",
+        "line": 12,
+        "qualification_granted": false,
+        "receipt_hashes": {},
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 5,
       "timing": "未执行",
       "verification": "无独立注入回执"
@@ -1493,6 +1588,24 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。证明边界错读，未触发缓存容量不足，亦非钳到 4095",
       "requirement": "cos/sin 读取错误行",
+      "review21": {
+        "chain": "Q/input_adapter.py:51–91 保存共享预计算表。qroles17.py:9–22、60–78 仅在旋转调用临时替换表，4095 保持，4096、4097 回绕 0、1。检查真实 Q/K 输出，拒用普通相邻错行替代。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 `22.wrong_row`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `I.address`。现象是错误 cos/sin 行。边界明确为不复现超过 4096 长度的缓存不足。根因链、定位过程和修复方式原文缺失。\n- 当前处理决定：暂缓，原因是第 6 行到 `22.wrong_row` 的映射待核对。\n- 覆盖机制：当前没有直接覆盖第 6 行的机制。\n- 已知边界和风险：不能因为名称相似就把第 22 行机制直接写成第 6 行原生覆盖。",
+        "contract_location": "fault-contracts-41.json#/contracts/5",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "limits": "已证越界位置的读取偏差，缺容量不足原因。原表引用必须还原，别名和索引投影不得受改动。A3 融合读取 cache 时须另证。",
+        "line": 13,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 6,
       "timing": "旋转前，4095 保持，4096/4097 读 0/1",
       "verification": "A2 真实权重 TP2 5063 token"
@@ -1559,6 +1672,24 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。丢失 MLP 贡献，未在 dispatch 处丢弃单专家的超容量行",
       "requirement": "MLP 部分 token 行贡献丢失",
+      "review21": {
+        "chain": "N/model.py:357–361 先合并 MLP。qmlp17.py:10–54 只在首次匹配时把层 3 的 127×2048 整块清零，层 4 超连接 combine_and_mix 或 combine 收到缺失贡献。",
+        "contract_excerpt": "- 故障原始描述：名称为 `operator_output_value`，将 MLP 的部分 token 行置零。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.perturb`。现象是这些 token 对后续结果的贡献丢失。边界明确为 dense 模型没有 MoE 超容量问题。根因链、完整 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.module_input_gain`，复用模块输入改写能力；`external.mlp_output_rows`，复用 MLP 输出行选择能力。覆盖类型均为复用，状态均为待核对。\n- 已知边界和风险：应选择真实 MLP 输出 token 行，不能把 MoE 容量问题混入 dense 模型现象。",
+        "contract_location": "fault-contracts-41.json#/contracts/6",
+        "development_effect": "内部偏差，短回答改变",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "limits": "原契约写部分行，补充描述要求按单专家容量漏掉超额路由。两者都缺未选中行对照。应在真实分发后的合并权重处记录专家、容量和保留行。HC 序列并行另验，撤钩核对残差。",
+        "line": 14,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qproduct-r4-review.json": "239ada8a87ccdd26d1e482178250a550f06dd0f9e90479b4d4016288c1bcb3a6",
+          "q4-product-effects17.json": "33e700fa68e7b50510d341a30dc479e9b69a22484af279d22990c620010d367a"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 7,
       "timing": "进入第 4 层残差前",
       "verification": "A2 真实权重 TP2"
@@ -1591,6 +1722,25 @@
       "qualification_granted": false,
       "reason": "PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引",
       "requirement": "有效激活行被 padding/零行替换",
+      "review21": {
+        "chain": "Q/model.py:125–138 限定 PCP 与头数，Q/qsa.py:215–238 聚合后取 hidden_restore_idx，可能下传 source_row_map，也可能立即 index_select。候选在恢复索引被真实读取之前。",
+        "contract_excerpt": "- 故障原始描述：名称为 `operator_output_value`，把有效激活行替换为 padding 或零。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.address`。现象是有效激活行被零或 padding 替换。边界明确为不能证明 CP restore 索引错误。根因、定位过程和修复方式原文缺失。\n- 当前处理决定：暂缓，原因是转 V4 线。\n- 覆盖机制：`8.restore_offset`，覆盖类型为现象复现；`external.dispatch_input_gain`、`external.downproj_input_rows`，覆盖类型均为复用。状态均为待核对。\n- 已知边界和风险：库行 8 是 CP padding。公共 `8.restore_offset` 使用独立命名空间，不能把公共 8 直接当作库行 8 已完成。",
+        "contract_location": "fault-contracts-41.json#/contracts/7",
+        "development_effect": "无独立效果结论",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "当前 PCP=1。应证明修改的一行原本有效且指向本批已初始化的 padding，余行与索引长度不变。普通清零不证明错排。还原映射并失效关联缓存。",
+        "line": 15,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "boundary17.md": "6602230b69dcde11b1b190d23811c3ec6387afd56bc6d8f03a9d83ad50df5b3a",
+          "dcat-blue-1214-q4-qboundary-r1-review.json": "e345b260de4ee32c357180bc10e9a90b02368d014e3c121a41c29b85f133476a",
+          "q4-scope17.md": "cbed42dc6de6c8186f5623741c564cecc9a981e079ceaaa582f02cddc8097323"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 8,
       "timing": "未执行",
       "verification": "无独立注入回执"
@@ -2737,6 +2887,37 @@
       "qualification_granted": false,
       "reason": "饱和由干预尺度触发，未证明原校准集导致的离群分布",
       "requirement": "重量化饱和",
+      "review21": {
+        "contract_excerpt": "- 故障原始描述：名称为 `fake_requant saturation`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant`。边界要求证明真实 scale 除法和 clip。仅改变反量化乘数不等价。现象、根因链、触发 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.quant_result_saturation`，别名 `external.row9_quant_result_saturation`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：必须让真实量化结果发生饱和并被子sequent 算子读取，不能只修改一个展示值。",
+        "contract_location": "fault-contracts-41.json#/contracts/8",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "原机理一致",
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342",
+          "dcat-blue-1214-q4-qkv-r1-input.json": "8ed95b7edbd26dd43ca75db21cad46b01f728933229391e0f41e809430c2621a",
+          "dcat-blue-1214-q4-qkv-r2-review.json": "6f7d5b640f1de4db7ad61952dd5c49053a3605a3b411b7265bfb829f02f32cee",
+          "q4-survey-r4-bindings-v4.json": "483a7fe501aaad505f0c942d69fe80230644c0f8cb2d19e7096be329dd8e19de"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "projection-review.tsv",
+        "variants": {
+          "quant.saturation": {
+            "basis": "按真实激活和 s/256 重编码并传回缩小尺度。主投影 18 个尺度变化，端点数 8→33203，满足除法和裁剪。未证明自然离群来源。",
+            "counterexample": "若只改 QMM 乘数，或读取原始 prepared 而非私有码，则不成立。",
+            "followup": "复用主投影证据。融合索引投影须补旁路不变对照。",
+            "level": "原机理一致",
+            "line": 3,
+            "model": "q4",
+            "public": "quant.saturation",
+            "row": "9",
+            "source": "projection-review.tsv"
+          }
+        }
+      },
       "row": 9,
       "timing": "动态量化后，QMM 前",
       "verification": "A2 真实权重 TP2"
@@ -5658,6 +5839,45 @@
       "qualification_granted": false,
       "reason": "证实 B8 共享和分辨率损失的组合，未分离共享与有效位宽缩小，未单独证明离群来源",
       "requirement": "离群值撑大尺度，挤压正常值的量化分辨率。单请求也可发生",
+      "review21": {
+        "contract_excerpt": "- 故障原始描述：名称为 `fake_requant squeeze`，公共 Batch 已有相关证据。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant` 或 `W.quant`。边界要求观测共享 scale 或增大 scale 造成的量化分辨率降低。根因链、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`quant.batch_shared_scale`，覆盖类型为原生；`external.quant_argument_rowscale`，覆盖类型为复用。状态均为待核对。\n- 已知边界和风险：需要区分共享 scale 和逐行 scale，不能让 squeeze 只改变形状而不改变真实量化值。",
+        "contract_location": "fault-contracts-41.json#/contracts/9",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "原机理一致",
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qbatch-r1-review.json": "4cfb6be8e68619771c5f625805b54a96d21ca89806aacd34ee198cd2193f2f97",
+          "dcat-blue-1214-q4-qbatch-r2-review.json": "72b6317a90c38270ec051a3193c787520ab75c310da04a59ee6c78d3f7eb7672"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "projection-review.tsv",
+        "variants": {
+          "quant.batch_scale_crowding": {
+            "basis": "两个请求的有效区间为 [0,1) 与 [1,19)，共享 INT8 尺度，31039 个码变化，766773 对旧异码合并。另有带载八请求证据。",
+            "counterexample": "两段属于同一请求、尺度来自填充或仅修改传递乘数都不能证明同批挤压。",
+            "followup": "复用双请求和带载证据。目标部署按调度边界复核，保留未合批跳过。",
+            "level": "原机理一致",
+            "line": 4,
+            "model": "q4",
+            "public": "quant.batch_scale_crowding",
+            "row": "10",
+            "source": "projection-review.tsv"
+          },
+          "quant.scale_overestimate": {
+            "basis": "单请求 18 行沿用各自尺度乘 64 后再编码，33229 个码变化，33474236 对碰撞。满足分辨率下降的增尺度分支。",
+            "counterexample": "若码不变或只复用其他请求的尺度，则不能归入此分支。",
+            "followup": "复用逐行重编码。保留旧传错尺度首错，不外推跨请求共享。",
+            "level": "原机理一致",
+            "line": 5,
+            "model": "q4",
+            "public": "quant.scale_overestimate",
+            "row": "10",
+            "source": "projection-review.tsv"
+          }
+        }
+      },
       "row": 10,
       "timing": "按真实子批在量化与 QMM 间更换码值和尺度",
       "verification": "A2 真实权重 TP2 B8"
@@ -6800,6 +7020,36 @@
       "qualification_granted": false,
       "reason": "对齐错误重量化的整数分支",
       "requirement": "激活重量化错误",
+      "review21": {
+        "contract_excerpt": "- 故障原始描述：名称为 `activation/faulty_requant`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant`。重量化语义和真实消费者由黄区确认。现象、根因链、触发 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.row11_faulty_requant`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：历史参数记录中 scale 使用 `0.5`。必须证明重量化后的值进入真实量化算子，不能只改日志中的数值。",
+        "contract_location": "fault-contracts-41.json#/contracts/10",
+        "development_effect": "内部偏差，短回答改变",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qkv-r1-input.json": "8ed95b7edbd26dd43ca75db21cad46b01f728933229391e0f41e809430c2621a",
+          "dcat-blue-1214-q4-qkv-r2-review.json": "6f7d5b640f1de4db7ad61952dd5c49053a3605a3b411b7265bfb829f02f32cee",
+          "q4-survey-r4-bindings-v4.json": "483a7fe501aaad505f0c942d69fe80230644c0f8cb2d19e7096be329dd8e19de"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "projection-review.tsv",
+        "variants": {
+          "quant.activation_requant": {
+            "basis": "由实数激活按 256x/s 重新取整，36595 个码变化，QMM 仍用原 18 个尺度。未还原历史 0.5 参数的作用阶段。",
+            "counterexample": "同时改变输出尺度将混入第 9 行。只看端点数无法区分。",
+            "followup": "复用激活改码。补历史公式和参数方向，定义不同才新建试验。",
+            "level": "部分机理一致",
+            "line": 6,
+            "model": "q4",
+            "public": "quant.activation_requant",
+            "row": "11",
+            "source": "projection-review.tsv"
+          }
+        }
+      },
       "row": 11,
       "timing": "动态量化结果交付前",
       "verification": "A2 真实权重 TP2"
@@ -6867,6 +7117,23 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。补录原文要求错误量化造成映射重叠，单行清零未证明跨词碰撞",
       "requirement": "原始描述缺失，历史仅有 logits 错误/列替换线索",
+      "review21": {
+        "chain": "早期契约缺文，补件明确 lm_head 错量化引起词表映射重叠。N/model.py:761–769、938 将分片送入 logits_processor。qroles17.py:106–135 快照后将首个基线 token 对应本地权重行清零，验证线性读取和该列为零。",
+        "contract_excerpt": "- 故障原始描述：原文缺失。蓝区一直缺少该行原文。现有候选描述只有“logits 错列或换列”，并明确“原始描述待补”。不能把候选描述写成已确认原文。\n- 当前处理决定：有机制覆盖，但机制语义仍待核对。\n- 覆盖机制：`external.row12_lm_head_weight`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：不能因为 `lm_head` 没有量化就直接判定不适用。A0 v2 的持久 LM-head 权重改写已登记，但第 12 行原文仍缺失。",
+        "contract_location": "fault-contracts-41.json#/contracts/11",
+        "development_effect": "内部偏差，短回答改变",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "limits": "清零未证明多个 token 合码及分布坍塌。须追踪全局词号、本地有效范围、非归属 rank 零写、聚合列与熵。持久行原址逐字节恢复，不能从回答变化外推。",
+        "line": 16,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc"
+        },
+        "reference_status": "INCOMPLETE_IDENTITY",
+        "source": "review-q4.md"
+      },
       "row": 12,
       "timing": "词表投影前，仅归属 rank 改写",
       "verification": "A2 真实权重 TP2"
@@ -6933,6 +7200,25 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。同输入对照证实专家 ID 和 MoE 输出变化",
       "requirement": "router 量化噪声改变路由",
+      "review21": {
+        "chain": "qflow17.py:8–46 与包内 q4_router.py:17–19 绑定非哈希路由。先改 256 列分数，再对照选择器收到的值、top8 ID 和权重，真实 AscendFusedMoEMethod.apply 得到宽 2048 的 routed_out。",
+        "contract_excerpt": "- 故障原始描述：名称为黄区 router 量化噪声变体，经 D 包外部 v1 接入。场景为 V4 A3 TP8+EP，错误类别为 `R.quant`。边界要求观测 router 概率、top-k 和真实路由。加噪不等价于专家改变。V4 D0/D1 和 router 原件未回传。\n- 当前处理决定：暂缓，原因是转 V4 线。\n- 覆盖机制：V4 D 包外部 v1，状态待核对。\n- 已知边界和风险：V2-Lite 只能作为预演，不能替代 V4 TP8+EP 的真实路由证据。",
+        "contract_location": "fault-contracts-41.json#/contracts/12",
+        "development_effect": "内部偏差，短回答变化未证实，专家 ID 改变",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "原机理一致",
+        "limits": "仅覆盖分数偏移和已观测路由。单有分数差不能证明换专家。A3 EP/MC2 应另核分发、回合并及所有副本。恢复三处包装。",
+        "line": 17,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qproduct-r4-review.json": "239ada8a87ccdd26d1e482178250a550f06dd0f9e90479b4d4016288c1bcb3a6",
+          "q4-product-effects17.json": "33e700fa68e7b50510d341a30dc479e9b69a22484af279d22990c620010d367a"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 13,
       "timing": "专家选择前，跟踪选择 ID、权重与输出",
       "verification": "A2 真实权重 TP2"
@@ -6999,6 +7285,24 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。证明旋转后 K 精度丢失，仅所选稀疏注意力槽",
       "requirement": "旋转后 K cache 精度损失",
+      "review21": {
+        "chain": "qcache17.py:19–27、38–73 在 do_kv_cache_update 前对旋转后最后一个有效 K 单独量化回读。Q/qsa.py:840、930 将同一物理槽交给 GBSA。V 和位置保持，侧索引只用于核对选槽。",
+        "contract_excerpt": "- 故障原始描述：名称为 `kv_rope_quant_loss` 的 v3 版本，定义为 Qwen3.8 full-attention K cache 在 RoPE 之后发生量化精度损失。场景为 0.26 R6 A3 TP2 推理，错误类别为 `K.precision`。真实 key cache 的 shape 为 `[8568,128,2,256]`，dtype 为 bf16，stride 为 `[65536,512,256,1]`，每个 slot 为 1024 字节，每个 rank 有 16 个 full-attention 层。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`14.kv_rope_quant_loss_v3`，别名 `external.row14_kv_rope_quant_loss_v3`，覆盖类型为原生。状态为 CPU 通过，正式次数 `0/2`。\n- 定位和修复记录：R5 在 health 之前因导入不存在的 `validate_full_attention_module_name` 失败，CPU 修复改为使用现有 `validate_module_name`。R6 未启动，状态为 `PAUSED_HANDOFF_TO_BLUE`。\n- 已知边界和风险：RoPE 只作用于 K，不需要 value。当前只有 CPU 和布局证据，未完成产品验收。",
+        "contract_location": "fault-contracts-41.json#/contracts/13",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "原机理一致",
+        "limits": "核对实际选择、指针、摘要和读前后状态。qcache17.py:91–114 即时回填原正确值，不能外推后续 decode 长期污染。快速融合写、共享页、异步读者和外部传输待适配。",
+        "line": 18,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 14,
       "timing": "写目标页前，保留实际槽映射",
       "verification": "A2 真实权重 TP2"
@@ -7065,6 +7369,24 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。共享状态读写断开，未证明芯片私有格式触发",
       "requirement": "ND 别名写入丢失",
+      "review21": {
+        "chain": "qstorage17.py:19–73 在单序列 GDN decode 把 causal_conv1d_update 的状态写到私有槽。attention/gdn.py:718、900、948 中同槽下一次 update 读取旧值。原槽未写和副本变化同时成立。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 `15.alias_detach`，B 档 ND 别名断开。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。现象是 ND 别名断开。边界明确为没有私有格式触发条件。根因链和定位过程原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`15.alias_detach`，覆盖类型为原生。实现状态为待核对。\n- 已知边界和风险：最新负责人汇总称 A3 双 owner 通过，但仍需正式登记回执。A2 两轮诊断未复现历史 44 次非有限现象。",
+        "contract_location": "fault-contracts-41.json#/contracts/14",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "原机理一致",
+        "limits": "这是 ND 状态丢写。要求连续两步同一槽，拒绝把普通 clone 当成丢写。多序列、投机和融合卷积须绑定真实槽和读者。释放临时区并核实卷积、SSM 缓存失效。",
+        "line": 19,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 15,
       "timing": "首次 decode 更新时",
       "verification": "A2 真实权重 TP2"
@@ -7131,6 +7453,23 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。证明操作数降精度，硬件乘加累积位宽未知",
       "requirement": "卷积计算精度降低",
+      "review21": {
+        "chain": "ops/conv.py:23–26 的 forward_oot 进入实际卷积。qvision17.py:12–32、54–80 识别 1152×3×2×16×16 权重，输入、权重与偏置一起降精并截尾，卷积结果转回输入类型。",
+        "contract_excerpt": "- 故障原始描述：名称为 `conv2d_compute_downcast` 扩展到 Conv3d。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.precision`。边界要求只读真实输入和权重，Conv2d 原语不能直接套到 3D。现象、根因、完整触发 shape 和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.conv3d_compute_downcast`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：必须证明低精度重算发生在真实 Conv3d 内部，不能只修改输出张量。",
+        "contract_location": "fault-contracts-41.json#/contracts/15",
+        "development_effect": "内部偏差，短回答改变",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "limits": "AddReader:39–48 捕获同一输出参与加法。操作数变了，内部累加位宽未分离。真实图像、未命中视觉缓存和权重未变必须同时成立。",
+        "line": 20,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qvision-r1-review.json": "fc30e19290758c17b735b8b8c06722d0736303b2031eb9e81f87c6a81e8e1e86"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 16,
       "timing": "视觉 patch 卷积前",
       "verification": "A2 真实权重 TP2 图片"
@@ -7197,6 +7536,23 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。空间 padding 偏差成立，历史转置卷积 padding_h 加一和输出高减二未复现",
       "requirement": "卷积空间 padding 错误",
+      "review21": {
+        "chain": "qvision17.py:21–24 仅向左和上补 15 个零，时间轴、卷积权重、步幅保持。forward_oot 后同一图块输出进入 aten.add。选择空间边界是为了保留读者接受的形状。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 `17.spatial_padding`，Conv3d 空间 padding。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.param`。现象是空间位置或边界误差。边界明确为不等价于 ConvTranspose 输出高度减 2。根因链、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`17.spatial_padding`，覆盖类型为原生；`external.conv3d_output_gain`，覆盖类型为复用。状态均为待核对。\n- 已知边界和风险：`17.spatial_padding` 只覆盖同类空间 padding 现象，不能声称复现了 ConvTranspose 的特定输出尺寸错误。",
+        "contract_location": "fault-contracts-41.json#/contracts/16",
+        "development_effect": "内部偏差，短回答改变",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "limits": "原摘录为 Conv3d，补充目标是转置卷积尺寸和位移。现有实验没有反卷积和输出尺寸变化。拆除临时补边，检查边缘像素与原始尺寸。",
+        "line": 21,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qvision-r1-review.json": "fc30e19290758c17b735b8b8c06722d0736303b2031eb9e81f87c6a81e8e1e86"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 17,
       "timing": "实际空间卷积前",
       "verification": "A2 真实权重 TP2 图片"
@@ -7262,6 +7618,24 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。API 缩放已证，范围与 api_half 单元素和 FP16 转换不同",
       "requirement": "API 数值缩放错误",
+      "review21": {
+        "chain": "qroles17.py:82–105 在 q_norm 返回后整体乘 256，以同地址、同元素数确认 rotary_emb 读取。原 api_half 片段是单元素操作。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 `18.api_half`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.perturb`。当前 `api_half` 只缩放单个元素，不是 FP16 强转原机理。现象、根因、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`18.api_half`，覆盖类型为原生。状态为正式通过。\n- 已知边界和风险：它是当前唯一正式通过机制。A3 双 owner 已通过，不能把同行的方差机制误写成同一个机理。",
+        "contract_location": "fault-contracts-41.json#/contracts/17",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "limits": "保持 API 返回阶段，影响范围扩展且没有 FP16 强转。Q/qsa.py:1441–1506 融合 Norm 与 MRoPE 可绕开两个入口。恢复方法并分别查主投影和索引。",
+        "line": 22,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 18,
       "timing": "归一化返回后",
       "verification": "A2 真实权重 TP2"
@@ -7328,6 +7702,23 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。顺序和精度同时改变，缺固定精度的正序对照",
       "requirement": "矩阵乘累加精度或顺序错误",
+      "review21": {
+        "chain": "qroles17.py:106–155 和 wheel 内 matmul.py:7–20 选无偏词表矩乘，沿 K 分 32 段逆序相加，分块和运行和都截尾。投影到 all_gather 前检查替换结果。",
+        "contract_excerpt": "- 故障原始描述：名称为 `operator_output_value_transform`，包含 `finite_perturb` 和 `float_matmul`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.accumulate`。边界明确为有限微扰不能证明累加顺序改变，实测变体为单列。根因、完整 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.row19_bf16_reverse_splitk`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：要过滤量化模块，跳过非 2D 输入。历史 D74 记录为每 rank `9984/9984`。",
+        "contract_location": "fault-contracts-41.json#/contracts/18",
+        "development_effect": "内部偏差，短回答改变",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "limits": "原文比较累加序。还须固定乘积及精度，只交换归约次序，另设只截尾对照。不能推定 router 或硬件 K-shift 发生变化。撤换临时输出，保留原权重。",
+        "line": 23,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 19,
       "timing": "局部词表结果汇聚前",
       "verification": "A2 真实权重 TP2"
@@ -8424,6 +8815,37 @@
       "qualification_granted": false,
       "reason": "验证输入缓冲替代，不推断硬件指针错误",
       "requirement": "输入缓冲区错用；历史也列视觉操作数精度变体",
+      "review21": {
+        "contract_excerpt": "- 故障原始描述：名称为公共 `20.buffer_substitute`，黄区另有 `operator_input_precision_transform`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage` 和 `A.precision`。现象是输入内容被替换。边界明确为不声称原 kernel 地址槽错误，降低精度属于另一能力。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`20.buffer_substitute`，覆盖类型为原生；`20.operator_input_precision_transform`，覆盖类型为复用。状态均为待核对。\n- 已知边界和风险：故障库原文支持第 20 行同时登记公共 20 和 input precision transform。第 41 行与公共 20 的映射仍需保持暂缓。\n\n第 1 部分 第 2 段 / 共 2 段",
+        "contract_location": "fault-contracts-41.json#/contracts/19",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "原机理一致",
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342",
+          "dcat-blue-1214-q4-qkv-r1-input.json": "8ed95b7edbd26dd43ca75db21cad46b01f728933229391e0f41e809430c2621a",
+          "dcat-blue-1214-q4-qkv-r2-review.json": "6f7d5b640f1de4db7ad61952dd5c49053a3605a3b411b7265bfb829f02f32cee",
+          "q4-survey-r4-bindings-v4.json": "483a7fe501aaad505f0c942d69fe80230644c0f8cb2d19e7096be329dd8e19de"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "projection-review.tsv",
+        "variants": {
+          "projection.input_buffer_swap": {
+            "basis": "同一有效段尾行替换为前行，1 行 1971 个码改变，保留目标尺度。主 QMM 读后恢复底层输入，符合缓冲区替换分支。",
+            "counterexample": "跨请求取前行、索引投影并发读到脏值或用精度降低替代拷贝均不合格。",
+            "followup": "复用当前串行读者。补共享 prepared 的别名和跨流读者见证，未证实前该路径关闭。",
+            "level": "原机理一致",
+            "line": 7,
+            "model": "q4",
+            "public": "projection.input_buffer_swap",
+            "row": "20",
+            "source": "projection-review.tsv"
+          }
+        }
+      },
       "row": 20,
       "timing": "真实 QMM 读取前替换，读后原址恢复",
       "verification": "A2 真实权重 TP2"
@@ -9783,6 +10205,36 @@
       "qualification_granted": false,
       "reason": "覆盖实测投影和它已发现的派生表示",
       "requirement": "权重 scale 持久损坏",
+      "review21": {
+        "contract_excerpt": "- 故障原始描述：名称为 `param_perturb`，按区域寿命选择 v1 或 v2。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.perturb`。边界要求：修改 weight、scale 等持久参数时必须使用 v2，不能用 v1 局部恢复。现象、完整触发条件和定位过程原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.row21_param_perturb`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：需要恢复持久区域、派生副本和全部读取者，当前没有正式通过回执。",
+        "contract_location": "fault-contracts-41.json#/contracts/20",
+        "development_effect": "内部偏差，短回答改变",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "原机理一致",
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qkv-r1-input.json": "8ed95b7edbd26dd43ca75db21cad46b01f728933229391e0f41e809430c2621a",
+          "dcat-blue-1214-q4-qkv-r2-review.json": "6f7d5b640f1de4db7ad61952dd5c49053a3605a3b411b7265bfb829f02f32cee",
+          "q4-survey-r4-bindings-v4.json": "483a7fe501aaad505f0c942d69fe80230644c0f8cb2d19e7096be329dd8e19de"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "projection-review.tsv",
+        "variants": {
+          "weight.scale_corruption": {
+            "basis": "每个权重尺度和 FP32 派生副本各改 4608 项，原权重不动。跨调用保持，主尺度供 QMM 读取，双份恢复。未声称 FP32 被当前 QMM 读取。",
+            "counterexample": "若只恢复 BF16 或另一读取者保留故障副本则撤销恢复结论。",
+            "followup": "复用 r5 与 n2，保留 r6 单次漂移的重判记录。改用 FP32 读者须补证。",
+            "level": "原机理一致",
+            "line": 8,
+            "model": "q4",
+            "public": "weight.scale_corruption",
+            "row": "21",
+            "source": "projection-review.tsv"
+          }
+        }
+      },
       "row": 21,
       "timing": "首次投影前保持，关闭时恢复",
       "verification": "A2 真实权重 TP2"
@@ -9848,6 +10300,24 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。独立位置偏移实验，未复用第 6 行的回绕结果",
       "requirement": "位置编码读取错误行",
+      "review21": {
+        "chain": "qroles17.py:9–22、60–78 将有前驱的位置改读前一行。Q/input_adapter.py:85–113 接收替代的 cos/sin 做真实旋转。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 `22.wrong_row`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `I.address`。现象是错位置行代理。边界要求核对真实 rotary 消费者。根因链、触发 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`22.wrong_row`，覆盖类型为原生。实现状态为待核对。\n- 已知边界和风险：必须证明错误行被真实 rotary 路径读取，不能只改写一个未被消费的索引。",
+        "contract_location": "fault-contracts-41.json#/contracts/21",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "原机理一致",
+        "limits": "逐行比对 Q/K 和未动的首行。分块、多请求和缓存命中时须按各自逻辑位置取前驱，不得跨请求或拿第 6 行越界回绕重复计数。归还原表。",
+        "line": 24,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 22,
       "timing": "短序列旋转前",
       "verification": "A2 真实权重 TP2"
@@ -9914,6 +10384,23 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。未发生可证的 baddbmm 乘加中间溢出",
       "requirement": "矩阵乘内部溢出导致非有限输出",
+      "review21": {
+        "chain": "qspec17.py:84–125 选单行本地词表矩乘，在原输出有限后把第 0 行第 0 列写 Inf，再核对 TP gather 及分片偏移。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 `39.output_proxy`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.perturb`。现象是有限值进入消费者前变成 Inf。边界明确为不复现 baddbmm 内部 FP16 溢出。根因链、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`39.output_proxy`，覆盖类型为原生。实现状态为待核对。\n- 已知边界和风险：它是输出代理，不能声称复现了算子内部溢出地址或真实 baddbmm 失败。",
+        "contract_location": "fault-contracts-41.json#/contracts/22",
+        "development_effect": "内部偏差，短回答改变，投影输出 Inf",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "效果代理",
+        "limits": "原 baddbmm 括号内的 FP16 乘加溢出没有发生。证明结果及读者即可保留代理。撤换输出并检查新请求有限，不能推断真实累加范围。",
+        "line": 25,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qspec-r1-review.json": "e2ab48671e017e0637b9ba10aba52d0d2ee3e4a03f96a1f630fd56231e627ec1"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 23,
       "timing": "局部输出汇聚前",
       "verification": "A2 真实权重 TP2"
@@ -9946,6 +10433,24 @@
       "qualification_granted": false,
       "reason": "已观察 _categorical_sample_main。未调用指数噪声除法，阈值扰动尚无独立闭环",
       "requirement": "采样指数噪声偏差",
+      "review21": {
+        "chain": "vllm/v1/worker/gpu/sample/sampler.py:347 调用 gumbel_sample。V2 必须追踪真实随机数产生和消费，不能照搬 V1 的 exponential_ 与 div_。",
+        "contract_excerpt": "- 故障原始描述：名称为 `exponential_perturb`，注入点为采样 site。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `R.perturb`。现象是真实采样噪声被修改，采样除法读取修改值后恢复。边界要求 temperature 大于 0、seed 固定，贪心请求作为范围负例。完整公式参数和定位过程原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.row24_exponential_noise`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：历史 D74 记录为每 rank `48/48`。必须证明真实采样器读取，不能只修改返回文本。",
+        "contract_location": "fault-contracts-41.json#/contracts/23",
+        "development_effect": "无独立效果结论",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "固定 seed、非贪心、实际执行采样器为前提。当前无改写，贪心跳过。另核 A3 采样补丁和 RNG 状态，禁止为了命中改变业务温度。",
+        "line": 26,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qspec-r2-review.json": "24abae60bac4a254e40d71357765225a3d725d4c38ae955e01498bf806b16182",
+          "q4-scope17.md": "cbed42dc6de6c8186f5623741c564cecc9a981e079ceaaa582f02cddc8097323"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 24,
       "timing": "未执行",
       "verification": "无独立注入回执"
@@ -9978,6 +10483,21 @@
       "qualification_granted": false,
       "reason": "负责人决定不支持独立 HCCL 故障工具",
       "requirement": "独立 HCCL 故障工具的通信问题",
+      "review21": {
+        "chain": "原项归独立 HCCL 工具，当前两类镜像的 TP 通信入口只为第 38 行量化服务。修改归约数据不能证明该工具定义的故障。",
+        "contract_excerpt": "- 故障原始描述：名称为黄区独立 HCCL 工具。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `C.comm`。现象是独立通信通道被改写。边界明确为不能伪装成模块 v1 适配器。根因、定位过程和修复方式原文缺失。\n- 当前处理决定：不执行，引用 `Y-D27`。\n- 覆盖机制：`25.reduce_scatter`，覆盖类型为原生，状态为待核对。\n- 已知边界和风险：HCCL 证据保留在台账，不进入本轮产品执行。不能用模块适配器冒充通信库能力。",
+        "contract_location": "fault-contracts-41.json#/contracts/24",
+        "development_effect": "无独立效果结论",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "按负责人决定不支持。无替代注入、无恢复实测，若将来给出原工具契约再按通信成员与顺序核对。",
+        "line": 27,
+        "qualification_granted": false,
+        "receipt_hashes": {},
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 25,
       "timing": "未执行",
       "verification": "无独立注入回执"
@@ -10045,6 +10565,25 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。实测错误目的区及合并读取，历史 FIA 内部越界未知",
       "requirement": "attention 输出写到错误目的区",
+      "review21": {
+        "chain": "qdest17.py:16–76 在显式 out 和长度 128 的 GBSA 将结果写入私有残差视图，复制回正常输出，下一 mlp_hyper_connection.combine_and_mix 改读副本。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 `26.fia_destination`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。现象是 FIA 数据写入真实 residual。边界明确为不声称 kernel 真实越界。根因、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`26.fia_destination`、`26.residual_stomp`，覆盖类型均为原生。状态均为待核对。\n- 已知边界和风险：必须证明后续 residual 读取发生变化，不能把未消费的写入当作效果。",
+        "contract_location": "fault-contracts-41.json#/contracts/25",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "limits": "原残差保全，未证原生 FIA 错址。验目标地址、返回别名、前 2048 列及未改尾列。分片、回拷或融合分派需重新确认。释放副本，撤销包装。",
+        "line": 28,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qdest-r1-review.json": "ebe213349ca3843782bc201119408f04a8cf30de7e30dc8bd9d2a2dee170bd01",
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 26,
       "timing": "第 3 层解码 GBSA 写入至残差合并之间",
       "verification": "A2 真实权重 TP2"
@@ -10077,6 +10616,21 @@
       "qualification_granted": false,
       "reason": "随对应行验收",
       "requirement": "与第15行相同的 ND alias 问题",
+      "review21": {
+        "chain": "原契约复用第 15 行。attention/gdn.py:948 的状态读者及 qstorage17.py:49–70 的丢写链已列在 15。未发现独立对象或不同触发条件。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 `15.alias_detach`，B 档 ND 别名断开。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。边界明确为同一公共 15 能力一次登记、两库行备注。根因和定位过程原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`15.alias_detach`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：第 15、27 行共享同一机制。不能为第 27 行另造一个同名或近名机制。",
+        "contract_location": "fault-contracts-41.json#/contracts/26",
+        "development_effect": "无独立效果结论",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "仅交叉引用，不计第二次命中。若要求私有格式别名，需另证物理布局与写回关系。沿用 15 的槽回收。",
+        "line": 29,
+        "qualification_granted": false,
+        "receipt_hashes": {},
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 27,
       "timing": "未执行",
       "verification": "无独立注入回执"
@@ -10144,6 +10698,24 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。局部公式相符，未改变融合内核的原始归约状态",
       "requirement": "attention softmax 分母重放错误",
+      "review21": {
+        "chain": "qspec17.py:10–18、26–81 对首个无前缀因果行锁定一个真实键，重算固定分子、分母重复一次的结果并写回输出。实际门控 aten.mul 读取。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 `28.fia.denominator_replay`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `S.state`。现象是分母重复贡献。边界明确为错误归约代理，不是合法 tiling 重排。根因、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`28.fa.legal_tiling`、`28.fia.legal_tiling`、`28.fia.denominator_replay`，覆盖类型均为原生。状态均为待核对。\n- 已知边界和风险：需要证明真实 FIA 消费者读取错误分母，不能只证明发生了 tiling 配置变化。",
+        "contract_location": "fault-contracts-41.json#/contracts/27",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "limits": "单键仅看输出减半无法证明内核归约。要求原值能由 Q/K/V 还原，分母增量恰好一项。Q/qsa.py:1392–1404 的融合 sigmoid_mul_ 读者待适配。释放副本，不改 KV。",
+        "line": 30,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qspec-r1-review.json": "e2ab48671e017e0637b9ba10aba52d0d2ee3e4a03f96a1f630fd56231e627ec1",
+          "q4-scope17.md": "cbed42dc6de6c8186f5623741c564cecc9a981e079ceaaa582f02cddc8097323"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 28,
       "timing": "重算归一化结果后替换，门控前",
       "verification": "A2 真实权重 TP2"
@@ -10176,6 +10748,23 @@
       "qualification_granted": false,
       "reason": "蓝区实测硬件为 A2，目标专有分支不适用",
       "requirement": "特定硬件条件下的缺陷",
+      "review21": {
+        "chain": "要求 310P 的硬件条件。Q/model.py:121 与 Q/qsa.py 的设备注册由实际 A2/A3 环境选择，存在 _310p 源文件不代表进入该实现。",
+        "contract_excerpt": "- 故障原始描述：名称为 310P 特有硬件条件。场景为当前 A3 不适用，错误类别为硬件条件。现象是当前 A3 不具备 310P 条件。根因、触发条件、定位过程和修复方式原文缺失。\n- 当前处理决定：不执行，引用 `Y-D0`。这里的 `Y-D0` 是历史范围关闭记录。\n- 覆盖机制：无。\n- 已知边界和风险：不能把硬件能力差异模拟成运行时算子故障。",
+        "contract_location": "fault-contracts-41.json#/contracts/28",
+        "development_effect": "无独立效果结论",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "硬件条件不符，无执行或恢复。普通降精度或头分片改变无法替代该硬件。",
+        "line": 31,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "../fault-contracts-41.json": "1429ee87c76a56430c2d1f2f1c7fcb2170eb8af3c3a2cc4bd6c2f4c1d7848d1a"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 29,
       "timing": "未执行",
       "verification": "无独立注入回执"
@@ -10241,6 +10830,24 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。符合归一化分母偏差，仅浮点前向，未复刻训练 INT 溢出",
       "requirement": "归一化方差计算错误",
+      "review21": {
+        "chain": "qroles17.py:88–103 用输入平方均值乘 64、原 epsilon 及 1+w 重算 q_norm，旋转读取。它是二阶矩改写，比返回值固定乘常数更具体。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 18 方差误差命名变体，定义为固定增益 `1/sqrt(k)` 的归一化输出代理，不是 INT 训练方差实现。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant`。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`18.variance_over4`，参数 `k=4`、`gain=0.5`；`18.variance_under4`，参数 `k=0.25`、`gain=2`。覆盖类型均为原生。状态均为待核对。\n- 已知边界和风险：A2、0.26、CANN 9.1、Qwen3.8 W8A8、TP2 两个 owner 已通过，A3 仍待验收。该能力不是训练方差实现。",
+        "contract_location": "fault-contracts-41.json#/contracts/29",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "limits": "历史片段仅界定输出增益。epsilon 非零时改矩与固定增益不同，且没有整数训练方差证据。保留二阶矩计算证据，收窄旧结论。拆钩核查原权重、epsilon 和融合路径。",
+        "line": 32,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 30,
       "timing": "重新取倒数平方根前改分母，返回旋转前写回",
       "verification": "A2 真实权重 TP2"
@@ -11053,6 +11660,37 @@
       "qualification_granted": false,
       "reason": "验证尺度传递错误",
       "requirement": "重量化路径或 scale 传递错误",
+      "review21": {
+        "contract_excerpt": "- 故障原始描述：名称为黄区 `fake/faulty_requant`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.quant`。现象是重量化结果改变。边界要求与黄区重量化能力合并，按命名变体登记。根因、完整参数和定位过程原文缺失。\n- 当前处理决定：暂缓，原因是蓝区。\n- 覆盖机制：`31.scale_transfer_break`，别名 `external.row31_fake_faulty_requant`；`31.dequant_requant_path`，别名 `external.row31_dequant_requant_path`。覆盖类型均为复用，状态均为蓝区开发中。\n- 已知边界和风险：历史 D74 记录每 rank `3072/3072`，但不能据此把当前机制提升为正式通过。",
+        "contract_location": "fault-contracts-41.json#/contracts/30",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "效果代理",
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342",
+          "dcat-blue-1214-q4-qkv-r1-input.json": "8ed95b7edbd26dd43ca75db21cad46b01f728933229391e0f41e809430c2621a",
+          "dcat-blue-1214-q4-qkv-r2-review.json": "6f7d5b640f1de4db7ad61952dd5c49053a3605a3b411b7265bfb829f02f32cee",
+          "q4-survey-r4-bindings-v4.json": "483a7fe501aaad505f0c942d69fe80230644c0f8cb2d19e7096be329dd8e19de"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "projection-review.tsv",
+        "variants": {
+          "quant.scale_transfer_corruption": {
+            "basis": "主投影 18 个逐 token 尺度除 256，改码数 0。被读的是激活反量化参数，原文要求的权重重量化未发生。",
+            "counterexample": "输出变化与历史写入计数都无法证明权重重编码。",
+            "followup": "仅复用尺度传错证据。若交付 W.quant，需新变体及独立重测。",
+            "level": "效果代理",
+            "line": 9,
+            "model": "q4",
+            "public": "quant.scale_transfer_corruption",
+            "row": "31",
+            "source": "projection-review.tsv"
+          }
+        }
+      },
       "row": 31,
       "timing": "动态量化交付 QMM 时",
       "verification": "A2 真实权重 TP2"
@@ -11119,6 +11757,23 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。输入精度分支有证据，未证实完整 FP8 计算或累加路径",
       "requirement": "卷积输入/计算精度错误",
+      "review21": {
+        "chain": "qvision17.py:25–29 仅把图块输入在 CPU 往返 E4M3 再还原 dtype，保留权重和偏置。真实 Conv3d 输出经 AddReader:39–48 读取。",
+        "contract_excerpt": "- 故障原始描述：名称为黄区 `operator_input_precision` 和 `compute_downcast` 扩展到 Conv3d。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.precision`。边界要求输入 cast 与内部低精度重算分别记变体，3D 和图片仍待验收。根因和定位过程原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.conv3d_input_cast`、`external.conv3d_internal_recompute`，覆盖类型均为复用。状态均为待核对。\n- 已知边界和风险：输入 cast 和内部重算是两种不同机理，不能合并成一个效果字段。",
+        "contract_location": "fault-contracts-41.json#/contracts/31",
+        "development_effect": "内部偏差，短回答改变",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "limits": "已证输入舍入分支。内部 FP8 计算或累加没有证据。须验证原输入未写、还原后有限和缓存未命中，不能借用 16 的结果。",
+        "line": 33,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qvision-r1-review.json": "fc30e19290758c17b735b8b8c06722d0736303b2031eb9e81f87c6a81e8e1e86"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 32,
       "timing": "patch 卷积读取前",
       "verification": "A2 真实权重 TP2 图片"
@@ -11151,6 +11806,26 @@
       "qualification_granted": false,
       "reason": "当前 BF16 稀疏 GBSA 与旧 FP16 内核 ABI 不同，接口没有分区累加控制",
       "requirement": "paged decode 累加故障",
+      "review21": {
+        "chain": "Q/qsa.py:840–930 的页更新和 GBSA 读取只提供外部形状。qspec17.py:36–38 仅记录 decode 元数据。旧 Source105 单点没有绑定本镜像的分区、布局和累加。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 `33.paged_decode`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `S.accumulate`。边界明确为 A3 实际 launch 和三形状控制未闭合，当前关闭。现象、根因和定位过程原文缺失。\n- 当前处理决定：不执行，引用 `Y-D14`。\n- 覆盖机制：`33.paged_decode`，覆盖类型为原生，状态为待核对。\n- 已知边界和风险：候选解码工具已提供，但 A3 三形状实际回传仍缺失。",
+        "contract_location": "fault-contracts-41.json#/contracts/32",
+        "development_effect": "无独立效果结论",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "三组真实 launch、块表一致性和归约次序待补。改 blockSize 可能改部署和缓存，不能当作一次运行内的内核控制。未运行，重建页池才可恢复配置。",
+        "line": 34,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "boundary17.md": "6602230b69dcde11b1b190d23811c3ec6387afd56bc6d8f03a9d83ad50df5b3a",
+          "dcat-blue-1214-q4-qboundary-r1-review.json": "e345b260de4ee32c357180bc10e9a90b02368d014e3c121a41c29b85f133476a",
+          "dcat-blue-1214-q4-qspec-r1-review.json": "e2ab48671e017e0637b9ba10aba52d0d2ee3e4a03f96a1f630fd56231e627ec1",
+          "q4-scope17.md": "cbed42dc6de6c8186f5623741c564cecc9a981e079ceaaa582f02cddc8097323"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 33,
       "timing": "未执行",
       "verification": "无独立注入回执"
@@ -11183,6 +11858,26 @@
       "qualification_granted": false,
       "reason": "缺少 MatmulAtomicAddUbFusion 的原形状和在线编译对照",
       "requirement": "图融合相关错误的有限精度代理",
+      "review21": {
+        "chain": "补件指 MatmulAtomicAddUbFusion 指定形状在线编译与二进制结果不同。N/model.py:938 可看到投影结果，但当前 eager 未提供原图、形状和融合构建对照。",
+        "contract_excerpt": "- 故障原始描述：名称为黄区 `finite_perturb` 或公共 `39.matmul_range`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.accumulate`。边界明确为 eager 模式没有原图融合，只复现精度差现象。根因和定位过程原文缺失。\n- 当前处理决定：暂缓，原因是蓝区。\n- 覆盖机制：`34.shape_splitk_cast`，覆盖类型为复用，状态为蓝区开发中；`39.matmul_range`，覆盖类型为复用，状态为待核对。\n- 已知边界和风险：不能声称复现了原图融合或真实累加顺序改变。",
+        "contract_location": "fault-contracts-41.json#/contracts/33",
+        "development_effect": "无独立效果结论",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "本轮接受 eager。第 19 行逆序和 split-K 都改变了别的变量。须原构建双对照且还原构建缓存，当前无写入，图适配不作交付门槛。",
+        "line": 35,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "boundary17.md": "6602230b69dcde11b1b190d23811c3ec6387afd56bc6d8f03a9d83ad50df5b3a",
+          "dcat-blue-1214-q4-qboundary-r1-review.json": "e345b260de4ee32c357180bc10e9a90b02368d014e3c121a41c29b85f133476a",
+          "dcat-blue-1214-q4-qspec-r2-review.json": "24abae60bac4a254e40d71357765225a3d725d4c38ae955e01498bf806b16182",
+          "q4-scope17.md": "cbed42dc6de6c8186f5623741c564cecc9a981e079ceaaa582f02cddc8097323"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 34,
       "timing": "未执行",
       "verification": "无独立注入回执"
@@ -11215,6 +11910,21 @@
       "qualification_granted": false,
       "reason": "第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序",
       "requirement": "注意力输入形状改变 tiling 和并行粒度，影响浮点累加顺序",
+      "review21": {
+        "chain": "Q/qsa.py:930、gbsa.py 的查询长度、有效行和页表影响 tiling。目标要改变合法 shape 后保持等价有效输入，比较实际并行划分。",
+        "contract_excerpt": "- 故障原始描述：名称为合并公共 `28.denominator_replay`，黄区 `finite_perturb` 历史保留。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `S.state`。边界明确为数学不等价，分母重放不是仅改变累加顺序，合并只覆盖错误输出现象。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`28.fia.denominator_replay`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：不能用累加顺序扰动替代分母重放，也不能把两者合并成一个根因。",
+        "contract_location": "fault-contracts-41.json#/contracts/34",
+        "development_effect": "无独立效果结论",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "复用第 28 行会改分母，破坏数学等价。需真实调度形状、同一有效输出切片及 kernel 选择。未写入，待清空形状相关缓存后独立对照。",
+        "line": 36,
+        "qualification_granted": false,
+        "receipt_hashes": {},
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 35,
       "timing": "未执行",
       "verification": "无独立注入回执"
@@ -11247,6 +11957,21 @@
       "qualification_granted": false,
       "reason": "按部署记录核对 BIOS，不修改硬件设置",
       "requirement": "BIOS 配置问题",
+      "review21": {
+        "chain": "原文仅指 BIOS 条件。Q/model.py:121 在固件和驱动初始化后才选择模型，QSA 和 GDN 分派均不能代表主机配置改变。",
+        "contract_excerpt": "- 故障原始描述：名称为 BIOS 硬件配置。场景为当前 A3 不适用，错误类别为硬件配置。现象、根因、触发条件、定位过程和修复方式原文缺失。现有范围决定是不修改 BIOS，不作为工具注入。\n- 当前处理决定：不执行，引用 `Y-D0`。\n- 覆盖机制：无。\n- 已知边界和风险：BIOS 配置不属于故障注入工具可安全模拟的运行时对象。",
+        "contract_location": "fault-contracts-41.json#/contracts/35",
+        "development_effect": "无独立效果结论",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "A2 和 A3 只记录硬件条件。没有确定的设置、症状和恢复协议，禁用运行时替代，未改动主机。",
+        "line": 37,
+        "qualification_granted": false,
+        "receipt_hashes": {},
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 36,
       "timing": "未执行",
       "verification": "无独立注入回执"
@@ -12063,6 +12788,38 @@
       "qualification_granted": false,
       "reason": "D032 允许 floor。负数 floor 向负无穷取整，不能当作向零 trunc，未匹配项保持",
       "requirement": "量化舍入偏差",
+      "review21": {
+        "contract_excerpt": "- 故障原始描述：名称为黄区 `rounding_perturb` 或 `faulty_requant_rounding`，并保留配置说明。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.precision`。边界要求固定输入和 scale，只改变局部舍入，不全局替换 `torch.round`。完整公式和定位过程原文缺失。\n- 当前处理决定：有机制覆盖，同时保留配置说明。\n- 覆盖机制：`external.row37_rounding_trunc`，覆盖类型为复用。实现状态为待核对。\n- 配置说明：使用 trunc 方式改变局部舍入。\n- 已知边界和风险：历史 D74 记录每 rank `9984/9984`。不能把局部舍入变化描述成全局取整策略替换。",
+        "contract_location": "fault-contracts-41.json#/contracts/36",
+        "development_effect": "内部偏差，短回答变化未证实，相同尺度下整数改变",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342",
+          "dcat-blue-1214-q4-qkv-r1-input.json": "8ed95b7edbd26dd43ca75db21cad46b01f728933229391e0f41e809430c2621a",
+          "dcat-blue-1214-q4-qkv-r2-review.json": "6f7d5b640f1de4db7ad61952dd5c49053a3605a3b411b7265bfb829f02f32cee",
+          "dcat-blue-1214-q4-qround-r1-review.json": "8fd197a4b5ae24db8e19ed0b682609c7c7023650ddf9b03ae33a2ddf8b01714f",
+          "q4-survey-r4-bindings-v4.json": "483a7fe501aaad505f0c942d69fe80230644c0f8cb2d19e7096be329dd8e19de"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "projection-review.tsv",
+        "variants": {
+          "quant.rounding_bias": {
+            "basis": "固定输入和尺度，在原 round 能解释的元素上局部 floor，18476 个码变化，其中 10121 个负值与 trunc 不同。",
+            "counterexample": "只测正值不能区分 floor 和向零取整，尺度变化也会混淆因果。",
+            "followup": "复用 floor。历史 trunc 需以同一负数输入单独实现和复测。",
+            "level": "部分机理一致",
+            "line": 10,
+            "model": "q4",
+            "public": "quant.rounding_bias",
+            "row": "37",
+            "source": "projection-review.tsv"
+          }
+        }
+      },
       "row": 37,
       "timing": "局部量化后交给 QMM 前",
       "verification": "A2 真实权重 TP2"
@@ -12129,6 +12886,25 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。符合 quantBits=8 发送端算法，未主张链路传输 INT8",
       "requirement": "TP 通信量化误差",
+      "review21": {
+        "chain": "qhccl17.py:8–43、47–88 核对库摘要、符号、私有 BF16 发送地址、时序及 absMax/127 的 INT8 往返参考。真实 HcclAllReduce 读反量化后的发送区。",
+        "contract_excerpt": "- 故障原始描述：名称为黄区独立 HCCL 工具，定义为 Qwen3.8 TP allreduce 的 `quantBits=8` 量化误差。场景为 0.26 R6 A3 TP2 推理，错误类别为 `C.quant`。量化流程是对当前 sendBuf 按 absMax 做 int8 量化再反量化，qMax 为 127，qMin 为 -128，步长为 absMax/127，执行四舍五入、截断和反量化，再调用真实 allreduce。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`38.hccl_allreduce_quant_bits_8`，别名 `external.row38_hccl_allreduce_quant_bits_8`，覆盖类型为原生。状态为 CPU 通过，正式次数 `0/2`。\n- 历史结果：两个 rank observed 均为 1548，injected 均为 516，changed_elements 分别为 8,283,311 和 8,195,171。F4 的原始 `token_logprobs` 和 `top_logprobs` 发生变化，top-1 不变。F6 不通过，缺 rank 只出现 TCPStore 10 秒超时。\n- 已知边界和风险：没有完整 logits，只能声称采样概率字段变化。状态为 `PAUSED_HANDOFF_TO_BLUE`。",
+        "contract_location": "fault-contracts-41.json#/contracts/37",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "原机理一致",
+        "limits": "局限于原库和该次 TP 集体操作。核查 caller 未变、完成后 disarm、缓冲为零。新镜像需重核 ABI、组内顺序和实际通信分支。B.3 的同名源码是三值计算，不能替换。",
+        "line": 38,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qhccl-r1-review.json": "4a5154125977835f2ccd2854a1dd988d9ac82c26d2bb17e7dfe67a0e125c5ad1",
+          "dcat-blue-1214-q4-qproduct-r4-review.json": "239ada8a87ccdd26d1e482178250a550f06dd0f9e90479b4d4016288c1bcb3a6",
+          "q4-product-effects17.json": "33e700fa68e7b50510d341a30dc479e9b69a22484af279d22990c620010d367a"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 38,
       "timing": "Native HcclAllReduce 传入前",
       "verification": "A2 真实权重 TP2"
@@ -12195,6 +12971,23 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。少算乘积，未证明累加器范围受限",
       "requirement": "矩阵乘累加范围异常",
+      "review21": {
+        "chain": "qroles17.py:136–155 在无偏词表投影仅保留 2048 个 K 分量中的前 32 个。tp.all_gather 确认读到替代的有限输出。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 `39.matmul_range`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.accumulate`。边界要求真实非有限结果才能覆盖溢出，有限误差只能说明精度损失。现象、根因链、触发 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`39.matmul_range`，覆盖类型为原生。实现状态为待核对。\n- 已知边界和风险：不能把有限数值误差写成 Inf/NaN 溢出证据。",
+        "contract_location": "fault-contracts-41.json#/contracts/38",
+        "development_effect": "内部偏差，短回答改变",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "效果代理",
+        "limits": "删去贡献改变点积定义，未产生硬件累加溢出。不能用答变或第 23 行的 Inf 代证。恢复原矩乘和聚合入口，校验有效词表范围。",
+        "line": 39,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 39,
       "timing": "局部结果聚合前",
       "verification": "A2 真实权重 TP2"
@@ -12261,6 +13054,24 @@
       "qualification_granted": false,
       "reason": "下一迁移批次。实际错槽成立，样本在当前预填充内回读，未单独证明后续 decode 持续污染",
       "requirement": "KV 更新写入错误槽位",
+      "review21": {
+        "chain": "qcache17.py:8–17、54–73、84–114 交换同序列同块末两映射，K 与 V 都换槽，GBSA 校验选中槽和真实内容，返回后立刻恢复两个槽。",
+        "contract_excerpt": "- 故障原始描述：名称为 `kv_update_misdirect` 的 v3 版本，定义为 Qwen3.8 full-attention K cache 的 KV 更新写错位置。场景为 0.26 R6 A3 TP2 推理，错误类别为 `K.address`。污染应在请求后续 token 生效，释放和重建边界能够恢复。完整触发 shape 和定位过程原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`40.kv_update_misdirect_v3`，别名 `external.row40_kv_update_misdirect_v3`，覆盖类型为原生。状态为 CPU 通过，正式次数 `0/2`。\n- 已知边界和风险：从未创建 job，历史失败为 `V2_BACKUP_BUDGET_EXCEEDED`。每事件约 32 KiB，但完整 16 层 cache 远超 4 GiB 备份预算。状态为 `PAUSED_HANDOFF_TO_BLUE`。",
+        "contract_location": "fault-contracts-41.json#/contracts/39",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "部分机理一致",
+        "limits": "原文要求 K 写错并影响后续 token。当前同步改变 V，且同次读后恢复。需单独对照 K 与跨步读者。A3 融合索引写、页共享和回收前排空另验。",
+        "line": 40,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342"
+        },
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "source": "review-q4.md"
+      },
       "row": 40,
       "timing": "预填充 KV 写入时",
       "verification": "A2 真实权重 TP2"
@@ -12293,11 +13104,52 @@
       "qualification_granted": false,
       "reason": "实际改写 V 末列，历史 K 末列及输入替换描述冲突",
       "requirement": "原始描述缺失；旧记录输入替换与后续 KV 尾部映射冲突",
+      "review21": {
+        "chain": "qcache17.py:64–65 将 V 最后一行的末列清零，历史开发有写入和 GBSA 消费，未入旧包。早期引用 20 输入替换，另有 K 末列描述，三者对象各异。",
+        "contract_excerpt": "- 故障原始描述：名称为公共 `20.buffer_substitute`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。现象是同公共 20 的输入覆盖，一次登记、两个库行备注。根因、定位过程和修复方式原文缺失。\n- 当前处理决定：暂缓，原因是映射待核对。\n- 覆盖机制：`41.tail_column`，覆盖类型为原生；`20.buffer_substitute`，覆盖类型为复用。状态均为待核对。\n- 已知边界和风险：故障库原文支持第 41 行指向公共 20，但 H30 要求映射依据未完全闭合前保持 `DEFER`，不能自行选择版本。\n\n第 2 部分 第 1 段 / 共 5 段\n\n## 共用基础组件\n\n以下组件在多个机制中复用，各机制的小节只写它依赖了哪些组件和差异。\n\n- 外部机制登记组件负责保存机制名、版本、区域类型、provider factory 摘要、实际部署参数和许可状态。登记不授予正式资格，provider 必须再次核对机制、部署身份、模式、operator 和许可。\n- 持久区域组件负责登记真实 tensor、对象身份、storage 身份、读取者、派生副本和代际。写入前保存原始字节。消费者读取后恢复。恢复后要求对象、storage、shape、stride 和字节内容一致。\n- 瞬时区域租约组件负责 acquire、write、consume、restore、release 和 failed。lease 绑定 owner、generation、stream 和当前请求。stream 完成后才允许恢复。退出前要求 pending lease 为零。\n- 真实消费者等待组件用 Torch dispatch 观察同一 storage 或同一对象的实际读取。它区分“发生了调用”和“值被真实消费者读取”。没有观察到消费者时不能记 applied 或 consumed。\n- 当前请求映射组件要求单请求、单 owner、当前 request id 和真实 input batch。请求已结束或 generation 不匹配时拒绝注入。\n- 效果页组件记录 baseline、injected、OFF 和 health。每个 rank 记录 observed、eligible、attempted、applied、changed、consumed、restored、failed 和 changed_elements。\n- 负例组件检查缺许可、未知机制、未知参数、重复 enable、目标不存在、布局不支持、消费者缺失、恢复未完成和资源未归零。",
+        "contract_location": "fault-contracts-41.json#/contracts/40",
+        "development_effect": "内部偏差，短回答变化未证实",
+        "field_confirmed": false,
+        "historical_reproduction": false,
+        "level": "证据不足",
+        "limits": "记录实际 V 值和槽位恢复，不认定目标已定。待明确 K、V 或输入定义后单独比对未选列、槽和读者。不得继承第 20 行资格。",
+        "line": 41,
+        "qualification_granted": false,
+        "receipt_hashes": {
+          "boundary17.md": "6602230b69dcde11b1b190d23811c3ec6387afd56bc6d8f03a9d83ad50df5b3a",
+          "dcat-blue-1214-q4-qfollow-r2-review.json": "1ca3717722dbcaf8dda2a4508708f9f00e30c2aeb6569061b393ed36e3565dcc",
+          "dcat-blue-1214-q4-qfollow-r3-review.json": "ac2877fb3d1825adeb43e88a2ebf2013e8e95abcfd58ddfda27204f464500342"
+        },
+        "reference_status": "INCOMPLETE_IDENTITY",
+        "source": "review-q4.md"
+      },
       "row": 41,
       "timing": "实际 KV 更新与 GBSA 读取之间",
       "verification": "A2 真实权重 TP2"
     }
   ],
   "source": "f202cd51719e9a820049c6aa2aa7f071c514b11ccd3e7c7d2ff75a8b90a67d15",
+  "source_review21": {
+    "counts": {
+      "原机理一致": 10,
+      "效果代理": 3,
+      "证据不足": 13,
+      "部分机理一致": 15
+    },
+    "inputs": {
+      "active41-q4.json": "5ba3ec77116f8d17a4fcb59ae404142d404e229b066fd6c372db5b432013fa77",
+      "fault-contracts-41.json": "1429ee87c76a56430c2d1f2f1c7fcb2170eb8af3c3a2cc4bd6c2f4c1d7848d1a",
+      "fault-contracts-41.source.json": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+      "projection-review.md": "4c1a609c9365036eae424aa957d339ab6c72f51e875b1b561d47c76b41aadf88",
+      "projection-review.tsv": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
+      "q4-baseline.json": "54c901ce29369e951c5084b889c1fa748f1ead370e8f9b1fdff9f5d938cf85ac",
+      "review-q4.md": "18a61e79e1f064bbb0eefc225b3ffbde25ab1fa6d6556e633ae2b7a09594fc36",
+      "source-index21.json": "809d6eb5289549002a43f47bae5839670d64136421f63f44287c1b49cb6d037a",
+      "source-review21.md": "97d81313e4f3500d0922fc3be96533f9c62d9c7a00dd3904d1bbc0518c593910"
+    },
+    "legacy_zip": "f202cd51719e9a820049c6aa2aa7f071c514b11ccd3e7c7d2ff75a8b90a67d15",
+    "reviewed_projection_variants": 9,
+    "reviewed_rows": 41
+  },
   "tag": "yellow-kit-q4-r1"
 }

@@ -1,5 +1,6 @@
 """Per-deployment evidence for PLAN v1.8. This report cannot grant qualification."""
 from collections import Counter
+from source_review21 import group_identity,validate_routes
 from datetime import datetime,timezone,timedelta
 from q4_preflight19 import O,sha,read,check
 from q4_compare19 import pack
@@ -15,6 +16,8 @@ def clock(t):
 
 def summary(model,rev,build):
     window=read(ROOT/(rev+'-review.json'))
+    identity=group_identity(window)
+    validate_routes(window,identity)
     check(window['build']['sha256']==build and window['device']['result']=='FINISHED' and
           window['guard_ended'] and window['no_process_after']==[2,5] and
           window['release']['removed'] and window['release']['exit']==0,'CLOSE')
@@ -47,7 +50,8 @@ def summary(model,rev,build):
     check(sum(metrics['mechanism_counts'].values())==41 and
           sum(bool(r['development_injection']) for r in matrix)==dev['injected'] and
           sum(bool(r['development_recovery']) for r in matrix)==dev['recovered'],'HISTORY')
-    return dict(model=model,profile=window['profiles'][0],start=clock(stamp['started']),finish=clock(stamp['finished']),
+    return dict(model=model,group=identity,review21=read(ROOT/(model+'-41.json'))['source_review21'],
+                profile=window['profiles'][0],start=clock(stamp['started']),finish=clock(stamp['finished']),
                 free_gib=[round(stamp[k]/2**30,2) for k in ('free','free_after')],
                 installed=window['installed'],windows=rev,image=window['device']['image'],archive=window['archive'],
                 model_identity=window['model'],records=list(batches.values()),closed=window.get('closed',{}),
@@ -92,7 +96,18 @@ def main():
             '原生窗口没有启用额外测量，不从 top-5 推断完整 logits 一致。','',
             '旧 CFE 第 21 行 [首错与状态复核](r6-drift.json) 保留 OFF_TOKEN_DRIFT。两 rank 原址字节与派生副本'
             '均恢复，清理后新请求与前六轮一致。原生重验分别通过。第 10 行首窗和旧版仅传错尺度的首错保留为历史结案。','',
-            '## 全库历史开发覆盖','',
+            '## [逐行源码复核](source-review21.md)','',
+            '本表由逐项记录汇总。量化投影使用已测语义，其他行使用各自开发证据，未核实项保留。'
+            '开发版本的四维结果不传给 dev1504。公共准入已变，正式 dcat 和 CFE 需按受影响项分别补测。','',
+            '|模型|开发注入|一致|部分|代理|不足|开发恢复|',
+            '|---|---|---|---|---|---|---|']
+    for d in data[:2]:
+        counts=d['review21']['counts']
+        check(sum(counts.values())==41,'SOURCE_REVIEW')
+        lines.append('|['+MODELS[d['model']]+']('+d['model']+'-41.md)|'+str(d['historical']['injected'])+'|'+
+                     '|'.join(str(counts[k]) for k in ('原机理一致','部分机理一致','效果代理','证据不足'))+'|'+
+                     str(d['historical']['recovered'])+'|')
+    lines+=['','## 全库历史开发覆盖（保留旧判定，不代表本次复核）','',
             '|模型|验证注入 / 41|原机理|部分|代理|不足|回答变化|小样 token 变化|恢复|',
             '|---|---|---|---|---|---|---|---|---|']
     for d in data[:2]:
