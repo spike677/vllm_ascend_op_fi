@@ -26,9 +26,31 @@ def elf(path):
 
 
 def relevant(path):
-    return re.fullmatch(r'(?:vllm_ascend_C|_C|libvllm_ascend_kernels|lib(?:cust_opapi|torch_npu|opapi|ascendcl|hccl))'
+    return re.fullmatch(r'(?:vllm_ascend_C|_C|libvllm_ascend_kernels|lib(?:cust_opapi|torch_npu|opapi|ascendcl|hccl)'
+                        r'|inplace_partial_rotary_mul|partial_rotary_mul_quant|lightning_indexer'
+                        r'|npu_sparse_flash_mla|npu_rms_norm|scatter_cache_sk)'
                         r'(?:\.cpython-\d+[-a-zA-Z0-9_]*)?\.so(?:\.\d+)*',path.name) and (
                not path.name.startswith('_C.') or 'torch_npu' in path.parts)
+
+
+def logged_sources(log):
+    # Link to logged JIT inputs only. Never infer that a loaded op was dispatched.
+    result={}
+    for stem,group in [('inplace_partial_rotary_mul','posembedding'),
+                       ('partial_rotary_mul_quant','posembedding'),('lightning_indexer','attention')]:
+        path=Path('/usr/local/Ascend/ascend-toolkit/latest/python/site-packages/cann_ops_transformer/csrc')
+        source=path/group/(stem+'.cpp')
+        compile_lines=[s for s in log.splitlines() if ' -c '+str(source)+' -o '+stem+'.o' in s]
+        link=[s for s in log.splitlines() if ' '+stem+'.o -shared ' in s and s.rstrip().endswith(' -o '+stem+'.so')]
+        if not compile_lines or not link:
+            continue
+        target=source.resolve(strict=True)
+        if not target.is_relative_to('/usr/local/Ascend') or not target.is_file():
+            raise RuntimeError('UNRECOGNIZED_SOURCE')
+        result[stem]=dict(input=str(source),resolved=str(target),source=digest(target),
+                          compile_lines=[hashlib.sha256(s.encode()).hexdigest() for s in compile_lines],
+                          link_lines=[hashlib.sha256(s.encode()).hexdigest() for s in link])
+    return result
 
 
 def mapped():
@@ -62,7 +84,8 @@ def mapped():
         ranks.append(dict(rank=rank,pid=pid,libraries=sorted(seen)))
     build=json.loads(Path('/trial/build.json').read_bytes())
     print('MAPPED24 '+json.dumps(dict(image=json.loads((folder/'begin.json').read_bytes())['image'],
-        level='S2',libraries=files,ranks=ranks,wheel=build['sha256'],scope='worker mappings only',
+        level='S2',libraries=files,ranks=ranks,wheel=build['sha256'],jit=logged_sources(log),
+        scope='worker mappings and logged JIT inputs only',
         source_binary_equivalence_proven=False,actual_operator_execution=False,qualification_granted=False)))
 
 

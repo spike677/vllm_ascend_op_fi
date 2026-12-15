@@ -1,0 +1,92 @@
+{
+  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+  "group": {
+    "archive": "9f28710a22e884189e037bdee231e8b50aa0be292988e289056aa49c89e6d150",
+    "deployment": {
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": {
+        "sha256": "46efe85a2150cf471cabdb28fcaac4d3bde4747f91cfa0e264b54615ccea704f",
+        "version": "0.5.0.dev2026121508"
+      },
+      "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c"
+    },
+    "deployment_sha256": "0b5e9e841fd483f50ab8bfd13ef6792cec46f776b82188b8bcad9917af72d77f",
+    "group_sha256": "607230c091f3db07819fa58edc9e7c6bccefb8ccded3679af1da15c87e54cb6e",
+    "ranks": [
+      0,
+      1
+    ]
+  },
+  "measures_enabled": false,
+  "parsed": {
+    "architectures": [
+      "Qwen4MoeForConditionalGeneration"
+    ],
+    "outer": "qwen4_exp",
+    "parser": "Qwen4ExpConfig",
+    "role": "qkv",
+    "source": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+    "text": "qwen4_exp_text",
+    "text_parser": "Qwen4ExpTextConfig"
+  },
+  "profile": {
+    "model": "q4",
+    "operation": "roles"
+  },
+  "qualification_granted": false,
+  "real_elf": false,
+  "reverted_to_read_only": true,
+  "revoked_before_clean": {
+    "sha256": "b2d09aa9b19242cc4d6fd6db42efe7d24d5102237abaeea0019afc7b26b12906",
+    "variant": "rope.position_clip"
+  },
+  "route_count": 11,
+  "sha256": {
+    "attempt-0/after-revoke": "1b636191f67e26279f14bfda631c6ab63ff6f5a9ff3313f3ad2bd7e04aa399e1",
+    "identity": "643df900701e714c5e5905c41d667442a3781e019a9b09d7d370a23455d554ee",
+    "initial": "6c70187c3c2a6da384df7e8865ba1067219c4e984b05ee0d12a1ace3d70717b5",
+    "read-only": "1b636191f67e26279f14bfda631c6ab63ff6f5a9ff3313f3ad2bd7e04aa399e1",
+    "release": "d0cb466ae5c39b1ec70ad7b03022feccc6a1981b28ff55b1e0c7492b77d360b8",
+    "scoped-trial": "f228c04a73b657e2cb4276b750562ab3b7f9e5f649d185bb445ac041da6f7ea6"
+  },
+  "targets": [
+    "b3.row18.norm_output",
+    "b3.row22.position_row_swap",
+    "b3.row30.norm_variance_over",
+    "b3.row30.norm_variance_under",
+    "b3.row6.position_clip"
+  ],
+  "unavailable": {},
+  "verified_routes": 11
+}

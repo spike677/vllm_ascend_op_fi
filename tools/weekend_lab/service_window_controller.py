@@ -122,6 +122,21 @@ def launch():
                         trial.infer(f'paired-{step:02d}-{phase}', trial.SAMPLE['prompt'][:3], 4)
                     trial.infer(f'array-{step:02d}', trial.SAMPLE['prompt'], 4)
                 check(control_absent(True), 'UNEXPECTED_SOCKET')
+            protocol=Path('/trial/role-control.json')
+            if protocol.is_file():
+                # No plugin. Use separate cache namespaces instead of resets at the
+                # two boundaries. Verify actual cached tokens in each raw response.
+                cfg=json.loads(protocol.read_bytes())
+                check(not trial.V41 and not sequence and cfg['pairs']==6,'ROLE_CONTROL')
+                waves=cfg['waves']
+                for n in range(cfg['pairs']):
+                    prefix=f'paired-long-{n:02d}-'
+                    trial.infer(prefix+'base',waves[-1],control_salt=prefix+'base' if n else None)
+                    for i,batch in enumerate(waves):
+                        trial.infer(prefix+f'work-{i}',batch,control_salt=prefix+'work')
+                    trial.infer(prefix+'restored',waves[-1],control_salt=prefix+'restored')
+                trial.infer('paired-long-warm',waves[-1],control_salt=prefix+'restored')
+                check(control_absent(True),'UNEXPECTED_SOCKET')
             activate(EVIDENCE/'completed.json',dict(plain=True,argv=launcher,qualification_granted=False))
             cause='plain'
             return

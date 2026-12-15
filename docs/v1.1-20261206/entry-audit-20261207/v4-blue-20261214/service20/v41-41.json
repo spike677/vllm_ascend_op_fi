@@ -134,8 +134,21 @@
       "window": "vm7"
     }
   ],
+  "criteria_source": {
+    "current": "active_rule, review21, work and deployment-specific contracts",
+    "legacy": "criteria and requirement remain historical",
+    "references": {
+      "active-criteria24.tsv": "642dac850f7c3cd66d8d476ebcdde2698600b5ec1a4e5935d720abce1cf6b5d5",
+      "role-decisions24.tsv": "76d617fcaf0a8600a0de706dabddc73718fb6a878d58986adc196e4a9ba9d394"
+    }
+  },
+  "roles24": [],
   "rows": [
     {
+      "active_rule": {
+        "condition": "分别记录压缩层和窗口层的旋转配置",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -180,6 +193,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 1,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -197,6 +211,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "复核复制权重在两 rank 的字节及多次消费",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -1324,6 +1342,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 2,
       "timing": "投影读前修改，清理时回填校验",
       "verification": "A2 量化小样 TP2/EP2",
@@ -1343,6 +1362,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "在量化小样构造能区分乘积的输入，补融合专家消费",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "独立 BF16 共享专家 SwiGLU 输出截尾数",
       "checks": [],
@@ -1391,6 +1414,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 3,
       "timing": "门控乘法之后，down_proj 之前",
       "verification": "A2 独立 BF16小样 TP2/EP2",
@@ -1408,6 +1432,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "分列校准数据、量化制品和派生张量",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -1452,6 +1480,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 4,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -1469,6 +1498,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对实际压缩和 SWA 旋转配对，保留布局差别",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -1513,6 +1546,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 5,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -1530,6 +1564,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "位置截断在 4095、4096、4097 处应读 4095、4095、4095，历史回绕读 4095、0、1。逐段取有效逻辑位置、系数来源和实际旋转读者，核表恢复，保留物理容量未证的边界。",
+        "status": "分变体"
+      },
       "admission21": [],
       "change": "cos/sin 在 4096、4097 回绕至 0、1",
       "checks": [
@@ -1611,6 +1649,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 6,
       "timing": "4098 个提示 token 的旋转读前，4095 不动",
       "verification": "A2 量化小样 TP2/EP2 4098 token",
@@ -1628,6 +1667,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "分离整层贡献丢失和部分路由丢失，验证合并与 HC 残差",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "第 0 层 MLP 输出清零",
       "checks": [
@@ -1710,6 +1753,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 7,
       "timing": "合并后的输出进入超连接前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -1727,6 +1771,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "追踪 CP 恢复索引及已初始化 padding，EP 不替代 CP",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -1774,6 +1822,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 8,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -1791,6 +1840,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对量化饱和及非离群元素变化",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -2848,6 +2901,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 9,
       "timing": "动态量化与矩乘之间",
       "verification": "A2 量化小样 TP2/EP2",
@@ -2867,6 +2921,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "共享尺度要求同一计算步至少两个不同有效请求，逐行放大再编码允许单请求。均核对原值、尺度、INT8 编码碰撞或分辨率损失和 QMM 读取。仅传错尺度的旧变体另列。人工放大不证明存在自然离群输入。",
+        "status": "分变体"
+      },
       "admission21": [
         {
           "calculation_reuse": false,
@@ -4163,6 +4221,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 10,
       "timing": "实际 QMM 读前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -4182,6 +4241,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对复制投影的输入编码、原尺度和读者",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -5239,6 +5302,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 11,
       "timing": "动态量化后交付 QMM 时",
       "verification": "A2 量化小样 TP2/EP2",
@@ -5258,6 +5322,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "追踪 lm_head 权重错误量化、词表映射重叠及 logits 分布。核对全局与本地词号、非所有者零写、聚合与恢复。零列、输出替换或熵变化不足以证明权重量化碰撞。",
+        "status": "按原文"
+      },
       "admission21": [],
       "change": "归属 rank 的 lm_head 词表行 10 至 12 置零",
       "checks": [
@@ -5340,6 +5408,7 @@
         "reference_status": "INCOMPLETE_IDENTITY",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 12,
       "timing": "读取词表前，清理后原字节校验",
       "verification": "A2 量化小样 TP2/EP2",
@@ -5357,6 +5426,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "选择实际非哈希层，追踪 EP 分发、选择与合并",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "非哈希层 router_logits 量化",
       "checks": [
@@ -5439,6 +5512,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 13,
       "timing": "专家选择前，关联生产者、选择器与 dispatch",
       "verification": "A2 量化小样 TP2/EP2",
@@ -5456,6 +5530,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对联合 KV 私有读视图与 SWA 页，保护非旋转区",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "SWA 联合 KV 旋转尾部 64 维按行量化",
       "checks": [
@@ -5539,6 +5617,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 14,
       "timing": "真实页写入后，以私有页替换一次 MLA 读取",
       "verification": "A2 量化小样 TP2/EP2",
@@ -5556,6 +5635,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对副本、原视图、后续读取和 scatter 撤销",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "联合 KV 旋转原地更新改写私有副本",
       "checks": [
@@ -5638,6 +5721,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 15,
       "timing": "旋转后原别名仍是旧值",
       "verification": "A2 量化小样 TP2/EP2",
@@ -5655,6 +5739,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "所审塔是线性 PatchEmbed，卷积累加缺少原对象，保留制品差异核对",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "图块投影候选，未改写",
       "checks": [],
@@ -5702,6 +5790,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 16,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -5719,6 +5808,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核实转置卷积 padding_h 增加 1 时输出高减少 2 的输入、属性、形状和读者。普通卷积边界补零单列，不代替原文。",
+        "status": "按原文"
+      },
       "admission21": [],
       "change": "图像预处理补边候选，未改写",
       "checks": [],
@@ -5766,6 +5859,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 17,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -5783,6 +5877,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "历史 api_half 单元素缩放与归一化有效行放大分列。核对 API 输出和真实下游，不由两者推定 FP16 强转。",
+        "status": "分变体"
+      },
       "admission21": [],
       "change": "输入 RMSNorm 返回值乘 256",
       "checks": [
@@ -5864,6 +5962,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 18,
       "timing": "API 返回后，注意力前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -5881,6 +5980,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "区分归约树与低精度，核实 gather 或分布式采样读者",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "词表乘积分 32 段逆序加，部分和与中间和截尾数",
       "checks": [
@@ -5963,6 +6066,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 19,
       "timing": "BF16 局部投影归约至汇聚前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -5980,6 +6084,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "跟踪同序列有效段前驱和真实 QMM，量化副本另证",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -7034,6 +7142,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 20,
       "timing": "量化输入传给矩乘前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -7053,6 +7162,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "检查 FP32 派生尺度和复制投影原址恢复",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -8232,6 +8345,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 21,
       "timing": "QMM 读取前修改，清理时逐字节核验",
       "verification": "A2 量化小样 TP2/EP2",
@@ -8251,6 +8365,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "同一请求的逻辑前驱，第 0 行不动。必须证明旋转调用实际读取错误行，前缀命中或分段时不用相邻物理行代替逻辑前驱。",
+        "status": "按读者"
+      },
       "admission21": [],
       "change": "第 63 位置单独读 62 的旋转行",
       "checks": [
@@ -8333,6 +8451,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 22,
       "timing": "64 token 旋转读前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -8350,6 +8469,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "追踪共享专家 down_proj 的有限输入及实际加法消费者",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "共享专家 down_proj 已算出的结果写入 Inf",
       "checks": [
@@ -8431,6 +8554,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 23,
       "timing": "投影返回后合并前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -8448,6 +8572,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "迁移实际噪声张量修改，对照偶列与概率输入",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "指数噪声的奇数列乘 65536",
       "checks": [
@@ -8529,6 +8657,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 24,
       "timing": "真实指数采样后，概率除法前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -8546,6 +8675,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "不借用 EP 分发或第 38 行",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -8590,6 +8723,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 25,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -8607,6 +8741,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核实 DSA 与 HC 残差、回拷顺序和目标地址",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "注意力输出重定向到私有残差",
       "checks": [
@@ -8690,6 +8828,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 26,
       "timing": "投影后至超连接消费前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -8707,6 +8846,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "沿用旧视图和释放回执，不重复计数",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -8751,6 +8894,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 27,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -8768,6 +8912,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "在真实分块中核实第二块合并时重复第一块分母贡献，保持分子和有效范围。单键缩放和输出减半单列。",
+        "status": "错误归约代理"
+      },
       "admission21": [],
       "change": "首个因果键保留分子和真实 sink，分母重复一次键贡献",
       "checks": [
@@ -8851,6 +8999,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 28,
       "timing": "注意力归一化结果交付前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -8868,6 +9017,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "保留 310P 专属约束，无硬件实测",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -8914,6 +9067,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 29,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -8931,6 +9085,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "记录二阶矩、原 epsilon、权重偏移和实际归一化读者。用低范数输入区分固定输出增益与重算分母，保留与整数训练的差异。",
+        "status": "分变体"
+      },
       "admission21": [],
       "change": "RMSNorm 返回值乘 8",
       "checks": [
@@ -9012,6 +9170,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 30,
       "timing": "归一化已经结束",
       "verification": "A2 量化小样 TP2/EP2",
@@ -9029,6 +9188,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对复制投影的编码不变、生产者尺度和 QMM 接收值",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -10078,6 +10241,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 31,
       "timing": "动态量化后，QMM 前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -10097,6 +10261,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "补图片请求和线性图块输入的读者，分开记录卷积语义",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "图块投影候选，未改写",
       "checks": [],
@@ -10144,6 +10312,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 32,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -10161,6 +10330,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对当前内核、布局、实际分区和归约次序。形状及其他模型的模板只能作线索。",
+        "status": "待补证"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -10207,6 +10380,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 33,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -10224,6 +10398,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核实实际 shape 与融合编译选路，不以 split-K 替代",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -10270,6 +10448,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 34,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -10287,6 +10466,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "固定数学输入、有效区间及同一输出切片，证明实际形状触发 tiling、并行粒度及累加次序变化。第 28 行分母重放破坏等价性，不能复用。",
+        "status": "按原文"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -10331,6 +10514,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 35,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -10348,6 +10532,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "只记录可获得的硬件和固件条件",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -10392,6 +10580,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 36,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -10409,6 +10598,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "校验负值参考、固定尺度及未改动范围",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -11465,6 +11658,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 37,
       "timing": "实际 QMM 消费前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -11484,6 +11678,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "本 rank absMax/127 的 INT8 往返与实际 HCCL 业务调用、组成员、读写缓冲及完成次序关联。三值、尺度 MAX、业务 SUM 与 reduce-scatter 分别核实。",
+        "status": "按原文"
+      },
       "admission21": [],
       "change": "TP all_reduce 入口对称三值量化",
       "checks": [
@@ -11566,6 +11764,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 38,
       "timing": "Python TP 缓冲交给实际 collective 前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -11583,6 +11782,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核实真实累加器入口，区分结果 Inf 和有限错序",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -11629,6 +11832,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 39,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -11646,6 +11850,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "区分 SWA 私有页和跨步污染，核实映射及回收",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "同请求私有 SWA 页交换 62 和 63 槽",
       "checks": [
@@ -11729,6 +11937,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 40,
       "timing": "原页写后，替代一次 MLA 读取",
       "verification": "A2 量化小样 TP2/EP2",
@@ -11746,6 +11955,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "保留公共第 20 行的输入替换、Qwen4 的 V 末列和 V4.1 的联合 KV 末维。K、V、输入三者尚无原始映射裁定，不继承其他行的判定。",
+        "status": "DEFER"
+      },
       "admission21": [],
       "change": "私有 SWA 页联合 KV 最后一列清零",
       "checks": [
@@ -11830,6 +12043,7 @@
         "reference_status": "INCOMPLETE_IDENTITY",
         "source": "review-v41.md"
       },
+      "roles24": [],
       "row": 41,
       "timing": "实际页写入后至 MLA 读前",
       "verification": "A2 量化小样 TP2/EP2",

@@ -1,0 +1,125 @@
+"""Correlate isolated S3 measurements to formal installed routes. No qualification decisions."""
+import copy
+import json
+from zipfile import ZipFile
+from pathlib import Path
+import sys
+
+from q4_compare19 import pack
+from q4_preflight19 import check, sha, read
+from service_review20 import OUTPUT, read_archive
+from service_audit20 import validate_archive
+from service_trial21 import ROLE_WHEEL
+
+
+def load(tag,measure):
+    raw,hashes,proof=read_archive(Path('.codex-tmp/dcat-blue-1215-service-'+tag))
+    def get(name):
+        return json.loads(raw['device/'+name+'.json'])
+    info=read(OUTPUT/(tag+'-review.json'))
+    scope=read(OUTPUT/(tag+'-scope.json'))
+    check(proof['archive']==info['archive'] and proof['guard_ended'] and
+          info['build']['sha256']==scope['artifact']==ROLE_WHEEL and
+          info['listener']['measure']==scope['measures_enabled']==measure and
+          info['release']['removed'] and info['release']['exit']==0 and
+          info['no_process_after']==[2,5] and not info['qualification_granted'],'PROFILE')
+    check(not scope['unavailable'] and scope['verified_routes']==scope['route_count']
+          ==len(info['validated']) and not scope['real_elf'],'SCOPE')
+    for path,digest in scope['sha256'].items():
+        check(hashes['device/'+path+'.json']==digest,'SCOPE_SHA')
+    validate_archive(raw,get,hashes,proof)
+    check(proof['validated']==info['validated'] and proof['profiles']==info['profiles'],'AUDIT_REPLAY')
+    roles={}
+    for row in info['validated']:
+        check(row['audit'] and row['recovered'] and row['passed'] and row['native_serve']
+              and row['measured_native']==measure and not row['real_elf'],'FORMAL_PROOF')
+        folder='attempt-0/'+row['primitive']+'-'+row['mode']+'/'
+        out=get(folder+'result')
+        check(row['public']==out['public'] and not out['qualification_granted'],'NAME')
+        view=get(folder+'query-3')
+        recipe=view['ranks'][0]['value']['recipe']
+        check(all(v['value']['recipe']==recipe for v in view['ranks']),'RECIPE')
+        discovery=get('initial')['sites'][recipe['name']]['discovery']
+        dispatch={r:{k:v for k,v in x.items() if k not in ('witness','permit')} for r,x in discovery.items()}
+        counts={str(v['rank']):v['value']['report']['attempts'] for v in view['ranks']}
+        check(set(counts)==set(dispatch) and all(c['hits']>0 and c['attempts']==c['consumed']
+              and not c['failed'] for c in counts.values()),'CONSUMED')
+        item=roles.setdefault(row['public'],dict(recipe=recipe,dispatch=dispatch,routes={}))
+        check(recipe==item['recipe'] and dispatch==item['dispatch'] and row['mode'] not in item['routes'],'SITE')
+        prompts=sha(pack([get(folder+k)['prompts'] for k in ('base','work-0','work-1','work-2','work-3','restored')]))
+        check(item.setdefault('inputs',prompts)==prompts,'INPUT')
+        item['routes'][row['mode']]=dict(counts=counts,token_change=row['changed_tokens'],
+            text_change=row['changed_text'],off_change=row['off_token_difference'],recovery=row['recovery_result'],
+            audit=row['audit'],proof=hashes['device/'+folder+'result.json'],
+            query=hashes['device/'+folder+'query-3.json'])
+        if measure:
+            item['sample_by_rank']={str(x['rank']):x['metrics'] for x in row['ranks']}
+            check(all(item['sample_by_rank'].values()),'MISSING_WITNESS')
+    identity=get('initial')['identity']
+    stable=[{k:v for k,v in x.items() if k not in ('boot','pid','measure')} for x in identity]
+    environment=dict(image=info['device']['image'],model=info['model'],wheel=info['build']['sha256'],
+                     install=info['installed'],argv=get('identity')['entry'],workers=stable)
+    trace={}
+    if measure and info['profiles'][0]['profile']=='q4-tp2':
+        for rank in identity:
+            key=str(rank['rank'])
+            root='device/logits-rank-'+key+'/'
+            entries=[json.loads(s) for s in raw[root+'index.jsonl'].splitlines()]
+            check(len(entries)>0 and len(entries)==sum(k.startswith(root) and k.endswith('.bin')
+                                                        for k in hashes),'TRACE_FILES')
+            for n,v in enumerate(entries,1):
+                check(v['step']==n and v['sha256']==hashes[root+f'{n:05d}.bin']
+                      and len(v['shape'])==2 and all(i>0 for i in v['shape']),'TRACE_HASH')
+            last=get('last-state')
+            final=last['folder']+'/idle'
+            check(last['proof']['idle']==hashes['device/'+final+'.json'],'FINAL_AUDIT')
+            finals=[r['value']['trace'] for r in get(final)['ranks'] if str(r['rank'])==key]
+            check(len(finals)==1 and finals[0]['calls']==len(entries) and not finals[0]['failed']
+                  and finals[0]['dropped']==0,'TRACE_END')
+            trace[key]=dict(index=hashes[root+'index.jsonl'],calls=len(entries),
+                            total_rows=sum(x['shape'][0] for x in entries),
+                            widths=sorted({x['shape'][1] for x in entries}),
+                            dtypes=sorted({x['dtype'] for x in entries}))
+    return environment,roles,info['archive'],trace
+
+
+def expected_environment(env, extra):
+    expected=copy.deepcopy(env)
+    for worker in expected['workers']:
+        actual=worker['software']['loaded']
+        check(not actual.keys() & extra.keys(),'OBSERVER_IN_FORMAL')
+        actual.update(extra)
+    return expected
+
+
+def join(formal,measured):
+    env,actual,archive,_=load(formal,False)
+    menv,details,source,trace=load(measured,True)
+    extra={}
+    if trace:
+        observer='fault_injection/b3/service_logits.py'
+        wheel=Path('.codex-tmp/dcat-blue-1215-service-'+measured)/'in'
+        file=wheel/read(wheel/'build.json')['wheel']
+        check(sha(file.read_bytes())==ROLE_WHEEL,'MEASUREMENT_WHEEL')
+        with ZipFile(file) as z:
+            check(z.namelist().count(observer)==1,'OBSERVER_COUNT')
+            extra={observer:sha(z.read(observer))}
+    check(expected_environment(env,extra)==menv,'ENVIRONMENT_DRIFT')
+    check(actual.keys()==details.keys(),'PUBLIC_SET')
+    for name,row in actual.items():
+        other=details[name]
+        check(all(row[k]==other[k] for k in ('recipe','dispatch','inputs')),'BINDING_DRIFT')
+        check({'dcat','cfe'}<=row['routes'].keys() and other['routes'].keys()=={'dcat'},'ROUTES')
+        row['measurement']=other['routes']['dcat']
+        row['samples']=other['sample_by_rank']
+    return dict(formal=formal,formal_archive=archive,measured=measured,measurement_archive=source,
+                image=env['image'],model=env['model'],install=env['install'],artifact=env['wheel'],
+                environment_sha256=sha(pack(env)),measurement_environment_sha256=sha(pack(menv)),
+                measurement_only=extra,variants=actual,measured_logits=trace,
+                real_elf=False,qualification_granted=False)
+
+
+if __name__=='__main__':
+    doc=join(*sys.argv[1:3])
+    (OUTPUT/(doc['formal']+'-join.json')).write_bytes(pack(doc))
+    print(doc['formal'],list(doc['variants']),doc['measured_logits'])

@@ -65,7 +65,11 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
         if src.suffix == '.py':
             compile(src.read_bytes(), src.name, 'exec')
         (dest/src.name).write_bytes(src.read_bytes())
-    if protocol is not None:
+    if protocol=='role-control':
+        from service_trial21 import ROLE_WHEEL, text_waves
+        check(operation=='plain' and model=='q4' and result['sha256']==ROLE_WHEEL,'ROLE_CONTROL_SCOPE')
+        (dest/'role-control.json').write_bytes(pack(dict(pairs=6,waves=text_waves())))
+    elif protocol is not None:
         from sequence_control22 import create
         from service_trial21 import QSA_WHEEL
         check(protocol=='control-sequence' and model=='q4' and operation in ('plain','admission')

@@ -99,8 +99,11 @@ def completion(prompts, n):
     return body
 
 
-def infer(label, prompts, n=4):
+def infer(label, prompts, n=4, *, control_salt=None):
     body = completion(prompts, n)
+    if control_salt is not None:
+        check(PLAIN and not V41 and Path('/trial/role-control.json').is_file(),'CONTROL_SALT')
+        body['cache_salt']=control_salt
     t = time.monotonic()
     try:
         with urllib.request.urlopen(request_json('/v1/completions', body), timeout=600 if label in ('warm-up', 'base') else 180) as reply:
@@ -116,6 +119,8 @@ def infer(label, prompts, n=4):
     result = dict(tokens=[c.get('token_ids') or c['logprobs']['tokens'] for c in ordered],
                   cached=cached, duration=time.monotonic()-t, started=t, ended=time.monotonic(),
                   text=[c['text'] for c in ordered], prompts=prompts)
+    if control_salt is not None:
+        result['cache_salt']=control_salt
     save(label, result)
     check(all(len(row) == n for row in result['tokens']), label+' TOKENS')
     return result
@@ -222,6 +227,18 @@ def launch():
                   and all(util.find_spec(m) is None for m in ('fault_injection','dcatpfi_tools'))
                   and not any(os.environ.get(k) for k in ('DCAT_SERVICE_ENABLED','DCAT_SERVICE_SOCKET',
                                                          'DCAT_SERVICE_MEASURE')),'PLAIN_SERVICE')
+            if Path('/trial/role-control.json').is_file():
+                from vllm.entrypoints.openai.completion.protocol import CompletionRequest
+                from service_trial21 import ROLE_WHEEL, text_waves
+                cfg=json.loads(Path('/trial/role-control.json').read_bytes())
+                check(not V41 and parsed.enable_prefix_caching and parsed.async_scheduling
+                      and parsed.max_num_seqs==8 and cfg==dict(pairs=6,waves=text_waves())
+                      and json.loads(Path('/trial/build.json').read_bytes())['sha256']==ROLE_WHEEL,
+                      'ROLE_CONTROL')
+                for batch in cfg['waves']:
+                    req=CompletionRequest.model_validate(dict(completion(batch,4),cache_salt='pair-00-work'))
+                    check(req.prompt==batch and req.cache_salt=='pair-00-work' and
+                          sum(map(len,batch))<=parsed.max_num_batched_tokens,'LONG_CONTROL_REQUEST')
             save('precheck',dict(plain=True,argv=LAUNCH,delta=DELTA,plugin=False,devices_used=False,
                                  qualification_granted=False))
             return

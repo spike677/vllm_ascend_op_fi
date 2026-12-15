@@ -8,26 +8,29 @@
     "vm1",
     "vme1",
     "qread2",
-    "vt8"
+    "vt8",
+    "vte8",
+    "vl8",
+    "vle8"
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
   "current_window": {
-    "name": "qt8",
+    "name": "qtplain8",
     "manual": true,
-    "scope": "dev1508 Qwen4 A2 真实权重 TP2，归一化和位置 4 行 5 变体的独立试验。原生入口、CFE 双路和重开，按实际可用角色绑定",
+    "scope": "dev1508 Qwen4 A2 真实权重 TP2，无插件无注入，按原容量、异步、前缀开启的短题和 4098+64+64 同批对照",
     "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
-    "guard": 1797339399.561538
+    "guard": 1797341231.1072652
   },
   "last_window": {
-    "name": "vml7b",
+    "name": "qte8",
     "manual": true,
-    "scope": "dev1507 原制品、相同输入重试 V4.1 容量 8 带载，首窗因端口冲突未启动容器",
-    "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
-    "guard": 1797338402.760664,
-    "archive": "3e1e10876ec468f8b556ce3e488b6a97d4a6d8fb1167a60c2aa3a958f39f8b46",
+    "scope": "dev1508 Qwen4 A2 真实权重 TP2，归一化与位置 5 变体独立测量及映射、恢复复核",
+    "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+    "guard": 1797340382.897239,
+    "archive": "70f2a25f1f90d4365387eb59402021c840baeab56f08eae6e7bac176e8e1d3c2",
     "release": {
-      "elapsed": 255.6759367219638,
+      "elapsed": 640.2446955849882,
       "exit": 0,
       "reason": "completed",
       "removed": true
@@ -39,16 +42,33 @@
     ],
     "injection": true,
     "capacity": 8,
-    "representatives": 3,
-    "under_load": true,
-    "actual_maxima": [
-      1,
-      2,
-      8
+    "role_checks_passed": 5,
+    "variants": 5,
+    "rows": [
+      18,
+      30,
+      6,
+      22
     ],
-    "cache": false,
-    "async_scheduling": false,
-    "restored": 9
+    "prefix": true,
+    "async_scheduling": true,
+    "restored": 5,
+    "off_token_difference": 0,
+    "measurement": true,
+    "observed_clip": [
+      [
+        4095,
+        4095
+      ],
+      [
+        4096,
+        4095
+      ],
+      [
+        4097,
+        4095
+      ]
+    ]
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -442,6 +462,71 @@
         5
       ],
       "release": null
+    },
+    {
+      "name": "vml7b",
+      "manual": true,
+      "scope": "dev1507 原制品、相同输入重试 V4.1 容量 8 带载，首窗因端口冲突未启动容器",
+      "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+      "guard": 1797338402.760664,
+      "archive": "3e1e10876ec468f8b556ce3e488b6a97d4a6d8fb1167a60c2aa3a958f39f8b46",
+      "release": {
+        "elapsed": 255.6759367219638,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true,
+      "capacity": 8,
+      "representatives": 3,
+      "under_load": true,
+      "actual_maxima": [
+        1,
+        2,
+        8
+      ],
+      "cache": false,
+      "async_scheduling": false,
+      "restored": 9
+    },
+    {
+      "name": "qt8",
+      "manual": true,
+      "scope": "dev1508 Qwen4 A2 真实权重 TP2，归一化和位置 4 行 5 变体的独立试验。原生入口、CFE 双路和重开，按实际可用角色绑定",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "guard": 1797339399.561538,
+      "archive": "9f28710a22e884189e037bdee231e8b50aa0be292988e289056aa49c89e6d150",
+      "release": {
+        "elapsed": 736.3567521380028,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true,
+      "capacity": 8,
+      "role_checks_passed": 11,
+      "variants": 5,
+      "rows": [
+        18,
+        30,
+        6,
+        22
+      ],
+      "prefix": true,
+      "async_scheduling": true,
+      "restored": 11,
+      "off_token_difference": 5,
+      "investigate": "9 个短题检查点有 3 次差异。第 6 行两次清理后 4098 token 长题均一致，两条 64 token 短题各有差异，补无扩展同批对照。"
     }
   ],
   "preflight_refusals": [
@@ -512,6 +597,51 @@
       "profile": {
         "model": "v41",
         "operation": "roles"
+      },
+      "auto_start": false
+    },
+    "qte8": {
+      "inputs": "eb69c5266c58eb14356738550df5b5100ebacdb49d631f3a0c06fca4eff094b5",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "profile": {
+        "model": "q4",
+        "operation": "roles-measure"
+      },
+      "auto_start": false
+    },
+    "qtplain8": {
+      "inputs": "e33ad174559f2d5e99b8c588da45695b39169ac39bc60efed8a14f5fc06d0802",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "profile": {
+        "model": "q4",
+        "operation": "plain"
+      },
+      "auto_start": false
+    },
+    "vte8": {
+      "inputs": "36538a2b99b491357d4978c7291a86fce5c6d61eade7a05959810ad213cc4080",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "profile": {
+        "model": "v41",
+        "operation": "roles-measure"
+      },
+      "auto_start": false
+    },
+    "vl8": {
+      "inputs": "1654c63d8a4e4f540cca294720a7251aab33342d28cf3d6fa33daa310dd57c33",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "profile": {
+        "model": "v41",
+        "operation": "roles-long"
+      },
+      "auto_start": false
+    },
+    "vle8": {
+      "inputs": "b52ea5850303d37832898086e7e214b6a1ee1e670c42f761a8cfc21e244d733c",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "profile": {
+        "model": "v41",
+        "operation": "roles-long-measure"
       },
       "auto_start": false
     }

@@ -183,10 +183,12 @@ def main(folder,previous):
     from join_admission21 import attach
     from impact22 import add_review
     import join_contract22
+    import role_export24
     for model in ('q4','v41'):
         attach(model)
         add_review(model)
         join_contract22.attach(model)
+        role_export24.attach(model)
 
 
 if __name__=='__main__':

@@ -99,8 +99,72 @@
       "window": "qad7"
     }
   ],
+  "criteria_source": {
+    "current": "active_rule, review21, work and deployment-specific contracts",
+    "legacy": "criteria and requirement remain historical",
+    "references": {
+      "active-criteria24.tsv": "642dac850f7c3cd66d8d476ebcdde2698600b5ec1a4e5935d720abce1cf6b5d5",
+      "role-decisions24.tsv": "76d617fcaf0a8600a0de706dabddc73718fb6a878d58986adc196e4a9ba9d394"
+    }
+  },
+  "roles24": [
+    {
+      "archive": "9f28710a22e884189e037bdee231e8b50aa0be292988e289056aa49c89e6d150",
+      "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "configuration": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "46efe85a2150cf471cabdb28fcaac4d3bde4747f91cfa0e264b54615ccea704f",
+          "version": "0.5.0.dev2026121508"
+        },
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c"
+      },
+      "deployment": "0b5e9e841fd483f50ab8bfd13ef6792cec46f776b82188b8bcad9917af72d77f",
+      "formal": "qt8",
+      "measured": "qte8",
+      "measurement_archive": "70f2a25f1f90d4365387eb59402021c840baeab56f08eae6e7bac176e8e1d3c2",
+      "qualification_granted": false,
+      "sha256": "89e4b855f3d6dee18ccdd82bb981a8d010c045e0afcd5f213de251b25c7bcb56",
+      "source": "qt8-join.json"
+    }
+  ],
   "rows": [
     {
+      "active_rule": {
+        "condition": "保留 rope_scaling 和旋转频率配置对照",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -145,6 +209,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 1,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -162,6 +227,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "复核 NZ 字节扰动与错误重编码的差别，跟踪分片和派生读取",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -1623,6 +1692,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 2,
       "timing": "首次读取前写入，跨步保持",
       "verification": "A2 真实权重 TP2",
@@ -1644,6 +1714,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "迁移共享专家 SwiGLU，保持另半区不变",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "共享专家 gate 半区 BF16 尾数截至 0 位",
       "checks": [
@@ -1724,6 +1798,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 3,
       "timing": "SwiGLU 激活与乘法前，up 半区不动",
       "verification": "A2 真实权重 TP2",
@@ -1741,6 +1816,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "保留校准集和转换参数，离线核对成对权重",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -1785,6 +1864,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 4,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -1802,6 +1882,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对实际 MRoPE 布局和旋转选路",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -1846,6 +1930,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 5,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -1863,6 +1948,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "位置截断在 4095、4096、4097 处应读 4095、4095、4095，历史回绕读 4095、0、1。逐段取有效逻辑位置、系数来源和实际旋转读者，核表恢复，保留物理容量未证的边界。",
+        "status": "分变体"
+      },
       "admission21": [],
       "change": "4096 起回绕读取 cos/sin 行",
       "checks": [
@@ -1943,6 +2032,106 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [
+        {
+          "adapter": "rotary.1",
+          "counterexample": "将两行读成 0 和 1 是回绕。仅一行越界、首个正确行缺失或只见请求长度都不能证明本契约。",
+          "deployment": "0b5e9e841fd483f50ab8bfd13ef6792cec46f776b82188b8bcad9917af72d77f",
+          "field_validated": false,
+          "finding": "第 3 层按绝对位置截断索引，4095 读原行，4096 和 4097 均读 4095，两 rank 保留的 1-multi 和 2-multi 边界样本各改变两行。只证实截断关系，缺历史容量不足根因。",
+          "formal": "qt8",
+          "gain": "4096",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 21,
+                "consumed": 21,
+                "failed": 0,
+                "hits": 16,
+                "skips": 5
+              },
+              "1": {
+                "attempts": 21,
+                "consumed": 21,
+                "failed": 0,
+                "hits": 16,
+                "skips": 5
+              }
+            },
+            "off_change": false,
+            "proof": "aaff765c94f4da7655e61c82436f1ab8bfc5ccb04a09f8465f3482cf8fec8119",
+            "query": "360b5fb0a686c2f77781f93f45b87c7c6fcaec4321b1016204626eb5bf2c47d4",
+            "recovery": "state_verified",
+            "text_change": true,
+            "token_change": true
+          },
+          "model": "q4",
+          "public": "rope.position_clip",
+          "qualification_granted": false,
+          "reader": "_forward_prepared",
+          "role": "rotary",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 21,
+                  "consumed": 21,
+                  "failed": 0,
+                  "hits": 16,
+                  "skips": 5
+                },
+                "1": {
+                  "attempts": 21,
+                  "consumed": 21,
+                  "failed": 0,
+                  "hits": 16,
+                  "skips": 5
+                }
+              },
+              "off_change": true,
+              "proof": "cd72d07a55f048130235d3b0bd73dbcba5a28a65f9e0d303583641b8afd7e19b",
+              "query": "8f28e7221d34bab27b7a2c7f913f8bf35390614da2dbe354e2dfd019f4b1713e",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 22,
+                  "consumed": 22,
+                  "failed": 0,
+                  "hits": 16,
+                  "skips": 6
+                },
+                "1": {
+                  "attempts": 22,
+                  "consumed": 22,
+                  "failed": 0,
+                  "hits": 16,
+                  "skips": 6
+                }
+              },
+              "off_change": true,
+              "proof": "17d306aea75baa5376b44fb97f671efd1e6422d3c978d2865b2f883269d2bb81",
+              "query": "cc70aead5b073af3f00c91955c4739945016d38bd556e8975ae01d3d72d3e6f6",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            }
+          },
+          "row": "6",
+          "site": "language_model.model.layers.3.self_attn.rotary_emb",
+          "source": "qt8-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 6,
       "timing": "旋转前，4095 保持，4096/4097 读 0/1",
       "verification": "A2 真实权重 TP2 5063 token",
@@ -1960,6 +2149,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对单专家超额部分，保留未超额行及合并结果",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "第 3 层已合并 MLP 的 prefill 输出清零",
       "checks": [
@@ -2041,6 +2234,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 7,
       "timing": "进入第 4 层残差前",
       "verification": "A2 真实权重 TP2",
@@ -2058,6 +2252,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "补 PCP 路径和 CPU 真实索引映射，当前 PCP=1 无恢复调用",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -2106,6 +2304,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 8,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -2123,6 +2322,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "保留缩尺度和饱和回执，核实离群来源",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -3458,6 +3661,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 9,
       "timing": "动态量化后，QMM 前",
       "verification": "A2 真实权重 TP2",
@@ -3479,6 +3683,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "共享尺度要求同一计算步至少两个不同有效请求，逐行放大再编码允许单请求。均核对原值、尺度、INT8 编码碰撞或分辨率损失和 QMM 读取。仅传错尺度的旧变体另列。人工放大不证明存在自然离群输入。",
+        "status": "分变体"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -6817,6 +7025,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 10,
       "timing": "按真实子批在量化与 QMM 间更换码值和尺度",
       "verification": "A2 真实权重 TP2 B8",
@@ -6839,6 +7048,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "复核原尺度传递与激活重量化不变量",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -8169,6 +8382,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 11,
       "timing": "动态量化结果交付前",
       "verification": "A2 真实权重 TP2",
@@ -8190,6 +8404,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "追踪 lm_head 权重错误量化、词表映射重叠及 logits 分布。核对全局与本地词号、非所有者零写、聚合与恢复。零列、输出替换或熵变化不足以证明权重量化碰撞。",
+        "status": "按原文"
+      },
       "admission21": [],
       "change": "首个基线 token 对应的 lm_head 本地权重行清零",
       "checks": [
@@ -8271,6 +8489,7 @@
         "reference_status": "INCOMPLETE_IDENTITY",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 12,
       "timing": "词表投影前，仅归属 rank 改写",
       "verification": "A2 真实权重 TP2",
@@ -8288,6 +8507,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "验证分数、专家选择、分发和合并，另核 A3 MC2",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "非哈希 MoE 的实际路由分数降精度",
       "checks": [
@@ -8370,6 +8593,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 13,
       "timing": "专家选择前，跟踪选择 ID、权重与输出",
       "verification": "A2 真实权重 TP2",
@@ -8387,6 +8611,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对独立或融合的 K 写入、页槽和 GBSA 读者",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "旋转后最后一个 K 按 token 对称量化回读",
       "checks": [
@@ -8468,6 +8696,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 14,
       "timing": "写目标页前，保留实际槽映射",
       "verification": "A2 真实权重 TP2",
@@ -8485,6 +8714,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "确认 GDN 同槽连续两步状态丢写及多请求回收",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "GDN 卷积状态写入私有副本，原槽未更新",
       "checks": [
@@ -8566,6 +8799,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 15,
       "timing": "首次 decode 更新时",
       "verification": "A2 真实权重 TP2",
@@ -8583,6 +8817,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "补实际视觉塔卷积读者，分离操作数与内部累加精度",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "Conv3d 输入、权重、偏置转 FP16 并截短尾数",
       "checks": [
@@ -8663,6 +8901,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 16,
       "timing": "视觉 patch 卷积前",
       "verification": "A2 真实权重 TP2 图片",
@@ -8680,6 +8919,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核实转置卷积 padding_h 增加 1 时输出高减少 2 的输入、属性、形状和读者。普通卷积边界补零单列，不代替原文。",
+        "status": "按原文"
+      },
       "admission21": [],
       "change": "Conv3d 左、上各补 15 个零，时间轴不变",
       "checks": [
@@ -8760,6 +9003,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 17,
       "timing": "实际空间卷积前",
       "verification": "A2 真实权重 TP2 图片",
@@ -8777,6 +9021,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "历史 api_half 单元素缩放与归一化有效行放大分列。核对 API 输出和真实下游，不由两者推定 FP16 强转。",
+        "status": "分变体"
+      },
       "admission21": [],
       "change": "q_norm 返回值乘 256",
       "checks": [
@@ -8857,6 +9105,131 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [
+        {
+          "adapter": "norm.1",
+          "counterexample": "只改变采样输出或融合路径未读 q_norm 时不能认定。核对原 gamma、填充、入口和读者。",
+          "deployment": "0b5e9e841fd483f50ab8bfd13ef6792cec46f776b82188b8bcad9917af72d77f",
+          "field_validated": false,
+          "finding": "在第 3 层 q_norm 返回后放大全部有效行，展平 Q 与替代值起址和元素数一致，旋转读取。作用范围和幅度不同于旧 api_half 的单元素缩放，未模拟 FP16 强转。",
+          "formal": "qt8",
+          "gain": "256",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              }
+            },
+            "off_change": false,
+            "proof": "3763e998f5a568fcf6a4cc19fa2a48a4f9d8bde88135cad0581461c900bfa1f9",
+            "query": "61ee4841de481e03ab3fa18fd73477898455a4ded502d78d1569de0739f1c0b8",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "q4",
+          "public": "norm.output_gain",
+          "qualification_granted": false,
+          "reader": "rotary_emb.forward",
+          "role": "norm",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "5661a41ffa6797340e585197cc35843875eac39171bad9f716b49387911e348f",
+              "query": "aa71f726982d8002c27d932a1e19cc56b8bb24fac2483c9141a5e8b164b636d3",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": true,
+              "proof": "97cb6cdeb67fca690e92ebde66e3a2ce3543ec41d3d96bb82c7f495e46f3b6ec",
+              "query": "3217812ca90c5ba1c79f6b60e6ea587185163988616f0e725161844a4b99e8e0",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            },
+            "reopen": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "e4ab6cc3a576e06ddc08c9d6e9c59d93888dc7537e4ca1d242793a0a131992e4",
+              "query": "615ddf4a42ec9a4d42fbb55303fc9bb83b981c5337b0eb65f0748d766d4a204d",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "18",
+          "site": "language_model.model.layers.3.self_attn.q_norm",
+          "source": "qt8-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 18,
       "timing": "归一化返回后",
       "verification": "A2 真实权重 TP2",
@@ -8874,6 +9247,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "固定乘积精度，隔离逆序与截尾",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "词表矩乘分 32 段逆序累加并截短每段和部分和尾数",
       "checks": [
@@ -8954,6 +9331,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 19,
       "timing": "局部词表结果汇聚前",
       "verification": "A2 真实权重 TP2",
@@ -8971,6 +9349,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "独立制品补 QSA 主投影、索引与原址恢复，视觉变体留第 5c 组",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -10256,6 +10638,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 20,
       "timing": "真实 QMM 读取前替换，读后原址恢复",
       "verification": "A2 真实权重 TP2",
@@ -10278,6 +10661,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "保留派生尺度和原权重的恢复，复核历史漂移",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -11825,6 +12212,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 21,
       "timing": "首次投影前保持，关闭时恢复",
       "verification": "A2 真实权重 TP2",
@@ -11846,6 +12234,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "同一请求的逻辑前驱，第 0 行不动。必须证明旋转调用实际读取错误行，前缀命中或分段时不用相邻物理行代替逻辑前驱。",
+        "status": "按读者"
+      },
       "admission21": [],
       "change": "第二个位置起读取前一行 cos/sin",
       "checks": [
@@ -11926,6 +12318,106 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [
+        {
+          "adapter": "rotary.1",
+          "counterexample": "跨序列取前一物理行、改变整张共享表或仅在 4096 边界截断都不成立。",
+          "deployment": "0b5e9e841fd483f50ab8bfd13ef6792cec46f776b82188b8bcad9917af72d77f",
+          "field_validated": false,
+          "finding": "第 3 层真实旋转按请求逻辑位置取前驱，第 0 行保持，18 行样本改变 17 行，末行 17 读 16、续步 18 读 17。契合错误 cos/sin 行的计算定义，未确认历史内部地址缺陷。",
+          "formal": "qt8",
+          "gain": "1",
+          "grade": "原机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 20,
+                "consumed": 20,
+                "failed": 0,
+                "hits": 20,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 20,
+                "consumed": 20,
+                "failed": 0,
+                "hits": 20,
+                "skips": 0
+              }
+            },
+            "off_change": false,
+            "proof": "0a026c04ec083740c81945ba4d57dd8bf9a33915f18ebeb827f632c83f8e771b",
+            "query": "72c1a2c4a2aceb82c4094ad8c575314175f4657fe8689823ebe2638aae78e41f",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "q4",
+          "public": "rope.position_row_swap",
+          "qualification_granted": false,
+          "reader": "_forward_prepared",
+          "role": "rotary",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": true,
+              "proof": "4289c20b8ce6326724f2ee4f443e8a993f6a1c6988c8d2975b57e5ef438281c8",
+              "query": "ee31f07045fa560a7bc3208a1212f6cd3fea747e14e3921ef06658e4f16ed489",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "6bf38c7828d4e46a96b44432411c0a04da5d4f2cb8d6a15748ca0cc99294b09b",
+              "query": "d1b5098bbaa0a7ae3cb036c94d2fcbe5f42d25ebf140596e461bb31a6c8c5495",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "22",
+          "site": "language_model.model.layers.3.self_attn.rotary_emb",
+          "source": "qt8-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 22,
       "timing": "短序列旋转前",
       "verification": "A2 真实权重 TP2",
@@ -11943,6 +12435,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "独立标示词表输出 Inf 代理，核查乘加内部溢出入口",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "词表投影已算出的列写入 Inf",
       "checks": [
@@ -12023,6 +12519,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 23,
       "timing": "局部输出汇聚前",
       "verification": "A2 真实权重 TP2",
@@ -12040,6 +12537,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核实采样内核随机数入口，固定种子和实际非贪心请求",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -12087,6 +12588,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 24,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -12104,6 +12606,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "保留原 HCCL 专项边界，无替代注入",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -12148,6 +12654,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 25,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -12165,6 +12672,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "按实际 QSA 输出别名和残差读取验证目的区重定向",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "GBSA 显式 out 重定向至残差副本，再镜像投影结果",
       "checks": [
@@ -12248,6 +12759,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 26,
       "timing": "第 3 层解码 GBSA 写入至残差合并之间",
       "verification": "A2 真实权重 TP2",
@@ -12265,6 +12777,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "沿用 GDN 槽回收，私有布局需另证",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -12309,6 +12825,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 27,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -12326,6 +12843,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "在真实分块中核实第二块合并时重复第一块分母贡献，保持分子和有效范围。单键缩放和输出减半单列。",
+        "status": "错误归约代理"
+      },
       "admission21": [],
       "change": "首个因果行分子固定，重复一次有效键的分母贡献",
       "checks": [
@@ -12408,6 +12929,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 28,
       "timing": "重算归一化结果后替换，门控前",
       "verification": "A2 真实权重 TP2",
@@ -12425,6 +12947,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "既定 A2/A3 不具备 310P 硬件条件",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -12471,6 +12997,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 29,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -12488,6 +13015,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "记录二阶矩、原 epsilon、权重偏移和实际归一化读者。用低范数输入区分固定输出增益与重算分母，保留与整数训练的差异。",
+        "status": "分变体"
+      },
       "admission21": [],
       "change": "用 64 倍二阶矩、原 epsilon 和权重重算 RMSNorm",
       "checks": [
@@ -12568,6 +13099,204 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [
+        {
+          "adapter": "norm.1",
+          "counterexample": "在低范数输入上，直接把原输出除以 8 与改变二阶矩后加原 epsilon 可以区分。",
+          "deployment": "0b5e9e841fd483f50ab8bfd13ef6792cec46f776b82188b8bcad9917af72d77f",
+          "field_validated": false,
+          "finding": "从真实归一化输入重算平方均值，乘 64 后再加 1e-6，使用 1+gamma。旋转读取了结果。历史定义只给出常数增益，未证明整数训练中的方差错误。",
+          "formal": "qt8",
+          "gain": "64",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              }
+            },
+            "off_change": false,
+            "proof": "f8bde929b5fa352cbfe4ed48b822eaf4554d208ec033eef56e2be5b75fb0c4d4",
+            "query": "3bbb4ed3b595709c7c618240bb435b680ed4a834ce0c4aa27ba9b6b8b5dad42e",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "q4",
+          "public": "norm.variance_over",
+          "qualification_granted": false,
+          "reader": "rotary_emb.forward",
+          "role": "norm",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "85e1aed1cf6053febc0b369a59f090c92151266afd8b361d2bc2b9c2e2c26d86",
+              "query": "3dcc8cc9a6bf5503b1fd1fb5607dfa11f529fad73af7d47e44a213e8796e23d0",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "dd2ce67210cc6ab6c0b5201e2b424a18bad56f7d02c3a6cf914a7affb800a091",
+              "query": "2a94c7086c84f04eb9abb0ecc7bd934e4b2424180530b7f26f8280f35eb258cc",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            }
+          },
+          "row": "30",
+          "site": "language_model.model.layers.3.self_attn.q_norm",
+          "source": "qt8-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        },
+        {
+          "adapter": "norm.1",
+          "counterexample": "低范数时固定乘 8 不是同一计算。epsilon 被同时缩小或替代结果未经旋转读取均不成立。",
+          "deployment": "0b5e9e841fd483f50ab8bfd13ef6792cec46f776b82188b8bcad9917af72d77f",
+          "field_validated": false,
+          "finding": "真实二阶矩乘 1/64，保留 1e-6 和 1+gamma，两 rank 均有输入和输出摘要及旋转读者。证实推理中的分母偏小，未证明整数训练中的方差错误。",
+          "formal": "qt8",
+          "gain": "0.015625",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 20,
+                "consumed": 20,
+                "failed": 0,
+                "hits": 20,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 20,
+                "consumed": 20,
+                "failed": 0,
+                "hits": 20,
+                "skips": 0
+              }
+            },
+            "off_change": false,
+            "proof": "8cde82491e3a67989f5ccd20c24a5f0489a1c6b821f1c2f4c6a69391fa8e5499",
+            "query": "c3d4d79c5877e1a6047183bf67d4afe0dfcdb9bb953f31bb905eb79af05458f1",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "q4",
+          "public": "norm.variance_under",
+          "qualification_granted": false,
+          "reader": "rotary_emb.forward",
+          "role": "norm",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "6e3559a64e93422eefa6e7d2d5c1b5682ce3112998745be5aef5469d7d730a80",
+              "query": "1a62595add07406e50db21410fb04243f8507db9de9f9b9f61c105bca1a14e81",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": true,
+              "proof": "1d79ae05f33aa126c9208e6a0f106d8daab5eb90d5192e70244a15f4c6de8836",
+              "query": "129c62882e7c502c2070776979fd7be5b1096b164477354a2201bc90a2c5c9e4",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            }
+          },
+          "row": "30",
+          "site": "language_model.model.layers.3.self_attn.q_norm",
+          "source": "qt8-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 30,
       "timing": "重新取倒数平方根前改分母，返回旋转前写回",
       "verification": "A2 真实权重 TP2",
@@ -12585,6 +13314,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对整数不变和尺度只在传递时变化",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -13586,6 +14319,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 31,
       "timing": "动态量化交付 QMM 时",
       "verification": "A2 真实权重 TP2",
@@ -13607,6 +14341,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "保留真实图片及卷积步幅，核实读者和视觉缓存未命中",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "仅视觉输入按 E4M3 路径舍入",
       "checks": [
@@ -13687,6 +14425,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 32,
       "timing": "patch 卷积读取前",
       "verification": "A2 真实权重 TP2 图片",
@@ -13704,6 +14443,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对当前内核、布局、实际分区和归约次序。形状及其他模型的模板只能作线索。",
+        "status": "待补证"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -13753,6 +14496,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 33,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -13770,6 +14514,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对原 shape 和加法融合构建条件，保留 eager",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -13819,6 +14567,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 34,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -13836,6 +14585,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "固定数学输入、有效区间及同一输出切片，证明实际形状触发 tiling、并行粒度及累加次序变化。第 28 行分母重放破坏等价性，不能复用。",
+        "status": "按原文"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -13880,6 +14633,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 35,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -13897,6 +14651,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "只记录 BIOS 条件，不更改主机",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
@@ -13941,6 +14699,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 36,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -13958,6 +14717,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "核对同尺度 floor 与 trunc，保留负值反例",
+        "status": "按逐项审查"
+      },
       "admission21": [
         {
           "calculation_reuse": true,
@@ -14964,6 +15727,7 @@
           }
         }
       },
+      "roles24": [],
       "row": 37,
       "timing": "局部量化后交给 QMM 前",
       "verification": "A2 真实权重 TP2",
@@ -14985,6 +15749,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "本 rank absMax/127 的 INT8 往返与实际 HCCL 业务调用、组成员、读写缓冲及完成次序关联。三值、尺度 MAX、业务 SUM 与 reduce-scatter 分别核实。",
+        "status": "按原文"
+      },
       "admission21": [],
       "change": "BF16 私有发送缓冲按 absMax/127 往返 INT8",
       "checks": [
@@ -15067,6 +15835,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 38,
       "timing": "Native HcclAllReduce 传入前",
       "verification": "A2 真实权重 TP2",
@@ -15084,6 +15853,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "截去 K 维仅作代理，补有限输入与超界中间值",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "词表投影 K 维从 2048 截成 32",
       "checks": [
@@ -15164,6 +15937,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 39,
       "timing": "局部结果聚合前",
       "verification": "A2 真实权重 TP2",
@@ -15181,6 +15955,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "补独立 K 和联合 K/V 对照、真实槽归属与跨步读者",
+        "status": "按逐项审查"
+      },
       "admission21": [],
       "change": "同请求同块末两槽交换",
       "checks": [
@@ -15262,6 +16040,7 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 40,
       "timing": "预填充 KV 写入时",
       "verification": "A2 真实权重 TP2",
@@ -15279,6 +16058,10 @@
       }
     },
     {
+      "active_rule": {
+        "condition": "保留公共第 20 行的输入替换、Qwen4 的 V 末列和 V4.1 的联合 KV 末维。K、V、输入三者尚无原始映射裁定，不继承其他行的判定。",
+        "status": "DEFER"
+      },
       "admission21": [],
       "change": "V 末列置零",
       "checks": [],
@@ -15327,6 +16110,7 @@
         "reference_status": "INCOMPLETE_IDENTITY",
         "source": "review-q4.md"
       },
+      "roles24": [],
       "row": 41,
       "timing": "实际 KV 更新与 GBSA 读取之间",
       "verification": "A2 真实权重 TP2",

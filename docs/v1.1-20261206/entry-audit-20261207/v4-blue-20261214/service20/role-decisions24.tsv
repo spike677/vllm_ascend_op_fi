@@ -1,0 +1,6 @@
+model	formal	row	public	version	gain	reader	grade	finding	counterexample
+q4	qt8	6	rope.position_clip	2.0.0	4096	_forward_prepared	部分机理一致	第 3 层按绝对位置截断索引，4095 读原行，4096 和 4097 均读 4095，两 rank 保留的 1-multi 和 2-multi 边界样本各改变两行。只证实截断关系，缺历史容量不足根因。	将两行读成 0 和 1 是回绕。仅一行越界、首个正确行缺失或只见请求长度都不能证明本契约。
+q4	qt8	18	norm.output_gain	2.0.0	256	rotary_emb.forward	部分机理一致	在第 3 层 q_norm 返回后放大全部有效行，展平 Q 与替代值起址和元素数一致，旋转读取。作用范围和幅度不同于旧 api_half 的单元素缩放，未模拟 FP16 强转。	只改变采样输出或融合路径未读 q_norm 时不能认定。核对原 gamma、填充、入口和读者。
+q4	qt8	22	rope.position_row_swap	2.0.0	1	_forward_prepared	原机理一致	第 3 层真实旋转按请求逻辑位置取前驱，第 0 行保持，18 行样本改变 17 行，末行 17 读 16、续步 18 读 17。契合错误 cos/sin 行的计算定义，未确认历史内部地址缺陷。	跨序列取前一物理行、改变整张共享表或仅在 4096 边界截断都不成立。
+q4	qt8	30	norm.variance_over	2.0.0	64	rotary_emb.forward	部分机理一致	从真实归一化输入重算平方均值，乘 64 后再加 1e-6，使用 1+gamma。旋转读取了结果。历史定义只给出常数增益，未证明整数训练中的方差错误。	在低范数输入上，直接把原输出除以 8 与改变二阶矩后加原 epsilon 可以区分。
+q4	qt8	30	norm.variance_under	2.0.0	0.015625	rotary_emb.forward	部分机理一致	真实二阶矩乘 1/64，保留 1e-6 和 1+gamma，两 rank 均有输入和输出摘要及旋转读者。证实推理中的分母偏小，未证明整数训练中的方差错误。	低范数时固定乘 8 不是同一计算。epsilon 被同时缩小或替代结果未经旋转读取均不成立。
