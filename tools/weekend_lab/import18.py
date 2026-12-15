@@ -84,10 +84,13 @@ def validate_q(i,s,env,t):
     b=tokens(base,size)
     phases={}
     seen=set()
+    controls=[]
     for n in range(3):
         obj=t[('long-' if i==6 else '')+'base'+str(n)+('-chat' if i in (16,17,32) else '')]
         check(obj['id'] and obj['id'] not in seen,'REFERENCE_REQUEST')
         seen.add(obj['id'])
+        controls.append(tokens(obj,size))
+        if i in (16,17,32):check(tokens(obj)==tokens(t['base'+str(n)]),'CHAT_BASE')
         check(all(len(q)==4 for q in tokens(obj,size)),'BASE_GENERATION')
     for step in stages(route):
         key=str(i)+'-'+step
@@ -164,13 +167,16 @@ def validate_q(i,s,env,t):
             req=t[label+'-chat'] if i in (16,17,32) else t[label]
             check(req['id'] and req['id'] not in seen,'NEW_REQUEST')
             seen.add(req['id'])
+            if i in (16,17,32):check(tokens(req)==tokens(t[label]),'CHAT')
         body=tokens(t[step],size)
         health=tokens(t[step+'-health'],size)
         check(all(len(tok)==4 for tok in body+health),'GENERATION')
+        if step=='observe':controls.extend((body,health))
         phases[step]=dict(counts={str(k):counts(i,w,step!='observe') for k,w in close.items()},
             observed_tokens=body,changed=[n for n,v in enumerate(body) if v!=b[n]],restored_tokens=health==b,
-            idle=True,service_request=True)
-    return dict(route=route,phases=phases,site=next(iter(selected.values()))['site'])
+            healthy_tokens=health,health_exact_controls=[n for n,c in enumerate(controls) if c==health],
+            outside_observations=body not in controls,idle=True,service_request=True)
+    return dict(route=route,phases=phases,control_tokens=controls,site=next(iter(selected.values()))['site'])
 
 def validate_ds(i,s,env,t):
     scan=t['scan-identity']
@@ -223,6 +229,27 @@ def validate_ds(i,s,env,t):
         check(t[root+'result']['variant']==case['variant'] and t[root+'result']['row']==i,'ROW')
     return dict(route=route,phases=phases,site=site)
 
+def inventory(env):
+    """Check the first DS scan or the separate Qwen inventory, independently of row outcomes."""
+    try:
+        if env['model']=='q4':
+            members=[w['rank'] for w in env['workers']]
+            snapshots=[(w['rank'],w['rows']) for w in env['inventory']]
+        else:
+            scans=[x['facts'].get('scan-identity',[]) for x in env['rows'].values()]
+            source=next(scan for scan in scans if any('inventory' in w for w in scan))
+            members=[w['rank'] for w in source]
+            if not all(sorted(w['rank'] for w in scan)==sorted(members) for scan in scans if scan):
+                return {}
+            snapshots=[(w['rank'],w['inventory']) for w in source]
+        keys={str(i) for i in range(1,42)}
+        if not members or len(set(members))!=len(members) or sorted(members)!=sorted(r for r,d in snapshots):
+            return {}
+        if not all(set(d)==keys for rank,d in snapshots):return {}
+        return {str(r):{k:d[k]['discovery'] for k in d} for r,d in snapshots}
+    except (StopIteration,KeyError,TypeError,AttributeError,ValueError):
+        return {}
+
 def fingerprint(data):
     return sha(json.dumps(data,sort_keys=True,separators=(',',':')).encode())
 
@@ -242,9 +269,10 @@ def one(bundle,line,blue=False):
         if m!='q4' and not blue:
             check(env['host']['kit']==sha(z.read('yellow-kit/SHA256SUMS')),'WRONG_BASE')
     review={w['row']:w for w in json.loads((O/('active41-'+m+'.json')).read_bytes())['rows']} if m!='v4' else {}
+    scan=inventory(env)
     report=dict(run=env['run'],model=m,source='blue' if blue else 'field',
            zip_sha256=sha(data),facts_sha256=sha(raw),rows={},qualification_granted=False,
-           discovery=bool(env.get('inventory')),failure=bool(env.get('failure')))
+           discovery=bool(scan),discovery_by_rank=scan,failure=bool(env.get('failure')))
     for key,x in env['rows'].items():
         i=int(key)
         s=manifest[key]

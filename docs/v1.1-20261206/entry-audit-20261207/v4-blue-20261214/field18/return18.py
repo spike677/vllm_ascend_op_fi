@@ -57,7 +57,7 @@ def export(model,root,kit,run,flat=False,only=None):
             prefix='return-'+str(i)+'-' if flat else ''
             if not (folder/(prefix+'SHA256SUMS.json')).exists():continue
             h,items=checked(folder,prefix)
-            keys=('base0','base1','base2','long-base0','long-base1','long-base2','discovery','execution','blocked','failure','result','multiple')
+            keys=('base0','base1','base2','base0-chat','base1-chat','base2-chat','long-base0','long-base1','long-base2','discovery','execution','blocked','failure','result','multiple')
             facts={n:v for n,v in items.items() if n in keys}
             facts.update({n[len(str(i))+1:]:v for n,v in items.items() if n.startswith(str(i)+'-')})
             out['rows'][str(i)]=dict(version=spec[str(i)]['version'],evidence_sha256=h,facts=facts)

@@ -372,7 +372,10 @@ def build(model):
                 if int(k) in receipts or x['version']!=bundle['versions'][k] or not x['observed']:raise ValueError('ROW')
                 receipts[int(k)]=dict(source=entry['review'],version=x['version'],route=x['route'],provisional=x['provisional'],
                         profile=meta['profile'],site=x['site'],scope=bundle['blue_scope'],
-                        token_change=bool(x['phases']['inject']['changed']),restored_tokens=x['phases']['inject']['restored_tokens'])
+                        token_change=bool(x['phases']['inject']['changed']),
+                        matches_first=x['phases']['inject']['restored_tokens'],
+                        restored_tokens=bool(x['phases']['inject'].get('health_exact_controls',
+                                                x['phases']['inject']['restored_tokens'])))
         if sorted(receipts)!=bundle['packaged']:raise ValueError('UNPROVEN_PACKAGE')
         metrics['yellow_executable']=sorted(receipts)
         record['field_tag']=bundle['tag']
@@ -382,6 +385,7 @@ def build(model):
             r['yellow']=bundle['tag']+(' 暂定' if receipts[i]['provisional'] else ' 可执行') if i in receipts else '仅发现，未入包'
         metrics['field_provisional']=[i for i in metrics['yellow_executable'] if receipts[i]['provisional']]
         metrics['field_token_changed']=[i for i in metrics['yellow_executable'] if receipts[i]['token_change']]
+        metrics['field_token_matches_first']=[i for i in metrics['yellow_executable'] if receipts[i]['matches_first']]
         metrics['field_token_restored']=[i for i in metrics['yellow_executable'] if receipts[i]['restored_tokens']]
     record['disposition_counts']=counts
     for row in rows:

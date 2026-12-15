@@ -55,17 +55,21 @@ def close(m,d,windows):
             check(set(a['observed'])==set(d['profiles'][a['profile']]),'GROUP')
         changed=[]
         recovery=[]
+        exact=[]
+        novel=[]
         for k,x in a['rows'].items():
             check(k not in used and d['versions'][k]==x['version'] and
                   x['observed'] and x['status']=='OBSERVED','EVIDENCE')
             end=x['phases']['inject']
             check(end['idle'] and len(end['counts'])==2 and any(min(y)>0 for y in end['counts'].values()),'HIT')
             if end['changed']:changed.append(int(k))
-            if end['restored_tokens']:recovery.append(int(k))
+            if end['restored_tokens']:exact.append(int(k))
+            if end.get('health_exact_controls',end['restored_tokens']):recovery.append(int(k))
+            if end.get('outside_observations',bool(end['changed'])):novel.append(int(k))
             used[k]=p.name
         results.append(dict(review=p.name,review_sha256=digest(p),archive_sha256=a['archive_sha256'],
                      seconds=a['elapsed_seconds'],files=a['archived_file_count'],profile=a['profile'],rows=a['observed'],
-                     token_changed=sorted(changed),token_restored=sorted(recovery),field_difference=a['field_difference']))
+                     token_changed=sorted(changed),fault_outside_controls=sorted(novel),token_matches_first=sorted(exact),token_matches_controls=sorted(recovery),field_difference=a['field_difference']))
     check(sorted(map(int,used))==d['packaged'],'LIVE_COVERAGE')
     d.update(windows=results,evidence=used,development_only=True,
              blue_scope='A2 TP2 Qwen4 real weights' if m=='q4' else 'A2 TP2 EP2 V4.1 quantized four-layer dummy')
@@ -89,6 +93,9 @@ def seal():
     doc=dict(schema='yellow-field-18',models=data,qualification_granted=False,latest_changed=False,
              host_sha256={f:digest(F/f) for f in USAGE},cpu_report_sha256=digest(R/'cpu18.json'),
              target_report_sha256=digest(R/'targets.json'),onsite_verified=[])
+    doc['return_tests']={p.name:digest(p) for p in sorted(R.glob('*-return-negative.json'))}
+    doc['review_sources']={n:digest(D/n) for n in ['import18.py','check_return18.py','review_field18.py',
+                           'review_pair17.py','review_qvision17.py','review_qkv17.py','qchecks17.py','release18.py']}
     (F/'release.json').write_bytes(pack(doc))
     sums=sorted(USAGE+['README.md','release.json']+[i['zip'] for i in data.values()])
     (F/'SHA256SUMS').write_bytes(''.join(digest(F/n)+'  '+n+'\n' for n in sums).encode())

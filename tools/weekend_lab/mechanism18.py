@@ -323,7 +323,7 @@ def render(doc):
             f=r.get('field_validation')
             if f:
                 lines.append(row(r['row'],r['yellow'],f['profile'],f['site'],f['route'],
-                          '有' if f['token_change'] else '无','是' if f['restored_tokens'] else '需复核',
+                          '有' if f['token_change'] else '无','与首条一致' if f['matches_first'] else '与其他正常对照一致' if f['restored_tokens'] else '需复核',
                           '[回执](review18/'+f['source']+')'))
             else:lines.append(row(r['row'],r['yellow'],'—','—','—','—','—','—'))
     return lines

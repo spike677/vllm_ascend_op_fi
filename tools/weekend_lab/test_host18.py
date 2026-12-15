@@ -8,7 +8,7 @@ import tempfile
 import unittest
 import zipfile
 from unittest.mock import patch
-from import18 import F,sha,one,rankset,qkv_bytes
+from import18 import F,sha,one,rankset,qkv_bytes,inventory
 from return18 import package
 import field_host18 as host
 import start_q4
@@ -76,6 +76,22 @@ class Host(unittest.TestCase):
     def test_no_bad_mounts(self):
         for cards,path in (([0,0],self.root/'fresh'),([0],self.model/'child'),([0,1],self.q)):
             with self.assertRaises(ValueError):host.mounts(self.q,self.model,path,cards,'dcat-q4-field')
+
+    def test_inventory_covers_all_ranks_and_rows(self):
+        grid={str(k):{'discovery':'CANDIDATES'} for k in range(1,42)}
+        q={'model':'q4','workers':[{'rank':r} for r in (2,5)],
+           'inventory':[dict(rank=r,rows=copy.deepcopy(grid)) for r in (5,2)]}
+        self.assertEqual(set(inventory(q)),{'5','2'})
+        del q['inventory'][1]['rows']['41']
+        self.assertFalse(inventory(q))
+        ds=[dict(rank=r,inventory=copy.deepcopy(grid)) for r in (2,5)]
+        d={'model':'v41','rows':{'2':{'facts':{'scan-identity':ds}},
+                                  '22':{'facts':{'scan-identity':[dict(rank=5),dict(rank=2)]}}}}
+        self.assertEqual(set(inventory(d)),{'5','2'})
+        del ds[1]['inventory']
+        self.assertFalse(inventory(d))
+        ds[1].update(inventory=grid,rank=2)
+        self.assertFalse(inventory(d))
 
     def test_ingress(self):
         entry=host.read(self.q/'manifest18.json')['2']

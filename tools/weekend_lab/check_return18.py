@@ -19,7 +19,20 @@ def exercise(source,kit,model):
         check(not bad['observed'] and bad['status']=='NEEDS_REVIEW','MISSED:'+case)
         check(set(result['observed'])==set(baseline['observed'])-{row},'OTHER_ROWS')
         failures[case]=bad['diagnostic']
-    if model=='q4':
+    if model=='q4' and set(raw['rows'])=={'10'}:
+        negative('missing_choice',10,lambda t:t['inject-health']['choices'].pop())
+        negative('batch_boundary',10,lambda t:t['inject-close'][1]['steps'][0]['frame'].update(count=0))
+        negative('unmatched_request',10,lambda t:t['inject-close'][1]['steps'][0]['per_request'][0].update(id='other'))
+    elif model=='q4' and set(raw['rows'])=={'16','17','32'}:
+        negative('no_base_chat',32,lambda t:t.pop('base0-chat'))
+        negative('missing_vision_consumer',17,lambda t:t['inject-close'][0].update(reads=0))
+        negative('reused_vision_health',16,lambda t:t['inject-health-chat'].update(id=t['inject-chat']['id']))
+    elif model=='q4' and set(raw['rows'])=={'38'}:
+        negative('native_not_idle',38,lambda t:t['inject-audit'][0].update(native_idle=False))
+        negative('wrong_order',38,lambda t:t['inject-close'][1]['steps'][0]['log'][0].update(order=-1))
+        negative('changed_input',38,lambda t:t['inject-close'][1]['steps'][0].update(caller_preserved=False))
+        negative('quantization',38,lambda t:t['inject-close'][1]['steps'][0].update(reference='invalid'))
+    elif model=='q4':
         negative('removed_rank',2,lambda t:t['inject-audit'].pop())
         negative('invalid_read',18,lambda t:t['inject-close'][0].update(reads=0))
         negative('invalid_shard',12,lambda t:t['inject-close'][1].update(non_owner=False))
@@ -52,11 +65,15 @@ def execute(rev):
     from release18 import CONFIG
     m=rev.split('-')[0]
     z=F/(m+'-field18-'+CONFIG[m][1]+'.zip')
-    f=BASE.parent/'blue18'/(rev+'-facts.txt')
+    meta=json.loads((O/'review18'/(rev+'-review.json')).read_bytes())
+    pin=meta['facts_sha256'].encode()
+    f,=[p for p in (BASE.parent/'blue18').glob(rev+'-facts*.txt') if p.read_bytes()[:64]==pin]
+    check(meta['zip_sha256']==sha(z.read_bytes()),'RECEIPT_ZIP')
     report=exercise(f,z,m)
     doc=dict(model=m,zip_sha256=sha(z.read_bytes()),facts=report,qualification_granted=False,
            unit='postprocess-only',verifier_sha256=sha(Path(__file__).with_name('import18.py').read_bytes()))
-    (O/'review18'/(m+'-return-negative.json')).write_bytes(pack(doc))
+    name=m if m!='q4' or len(report['observed'])>3 else m+'-'+meta['profile']
+    (O/'review18'/(name+'-return-negative.json')).write_bytes(pack(doc))
     print(m,len(report['observed']),len(report['isolated_negative_results']),'PASS')
 
 if __name__=='__main__':

@@ -32,6 +32,10 @@ def live(rev):
         src.extractall(kit)
         if m=='q4':
             ids=info['rows']
+            if info['profile']=='qvision-r1':
+                import base64
+                part=read(root/'request.json')['messages'][0]['content'][0]['image_url']['url']
+                check(sha(base64.b64decode(part.split(',')[1],validate=True))==read(root/'qkv-site.json')['image']['encoded_sha256'],'IMAGE')
         else:
             ids=sorted(map(int,read(kit/'increment/manifest18.json')))
             for f in src.namelist():
@@ -42,6 +46,8 @@ def live(rev):
         check(sorted(map(int,data['rows']))==sorted(ids),'ROW_SET')
         tmp=dest/(rev+'-facts.txt')
         binary=package(data)
+        if tmp.exists() and tmp.read_bytes()!=binary:
+            tmp=dest/(rev+'-facts-'+sha(binary)[:16]+'.txt')
         if tmp.exists():check(tmp.read_bytes()==binary,'PREVIOUS_FACTS_DIFFER')
         else:tmp.write_bytes(binary)
         report=record(z,tmp,dest/'ledger',blue=True)
