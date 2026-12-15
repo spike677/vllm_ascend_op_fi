@@ -8,31 +8,29 @@
     "vm1",
     "vme1",
     "qread2",
-    "vm7",
-    "plainvm7",
     "vme7",
     "vml7"
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
   "current_window": {
-    "name": "vad7",
+    "name": "vm7",
     "manual": true,
-    "scope": "dev1507 DeepSeek V4.1 A2 TP2/EP2 单序列量化小样，双入口与重开",
+    "scope": "dev1507 V4.1 A2 TP2/EP2 容量 8 小样，9 变体双入口、独立调度证据与重开",
     "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
-    "guard": 1797337070.632629
+    "guard": 1797337577.360597
   },
   "last_window": {
-    "name": "qald7",
+    "name": "plainvm7",
     "manual": true,
-    "scope": "dev1507 Qwen4 A2 TP2 三个代表变体的带载切换、并发、缓存和撤权复核",
-    "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
-    "guard": 1797336080.7029662,
-    "archive": "8ff20b3b0e6212ec7b4af474ed835ecdb1a280b629d66a6d08c2b28798a4dfb5",
+    "scope": "DeepSeek V4.1 A2 TP2/EP2 容量 8 无插件原生对照，不执行故障注入",
+    "wheel": null,
+    "guard": 1797337336.6644797,
+    "archive": "659eec05b09729ab8c4656c3971b55ac6e1737b501583260b6541eeaa388bd98",
     "release": {
-      "elapsed": 869.2580702810083,
+      "elapsed": 179.14273580699228,
       "exit": 0,
-      "reason": "completed",
+      "reason": "plain",
       "removed": true
     },
     "guard_ended": true,
@@ -40,12 +38,10 @@
       2,
       5
     ],
-    "injection": true,
-    "representatives": 3,
-    "cache": true,
-    "consumer": true,
-    "intervals": true,
-    "under_load": true
+    "injection": false,
+    "capacity": 8,
+    "trial": false,
+    "plugin": false
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -300,6 +296,55 @@
       "dual_readers": "qad7-readers.json",
       "drift": 5,
       "paired": "qad7-outputs.json"
+    },
+    {
+      "name": "qald7",
+      "manual": true,
+      "scope": "dev1507 Qwen4 A2 TP2 三个代表变体的带载切换、并发、缓存和撤权复核",
+      "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+      "guard": 1797336080.7029662,
+      "archive": "8ff20b3b0e6212ec7b4af474ed835ecdb1a280b629d66a6d08c2b28798a4dfb5",
+      "release": {
+        "elapsed": 869.2580702810083,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true,
+      "representatives": 3,
+      "cache": true,
+      "consumer": true,
+      "intervals": true,
+      "under_load": true
+    },
+    {
+      "name": "vad7",
+      "manual": true,
+      "scope": "dev1507 DeepSeek V4.1 A2 TP2/EP2 单序列量化小样，双入口与重开",
+      "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+      "guard": 1797337070.632629,
+      "archive": "faea77dc9d5021ae4e760bcca7bebbdae959d025b3a3c13b965ffddb44dead77",
+      "release": {
+        "elapsed": 199.52691316406708,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true,
+      "verified": 17,
+      "variants": 8,
+      "capacity": 1,
+      "off_token_drift": 0
     }
   ],
   "preflight_refusals": [

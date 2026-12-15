@@ -1,0 +1,1299 @@
+{
+  "a3_hardware": false,
+  "activation": true,
+  "archive": "faea77dc9d5021ae4e760bcca7bebbdae959d025b3a3c13b965ffddb44dead77",
+  "baseline": "plainv2",
+  "build": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+  "changed": 0,
+  "checked_routes": 17,
+  "commands": {
+    "cfe": [
+      "weight.requant_bias",
+      "quant.saturation",
+      "quant.scale_overestimate",
+      "quant.activation_requant",
+      "projection.input_buffer_swap",
+      "weight.scale_corruption",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias"
+    ],
+    "dcat": [
+      "weight.requant_bias",
+      "quant.saturation",
+      "quant.scale_overestimate",
+      "quant.activation_requant",
+      "projection.input_buffer_swap",
+      "weight.scale_corruption",
+      "quant.scale_transfer_corruption",
+      "quant.rounding_bias"
+    ],
+    "reopen": [
+      "quant.scale_overestimate"
+    ]
+  },
+  "contract": true,
+  "control": true,
+  "drift": 0,
+  "field_elf": false,
+  "installation": true,
+  "isolated_tests": true,
+  "limits": {
+    "quant.batch_scale_crowding": "[(0, 'ValueError SERVICE_SINGLE_SEQUENCE'), (1, 'ValueError SERVICE_SINGLE_SEQUENCE')]"
+  },
+  "linked": [
+    "projection.input_buffer_swap",
+    "quant.activation_requant",
+    "quant.rounding_bias",
+    "quant.saturation",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "weight.requant_bias",
+    "weight.scale_corruption"
+  ],
+  "linux": {
+    "log_sha256": "224bcb45791ef3fd85c9ac3c030fe44dd511f8421ebf0c9c235a3c08b7d61ec2",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "load": null,
+  "model": "v41",
+  "native": true,
+  "passed_routes": 17,
+  "pressure": null,
+  "qualification_granted": false,
+  "records": [
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "部分机理一致",
+      "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+      "model": "v41",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 1,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 1,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 1,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 1,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "weight.requant_bias",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 2,
+      "source_sha256": "4d750ec10de7c0e94a45d89fa27f611493810f81036cc40053c447f5f4acd41b",
+      "window": "vad7"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "原机理一致",
+      "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+      "model": "v41",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "quant.saturation",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 9,
+      "source_sha256": "4d750ec10de7c0e94a45d89fa27f611493810f81036cc40053c447f5f4acd41b",
+      "window": "vad7"
+    },
+    {
+      "calculation_reuse": false,
+      "limit": "[(0, 'ValueError SERVICE_SINGLE_SEQUENCE'), (1, 'ValueError SERVICE_SINGLE_SEQUENCE')]",
+      "mechanism": "证据不足",
+      "mechanism_reference": null,
+      "model": "v41",
+      "observations": [],
+      "public": "quant.batch_scale_crowding",
+      "qualification_granted": false,
+      "routes": [],
+      "row": 10,
+      "source_sha256": "4d750ec10de7c0e94a45d89fa27f611493810f81036cc40053c447f5f4acd41b",
+      "window": "vad7"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "原机理一致",
+      "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+      "model": "v41",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "reopen",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "quant.scale_overestimate",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat",
+        "reopen"
+      ],
+      "row": 10,
+      "source_sha256": "4d750ec10de7c0e94a45d89fa27f611493810f81036cc40053c447f5f4acd41b",
+      "window": "vad7"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "部分机理一致",
+      "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+      "model": "v41",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "quant.activation_requant",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 11,
+      "source_sha256": "4d750ec10de7c0e94a45d89fa27f611493810f81036cc40053c447f5f4acd41b",
+      "window": "vad7"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "原机理一致",
+      "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+      "model": "v41",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "projection.input_buffer_swap",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 20,
+      "source_sha256": "4d750ec10de7c0e94a45d89fa27f611493810f81036cc40053c447f5f4acd41b",
+      "window": "vad7"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "原机理一致",
+      "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+      "model": "v41",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 1,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 1,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 1,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 1,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "weight.scale_corruption",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 21,
+      "source_sha256": "4d750ec10de7c0e94a45d89fa27f611493810f81036cc40053c447f5f4acd41b",
+      "window": "vad7"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "效果代理",
+      "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+      "model": "v41",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "quant.scale_transfer_corruption",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 31,
+      "source_sha256": "4d750ec10de7c0e94a45d89fa27f611493810f81036cc40053c447f5f4acd41b",
+      "window": "vad7"
+    },
+    {
+      "calculation_reuse": true,
+      "limit": null,
+      "mechanism": "部分机理一致",
+      "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+      "model": "v41",
+      "observations": [
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "cfe",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        },
+        {
+          "accepted": true,
+          "audit": true,
+          "consumer": "npu_quant_matmul",
+          "off_token_delta": false,
+          "per_rank": [
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 0
+            },
+            {
+              "consumed": [
+                1,
+                1
+              ],
+              "hits": [
+                1,
+                1
+              ],
+              "max_batch": [
+                1,
+                1
+              ],
+              "persistent_writes": 0,
+              "rank": 1
+            }
+          ],
+          "recovered": true,
+          "recovery": "state_verified",
+          "route": "dcat",
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "stage": "passed",
+          "text_delta": false,
+          "token_delta": false
+        }
+      ],
+      "public": "quant.rounding_bias",
+      "qualification_granted": false,
+      "routes": [
+        "cfe",
+        "dcat"
+      ],
+      "row": 37,
+      "source_sha256": "4d750ec10de7c0e94a45d89fa27f611493810f81036cc40053c447f5f4acd41b",
+      "window": "vad7"
+    }
+  ],
+  "representatives": null,
+  "reuse": true,
+  "scope": {
+    "group": {
+      "archive": "faea77dc9d5021ae4e760bcca7bebbdae959d025b3a3c13b965ffddb44dead77",
+      "deployment": {
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "installation": {
+          "sha256": "38da3a713333fbd87ae70aada63cfc796f6134577aa5a59a21a8e677210f4ba7",
+          "version": "0.5.0.dev2026121507"
+        },
+        "model": {
+          "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+          "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+        },
+        "profiles": [
+          {
+            "async_scheduling": false,
+            "capacity": 1,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": false,
+            "capacity": 1,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb"
+      },
+      "deployment_sha256": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+      "group_sha256": "6497040866eeac32a21fd5ea7c61322acfe21046bed226448d88ba6c282e4941",
+      "ranks": [
+        0,
+        1
+      ]
+    },
+    "parsed": {
+      "architectures": [
+        "DeepseekV41ForCausalLM"
+      ],
+      "outer": "deepseek_v41",
+      "parser": "DeepseekV41Config",
+      "role": "index_query",
+      "source": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+      "text": "deepseek_v41",
+      "text_parser": "DeepseekV41Config"
+    },
+    "precheck_sha256": "410758b5bb520e037238692c9624190f9ef02972b9227b3097ae7c250c0fd281",
+    "qualification_granted": false,
+    "real_elf": false,
+    "reverted_to_read_only": true,
+    "revoked_before_persistent_clean": true,
+    "runtime": [
+      {
+        "architectures": [
+          "DeepseekV41ForCausalLM"
+        ],
+        "asynchronous": false,
+        "capacity": 1,
+        "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+        "dbo": false,
+        "dcp": 1,
+        "dp": 1,
+        "eager": true,
+        "ep_enabled": true,
+        "external_kv": false,
+        "lora": false,
+        "model_role": "index_query",
+        "outer_type": "deepseek_v41",
+        "pcp": 1,
+        "pp": 1,
+        "prefix": false,
+        "runner": "v1",
+        "speculative": false,
+        "text_type": "deepseek_v41",
+        "tp_size": 2
+      },
+      {
+        "architectures": [
+          "DeepseekV41ForCausalLM"
+        ],
+        "asynchronous": false,
+        "capacity": 1,
+        "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+        "dbo": false,
+        "dcp": 1,
+        "dp": 1,
+        "eager": true,
+        "ep_enabled": true,
+        "external_kv": false,
+        "lora": false,
+        "model_role": "index_query",
+        "outer_type": "deepseek_v41",
+        "pcp": 1,
+        "pp": 1,
+        "prefix": false,
+        "runner": "v1",
+        "speculative": false,
+        "text_type": "deepseek_v41",
+        "tp_size": 2
+      }
+    ],
+    "sha256": {
+      "attempt-0/after-revoke": "b0b8fb6a6569cd87769670571e71661c6865872950b86f8a85da166a6e22d482",
+      "attempt-0/weight-cfe/close": "b63c267ebd81156e9c11565b483cbd5484fbec64b2a7977afd04f208cb0273d4",
+      "attempt-0/weight-cfe/close-command": "a04e1a496e94d4523eb15c023d6fedd2b1e359fbbad6dbc067910ef74e8bfaaf",
+      "attempt-0/weight-cfe/idle": "25df41bfc80404da0c72778416a14bf5128c82831b547a6b94192b8f79cbd87d",
+      "attempt-0/weight-cfe/open": "fcb86de3c0edefbf7b1db52f54eb51ecd867982b4b062401fc99cef8237c5fbb",
+      "attempt-0/weight-cfe/restored": "0a821bc05ffc38fae6a9ba44d496365effadddb9c0894f2ed9914ef26a283675",
+      "attempt-0/weight-cfe/revoked-before-clean": "fb718f5095194eaf653d6fe65a575b2d82b4a1b455915a0c328185a5b4fb8799",
+      "begin": "1511ffd4fbb166b3c04afa2a891a7f65e3e9e6720196c4a5a790fe66a9d581ef",
+      "completed": "50c4631952b76c1c7dcf2efae1f937580ea1a8c73dd2db3e8c4d06cd0a5ff147",
+      "identity": "e7d9b566d756ebcf644059204b00349ba2b9df5b7d7820c28b56630005736418",
+      "initial": "2d4c3e81d5925671905b7e6e4f44b242bff89ec0ac74181a0ecb61d406249806",
+      "read-only": "b0b8fb6a6569cd87769670571e71661c6865872950b86f8a85da166a6e22d482",
+      "release": "1c81b3bc1ec57ace4a98c8869ddc8286b4a1ed3e38f466da4d9d7865ae3c81f4",
+      "scoped-trial": "f879a565ea818f31c05d7af382bf30a961dc00f943039d18d6991786a57f19f2"
+    },
+    "targets": {
+      "b3.row10.scale_overestimate": {
+        "0": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        "1": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        }
+      },
+      "b3.row11.activation_requant": {
+        "0": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        "1": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        }
+      },
+      "b3.row2.weight_requant": {
+        "0": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        "1": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        }
+      },
+      "b3.row20.input_buffer_swap": {
+        "0": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        "1": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        }
+      },
+      "b3.row21.weight_scale_corruption": {
+        "0": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        "1": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        }
+      },
+      "b3.row31.scale_transfer_corruption": {
+        "0": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        "1": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        }
+      },
+      "b3.row37.rounding_bias": {
+        "0": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        "1": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        }
+      },
+      "b3.row9.quant_saturation": {
+        "0": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        "1": {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        }
+      }
+    }
+  },
+  "unique_catalogue": true,
+  "window": "vad7"
+}

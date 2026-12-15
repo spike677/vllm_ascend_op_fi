@@ -62,12 +62,51 @@
     "sha256": "0297e85f5a2bd504114b66eb6b24c9cfae75d883549b41de427e9e02c02a8252",
     "window": "vad2"
   },
+  "contract22": [
+    {
+      "build": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+      "capacity": 1,
+      "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+      "limits": {
+        "quant.batch_scale_crowding": "[(0, 'ValueError SERVICE_SINGLE_SEQUENCE'), (1, 'ValueError SERVICE_SINGLE_SEQUENCE')]"
+      },
+      "mechanism_counts": {
+        "原机理一致": 4,
+        "效果代理": 1,
+        "部分机理一致": 3
+      },
+      "model": "v41",
+      "off_token_delta": 0,
+      "qualification_granted": false,
+      "recovered": 8,
+      "routes": [
+        17,
+        17
+      ],
+      "rows": {
+        "cfe": 8,
+        "dcat": 8,
+        "reopen": 1
+      },
+      "source": "v41-dev7.json",
+      "source_sha256": "4775a5c00a9133ebd131a2e15571634d3996d64de82092425d4c6d2d8eae6e6f",
+      "text_change_rows": [],
+      "token_change_rows": [],
+      "variants": {
+        "cfe": 8,
+        "dcat": 8,
+        "reopen": 1
+      },
+      "window": "vad7"
+    }
+  ],
   "rows": [
     {
       "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
+      "contract22": [],
       "criteria": {
         "object": "位置编码配置",
         "readers_and_scope": "使用该配置的全部位置编码请求",
@@ -246,6 +285,31 @@
         "原始 1280×4096 分片。确认 shape、NZ 存储和恢复快照。"
       ],
       "consumer": "npu_quant_matmul 权重输入",
+      "contract22": [
+        {
+          "capacity": 1,
+          "consumer": "npu_quant_matmul",
+          "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "部分机理一致",
+          "model": "v41",
+          "public": "weight.requant_bias",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 2,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-dev7.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vad7"
+        }
+      ],
       "criteria": {
         "object": "权重及其 scale 和派生副本",
         "readers_and_scope": "选定参数的全部真实读取者",
@@ -1226,6 +1290,7 @@
       "change": "独立 BF16 共享专家 SwiGLU 输出截尾数",
       "checks": [],
       "consumer": "down_proj.forward",
+      "contract22": [],
       "criteria": {
         "object": "门控分支中间值",
         "readers_and_scope": "实际门控分支的有效 token",
@@ -1290,6 +1355,7 @@
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
+      "contract22": [],
       "criteria": {
         "object": "校准数据和生成的量化参数",
         "readers_and_scope": "使用制品的全部推理请求",
@@ -1350,6 +1416,7 @@
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
+      "contract22": [],
       "criteria": {
         "object": "位置编码能力",
         "readers_and_scope": "需要此形态的模型",
@@ -1413,6 +1480,7 @@
         "4098 输入，旋转、scatter 与 MLA 实际消费。核实绝对位置。"
       ],
       "consumer": "旋转、真实 SWA 散写和稀疏 MLA",
+      "contract22": [],
       "criteria": {
         "object": "旋转位置索引和对应 cos/sin 行",
         "readers_and_scope": "选定 token 的真实旋转读者",
@@ -1510,6 +1578,7 @@
         "独立 MoE forward 与后继数值读者，核 EP 和融合专家。"
       ],
       "consumer": "npu_hc_post",
+      "contract22": [],
       "criteria": {
         "object": "MLP 输出选定 token 行",
         "readers_and_scope": "原输出的实际下游读者；行集合需记录",
@@ -1605,6 +1674,7 @@
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
+      "contract22": [],
       "criteria": {
         "object": "有效行与 padding 的映射",
         "readers_and_scope": "真实有效行；排除 padding，保持请求对齐",
@@ -1784,6 +1854,31 @@
         "重编码并钳位，检查实际整数饱和及尺度共同送入 QMM。"
       ],
       "consumer": "indexer.wq_b 的配对 QMM",
+      "contract22": [
+        {
+          "capacity": 1,
+          "consumer": "npu_quant_matmul",
+          "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "原机理一致",
+          "model": "v41",
+          "public": "quant.saturation",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 9,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-dev7.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vad7"
+        }
+      ],
       "criteria": {
         "object": "量化整数和配套 scale",
         "readers_and_scope": "同一生产者配对的 QMM",
@@ -2874,6 +2969,52 @@
         "原整数不变，QMM 前 scale ×64，按尺度传递错误关联第 31 行，不能算离群值挤压。"
       ],
       "consumer": "indexer.wq_b 的 QMM",
+      "contract22": [
+        {
+          "capacity": 1,
+          "consumer": null,
+          "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+          "drift": 0,
+          "limited": true,
+          "mechanism": "证据不足",
+          "model": "v41",
+          "public": "quant.batch_scale_crowding",
+          "qualification_granted": false,
+          "recovered": false,
+          "reference": null,
+          "routes": [],
+          "row": 10,
+          "site": null,
+          "source": "v41-dev7.json",
+          "text_changed": null,
+          "token_changed": null,
+          "window": "vad7"
+        },
+        {
+          "capacity": 1,
+          "consumer": "npu_quant_matmul",
+          "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "原机理一致",
+          "model": "v41",
+          "public": "quant.scale_overestimate",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "routes": [
+            "cfe",
+            "dcat",
+            "reopen"
+          ],
+          "row": 10,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-dev7.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vad7"
+        }
+      ],
       "criteria": {
         "object": "同批请求的量化 scale",
         "readers_and_scope": "实际同批请求，必须有 batch 对齐证据",
@@ -4034,6 +4175,31 @@
         "重量化后检查输入码及 QMM 的实际操作数。"
       ],
       "consumer": "indexer.wq_b 的 QMM",
+      "contract22": [
+        {
+          "capacity": 1,
+          "consumer": "npu_quant_matmul",
+          "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "部分机理一致",
+          "model": "v41",
+          "public": "quant.activation_requant",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 11,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-dev7.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vad7"
+        }
+      ],
       "criteria": {
         "object": "激活量化整数及 scale",
         "readers_and_scope": "真实 QMM 的配对输入",
@@ -4949,6 +5115,7 @@
         "本地词表 10–12 的归属、清零及恢复，检查跨 token 向量及 logits 碰撞。"
       ],
       "consumer": "aten::linear",
+      "contract22": [],
       "criteria": {
         "object": "待核实的词表输出列",
         "readers_and_scope": "指定词表列和实际所有者 rank",
@@ -5047,6 +5214,7 @@
         "实际非哈希层的选择器，核对 gating、路由、EP 与真实消费。"
       ],
       "consumer": "_select_experts → quant_method.apply",
+      "contract22": [],
       "criteria": {
         "object": "router logits/概率/top-k 输入",
         "readers_and_scope": "实际专家选择和 dispatch；仅噪声不等于换专家",
@@ -5146,6 +5314,7 @@
         "消费者私有页只改旋转尾部。按物理页号展开，上限 512 MiB。"
       ],
       "consumer": "npu_sparse_flash_mla",
+      "contract22": [],
       "criteria": {
         "object": "新写入 K 槽位和 scale",
         "readers_and_scope": "所属请求、页和 KV head 的全部读者",
@@ -5245,6 +5414,7 @@
         "旋转写入副本，跟踪原槽、scatter 与下游 MLA。"
       ],
       "consumer": "实际 scatter 写入后由稀疏 MLA 消费",
+      "contract22": [],
       "criteria": {
         "object": "共享存储的别名与私有副本",
         "readers_and_scope": "实际共享 base 的读写关系",
@@ -5339,6 +5509,7 @@
       "change": "图块投影候选，未改写",
       "checks": [],
       "consumer": "CPU 观察到 aten::addmm，尚未验证故障消费",
+      "contract22": [],
       "criteria": {
         "object": "卷积输入、权重和计算精度",
         "readers_and_scope": "真实卷积读者及其输出",
@@ -5402,6 +5573,7 @@
       "change": "图像预处理补边候选，未改写",
       "checks": [],
       "consumer": "CPU 观察到 aten::addmm，尚未验证故障消费",
+      "contract22": [],
       "criteria": {
         "object": "卷积输入的空间边界",
         "readers_and_scope": "实际卷积窗口，不改变无关通道/时间维",
@@ -5467,6 +5639,7 @@
         "独立 RMSNorm 输出增益 ×256 和后继数值读者。"
       ],
       "consumer": "vllm::dsa_v41_forward",
+      "contract22": [],
       "criteria": {
         "object": "实际 API 返回值",
         "readers_and_scope": "被缩放元素/行的实际读者",
@@ -5565,6 +5738,7 @@
         "BF16 无偏置词表投影及 gather，检查分布式采样。"
       ],
       "consumer": "vllm::all_gather",
+      "contract22": [],
       "criteria": {
         "object": "累加中间值",
         "readers_and_scope": "全部被改变的累加路径",
@@ -5777,6 +5951,31 @@
         "首个比例 2 索引层，1280/32/128 几何及 64 有效行。"
       ],
       "consumer": "npu_quant_matmul",
+      "contract22": [
+        {
+          "capacity": 1,
+          "consumer": "npu_quant_matmul",
+          "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "原机理一致",
+          "model": "v41",
+          "public": "projection.input_buffer_swap",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 20,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-dev7.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vad7"
+        }
+      ],
       "criteria": {
         "object": "算子实际输入存储",
         "readers_and_scope": "选定实际读者，区分错址与精度变体",
@@ -6803,6 +7002,31 @@
         "另要求 FP32 派生尺度，检查实际副本读取。"
       ],
       "consumer": "npu_quant_matmul",
+      "contract22": [
+        {
+          "capacity": 1,
+          "consumer": "npu_quant_matmul",
+          "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "原机理一致",
+          "model": "v41",
+          "public": "weight.scale_corruption",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 21,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-dev7.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vad7"
+        }
+      ],
       "criteria": {
         "object": "权重 scale 及派生表示",
         "readers_and_scope": "选定参数所有读取者",
@@ -7838,6 +8062,7 @@
         "旋转读取前一位置，核实 scatter 和 MLA 读取。"
       ],
       "consumer": "旋转、SWA 散写和 MLA",
+      "contract22": [],
       "criteria": {
         "object": "位置索引/cos-sin 行",
         "readers_and_scope": "对应 token 的真实旋转算子",
@@ -7935,6 +8160,7 @@
         "最末层共享专家 INT8 down_proj，64 行和 muls_add_triton。输出 Inf 代理。"
       ],
       "consumer": "aten::_foreach_add",
+      "contract22": [],
       "criteria": {
         "object": "内部累加值及输出",
         "readers_and_scope": "对应输出及下游读者",
@@ -8032,6 +8258,7 @@
         "使用真实随机采样路径。贪心时记未触发，保留用户 temperature。"
       ],
       "consumer": "aten::div_",
+      "contract22": [],
       "criteria": {
         "object": "随机采样中的噪声",
         "readers_and_scope": "非贪心采样请求；固定 RNG 对照",
@@ -8127,6 +8354,7 @@
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
+      "contract22": [],
       "criteria": {
         "object": "集合通信缓冲和通信组",
         "readers_and_scope": "实际成员组全部 rank",
@@ -8192,6 +8420,7 @@
         "dsa_v41_forward 输出与 HC 残差的真实读取。"
       ],
       "consumer": "npu_hc_post",
+      "contract22": [],
       "criteria": {
         "object": "FIA 输出与实际 residual 目的区",
         "readers_and_scope": "同层全部有效 token；匹配列范围的真实读者",
@@ -8286,6 +8515,7 @@
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
+      "contract22": [],
       "criteria": {
         "object": "共享 base 的别名关系",
         "readers_and_scope": "实际 alias 关系",
@@ -8351,6 +8581,7 @@
         "首因果键、sink、分母重放与逆旋转，保持分子不变。"
       ],
       "consumer": "后续逆旋转",
+      "contract22": [],
       "criteria": {
         "object": "内部归一化分母状态",
         "readers_and_scope": "同一 query 的注意力归一化读者",
@@ -8445,6 +8676,7 @@
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
+      "contract22": [],
       "criteria": {
         "object": "特定硬件的算子状态",
         "readers_and_scope": "原硬件/算子范围",
@@ -8509,6 +8741,7 @@
         "独立 RMSNorm 输出 ×8。忽略 epsilon 时对应二阶矩 /64，仅作代理。"
       ],
       "consumer": "vllm::dsa_v41_forward",
+      "contract22": [],
       "criteria": {
         "object": "方差或归一化分母",
         "readers_and_scope": "真实 norm 读者",
@@ -8720,6 +8953,31 @@
         "仅改尺度传递，量化整数保持。确认真实 QMM 读取尺度。"
       ],
       "consumer": "indexer.wq_b 的 npu_quant_matmul",
+      "contract22": [
+        {
+          "capacity": 1,
+          "consumer": "npu_quant_matmul",
+          "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "效果代理",
+          "model": "v41",
+          "public": "quant.scale_transfer_corruption",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 31,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-dev7.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vad7"
+        }
+      ],
       "criteria": {
         "object": "量化输出或配套 scale",
         "readers_and_scope": "同一量化链的实际读者",
@@ -9624,6 +9882,7 @@
       "change": "图块投影候选，未改写",
       "checks": [],
       "consumer": "CPU 观察到 aten::addmm，尚未验证故障消费",
+      "contract22": [],
       "criteria": {
         "object": "卷积输入与计算操作数",
         "readers_and_scope": "实际卷积读者",
@@ -9687,6 +9946,7 @@
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
+      "contract22": [],
       "criteria": {
         "object": "paged attention 累加路径",
         "readers_and_scope": "真实页表和有效 token",
@@ -9749,6 +10009,7 @@
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
+      "contract22": [],
       "criteria": {
         "object": "原图融合的计算语义",
         "readers_and_scope": "原融合读者及其结果",
@@ -9811,6 +10072,7 @@
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
+      "contract22": [],
       "criteria": {
         "object": "内部 attention 分母状态",
         "readers_and_scope": "同 query 的归一化读者",
@@ -9871,6 +10133,7 @@
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
+      "contract22": [],
       "criteria": {
         "object": "系统硬件配置",
         "readers_and_scope": "整机及相关服务",
@@ -10048,6 +10311,31 @@
         "首个压缩比 2 的索引源，1280/32/128 及 64 有效行。"
       ],
       "consumer": "indexer.wq_b 的 QMM",
+      "contract22": [
+        {
+          "capacity": 1,
+          "consumer": "npu_quant_matmul",
+          "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+          "drift": 0,
+          "limited": false,
+          "mechanism": "部分机理一致",
+          "model": "v41",
+          "public": "quant.rounding_bias",
+          "qualification_granted": false,
+          "recovered": true,
+          "reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 37,
+          "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "source": "v41-dev7.json",
+          "text_changed": false,
+          "token_changed": false,
+          "window": "vad7"
+        }
+      ],
       "criteria": {
         "object": "量化整数的舍入结果",
         "readers_and_scope": "同一输入及 scale 对应的真实读者",
@@ -10961,6 +11249,7 @@
         "全组 TP 入口至 device communicator，不能替代原生 HCCL 验收。"
       ],
       "consumer": "c10d::allreduce_",
+      "contract22": [],
       "criteria": {
         "object": "真实 collective 缓冲区",
         "readers_and_scope": "真实成员组和所有参与 rank",
@@ -11056,6 +11345,7 @@
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
+      "contract22": [],
       "criteria": {
         "object": "内部累加范围",
         "readers_and_scope": "实际累加读者和输出",
@@ -11122,6 +11412,7 @@
         "在消费者私有页交换有效槽，副本上限 512 MiB，不改共享原页。"
       ],
       "consumer": "npu_sparse_flash_mla",
+      "contract22": [],
       "criteria": {
         "object": "请求所属 K cache 槽位",
         "readers_and_scope": "本请求与受误写目标的真实读者",
@@ -11221,6 +11512,7 @@
         "私有页末列置零，副本上限 512 MiB。联合 KV 与历史 K、V 或输入替换仍有冲突。"
       ],
       "consumer": "npu_sparse_flash_mla",
+      "contract22": [],
       "criteria": {
         "object": "待核实；当前实现为 K cache 尾部",
         "readers_and_scope": "当前 KV 槽位的实际读者",
