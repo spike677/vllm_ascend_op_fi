@@ -65,6 +65,15 @@ def safe_resume(session, marker):
     return doc['stage']
 
 
+def control_absent(plain):
+    if plain:
+        check('DCAT_SERVICE_SOCKET' not in os.environ, 'UNEXPECTED_CONTROL_ENV')
+        target=Path('/tmp/dcatpfi/control.sock')
+    else:
+        target=Path(os.environ['DCAT_SERVICE_SOCKET'])
+    return not os.path.lexists(target)
+
+
 def launch():
     # All files installed before the window remain immutable. A tool-only correction
     # can arrive on the read-only trial mount after explicit review of the first error.
@@ -97,7 +106,7 @@ def launch():
         trial.stream_checks()
         trial.chat_check()
         if trial.PLAIN:
-            check(not Path('/tmp/dcatpfi/control.sock').exists(),'UNEXPECTED_SOCKET')
+            check(control_absent(True),'UNEXPECTED_SOCKET')
             trial.infer('baseline',[list(range(30,94))] if trial.V41 else trial.SAMPLE['prompt'][:3],
                         1 if trial.V41 else 4)
             activate(EVIDENCE/'completed.json',dict(plain=True,argv=launcher,qualification_granted=False))
@@ -149,7 +158,7 @@ def launch():
             process.terminate()
             process.wait(100)
         activate(EVIDENCE/'release.json',dict(reason=cause,exit=process.returncode,elapsed=time.monotonic()-started,
-                 removed=not Path(os.environ['DCAT_SERVICE_SOCKET']).exists()))
+                 removed=control_absent(trial.PLAIN)))
 
 
 if __name__=='__main__':

@@ -1,0 +1,80 @@
+"""Compare original and enabled native CLI launches on the same immutable model and image."""
+from pathlib import Path
+import json
+import re
+import sys
+from service_review20 import read_archive,OUTPUT
+from q4_preflight19 import check,read,sha
+from q4_compare19 import pack
+from service_recovery20 import check_output
+
+EXTRA=['--worker-extension-cls','fault_injection.b3.service_worker.ServiceExtension',
+       '--middleware','dcatpfi_tools.service_native.Middleware']
+
+
+def original_args(plain,enabled):
+    check(plain[:2]==['vllm','serve'] and not any(v in plain for v in EXTRA)
+          and plain+EXTRA==enabled,'SERVE_ARGUMENTS')
+
+
+def compare(plain,native):
+    def load(rev):
+        root=Path('.codex-tmp/dcat-blue-1215-service-'+rev)
+        data,hashes,manifest=read_archive(root)
+        reviewed=read(OUTPUT/(rev+'-review.json'))
+        check(manifest['archive']==reviewed['archive'] and reviewed['guard_ended'] and
+              reviewed['release']['removed'] and reviewed['release']['exit']==0 and
+              reviewed['no_process_after']==[2,5] and reviewed['device']['result']=='FINISHED','RELEASE')
+        def get(k):
+            return json.loads(data['device/'+k+'.json'])
+        log=data['device/trial.log'].decode('utf-8','replace')
+        resources={kind:[int(n) for n in re.findall(r'(\d+) leaked '+kind+r' objects',log)]
+                   for kind in ('shared_memory','semaphore')}
+        check(get('listener')['business_status']==404 and not get('listener')['measure'],'CONTROL')
+        return get,reviewed,resources,hashes
+    a,x,wx,hx=load(plain)
+    b,y,wy,hy=load(native)
+    check(x['device']['image']==y['device']['image'] and x['model']==y['model'] and
+          x['release']['reason']=='plain' and y['release']['reason']=='completed','DEPLOYMENT')
+    original_args(a('completed')['argv'],b('identity')['entry'])
+    check(x['plain_preflight']['delta']==EXTRA and not x['plain_preflight']['plugin'] and
+          y['native_preflight']['plugin'] and not y['native_preflight']['measure'],'DELTA')
+    def check_case(l,r):
+        base=a(l)
+        idle=b(r)
+        observation=check_output(base,idle,b('initial')['identity'],y['device']['image'],development=True)
+        return dict(choices=len(base['tokens']),same_text=not observation['off_text_difference'],
+                    same_tokens=not observation['off_token_difference'],
+                    original_sha256=hx['device/'+l+'.json'],enabled_sha256=hy['device/'+r+'.json'])
+    def frames(get):
+        stream=get('stream')['frames']
+        check(stream[-1]=='DONE' and len(get('cancel')['frames'])==1,'STREAM')
+        choices=[c for item in stream[:-1] for c in item['choices']]
+        return [v for c in choices for v in c.get('token_ids') or []],''.join(c['text'] or '' for c in choices)
+    left,right=frames(a),frames(b)
+    check(len(left[0])==len(right[0])==8,'STREAM_TOKENS')
+    check(x['chat']['applicable']==y['chat']['applicable'],'CHAT_APPLICABILITY')
+    chat=None
+    if x['chat']['applicable']:
+        def response(get):
+            doc=get('chat')
+            check(doc['usage']['completion_tokens']>0,'CHAT')
+            message=doc['choices'][0]['message']
+            check(message['role']=='assistant','CHAT_ROLE')
+            return message.get('content'),message.get('reasoning')
+        chat=response(a)==response(b)
+    return dict(original=x['archive'],enabled=y['archive'],image=x['device']['image'],model=x['model'],
+                original_cli=a('completed')['argv'],added_arguments=EXTRA,stacks='separate fresh containers',
+                warm=check_case('warm-up','warm-up'),idle=check_case('baseline','attempt-0/requant_scale-dcat/base'),
+                same_stream_token_ids=left[0]==right[0],same_stream_text=left[1]==right[1],cancelled=True,
+                same_chat=chat,warning_counts=dict(original=wx,enabled=wy),same_warnings=wx==wy,
+                control_absent_before_install=x['release']['removed'],socket_removed=y['release']['removed'],
+                stream_sha256=[h['device/stream.json'] for h in (hx,hy)],
+                release_sha256=[h['device/release.json'] for h in (hx,hy)],
+                qualification_granted=False)
+
+
+if __name__=='__main__':
+    result=compare(*sys.argv[1:3])
+    (OUTPUT/(sys.argv[2]+'-control.json')).write_bytes(pack(result))
+    print(result['warm']['same_tokens'],result['idle']['same_tokens'],result['warning_counts'])

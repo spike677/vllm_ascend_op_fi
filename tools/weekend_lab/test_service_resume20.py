@@ -37,6 +37,27 @@ class Resume(unittest.TestCase):
         self.session=self.c.receipt_id(self.state)
         self.marker=root/'last-state.json'
 
+    def test_release_requires_socket_only_with_plugin(self):
+        with patch.dict(self.c.os.environ,{},clear=True), patch.object(self.c.os.path,'lexists',return_value=False) as lexists:
+            self.assertTrue(self.c.control_absent(True))
+            lexists.assert_called_once_with(Path('/tmp/dcatpfi/control.sock'))
+            with self.assertRaises(KeyError):
+                self.c.control_absent(False)
+            self.c.os.environ['DCAT_SERVICE_SOCKET']=str(self.r/'control')
+            with self.assertRaisesRegex(ValueError,'UNEXPECTED_CONTROL_ENV'):
+                self.c.control_absent(True)
+            lexists.return_value=True
+            self.assertFalse(self.c.control_absent(False))
+            lexists.assert_called_with(self.r/'control')
+
+    def test_original_serve_preserves_all_arguments(self):
+        from service_plain_review20 import EXTRA, original_args
+        plain=['vllm','serve','/model','--enforce-eager','--max-num-seqs','8']
+        original_args(plain,plain+EXTRA)
+        for argv in (plain[:-1]+['1']+EXTRA,plain+EXTRA[:-2],plain+EXTRA+EXTRA):
+            with self.assertRaisesRegex(ValueError,'SERVE_ARGUMENTS'):
+                original_args(plain,argv)
+
     def test_before_write(self):
         self.assertEqual(self.c.safe_resume(self.session,self.marker),'no_intent')
         for stage in ('opening','active','closing','unknown'):

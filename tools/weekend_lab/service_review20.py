@@ -153,6 +153,7 @@ def review(rev):
             info['interrupted']={k:marker.get(k) for k in ('folder','public','stage','reason')}
     if 'device/release.json' in data:
         info['release']=read('release')
+    if 'device/after.txt' in data:
         after=data['device/after.txt'].decode('utf8','replace')
         info['no_process_after']=[n for n in (2,5) if 'No running processes found in NPU '+str(n)+' ' in after]
     if 'device/listener.json' in data:
@@ -172,7 +173,10 @@ def review(rev):
                       read('completed')['plain'] and 'device/identity.json' not in data,'PLAIN_COMMAND')
             else:
                 check(read('identity')['entry']==info['native_preflight']['launch'],'LAUNCH_DRIFT')
-            check(info['release']['removed'] and info['guard_ended'],'RELEASE')
+            if info['device']['result']=='FINISHED' or 'release' in info:
+                check(info.get('release',{}).get('removed') and info['guard_ended'],'RELEASE')
+            else:
+                info['release_unproven']=True
         if 'device/stream.json' in data and 'device/cancel.json' in data:
             stream,cancel=read('stream'),read('cancel')
             check(stream['frames'][-1]=='DONE' and len(cancel['frames'])==1 and
