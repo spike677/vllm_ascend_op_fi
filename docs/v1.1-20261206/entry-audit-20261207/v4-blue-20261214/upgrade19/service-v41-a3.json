@@ -1,0 +1,511 @@
+{
+  "archive_sha256": "9f600201e1067d915ae483fbe83711d706d1b61c4772218f7d281fc01060ffa9",
+  "cache_reuse_verified": false,
+  "devices_used": false,
+  "drain_verified": false,
+  "effective_async_scheduling": null,
+  "image_id": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+  "public_wait_path": "pause_scheduler_async",
+  "qualification_granted": false,
+  "source": {
+    "vllm/config/vllm.py": {
+      "methods": [
+        {
+          "end": 587,
+          "entry": 577,
+          "landmarks": {
+            "async_scheduling": [
+              581
+            ]
+          },
+          "name": "VllmConfig.max_concurrent_batches",
+          "params": "self"
+        },
+        {
+          "end": 2252,
+          "entry": 1414,
+          "landmarks": {
+            "async_scheduling": [
+              1546,
+              1553,
+              1585,
+              1596,
+              1610,
+              1619,
+              1626,
+              1633,
+              1642,
+              1644,
+              1647,
+              2000
+            ]
+          },
+          "name": "VllmConfig.__post_init__",
+          "params": "self"
+        },
+        {
+          "end": 2999,
+          "entry": 2955,
+          "landmarks": {
+            "async_scheduling": [
+              2972
+            ]
+          },
+          "name": "VllmConfig._get_v1_model_runner_unsupported_features",
+          "params": "self"
+        }
+      ],
+      "sha256": "573692a80364d5c373321754c6213b4792ae292ba6aea7d6573ae013c2c71ae9"
+    },
+    "vllm/entrypoints/rl/online/api_router.py": {
+      "methods": [
+        {
+          "end": 72,
+          "entry": 32,
+          "landmarks": {},
+          "name": "module.pause_generation",
+          "params": "raw_request: Request, mode: Annotated[PauseMode, Query()]='abort', clear_cache: Annotated[bool, Query()]=True"
+        },
+        {
+          "end": 91,
+          "entry": 76,
+          "landmarks": {},
+          "name": "module.resume_generation",
+          "params": "raw_request: Request"
+        }
+      ],
+      "sha256": "3a894fa5e46a0651dff6c610b7f7504f52c55f02120bc1be8051a0d0bbfbf207"
+    },
+    "vllm/entrypoints/serve/dev/cache/api_router.py": {
+      "methods": [
+        {
+          "end": 44,
+          "entry": 21,
+          "landmarks": {
+            "bool(success)": [
+              44
+            ],
+            "reset_external": [
+              24,
+              28,
+              36,
+              42
+            ],
+            "reset_prefix_cache": [
+              21,
+              36,
+              41
+            ],
+            "reset_running_requests": [
+              23,
+              42
+            ]
+          },
+          "name": "module.reset_prefix_cache",
+          "params": "raw_request: Request, reset_running_requests: bool=Query(default=False), reset_external: bool=Query(default=False)"
+        }
+      ],
+      "sha256": "8f773fff7402bfbf5a8d9290bed47a7f44cde7d248592d41264625a3f7a7e51a"
+    },
+    "vllm/v1/core/block_pool.py": {
+      "methods": [
+        {
+          "end": 866,
+          "entry": 827,
+          "landmarks": {
+            "num_used_blocks": [
+              837,
+              838,
+              842
+            ],
+            "reset_prefix_cache": [
+              827
+            ]
+          },
+          "name": "BlockPool.reset_prefix_cache",
+          "params": "self"
+        }
+      ],
+      "sha256": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3"
+    },
+    "vllm/v1/core/kv_cache_manager.py": {
+      "methods": [
+        {
+          "end": 689,
+          "entry": 674,
+          "landmarks": {
+            "reset_prefix_cache": [
+              674,
+              684
+            ]
+          },
+          "name": "KVCacheManager.reset_prefix_cache",
+          "params": "self"
+        }
+      ],
+      "sha256": "d08315437c6b07040d1b7e12d7bd7d6e966c976a286f05a9788098cfdd9754c7"
+    },
+    "vllm/v1/core/sched/scheduler.py": {
+      "methods": [
+        {
+          "end": 2811,
+          "entry": 2803,
+          "landmarks": {
+            "PAUSED_NEW": [
+              2807
+            ]
+          },
+          "name": "Scheduler.get_num_unfinished_requests",
+          "params": "self"
+        },
+        {
+          "end": 2883,
+          "entry": 2840,
+          "landmarks": {
+            "reset_connector": [
+              2841,
+              2877,
+              2878
+            ],
+            "reset_prefix_cache": [
+              2840,
+              2868
+            ],
+            "reset_running_requests": [
+              2841,
+              2845,
+              2850,
+              2869
+            ]
+          },
+          "name": "Scheduler.reset_prefix_cache",
+          "params": "self, reset_running_requests: bool=False, reset_connector: bool=False"
+        }
+      ],
+      "sha256": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae"
+    },
+    "vllm/v1/engine/async_llm.py": {
+      "methods": [
+        {
+          "end": 311,
+          "entry": 310,
+          "landmarks": {},
+          "name": "AsyncLLM.get_num_unfinished_requests",
+          "params": "self"
+        },
+        {
+          "end": 984,
+          "entry": 952,
+          "landmarks": {
+            "pause_scheduler_async": [
+              977
+            ]
+          },
+          "name": "AsyncLLM.pause_generation",
+          "params": "self, *, mode: PauseMode='abort', clear_cache: bool=True"
+        },
+        {
+          "end": 988,
+          "entry": 986,
+          "landmarks": {},
+          "name": "AsyncLLM.resume_generation",
+          "params": "self"
+        },
+        {
+          "end": 1149,
+          "entry": 1144,
+          "landmarks": {
+            "reset_connector": [
+              1145,
+              1148
+            ],
+            "reset_prefix_cache": [
+              1144,
+              1147
+            ],
+            "reset_running_requests": [
+              1145,
+              1148
+            ]
+          },
+          "name": "AsyncLLM.reset_prefix_cache",
+          "params": "self, reset_running_requests: bool=False, reset_connector: bool=False"
+        }
+      ],
+      "sha256": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c"
+    },
+    "vllm/v1/engine/core.py": {
+      "methods": [
+        {
+          "end": 812,
+          "entry": 698,
+          "landmarks": {
+            "batch_queue": [
+              698,
+              714,
+              715,
+              720,
+              753,
+              754,
+              761,
+              768,
+              810
+            ],
+            "has_requests": [
+              724,
+              755
+            ]
+          },
+          "name": "EngineCore.step_with_batch_queue",
+          "params": "self"
+        },
+        {
+          "end": 876,
+          "entry": 871,
+          "landmarks": {
+            "reset_connector": [
+              872,
+              875
+            ],
+            "reset_prefix_cache": [
+              871,
+              874
+            ],
+            "reset_running_requests": [
+              872,
+              875
+            ]
+          },
+          "name": "EngineCore.reset_prefix_cache",
+          "params": "self, reset_running_requests: bool=False, reset_connector: bool=False"
+        },
+        {
+          "end": 912,
+          "entry": 898,
+          "landmarks": {
+            "reset_connector": [
+              901,
+              908
+            ],
+            "reset_prefix_cache": [
+              906
+            ],
+            "reset_running_requests": [
+              900,
+              907
+            ]
+          },
+          "name": "EngineCore._reset_caches",
+          "params": "self, reset_running_requests: bool=True, reset_connector: bool=True"
+        },
+        {
+          "end": 919,
+          "entry": 914,
+          "landmarks": {
+            "synchronize_device": [
+              917
+            ]
+          },
+          "name": "EngineCore._finish_pause",
+          "params": "self, clear_cache: bool"
+        },
+        {
+          "end": 949,
+          "entry": 921,
+          "landmarks": {
+            "PAUSED_NEW": [
+              929,
+              932,
+              945
+            ]
+          },
+          "name": "EngineCore.pause_scheduler",
+          "params": "self, mode: PauseMode='abort', clear_cache: bool=True"
+        },
+        {
+          "end": 953,
+          "entry": 951,
+          "landmarks": {},
+          "name": "EngineCore.resume_scheduler",
+          "params": "self"
+        },
+        {
+          "end": 1540,
+          "entry": 1534,
+          "landmarks": {
+            "batch_queue": [
+              1539
+            ],
+            "has_requests": [
+              1538
+            ]
+          },
+          "name": "EngineCoreProc.has_work",
+          "params": "self"
+        },
+        {
+          "end": 2103,
+          "entry": 2061,
+          "landmarks": {
+            "PAUSED_NEW": [
+              2069,
+              2072,
+              2094
+            ]
+          },
+          "name": "EngineCoreProc.pause_scheduler",
+          "params": "self, mode: PauseMode='abort', clear_cache: bool=True"
+        },
+        {
+          "end": 2110,
+          "entry": 2105,
+          "landmarks": {},
+          "name": "EngineCoreProc._pause_complete",
+          "params": "self"
+        },
+        {
+          "end": 2232,
+          "entry": 2216,
+          "landmarks": {
+            "pending_pause": [
+              2219,
+              2225,
+              2229
+            ]
+          },
+          "name": "DPEngineCoreProc._pause_complete",
+          "params": "self"
+        },
+        {
+          "end": 2273,
+          "entry": 2250,
+          "landmarks": {
+            "pending_pause": [
+              2251
+            ]
+          },
+          "name": "DPEngineCoreProc.resume_scheduler",
+          "params": "self"
+        }
+      ],
+      "sha256": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87"
+    },
+    "vllm/v1/engine/core_client.py": {
+      "methods": [
+        {
+          "end": 199,
+          "entry": 196,
+          "landmarks": {
+            "reset_connector": [
+              197
+            ],
+            "reset_prefix_cache": [
+              196
+            ],
+            "reset_running_requests": [
+              197
+            ]
+          },
+          "name": "EngineCoreClient.reset_prefix_cache",
+          "params": "self, reset_running_requests: bool=False, reset_connector: bool=False"
+        },
+        {
+          "end": 298,
+          "entry": 295,
+          "landmarks": {
+            "reset_connector": [
+              296
+            ],
+            "reset_prefix_cache": [
+              295
+            ],
+            "reset_running_requests": [
+              296
+            ]
+          },
+          "name": "EngineCoreClient.reset_prefix_cache_async",
+          "params": "self, reset_running_requests: bool=False, reset_connector: bool=False"
+        },
+        {
+          "end": 427,
+          "entry": 422,
+          "landmarks": {
+            "reset_connector": [
+              423,
+              426
+            ],
+            "reset_prefix_cache": [
+              422,
+              425
+            ],
+            "reset_running_requests": [
+              423,
+              426
+            ]
+          },
+          "name": "InprocClient.reset_prefix_cache",
+          "params": "self, reset_running_requests: bool=False, reset_connector: bool=False"
+        },
+        {
+          "end": 1053,
+          "entry": 1048,
+          "landmarks": {
+            "reset_connector": [
+              1049,
+              1052
+            ],
+            "reset_prefix_cache": [
+              1048,
+              1052
+            ],
+            "reset_running_requests": [
+              1049,
+              1052
+            ]
+          },
+          "name": "SyncMPClient.reset_prefix_cache",
+          "params": "self, reset_running_requests: bool=False, reset_connector: bool=False"
+        },
+        {
+          "end": 1308,
+          "entry": 1305,
+          "landmarks": {
+            "pause_scheduler_async": [
+              1305
+            ]
+          },
+          "name": "AsyncMPClient.pause_scheduler_async",
+          "params": "self, mode: PauseMode='abort', clear_cache: bool=True"
+        },
+        {
+          "end": 1311,
+          "entry": 1310,
+          "landmarks": {},
+          "name": "AsyncMPClient.resume_scheduler_async",
+          "params": "self"
+        },
+        {
+          "end": 1341,
+          "entry": 1334,
+          "landmarks": {
+            "reset_connector": [
+              1335,
+              1339
+            ],
+            "reset_prefix_cache": [
+              1334,
+              1339
+            ],
+            "reset_running_requests": [
+              1335,
+              1339
+            ]
+          },
+          "name": "AsyncMPClient.reset_prefix_cache_async",
+          "params": "self, reset_running_requests: bool=False, reset_connector: bool=False"
+        }
+      ],
+      "sha256": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+    }
+  }
+}
