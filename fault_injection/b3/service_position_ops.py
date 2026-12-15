@@ -1,0 +1,74 @@
+"""Private operands for the text normalization and rotary service paths."""
+import torch
+
+from .primitives import norm_output
+from .quant_squeeze import validate_spans
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def logical_rows(positions, spans, limit, mode):
+    """Return the row to read for each valid text position. Never index by batch offset."""
+    require(positions.ndim in (1, 2) and positions.dtype in (torch.int32,torch.int64)
+            and (positions.ndim==1 or positions.shape[0]==3),'POSITION_LAYOUT')
+    validate_spans(spans,positions.shape[-1])
+    require(mode in ('position_clip','wrong_row_4096','previous_position'),'POSITION_MODE')
+    require(type(limit) is int and limit>0,'POSITION_CAPACITY')
+    mapped=positions.clone()
+    for part in spans:
+        sl=slice(part.start,part.stop)
+        current=positions[...,sl]
+        p=current if positions.ndim==1 else current[0]
+        require((positions.ndim==1 or torch.equal(current,p.expand_as(current))) and
+                bool(((p>=0)&(p<limit)).all()) and
+                (p.numel()==1 or bool(((p[1:]-p[:-1])==1).all())),'POSITION_NOT_LINEAR_TEXT')
+        if mode=='position_clip':
+            donor=p.clamp_max(4095)
+        elif mode=='wrong_row_4096':
+            donor=torch.where(p>=4096,p-4096,p)
+        else:
+            donor=(p-1).clamp_min(0)
+        mapped[...,sl]=donor.expand_as(current)
+    return mapped
+
+
+def rotary_operand(prepared, cache, positions, spans, mode):
+    """Prepare only selected rows, leaving buffers shared across layers byte-identical."""
+    require(cache.ndim==2 and cache.shape[1]>0 and cache.shape[1]%2==0 and
+            prepared.shape==(*positions.shape,cache.shape[1]) and
+            prepared.device==positions.device==cache.device and prepared.dtype==torch.bfloat16 and
+            cache.dtype in (torch.float32,torch.bfloat16),'POSITION_TABLE')
+    donors=logical_rows(positions,spans,cache.shape[0],mode)
+    mapped=prepared.clone()
+    for s in spans:
+        sl=slice(s.start,s.stop)
+        correct=cache[positions[...,sl].long()].to(prepared.dtype)
+        require(torch.equal(prepared[...,sl,:],correct),'POSITION_SOURCE')
+        mapped[...,sl,:]=cache[donors[...,sl].long()].to(prepared.dtype)
+    return mapped,donors
+
+
+def normalized_operand(y, spans, mode, *, x=None, gamma=None, epsilon=None, weight_offset=0):
+    """Account for the activation's outer token axis separately from heads and channels."""
+    require(y.dtype==torch.bfloat16 and y.ndim in (2,3) and y.shape[-1]>0,'NORM_LAYOUT')
+    validate_spans(spans,y.shape[0])
+    require(mode in ('norm_output','variance_over','variance_under'),'NORM_MODE')
+    if mode!='norm_output':
+        require(isinstance(x,torch.Tensor) and isinstance(gamma,torch.Tensor) and
+                x.shape==y.shape and x.dtype==y.dtype and x.device==gamma.device==y.device and
+                gamma.shape==(y.shape[-1],) and gamma.dtype in (torch.bfloat16,torch.float32) and
+                type(epsilon) is float and 0<epsilon<1 and weight_offset in (0,1),'NORM_PARAMETERS')
+    result=y.clone()
+    for part in spans:
+        sl=slice(part.start,part.stop)
+        if mode=='norm_output':
+            result[sl]=norm_output(y[sl])
+        else:
+            source=x[sl].float()
+            moment=source.square().mean(dim=-1,keepdim=True)
+            factor=64 if mode=='variance_over' else 1/64
+            result[sl]=(source*torch.rsqrt(moment*factor+epsilon)*(gamma.float()+weight_offset)).to(y.dtype)
+    return result
