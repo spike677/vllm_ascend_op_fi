@@ -22,9 +22,13 @@ ROLE_TESTS=('test_service_position_ops','test_service_text24','test_v41_text24',
 def suites_for(wheel):
     with ZipFile(wheel) as archive:
         added = 'fault_injection/b3/service_text.py' in archive.namelist()
+        has_alias = 'fault_injection/b3/service_gdn.py' in archive.namelist()
+        if 'dev2026121510' in wheel.name and not (has_alias and added and
+                'fault_injection/b3/service_alias.py' in archive.namelist()):
+            raise ValueError('ALIAS_ADAPTER_MISSING')
         if any(v in wheel.name for v in ('dev2026121508','dev2026121509')) and not added:
             raise ValueError('ROLE_ADAPTER_MISSING')
-    return TESTS + (ROLE_TESTS if added else ())
+    return TESTS + (ROLE_TESTS if added else ()) + (('test_service_gdn29',) if has_alias else ())
 
 
 def check(value,reason):

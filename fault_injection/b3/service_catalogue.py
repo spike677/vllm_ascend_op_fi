@@ -29,6 +29,10 @@ NORM = Role('norm','norm.1','归一化完成后、下游读取前',
 ROTARY = Role('rotary','rotary.1','根据本次有效位置读取旋转表时',
               '归还原表，撤销包装，隔离受影响的缓存','_forward_prepared','npu_sparse_flash_mla')
 
+ALIAS = Role('alias','alias.1','ND 写者取得原状态后、实际写入前',
+             '排空读者，释放副本、撤销绑定并失效受影响缓存',
+             'causal_conv1d_update','npu_sparse_flash_mla')
+
 
 @dataclass(frozen=True)
 class Contract:
@@ -43,6 +47,8 @@ class Contract:
     def __post_init__(self):
         if type(self.gain) not in (int, float) or not isfinite(self.gain) or self.gain<=0:
             raise ValueError('SERVICE_INTENSITY')
+        if self.role==ALIAS and (self.mode!='alias_lost_update' or self.gain!=1):
+            raise ValueError('SERVICE_ALIAS_PARAMETER')
         if self.role==ROTARY and type(self.gain) is not int:
             raise ValueError('SERVICE_POSITION_PARAMETER')
         if self.role==NORM and ((self.mode=='variance_under' and self.gain>=1) or
@@ -103,6 +109,12 @@ if len(TEXT_MODES)!=len(TEXT_CONTRACTS)+1 or not (CONTRACTS.keys()|TEXT_CONTRACT
 if not CONTRACTS.keys().isdisjoint(TEXT_CONTRACTS):
     raise ValueError('SERVICE_DUPLICATE_NAME')
 CONTRACTS.update(TEXT_CONTRACTS)
+ALIAS_NAME = 'b3.row15.alias_write_loss'
+if ALIAS_NAME not in LIBRARY or ALIAS_NAME in CONTRACTS:
+    raise ValueError('SERVICE_ALIAS_NAME')
+CONTRACTS[ALIAS_NAME] = Contract('alias_lost_update',1,'2.0.0',
+    'ND 写者仅更新已初始化的私有副本，后继读者继续读取原视图',
+    '真实写者只执行一次，不串写其他请求或状态','副本变化、原槽字节不变及真实读回',ALIAS)
 
 
 def describe(name, model=None, site=None):

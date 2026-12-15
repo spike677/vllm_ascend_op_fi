@@ -14,7 +14,7 @@ from .service_admission import identify, deployment, ownership, runner_api, loca
 from .service_profiles import Q4, V41, PROFILES, group_members
 
 SITE = Q4.path.format(layer=Q4.layer)
-from .service_catalogue import CONTRACTS, PROJECTION
+from .service_catalogue import CONTRACTS, PROJECTION, ALIAS
 
 RECIPES = {n: (c if c.role != PROJECTION else
                PROJECTIONS[n] if n in PROJECTIONS else Squeeze(c.mode, c.gain))
@@ -196,6 +196,10 @@ def projection_candidate(runner, identity):
 def candidate(runner, identity, role=PROJECTION):
     if role == PROJECTION:
         return projection_candidate(runner, identity)
+    if role == ALIAS:
+        require(identify(runner) is Q4 and runner_api(runner)=='v2','ALIAS_ADAPTER_UNAVAILABLE')
+        from .service_gdn import select_gdn
+        return select_gdn(runner,identity)
     from .service_text import text_candidate
     return text_candidate(runner, identity, role)
 
