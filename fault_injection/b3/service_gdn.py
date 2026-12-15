@@ -19,8 +19,14 @@ GDN = 'vllm_ascend.attention.gdn'
 BUILDER = 'vllm_ascend.attention.gdn_attn_builder'
 FLA = 'fla_npu.ops.ascendc'
 STABLE = FLA+'._stable'
+BASE = 'vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn'
+PATCH = 'vllm_ascend.patch.worker.patch_qwen3_5'
+MODEL = 'vllm.models.qwen4_exp.amd.model'
 UPDATE = 'npu_causal_conv1d_update'
 SOURCES = {
+    BASE: 'ab382eb452adb1466f68d0e9e303f70b2b5248f77f3e73f211ea07e94dfd3c92',
+    PATCH: 'e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0',
+    MODEL: '4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e',
     GDN: 'e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40',
     BUILDER: '6fa5b6590ad4fe78142296756c2bdfe74b169a318aa909b87340e9c9bc9e7f56',
     FLA: '34c118823f64c5d44126863636e1e22b951b81f3c9bcfbc0b591e6db4a89761d',
@@ -73,16 +79,36 @@ def layout(conv, ssm):
                 ssm[0].numel()*ssm.element_size()<=page, 'ALIAS_OVERLAP')
 
 
+def core_identity(runner, layer, gdn, loaded):
+    # Qwen4 constructs the upstream Qwen class. The Ascend worker patch
+    # installs its own functions on it without changing the Python type.
+    upstream = loaded[BASE].QwenGatedDeltaNetAttention
+    patch = loaded[PATCH]
+    ascend = gdn.AscendGatedDeltaNetAttention
+    require(loaded[MODEL].QwenGatedDeltaNetAttention is upstream and
+            patch._GDN_PATCH_TARGET is upstream and
+            patch.AscendGatedDeltaNetAttention is ascend and
+            type(layer) is upstream, 'ALIAS_GDN_PROVIDER')
+    require(layer.prefix==SITE and runner.compilation_config.static_forward_context.get(SITE) is layer,
+            'ALIAS_GDN_CONTEXT')
+    for name in ('forward', '_forward_core'):
+        entry = getattr(layer,name)
+        target = getattr(ascend,name)
+        require(getattr(upstream,name) is target and getattr(entry,'__self__',None) is layer and
+                getattr(entry,'__func__',None) is target and target.__globals__ is vars(gdn) and
+                target.__code__.co_filename == gdn.__file__ and target.__name__ == name,
+                'ALIAS_GDN_METHOD:'+name)
+    return dict(layer=BASE+'.QwenGatedDeltaNetAttention', patch=PATCH,
+                core=GDN+'.AscendGatedDeltaNetAttention._forward_core')
+
+
 def select_gdn(runner, identity):
     layer = runner.model.get_submodule(SITE)
     loaded = sys.modules
     for key, sha in SOURCES.items():
         require(_digest(loaded.get(key)) == sha, 'ALIAS_SOURCE:'+key)
     gdn, fla, stable = loaded[GDN], loaded[FLA], loaded[STABLE]
-    require(type(layer) is gdn.AscendGatedDeltaNetAttention and layer.prefix==SITE
-            and layer._forward_core.__self__ is layer and layer._forward_core.__func__ is
-            gdn.AscendGatedDeltaNetAttention._forward_core and
-            runner.compilation_config.static_forward_context[SITE] is layer, 'ALIAS_CORE')
+    core = core_identity(runner,layer,gdn,loaded)
     actual_entry(gdn.causal_conv1d_update, fla, stable, executed=False)
     native = library(stable)
     conv,ssm = layer.kv_cache[:2]
@@ -100,7 +126,7 @@ def select_gdn(runner, identity):
     method = Q4Alias.__name__
     facts = Q4Alias.operands(layer)
     dispatch = dict(reader=ALIAS.reader('q4'), sources=SOURCES, native=native,
-                    kernel_width=layer.conv_kernel_size, local=parts)
+                    kernel_width=layer.conv_kernel_size, local=parts, core=core)
     proof = location_identity(identity,SITE,method,own,dict(operands=facts,
                               role=ALIAS.version,dispatch=dispatch))
     return (dict(site=SITE,method=method,role=ALIAS.key,dispatch=dispatch,ownership=own,

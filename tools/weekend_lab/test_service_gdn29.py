@@ -198,3 +198,56 @@ class Slots(unittest.TestCase):
         conv[6,1].zero_()
         with self.assertRaisesRegex(ValueError,'ORIGINAL_DRIFT'):
             confirm_shift(conv,scratch,owners,saved,x)
+
+class AscendGatedDeltaNetAttention:
+    def forward(self):
+        return self._forward_core()
+
+    def _forward_core(self):
+        return 1
+
+
+class GdnBindingTests(unittest.TestCase):
+    def setUp(self):
+        cls=AscendGatedDeltaNetAttention
+
+        class QwenGatedDeltaNetAttention:
+            prefix=g.SITE
+            forward=cls.forward
+            _forward_core=cls._forward_core
+
+        self.model=QwenGatedDeltaNetAttention
+        self.layer=self.model()
+        self.context={g.SITE:self.layer}
+        self.runner=Obj(compilation_config=Obj(static_forward_context=self.context))
+        self.modules={g.BASE:Obj(QwenGatedDeltaNetAttention=self.model),
+                      g.MODEL:Obj(QwenGatedDeltaNetAttention=self.model),
+                      g.PATCH:Obj(_GDN_PATCH_TARGET=self.model,AscendGatedDeltaNetAttention=cls)}
+
+    def resolve(self):
+        return g.core_identity(self.runner,self.layer,sys.modules[__name__],self.modules)
+
+    def test_ascend_installed_on_upstream(self):
+        self.assertNotIsInstance(self.layer,AscendGatedDeltaNetAttention)
+        self.assertEqual(self.resolve()['layer'],g.BASE+'.QwenGatedDeltaNetAttention')
+        self.assertEqual(self.layer.forward(),1)
+
+    def test_same_name_different_class(self):
+        self.modules[g.PATCH]._GDN_PATCH_TARGET=type(self.model.__name__,(),{})
+        with self.assertRaisesRegex(ValueError,'ALIAS_GDN_PROVIDER'):
+            self.resolve()
+
+    def test_stale_context(self):
+        self.context[g.SITE]=self.model()
+        with self.assertRaisesRegex(ValueError,'ALIAS_GDN_CONTEXT'):
+            self.resolve()
+
+    def test_bound_method_from_foreign_object(self):
+        self.layer._forward_core=self.model()._forward_core
+        with self.assertRaisesRegex(ValueError,'ALIAS_GDN_METHOD:_forward_core'):
+            self.resolve()
+
+    def test_replaced_forward(self):
+        self.model.forward=lambda self:1
+        with self.assertRaisesRegex(ValueError,'ALIAS_GDN_METHOD:forward'):
+            self.resolve()
