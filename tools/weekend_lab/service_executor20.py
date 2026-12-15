@@ -17,18 +17,20 @@ def step(name, payload):
 
 
 def run(public, route, selected, deployment, phase):
-    use_multi = not V41
+    use_multi = not V41 or trial.MULTI
     cfe = phase == 'cfe'
     from dcatpfi_tools.b3_public_names import PUBLIC
     from fault_injection.b3.service_catalogue import CONTRACTS, describe
     internal = PUBLIC[public]['internal_name']
     spec = CONTRACTS[internal]
     check(selected[internal].get('site'), 'SITE')
-    tokens = 1 if V41 else 4
+    tokens = 1 if V41 and not trial.MULTI else 4
     normal = [list(range(30,94))] if V41 else SAMPLE['prompt'][:1]
     waves = [normal, normal]
     if use_multi:
         waves += [SAMPLE['prompt'][:2], SAMPLE['prompt'][:3]]
+        if trial.MULTI and public==B8:
+            waves += [SAMPLE['prompt']]
     elif public == B8:
         waves = [SAMPLE['prompt'], SAMPLE['prompt']]
     label = dict(public=public, deployment=deployment, folder=trial.OUT.relative_to(EVIDENCE).as_posix())
@@ -84,8 +86,8 @@ def run(public, route, selected, deployment, phase):
                                  hits=counts['hits']-prior['hits'],membership=rpt['membership_sha256'],
                                  batches=delta,actual_multiple=multi))
             prior,batches=counts,rpt['batches']
-        check(not rpt['examples'] and not item['trace'] and all(r['plugin'] and not r['measure']
-              for r in end['identity']), 'EXTRA_MEASUREMENT')
+        check(bool(rpt['examples'])==trial.MEASURE and not item['trace'] and
+              all(r['plugin'] and r['measure']==trial.MEASURE for r in end['identity']), 'MEASUREMENT_MODE')
         facts.append(dict(rank=rank,waves=per_rank))
     for i in range(len(waves)):
         check(len({r['waves'][i]['membership'] for r in facts})==1,'GROUP_JOIN')
@@ -100,7 +102,7 @@ def run(public, route, selected, deployment, phase):
     result=dict(public=public,semantic=spec.version,ranks=facts,restored=True,audit=True,
                 injection_result='verified' if ok else 'review',**recovery,
                 state='passed' if ok else 'needs_review',mode=phase,
-                real_elf=False,native_serve=True,measure=False,qualification_granted=False)
+                real_elf=False,native_serve=True,measure=trial.MEASURE,qualification_granted=False)
     save('result',result)
     return result
 
@@ -119,15 +121,15 @@ def main():
     results={}
     priority=['quant.scale_overestimate','weight.scale_corruption','quant.scale_transfer_corruption',
               'quant.rounding_bias','quant.batch_scale_crowding']
-    for public in dict.fromkeys(priority+list(routes)):
+    for public in dict.fromkeys(([B8] if trial.MULTI else [])+priority+list(routes)):
         route=routes[public]
         internal=PUBLIC[public]['internal_name']
         site=listing['sites'][internal]
         if 'reason' in site:
             results[public]=dict(state='not_applicable',reason=site['reason'])
             continue
-        phases=['dcat','cfe']
-        if public=='quant.scale_overestimate':
+        phases=['dcat'] if trial.MEASURE else ['dcat','cfe']
+        if public=='quant.scale_overestimate' and not trial.MEASURE:
             phases.append('reopen')
         for phase in phases:
             label=CONTRACTS[internal].mode+'-'+phase

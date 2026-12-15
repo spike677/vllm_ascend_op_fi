@@ -1,0 +1,89 @@
+"""Review each load increment separately. Do not infer grouping from an HTTP batch."""
+from service_recovery20 import check,check_clean,check_output
+from service_audit20 import validate_wave
+
+
+def boundary(op, action):
+    facts=op['evidence']
+    check(facts['stamp']['action']==action and facts['applied']['proof']['resume_allowed']
+          and facts['applied']['proof']['prefix_reset_verified'],'TRANSITION')
+    for stage in ('drained','applied'):
+        x=facts[stage]['engine']
+        check(x['mode']=='wait' and all(x[k] for k in ('paused','admission_closed','exclusive_control',
+                'pause_acquired','wait_complete')) and not any(x[k] for k in ('requests','has_work',
+                'active_sequences','async_results','batch_queue')),'DRAIN')
+    return dict(inflight=facts['started_inflight'],wait=facts['ingress_wait'],duration=op['elapsed_seconds'])
+
+
+def review_load(read,hashes,info):
+    session=read('identity')['id']
+    image=info['device']['image']
+    summaries=[]
+    for i in range(3):
+        rec=read('load-'+str(i))
+        check(session==rec['deployment'] and all(hashes['device/'+p]==h for p,h in rec['files'].items()),'LOAD_FILES')
+        root,={v.rsplit('/',1)[0]+'/' for v in rec['files']}
+        def get(name):
+            check(root+name+'.json' in rec['files'],'UNTRACKED')
+            return read(root+name)
+        name=rec['public']
+        persistent=name=='weight.scale_corruption'
+        shared=name=='quant.batch_scale_crowding'
+        def command(k,verb,rc=0):
+            check(get(k+'-command')==dict(argv=['dcat',verb],exit=rc) and get(k)['exit_code']==rc,'COMMAND:'+k)
+            return get(k)
+        show=command('show','show '+name)
+        opened=command('open','inject '+name)
+        key=opened['active_key']
+        duplicate=command('duplicate','inject '+name,4)
+        closed=command('close','clean '+name)
+        end=command('idle','query')
+        check(key['key'][0]==end['service']==show['service'] and
+              show['identity']==end['identity'] and closed['evidence']['stamp']['owner']==key['owner']
+              and closed['evidence']['stamp']['generation']==key['key'][2],'OWNER')
+        check_clean(closed,end,persistent)
+        switches=[boundary(opened,'enable'),boundary(closed,'disable')]
+        cache=[]
+        after=[]
+        for j in range(3):
+            samples=[get(phase+'-'+str(j)) for phase in ('base','active','restored')]
+            check(samples[0]['prompts']==samples[1]['prompts']==samples[2]['prompts'],'PREFIX_SAMPLE')
+            cache.append([x['cached'] for x in samples])
+            after.append(check_output(samples[0],samples[2],end['identity'],image,development=True))
+        counts=[('one',1),('pair',2),('eight',8),('batch-1',1),('batch-2',2),('batch-8',8),('last',2)]
+        members=[v['rank'] for v in end['identity']]
+        stats={}
+        prior={rank:{} for rank in members}
+        for label,n in counts:
+            view=command(label,'query '+name)
+            check(key==view['active_key'] and view['identity']==end['identity'] and
+                  members==[x['rank'] for x in view['ranks']], 'GROUP')
+            ranks=[]
+            for x in view['ranks']:
+                report=x['value']['report']
+                check(x['value']['owner']==key['owner'] and not report['examples'] and
+                      report['persistent_writes']==int(persistent),'READER')
+                wave=validate_wave(report,prior[x['rank']],n,shared)
+                ranks.append(dict(rank=x['rank'],**wave))
+                prior[x['rank']]=report
+            check(len({x['membership'] for x in ranks})==1,'MEMBERSHIP')
+            intervals=[]
+            if label.startswith('batch-'):
+                for k in range(n):
+                    a=get('parallel-%d-%d'%(n,k))
+                    check(len(a['prompts'])==1 and len(a['tokens'][0])==8,'HTTP_REQUEST')
+                    intervals.append([a['started'],a['ended']])
+            stats[label]=dict(ranks=ranks,concurrent=(max(a for a,_ in intervals) < min(b for _,b in intervals))
+                              if intervals else None)
+        check(all(r['final']['attempts']['consumed']>prior[r['rank']]['attempts']['consumed']
+                  and r['final']['persistent_writes']==int(persistent) and
+                  not r['final']['first_failure'] and not r['final']['attempts']['failed']
+                  for r in closed['ranks']),'CLOSE_REQUEST')
+        conditions=dict(under_load=all(i['inflight'] and i['wait']>0 for i in switches),
+                        cache=all(n==0 for line in (cache[0],cache[2]) for n in line) and min(cache[1])>0,
+                        intervals=all(v['concurrent'] is not False for v in stats.values()),
+                        consumer=all(x['matched'] for v in stats.values() for x in v['ranks']))
+        summaries.append(dict(public=name,workloads=stats,switches=switches,conditions=conditions,
+                              cache=cache,restored=after,duplicate=duplicate.get('code'),audit=True,
+                              passed=all(conditions.values())))
+    info['representatives']=summaries

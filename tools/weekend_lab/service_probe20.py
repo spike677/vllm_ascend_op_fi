@@ -36,7 +36,16 @@ if V41:
 
 
 ARGS = [ARGS[1], *ARGS[2:], '--middleware', 'dcatpfi_tools.service_native.Middleware']
-PLAIN=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')=='plain'
+OPERATION=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')
+PLAIN=OPERATION=='plain'
+MULTI=OPERATION in ('multi','multi-measure')
+MEASURE=OPERATION=='multi-measure'
+if MULTI:
+    if not V41 or ARGS[ARGS.index('--max-num-seqs')+1]!='1':
+        raise ValueError('MICRO_ONLY')
+    # Separate blue sample. The original single-sequence deployment remains unchanged.
+    ARGS[ARGS.index('--max-num-seqs')+1]='8'
+    SAMPLE={'prompt':[list(range(30+10*i,94+10*i-i%3)) for i in range(8)]}
 DELTA=['--worker-extension-cls','fault_injection.b3.service_worker.ServiceExtension',
        '--middleware','dcatpfi_tools.service_native.Middleware']
 if ARGS[-len(DELTA):]!=DELTA:
@@ -79,7 +88,7 @@ def completion(prompts, n):
     body = dict(model='acceptance', prompt=prompts, temperature=0, seed=42, max_tokens=n,
                 logprobs=5, return_token_ids=True, ignore_eos=True)
     if V41:
-        body.update(model='micro41', prompt=prompts[0])
+        body.update(model='micro41', prompt=prompts[0] if len(prompts)==1 else prompts)
         body.pop('logprobs')
     return body
 
@@ -217,7 +226,7 @@ def launch():
         check(callable(memcpy) and cann.startswith('/usr/local/Ascend/'), 'CANN_ACL')
         check(shutil.which('vllm') and all(p.startswith('/usr/local/Ascend/') for p in
               os.environ.get('PYTHONPATH','').split(':')) and
-              not os.environ.get('DCAT_SERVICE_MEASURE'), 'PURE_INSTALL')
+              os.environ.get('DCAT_SERVICE_MEASURE')==('isolated' if MEASURE else None), 'PURE_INSTALL')
         cli = ServeSubcommand()
         parser = FlexibleArgumentParser()
         cli.subparser_init(parser.add_subparsers())
@@ -252,24 +261,27 @@ def launch():
                   'REQUEST_JSON')
             check(any(r.matches(scope)[0] == Match.FULL for r in app.routes), 'API_ROUTE:'+path)
         parsed = AsyncEngineArgs.from_cli_args(args)
-        check(parsed.model == '/model' and parsed.enforce_eager and parsed.max_num_seqs == (1 if V41 else 8)
+        check(parsed.model == '/model' and parsed.enforce_eager and parsed.max_num_seqs == (1 if V41 and not MULTI else 8)
               and parsed.async_scheduling == (not V41) and parsed.enable_prefix_caching == (not V41), 'API_ARGS')
         check(shutil.which('dcat'), 'DCAT')
         sp.run(['dcat', '--help'], check=True)
         check(shutil.which('dcatpfi-service') and shutil.which('dcatpfi-registry'),'ENTRY')
         cfe_catalogue()
         import service_executor20
+        if OPERATION=='load':
+            import service_load20
+            check(not V41 and all(isinstance(p,str) for p in SAMPLE['prompt']) and len(SAMPLE['prompt'])==8,'LOAD_INPUT')
         import service_window_controller
         from vllm.entrypoints.openai.completion.protocol import CompletionRequest
-        samples = [[list(range(30,94))]] if V41 else [SAMPLE['prompt'][:n] for n in (1,2,3,8)]
+        samples = [[list(range(30,94))]] if V41 and not MULTI else [SAMPLE['prompt'][:n] for n in (1,2,3,8)]
         for sample in samples:
             parsed_body = CompletionRequest.model_validate(completion(sample, 1 if V41 else 4))
-            check(parsed_body.return_token_ids and parsed_body.prompt == (sample[0] if V41 else sample),
+            check(parsed_body.return_token_ids and parsed_body.prompt == (sample[0] if V41 and len(sample)==1 else sample),
                   'REQUEST_PROTOCOL')
         from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import PhysicalStorageWitness
         save('precheck', dict(software=software(), args=ARGS, launch=LAUNCH, qualification_granted=False,
               middleware=[c.__name__ for c in middleware], local_only=True, plugin=plugin_ready(),acl=cann,
-              measure=False, devices_used=False))
+              measure=MEASURE, devices_used=False))
         return
 if __name__ == '__main__':
     launch()

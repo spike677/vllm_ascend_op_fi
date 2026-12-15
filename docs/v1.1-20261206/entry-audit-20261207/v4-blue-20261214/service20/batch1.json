@@ -1,0 +1,824 @@
+{
+  "artifact": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+  "deployments": [
+    {
+      "archive": "b3f4471b7b19659796ab2f866f4c6c8b7ee639eaff74c0c0a99c3e9b3f012c39",
+      "cleanup_warning": true,
+      "closed": {},
+      "finish": "16:25:13",
+      "free_gib": [
+        84.3,
+        84.26
+      ],
+      "historical": {
+        "answer_changed": 10,
+        "field_provisional": 8,
+        "field_token_changed": 9,
+        "field_token_matches_first": 27,
+        "field_token_restored": 28,
+        "historical_reproduced": 0,
+        "injected": 29,
+        "insufficient": 13,
+        "original": 14,
+        "partial": 12,
+        "proxy": 2,
+        "recovered": 29,
+        "sample_token_changed": 0,
+        "undecided": 3,
+        "yellow_executable": 28
+      },
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installed": {
+        "sha256": "7454c85da62e6203ea6d0015071e13ad647dc68bdaf352df30d71fcb840f1835",
+        "version": "0.5.0.dev2026121503"
+      },
+      "model": "q4",
+      "model_identity": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+      "profile": {
+        "async_scheduling": true,
+        "capacity": 8,
+        "eager": true,
+        "ep": null,
+        "hardware": "Ascend910B4",
+        "prefix": true,
+        "profile": "q4-tp2",
+        "rank": 0,
+        "tp": [
+          0,
+          1
+        ]
+      },
+      "qualification_granted": false,
+      "records": [
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "quant.rounding_bias",
+          "role": "language_model.model.layers.3.self_attn.qkv_proj",
+          "row": 37,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "projection.input_buffer_swap",
+          "role": "language_model.model.layers.3.self_attn.qkv_proj",
+          "row": 20,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "quant.activation_requant",
+          "role": "language_model.model.layers.3.self_attn.qkv_proj",
+          "row": 11,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": true,
+              "changed_tokens": true,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "reopen"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "部分机理一致",
+          "passed": [
+            "cfe",
+            "dcat",
+            "reopen"
+          ],
+          "public": "quant.scale_overestimate",
+          "role": "language_model.model.layers.3.self_attn.qkv_proj",
+          "row": 10,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "部分机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "quant.saturation",
+          "role": "language_model.model.layers.3.self_attn.qkv_proj",
+          "row": 9,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "quant.batch_scale_crowding",
+          "role": "language_model.model.layers.3.self_attn.qkv_proj",
+          "row": 10,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "quant.scale_transfer_corruption",
+          "role": "language_model.model.layers.3.self_attn.qkv_proj",
+          "row": 31,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "weight.requant_bias",
+          "role": "language_model.model.layers.3.self_attn.qkv_proj",
+          "row": 2,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": true,
+              "changed_tokens": true,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": true,
+              "changed_tokens": true,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "weight.scale_corruption",
+          "role": "language_model.model.layers.3.self_attn.qkv_proj",
+          "row": 21,
+          "version": "2.0.0"
+        }
+      ],
+      "row_counts": {
+        "cfe": 8,
+        "dcat": 8
+      },
+      "start": "16:11:07",
+      "token_drift": 0,
+      "total_checks": 19,
+      "verified": 19,
+      "windows": "n2"
+    },
+    {
+      "archive": "5dfd506a79f7c31ec8e327440179d102015148397d15c67c2a251c7bc144bbef",
+      "cleanup_warning": true,
+      "closed": {
+        "quant.batch_scale_crowding": "[(0, 'ValueError SERVICE_SINGLE_SEQUENCE'), (1, 'ValueError SERVICE_SINGLE_SEQUENCE')]"
+      },
+      "finish": "16:29:12",
+      "free_gib": [
+        84.27,
+        84.26
+      ],
+      "historical": {
+        "answer_changed": 0,
+        "field_provisional": 7,
+        "field_token_changed": 3,
+        "field_token_matches_first": 25,
+        "field_token_restored": 25,
+        "historical_reproduced": 0,
+        "injected": 26,
+        "insufficient": 16,
+        "original": 11,
+        "partial": 11,
+        "proxy": 3,
+        "recovered": 26,
+        "sample_token_changed": 3,
+        "undecided": 10,
+        "yellow_executable": 25
+      },
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installed": {
+        "sha256": "7454c85da62e6203ea6d0015071e13ad647dc68bdaf352df30d71fcb840f1835",
+        "version": "0.5.0.dev2026121503"
+      },
+      "model": "v41",
+      "model_identity": {
+        "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+        "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+      },
+      "profile": {
+        "async_scheduling": false,
+        "capacity": 1,
+        "eager": true,
+        "ep": [
+          0,
+          1
+        ],
+        "hardware": "Ascend910B4",
+        "prefix": false,
+        "profile": "v41-tp2-ep2",
+        "rank": 0,
+        "tp": [
+          0,
+          1
+        ]
+      },
+      "qualification_granted": false,
+      "records": [
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "quant.rounding_bias",
+          "role": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "row": 37,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "projection.input_buffer_swap",
+          "role": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "row": 20,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "quant.activation_requant",
+          "role": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "row": 11,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "reopen"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "部分机理一致",
+          "passed": [
+            "cfe",
+            "dcat",
+            "reopen"
+          ],
+          "public": "quant.scale_overestimate",
+          "role": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "row": 10,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "部分机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "quant.saturation",
+          "role": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "row": 9,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "quant.scale_transfer_corruption",
+          "role": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "row": 31,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "weight.requant_bias",
+          "role": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "row": 2,
+          "version": "2.0.0"
+        },
+        {
+          "consumer": "npu_quant_matmul",
+          "evidence": [
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "cfe"
+            },
+            {
+              "changed_text": false,
+              "changed_tokens": false,
+              "passed": true,
+              "ranks": [
+                0,
+                1
+              ],
+              "recovered_token_difference": false,
+              "recovery": "state_verified",
+              "route": "dcat"
+            }
+          ],
+          "measurement_available": true,
+          "mechanism": "原机理一致",
+          "passed": [
+            "cfe",
+            "dcat"
+          ],
+          "public": "weight.scale_corruption",
+          "role": "language_model.model.layers.1.self_attn.indexer.wq_b",
+          "row": 21,
+          "version": "2.0.0"
+        }
+      ],
+      "row_counts": {
+        "cfe": 8,
+        "dcat": 8
+      },
+      "start": "16:25:43",
+      "token_drift": 0,
+      "total_checks": 17,
+      "verified": 17,
+      "windows": "vn2"
+    }
+  ],
+  "qualification_granted": false,
+  "site_elf_tested": false
+}

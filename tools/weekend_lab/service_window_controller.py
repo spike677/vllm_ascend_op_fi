@@ -90,7 +90,7 @@ def launch():
             urllib.request.urlopen(trial.request_json('/b3/control',dict(action='status',payload={})),timeout=5)
         except urllib.error.HTTPError as err:
             check(err.code==404,'ADMIN_ROUTE')
-            activate(EVIDENCE/'listener.json',dict(business_status=err.code,measure=False,socket_only=True))
+            activate(EVIDENCE/'listener.json',dict(business_status=err.code,measure=trial.MEASURE,socket_only=True))
         else:
             raise RuntimeError('EXPOSED_ADMIN_ROUTE')
         trial.infer('warm-up',[list(range(30,94))] if trial.V41 else trial.SAMPLE['prompt'],1 if trial.V41 else 4)
@@ -109,7 +109,7 @@ def launch():
         idle(status(),session)
         activate(EVIDENCE/'identity.json',dict(id=session,sites=listing['sites'],entry=launcher))
         marker=EVIDENCE/'last-state.json'
-        driver=DRIVER
+        driver=DRIVER.with_name('service_load20.py') if trial.OPERATION=='load' else DRIVER
         # No automatic retry. A corrected executor must be explicitly staged and hashed.
         for index in range(16):
             check(process.poll() is None,'SERVICE_EXIT')

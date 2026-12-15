@@ -91,7 +91,7 @@ def table(m,variants,build,development):
     facts=read(O/('active41-'+m+'.json'))['rows']
     lines=['# '+('Qwen4' if m=='q4' else 'DeepSeek V4.1')+' · 41 行复核','',
            '开发证据来自 '+prior['tag']+' 对应的现场验证驱动和蓝区实测。机理和效果均绑定原版本。'
-           '专项列对应已安装的 .dev1501 与专用启动器。原生列对应 .dev1503 的 vllm serve 和独立控制通道。真实 ELF、A3 设备和闭源路径待现场验证。'
+           '专项列对应已安装的 .dev2026121501 与专用启动器。原生列对应 .dev2026121503 的 vllm serve 和独立控制通道。真实 ELF、A3 设备和闭源路径待现场验证。'
            '逐行原文、时机、消费者、差异及 SHA 见 [JSON]('+m+'-41.json)。','',
            '|库行|旧包注入|旧包机理|范围|旧包效果|主线接线|专项 dcat 与 CFE|原生 dcat 与 CFE|专项机理及效果|配置及现场|',
            '|---:|---|---|---|---|---|---|---|---|---|']
@@ -111,8 +111,14 @@ def table(m,variants,build,development):
             test=service_result(m,public,development,False)
             native=service_result(m,public,build,True)
             eligible=can_correlate(test,native)
+            multi=None
+            if m=='v41':
+                run=service_result(m,public,build,True,multi=True)
+                measure=service_result(m,public,build,True,multi=True,observation=True)
+                multi=dict(evidence=run,measurement=measure,mechanism=judgment(spec,measure),
+                           reuse=can_correlate(measure,run),registration=False)
             items.append(dict(public=public,contract=spec,role=role,implementation=v['implementation'],
-                              evidence=test,mechanism=judgment(spec,test),native_serve=native,
+                              evidence=test,mechanism=judgment(spec,test),native_serve=native,multi_sample=multi,
                               registration=False,site='待现场',reuse=eligible,
                               reason=('仅关联同一部署与契约的量化配对测量。原生入口独立复验，见 measurement-reuse.json'
                                       if eligible else '缺同部署、同契约和同站点的双份回执')))
@@ -120,6 +126,8 @@ def table(m,variants,build,development):
         same=[v['public'] for v in items]
         result=' / '.join(v['evidence']['status'] for v in items) or '未测'
         settled=' / '.join(v['native_serve']['status'] for v in items) or '未迁入'
+        if m=='v41' and items:
+            settled='容量 1 '+settled+'。容量 8 '+' / '.join(v['multi_sample']['evidence']['status'] for v in items)
         finding=' / '.join(v['mechanism']['level']+' · '+v['mechanism']['effect'] for v in items) or '—'
         reason=old['excluded'] or calc.get('difference') or a['gap']
         if not items and old['experimental_entry']:reason='下一迁移批次。'+(reason or '')
@@ -132,7 +140,7 @@ def table(m,variants,build,development):
                    original_recovery=old['recovery'],checks=old['checks'],product=items,
                    development_injection=a['injection_proven'],development_recovery=a['recovery_proven'],
                    field_validation=None,qualification_granted=False))
-        config=('双卡测试配置' if m=='q4' else '单序列小样') if items else '—'
+        config=('双卡测试配置' if m=='q4' else '独立小样') if items else '—'
         lines.append(f"|{i}|{status}|{grade}|{scope if receipt else '—'}|{changed}|"
                      +('、'.join(same) or '待迁移' if old['experimental_entry'] or same else '—')+
                      f'|{result}|{settled}|{finding}|{config}，现场待核|')
@@ -142,20 +150,21 @@ def table(m,variants,build,development):
     print(m,Counter(x['mechanism'] for x in results if x['legacy_receipt']))
 
 
-def service_result(model,public,build,native):
+def service_result(model,public,build,native,*,multi=False,observation=False):
     records=[]
     restricted=[]
     for path in sorted(OUT.glob('*-review.json')):
         doc=read(path)
         if not doc.get('profiles') or doc['build']['sha256']!=build['sha256']:continue
         if doc['profiles'][0].get('profile','').split('-')[0]!=model:continue
+        if model=='v41' and any(r['capacity']!=(8 if multi else 1) for r in doc['profiles']):continue
         if 'SERVICE_SINGLE_SEQUENCE' in doc.get('closed',{}).get(public,''):
             restricted.append(path.name)
         for item in doc.get('validated',[]):
-            if bool(item.get('native_serve'))!=native:continue
+            if bool(item.get('native_serve'))!=native or bool(item.get('measured_native'))!=observation:continue
             if item['public']==public and item['mode'] in ('dcat','cfe'):
                 records.append(dict(file=path.name,sha256=sha(path.read_bytes()),image=doc['device']['image'],
-                                    profiles=doc['profiles'],**item))
+                                    profiles=doc['profiles'],model_identity=doc['model'],**item))
     modes={r['mode'] for r in records if r['passed']}
     if 'dcat' in modes:
         status='已通过' if 'cfe' in modes else 'dcat 通过，CFE 待核'

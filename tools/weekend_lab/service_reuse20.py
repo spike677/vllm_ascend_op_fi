@@ -37,9 +37,9 @@ def pair(previous,native):
 
 
 def can_correlate(measured,current):
-    keys=('row','primitive','public','semantic','adapter','site','consumer','image','profiles')
-    return any(all(a[k]==b[k] for k in keys)
-               and a['passed'] and a['audit'] and a['recovered'] and not a['native_serve']
-               and b['passed'] and b['audit'] and b['recovered'] and b['native_serve'] and b['mode']=='dcat'
+    keys=('row','primitive','public','semantic','adapter','site','consumer','image','profiles','model_identity')
+    return any(a['model_identity'] and all(a[k]==b[k] for k in keys)
+               and a['passed'] and a['audit'] and a['recovered'] and (not a['native_serve'] or a.get('measured_native'))
+               and b['passed'] and b['audit'] and b['recovered'] and b['native_serve'] and not b.get('measured_native') and b['mode']=='dcat'
                and all(r['metrics'] for r in a['ranks'])
                for a in measured['evidence'] for b in current['evidence'])

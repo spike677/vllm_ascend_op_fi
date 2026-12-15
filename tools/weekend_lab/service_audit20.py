@@ -185,14 +185,18 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
     for index in range(len(work)):
         check(len({r['waves'][index]['membership'] for r in ranks})==1, 'JOIN')
     native = 'device/listener.json' in data
+    measured_native = native and read('listener')['measure']
     if native:
-        check((recheck or item.get('native_serve') and not item['measure']) and read('listener')['business_status']==404
-              and read('identity')['entry'][:2]==['vllm','serve'] and
-              all(x['plugin'] and not x['measure'] for x in identity) and not prior['examples'],'NATIVE_MODE')
-    ok = all((native or r['metrics']) and all(x['matched'] for x in r['waves']) for r in ranks)
+        check((recheck or item.get('native_serve') and item['measure']==measured_native) and
+              read('listener')['business_status']==404 and read('identity')['entry'][:2]==['vllm','serve'] and
+              json.loads(data['check/precheck.json'])['measure']==measured_native and
+              all(x['plugin'] and x['measure']==measured_native for x in identity) and
+              all(bool(r['value']['report']['examples'])==measured_native for r in views[-1]['ranks']),
+              'NATIVE_MODE')
+    ok = all((native and not measured_native or r['metrics']) and all(x['matched'] for x in r['waves']) for r in ranks)
     check_clean(close,idle,persistent)
     recovery=check_output(base,restored,identity,read('state')['image'],development=True)
-    return dict(public=public,mode=phase,native_serve=native,passed=ok and (recheck or item['state']=='passed'),
+    return dict(public=public,mode=phase,native_serve=native,measured_native=measured_native,passed=ok and (recheck or item['state']=='passed'),
                 stage=item['state'],reassessed=recheck,**recovery,
                 injection_result='verified' if ok else 'review',
                 semantic=recipe['semantic_version'],row=recipe['row'],adapter=recipe['adapter_version'],

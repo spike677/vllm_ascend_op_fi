@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import tarfile
+from zipfile import ZipFile
 
 from q4_preflight19 import check, sha, O
 from q4_compare19 import pack
@@ -38,6 +39,8 @@ def read_archive(folder):
                          files=len(expected),sha256=hashes[stage+'/files.json'],
                          seconds=round(state['finished']-state['started'],2))
         if stage=='device':
+            info['model']=state.get('model')
+            info['window']={k:state.get(k) for k in ('started','finished','free','free_after')}
             guard=[json.loads(line) for line in data['bounded.jsonl'].splitlines()]
             check(guard[-1]['phase']=='guard_ended','GUARD')
             log=data.get('device/trial.log',b'')
@@ -52,7 +55,9 @@ def read_archive(folder):
                 continue
             if 'launch' in pre:
                 check(pre['launch']==['vllm','serve',*pre['args']] and pre['local_only'] and
-                      not pre['measure'] and not pre['devices_used'] and pre['plugin'],'NATIVE_PREFLIGHT')
+                      (not pre['measure'] or '--skip-tokenizer-init' in pre['launch'] and
+                       pre['launch'][pre['launch'].index('--max-num-seqs')+1]=='8') and
+                      not pre['devices_used'] and pre['plugin'],'NATIVE_PREFLIGHT')
                 info['native_preflight']={k:pre[k] for k in ('launch','middleware','local_only','measure','plugin')}
                 if 'acl' in pre:
                     check(pre['acl'].startswith('/usr/local/Ascend/'),'CANN_PATH')
@@ -124,6 +129,21 @@ def review(rev):
     if 'device/initial.json' in data or 'device/catalogue.json' in data:
         from service_audit20 import validate_archive
         validate_archive(data,read,hashes,info)
+        if 'device/listener.json' in data:
+            wheel=folder/'in'/info['build']['wheel']
+            check(sha(wheel.read_bytes())==info['build']['sha256'],'LOCAL_WHEEL')
+            with ZipFile(wheel) as z:
+                installed={p:sha(z.read(p)) for p in z.namelist() if p.endswith('.py')}
+            info['workers']=[]
+            for worker in read('initial')['identity']:
+                w=worker['software']
+                check(w['version']==info['installed']['version'] and 'site-packages' in w['root'] and
+                      all(installed.get(p)==h for p,h in w['loaded'].items()) and
+                      all(p in w['loaded'] for p in ('dcatpfi_tools/service_native.py',
+                          'fault_injection/b3/service_worker.py','fault_injection/b3/service_catalogue.py')),
+                      'INSTALLED_WORKER')
+                info['workers'].append(dict(rank=worker['rank'],boot_sha256=sha(str(worker['boot']).encode()),
+                                            location='site-packages',loaded=w['loaded']))
     if 'device/trial.log' in data and info['device']['result']!='FINISHED':
         lines=data['device/trial.log'].decode('utf8','replace').splitlines()
         info['failure']=next((x for x in lines if x.startswith(('ValueError:', 'RuntimeError:',
@@ -159,6 +179,9 @@ def review(rev):
                   ((plain and stream['inflight'] is None and cancel['inflight'] is None) or
                    (not plain and stream['inflight']==cancel['inflight']==0)),'STREAM_CHECK')
             info['stream']=dict(done=True,frames=len(stream['frames'])-1,disconnect_after=1,inflight=cancel['inflight'])
+    if 'device/completed.json' in data and read('completed').get('stress'):
+        from service_load_review20 import review_load
+        review_load(read,hashes,info)
     (OUTPUT/(rev+'-review.json')).write_bytes(pack(info))
     print(rev,info.get('device',info.get('check')),info['archive'],info.get('failure',''))
 
