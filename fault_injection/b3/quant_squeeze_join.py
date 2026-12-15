@@ -1,0 +1,107 @@
+"""D032 operand joining for both models. Session ownership belongs to the existing runtime."""
+from collections import Counter, deque
+import torch
+
+from .quant import same
+from .quant_squeeze import Squeeze, Span, validate_spans, transform
+
+
+def local_spans(rows, scheduled, local_rows):
+    """Return all valid runs of one unsharded, non-speculative prepared token axis."""
+    if (rows.get('status') != 'OBSERVED' or rows.get('token_row_status') != 'OBSERVED'
+            or type(scheduled) is not dict or type(local_rows) is not int):
+        raise ValueError('D032_TOKEN_RANGES_UNPROVEN')
+    ids, intervals = rows.get('request_ids'), rows.get('token_row_ranges')
+    if (not isinstance(ids, (tuple, list)) or not isinstance(intervals, dict)
+            or set(ids) != set(scheduled) or set(ids) != set(intervals)):
+        raise ValueError('D032_INCOMPLETE_SCHEDULE')
+    spans = []
+    for key in ids:
+        run = intervals[key]
+        if (not isinstance(run, (tuple, list)) or len(run) != 2
+                or type(scheduled[key]) is not int or any(type(n) is not int for n in run)
+                or run[1] - run[0] != scheduled[key]):
+            raise ValueError('D032_SCHEDULE_DRIFT')
+        spans.append(Span(key, *run))
+    validate_spans(spans, local_rows)
+    return tuple(spans)
+
+
+def _as_token_scale(a,b):
+    return (isinstance(a,torch.Tensor) and isinstance(b,torch.Tensor)
+            and a.is_contiguous() and b.is_contiguous() and same(a.view(-1),b.view(-1)))
+
+
+class SqueezeCounters:
+    """One per active binding and rank. Sample retention does not grow with traffic."""
+    def __init__(self):
+        self.counts = Counter(attempts=0,consumed=0,hits=0,skips=0,failed=0)
+        self.skipped = Counter()
+        self.first_error = None
+        self.history = deque(maxlen=4)
+
+    def record(self, code, **facts):
+        self.counts['attempts'] += 1
+        if code == 'FAILED':
+            self.counts['failed'] += 1
+            if self.first_error is None:
+                self.first_error = facts.get('error','UNKNOWN')
+        else:
+            self.counts['consumed'] += 1
+            if code == 'CHANGED':
+                self.counts['hits'] += 1
+            else:
+                self.counts['skips'] += 1
+                self.skipped[code] += 1
+        self.history.append(dict(code=code, **facts))
+
+
+def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, stats, sample=False):
+    """Use on the selected projection only, after binding and schedule verification.
+
+    Match both DQ operands and layer parameters at the consumer, then call it
+    exactly once. A precondition failure is propagated to the runtime guard.
+    """
+    try:
+        if type(spec) is not Squeeze or not isinstance(produced, (list,tuple)) or len(produced)!=2:
+            raise ValueError('D032_PRODUCER')
+        fields = ('x1','x2','scale')
+        if len(args)>3 or any(k in kwargs for k in fields[:len(args)]):
+            raise ValueError('D032_AMBIGUOUS_ARGUMENTS')
+        values = dict(kwargs)
+        values.update(zip(fields,args))
+        q, scale = values.get('x1'), values.get('pertoken_scale')
+        if not same(values.get('x2'),module.weight) or not same(values.get('scale'),module.weight_scale):
+            raise ValueError('D032_PROJECTION')
+        if (not same(q,produced[0]) or not _as_token_scale(scale,produced[1])
+                or any(values.get(k) is not None for k in ('offset','group_sizes','y_scale'))):
+            raise ValueError('D032_PAIR')
+        spans = tuple(spans)
+        nq,ns,reason = transform(source,q,scale,spans,spec)
+        changed = None
+        if reason is None:
+            changed = [bool(((q[r.start:r.stop]!=nq[r.start:r.stop]).any() |
+                           (scale[r.start:r.stop]!=ns[r.start:r.stop]).any()).item()) for r in spans]
+            if not any(changed):
+                reason='NO_NUMERICAL_CHANGE'
+        metrics = None
+        if sample:
+            from .quant_squeeze_evidence import measure
+            metrics = measure(source,q,scale,nq,ns,spans,spec)
+        if reason is None:
+            kwargs = dict(kwargs, pertoken_scale=ns)
+            if args:
+                args = (nq, *args[1:])
+            else:
+                kwargs['x1'] = nq
+        result = base(*args,**kwargs)
+        if (not isinstance(result,torch.Tensor) or result.ndim!=2 or result.device!=source.device
+                or result.shape!=(source.shape[0],module.weight.shape[1])):
+            raise ValueError('D032_CONSUMER_RESULT')
+        stats.record(reason or 'CHANGED',requests=len(spans),changed_requests=sum(changed or ()),
+                     tokens=sum(r.stop-r.start for r in spans),mode=spec.mode,metrics=metrics)
+        return result
+    except Exception as exc:
+        message = str(exc)
+        stats.record('FAILED',error=message if message.startswith('D032_') else type(exc).__name__)
+        raise

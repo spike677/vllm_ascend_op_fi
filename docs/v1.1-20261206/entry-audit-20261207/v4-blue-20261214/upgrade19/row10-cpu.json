@@ -1,0 +1,898 @@
+{
+  "device": "cpu",
+  "implementation": {
+    "fault_injection/b3/primitives.py": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+    "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+    "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+    "fault_injection/b3/quant_squeeze_evidence.py": "37ce12371205202f235da0f5988d78d43a512d0eda5e3bd4c13078f097fa1050",
+    "fault_injection/b3/quant_squeeze_join.py": "0a8bcab482c35d085ebadb0cdc83ee49225da153690ff9ab11bc7b2ea2f810f4",
+    "tools/weekend_lab/d032_cpu19.py": "ce246867959c96719c825c1128ff10fddfe0230be4d6d855269d41bb9ab75d0d"
+  },
+  "inputs": [
+    {
+      "requests": 8,
+      "results": [
+        {
+          "code_changes": 0,
+          "gain": 1.0,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 0.03805510874371976,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 0,
+          "mode": "control",
+          "normal_code_changes": 0,
+          "normal_elements": 32768,
+          "occupied_codes": 249,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 0,
+          "used_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 1720
+        },
+        {
+          "code_changes": 30393,
+          "gain": 1.0,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 0.5002445839345455,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 16087532,
+          "mode": "shared_int8",
+          "normal_code_changes": 30393,
+          "normal_elements": 32768,
+          "occupied_codes": 6,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 15,
+          "used_scale": [
+            2.0157480239868164,
+            2.0157480239868164
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 22478
+        },
+        {
+          "code_changes": 31048,
+          "gain": 1.0,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 0.8019183650612831,
+          "max_abs_code": 7,
+          "merged_normal_pairs": 32213323,
+          "mode": "shared_7",
+          "normal_code_changes": 31048,
+          "normal_elements": 32768,
+          "occupied_codes": 2,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            36.57143020629883,
+            36.57143020629883
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 32767
+        },
+        {
+          "code_changes": 29252,
+          "gain": 1.25,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 0.046641491586342454,
+          "max_abs_code": 102,
+          "merged_normal_pairs": 453170,
+          "mode": "requant_scale",
+          "normal_code_changes": 29252,
+          "normal_elements": 32768,
+          "occupied_codes": 200,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.031065452843904495,
+            2.5196850299835205
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 2038
+        },
+        {
+          "code_changes": 30597,
+          "gain": 2,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 0.061714061186648905,
+          "max_abs_code": 64,
+          "merged_normal_pairs": 1172499,
+          "mode": "requant_scale",
+          "normal_code_changes": 30597,
+          "normal_elements": 32768,
+          "occupied_codes": 128,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.04970472306013107,
+            4.031496047973633
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 2637
+        },
+        {
+          "code_changes": 31048,
+          "gain": 8,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 0.10311025008559227,
+          "max_abs_code": 16,
+          "merged_normal_pairs": 2762206,
+          "mode": "requant_scale",
+          "normal_code_changes": 31048,
+          "normal_elements": 32768,
+          "occupied_codes": 33,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.1988188922405243,
+            16.12598419189453
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 4775
+        },
+        {
+          "code_changes": 31048,
+          "gain": 64,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 0.47055526450276375,
+          "max_abs_code": 2,
+          "merged_normal_pairs": 15289632,
+          "mode": "requant_scale",
+          "normal_code_changes": 31048,
+          "normal_elements": 32768,
+          "occupied_codes": 5,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            1.5905511379241943,
+            129.00787353515625
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 21254
+        },
+        {
+          "code_changes": 31048,
+          "gain": 256,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 0.8097308650612831,
+          "max_abs_code": 0,
+          "merged_normal_pairs": 32215370,
+          "mode": "requant_scale",
+          "normal_code_changes": 31048,
+          "normal_elements": 32768,
+          "occupied_codes": 1,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            6.362204551696777,
+            516.031494140625
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 32768
+        },
+        {
+          "code_changes": 29236,
+          "gain": 1.25,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.038073700619861484,
+          "mae_used": 0.046627072733826935,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 453167,
+          "mode": "outlier",
+          "normal_code_changes": 29236,
+          "normal_elements": 32752,
+          "occupied_codes": 200,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.031065452843904495,
+            2.5196850299835205
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 2038
+        },
+        {
+          "code_changes": 30581,
+          "gain": 2,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.038073700619861484,
+          "mae_used": 0.061669809627346694,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 1172499,
+          "mode": "outlier",
+          "normal_code_changes": 30581,
+          "normal_elements": 32752,
+          "occupied_codes": 128,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.04970472306013107,
+            4.031496047973633
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 2637
+        },
+        {
+          "code_changes": 31032,
+          "gain": 8,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.038073700619861484,
+          "mae_used": 0.10308621264994144,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 2762202,
+          "mode": "outlier",
+          "normal_code_changes": 31032,
+          "normal_elements": 32752,
+          "occupied_codes": 35,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.1988188922405243,
+            16.12598419189453
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 4775
+        },
+        {
+          "code_changes": 31032,
+          "gain": 64,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.038073700619861484,
+          "mae_used": 0.47071072831749916,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 15289516,
+          "mode": "outlier",
+          "normal_code_changes": 31032,
+          "normal_elements": 32752,
+          "occupied_codes": 7,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            1.5905511379241943,
+            129.00787353515625
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 21254
+        },
+        {
+          "code_changes": 31032,
+          "gain": 256,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.038073700619861484,
+          "mae_used": 0.8006766363978386,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 32182618,
+          "mode": "outlier",
+          "normal_code_changes": 31032,
+          "normal_elements": 32752,
+          "occupied_codes": 3,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            6.362204551696777,
+            516.031494140625
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 32752
+        },
+        {
+          "code_changes": 0,
+          "gain": 1.25,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 0.23027721792459488,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 0,
+          "mode": "transfer_only",
+          "normal_code_changes": 0,
+          "normal_elements": 32768,
+          "occupied_codes": 249,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.031065452843904495,
+            2.5196850299835205
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 1720
+        },
+        {
+          "code_changes": 0,
+          "gain": 2,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 0.829885944724083,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 0,
+          "mode": "transfer_only",
+          "normal_code_changes": 0,
+          "normal_elements": 32768,
+          "occupied_codes": 249,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.04970472306013107,
+            4.031496047973633
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 1720
+        },
+        {
+          "code_changes": 0,
+          "gain": 8,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 5.628810107707977,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 0,
+          "mode": "transfer_only",
+          "normal_code_changes": 0,
+          "normal_elements": 32768,
+          "occupied_codes": 249,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.1988188922405243,
+            16.12598419189453
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 1720
+        },
+        {
+          "code_changes": 0,
+          "gain": 64,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 50.41877031326294,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 0,
+          "mode": "transfer_only",
+          "normal_code_changes": 0,
+          "normal_elements": 32768,
+          "occupied_codes": 249,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            1.5905511379241943,
+            129.00787353515625
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 1720
+        },
+        {
+          "code_changes": 0,
+          "gain": 256,
+          "lowest_scale": 0.024852361530065536,
+          "mae_before": 0.03805510874371976,
+          "mae_used": 203.98434448242188,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 0,
+          "mode": "transfer_only",
+          "normal_code_changes": 0,
+          "normal_elements": 32768,
+          "occupied_codes": 249,
+          "reference_scale": [
+            0.024852361530065536,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            6.362204551696777,
+            516.031494140625
+          ],
+          "zeros_before": 1720,
+          "zeros_used": 1720
+        }
+      ],
+      "seed": 42,
+      "total_tokens": 16,
+      "width": 2048
+    },
+    {
+      "requests": 8,
+      "results": [
+        {
+          "code_changes": 0,
+          "gain": 1.0,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 0.03841858770465478,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 0,
+          "mode": "control",
+          "normal_code_changes": 0,
+          "normal_elements": 65536,
+          "occupied_codes": 250,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 0,
+          "used_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 3512
+        },
+        {
+          "code_changes": 60736,
+          "gain": 1.0,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 0.49962978810071945,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 64149398,
+          "mode": "shared_int8",
+          "normal_code_changes": 60736,
+          "normal_elements": 65536,
+          "occupied_codes": 6,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 15,
+          "used_scale": [
+            2.0157480239868164,
+            2.0157480239868164
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 44912
+        },
+        {
+          "code_changes": 62024,
+          "gain": 1.0,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 0.802336685359478,
+          "max_abs_code": 7,
+          "merged_normal_pairs": 128775212,
+          "mode": "shared_7",
+          "normal_code_changes": 62024,
+          "normal_elements": 65536,
+          "occupied_codes": 2,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            36.57143020629883,
+            36.57143020629883
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 65535
+        },
+        {
+          "code_changes": 58179,
+          "gain": 1.25,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 0.04695490817539394,
+          "max_abs_code": 102,
+          "merged_normal_pairs": 1752708,
+          "mode": "requant_scale",
+          "normal_code_changes": 58179,
+          "normal_elements": 65536,
+          "occupied_codes": 201,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.03321850299835205,
+            2.5196850299835205
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 4122
+        },
+        {
+          "code_changes": 61081,
+          "gain": 2,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 0.06237525155302137,
+          "max_abs_code": 64,
+          "merged_normal_pairs": 4730640,
+          "mode": "requant_scale",
+          "normal_code_changes": 61081,
+          "normal_elements": 65536,
+          "occupied_codes": 128,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.05314960703253746,
+            4.031496047973633
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 5372
+        },
+        {
+          "code_changes": 62024,
+          "gain": 8,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 0.10661409003660083,
+          "max_abs_code": 16,
+          "merged_normal_pairs": 11447094,
+          "mode": "requant_scale",
+          "normal_code_changes": 62024,
+          "normal_elements": 65536,
+          "occupied_codes": 33,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.21259842813014984,
+            16.12598419189453
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 10030
+        },
+        {
+          "code_changes": 62024,
+          "gain": 64,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 0.4948103539645672,
+          "max_abs_code": 2,
+          "merged_normal_pairs": 64684564,
+          "mode": "requant_scale",
+          "normal_code_changes": 62024,
+          "normal_elements": 65536,
+          "occupied_codes": 5,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            1.7007874250411987,
+            129.00787353515625
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 44378
+        },
+        {
+          "code_changes": 62024,
+          "gain": 256,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 0.806242935359478,
+          "max_abs_code": 0,
+          "merged_normal_pairs": 128779307,
+          "mode": "requant_scale",
+          "normal_code_changes": 62024,
+          "normal_elements": 65536,
+          "occupied_codes": 1,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            6.803149700164795,
+            516.031494140625
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 65536
+        },
+        {
+          "code_changes": 58163,
+          "gain": 1.25,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03842796938261017,
+          "mae_used": 0.04694757622200996,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 1752708,
+          "mode": "outlier",
+          "normal_code_changes": 58163,
+          "normal_elements": 65520,
+          "occupied_codes": 201,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.03321850299835205,
+            2.5196850299835205
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 4122
+        },
+        {
+          "code_changes": 61065,
+          "gain": 2,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03842796938261017,
+          "mae_used": 0.06235288584139198,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 4730640,
+          "mode": "outlier",
+          "normal_code_changes": 61065,
+          "normal_elements": 65520,
+          "occupied_codes": 128,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.05314960703253746,
+            4.031496047973633
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 5372
+        },
+        {
+          "code_changes": 62008,
+          "gain": 8,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03842796938261017,
+          "mae_used": 0.10660253185778856,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 11447090,
+          "mode": "outlier",
+          "normal_code_changes": 62008,
+          "normal_elements": 65520,
+          "occupied_codes": 35,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.21259842813014984,
+            16.12598419189453
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 10030
+        },
+        {
+          "code_changes": 62008,
+          "gain": 64,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03842796938261017,
+          "mae_used": 0.4948935844004154,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 64684405,
+          "mode": "outlier",
+          "normal_code_changes": 62008,
+          "normal_elements": 65520,
+          "occupied_codes": 7,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            1.7007874250411987,
+            129.00787353515625
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 44378
+        },
+        {
+          "code_changes": 62008,
+          "gain": 256,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03842796938261017,
+          "mae_used": 0.8016650304198265,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 128713787,
+          "mode": "outlier",
+          "normal_code_changes": 62008,
+          "normal_elements": 65520,
+          "occupied_codes": 3,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            6.803149700164795,
+            516.031494140625
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 65520
+        },
+        {
+          "code_changes": 0,
+          "gain": 1.25,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 0.22912133485078812,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 0,
+          "mode": "transfer_only",
+          "normal_code_changes": 0,
+          "normal_elements": 65536,
+          "occupied_codes": 250,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.03321850299835205,
+            2.5196850299835205
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 3512
+        },
+        {
+          "code_changes": 0,
+          "gain": 2,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 0.8255835995078087,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 0,
+          "mode": "transfer_only",
+          "normal_code_changes": 0,
+          "normal_elements": 65536,
+          "occupied_codes": 250,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.05314960703253746,
+            4.031496047973633
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 3512
+        },
+        {
+          "code_changes": 0,
+          "gain": 8,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 5.599817335605621,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 0,
+          "mode": "transfer_only",
+          "normal_code_changes": 0,
+          "normal_elements": 65536,
+          "occupied_codes": 250,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            0.21259842813014984,
+            16.12598419189453
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 3512
+        },
+        {
+          "code_changes": 0,
+          "gain": 64,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 50.15933036804199,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 0,
+          "mode": "transfer_only",
+          "normal_code_changes": 0,
+          "normal_elements": 65536,
+          "occupied_codes": 250,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            1.7007874250411987,
+            129.00787353515625
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 3512
+        },
+        {
+          "code_changes": 0,
+          "gain": 256,
+          "lowest_scale": 0.02657480351626873,
+          "mae_before": 0.03841858770465478,
+          "mae_used": 202.93481254577637,
+          "max_abs_code": 127,
+          "merged_normal_pairs": 0,
+          "mode": "transfer_only",
+          "normal_code_changes": 0,
+          "normal_elements": 65536,
+          "occupied_codes": 250,
+          "reference_scale": [
+            0.02657480351626873,
+            2.0157480239868164
+          ],
+          "scale_changes": 16,
+          "used_scale": [
+            6.803149700164795,
+            516.031494140625
+          ],
+          "zeros_before": 3512,
+          "zeros_used": 3512
+        }
+      ],
+      "seed": 42,
+      "total_tokens": 16,
+      "width": 4096
+    }
+  ],
+  "model_loaded": false,
+  "qualification_granted": false,
+  "real_qmm": false,
+  "scope": "synthetic CPU math only",
+  "torch": "2.10.0+cpu"
+}
