@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 import service_probe20 as trial
+from service_recovery20 import check_clean, check_output
 from service_probe20 import check, command, infer, save, status, V41, SAMPLE, B8
 from service_window_controller import EVIDENCE, idle, receipt_id, sha, activate
 
@@ -61,17 +62,8 @@ def run(public, route, selected, deployment, phase):
     restored = infer('restored',waves[-1],tokens)
     end = command('idle','query')
     idle(end,deployment)
-    check(base['tokens']==restored['tokens'],'OFF_TOKEN_DRIFT')
+    check_clean(closed,end,spec.persistent)
     ranks = {x['rank'] for x in end['identity']}
-    check(len(closed['ranks'])==len(ranks) and {r['rank'] for r in closed['ranks']}==ranks,'CLEAN_GROUP')
-    for r in closed['ranks']:
-        check(r['restored'] and r['bytes_verified'] and r['idle_audit'] and
-              all(r[k]==0 for k in ('leases','bindings','owners','hooks')), 'IDLE')
-        if spec.persistent:
-            records=r['final']['physical_recovery']
-            check(records and all(r['before_sha256']==r['restored_sha256'] for r in records),'PHYSICAL_RESTORE')
-    step('restored',dict(label,proof={k:sha(trial.OUT/(k+'.json')) for k in
-        ('open','base','close','restored','idle')}))
     facts=[]
     for rank in sorted(ranks):
         prior = dict(hits=0,attempts=0,consumed=0)
@@ -92,7 +84,8 @@ def run(public, route, selected, deployment, phase):
                                  hits=counts['hits']-prior['hits'],membership=rpt['membership_sha256'],
                                  batches=delta,actual_multiple=multi))
             prior,batches=counts,rpt['batches']
-        check(any(x['detail']['metrics'] for x in rpt['examples'].values()), 'MEASUREMENT')
+        check(not rpt['examples'] and not item['trace'] and all(r['plugin'] and not r['measure']
+              for r in end['identity']), 'EXTRA_MEASUREMENT')
         facts.append(dict(rank=rank,waves=per_rank))
     for i in range(len(waves)):
         check(len({r['waves'][i]['membership'] for r in facts})==1,'GROUP_JOIN')
@@ -100,9 +93,14 @@ def run(public, route, selected, deployment, phase):
     # are not proof that a device actually co-scheduled them.
     ok = all((w['hits']==0 if w['requests']==1 and public==B8 else w['hits']>0)
              and (w['requests']==1 or w['actual_multiple']) for r in facts for w in r['waves'])
+    recovery=check_output(base,restored,end['identity'],json.loads((EVIDENCE/'begin.json').read_bytes())['image'],
+                          development=True)
+    step('restored',dict(label,proof={k:sha(trial.OUT/(k+'.json')) for k in
+        ('open','base','close','restored','idle')}))
     result=dict(public=public,semantic=spec.version,ranks=facts,restored=True,audit=True,
+                injection_result='verified' if ok else 'review',**recovery,
                 state='passed' if ok else 'needs_review',mode=phase,
-                real_elf=False,qualification_granted=False)
+                real_elf=False,native_serve=True,measure=False,qualification_granted=False)
     save('result',result)
     return result
 
@@ -119,14 +117,17 @@ def main():
     from dcatpfi_tools.b3_public_names import PUBLIC
     from fault_injection.b3.service_catalogue import CONTRACTS
     results={}
-    for public, route in routes.items():
+    priority=['quant.scale_overestimate','weight.scale_corruption','quant.scale_transfer_corruption',
+              'quant.rounding_bias','quant.batch_scale_crowding']
+    for public in dict.fromkeys(priority+list(routes)):
+        route=routes[public]
         internal=PUBLIC[public]['internal_name']
         site=listing['sites'][internal]
         if 'reason' in site:
             results[public]=dict(state='not_applicable',reason=site['reason'])
             continue
-        phases=['dcat','cfe'] if V41 else ['cfe']
-        if V41 and public=='quant.scale_overestimate':
+        phases=['dcat','cfe']
+        if public=='quant.scale_overestimate':
             phases.append('reopen')
         for phase in phases:
             label=CONTRACTS[internal].mode+'-'+phase

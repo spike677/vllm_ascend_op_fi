@@ -7,13 +7,24 @@ export OMP_NUM_THREADS=4 VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V2_MODEL_RU
 export VLLM_HOST_IP=127.0.0.1 HCCL_CONNECT_TIMEOUT=120 HCCL_EXEC_TIMEOUT=120 GLOO_SOCKET_IFNAME=lo
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 export LD_LIBRARY_PATH=/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64/common:"$LD_LIBRARY_PATH"
-export DCAT_SERVICE_MEASURE=isolated
+unset DCAT_SERVICE_MEASURE DCAT_B3_URL
+# Retain the CANN runtime from the image. Never add the repository or the driver.
+export PYTHONPATH="${PYTHONPATH%:}"
+IFS=: read -ra paths <<< "$PYTHONPATH"
+for path in "${paths[@]}"; do
+  [[ "$path" == /usr/local/Ascend/* && "$path" != *..* ]] || exit 3
+done
+export DCAT_SERVICE_ENABLED=1 DCAT_SERVICE_SOCKET=/tmp/dcatpfi/control.sock
+mkdir -m 700 /tmp/dcatpfi
+if [[ -n "${VLLM_PLUGINS:-}" && ",$VLLM_PLUGINS," != *,dcatpfi_service,* ]]; then
+  export VLLM_PLUGINS="$VLLM_PLUGINS,dcatpfi_service"
+fi
 case "$2" in
   q4) port=19729; export DCAT_SERVICE_PROFILE=q4-tp2 ;;
   v41) port=19731; export DCAT_SERVICE_PROFILE=v41-tp2-ep2 VLLM_USE_V2_MODEL_RUNNER=0 ;;
   *) exit 2 ;;
 esac
-export DCAT_B3_URL=http://127.0.0.1:$port DCAT_B3_OPERATIONS=/evidence/ops
+export DCAT_TEST_URL=http://127.0.0.1:$port DCAT_B3_OPERATIONS=/evidence/ops
 export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
 cd /tmp
 python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl
@@ -23,6 +34,7 @@ case "$1" in
   *) exit 2 ;;
 esac
 if [[ "$1" == --imports ]]; then
+  python -B /trial/test_service_native20.py
   exec timeout -k 45s 3350s python -B /trial/service_probe20.py --imports
 fi
 exec timeout -k 45s 3350s python -B /trial/service_window_controller.py

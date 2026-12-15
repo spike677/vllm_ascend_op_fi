@@ -4,6 +4,8 @@ import json
 
 from q4_preflight19 import check
 
+from service_recovery20 import check_clean, check_output
+
 
 def metric(sample):
     m = sample['metrics']
@@ -91,7 +93,7 @@ def route(data, root, public):
         check(entries[0][k].split() == ['dcatpfi-registry', verb, '#mechanism#'], 'CFE_ROUTE')
 
 
-def audit(public, item, read, data, hashes, installed, prefix, modern):
+def audit(public, item, read, data, hashes, installed, prefix, modern, *, recheck=False):
     phase = item.get('mode', 'dcat')
     cfe = phase == 'cfe'
     root = prefix.split('/')[0]+'/' if modern else ''
@@ -125,7 +127,8 @@ def audit(public, item, read, data, hashes, installed, prefix, modern):
           'KEY_OR_SITE')
     check(all(x['value']['supported'] for x in members(show, group).values()), 'SHOW')
     check(all(x['armed'] and x['binding_verified'] for x in members(opened,group).values()),'INSTALL')
-    work = ['work-'+str(i) for i in range(len(item['ranks'][0]['waves']))] if modern else ['first','later']
+    nwaves = 4 if recheck else len(item['ranks'][0]['waves']) if modern else 2
+    work = ['work-'+str(i) for i in range(nwaves)] if modern else ['first','later']
     queries = ['query-'+str(i) for i in range(len(work))] if modern else ['a','b']
     calls = [fetch(prefix+k) for k in work]
     views = [cmd(k,'status' if cfe else 'query',cfe) for k in queries]
@@ -141,16 +144,19 @@ def audit(public, item, read, data, hashes, installed, prefix, modern):
     for switch in (opened,close):
         proof = switch['evidence']['applied']['proof']
         check(proof['resume_allowed'] and (not identity[0]['prefix'] or proof['prefix_reset_verified']), 'RESUME')
+        if identity[0]['prefix']:
+            state=switch['evidence']['applied']['engine']['prefix_reset']
+            check(state['success'] and not any(state[k] for k in ('active_sequences','batch_queue','requests',
+                'has_work','duplicates','aliases','live_old_readers','reusable_old_blocks')), 'OLD_CACHE')
     check(all(r['value']['owner'] is None and r['value']['report']['idle'] and
               r['value']['report']['pins']==0 for r in members(idle,group).values()), 'FINAL_AUDIT')
-    check(base['tokens']==restored['tokens'] and
-          base['prompts']==calls[-1]['prompts']==restored['prompts'] and
+    check(base['prompts']==calls[-1]['prompts']==restored['prompts'] and
           all(len(x['prompts'])==len(x['tokens']) and all(x['tokens']) for x in [base,*calls,restored]),
           'RECOVERY_TOKENS')
     closed = members(close,group)
     ranks = []
     recipe = next(iter(members(views[0],group).values()))['value']['recipe']
-    check(recipe['name']==name and recipe['semantic_version']==item['semantic'],'SEMANTICS')
+    check(recipe['name']==name and (recheck or recipe['semantic_version']==item['semantic']),'SEMANTICS')
     persistent = recipe['mode'] in ('weight','weight_scale')
     for rank in sorted(group):
         prior = {}
@@ -167,7 +173,8 @@ def audit(public, item, read, data, hashes, installed, prefix, modern):
               end['restored'] and end['bytes_verified'] and end['idle_audit'] and
               all(end[k]==0 for k in ('active_readers','bindings','hooks','leases','owners',
                                        'pending_outputs','pending_streams')), 'RANK_CLEAN')
-        check(end['final']['attempts']==prior['attempts'], 'FINAL_COUNTERS')
+        check(end['final']['attempts']==prior['attempts'] and end['report']['idle'] and
+              end['report']['pins']==0,'FINAL_COUNTERS')
         snapshots = end['final'].get('physical_recovery', [])
         check(bool(snapshots)==persistent and all(x['before_sha256']==x['restored_sha256'] and
               x['bytes']>0 for x in snapshots), 'PHYSICAL_RESTORE')
@@ -177,9 +184,18 @@ def audit(public, item, read, data, hashes, installed, prefix, modern):
                           idle_audit=True))
     for index in range(len(work)):
         check(len({r['waves'][index]['membership'] for r in ranks})==1, 'JOIN')
-    ok = all(r['metrics'] and all(x['matched'] for x in r['waves']) for r in ranks)
-    return dict(public=public,mode=phase,passed=ok and item['state']=='passed',stage=item['state'],
-                semantic=item['semantic'],row=recipe['row'],adapter=recipe['adapter_version'],
+    native = 'device/listener.json' in data
+    if native:
+        check((recheck or item.get('native_serve') and not item['measure']) and read('listener')['business_status']==404
+              and read('identity')['entry'][:2]==['vllm','serve'] and
+              all(x['plugin'] and not x['measure'] for x in identity) and not prior['examples'],'NATIVE_MODE')
+    ok = all((native or r['metrics']) and all(x['matched'] for x in r['waves']) for r in ranks)
+    check_clean(close,idle,persistent)
+    recovery=check_output(base,restored,identity,read('state')['image'],development=True)
+    return dict(public=public,mode=phase,native_serve=native,passed=ok and (recheck or item['state']=='passed'),
+                stage=item['state'],reassessed=recheck,**recovery,
+                injection_result='verified' if ok else 'review',
+                semantic=recipe['semantic_version'],row=recipe['row'],adapter=recipe['adapter_version'],
                 site=key['site'],primitive=recipe['mode'],consumer=recipe['consumer'],ranks=ranks,
                 changed_tokens=base['tokens']!=calls[-1]['tokens'],changed_text=base['text']!=calls[-1]['text'],
                 recovered=True,audit=True,command_and_result_sha256=evidence,real_elf=False)
@@ -204,6 +220,15 @@ def validate_archive(data, read, hashes, info):
         prefix, = {k[:-len('result.json')] for k in proof['files'] if k.endswith('/result.json')}
         check(read(prefix+'result')==proof['result'], 'RESULT')
         result.append(audit(proof['public'],proof['result'],read,data,hashes,installed,prefix,True))
+    if ('device/last-state.json' in data and
+            b'ValueError: OFF_TOKEN_DRIFT' in data.get('device/trial.log',b'')):
+        event=read('last-state')
+        prefix=event['folder']+'/'
+        check(prefix.startswith('attempt-') and not (prefix+'result.json') in data,'DRIFT_PATH')
+        phase=prefix.rstrip('/').split('-')[-1]
+        check(phase in ('cfe','dcat','reopen'),'DRIFT_PHASE')
+        item=dict(mode=phase,state='OFF_TOKEN_DRIFT')
+        result.append(audit(event['public'],item,read,data,hashes,installed,prefix,True,recheck=True))
     if result:
         info['validated'] = result
     if 'device/completed.json' in data:

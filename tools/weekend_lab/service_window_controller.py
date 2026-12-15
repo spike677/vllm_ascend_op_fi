@@ -70,7 +70,7 @@ def launch():
     # can arrive on the read-only trial mount after explicit review of the first error.
     from dcatpfi_tools.service_control import software
     deadline=time.monotonic()+3150
-    launcher=['dcatpfi-service',*trial.ARGS]
+    launcher=trial.LAUNCH
     process=sp.Popen(launcher)
     cause='window_timeout'
     try:
@@ -85,7 +85,16 @@ def launch():
             time.sleep(2)
         else:
             raise RuntimeError('STARTUP_TIMEOUT')
+        try:
+            urllib.request.urlopen(trial.request_json('/b3/control',dict(action='status',payload={})),timeout=5)
+        except urllib.error.HTTPError as err:
+            check(err.code==404,'ADMIN_ROUTE')
+            activate(EVIDENCE/'listener.json',dict(business_status=err.code,measure=False,socket_only=True))
+        else:
+            raise RuntimeError('EXPOSED_ADMIN_ROUTE')
         trial.infer('warm-up',[list(range(30,94))] if trial.V41 else trial.SAMPLE['prompt'],1 if trial.V41 else 4)
+        trial.stream_checks()
+        trial.chat_check()
         listing=trial.command('initial','list fault')
         session=receipt_id(listing)
         check(all(x['software']['sha256']==software()['sha256'] for x in listing['identity']),'BUILD')
@@ -131,7 +140,8 @@ def launch():
         if process.poll() is None:
             process.terminate()
             process.wait(100)
-        activate(EVIDENCE/'release.json',dict(reason=cause,exit=process.returncode,elapsed=time.monotonic()-started))
+        activate(EVIDENCE/'release.json',dict(reason=cause,exit=process.returncode,elapsed=time.monotonic()-started,
+                 removed=not Path(os.environ['DCAT_SERVICE_SOCKET']).exists()))
 
 
 if __name__=='__main__':

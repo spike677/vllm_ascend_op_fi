@@ -1,0 +1,60 @@
+"""Evidence gates for the blue projection windows only."""
+import re
+
+BLUE = {'q4-tp2':'sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7',
+        'v41-tp2-ep2':'sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1'}
+
+
+def check(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def check_clean(close, end, persistent):
+    group = {x['rank'] for x in end['identity']}
+    check(group and all(i['tp']==[x['rank'] for x in end['identity']] for i in end['identity'])
+          and len(group)==len(end['identity'])==len(close['ranks'])==len(end['ranks'])
+          and {r['rank'] for r in close['ranks']}=={r['rank'] for r in end['ranks']}==group, 'CLEAN_GROUP')
+    check(close['recovery_proven'] and not close['exit_code'] and close['active_key'] is None
+          and end['active_key'] is None and end['inflight']==0, 'CLEAN_OWNER')
+    for r in end['ranks']:
+        check(r['ok'] and r['value']['owner'] is None and r['value']['report']['idle'] and
+              r['value']['report']['pins']==0, 'IDLE')
+    for r in close['ranks']:
+        check(r['ok'] and r['restored'] and r['bytes_verified'] and r['idle_audit'] and
+              r['report']['idle'] and not r['report']['pins'] and r['synchronized'] and
+              all(r[k]==0 for k in ('active_readers','pending_outputs','pending_streams',
+                                    'leases','bindings','owners','hooks')), 'WORKER_RESOURCES')
+        snapshots=r['final'].get('physical_recovery',[])
+        check(bool(snapshots)==persistent and all(x['bytes']>0 and
+              re.fullmatch('[0-9a-f]{64}',x['before_sha256']) and x['before_sha256']==x['restored_sha256'] for x in snapshots),'PHYSICAL_RESTORE')
+        if persistent:
+            check(len(snapshots)==len(r['final']['persistent_sha256']) and
+                  all(re.fullmatch('[0-9a-f]{64}',h) and h!=x['before_sha256']
+                      for h,x in zip(r['final']['persistent_sha256'],snapshots)) and
+                  r['final']['persistent_writes']==1,'DERIVED_COPIES')
+    applied=close['evidence']['applied']
+    check(applied['proof']['resume_allowed'],'RESUME')
+    if any(x['prefix'] for x in end['identity']):
+        state=applied['engine']['prefix_reset']
+        check(applied['proof']['prefix_reset_verified'] and state['success'] and not any(
+            state[k] for k in ('active_sequences','batch_queue','requests','has_work','duplicates',
+                              'aliases','live_old_readers','reusable_old_blocks')), 'OLD_CACHE')
+
+
+def check_output(base, restored, identity, image, *, development=False):
+    check(base['prompts']==restored['prompts'] and
+          len(base['tokens'])==len(restored['tokens'])==len(restored['prompts'])==len(restored['text'])>0
+          and all(len(a)==len(b)>0 and all(type(t) is int and t>=0 for t in b)
+                  for a,b in zip(base['tokens'],restored['tokens'])), 'RESPONSE')
+    profile=identity[0]['profile']
+    laboratory=(development and profile in BLUE and BLUE[profile]==image and all(x['profile']==profile and
+                x['hardware']=='Ascend910B4' for x in identity))
+    check(all((s is not None or profile=='v41-tp2-ep2') and
+              not re.search(r'�|\b(?:nan|infinity|inf)\b',str(s),re.I) for s in restored['text']),
+          'ABNORMAL_RESPONSE')
+    changed=base['tokens']!=restored['tokens']
+    check(laboratory or not changed, 'STRICT_RECOVERY_DIFFERENCE')
+    return dict(off_token_difference=changed, off_text_difference=base['text']!=restored['text'],
+                recovery_method='clean', recovery_result='state_verified' if laboratory else 'exact_tokens',
+                reset_result='not_used')

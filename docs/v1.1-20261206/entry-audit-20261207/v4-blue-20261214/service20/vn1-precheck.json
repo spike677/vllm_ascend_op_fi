@@ -1,0 +1,81 @@
+{
+  "archive": "310a89af780df8d81f297b0678485d2121f19d0f45bc17968fad521606bcf33f",
+  "build": {
+    "archive": "180042eb6eff4e7e9338ed8d7795ff4c33fca88c06a2b09e7ab321b9fca0ad85",
+    "clean_builds": 2,
+    "commit": "3742376ed7a4d09b7a54fdb913b9e13ceb242668",
+    "qualification_granted": false,
+    "sha256": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",
+    "verified_sources": 399,
+    "wheel": "demoncatpfi-0.5.0.dev2026121503-py3-none-any.whl"
+  },
+  "check": {
+    "error": null,
+    "files": 5,
+    "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+    "result": "FINISHED",
+    "seconds": 49.14,
+    "sha256": "fb9d0c7c99f0a70aa75e7099098698b671d404008afd79f5c3010f3eb93a5182"
+  },
+  "files": 8,
+  "inputs": "e620103df846ab4d93b5597ee4fa896ac6807756dc6af8c4c994ffce461fd913",
+  "installed": {
+    "sha256": "7454c85da62e6203ea6d0015071e13ad647dc68bdaf352df30d71fcb840f1835",
+    "version": "0.5.0.dev2026121503"
+  },
+  "native_preflight": {
+    "launch": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "micro41",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19731",
+      "--tensor-parallel-size",
+      "2",
+      "--enable-expert-parallel",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--load-format",
+      "dummy",
+      "--skip-tokenizer-init",
+      "--quantization",
+      "ascend",
+      "--language-model-only",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--no-async-scheduling",
+      "--block-size",
+      "128",
+      "--max-model-len",
+      "2048",
+      "--max-num-seqs",
+      "1",
+      "--max-num-batched-tokens",
+      "2048",
+      "--gpu-memory-utilization",
+      "0.64",
+      "--seed",
+      "42",
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "local_only": true,
+    "measure": false,
+    "middleware": [
+      "Middleware",
+      "ScalingMiddleware",
+      "CORSMiddleware",
+      "PrometheusInstrumentatorMiddleware"
+    ],
+    "plugin": true
+  },
+  "qualification_granted": false
+}

@@ -44,7 +44,12 @@ def read_archive(folder):
             info.update(guard_ended=True,stops=sum(e['phase']=='stopped' for e in guard),
                         cleanup_warning=b'resource_tracker:' in log)
         if stage=='check' and state['phase']=='FINISHED':
-            installed=read('check/precheck')['software']
+            pre=read('check/precheck')
+            if 'launch' in pre:
+                check(pre['launch']==['vllm','serve',*pre['args']] and pre['local_only'] and
+                      not pre['measure'] and not pre['devices_used'] and pre['plugin'],'NATIVE_PREFLIGHT')
+                info['native_preflight']={k:pre[k] for k in ('launch','middleware','local_only','measure','plugin')}
+            installed=pre['software']
             info['installed']=dict(version=installed['version'],sha256=installed['sha256'])
     return data, hashes, info
 
@@ -112,7 +117,23 @@ def review(rev):
         from service_audit20 import validate_archive
         validate_archive(data,read,hashes,info)
     if 'device/trial.log' in data and info['device']['result']!='FINISHED':
-        info['failure']=data['device/trial.log'].decode('utf8','replace').splitlines()[-1][:145]
+        lines=data['device/trial.log'].decode('utf8','replace').splitlines()
+        info['failure']=next((x for x in lines if x.startswith(('ValueError:', 'RuntimeError:',
+                 'KeyError:', 'TypeError:', 'AssertionError:'))),lines[-1])[:145]
+        if 'device/last-state.json' in data:
+            marker=read('last-state')
+            info['interrupted']={k:marker.get(k) for k in ('folder','public','stage','reason')}
+    if 'device/release.json' in data:
+        info['release']=read('release')
+        after=data['device/after.txt'].decode('utf8','replace')
+        info['no_process_after']=[n for n in (2,5) if 'No running processes found in NPU '+str(n)+' ' in after]
+    if 'device/listener.json' in data:
+        info['listener']=read('listener')
+        if 'device/stream.json' in data and 'device/cancel.json' in data:
+            stream,cancel=read('stream'),read('cancel')
+            check(stream['frames'][-1]=='DONE' and len(cancel['frames'])==1 and
+                  not stream['inflight'] and not cancel['inflight'],'STREAM_CHECK')
+            info['stream']=dict(done=True,frames=len(stream['frames'])-1,disconnect_after=1,inflight=0)
     (OUTPUT/(rev+'-review.json')).write_bytes(pack(info))
     print(rev,info.get('device',info.get('check')),info['archive'],info.get('failure',''))
 

@@ -10,7 +10,7 @@ import urllib.parse
 import urllib.request
 
 OUT = Path('/evidence')
-BASE = os.environ['DCAT_B3_URL']
+BASE = os.environ['DCAT_TEST_URL']
 PORT = str(urllib.parse.urlsplit(BASE).port)
 SAMPLE = json.loads(Path('/trial/prompts.json').read_bytes())
 B8 = 'quant.batch_scale_crowding'
@@ -33,6 +33,10 @@ if V41:
             '--block-size', '128', '--max-model-len', '2048', '--max-num-seqs', '1',
             '--max-num-batched-tokens', '2048', '--gpu-memory-utilization', '0.64', '--seed', '42',
             '--worker-extension-cls', 'fault_injection.b3.service_worker.ServiceExtension']
+
+
+ARGS = [ARGS[1], *ARGS[2:], '--middleware', 'dcatpfi_tools.service_native.Middleware']
+LAUNCH = ['vllm', 'serve', *ARGS]
 
 
 def check(ok, reason):
@@ -96,8 +100,52 @@ def infer(label, prompts, n=4):
 
 
 def status():
-    with urllib.request.urlopen(request_json('/b3/control', dict(action='status', payload={})), timeout=45) as r:
-        return json.loads(r.read())
+    from dcatpfi_tools.service_socket import call
+    return call('status', {})
+
+
+def chat_check():
+    if V41:
+        save('chat',dict(applicable=False,reason='tokenizer disabled in V4.1 micro'))
+        return
+    body=dict(model='acceptance',messages=[dict(role='user',content='Name one primary color.')],
+              temperature=0,max_tokens=8,stream=False)
+    with urllib.request.urlopen(request_json('/v1/chat/completions',body),timeout=180) as reply:
+        out=json.loads(reply.read())
+    check(len(out['choices'])==1 and out['choices'][0]['message']['role']=='assistant'
+          and out['usage']['completion_tokens']>0, 'CHAT')
+    save('chat',out)
+
+
+def stream_checks():
+    payload = completion([list(range(30,94))] if V41 else SAMPLE['prompt'][:1], 8)
+    payload.pop('logprobs', None)
+    payload['stream'] = True
+    for cancel in (False, True):
+        frames = []
+        with urllib.request.urlopen(request_json('/v1/completions',payload), timeout=180) as reply:
+            for line in reply:
+                if not line.startswith(b'data:'):
+                    continue
+                content=line[5:].strip()
+                if content==b'[DONE]':
+                    frames.append('DONE')
+                    break
+                event=json.loads(content)
+                check(bool(event.get('choices')), 'STREAM_FRAME')
+                frames.append(event)
+                if cancel:
+                    break
+        check(bool(frames) and (frames[-1]!='DONE' if cancel else frames[-1]=='DONE'), 'STREAM')
+        deadline=time.monotonic()+60
+        while True:
+            post=status()
+            if post['inflight']==0:
+                break
+            check(time.monotonic()<deadline,'CANCEL_PENDING')
+            time.sleep(.2)
+        check(post['active_key'] is None and all(r['value']['report']['idle'] for r in post['ranks']), 'STREAM_OFF')
+        save('cancel' if cancel else 'stream', dict(frames=frames, inflight=post['inflight']))
 
 
 def cfe_catalogue():
@@ -127,17 +175,47 @@ def cfe_catalogue():
 
 def launch():
     if sys.argv[1] == '--imports':
-        from dcatpfi_tools.service_api import arguments, attach
-        from dcatpfi_tools.service_engine import install
+        from dcatpfi_tools.service_native import Middleware, validate, plugin_ready
         from dcatpfi_tools.service_control import software
+        from vllm.entrypoints.cli.serve import ServeSubcommand, FlexibleArgumentParser
+        from vllm.entrypoints.launchers.app import build_app
         from vllm.engine.arg_utils import AsyncEngineArgs
-        install()
-        sys.argv = ['service'] + ARGS
-        api, args = arguments()
-        attach(api)
-        app = api.build_app(args, ('generate',), None)
+        from vllm.plugins import load_general_plugins
+        from vllm.v1.engine.core import EngineCoreProc
+        from acl.rt import memcpy
+        import acl
+        cann=str(Path(acl.__file__).resolve())
+        check(callable(memcpy) and cann.startswith('/usr/local/Ascend/'), 'CANN_ACL')
+        check(shutil.which('vllm') and all(p.startswith('/usr/local/Ascend/') for p in
+              os.environ.get('PYTHONPATH','').split(':')) and
+              not os.environ.get('DCAT_SERVICE_MEASURE'), 'PURE_INSTALL')
+        cli = ServeSubcommand()
+        parser = FlexibleArgumentParser()
+        cli.subparser_init(parser.add_subparsers())
+        args = parser.parse_args(LAUNCH[1:])
+        cli.validate(args)
+        args.model = args.model_tag
+        load_general_plugins()
+        check(plugin_ready() and hasattr(EngineCoreProc,'dcat_service_boundary'), 'ENGINE')
+        validate(args)
+        for key, bad in [('middleware', args.middleware*2), ('worker_extension_cls','test.other'),
+                         ('api_server_count',2),('enforce_eager',False)]:
+            old=getattr(args,key)
+            setattr(args,key,bad)
+            try:
+                validate(args)
+            except RuntimeError:
+                pass
+            else:
+                raise ValueError('NEGATIVE:'+key)
+            finally:
+                setattr(args,key,old)
+        app = build_app(args, ('generate',), None)
+        middleware = [m.cls for m in app.user_middleware]
+        check(middleware.count(Middleware)==1 and len(middleware)>1 and
+              not any(getattr(r, 'path', '')=='/b3/control' for r in app.routes), 'MIDDLEWARE_OR_ROUTE')
         from starlette.routing import Match
-        for path in ('/b3/control','/v1/completions'):
+        for path in ('/v1/completions',):
             scope = dict(type='http', path=path, method='POST', root_path='', app=app)
             request = request_json(path, dict(model='acceptance'))
             check(request.get_header('Content-type') == 'application/json' and
@@ -160,7 +238,9 @@ def launch():
             check(parsed_body.return_token_ids and parsed_body.prompt == (sample[0] if V41 else sample),
                   'REQUEST_PROTOCOL')
         from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import PhysicalStorageWitness
-        save('precheck', dict(software=software(), args=ARGS, qualification_granted=False, devices_used=False))
+        save('precheck', dict(software=software(), args=ARGS, launch=LAUNCH, qualification_granted=False,
+              middleware=[c.__name__ for c in middleware], local_only=True, plugin=plugin_ready(),acl=cann,
+              measure=False, devices_used=False))
         return
 if __name__ == '__main__':
     launch()
