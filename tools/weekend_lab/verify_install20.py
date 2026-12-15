@@ -27,6 +27,12 @@ for p,h in hashes.items():
 if sys.argv[2]=='new':
     from dcatpfi_tools.service_install import installed_files
     from dcatpfi_tools import service_api,b3_registry
+    if any(ep.group=='vllm.general_plugins' for ep in md.distribution('demoncatpfi').entry_points):
+        from dcatpfi_tools import service_native, service_socket
+        plugin, = md.entry_points(group='vllm.general_plugins',name='dcatpfi_service')
+        assert plugin.load() is service_native.register
+        plugin.load()()
+        assert service_native._registered is None
     from fault_injection.b3 import service_catalogue
     facts=installed_files()
     assert all(hashes[k]==v for k,v in facts['loaded'].items())
