@@ -105,12 +105,16 @@ def launch():
         trial.infer('warm-up',[list(range(30,94))] if trial.V41 else trial.SAMPLE['prompt'],1 if trial.V41 else 4)
         trial.stream_checks()
         trial.chat_check()
+        sequence=Path('/trial/control-sequence.json').is_file()
+        if sequence:
+            from sequence_control22 import exercise
+            exercise(trial,idle,receipt_id,control_absent)
         if trial.PLAIN:
             check(control_absent(True),'UNEXPECTED_SOCKET')
             single=trial.V41 and not trial.MULTI
             trial.infer('baseline',[list(range(30,94))] if single else trial.SAMPLE['prompt'][:3],
                         1 if single else 4)
-            if not trial.V41:
+            if not trial.V41 and not sequence:
                 # Repeat the exact short prompts on an independent extension-free instance.
                 # Preserve the startup warmup and first baseline above, even if they differ.
                 for step in range(19):

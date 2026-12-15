@@ -73,6 +73,7 @@ def attach(model):
 
 
 def index():
+    from impact22 import checked
     records=[]
     for m in LABELS:
         x=load(m)
@@ -81,7 +82,7 @@ def index():
         matrix=read(U/(m+'-41.json'))
         check(len(matrix['rows'])==41 and matrix['admission21']['sha256']==sha((U/(m+'-dev5.json')).read_bytes())
               and [v for r in matrix['rows'] for v in r['admission21']]==x['records'],'P2_JOIN')
-        records.append(dict(model=m,build=x['build'],window=x['window'],group=x['scope']['group'],
+        records.append(dict(model=m,work_review=checked(m),build=x['build'],window=x['window'],group=x['scope']['group'],
                 rows={k:len({r['row'] for r in x['records'] if k in r['routes']}) for k in x['commands']},
                 variants={k:len(v) for k,v in x['commands'].items()},limits=x['limits'],
                 routes=[x['passed_routes'],x['checked_routes']],off_token_delta=x['drift'],
@@ -109,9 +110,11 @@ def batch(result, parts):
 
 
 def gates(labels):
+    from dispatch22 import checked as check_dispatch
     records=index()
     if not records:
         return []
+    check_dispatch()
     check(read(U/'batch1.json')['admission21']==records, 'P2_BATCH')
     from gates_admission21 import comparison,evidence
     diff=comparison()
@@ -119,6 +122,8 @@ def gates(labels):
     result=[]
     for idx in records:
         x=load(idx['model'])
+        check(idx['work_review']['documented']==41 and idx['work_review']['qualification_granted'] is False,
+              'MISSING_WORK_SCOPE')
         check(x==evidence(x['model'],x['window'],x['baseline'],x['load']),'P2_REPLAY')
         flags=[x['activation'] and x['reuse'],x['installation'],x['isolated_tests'],
                x['unique_catalogue'],x['contract'],True,x['native']]
@@ -127,13 +132,15 @@ def gates(labels):
                'review-q4.md','review-v41.md','catalogue-dev5.json','cpu-dev5.json','cpu-dev5-groups.json',
                'install-dev5.json','build-dev5.json','dev5-difference.json','measurement-reuse.json',
                'native-dev5.md','tp8-q2-dev5.json','tp8-q3-dev5.json','tp8-v3-dev5.json',
-               'qad1-review.json',idx['source'],x['window']+'-review.json']
+               'qad1-review.json','impact22.tsv','dispatch22.md','dispatch22.json',idx['source'],x['window']+'-review.json']
+        if idx['model']=='q4':
+            paths+=['qread1-review.json','qsa-input21.md','qad2-paired.json','plainq3-review.json']
         for opt in (x['window']+'-control',x['baseline']+'-review',x['load'] and x['load']+'-review'):
             if opt and (U/(opt+'.json')).exists():
                 paths.append(opt+'.json')
         sources={p:sha((U/p).read_bytes()) for p in paths}
         result.append(dict(**idx,gates=[dict(index=i,name=n,complete=bool(ok))
                          for i,(n,ok) in enumerate(zip(labels,flags,strict=True),1)],
-                         control=x['control'],load=x['pressure'],complete=all(flags),evidence=sources,
+                         control=x['control'],load=x['pressure'],complete=all(flags),scope='internal_batch_1',unified_candidate=False,evidence=sources,
                          qualification_granted=False,site_elf=False,a3_hardware=False))
     return result

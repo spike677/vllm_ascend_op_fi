@@ -1,6 +1,70 @@
 {
+  "admission21": {
+    "build": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+    "group": {
+      "archive": "41bd51f0a5a97492a2c60df5833e2c794a5320cb2fcaf44406ebd1e271d189d1",
+      "deployment": {
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "installation": {
+          "sha256": "02739475525ee5028f82ec5f9f75c428d509d81ff729c990efdf0b6489cacece",
+          "version": "0.5.0.dev2026121505"
+        },
+        "model": {
+          "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+          "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+        },
+        "profiles": [
+          {
+            "async_scheduling": false,
+            "capacity": 1,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": false,
+            "capacity": 1,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611"
+      },
+      "deployment_sha256": "e550c72af14d78491d497b78064f8c890e94d354a4ef445b4d8dbb24c4d0052d",
+      "group_sha256": "d16b8b168e18808c44c5cc65d67d11e829ab2d31dd74442cf29f3909351d9724",
+      "ranks": [
+        0,
+        1
+      ]
+    },
+    "qualification_granted": false,
+    "sha256": "0297e85f5a2bd504114b66eb6b24c9cfae75d883549b41de427e9e02c02a8252",
+    "window": "vad2"
+  },
   "rows": [
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -45,9 +109,135 @@
       },
       "row": 1,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "分别记录压缩层和窗口层的旋转配置",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "配置核对"
+      }
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "部分机理一致",
+          "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "model": "v41",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "weight.requant_bias",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 2,
+          "source_sha256": "43100249aa7bf84185d4731b86670d5fafaea2fee9a0f651c410ac0f3a5dec29",
+          "window": "vad2"
+        }
+      ],
       "change": "indexer.wq_b 的实际 INT8 参数重新量化",
       "checks": [
         "压缩层 indexer.wq_b 的 INT8 NZ29、可见动态量化、逐 token 尺度和 QMM。核实 smooth/group。",
@@ -1015,9 +1205,24 @@
       },
       "row": 2,
       "timing": "投影读前修改，清理时回填校验",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [
+          "weight.requant_bias"
+        ],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "复核复制权重在两 rank 的字节及多次消费",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
+      "admission21": [],
       "change": "独立 BF16 共享专家 SwiGLU 输出截尾数",
       "checks": [],
       "consumer": "down_proj.forward",
@@ -1066,9 +1271,22 @@
       },
       "row": 3,
       "timing": "门控乘法之后，down_proj 之前",
-      "verification": "A2 独立 BF16小样 TP2/EP2"
+      "verification": "A2 独立 BF16小样 TP2/EP2",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "在量化小样构造能区分乘积的输入，补融合专家消费",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -1113,9 +1331,22 @@
       },
       "row": 4,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "分列校准数据、量化制品和派生张量",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "配置核对"
+      }
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -1160,9 +1391,22 @@
       },
       "row": 5,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核对实际压缩和 SWA 旋转配对，保留布局差别",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "配置核对"
+      }
     },
     {
+      "admission21": [],
       "change": "cos/sin 在 4096、4097 回绕至 0、1",
       "checks": [
         "第 0 层未压缩 SWA、BF16 页 128×1×512。分段、有效行和实际读者须另证。",
@@ -1244,9 +1488,22 @@
       },
       "row": 6,
       "timing": "4098 个提示 token 的旋转读前，4095 不动",
-      "verification": "A2 量化小样 TP2/EP2 4098 token"
+      "verification": "A2 量化小样 TP2/EP2 4098 token",
+      "work": {
+        "batch": "2",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "检查跨块位置和旋转尾部，分开计算错址与边界截断",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "第 0 层 MLP 输出清零",
       "checks": [
         "整体贡献丢失。需另核真实分发和合并后部分专家或 token 丢失。",
@@ -1329,9 +1586,22 @@
       },
       "row": 7,
       "timing": "合并后的输出进入超连接前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "4",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "分离整层贡献丢失和部分路由丢失，验证合并与 HC 残差",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -1379,9 +1649,135 @@
       },
       "row": 8,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5b",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "追踪 CP 恢复索引及已初始化 padding，EP 不替代 CP",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "原机理一致",
+          "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "model": "v41",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "quant.saturation",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 9,
+          "source_sha256": "43100249aa7bf84185d4731b86670d5fafaea2fee9a0f651c410ac0f3a5dec29",
+          "window": "vad2"
+        }
+      ],
       "change": "激活 scale 除以 256 并按 INT8 饱和重编码",
       "checks": [
         "压缩层 indexer.wq_b 的 INT8 NZ29、可见动态量化、逐 token 尺度和 QMM。核实 smooth/group。",
@@ -2279,9 +2675,199 @@
       },
       "row": 9,
       "timing": "动态量化与矩乘之间",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [
+          "quant.saturation"
+        ],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核对量化饱和及非离群元素变化",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": false,
+          "limit": "[(0, 'ValueError SERVICE_SINGLE_SEQUENCE'), (1, 'ValueError SERVICE_SINGLE_SEQUENCE')]",
+          "mechanism": "证据不足",
+          "mechanism_reference": null,
+          "model": "v41",
+          "observations": [],
+          "public": "quant.batch_scale_crowding",
+          "qualification_granted": false,
+          "routes": [],
+          "row": 10,
+          "source_sha256": "43100249aa7bf84185d4731b86670d5fafaea2fee9a0f651c410ac0f3a5dec29",
+          "window": "vad2"
+        },
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "原机理一致",
+          "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "model": "v41",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "reopen",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "quant.scale_overestimate",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat",
+            "reopen"
+          ],
+          "row": 10,
+          "source_sha256": "43100249aa7bf84185d4731b86670d5fafaea2fee9a0f651c410ac0f3a5dec29",
+          "window": "vad2"
+        }
+      ],
       "change": "单请求的逐 token scale 放大 64 倍",
       "checks": [
         "压缩层 indexer.wq_b 的 INT8 NZ29、可见动态量化、逐 token 尺度和 QMM。核实 smooth/group。",
@@ -3311,9 +3897,137 @@
       },
       "row": 10,
       "timing": "实际 QMM 读前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [
+          "quant.scale_overestimate"
+        ],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "单序列只验重新编码，另备多请求配置补真实共享",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "部分机理一致",
+          "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "model": "v41",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "quant.activation_requant",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 11,
+          "source_sha256": "43100249aa7bf84185d4731b86670d5fafaea2fee9a0f651c410ac0f3a5dec29",
+          "window": "vad2"
+        }
+      ],
       "change": "原 scale 下放大激活值重新编码并钳位",
       "checks": [
         "压缩层 indexer.wq_b 的 INT8 NZ29、可见动态量化、逐 token 尺度和 QMM。核实 smooth/group。",
@@ -4211,9 +4925,24 @@
       },
       "row": 11,
       "timing": "动态量化后交付 QMM 时",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [
+          "quant.activation_requant"
+        ],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核对复制投影的输入编码、原尺度和读者",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
+      "admission21": [],
       "change": "归属 rank 的 lm_head 词表行 10 至 12 置零",
       "checks": [
         "缺少全组隔离时只读。",
@@ -4296,9 +5025,22 @@
       },
       "row": 12,
       "timing": "读取词表前，清理后原字节校验",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "区分置零和错误重编码，补真实词表、分布和熵",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "非哈希层 router_logits 量化",
       "checks": [
         "验证选择器消费、专家 ID、EP 分发和合并后的真实输出。",
@@ -4381,9 +5123,22 @@
       },
       "row": 13,
       "timing": "专家选择前，关联生产者、选择器与 dispatch",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "4",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "选择实际非哈希层，追踪 EP 分发、选择与合并",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "SWA 联合 KV 旋转尾部 64 维按行量化",
       "checks": [
         "第 0 层未压缩 SWA、BF16 页 128×1×512。分段、有效行和实际读者须另证。",
@@ -4467,9 +5222,22 @@
       },
       "row": 14,
       "timing": "真实页写入后，以私有页替换一次 MLA 读取",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "3",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核对联合 KV 私有读视图与 SWA 页，保护非旋转区",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "联合 KV 旋转原地更新改写私有副本",
       "checks": [
         "第 0 层未压缩 SWA、BF16 页 128×1×512。分段、有效行和实际读者须另证。",
@@ -4552,9 +5320,22 @@
       },
       "row": 15,
       "timing": "旋转后原别名仍是旧值",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "3",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核对副本、原视图、后续读取和 scatter 撤销",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "图块投影候选，未改写",
       "checks": [],
       "consumer": "CPU 观察到 aten::addmm，尚未验证故障消费",
@@ -4602,9 +5383,22 @@
       },
       "row": 16,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5c",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "所审塔是线性 PatchEmbed，卷积累加缺少原对象，保留制品差异核对",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "明确不适用"
+      }
     },
     {
+      "admission21": [],
       "change": "图像预处理补边候选，未改写",
       "checks": [],
       "consumer": "CPU 观察到 aten::addmm，尚未验证故障消费",
@@ -4652,9 +5446,22 @@
       },
       "row": 17,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5c",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "所审线性视觉塔缺少目标卷积，核对预处理和网格变换",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "明确不适用"
+      }
     },
     {
+      "admission21": [],
       "change": "输入 RMSNorm 返回值乘 256",
       "checks": [
         "独立 RMSNorm 输出增益 ×256 和后继数值读者。"
@@ -4736,9 +5543,22 @@
       },
       "row": 18,
       "timing": "API 返回后，注意力前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "2",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核对独立或融合 Norm、非别名读者及残差",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "词表乘积分 32 段逆序加，部分和与中间和截尾数",
       "checks": [
         "分段逆序和降低局部精度同时生效。核实局部 BF16 词表投影与汇聚。",
@@ -4821,9 +5641,135 @@
       },
       "row": 19,
       "timing": "BF16 局部投影归约至汇聚前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "区分归约树与低精度，核实 gather 或分布式采样读者",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "原机理一致",
+          "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "model": "v41",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "projection.input_buffer_swap",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 20,
+          "source_sha256": "43100249aa7bf84185d4731b86670d5fafaea2fee9a0f651c410ac0f3a5dec29",
+          "window": "vad2"
+        }
+      ],
       "change": "索引投影 QMM 的最后一行换成前一行",
       "checks": [
         "压缩层 indexer.wq_b 的 INT8 NZ29、可见动态量化、逐 token 尺度和 QMM。核实 smooth/group。",
@@ -5718,9 +6664,137 @@
       },
       "row": 20,
       "timing": "量化输入传给矩乘前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [
+          "projection.input_buffer_swap"
+        ],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "跟踪同序列有效段前驱和真实 QMM，量化副本另证",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "原机理一致",
+          "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "model": "v41",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 1,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "weight.scale_corruption",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 21,
+          "source_sha256": "43100249aa7bf84185d4731b86670d5fafaea2fee9a0f651c410ac0f3a5dec29",
+          "window": "vad2"
+        }
+      ],
       "change": "indexer.wq_b.weight_scale 和派生表示",
       "checks": [
         "压缩层 indexer.wq_b 的 INT8 NZ29、可见动态量化、逐 token 尺度和 QMM。核实 smooth/group。",
@@ -6740,9 +7814,24 @@
       },
       "row": 21,
       "timing": "QMM 读取前修改，清理时逐字节核验",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [
+          "weight.scale_corruption"
+        ],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "检查 FP32 派生尺度和复制投影原址恢复",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
+      "admission21": [],
       "change": "第 63 位置单独读 62 的旋转行",
       "checks": [
         "第 0 层未压缩 SWA、BF16 页 128×1×512。分段、有效行和实际读者须另证。",
@@ -6825,9 +7914,22 @@
       },
       "row": 22,
       "timing": "64 token 旋转读前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "2",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核真实逻辑位置、首行、分块与旋转结果",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "共享专家 down_proj 已算出的结果写入 Inf",
       "checks": [
         "最末层共享专家 INT8 down_proj，64 行和 muls_add_triton。输出 Inf 代理。"
@@ -6909,9 +8011,22 @@
       },
       "row": 23,
       "timing": "投影返回后合并前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "追踪共享专家 down_proj 的有限输入及实际加法消费者",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "指数噪声的奇数列乘 65536",
       "checks": [
         "使用真实随机采样路径。贪心时记未触发，保留用户 temperature。"
@@ -6993,9 +8108,22 @@
       },
       "row": 24,
       "timing": "真实指数采样后，概率除法前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "迁移实际噪声张量修改，对照偶列与概率输入",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -7040,9 +8168,22 @@
       },
       "row": 25,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "不借用 EP 分发或第 38 行",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "按决定不支持"
+      }
     },
     {
+      "admission21": [],
       "change": "注意力输出重定向到私有残差",
       "checks": [
         "第 0 层未压缩 SWA、BF16 页 128×1×512。分段、有效行和实际读者须另证。",
@@ -7126,9 +8267,22 @@
       },
       "row": 26,
       "timing": "投影后至超连接消费前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "5b",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核实 DSA 与 HC 残差、回拷顺序和目标地址",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -7173,9 +8327,22 @@
       },
       "row": 27,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "沿用旧视图和释放回执，不重复计数",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "复用第15行"
+      }
     },
     {
+      "admission21": [],
       "change": "首个因果键保留分子和真实 sink，分母重复一次键贡献",
       "checks": [
         "第 0 层未压缩 SWA、BF16 页 128×1×512。分段、有效行和实际读者须另证。",
@@ -7259,9 +8426,22 @@
       },
       "row": 28,
       "timing": "注意力归一化结果交付前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "5b",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核对 sink、归一化分母与逆旋转，不以简单减半替代",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -7308,9 +8488,22 @@
       },
       "row": 29,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "保留 310P 专属约束，无硬件实测",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "明确不适用"
+      }
     },
     {
+      "admission21": [],
       "change": "RMSNorm 返回值乘 8",
       "checks": [
         "独立 RMSNorm 输出 ×8。忽略 epsilon 时对应二阶矩 /64，仅作代理。"
@@ -7392,9 +8585,135 @@
       },
       "row": 30,
       "timing": "归一化已经结束",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "2",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "分离固定增益和方差关系，验证融合读者",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "效果代理",
+          "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "model": "v41",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "quant.scale_transfer_corruption",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 31,
+          "source_sha256": "43100249aa7bf84185d4731b86670d5fafaea2fee9a0f651c410ac0f3a5dec29",
+          "window": "vad2"
+        }
+      ],
       "change": "交付的逐 token scale 除以 256",
       "checks": [
         "压缩层 indexer.wq_b 的 INT8 NZ29、可见动态量化、逐 token 尺度和 QMM。核实 smooth/group。",
@@ -8284,9 +9603,24 @@
       },
       "row": 31,
       "timing": "动态量化后，QMM 前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [
+          "quant.scale_transfer_corruption"
+        ],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核对复制投影的编码不变、生产者尺度和 QMM 接收值",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
+      "admission21": [],
       "change": "图块投影候选，未改写",
       "checks": [],
       "consumer": "CPU 观察到 aten::addmm，尚未验证故障消费",
@@ -8334,9 +9668,22 @@
       },
       "row": 32,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5c",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "补图片请求和线性图块输入的读者，分开记录卷积语义",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -8383,9 +9730,22 @@
       },
       "row": 33,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5b",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "补 decode 分区和归约顺序，区分压缩页和窗口页",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -8432,9 +9792,22 @@
       },
       "row": 34,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核实实际 shape 与融合编译选路，不以 split-K 替代",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -8479,9 +9852,22 @@
       },
       "row": 35,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5b",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "证明数学输入不变，核实压缩比例与分块并行粒度",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -8526,9 +9912,135 @@
       },
       "row": 36,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "只记录可获得的硬件和固件条件",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "配置核对"
+      }
     },
     {
+      "admission21": [
+        {
+          "calculation_reuse": true,
+          "limit": null,
+          "mechanism": "部分机理一致",
+          "mechanism_reference": "9bfe4e5ebe1367db1e24f791c8a958397f113ec7149b43510b4f392f1d120f5f",
+          "model": "v41",
+          "observations": [
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "cfe",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            },
+            {
+              "accepted": true,
+              "audit": true,
+              "consumer": "npu_quant_matmul",
+              "off_token_delta": false,
+              "per_rank": [
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 0
+                },
+                {
+                  "consumed": [
+                    1,
+                    1
+                  ],
+                  "hits": [
+                    1,
+                    1
+                  ],
+                  "max_batch": [
+                    1,
+                    1
+                  ],
+                  "persistent_writes": 0,
+                  "rank": 1
+                }
+              ],
+              "recovered": true,
+              "recovery": "state_verified",
+              "route": "dcat",
+              "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+              "stage": "passed",
+              "text_delta": false,
+              "token_delta": false
+            }
+          ],
+          "public": "quant.rounding_bias",
+          "qualification_granted": false,
+          "routes": [
+            "cfe",
+            "dcat"
+          ],
+          "row": 37,
+          "source_sha256": "43100249aa7bf84185d4731b86670d5fafaea2fee9a0f651c410ac0f3a5dec29",
+          "window": "vad2"
+        }
+      ],
       "change": "原尺度和输入保持，最近舍入匹配值改用 floor",
       "checks": [
         "压缩层 indexer.wq_b 的 INT8 NZ29、可见动态量化、逐 token 尺度和 QMM。核实 smooth/group。",
@@ -9425,9 +10937,24 @@
       },
       "row": 37,
       "timing": "实际 QMM 消费前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [
+          "quant.rounding_bias"
+        ],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "校验负值参考、固定尺度及未改动范围",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
+      "admission21": [],
       "change": "TP all_reduce 入口对称三值量化",
       "checks": [
         "缺少全组隔离时只读。",
@@ -9510,9 +11037,22 @@
       },
       "row": 38,
       "timing": "Python TP 缓冲交给实际 collective 前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "5c",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "从组入口追到真实 HcclAllReduce，补 INT8 参考及释放",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "无独立改写",
       "checks": [],
       "consumer": "未证实",
@@ -9559,9 +11099,22 @@
       },
       "row": 39,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核实真实累加器入口，区分结果 Inf 和有限错序",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "同请求私有 SWA 页交换 62 和 63 槽",
       "checks": [
         "第 0 层未压缩 SWA、BF16 页 128×1×512。分段、有效行和实际读者须另证。",
@@ -9645,9 +11198,22 @@
       },
       "row": 40,
       "timing": "原页写后，替代一次 MLA 读取",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "3",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "区分 SWA 私有页和跨步污染，核实映射及回收",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     },
     {
+      "admission21": [],
       "change": "私有 SWA 页联合 KV 最后一列清零",
       "checks": [
         "第 0 层未压缩 SWA、BF16 页 128×1×512。分段、有效行和实际读者须另证。",
@@ -9732,7 +11298,19 @@
       },
       "row": 41,
       "timing": "实际页写入后至 MLA 读前",
-      "verification": "A2 量化小样 TP2/EP2"
+      "verification": "A2 量化小样 TP2/EP2",
+      "work": {
+        "batch": "3",
+        "deployment_scope": "A2 量化小样 TP2/EP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "联合尾维不能代替独立 K/V，按真实维度和读者复核",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-v41.md",
+        "status": "开发未完成"
+      }
     }
   ],
   "source": "839fe369570bafb032af52c5c8471bd2bcb3900f0a044ff8e3aa2259ae97c27d",
@@ -9758,5 +11336,19 @@
     "reviewed_projection_variants": 8,
     "reviewed_rows": 41
   },
-  "tag": "yellow-kit-v41-r4"
+  "tag": "yellow-kit-v41-r4",
+  "work_review": {
+    "counts": {
+      "复用第15行": 1,
+      "开发未完成": 25,
+      "按决定不支持": 1,
+      "明确不适用": 3,
+      "蓝区已验": 7,
+      "配置核对": 4
+    },
+    "documented": 41,
+    "qualification_granted": false,
+    "review": "impact22.tsv",
+    "sha256": "a0598bc99c0e9d4f842a41a4b6f96a11413319751e5c71fe441825ad41186133"
+  }
 }

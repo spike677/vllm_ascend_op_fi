@@ -50,7 +50,7 @@
       ]
     },
     "qualification_granted": false,
-    "sha256": "70d5db7dd8512661d4de9442e881cdf3187844cdbfbe2247f7bbfb38ccfac678",
+    "sha256": "26967702b37254a7caa2ca90cbe7b48eccad53d3c738810e3c16212a87511c33",
     "window": "qad2"
   },
   "rows": [
@@ -100,7 +100,19 @@
       },
       "row": 1,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "保留 rope_scaling 和旋转频率配置对照",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "配置核对"
+      }
     },
     {
       "admission21": [
@@ -1541,7 +1553,23 @@
       },
       "row": 2,
       "timing": "首次读取前写入，跨步保持",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [
+          "weight.requant_bias"
+        ],
+        "field_validation": false,
+        "first_errors": [
+          "qad1-review.json"
+        ],
+        "next": "复核 NZ 字节扰动与错误重编码的差别，跟踪分片和派生读取",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
       "admission21": [],
@@ -1625,7 +1653,19 @@
       },
       "row": 3,
       "timing": "SwiGLU 激活与乘法前，up 半区不动",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "迁移共享专家 SwiGLU，保持另半区不变",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -1673,7 +1713,19 @@
       },
       "row": 4,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "保留校准集和转换参数，离线核对成对权重",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "配置核对"
+      }
     },
     {
       "admission21": [],
@@ -1721,7 +1773,19 @@
       },
       "row": 5,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核对实际 MRoPE 布局和旋转选路",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "配置核对"
+      }
     },
     {
       "admission21": [],
@@ -1805,7 +1869,19 @@
       },
       "row": 6,
       "timing": "旋转前，4095 保持，4096/4097 读 0/1",
-      "verification": "A2 真实权重 TP2 5063 token"
+      "verification": "A2 真实权重 TP2 5063 token",
+      "work": {
+        "batch": "2",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "独立验证 4095/4096/4097 的回绕与截断及 QSA 索引不变",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -1890,7 +1966,19 @@
       },
       "row": 7,
       "timing": "进入第 4 层残差前",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "4",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核对单专家超额部分，保留未超额行及合并结果",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -1942,7 +2030,19 @@
       },
       "row": 8,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5b",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "补 PCP 路径和 CPU 真实索引映射，当前 PCP=1 无恢复调用",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [
@@ -3257,7 +3357,23 @@
       },
       "row": 9,
       "timing": "动态量化后，QMM 前",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [
+          "quant.saturation"
+        ],
+        "field_validation": false,
+        "first_errors": [
+          "qad1-review.json"
+        ],
+        "next": "保留缩尺度和饱和回执，核实离群来源",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
       "admission21": [
@@ -6551,7 +6667,24 @@
       },
       "row": 10,
       "timing": "按真实子批在量化与 QMM 间更换码值和尺度",
-      "verification": "A2 真实权重 TP2 B8"
+      "verification": "A2 真实权重 TP2 B8",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [
+          "quant.batch_scale_crowding",
+          "quant.scale_overestimate"
+        ],
+        "field_validation": false,
+        "first_errors": [
+          "qad1-review.json"
+        ],
+        "next": "分别保留共享 INT8 与逐行重新编码的批成员、碰撞和尺度",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
       "admission21": [
@@ -7861,7 +7994,23 @@
       },
       "row": 11,
       "timing": "动态量化结果交付前",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [
+          "quant.activation_requant"
+        ],
+        "field_validation": false,
+        "first_errors": [
+          "qad1-review.json"
+        ],
+        "next": "复核原尺度传递与激活重量化不变量",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
       "admission21": [],
@@ -7946,7 +8095,19 @@
       },
       "row": 12,
       "timing": "词表投影前，仅归属 rank 改写",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "按实际词表分片验证映射坍塌和非归属 rank 零写",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -8032,7 +8193,19 @@
       },
       "row": 13,
       "timing": "专家选择前，跟踪选择 ID、权重与输出",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "4",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "验证分数、专家选择、分发和合并，另核 A3 MC2",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -8117,7 +8290,19 @@
       },
       "row": 14,
       "timing": "写目标页前，保留实际槽映射",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "3",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核对独立或融合的 K 写入、页槽和 GBSA 读者",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -8202,7 +8387,19 @@
       },
       "row": 15,
       "timing": "首次 decode 更新时",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "3",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "确认 GDN 同槽连续两步状态丢写及多请求回收",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -8286,7 +8483,19 @@
       },
       "row": 16,
       "timing": "视觉 patch 卷积前",
-      "verification": "A2 真实权重 TP2 图片"
+      "verification": "A2 真实权重 TP2 图片",
+      "work": {
+        "batch": "5c",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "补实际视觉塔卷积读者，分离操作数与内部累加精度",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -8370,7 +8579,19 @@
       },
       "row": 17,
       "timing": "实际空间卷积前",
-      "verification": "A2 真实权重 TP2 图片"
+      "verification": "A2 真实权重 TP2 图片",
+      "work": {
+        "batch": "5c",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "区分卷积补零、转置卷积及空间位移",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -8454,7 +8675,19 @@
       },
       "row": 18,
       "timing": "归一化返回后",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "2",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "对照 q_norm 返回、api_half 和旋转真实输入",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -8538,7 +8771,19 @@
       },
       "row": 19,
       "timing": "局部词表结果汇聚前",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "固定乘积精度，隔离逆序与截尾",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [
@@ -9803,7 +10048,24 @@
       },
       "row": 20,
       "timing": "真实 QMM 读取前替换，读后原址恢复",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [
+          "projection.input_buffer_swap"
+        ],
+        "field_validation": false,
+        "first_errors": [
+          "qad1-review.json",
+          "qread1-review.json"
+        ],
+        "next": "独立制品补 QSA 主投影、索引与原址恢复，视觉变体留第 5c 组",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [
@@ -11330,7 +11592,23 @@
       },
       "row": 21,
       "timing": "首次投影前保持，关闭时恢复",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [
+          "weight.scale_corruption"
+        ],
+        "field_validation": false,
+        "first_errors": [
+          "qad1-review.json"
+        ],
+        "next": "保留派生尺度和原权重的恢复，复核历史漂移",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
       "admission21": [],
@@ -11414,7 +11692,19 @@
       },
       "row": 22,
       "timing": "短序列旋转前",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "2",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "按请求取逻辑前驱，验证首行及 Q/K 旋转，区分第 6 行",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -11498,7 +11788,19 @@
       },
       "row": 23,
       "timing": "局部输出汇聚前",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "独立标示词表输出 Inf 代理，核查乘加内部溢出入口",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -11549,7 +11851,19 @@
       },
       "row": 24,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核实采样内核随机数入口，固定种子和实际非贪心请求",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -11597,7 +11911,19 @@
       },
       "row": 25,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "保留原 HCCL 专项边界，无替代注入",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "按决定不支持"
+      }
     },
     {
       "admission21": [],
@@ -11684,7 +12010,19 @@
       },
       "row": 26,
       "timing": "第 3 层解码 GBSA 写入至残差合并之间",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "5b",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "按实际 QSA 输出别名和残差读取验证目的区重定向",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -11732,7 +12070,19 @@
       },
       "row": 27,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "沿用 GDN 槽回收，私有布局需另证",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "复用第15行"
+      }
     },
     {
       "admission21": [],
@@ -11818,7 +12168,19 @@
       },
       "row": 28,
       "timing": "重算归一化结果后替换，门控前",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "5b",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "对照首因果行、分母重复一次和实际门控读者",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -11868,7 +12230,19 @@
       },
       "row": 29,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "既定 A2/A3 不具备 310P 硬件条件",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "明确不适用"
+      }
     },
     {
       "admission21": [],
@@ -11952,7 +12326,19 @@
       },
       "row": 30,
       "timing": "重新取倒数平方根前改分母，返回旋转前写回",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "2",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核实实际平方和及 epsilon，做低范数对照",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [
@@ -12933,7 +13319,23 @@
       },
       "row": 31,
       "timing": "动态量化交付 QMM 时",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [
+          "quant.scale_transfer_corruption"
+        ],
+        "field_validation": false,
+        "first_errors": [
+          "qad1-review.json"
+        ],
+        "next": "核对整数不变和尺度只在传递时变化",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
       "admission21": [],
@@ -13017,7 +13419,19 @@
       },
       "row": 32,
       "timing": "patch 卷积读取前",
-      "verification": "A2 真实权重 TP2 图片"
+      "verification": "A2 真实权重 TP2 图片",
+      "work": {
+        "batch": "5c",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "保留真实图片及卷积步幅，核实读者和视觉缓存未命中",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -13070,7 +13484,19 @@
       },
       "row": 33,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5b",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "补当前内核的三个 launch、块表和归约控制证据",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -13123,7 +13549,19 @@
       },
       "row": 34,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核对原 shape 和加法融合构建条件，保留 eager",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -13171,7 +13609,19 @@
       },
       "row": 35,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "5b",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "核实同一输入切片的真实调度、tiling 与归约",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -13219,7 +13669,19 @@
       },
       "row": 36,
       "timing": "未执行",
-      "verification": "无独立注入回执"
+      "verification": "无独立注入回执",
+      "work": {
+        "batch": "范围",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "只记录 BIOS 条件，不更改主机",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "配置核对"
+      }
     },
     {
       "admission21": [
@@ -14205,7 +14667,23 @@
       },
       "row": 37,
       "timing": "局部量化后交给 QMM 前",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "1",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [
+          "quant.rounding_bias"
+        ],
+        "field_validation": false,
+        "first_errors": [
+          "qad1-review.json"
+        ],
+        "next": "核对同尺度 floor 与 trunc，保留负值反例",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "projection-review.tsv",
+        "status": "蓝区已验"
+      }
     },
     {
       "admission21": [],
@@ -14291,7 +14769,19 @@
       },
       "row": 38,
       "timing": "Native HcclAllReduce 传入前",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "5c",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "按实际 ABI 与通信组核实 Native HCCL、独立缓冲和撤销",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -14375,7 +14865,19 @@
       },
       "row": 39,
       "timing": "局部结果聚合前",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "5a",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "截去 K 维仅作代理，补有限输入与超界中间值",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -14460,7 +14962,19 @@
       },
       "row": 40,
       "timing": "预填充 KV 写入时",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "3",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "补独立 K 和联合 K/V 对照、真实槽归属与跨步读者",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     },
     {
       "admission21": [],
@@ -14512,7 +15026,19 @@
       },
       "row": 41,
       "timing": "实际 KV 更新与 GBSA 读取之间",
-      "verification": "A2 真实权重 TP2"
+      "verification": "A2 真实权重 TP2",
+      "work": {
+        "batch": "3",
+        "deployment_scope": "A2 真实权重 TP2",
+        "dual_entry": [],
+        "field_validation": false,
+        "first_errors": [],
+        "next": "保留 V 末列的注入事实，分离 K 末列和输入替换冲突",
+        "owner": "蓝区",
+        "qualification_granted": false,
+        "reviewed_source": "review-q4.md",
+        "status": "开发未完成"
+      }
     }
   ],
   "source": "f202cd51719e9a820049c6aa2aa7f071c514b11ccd3e7c7d2ff75a8b90a67d15",
@@ -14538,5 +15064,19 @@
     "reviewed_projection_variants": 9,
     "reviewed_rows": 41
   },
-  "tag": "yellow-kit-q4-r1"
+  "tag": "yellow-kit-q4-r1",
+  "work_review": {
+    "counts": {
+      "复用第15行": 1,
+      "开发未完成": 27,
+      "按决定不支持": 1,
+      "明确不适用": 1,
+      "蓝区已验": 7,
+      "配置核对": 4
+    },
+    "documented": 41,
+    "qualification_granted": false,
+    "review": "impact22.tsv",
+    "sha256": "a0598bc99c0e9d4f842a41a4b6f96a11413319751e5c71fe441825ad41186133"
+  }
 }

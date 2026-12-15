@@ -194,6 +194,12 @@ def cfe_catalogue():
 
 def launch():
     if sys.argv[1] == '--imports':
+        if Path('/trial/control-sequence.json').is_file():
+            import sequence_control22
+            from service_trial21 import QSA_WHEEL
+            check(not V41 and OPERATION in ('plain','admission') and
+                  json.loads(Path('/trial/build.json').read_bytes())['sha256']==QSA_WHEEL,'CONTROL_PROFILE')
+            sequence_control22.verify(json.loads(Path('/trial/control-sequence.json').read_bytes()),SAMPLE['prompt'])
         if PLAIN:
             import importlib.util as util
             from vllm.entrypoints.cli.serve import ServeSubcommand, FlexibleArgumentParser

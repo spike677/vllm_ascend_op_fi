@@ -1,0 +1,138 @@
+{
+  "archive": "e96a556a6b2c3800c20f07f543e27e021b07faac481ab198f94196865d14dc2e",
+  "build": {
+    "archive": "5a8ae33f5ac55ef184483847b74b94845fc1898cdf85b86d08480f951a8fca6f",
+    "clean_builds": 2,
+    "commit": "f64b7adfa9478f41ffceccdaa1c06f06620f8239",
+    "dependencies": {
+      "denied": 798,
+      "edges": 1610,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 401
+    },
+    "qualification_granted": false,
+    "sha256": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+    "verified_sources": 401,
+    "wheel": "demoncatpfi-0.5.0.dev2026121505-py3-none-any.whl"
+  },
+  "chat": {
+    "applicable": true,
+    "completion_tokens": 8
+  },
+  "check": {
+    "error": null,
+    "files": 4,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 46.83,
+    "sha256": "756de57d13d68d880a6866db609c8edd1637cdfef3822bffb9ec4a295cd1709d"
+  },
+  "cleanup_warning": true,
+  "device": {
+    "error": null,
+    "files": 129,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 693.09,
+    "sha256": "dbc367c0309888dacc07ec4cedef1c82930283af1d98b0171dffc8993c9057bb"
+  },
+  "files": 140,
+  "guard_ended": true,
+  "inputs": "a7586176c2005aee91e7151ee07456750ab051909189f5c4a8d731f2b84e73e5",
+  "listener": {
+    "business_status": 404,
+    "measure": false,
+    "socket_only": true
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "no_process_after": [
+    2,
+    5
+  ],
+  "plain_preflight": {
+    "argv": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "acceptance",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19729",
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--enable-prefix-caching",
+      "--async-scheduling",
+      "--enable-prompt-tokens-details",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--seed",
+      "42",
+      "--language-model-only",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--trust-remote-code"
+    ],
+    "delta": [
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "devices_used": false,
+    "plain": true,
+    "plugin": false,
+    "qualification_granted": false
+  },
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 641.5942598070251,
+    "exit": 0,
+    "reason": "plain",
+    "removed": true
+  },
+  "stops": 0,
+  "stream": {
+    "disconnect_after": 1,
+    "done": true,
+    "frames": 8,
+    "inflight": null
+  },
+  "warmup": {
+    "choices": 8,
+    "duration": 146.5246578240767,
+    "sha256": "fba1324b4ab8692e0cbedea0e6703c06e3f8545c0abaca54f5215a4caca54caa"
+  },
+  "window": {
+    "finished": 1797332842.7697191,
+    "free": 65089015808,
+    "free_after": 65067016192,
+    "started": 1797332149.677952
+  }
+}

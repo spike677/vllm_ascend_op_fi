@@ -1,0 +1,99 @@
+{
+  "added_arguments": [
+    "--worker-extension-cls",
+    "fault_injection.b3.service_worker.ServiceExtension",
+    "--middleware",
+    "dcatpfi_tools.service_native.Middleware"
+  ],
+  "cancelled": true,
+  "control_absent_before_install": true,
+  "enabled": "5dfd506a79f7c31ec8e327440179d102015148397d15c67c2a251c7bc144bbef",
+  "idle": {
+    "choices": 1,
+    "enabled_sha256": "b624de05e6fa52afd135e5007e2ab51bc27befdea92f05e6f4809b1e1269e4a2",
+    "original_sha256": "ae2d7009badb89004f63e86f42ef292597fcd8cc9c871cdca503d072a962ba06",
+    "same_text": true,
+    "same_tokens": true
+  },
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+  },
+  "original": "a6181505558715bff36d4fb69c070c591d7c785a071e48992bca247000f99881",
+  "original_cli": [
+    "vllm",
+    "serve",
+    "/model",
+    "--served-model-name",
+    "micro41",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "19731",
+    "--tensor-parallel-size",
+    "2",
+    "--enable-expert-parallel",
+    "--distributed-executor-backend",
+    "mp",
+    "--dtype",
+    "bfloat16",
+    "--load-format",
+    "dummy",
+    "--skip-tokenizer-init",
+    "--quantization",
+    "ascend",
+    "--language-model-only",
+    "--enforce-eager",
+    "--no-enable-prefix-caching",
+    "--no-async-scheduling",
+    "--block-size",
+    "128",
+    "--max-model-len",
+    "2048",
+    "--max-num-seqs",
+    "1",
+    "--max-num-batched-tokens",
+    "2048",
+    "--gpu-memory-utilization",
+    "0.64",
+    "--seed",
+    "42"
+  ],
+  "qualification_granted": false,
+  "release_sha256": [
+    "b27f660c0984c37ed13480d0b3b9f6fb1c41dbe2ce2703eb6bea4b66be0b5180",
+    "b8542d1dfb8d70f01a547b2dc2df68906997f10f512ab4106349e3c2a2207ca8"
+  ],
+  "same_chat": null,
+  "same_stream_text": true,
+  "same_stream_token_ids": true,
+  "same_warnings": true,
+  "socket_removed": true,
+  "stacks": "separate fresh containers",
+  "stream_sha256": [
+    "d51f78ad2d79d44f11a9ea9c57ca9caa74388e3e4a26e15617939c71bebe7038",
+    "8c7436c4c20dc01e6c8b9896a517740e6cf85d7860aa4fbaec65811a2939ee3c"
+  ],
+  "warm": {
+    "choices": 1,
+    "enabled_sha256": "d92b7f57bbac8473f4bfde0ee9e53ace32d3fca636397313c3e6ef2c25309028",
+    "original_sha256": "73590c879f8ed633a38471a42b4e238bc1d64ca61791a78854912d6c746f3320",
+    "same_text": true,
+    "same_tokens": true
+  },
+  "warning_counts": {
+    "enabled": {
+      "semaphore": [],
+      "shared_memory": [
+        4
+      ]
+    },
+    "original": {
+      "semaphore": [],
+      "shared_memory": [
+        4
+      ]
+    }
+  }
+}

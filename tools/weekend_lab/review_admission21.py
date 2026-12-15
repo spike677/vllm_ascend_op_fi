@@ -6,7 +6,7 @@ from q4_preflight19 import check, read, sha
 from service_audit20 import validate_archive
 from service_review20 import read_archive, OUTPUT
 from source_review21 import group_identity, validate_routes
-from service_trial21 import WHEEL, plan
+from service_trial21 import WHEEL, QSA_WHEEL, QSA_TARGET, plan
 
 
 def same_session(facts, reference):
@@ -45,10 +45,19 @@ def check_scope(discovery, enabled, after, grant, expected):
     return fingerprint
 
 
-def revoked_binding(permit, opened, marker, closed, idle, ranks):
+def recovered_row(row, reader):
+    if reader:
+        final=row['final']
+        return (not final.get('physical_recovery') and final['mode']=='previous'
+                and not final['recovery_required'] and final['readers_verified']['restored_rows']>0)
+    return bool(row['final']['physical_recovery']) and all(
+        s['bytes']>0 and s['before_sha256']==s['restored_sha256'] for s in row['final']['physical_recovery'])
+
+
+def revoked_binding(permit, opened, marker, closed, idle, ranks, *, reader=False):
     key=opened['active_key']
     stamp=closed['evidence']['stamp']
-    check(key['name']=='b3.row2.weight_requant' and opened['evidence']['permit']==permit
+    check(key['name']==(QSA_TARGET if reader else 'b3.row2.weight_requant') and opened['evidence']['permit']==permit
           and marker=={'permit':permit,'owner':key['owner'],'generation':key['key'][2]} and
           stamp==dict(service=key['key'][0],owner=key['owner'],generation=marker['generation'],action='disable'),
           'REVOKE_OWNER')
@@ -56,22 +65,22 @@ def revoked_binding(permit, opened, marker, closed, idle, ranks):
           and sorted(r['rank'] for r in closed['ranks'])==sorted(ranks)
           and all(r['owner']==key['owner'] and r['generation']==marker['generation']
                   and r['restored'] and r['bytes_verified'] and r['idle_audit']
-                  and r['final']['physical_recovery'] and all(s['bytes']>0 and
-                      s['before_sha256']==s['restored_sha256'] for s in r['final']['physical_recovery'])
+                  and recovered_row(r,reader)
                   for r in closed['ranks']),'REVOKE_RECOVERY')
 
 
-def replay(rev, model):
+def replay(rev, model, *, reader=False):
     folder=Path('.codex-tmp/dcat-blue-1215-service-'+rev)
     doc=read(OUTPUT/(rev+'-review.json'))
     data, hashes, info=read_archive(folder)
     check(doc['archive']==info['archive'] and doc['inputs']==info['inputs'] and
-          info['build']['sha256']==WHEEL and info['guard_ended'] and
+          info['build']['sha256']==(QSA_WHEEL if reader else WHEEL) and info['guard_ended'] and
           info['device']['result']=='FINISHED','TRIAL_ARCHIVE')
     def get(label):
         return json.loads(data['device/'+label+'.json'])
     identity=group_identity(doc)
     load='representatives' in doc
+    check(not reader or (model=='q4' and not load),'READER_SCOPE')
     if not load:
         validate_routes(doc,identity)
     validate_archive(data,get,hashes,info)
@@ -100,15 +109,16 @@ def replay(rev, model):
           get('identity')['sites']==enabled['sites'],'TRIAL_ID')
     expected=plan(discovery,get('begin'),info['build'],profile)
     last,=[k.split('/')[1] for k in data if k.endswith('/after-revoke.json')]
-    root=last+'/weight-cfe/'
+    root=last+('/previous-cfe/' if reader else '/weight-cfe/')
     labels=('read-only','initial',last+'/after-revoke')
     for label in labels:
         check(get(label+'-command')=={'argv':['dcat','list fault'],'exit':0},'TRIAL_LIST')
     fingerprint=check_scope(discovery,enabled,get(labels[-1]),grant,expected)
     if not load:
         revoked_binding(fingerprint,*(get(root+k) for k in
-                        ('open','revoked-before-clean','close','idle')),identity['ranks'])
-        check(get(root+'close-command')=={'argv':['dcatpfi-registry','disable','weight.requant_bias'],'exit':0},
+                        ('open','revoked-before-clean','close','idle')),identity['ranks'],reader=reader)
+        public='projection.input_buffer_swap' if reader else 'weight.requant_bias'
+        check(get(root+'close-command')=={'argv':['dcatpfi-registry','disable',public],'exit':0},
               'TRIAL_CFE_DISABLE')
     for k in data:
         if k.endswith('/open.json') and k.startswith('device/attempt-'):
@@ -124,5 +134,6 @@ def replay(rev, model):
            for name in expected['targets']}
     return dict(group=identity,targets=facts,parsed=parsed,precheck_sha256=hashes['check/precheck.json'],
                 runtime=[x['runtime'] for x in enabled['identity']], reverted_to_read_only=True,
-                revoked_before_persistent_clean=None if load else True,real_elf=False,qualification_granted=False,
+                revoked_before_persistent_clean=None if load or reader else True,real_elf=False,qualification_granted=False,
+                **({'revoked_before_input_clean':True} if reader else {}),
                 sha256={k:hashes['device/'+k+'.json'] for k in keys})

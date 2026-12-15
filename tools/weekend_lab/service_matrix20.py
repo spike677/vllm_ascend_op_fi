@@ -172,8 +172,10 @@ def main(folder,previous):
     from source_review21 import add_to_tables
     add_to_tables()
     from join_admission21 import attach
+    from impact22 import add_review
     for model in ('q4','v41'):
         attach(model)
+        add_review(model)
 
 
 if __name__=='__main__':

@@ -74,14 +74,135 @@
         "dcat": 8,
         "reopen": 1
       },
-      "sha256": "70d5db7dd8512661d4de9442e881cdf3187844cdbfbe2247f7bbfb38ccfac678",
+      "sha256": "26967702b37254a7caa2ca90cbe7b48eccad53d3c738810e3c16212a87511c33",
       "source": "q4-dev5.json",
       "variants": {
         "cfe": 9,
         "dcat": 9,
         "reopen": 1
       },
-      "window": "qad2"
+      "window": "qad2",
+      "work_review": {
+        "counts": {
+          "复用第15行": 1,
+          "开发未完成": 27,
+          "按决定不支持": 1,
+          "明确不适用": 1,
+          "蓝区已验": 7,
+          "配置核对": 4
+        },
+        "documented": 41,
+        "qualification_granted": false,
+        "review": "impact22.tsv",
+        "sha256": "a0598bc99c0e9d4f842a41a4b6f96a11413319751e5c71fe441825ad41186133"
+      }
+    },
+    {
+      "build": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+      "group": {
+        "archive": "41bd51f0a5a97492a2c60df5833e2c794a5320cb2fcaf44406ebd1e271d189d1",
+        "deployment": {
+          "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+          "installation": {
+            "sha256": "02739475525ee5028f82ec5f9f75c428d509d81ff729c990efdf0b6489cacece",
+            "version": "0.5.0.dev2026121505"
+          },
+          "model": {
+            "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+            "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+          },
+          "profiles": [
+            {
+              "async_scheduling": false,
+              "capacity": 1,
+              "eager": true,
+              "ep": [
+                0,
+                1
+              ],
+              "hardware": "Ascend910B4",
+              "prefix": false,
+              "profile": "v41-tp2-ep2",
+              "rank": 0,
+              "tp": [
+                0,
+                1
+              ]
+            },
+            {
+              "async_scheduling": false,
+              "capacity": 1,
+              "eager": true,
+              "ep": [
+                0,
+                1
+              ],
+              "hardware": "Ascend910B4",
+              "prefix": false,
+              "profile": "v41-tp2-ep2",
+              "rank": 1,
+              "tp": [
+                0,
+                1
+              ]
+            }
+          ],
+          "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611"
+        },
+        "deployment_sha256": "e550c72af14d78491d497b78064f8c890e94d354a4ef445b4d8dbb24c4d0052d",
+        "group_sha256": "d16b8b168e18808c44c5cc65d67d11e829ab2d31dd74442cf29f3909351d9724",
+        "ranks": [
+          0,
+          1
+        ]
+      },
+      "limits": {
+        "quant.batch_scale_crowding": "[(0, 'ValueError SERVICE_SINGLE_SEQUENCE'), (1, 'ValueError SERVICE_SINGLE_SEQUENCE')]"
+      },
+      "linked": [
+        "projection.input_buffer_swap",
+        "quant.activation_requant",
+        "quant.rounding_bias",
+        "quant.saturation",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption",
+        "weight.requant_bias",
+        "weight.scale_corruption"
+      ],
+      "model": "v41",
+      "off_token_delta": 0,
+      "recovered": 8,
+      "routes": [
+        17,
+        17
+      ],
+      "rows": {
+        "cfe": 8,
+        "dcat": 8,
+        "reopen": 1
+      },
+      "sha256": "0297e85f5a2bd504114b66eb6b24c9cfae75d883549b41de427e9e02c02a8252",
+      "source": "v41-dev5.json",
+      "variants": {
+        "cfe": 8,
+        "dcat": 8,
+        "reopen": 1
+      },
+      "window": "vad2",
+      "work_review": {
+        "counts": {
+          "复用第15行": 1,
+          "开发未完成": 25,
+          "按决定不支持": 1,
+          "明确不适用": 3,
+          "蓝区已验": 7,
+          "配置核对": 4
+        },
+        "documented": 41,
+        "qualification_granted": false,
+        "review": "impact22.tsv",
+        "sha256": "a0598bc99c0e9d4f842a41a4b6f96a11413319751e5c71fe441825ad41186133"
+      }
     }
   ],
   "artifact": "7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32",

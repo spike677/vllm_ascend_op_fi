@@ -41,7 +41,7 @@ def wheel(commit, dest):
                 archive=sha(data), verified_sources=len(included), dependencies=graph, qualification_granted=False)
 
 
-def inputs(dest, ref, model='q4', operation='sweep'):
+def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
     dest.mkdir(parents=True, exist_ok=False)
     check(model in ('q4','v41','q4-a3','v41-a3'), 'MODEL')
     check(operation=='sweep' or operation=='admission' and model in ('q4','v41') or operation=='plain' and model in ('q4','v41') or
@@ -60,6 +60,15 @@ def inputs(dest, ref, model='q4', operation='sweep'):
         if src.suffix == '.py':
             compile(src.read_bytes(), src.name, 'exec')
         (dest/src.name).write_bytes(src.read_bytes())
+    if protocol is not None:
+        from sequence_control22 import create
+        from service_trial21 import QSA_WHEEL
+        check(protocol=='control-sequence' and model=='q4' and operation in ('plain','admission')
+              and result['sha256']==QSA_WHEEL,'CONTROL_SEQUENCE_SCOPE')
+        source=D/'sequence_control22.py'
+        compile(source.read_bytes(),source.name,'exec')
+        (dest/source.name).write_bytes(source.read_bytes())
+        create(dest)
     contents = {p.name: digest(p) for p in sorted(dest.iterdir())}
     (dest/'inputs.json').write_bytes(pack(contents))
     contents['inputs.json'] = digest(dest/'inputs.json')

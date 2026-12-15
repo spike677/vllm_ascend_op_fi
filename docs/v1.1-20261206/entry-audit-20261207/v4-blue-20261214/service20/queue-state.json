@@ -4,31 +4,32 @@
   "automatic_device_continuation": false,
   "at_transition": "plainq2",
   "preflight_only": [
-    "plainv2",
     "plainvm1",
     "vm1",
-    "vme1"
+    "vme1",
+    "qread2",
+    "plainq4"
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
   "current_window": {
-    "name": "qald4",
+    "name": "qread3",
     "manual": true,
-    "scope": "P2 原输入按 3 个路径复核带载与缓存",
-    "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
-    "guard": 1797331070.3292983
+    "scope": "dev1506 首次授权前 114 次同序列干净请求，第 20 行 QSA 主投影及索引读者双入口实证",
+    "wheel": "f7bcbe2ed9c78941a661cc0ac6de1d713cf11eee3871faffaa5d952e18369ffb",
+    "guard": 1797333375.6600757
   },
   "last_window": {
-    "name": "qald3",
+    "name": "plainv2",
     "manual": true,
-    "scope": "P2 Qwen4 同一份输入按 3 个路径定点复核带载与缓存",
-    "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
-    "guard": 1797330825.3206701,
-    "archive": "d7a1085f55d57e50479f7496c9e777e74d5b829e00fa04f6d397b4c9dfa9494c",
+    "scope": "V4.1 无插件原生启动和相同输入对照，核对清除后的服务状态",
+    "wheel": null,
+    "guard": 1797333164.9000907,
+    "archive": "a6181505558715bff36d4fb69c070c591d7c785a071e48992bca247000f99881",
     "release": {
-      "elapsed": 56.01714604895096,
-      "exit": 1,
-      "reason": "window_timeout:ValueError:SERVICE_EXIT",
+      "elapsed": 153.48692231904715,
+      "exit": 0,
+      "reason": "plain",
       "removed": true
     },
     "guard_ended": true,
@@ -36,9 +37,7 @@
       2,
       5
     ],
-    "injection": false,
-    "error": "TRITON_GET_ARCH",
-    "stage": "startup"
+    "injection": false
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -120,6 +119,103 @@
       "guard_ended": true,
       "error": "TARGET_DEVICE_ASSIGNED",
       "archive": "8776e7ebd829e60ee9296b6c8b73d8884d71adce69e54db45e949b5f8398892f"
+    },
+    {
+      "name": "qald3",
+      "manual": true,
+      "scope": "P2 Qwen4 同一份输入按 3 个路径定点复核带载与缓存",
+      "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+      "guard": 1797330825.3206701,
+      "archive": "d7a1085f55d57e50479f7496c9e777e74d5b829e00fa04f6d397b4c9dfa9494c",
+      "release": {
+        "elapsed": 56.01714604895096,
+        "exit": 1,
+        "reason": "window_timeout:ValueError:SERVICE_EXIT",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": false,
+      "error": "TRITON_GET_ARCH",
+      "stage": "startup"
+    },
+    {
+      "name": "qald4",
+      "manual": true,
+      "scope": "P2 原输入按 3 个路径复核带载与缓存",
+      "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+      "guard": 1797331070.3292983,
+      "archive": "fe0797893d788755e1b3e428d395686e0d280e1906f6180f444176734df3dfe0",
+      "release": {
+        "elapsed": 885.2863434350584,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true
+    },
+    {
+      "name": "plainq3",
+      "manual": true,
+      "scope": "Qwen4 无扩展同题 19 组配对与八题对照",
+      "wheel": null,
+      "guard": 1797332147.653982,
+      "archive": "e96a556a6b2c3800c20f07f543e27e021b07faac481ab198f94196865d14dc2e",
+      "release": {
+        "elapsed": 641.5942598070251,
+        "exit": 0,
+        "reason": "plain",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": false
+    },
+    {
+      "name": "vad2",
+      "manual": true,
+      "scope": "V4.1 量化小样 TP2/EP2 容量 1，dev1505 八变体双入口与一次重开",
+      "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+      "guard": 1797332897.8897357,
+      "archive": "41bd51f0a5a97492a2c60df5833e2c794a5320cb2fcaf44406ebd1e271d189d1",
+      "release": {
+        "elapsed": 197.42617298301775,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true,
+      "verified": 17,
+      "drift": 0
     }
-  ]
+  ],
+  "preflight_refusals": [
+    {
+      "window": "qread1",
+      "reason": "ISOLATED_ADMISSION",
+      "review": "qread1-review.json",
+      "devices_used": false,
+      "injection": false,
+      "successor": "qread2"
+    }
+  ],
+  "held_inputs": {
+    "qread2": "保留预检与同一 wheel，qread3 加入首轮许可前的只读等节奏对照，避免重复加载。"
+  }
 }

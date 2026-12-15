@@ -56,11 +56,11 @@
     "passed": 7,
     "suite": "test_service_native20"
   },
-  "load": null,
+  "load": "qald4",
   "model": "q4",
   "native": false,
   "passed_routes": 19,
-  "pressure": false,
+  "pressure": true,
   "qualification_granted": false,
   "records": [
     {
@@ -1348,7 +1348,236 @@
       "window": "qad2"
     }
   ],
-  "representatives": null,
+  "representatives": {
+    "group": {
+      "archive": "fe0797893d788755e1b3e428d395686e0d280e1906f6180f444176734df3dfe0",
+      "deployment": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "02739475525ee5028f82ec5f9f75c428d509d81ff729c990efdf0b6489cacece",
+          "version": "0.5.0.dev2026121505"
+        },
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "wheel": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611"
+      },
+      "deployment_sha256": "3cead385bbc909b034c5f76546ebe4edf406561f1ea30fdfb4f7fbff944d8f7a",
+      "group_sha256": "24173bf28ae717dcca171d812e4d00c9a47d73615d81db4befae4eeda90bebbe",
+      "ranks": [
+        0,
+        1
+      ]
+    },
+    "parsed": {
+      "architectures": [
+        "Qwen4MoeForConditionalGeneration"
+      ],
+      "outer": "qwen4_exp",
+      "parser": "Qwen4ExpConfig",
+      "role": "qkv",
+      "source": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+      "text": "qwen4_exp_text",
+      "text_parser": "Qwen4ExpTextConfig"
+    },
+    "precheck_sha256": "ab5c889e26ee870dabf917855dc1ce4bfc691927d81b4244b10317e093e217e6",
+    "qualification_granted": false,
+    "real_elf": false,
+    "reverted_to_read_only": true,
+    "revoked_before_persistent_clean": null,
+    "runtime": [
+      {
+        "architectures": [
+          "Qwen4MoeForConditionalGeneration"
+        ],
+        "asynchronous": true,
+        "capacity": 8,
+        "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+        "dbo": false,
+        "dcp": 1,
+        "dp": 1,
+        "eager": true,
+        "ep_enabled": false,
+        "external_kv": false,
+        "lora": false,
+        "model_role": "qkv",
+        "outer_type": "qwen4_exp",
+        "pcp": 1,
+        "pp": 1,
+        "prefix": true,
+        "runner": "v2",
+        "speculative": false,
+        "text_type": "qwen4_exp_text",
+        "tp_size": 2
+      },
+      {
+        "architectures": [
+          "Qwen4MoeForConditionalGeneration"
+        ],
+        "asynchronous": true,
+        "capacity": 8,
+        "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+        "dbo": false,
+        "dcp": 1,
+        "dp": 1,
+        "eager": true,
+        "ep_enabled": false,
+        "external_kv": false,
+        "lora": false,
+        "model_role": "qkv",
+        "outer_type": "qwen4_exp",
+        "pcp": 1,
+        "pp": 1,
+        "prefix": true,
+        "runner": "v2",
+        "speculative": false,
+        "text_type": "qwen4_exp_text",
+        "tp_size": 2
+      }
+    ],
+    "sha256": {
+      "attempt-0/after-revoke": "a62cdbf90d52725b5e8a056c94ae7946d75a3c2d96b12dca4affc65349018235",
+      "begin": "8f9b1ab968e4f286728ceee304c6cfe6b23b5f278b682fa81d8602b153ce4d50",
+      "completed": "235cfef7f4dcd4334072743cf41babaa0c8492894a8a9be875fda1415301fef6",
+      "identity": "e965ddb75e05651a9fc9508b40203243ee495fa6ee86c406b0cd283c3d246e48",
+      "initial": "ca48e28a9d47d43bd0560e517fcc1a861ef9fbd9ef7e53f57832b3ac91be265b",
+      "read-only": "a62cdbf90d52725b5e8a056c94ae7946d75a3c2d96b12dca4affc65349018235",
+      "release": "848a8c7db7ac9486a54a3deb921822f671e954a3adfc2e99065ec4dc9b31e981",
+      "scoped-trial": "e79bb8f45c939e0ae43549c62b9d3d084eef24ac95b7ef787f6f504648aea4f4"
+    },
+    "targets": {
+      "b3.row10.batch_scale_crowding": {
+        "0": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            8
+          ]
+        },
+        "1": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            16
+          ]
+        }
+      },
+      "b3.row10.scale_overestimate": {
+        "0": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            8
+          ]
+        },
+        "1": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            16
+          ]
+        }
+      },
+      "b3.row21.weight_scale_corruption": {
+        "0": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            8
+          ]
+        },
+        "1": {
+          "columns": [
+            4096,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            16
+          ]
+        }
+      }
+    }
+  },
   "reuse": true,
   "scope": {
     "group": {
