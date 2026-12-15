@@ -111,6 +111,16 @@ class Audit(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'CYCLES'):
                 audit_sequence(root,lambda n:dict(status='DONE',cycles=[one]),r,False)
 
+    def test_first_number_only(self):
+        from audit_sort19 import first_number, minimum
+        self.assertEqual(minimum('Sort these integers in ascending order: 10, 4, 32. Answer:'),4)
+        self.assertEqual(first_number(' 17, '),17)
+        self.assertEqual(first_number(' 10.'),10)
+        for partial in (' 17','', ' To sort these integers',' 1.5,','prefix 3,'):
+            self.assertIsNone(first_number(partial))
+        with self.assertRaisesRegex(ValueError,'PROMPT_FORMAT'):
+            minimum('Sort these integers in descending order: 10, 4. Answer:')
+
     def test_tamper(self):
         base=sample('shared_int8')
         for change in (dict(idle=False),dict(steps=5),dict(missing=True),dict(first_failure='LOST')):

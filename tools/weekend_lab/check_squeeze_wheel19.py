@@ -36,7 +36,14 @@ def installed(root):
     check(sys.flags.isolated and sys.flags.dont_write_bytecode, 'ISOLATION')
     dest = root/'installed'
     sys.path[:0] = [str(dest), str(root/'tests')]
-    import torch
+    # An isolated Windows interpreter may not find the C++ runtime used
+    # by the installed CPU Torch. Select the dependency directory explicitly.
+    dll = os.environ.get('DCAT_TORCH_DLL_DIR')
+    if sys.platform == 'win32' and dll:
+        with os.add_dll_directory(dll):
+            import torch
+    else:
+        import torch
     loaded = {}
     for module in ['fault_injection.b3.'+n for n in NAMES]+['dcatpfi_tools.product']:
         path = Path(importlib.import_module(module).__file__).resolve()
@@ -108,6 +115,7 @@ def review(commit, output):
             for path,h in report['loaded'].items():
                 check(sha((tree/path).read_bytes())==sha(z.read(path))==h,'MODULE_DRIFT_'+path)
         report.update(commit=ref, source_archive_sha256=sha(tar), wheel=wheels[0].name,
+                      checker_sha256=sha(Path(__file__).read_bytes()),
                       wheel_sha256=sha(wheels[0].read_bytes()), clean_builds=2,
                       python=sys.version.split()[0], pip=importlib.metadata.version('pip'),
                       setuptools=importlib.metadata.version('setuptools'))
