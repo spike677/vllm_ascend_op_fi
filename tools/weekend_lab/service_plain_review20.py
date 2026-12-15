@@ -65,13 +65,20 @@ def compare(plain,native):
         chat=response(a)==response(b)
     multi=y['profiles'][0]['profile']=='v41-tp2-ep2' and y['profiles'][0]['capacity']>1
     from service_trial21 import ROLE_WHEEL
-    roles=y['build']['sha256']==ROLE_WHEEL and any(x.get('primitive') in
-          ('norm_output','variance_over','variance_under','previous_position') for x in y.get('validated',()))
-    base='attempt-0/'+('norm_output' if roles else 'shared_int8' if multi else 'requant_scale')+'-dcat/base'
+    roles=y['build']['sha256']==ROLE_WHEEL
+    long_role=roles and multi and {x['primitive'] for x in y['validated']}=={'position_clip'}
+    first=('position_clip' if long_role else 'norm_output' if roles else 'shared_int8' if multi else 'requant_scale')
+    base='attempt-0/'+first+'-dcat/base'
     if multi:
         check(b('before-grant')['ended']<=b(base)['started'],
               'IDLE_CONTROL_ORDER')
-    return dict(original=x['archive'],enabled=y['archive'],image=x['device']['image'],model=x['model'],
+    long_comparison={}
+    if long_role:
+        from service_trial21 import text_waves
+        check(all(a('long-control-'+str(i))['prompts']==batch for i,batch in enumerate(text_waves())),
+              'LONG_CONTROL_INPUT')
+        long_comparison['mixed_long']=check_case('long-control-3',base)
+    return dict(**long_comparison,original=x['archive'],enabled=y['archive'],image=x['device']['image'],model=x['model'],
                 original_cli=a('completed')['argv'],added_arguments=EXTRA,stacks='separate fresh containers',
                 warm=check_case('warm-up','warm-up'),idle=check_case('baseline','before-grant' if multi else base),
                 same_stream_token_ids=left[0]==right[0],same_stream_text=left[1]==right[1],cancelled=True,

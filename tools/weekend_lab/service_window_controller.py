@@ -122,6 +122,11 @@ def launch():
                         trial.infer(f'paired-{step:02d}-{phase}', trial.SAMPLE['prompt'][:3], 4)
                     trial.infer(f'array-{step:02d}', trial.SAMPLE['prompt'], 4)
                 check(control_absent(True), 'UNEXPECTED_SOCKET')
+            if trial.LONG_CONTROL:
+                prompts=json.loads(Path('/trial/long-control.json').read_bytes())['waves']
+                for i,batch in enumerate(prompts):
+                    trial.infer(f'long-control-{i}',batch,4)
+                check(control_absent(True),'UNEXPECTED_SOCKET')
             protocol=Path('/trial/role-control.json')
             if protocol.is_file():
                 # No plugin. Use separate cache namespaces instead of resets at the
@@ -164,7 +169,7 @@ def launch():
         idle(status(),session)
         activate(EVIDENCE/'identity.json',dict(id=session,sites=listing['sites'],entry=launcher))
         marker=EVIDENCE/'last-state.json'
-        driver=DRIVER.with_name('service_load20.py') if trial.OPERATION in ('load','admission-load','multi-load') else DRIVER
+        driver=DRIVER.with_name('service_load20.py') if trial.OPERATION in ('load','admission-load','multi-load','roles-load') else DRIVER
         # No automatic retry. A corrected executor must be explicitly staged and hashed.
         for index in range(16):
             check(process.poll() is None,'SERVICE_EXIT')

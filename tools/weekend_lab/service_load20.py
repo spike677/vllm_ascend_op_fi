@@ -12,6 +12,12 @@ from service_recovery20 import check_clean, check_output
 from service_window_controller import EVIDENCE, idle, receipt_id, sha, activate
 
 REPRESENTATIVES=(B8,'quant.scale_overestimate','weight.scale_corruption')
+if trial.OPERATION=='roles-load':
+    from dcatpfi_tools.b3_public_names import PUBLIC
+    from service_trial21 import ROLE_STRESS
+    names={v['internal_name']:k for k,v in PUBLIC.items()}
+    REPRESENTATIVES=tuple(names[t] for t in ROLE_STRESS)
+    check(len(set(REPRESENTATIVES))==len(ROLE_STRESS),'LOAD_ROLES')
 P=SAMPLE['prompt']
 A='The archive contains a blue notebook and a red pencil. '*148
 B='The archive contains a white notebook and a black pencil. '*148
@@ -116,7 +122,7 @@ def main():
     deployment=identity['id']
     initial=status()
     idle(initial,deployment)
-    micro=trial.OPERATION=='multi-load'
+    micro=trial.MULTI
     check(micro==trial.V41 and all(x['async_scheduling'] is (not micro) and x['capacity']==8
               and x['prefix'] is (not micro) and not x['measure'] and x['plugin'] and
               x['profile']==('v41-tp2-ep2' if micro else 'q4-tp2') for x in initial['identity']),'CONFIG')
@@ -129,7 +135,7 @@ def main():
         hashes={p.relative_to(EVIDENCE).as_posix():sha(p) for p in sorted(folder.iterdir()) if p.is_file()}
         activate(EVIDENCE/('load-'+str(i)+'.json'),dict(deployment=deployment,public=public,files=hashes))
     idle(status(),deployment)
-    if trial.OPERATION in ('admission-load','multi-load'):
+    if trial.OPERATION in ('admission-load','multi-load','roles-load'):
         from service_trial21 import revoke
         from dcatpfi_tools.b3_public_names import PUBLIC
         trial.OUT=parent

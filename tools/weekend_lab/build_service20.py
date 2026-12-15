@@ -44,7 +44,7 @@ def wheel(commit, dest):
 def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
     dest.mkdir(parents=True, exist_ok=False)
     check(model in ('q4','v41','q4-a3','v41-a3'), 'MODEL')
-    check(operation in ('roles','roles-measure') and model in ('q4','v41') or
+    check(operation in ('roles','roles-measure','roles-load') and model in ('q4','v41') or
           operation in ('roles-long','roles-long-measure') and model=='v41' or
           operation=='sweep' or operation=='admission' and model in ('q4','v41') or operation=='plain' and model in ('q4','v41') or
           operation in ('load','admission-load') and model=='q4' or operation in ('multi','multi-measure','multi-plain','multi-load') and model=='v41',
@@ -65,7 +65,11 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
         if src.suffix == '.py':
             compile(src.read_bytes(), src.name, 'exec')
         (dest/src.name).write_bytes(src.read_bytes())
-    if protocol=='role-control':
+    if protocol=='long-control':
+        from service_trial21 import ROLE_WHEEL, text_waves
+        check(operation=='multi-plain' and model=='v41' and result['sha256']==ROLE_WHEEL,'LONG_CONTROL_SCOPE')
+        (dest/'long-control.json').write_bytes(pack(dict(waves=text_waves())))
+    elif protocol=='role-control':
         from service_trial21 import ROLE_WHEEL, text_waves
         check(operation=='plain' and model=='q4' and result['sha256']==ROLE_WHEEL,'ROLE_CONTROL_SCOPE')
         (dest/'role-control.json').write_bytes(pack(dict(pairs=6,waves=text_waves())))

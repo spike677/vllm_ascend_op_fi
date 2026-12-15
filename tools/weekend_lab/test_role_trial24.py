@@ -89,3 +89,20 @@ class RoleTrial(unittest.TestCase):
         for batch in waves:
             self.assertEqual(len(batch[0]),4098)
             self.assertLess(sum(map(len,batch)),8192)
+
+class StressScope(unittest.TestCase):
+    def test_only_the_two_reader_paths(self):
+        for micro in (True,False):
+            discovery,begin,build,profile=args(micro)
+            profile['operation']='roles-load'
+            self.assertEqual(set(t.plan(discovery,begin,build,profile)['targets']),set(t.ROLE_STRESS))
+            discovery['identity'][1]['measure']=True
+            with self.assertRaisesRegex(ValueError,'UNREVIEWED_GROUP'):
+                t.plan(discovery,begin,build,profile)
+            discovery['identity'][1]['measure']=False
+            discovery['sites'][t.ROLE_STRESS[0]]['discovery']['1']['reason']='unavailable'
+            with self.assertRaisesRegex(ValueError,'INCOMPLETE_REVIEWED_SCOPE'):
+                t.plan(discovery,begin,build,profile)
+            build['sha256']=t.CONTRACT_WHEEL
+            with self.assertRaisesRegex(ValueError,'NOT_THIS_EXPERIMENT'):
+                t.plan(discovery,begin,build,profile)

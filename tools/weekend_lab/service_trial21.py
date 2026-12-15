@@ -23,7 +23,8 @@ ROLE_WHEEL='2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c'
 NORM_NAMES=frozenset(('b3.row18.norm_output','b3.row30.norm_variance_over','b3.row30.norm_variance_under'))
 CLIP='b3.row6.position_clip'
 TEXT_NAMES=NORM_NAMES|{'b3.row22.position_row_swap',CLIP}
-TEXT_OPS=('roles','roles-measure','roles-long','roles-long-measure')
+TEXT_OPS=('roles','roles-measure','roles-long','roles-long-measure','roles-load')
+ROLE_STRESS=('b3.row30.norm_variance_over','b3.row22.position_row_swap')
 QSA_TARGET='b3.row20.input_buffer_swap'
 QSA_PATH='41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f'
 SHARED='b3.row10.batch_scale_crowding'
@@ -77,6 +78,8 @@ def reviewed_scope(build,profile):
     for operation in ('roles','roles-measure'):
         scopes[ROLE_WHEEL,'q4',operation]=TEXT_NAMES
         scopes[ROLE_WHEEL,'v41',operation]=TEXT_NAMES-{CLIP}
+    for model in ('q4','v41'):
+        scopes[ROLE_WHEEL,model,'roles-load']=frozenset(ROLE_STRESS)
     for operation in ('roles-long','roles-long-measure'):
         scopes[ROLE_WHEEL,'v41',operation]=frozenset({CLIP})
     require(key in scopes,'NOT_THIS_EXPERIMENT')
@@ -189,7 +192,7 @@ def plan(discovery,begin,build,profile):
                     type(first['hot']) is bool and type(first['shared_eligible']) is bool, 'QSA_SCOPE')
         if name in scope:
             targets[name]={k:f['witness'] for k,f in group.items()}
-    if text:
+    if text and profile['operation']!='roles-load':
         require(targets and set(targets)<=scope,'NO_ELIGIBLE_TEXT_SITE')
     else:
         require(set(targets)==scope,'INCOMPLETE_REVIEWED_SCOPE')

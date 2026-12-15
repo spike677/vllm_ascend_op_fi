@@ -1,5 +1,7 @@
 # Qwen4 与 DeepSeek V4.1 交付索引
 
+[跨会话接续](resume-v18.md)提供窗口归属、状态查询、检查点、原件和安全释放步骤。当前任务见[窗口状态](queue-state.json)。
+
 本页只索引两款模型的迁移进度。正式验收候选尚未发布。保留 [选择服务主线的决定](decisions.md)、[Qwen4 41 行](q4-41.md)、[V4.1 41 行](v41-41.md) 和 [逐变体目录](catalogue.json)。库行、公开名、实际部署、计算机理、推理效果和资格分别核对。
 
 [dev1507 使用说明](native-dev7.md)与[当前目录](catalogue-dev7.json)对应同一 wheel。[Qwen4 双入口](q4-dev7.json)覆盖 8 行 9 个变体，见[索引读者](qad7-readers.json)、[输出对照](qad7-outputs.json)和[七项验收](gates.json)中的 `contract22`。历史结果不合并到新制品的通过数。归一化与位置按[各自角色](role-review22.md)核对。

@@ -38,8 +38,11 @@ if V41:
 ARGS = [ARGS[1], *ARGS[2:], '--middleware', 'dcatpfi_tools.service_native.Middleware']
 OPERATION=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')
 PLAIN=OPERATION in ('plain','multi-plain')
-ROLES=OPERATION in ('roles','roles-measure','roles-long','roles-long-measure')
-LONG_MICRO=OPERATION in ('roles-long','roles-long-measure')
+ROLES=OPERATION in ('roles','roles-measure','roles-long','roles-long-measure','roles-load')
+LONG_CONTROL=Path('/trial/long-control.json').is_file()
+if LONG_CONTROL and (not V41 or OPERATION!='multi-plain'):
+    raise ValueError('LONG_PLAIN_PROFILE')
+LONG_MICRO=OPERATION in ('roles-long','roles-long-measure') or LONG_CONTROL
 MULTI=(ROLES and V41) or OPERATION in ('multi','multi-measure','multi-plain','multi-load')
 MEASURE=OPERATION in ('multi-measure','roles-measure','roles-long-measure')
 SCOPED=ROLES or OPERATION in ('admission','admission-load','multi','multi-measure','multi-load')
@@ -227,6 +230,18 @@ def launch():
                   and all(util.find_spec(m) is None for m in ('fault_injection','dcatpfi_tools'))
                   and not any(os.environ.get(k) for k in ('DCAT_SERVICE_ENABLED','DCAT_SERVICE_SOCKET',
                                                          'DCAT_SERVICE_MEASURE')),'PLAIN_SERVICE')
+            if LONG_CONTROL:
+                from vllm.entrypoints.openai.completion.protocol import CompletionRequest
+                from service_trial21 import ROLE_WHEEL, text_waves
+                cfg=json.loads(Path('/trial/long-control.json').read_bytes())
+                check(cfg==dict(waves=text_waves()) and parsed.max_model_len==parsed.max_num_batched_tokens==8192
+                      and parsed.max_num_seqs==8 and not parsed.enable_prefix_caching and not parsed.async_scheduling
+                      and json.loads(Path('/trial/build.json').read_bytes())['sha256']==ROLE_WHEEL,
+                      'LONG_PLAIN_SCOPE')
+                for batch in cfg['waves']:
+                    req=CompletionRequest.model_validate(completion(batch,4))
+                    check(req.prompt==(batch[0] if len(batch)==1 else batch)
+                          and sum(map(len,batch))<=parsed.max_num_batched_tokens,'LONG_PLAIN_REQUEST')
             if Path('/trial/role-control.json').is_file():
                 from vllm.entrypoints.openai.completion.protocol import CompletionRequest
                 from service_trial21 import ROLE_WHEEL, text_waves
@@ -297,9 +312,9 @@ def launch():
         check(shutil.which('dcatpfi-service') and shutil.which('dcatpfi-registry'),'ENTRY')
         cfe_catalogue()
         import service_executor20
-        if OPERATION in ('load','admission-load','multi-load'):
+        if OPERATION in ('load','admission-load','multi-load','roles-load'):
             import service_load20
-            check(V41==(OPERATION=='multi-load') and len(SAMPLE['prompt'])==8 and
+            check((OPERATION=='roles-load' or V41==(OPERATION=='multi-load')) and len(SAMPLE['prompt'])==8 and
                   all(isinstance(p,list if V41 else str) and p for p in SAMPLE['prompt']),'LOAD_INPUT')
             if V41:
                 from vllm.entrypoints.openai.completion.protocol import CompletionRequest

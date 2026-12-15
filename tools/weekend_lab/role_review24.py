@@ -111,3 +111,33 @@ def validate_roles(doc,group,grant,expected,parsed,profile,data,hashes,get,*,key
                 verified_routes=sum(bool(v['passed']) for v in doc['validated']),
                 sha256={k:hashes['device/'+k+'.json'] for k in (*keys,'scoped-trial','identity','release')},
                 real_elf=False,qualification_granted=False)
+
+def validate_stress(doc,group,grant,expected,parsed,profile,data,hashes,get,*,keys):
+    from q4_preflight19 import read
+    from service_review20 import OUTPUT
+    from service_trial21 import ROLE_STRESS,ROLE_WHEEL
+    catalogue=read(OUTPUT/'catalogue-dev8.json')
+    check(profile['operation']=='roles-load' and not doc['listener']['measure'] and
+          catalogue['build']==doc['build']['sha256']==ROLE_WHEEL and
+          set(expected['targets'])==set(ROLE_STRESS),'STRESS_SCOPE')
+    by_source={v['source']:k for k,v in catalogue['public'].items()}
+    names=[by_source[t] for t in ROLE_STRESS]
+    check([r['public'] for r in doc['representatives']]==names,'STRESS_NAMES')
+    for i,pub in enumerate(names):
+        prefix,={p.rsplit('/',1)[0]+'/' for p in get('load-'+str(i))['files']}
+        grant_open=get(prefix+'open')
+        source=ROLE_STRESS[i]
+        check(grant_open['evidence']['permit']==grant['permit'] and
+              grant_open['active_key']['name']==source and
+              grant_open['evidence']['discovery']==get('initial')['sites'][source]['discovery'],'STRESS_BINDING')
+        item=catalogue['public'][pub]
+        for member in get(prefix+'last')['ranks']:
+            recipe=member['value']['recipe']
+            check(recipe['scope']==grant_open['active_key']['site'] and
+                  recipe['consumer']==item['profiles'][profile['model']]['role_reader'] and
+                  all(recipe[k]==v for k,v in item['semantic'].items() if k!='consumer'),'STRESS_ROLE')
+    return dict(group=group,artifact=ROLE_WHEEL,profile=profile,parsed=parsed,
+                unavailable={},targets=sorted(expected['targets']),reverted_to_read_only=True,
+                route_count=len(names),measures_enabled=False,real_elf=False,qualification_granted=False,
+                verified_routes=sum(1 for r in doc['representatives'] if r['passed']),
+                sha256={k:hashes['device/'+k+'.json'] for k in (*keys,'scoped-trial','identity','release')})

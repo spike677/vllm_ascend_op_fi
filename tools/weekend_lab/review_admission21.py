@@ -104,7 +104,7 @@ def replay(rev, model, *, reader=False, artifact=None):
         operation='multi-load'
     if text:
         operation=profile['operation']
-        check(operation in TEXT_OPS and not load and operation.endswith('-measure')==measure,
+        check(operation in TEXT_OPS and (operation=='roles-load')==load and operation.endswith('-measure')==measure,
               'ROLE_OPERATION')
     manifest=json.loads(data['in/inputs.json'])
     check(all(sha((folder/'in'/k).read_bytes())==h for k,h in manifest.items()),'INPUTS')
@@ -129,6 +129,9 @@ def replay(rev, model, *, reader=False, artifact=None):
     for label in labels:
         check(get(label+'-command')=={'argv':['dcat','list fault'],'exit':0},'TRIAL_LIST')
     fingerprint=check_scope(discovery,enabled,get(labels[-1]),grant,expected)
+    if text and load:
+        from role_review24 import validate_stress
+        return validate_stress(doc,identity,grant,expected,parsed,profile,data,hashes,get,keys=labels)
     if text:
         from role_review24 import validate_roles
         return validate_roles(doc,identity,grant,expected,parsed,profile,data,hashes,get,keys=labels)

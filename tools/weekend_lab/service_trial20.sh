@@ -29,7 +29,7 @@ export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
 cd /tmp
 case "$3" in
   plain|multi-plain) unset DCAT_SERVICE_ENABLED DCAT_SERVICE_SOCKET ;;
-  roles|roles-measure|roles-long|roles-long-measure|sweep|admission|admission-load|load|multi|multi-measure|multi-load) python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl ;;
+  roles|roles-measure|roles-long|roles-long-measure|roles-load|sweep|admission|admission-load|load|multi|multi-measure|multi-load) python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl ;;
   *) exit 2 ;;
 esac
 case "$1" in
@@ -37,7 +37,7 @@ case "$1" in
   --offline) test -f /model/config.json && test -e /dev/davinci2 && test -e /dev/davinci5 ;;
   *) exit 2 ;;
 esac
-if [[ "$3" == roles || "$3" == roles-measure || "$3" == roles-long || "$3" == roles-long-measure || "$3" == admission || "$3" == admission-load || "$3" == multi || "$3" == multi-measure || "$3" == multi-load ]]; then export DCAT_SERVICE_TRIAL_FILE=/tmp/dcatpfi/projection-trial.json; fi
+if [[ "$3" == roles || "$3" == roles-load || "$3" == roles-measure || "$3" == roles-long || "$3" == roles-long-measure || "$3" == admission || "$3" == admission-load || "$3" == multi || "$3" == multi-measure || "$3" == multi-load ]]; then export DCAT_SERVICE_TRIAL_FILE=/tmp/dcatpfi/projection-trial.json; fi
 if [[ "$3" == multi-measure || "$3" == roles-measure || "$3" == roles-long-measure ]]; then export DCAT_SERVICE_MEASURE=isolated; fi
 if [[ "$1" == --imports ]]; then
   if [[ "$3" != plain && "$3" != multi-plain ]]; then python -B /trial/test_service_native20.py; fi

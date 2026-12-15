@@ -11,28 +11,30 @@
     "vt8",
     "vte8",
     "vl8",
-    "vle8"
+    "vle8",
+    "plainvl8",
+    "vtl8"
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
   "current_window": {
+    "name": "qtl8",
+    "manual": true,
+    "scope": "dev1508 Qwen4 A2 同一安装制品带载验证，归一化与旋转读者，实际并发、缓存及切换",
+    "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+    "guard": 1797342070.2294319
+  },
+  "last_window": {
     "name": "qtplain8",
     "manual": true,
     "scope": "dev1508 Qwen4 A2 真实权重 TP2，无插件无注入，按原容量、异步、前缀开启的短题和 4098+64+64 同批对照",
     "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
-    "guard": 1797341231.1072652
-  },
-  "last_window": {
-    "name": "qte8",
-    "manual": true,
-    "scope": "dev1508 Qwen4 A2 真实权重 TP2，归一化与位置 5 变体独立测量及映射、恢复复核",
-    "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
-    "guard": 1797340382.897239,
-    "archive": "70f2a25f1f90d4365387eb59402021c840baeab56f08eae6e7bac176e8e1d3c2",
+    "guard": 1797341231.1072652,
+    "archive": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
     "release": {
-      "elapsed": 640.2446955849882,
+      "elapsed": 704.0583220290719,
       "exit": 0,
-      "reason": "completed",
+      "reason": "plain",
       "removed": true
     },
     "guard_ended": true,
@@ -40,35 +42,15 @@
       2,
       5
     ],
-    "injection": true,
+    "injection": false,
     "capacity": 8,
-    "role_checks_passed": 5,
-    "variants": 5,
-    "rows": [
-      18,
-      30,
-      6,
-      22
-    ],
     "prefix": true,
     "async_scheduling": true,
-    "restored": 5,
-    "off_token_difference": 0,
-    "measurement": true,
-    "observed_clip": [
-      [
-        4095,
-        4095
-      ],
-      [
-        4096,
-        4095
-      ],
-      [
-        4097,
-        4095
-      ]
-    ]
+    "short_pairs": 19,
+    "mixed_pairs": 6,
+    "postcheck": "MIXED_WARM",
+    "warm_counter": 0,
+    "investigate": "相同 cache_salt 复发混合批返回 cached=0。按镜像源码检查计数覆盖的 choice 和缓存命中，保留首错。"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -527,6 +509,54 @@
       "restored": 11,
       "off_token_difference": 5,
       "investigate": "9 个短题检查点有 3 次差异。第 6 行两次清理后 4098 token 长题均一致，两条 64 token 短题各有差异，补无扩展同批对照。"
+    },
+    {
+      "name": "qte8",
+      "manual": true,
+      "scope": "dev1508 Qwen4 A2 真实权重 TP2，归一化与位置 5 变体独立测量及映射、恢复复核",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "guard": 1797340382.897239,
+      "archive": "70f2a25f1f90d4365387eb59402021c840baeab56f08eae6e7bac176e8e1d3c2",
+      "release": {
+        "elapsed": 640.2446955849882,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true,
+      "capacity": 8,
+      "role_checks_passed": 5,
+      "variants": 5,
+      "rows": [
+        18,
+        30,
+        6,
+        22
+      ],
+      "prefix": true,
+      "async_scheduling": true,
+      "restored": 5,
+      "off_token_difference": 0,
+      "measurement": true,
+      "observed_clip": [
+        [
+          4095,
+          4095
+        ],
+        [
+          4096,
+          4095
+        ],
+        [
+          4097,
+          4095
+        ]
+      ]
     }
   ],
   "preflight_refusals": [
@@ -644,6 +674,192 @@
         "operation": "roles-long-measure"
       },
       "auto_start": false
+    },
+    "qtl8": {
+      "inputs": "55134ec5d07fe096fb9208d5c7fc853988342c8017e2fa0116d3c6803a06a252",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "profile": {
+        "model": "q4",
+        "operation": "roles-load"
+      },
+      "auto_start": false
+    },
+    "plainvl8": {
+      "inputs": "af6373a2cce38c124753ab132631b2df04e3e803319972c216efdc317b662803",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "profile": {
+        "model": "v41",
+        "operation": "multi-plain"
+      },
+      "auto_start": false
+    },
+    "vtl8": {
+      "inputs": "c040768243cc0f7b865f2f1c87e40f351d21dd3382dfba0786fdb429f2167941",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+      "profile": {
+        "model": "v41",
+        "operation": "roles-load"
+      },
+      "auto_start": false
     }
+  },
+  "handoff": {
+    "at": "2026-12-15T21:48:48+08:00",
+    "head_at_check": "b5d4adc8c6767f350dd44a6012bed5c94ddce8d7",
+    "branch": "codex/blue-v11-contracts-20261207",
+    "guide": "resume-v18.md",
+    "action": "核对 qtl8 带载、释放及原件，轮到 vt8 前检查 /home、端口 19731、卡 2/5、控制器及预检身份。",
+    "status": "HELD_BY_CURRENT_WINDOW。qtl8 两个 Worker 已启动，qtplain8 离线复核完成，dev1508 离库安装、升级、残留拒绝和回退已核对。",
+    "first_errors": [
+      "qt8/qte8 ENVIRONMENT_DRIFT 测量模块 SHA 已独立核实",
+      "qtplain8 MIXED_WARM 只报告末题，保留长题未证和第 22 行一次孤立差异"
+    ],
+    "latest_verified": {
+      "name": "qtplain8",
+      "local": ".codex-tmp/dcat-blue-1215-service-qtplain8",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qtplain8",
+      "controller": "dcat-blue-1215-service-qtplain8-device",
+      "inputs": "e33ad174559f2d5e99b8c588da45695b39169ac39bc60efed8a14f5fc06d0802",
+      "tools": {
+        "card_scan.py": "a7faa297d74361266bffe78861a1345a90186a58cb98d2c2986cfa9e39e6e9d9",
+        "d032_window19.py": "3d6ad25cf2737c9b04096f5bad1c8bba31a583355946ffb3b57204e9637ae791",
+        "p3_docker_inventory.py": "c230d4d750453f9114f4de0bb8a787b267e1694331fe8b495cb42825616f36a0",
+        "q4_field17.py": "e925cf014a435275417270ef325f87fa20c7d6676edefaf9c185732ea07cdbdc",
+        "service_executor20.py": "e5f23f11c6a533bbdc77add401de336f68ed4172d57ffa4ffdf3abcc49d320e3",
+        "service_load20.py": "3aa7c81703b76830e2e3cfb883ec55943f98ced33317495d7045aebfce7b44e4",
+        "service_probe20.py": "0e2d0819d7d6c9419b58b67e47cf6cb4659982f37be6e5839fd98bddf427f197",
+        "service_recovery20.py": "ea3994af58938c6c19ff0ddbf5cc602733286fce86435551024cabbb4655e1a8",
+        "service_trial20.sh": "dac9d1d2032ea10218aece2de8551aa36433f468607b495184acf2d737ab7f9a",
+        "service_trial21.py": "86466828e486105c63c5ffab2b07c75ddd820432b6fae630aecbb6817491581e",
+        "service_window20.py": "b408772ec017a07a18da415c1d1f0277ddbd4f812ae415c1542f0625f8c6855d",
+        "service_window_controller.py": "bebed3ee353c49cc5e9520bd18033899878d75b3815f894051d9de9bfa86f32d",
+        "test_service_native20.py": "42c7b422a0f1ca630c2b8dde275f2dd75bf1c4bb3b95a342e0d5f0bf9e98c3f2",
+        "tp8_preflight21.py": "ee483262bde962124377404a9b860494641d203fd61e9187d721f5dc8bd68523"
+      },
+      "build": {
+        "archive": "d1d17a6b75c14d593c91d67adc38de8f52fdd9ea316136847dbb52bd87d845c0",
+        "clean_builds": 2,
+        "commit": "ac87d6c2e4514d9329cf14e6ab29d1888c513733",
+        "dependencies": {
+          "denied": 798,
+          "edges": 1663,
+          "entrypoints": [
+            "dcatpfi_tools.service_entry:dcat",
+            "dcatpfi_tools.service_entry:host",
+            "dcatpfi_tools.service_entry:registry",
+            "dcatpfi_tools.service_native:register"
+          ],
+          "inventory": 2917,
+          "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+          "required_classes": [
+            "dcatpfi_tools.service_native:Middleware",
+            "fault_injection.b3.service_worker:ServiceExtension",
+            "dcatpfi_tools.service_socket:LocalControl"
+          ],
+          "scanned": 407
+        },
+        "qualification_granted": false,
+        "sha256": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+        "verified_sources": 407,
+        "wheel": "demoncatpfi-0.5.0.dev2026121508-py3-none-any.whl"
+      },
+      "profile": {
+        "model": "q4",
+        "operation": "plain"
+      },
+      "archive": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b"
+    },
+    "active": {
+      "name": "qtl8",
+      "local": ".codex-tmp/dcat-blue-1215-service-qtl8",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qtl8",
+      "controller": "dcat-blue-1215-service-qtl8-device",
+      "inputs": "55134ec5d07fe096fb9208d5c7fc853988342c8017e2fa0116d3c6803a06a252",
+      "tools": {
+        "card_scan.py": "a7faa297d74361266bffe78861a1345a90186a58cb98d2c2986cfa9e39e6e9d9",
+        "d032_window19.py": "3d6ad25cf2737c9b04096f5bad1c8bba31a583355946ffb3b57204e9637ae791",
+        "p3_docker_inventory.py": "c230d4d750453f9114f4de0bb8a787b267e1694331fe8b495cb42825616f36a0",
+        "q4_field17.py": "e925cf014a435275417270ef325f87fa20c7d6676edefaf9c185732ea07cdbdc",
+        "service_executor20.py": "e5f23f11c6a533bbdc77add401de336f68ed4172d57ffa4ffdf3abcc49d320e3",
+        "service_load20.py": "5f092045ba5e3cdd5dc919cb809f0aa3eda64664a49d91a2e06b9bba924620a4",
+        "service_probe20.py": "92e064bedd6589dbdeace14b6d6eb5f468c733151cf3e55c64267e85bb650799",
+        "service_recovery20.py": "ea3994af58938c6c19ff0ddbf5cc602733286fce86435551024cabbb4655e1a8",
+        "service_trial20.sh": "ba961142bea43b5e80c64f07959d0b4bb25eb3fe6576dc7b3fa1e8b7d148133c",
+        "service_trial21.py": "e7bc1222c1f69c79c096c6ccc6117f5525e4172b7e9899fbaa4be6a6f5843f30",
+        "service_window20.py": "dba306a4459b8c114e98997f44fc4987c572c843616b15d9e3e9481dc65c150c",
+        "service_window_controller.py": "bb6b8d017ac2d08e8306e0e085f014130d58afb0e065a262fd2d1ca68bfe7561",
+        "test_service_native20.py": "42c7b422a0f1ca630c2b8dde275f2dd75bf1c4bb3b95a342e0d5f0bf9e98c3f2",
+        "tp8_preflight21.py": "ee483262bde962124377404a9b860494641d203fd61e9187d721f5dc8bd68523"
+      },
+      "build": {
+        "archive": "d1d17a6b75c14d593c91d67adc38de8f52fdd9ea316136847dbb52bd87d845c0",
+        "clean_builds": 2,
+        "commit": "ac87d6c2e4514d9329cf14e6ab29d1888c513733",
+        "dependencies": {
+          "denied": 798,
+          "edges": 1663,
+          "entrypoints": [
+            "dcatpfi_tools.service_entry:dcat",
+            "dcatpfi_tools.service_entry:host",
+            "dcatpfi_tools.service_entry:registry",
+            "dcatpfi_tools.service_native:register"
+          ],
+          "inventory": 2917,
+          "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+          "required_classes": [
+            "dcatpfi_tools.service_native:Middleware",
+            "fault_injection.b3.service_worker:ServiceExtension",
+            "dcatpfi_tools.service_socket:LocalControl"
+          ],
+          "scanned": 407
+        },
+        "qualification_granted": false,
+        "sha256": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+        "verified_sources": 407,
+        "wheel": "demoncatpfi-0.5.0.dev2026121508-py3-none-any.whl"
+      },
+      "profile": {
+        "model": "q4",
+        "operation": "roles-load"
+      }
+    },
+    "guard_start": "2026-12-15T21:41:10+08:00",
+    "guard_deadline": "2026-12-15T22:41:10+08:00",
+    "device_autostart": false,
+    "guard_tools": {
+      "guard_service20.py": "6888bbd5866948f9aed063508b91317ae03433f1e88369f94426bd6d95bbd1d0",
+      "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
+    },
+    "changed_at_check": {
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/README.md": "c022fac3089e57a81976322c660518db48f190a7a7cc8182382d51d447f6e3ce",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "bca48340ec90f78adc7a772d879fc142dd7561df3e83385f76fb1e48129a188d",
+      "tools/weekend_lab/build_service20.py": "d9fed40459ede77090d3edeb714aa72c0e9706b13538e7024cf02ad73581ba75",
+      "tools/weekend_lab/review_admission21.py": "f968c31560800f021193230b98c614304d2055c2154897ae798cceb5731ee1c1",
+      "tools/weekend_lab/role_controls24.py": "836434db115fce76a364d48eea36b045babf4c85d88009ee5a282ea8fbbc5757",
+      "tools/weekend_lab/role_review24.py": "bba4886da70d826405e1bd75459c0db2f7c9485c6ab12f885b78d026f2376795",
+      "tools/weekend_lab/service_load20.py": "5f092045ba5e3cdd5dc919cb809f0aa3eda64664a49d91a2e06b9bba924620a4",
+      "tools/weekend_lab/service_load_review20.py": "749049fbc847dd3e9522c4ef071e5a937dcc12d9c2e88b4adc5d68146982e5bc",
+      "tools/weekend_lab/service_plain_review20.py": "6a2ebfa973db48463242fd51c78a68a2ac081b5f9d5e1c99d37cc077affcb394",
+      "tools/weekend_lab/service_probe20.py": "85316a001dfc183b3803295fd631dc3a7f10677495ded3dccb209aa29e06bcad",
+      "tools/weekend_lab/service_trial20.sh": "ba961142bea43b5e80c64f07959d0b4bb25eb3fe6576dc7b3fa1e8b7d148133c",
+      "tools/weekend_lab/service_trial21.py": "e7bc1222c1f69c79c096c6ccc6117f5525e4172b7e9899fbaa4be6a6f5843f30",
+      "tools/weekend_lab/service_window20.py": "dba306a4459b8c114e98997f44fc4987c572c843616b15d9e3e9481dc65c150c",
+      "tools/weekend_lab/service_window_controller.py": "c55c637382329851e4ec730cdf16ded34a0f27a04f2516fadc1271e9ff021567",
+      "tools/weekend_lab/test_role_controls24.py": "ea3e6c2ec726eba340f21b32219d847318ab881782f7f3920c87ae12f017e9a1",
+      "tools/weekend_lab/test_role_trial24.py": "6c0f6bccf775e72dc8c16761f42ee4cf2bebb9973722e8a2996f8536acbca611",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/install-dev8.json": "60524efd3bed61112cb1e25b06982bc1930e41e0af68cb2fc50ba22b2aa78694",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qt8-control.json": "92f4f16e9caa335951247295645e55fcb913ae59e31f0ac29d424053036030b1",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qt8-outputs.json": "50dfdd53da1dd49bf5b3107550d0cfc5c0999a471bb006c3e7e76b0370ce2fe2",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qtplain8-review.json": "da559b43dbc307b5274294f57d38a4389818b64b7f0ec64de2fb5cb8d6462e78",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "ad4d9a60119591cfdb8ebb5d1c65b419828500a52e71b59f1d95dcf56f00d3ec"
+    },
+    "preflight_only": [
+      "vt8",
+      "vte8",
+      "vl8",
+      "vle8",
+      "plainvl8",
+      "vtl8"
+    ]
   }
 }

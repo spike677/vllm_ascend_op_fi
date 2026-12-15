@@ -56,7 +56,13 @@ def review_load(read,hashes,info):
     image=info['device']['image']
     summaries=[]
     previous=None
-    for i in range(3):
+    from service_trial21 import ROLE_STRESS,ROLE_WHEEL
+    role_load=info.get('build',{}).get('sha256')==ROLE_WHEEL
+    cases=len(ROLE_STRESS) if role_load else 3
+    if role_load:
+        check({p for p in hashes if p.startswith('device/load-') and p.endswith('.json') and p.count('/')==1}
+              =={f'device/load-{i}.json' for i in range(cases)},'LOAD_ROLE_RECEIPTS')
+    for i in range(cases):
         rec=read('load-'+str(i))
         check(session==rec['deployment'] and all(hashes['device/'+p]==h for p,h in rec['files'].items()),'LOAD_FILES')
         root,={v.rsplit('/',1)[0]+'/' for v in rec['files']}
@@ -114,6 +120,10 @@ def review_load(read,hashes,info):
                 report=x['value']['report']
                 check(x['value']['owner']==key['owner'] and not report['examples'] and
                       report['persistent_writes']==int(persistent),'READER')
+                if role_load:
+                    recipe=x['value']['recipe']
+                    check(recipe['name']==ROLE_STRESS[i] and recipe['consumer']==report['reader']
+                          and recipe['role']==report['role'] and not report['fused_steps'],'LOAD_ROLE_READER')
                 wave=validate_wave(report,prior[x['rank']],n,shared)
                 ranks.append(dict(rank=x['rank'],**wave))
                 prior[x['rank']]=report

@@ -30,14 +30,17 @@ class Controls(unittest.TestCase):
             for j,p in enumerate(waves):
                 samples[key+f'work-{j}']=dict(prompts=p,cache_salt=key+'work',cached=0)
             samples[key+'restored']=dict(prompts=waves[-1],cache_salt=key+'restored',cached=0)
-        samples['paired-long-warm']=dict(samples[key+'restored'],cached=4096)
-        self.assertEqual(validate_mix(waves[-1],samples.__getitem__),4096)
+        samples['paired-long-warm']=dict(samples[key+'restored'],cached=0)
+        status=validate_mix(waves[-1],samples.__getitem__)
+        self.assertFalse(status['verified'])
+        self.assertIsNone(status['long_hit'])
+        self.assertEqual(status['choice'],2)
         for patch,code in [(dict(cached=128),'MIXED_COLD'),(dict(cache_salt='other'),'MIXED_PHASE'),
                            (dict(prompts=waves[0]),'MIXED_PHASE')]:
             with self.subTest(code=code),self.assertRaisesRegex(ValueError,code):
                 validate_mix(waves[-1],lambda n:dict(samples[n],**patch) if n==key+'base' else samples[n])
-        samples['paired-long-warm']['cached']=0
-        with self.assertRaisesRegex(ValueError,'MIXED_WARM'):
+        samples['paired-long-warm']['cached']=4096
+        with self.assertRaisesRegex(ValueError,'LAST_CHOICE_COUNTER'):
             validate_mix(waves[-1],samples.__getitem__)
 
     def test_library_names(self):

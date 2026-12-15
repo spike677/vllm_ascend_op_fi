@@ -1,0 +1,37 @@
+# 跨会话接续
+
+按 [PLAN v1.8](../../../../PLAN-v1.md) 执行。当前状态从 [queue-state.json](queue-state.json) 中的 `handoff`、`current_window`、`last_window` 和 `preserved` 读取。[决定及首错](decisions.md)和各窗 review、scope、join、logits 按制品分别关联。记录的 HEAD 是检查时的父提交，最新提交另用 Git 核实。
+
+工作树在 `D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.publish/blue-v11-multiimage-20261207`。分支 `codex/blue-v11-contracts-20261207`。在此目录执行 `git --work-tree=. -c core.bare=false status --short` 和 `git --work-tree=. -c core.bare=false log -1 --oneline`。保留本地未跟踪的 `fault_injection/b3/service_qsa.py`，不混入制品。现场、资格、标签和 LATEST 无新增操作授权。
+
+## 先认领已有窗口
+
+在该工作树的 PowerShell 中运行以下只读检查。若卡位、标签、控制器或时间与记录不同，先核实际容器、begin、guard 和设备，不能盲开新窗。
+
+```powershell
+$u='docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20'
+$s=Get-Content -LiteralPath "$u/queue-state.json" -Raw | ConvertFrom-Json
+$s.handoff | Select-Object at,head_at_check,status,action,guard_start,guard_deadline
+ssh.exe -o BatchMode=yes npu-dual 'date -u; df -BG /home; docker ps --filter name=dcat-blue-1215-service --format "{{.Names}} {{.Status}} {{.Label \"dcat.task\"}}"; npu-smi info'
+if ($s.current_window) {
+    $id=$s.current_window.name
+    if ($id -cnotmatch '^[a-z0-9-]+$') {throw 'Invalid ID'}
+    $job="/home/dcat-q38-full-20261201/dcat-blue-1215-service-$id"
+    ssh.exe -o BatchMode=yes npu-dual "cd '$job' && tail -n 2 bounded.jsonl && tail -c 650 device/trial.log"
+}
+```
+
+124 只用卡 2、5。每次先验空闲、设备映射、容器归属、任务端口及 /home 剩余至少 10 GiB。Qwen4 使用 19729，V4.1 使用 19731。等待 TIME_WAIT 释放并重新试绑。一次只运行一个专用容器，控制器为对应远端目录下的 `guard_service20.py`，本地副本与 `check_atk18.py` 在 `.codex-tmp/`。仅处理已获授权且双重核验的实际 ATK 专用实例，不处理其他进程。不设置自动接续。
+
+## 安全结束和断点
+
+- 已启动的注入正常结束。控制器等待执行器 clean、全组空闲审计和恢复后，由容器内 service_window_controller 关闭自己的子进程并写 release.json。guard 自开始 3600 秒结束，容器内服务上限 3150 秒。禁止绕开已有短限。守护退出核实 bounded.jsonl 末行 guard_ended、device/release.json、device/state.json、device/after.txt、即时卡位和本任务容器已移除。release.removed 指控制 socket 已移除。
+- 测试工具失败后只在身份、owner、两个 rank 和 marker 均安全时接续。以 service_window_controller.safe_resume 为准。若有 first-failure.json 且执行器正等待决定，先核实未改动或已 clean、恢复并审计。原实例内停止应给 in/resume-N.json 写入匹配的 session、上一执行器 SHA256 及 action=stop，仅作用于该次已核实的等待状态。状态不明隔离，保留原件，不重发 inject，不解除他人暂停或绑定。不要停止其他容器。
+- 每个目录的 `in/inputs.json` 固定工具和 wheel。check/state.json 须为 FINISHED 且 inputs 一致。device 已存在的目录绝不再用于启动。每个 checkpoint 单独复核，工具与报表问题先回放。原件归档在本地 `.codex-tmp/dcat-blue-1215-service-<窗口>/evidence.tar.gz`，配套 evidence.json。远端同名目录保留 check、device、in、bounded.jsonl 等。复核 tar 的 check/files.json、device/files.json 每项 SHA 和 inputs，再执行 `python -B tools/weekend_lab/service_review20.py <窗口>`。状态文件中的检查时刻与上次提交不一致时以原件为准。
+- 预检完成不等于实测。开关窗口、失败、阶段完成、汇报前同步 queue-state.json。先做 Qwen4 正式、独立测量、无插件同条件对照和带载，接着 V4.1 常规、长窗、测量和带载。之后按 §2 做 3、4、5a–5c。蓝区双模型全部可做项闭环后，再统一申请候选。禁止单独发首批。
+
+## 已核记录和源码线索
+
+首批 dev1507 的 Qwen4 和 V4.1 各部署见 [batch1.md](batch1.md)。第二批 dev1508 的 [qt8 正式回执](qt8-review.json)、[qte8 独立回执](qte8-review.json)、[两窗关联](qt8-join.json)、[实测数值](qt8-logits.json)和[机理记录](role-decisions24.tsv)保留。合并失败曾报 ENVIRONMENT_DRIFT，只差隔离测量模块，按 wheel 摘要独立核验后通过。保留 qt8 的五次输出差异。[qtplain8 对照](qt8-outputs.json)已完成，第 22 行 CFE 一次短题差异成因未定，见[首错和判读](decisions.md)。混批最后一题的缓存计数不能证明第一题命中。
+
+第 3 批前读外层仓库 docs/side-review-20261215/cache-followup/README.md 和 trace/README.md。第 15 行分别验证 GDN 的 fla_npu 与 Triton、槽归属、同代际丢写与读回，V4.1 按原视图、scatter 和 MLA。14、40 分开核独立与融合、跨步消费和错写，核实对照及故障前的源差异。41 维持 DEFER。后续 7/13 核路由与合并、26/28 核目的区和双分块、8/33/35 核 CP 和模板、3/12 核激活及词表、19/23/24/34/39 核实际计算阶段、16/17/32 核卷积或线性路径、38 核实际发送区与组。沿用当前原语和安装制品，旁路材料只作线索。

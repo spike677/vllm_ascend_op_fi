@@ -45,9 +45,12 @@ def validate_mix(batch, suffix):
             check(doc['prompts']==prompts and doc.get('cache_salt')==salt, 'MIXED_PHASE')
             check(doc['cached']==0,'MIXED_COLD')
     warm=suffix('paired-long-warm')
+    # OpenAI completion/serving.py:667-668,766-773 reports only the last
+    # choice. Do not infer the cache state of the first long sequence.
     check(warm['prompts']==batch and warm.get('cache_salt')==key+'restored'
-          and 4096<=warm['cached']<=sum(map(len,batch)), 'MIXED_WARM')
-    return warm['cached']
+          and type(warm['cached']) is int and 0<=warm['cached']<=len(batch[-1]),'LAST_CHOICE_COUNTER')
+    return dict(reported=warm['cached'],choice=len(batch)-1,long_hit=None,verified=False,
+                original_error='MIXED_WARM',source_sha256='c791ef7707b7b22832d223857a35948e8f901750178b71c3f19b3400c4b4ed99')
 
 
 def review(current,plain):
@@ -61,6 +64,8 @@ def review(current,plain):
     check(run['validated']==reviewed['validated'] and len(run['validated'])==11,'REPLAY')
     prompts=text_waves()[-1]
     warm=validate_mix(prompts,original)
+    last=test('paired-long-warm')
+    warm['raw_sha256']=last['raw_sha256']
     keys=sorted([k[7:-9] for k in data if k.startswith('device/attempt-') and k.endswith('/base.json')],
                 key=lambda k:get(k+'base')['started'])
     short=[]
@@ -113,7 +118,7 @@ def review(current,plain):
     old.extend(x for pair in immediate for x in pair)
     return dict(service=current,archive=run['archive'],artifact=ROLE_WHEEL,comparison=comparison,
                 original=plain,original_archive=control['archive'],prior_short_only=prior,
-                matched_by='prompt array + choice index + token ids + text, cached_tokens=0',
+                matched_by='prompt array + choice index + token ids + text. Last choice reports cached_tokens=0.',
                 warm_repeat_cached=warm,proofs=proofs,full_logits=False,qualification_granted=False,
                 short=pairs_report(short,paced,old),short_paced='plainq4',
                 short_immediate=summarize(immediate,[],immediate[0][0]),
