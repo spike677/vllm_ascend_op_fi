@@ -2,6 +2,8 @@
 
 本页只索引两款模型的迁移进度。正式验收候选尚未发布。保留 [选择服务主线的决定](decisions.md)、[Qwen4 41 行](q4-41.md)、[V4.1 41 行](v41-41.md) 和 [逐变体目录](catalogue.json)。库行、公开名、实际部署、计算机理、推理效果和资格分别核对。
 
+[开发制品准入与回归范围](admission21.md)单独记录 dev1504，以下七项的实机证据对应 dev1503。
+
 ## 本批的七项验收
 
 [逐部署实测报告](batch1.md)及[逐项回执索引](batch1.json)分别列出行数、变体和重开次数。[七项验收索引](gates.json)按制品与部署保存依据和 SHA。离库 CPU 回归使用同一 wheel，见[安装后模块核验](cpu-dev3.json)。[首批计算分支审查](projection-review.md)附[逐变体复用与重测清单](projection-review.tsv)，旧包结论仅对应旧变体。[队列状态](queue-state.json)单独记录设备窗口。当前为开发分支，不切换 LATEST，无正式资格。
