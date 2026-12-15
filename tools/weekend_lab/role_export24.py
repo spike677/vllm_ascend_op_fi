@@ -57,6 +57,46 @@ def reviewed_groups(model):
                    configuration=scope['group']['deployment'],qualification_granted=False),results
 
 
+def observed_routes(row):
+    """Only join routes contained in the same signed-off input, never across deployments."""
+    result=[]
+    for item in row['contract22']:
+        if item['limited'] or not {'cfe','dcat'}<=set(item['routes']):
+            continue
+        check(item['consumer'] and item['recovered'] and not item['qualification_granted'],
+              'PROJECTION_CLOSURE')
+        result.append((item['window'],item['public'],item['deployment'],item['mechanism'],item['text_changed']))
+    for item in row['roles24']:
+        routes=item['routes']
+        check({'cfe','dcat'}<=routes.keys() and item['writes_and_consumption'] and item['reader'] and
+              not item['qualification_granted'] and all(p['audit'] and p['recovery']=='state_verified'
+                  for p in routes.values()),'ROLE_CLOSURE')
+        result.append((item['formal'],item['public'],item['deployment'],item['grade'],
+                       any(p['text_change'] for p in routes.values())))
+    return [dict(window=w,public=p,deployment=d,mechanism=g,text_changed=t)
+            for w,p,d,g,t in result]
+
+
+def development(matrix):
+    """The model union and historical work snapshot answer different questions."""
+    active=[]
+    names=set()
+    changed=[]
+    for row in matrix['rows']:
+        proofs=observed_routes(row)
+        if proofs:
+            active.append(row['row'])
+        names.update((row['row'],r['public']) for r in proofs)
+        if any(p['text_changed'] for p in proofs):
+            changed.append(row['row'])
+        row['installed_closures']=proofs
+    summary=dict(rows=active,variants=len(names),observed_changes=changed,
+                 basis='same deployment dcat + CFE, real consumption, clean and audit',
+                 scope='per-build observations',qualification_granted=False)
+    matrix['installed_summary']=summary
+    return summary
+
+
 def attach(model):
     path=OUTPUT/(model+'-41.json')
     matrix=read(path)
@@ -76,9 +116,14 @@ def attach(model):
         row['roles24']=[dict(r,deployment=g['deployment'],source=g['source']) for g,entries in groups
                         for r in entries if int(r['row'])==n]
         check(len({(r['public'],r['deployment']) for r in row['roles24']})==len(row['roles24']),'DUPLICATE')
+    recent=development(matrix)
     md=path.with_suffix('.md')
     body=md.read_text(encoding='utf8').partition(HEADER)[0].rstrip()
     lines=[body,'',HEADER,'',
+           f"截至本次导出，按模型合并各部署已核实的安装后双入口记录，共 {len(recent['rows'])} 行、"
+           f"{recent['variants']} 个公开变体。行号为 "+'、'.join(map(str,recent['rows']))+'。'
+           '每个变体须在同一部署内完成 dcat 和 CFE、真实消费、恢复和审计。'
+           'JSON 的 installed_closures 保留窗口和部署，work 仍指 dev1505。统一候选与现场验证另计。','',
            'JSON 中 criteria 和 requirement 保留历史描述。当前核对以原始资料、review21、work 和实测变体契约为准。'
            '下表列出[判据修订](active-criteria24.tsv)。其余各行仍须查对应的逐项审查。','',
            '|库行|口径|当前核对条件|','|---:|---|---|']

@@ -11,16 +11,22 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
-  "last_window": {
-    "name": "vlt9",
+  "current_window": {
+    "name": "qge11b",
     "manual": true,
-    "scope": "V4.1 dev1509 TP2 EP2 容量8 长度8192 第30+22带载，4098 token 边界",
-    "wheel": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a",
-    "guard": 1797347081.602378,
-    "archive": "9d9173e49dda06e5437cc00db1a50b06540bf674c20917850dc35548f0b88126",
+    "scope": "Qwen4 A2 TP2 真实权重容量8 异步和前缀开启 隔离测量第 15 行",
+    "wheel": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
+    "guard": 1797351282.7283835
+  },
+  "last_window": {
+    "name": "qg11b",
+    "manual": true,
+    "scope": "Qwen4 A2 真实权重 TP2 dev1511 只修授权工具，第 15 行 dcat 与 CFE。容量8、前缀与异步保留",
+    "wheel": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
+    "guard": 1797350486.0405736,
+    "archive": "2588fc2e695f369e2faf55c4bd94810741182fc8efa92738a9471d82e9a8131e",
     "release": {
-      "elapsed": 241.25996953400318,
+      "elapsed": 597.5083962340141,
       "exit": 0,
       "reason": "completed",
       "removed": true
@@ -34,7 +40,7 @@
     "verified": 2,
     "capacity": 8,
     "max_len": 8192,
-    "closure": "250.79 秒，第 30、22 行两项均见 1、2、8 实际批次。第 22 行各 rank 183/183 消费、首例过期逻辑页结束 256 < 首可读位置 320，各 7 次过期页号别名。带载清理后六个新请求 token 均一致。"
+    "closure": "第 15 行 dcat、CFE 各自每 rank 21 次副本变化、14 次读回、7 次请求结束。两个入口都已清理且空闲。CFE 清理后单次 token 差异待同样本对照。原件 2588fc2e…，释放后余 58.98 GiB。"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -861,6 +867,79 @@
       "capacity": 8,
       "max_len": 2048,
       "closure": "251.58 秒，30/22 两项 1、2、8 真实批及带载恢复通过。第 22 行每 rank 183 次均消费，过期别名 12 次，首例物理页 10 旧逻辑结束 256 不晚于首可见 320。六次新请求均无 token 差异。"
+    },
+    {
+      "name": "vlt9",
+      "manual": true,
+      "scope": "V4.1 dev1509 TP2 EP2 容量8 长度8192 第30+22带载，4098 token 边界",
+      "wheel": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a",
+      "guard": 1797347081.602378,
+      "archive": "9d9173e49dda06e5437cc00db1a50b06540bf674c20917850dc35548f0b88126",
+      "release": {
+        "elapsed": 241.25996953400318,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true,
+      "verified": 2,
+      "capacity": 8,
+      "max_len": 8192,
+      "closure": "250.79 秒，第 30、22 行两项均见 1、2、8 实际批次。第 22 行各 rank 183/183 消费、首例过期逻辑页结束 256 < 首可读位置 320，各 7 次过期页号别名。带载清理后六个新请求 token 均一致。"
+    },
+    {
+      "name": "qg10a",
+      "manual": true,
+      "scope": "Qwen4 A2 TP2 真权重原生服务。第 15 行正式 dcat 与 CFE，容量 8，异步及前缀缓存开启",
+      "wheel": "912108cced6dbde30d8d4b985383640b1ff0ebe1e365e31481efd6ee51e72e18",
+      "guard": 1797348383.2994447,
+      "archive": "f2d25b9720750d7acba84142335e247e354cd3320267cca84d5f88687b1b9bed",
+      "guard_ended": true,
+      "release": {
+        "elapsed": 599.2667301889742,
+        "exit": 0,
+        "reason": "admission_setup:ValueError:NO_ELIGIBLE_TEXT_SITE",
+        "removed": true
+      },
+      "no_process_after": [
+        2,
+        5
+      ],
+      "review_first_error": "admission_setup:NO_ELIGIBLE_TEXT_SITE 两 rank ALIAS_CORE；未发许可或 inject，TRIAL_ARCHIVE 为未试验的审查拒绝",
+      "capacity": 8,
+      "max_len": 8192,
+      "injection": false,
+      "verified": 0
+    },
+    {
+      "name": "qg11",
+      "manual": true,
+      "scope": "dev1511 Qwen4 真实权重 TP2 容量8 异步前缀开启，单独第 15 行 GDN 绑定修复后 dcat、CFE 双路径",
+      "wheel": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
+      "guard": 1797349675.1963964,
+      "archive": "357bf12ad148ccb1fed66a3f76ef9da7b2e24fc576f0c91e8c61d02250754d7c",
+      "guard_ended": true,
+      "release": {
+        "elapsed": 597.7236811110051,
+        "exit": 0,
+        "reason": "admission_setup:ValueError:ALIAS_DISPATCH",
+        "removed": true
+      },
+      "no_process_after": [
+        2,
+        5
+      ],
+      "review_first_error": "ALIAS_DISPATCH。产品层两 rank 选点和绑定成功，试验工具原断言只接受四个来源。七份摘要和方法离线复核通过，未曾创建许可。",
+      "capacity": 8,
+      "max_len": 8192,
+      "injection": false,
+      "verified": 0,
+      "discovery": "qg11-discovery.json"
     }
   ],
   "preflight_refusals": [
@@ -914,7 +993,7 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": null,
+    "wheel": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
     "rows": [
       15,
       14,
@@ -923,10 +1002,10 @@
     ],
     "stage": "P2_batch3_q4_alias",
     "scheduled": false,
-    "active": null,
-    "latest": "vlt9",
-    "next_action": "第三批 Qwen4 第 15 行，先验证 GDN 绑定与私有槽原语的跨步消费和反例。",
-    "updated_at": "2026-12-15T23:10:52+08:00",
+    "active": "qge11b",
+    "latest": "qg11b",
+    "next_action": "接续监看隔离测量。准备第 15 行实测与原件的逐项关联。",
+    "updated_at": "2026-12-16T00:16:12+08:00",
     "manual_queue": []
   },
   "checks_only": {
@@ -1075,44 +1154,80 @@
         "operation": "roles-long-load"
       },
       "auto_start": false
+    },
+    "qg10a": {
+      "inputs": "af571f44cccf20f57dc0290ea01821c8c59bb94851465b3d79d14a8ebb7de073",
+      "wheel": "912108cced6dbde30d8d4b985383640b1ff0ebe1e365e31481efd6ee51e72e18",
+      "profile": {
+        "model": "q4",
+        "operation": "roles"
+      },
+      "auto_start": false
+    },
+    "qg11": {
+      "inputs": "3e68d561f7b415fcae54117d476e2e851b2410b7bc16131e8aacef1f63e48976",
+      "wheel": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
+      "profile": {
+        "model": "q4",
+        "operation": "roles"
+      },
+      "auto_start": false
+    },
+    "qg11b": {
+      "inputs": "92ca6aa2d730cbdeaead59a438354c2907b097501013918df9d61bea62f41c80",
+      "wheel": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
+      "profile": {
+        "model": "q4",
+        "operation": "roles"
+      },
+      "auto_start": false
+    },
+    "qge11b": {
+      "inputs": "362d4006ff7e0e6131ca0c2db6742a68285372a0aaaa079f4e4997dbe5d507cf",
+      "wheel": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
+      "profile": {
+        "model": "q4",
+        "operation": "roles-measure"
+      },
+      "auto_start": false
     }
   },
   "handoff": {
-    "at": "2026-12-15T23:10:52+08:00",
-    "head_at_check": "57410fa161c17557ca40121f5ccf66392fa8dbc2",
+    "at": "2026-12-16T00:16:12+08:00",
+    "head_at_check": "0e206a450d2ba12b7c504bfb2761f92a57323b73",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "第三批 Qwen4 第 15 行，先验证 GDN 绑定与私有槽原语的跨步消费和反例。",
-    "status": "第二批内部评审已重算，vt9 和 vl9 各 7 项，旧窗 6 项，两卡和控制器已释放，无待自动开窗。",
+    "action": "接续监看隔离测量。准备第 15 行实测与原件的逐项关联。",
+    "status": "qge11b 在启动。已离线复核 qg11b 两路线及同题对照。两模型 41 行表分列历史和当前逐窗闭环。CPU 247 项中 245 通过、2 跳过。",
     "latest_verified": {
-      "name": "vlt9",
-      "local": ".codex-tmp/dcat-blue-1215-service-vlt9",
-      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vlt9",
-      "controller": "dcat-blue-1215-service-vlt9-device",
-      "inputs": "86770f4171ecc29df84719faafa420849ca6324be5b9733b0b427e9a43c9a3b0",
+      "name": "qg11b",
+      "local": ".codex-tmp/dcat-blue-1215-service-qg11b",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qg11b",
+      "controller": "dcat-blue-1215-service-qg11b-device",
+      "inputs": "92ca6aa2d730cbdeaead59a438354c2907b097501013918df9d61bea62f41c80",
       "tools": {
         "card_scan.py": "a7faa297d74361266bffe78861a1345a90186a58cb98d2c2986cfa9e39e6e9d9",
         "d032_window19.py": "3d6ad25cf2737c9b04096f5bad1c8bba31a583355946ffb3b57204e9637ae791",
         "p3_docker_inventory.py": "c230d4d750453f9114f4de0bb8a787b267e1694331fe8b495cb42825616f36a0",
         "q4_field17.py": "e925cf014a435275417270ef325f87fa20c7d6676edefaf9c185732ea07cdbdc",
-        "service_executor20.py": "e5f23f11c6a533bbdc77add401de336f68ed4172d57ffa4ffdf3abcc49d320e3",
-        "service_load20.py": "2b241bb50a02a756b55aad76ccff42b552f693680e23c8b968c9b150455b24aa",
+        "service_executor20.py": "cb3ba978d0cffdb46e55285797caf7f71009b6e0b9f17219c51f1193ff25bf36",
+        "service_load20.py": "d5727370216c690b7f46d2259739c93ba6d63396afc7604c6d013a17c79c1ee1",
         "service_probe20.py": "2039789891b0eda9214b93071ca6b14af0a267d27e9e3a96bb3b903a325aa19f",
         "service_recovery20.py": "ea3994af58938c6c19ff0ddbf5cc602733286fce86435551024cabbb4655e1a8",
         "service_trial20.sh": "21d41e81fccad50a96fba47d3dec9441a5b46796c73fcf3eeb1c22795255d4ce",
-        "service_trial21.py": "0d5dc512ecef66a447feb43cda94a91eb2450f94e0f2735042f0c84199515e76",
+        "service_trial21.py": "4b5fdb74b61ebc6c22773e0e05ad4d6788c578d7b829f656779971ce883f73ce",
         "service_window20.py": "ed9359985070fe24b7036d98ce6407f0274b0f5b04af3a1327de88fec76b0bb4",
         "service_window_controller.py": "42b7f6e616060fa3d896a9849a2c5f57aacdde5bc810bb52b55bb44038cca9ca",
         "test_service_native20.py": "42c7b422a0f1ca630c2b8dde275f2dd75bf1c4bb3b95a342e0d5f0bf9e98c3f2",
-        "tp8_preflight21.py": "ee483262bde962124377404a9b860494641d203fd61e9187d721f5dc8bd68523"
+        "tp8_preflight21.py": "64d5296c3909982f8bf22fcd56b5e40f5566e827c7489f168f26845f4f5f46a5"
       },
       "build": {
-        "archive": "16b174d7c218de43d70d69a74d1013da0eae4f63b1c3b25f33540549040e6e16",
+        "archive": "ef1af2c414960cafccb3ca001fb38ffeea78fb23cfb228bad11ac9ec650e12a8",
         "clean_builds": 2,
-        "commit": "da5efcc986a194d2cd785f6ad5923773a26511cf",
+        "commit": "0e206a450d2ba12b7c504bfb2761f92a57323b73",
         "dependencies": {
           "denied": 798,
-          "edges": 1663,
+          "edges": 1675,
           "entrypoints": [
             "dcatpfi_tools.service_entry:dcat",
             "dcatpfi_tools.service_entry:host",
@@ -1126,69 +1241,150 @@
             "fault_injection.b3.service_worker:ServiceExtension",
             "dcatpfi_tools.service_socket:LocalControl"
           ],
-          "scanned": 407
+          "scanned": 409
         },
         "qualification_granted": false,
-        "sha256": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a",
-        "verified_sources": 407,
-        "wheel": "demoncatpfi-0.5.0.dev2026121509-py3-none-any.whl"
+        "sha256": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
+        "verified_sources": 409,
+        "wheel": "demoncatpfi-0.5.0.dev2026121511-py3-none-any.whl"
       },
       "profile": {
-        "model": "v41",
-        "operation": "roles-long-load"
+        "model": "q4",
+        "operation": "roles"
       },
-      "archive": "9d9173e49dda06e5437cc00db1a50b06540bf674c20917850dc35548f0b88126"
+      "archive": "2588fc2e695f369e2faf55c4bd94810741182fc8efa92738a9471d82e9a8131e"
     },
+    "active": {
+      "name": "qge11b",
+      "local": ".codex-tmp/dcat-blue-1215-service-qge11b",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qge11b",
+      "controller": "dcat-blue-1215-service-qge11b-device",
+      "inputs": "362d4006ff7e0e6131ca0c2db6742a68285372a0aaaa079f4e4997dbe5d507cf",
+      "tools": {
+        "card_scan.py": "a7faa297d74361266bffe78861a1345a90186a58cb98d2c2986cfa9e39e6e9d9",
+        "d032_window19.py": "3d6ad25cf2737c9b04096f5bad1c8bba31a583355946ffb3b57204e9637ae791",
+        "p3_docker_inventory.py": "c230d4d750453f9114f4de0bb8a787b267e1694331fe8b495cb42825616f36a0",
+        "q4_field17.py": "e925cf014a435275417270ef325f87fa20c7d6676edefaf9c185732ea07cdbdc",
+        "service_executor20.py": "cb3ba978d0cffdb46e55285797caf7f71009b6e0b9f17219c51f1193ff25bf36",
+        "service_load20.py": "d5727370216c690b7f46d2259739c93ba6d63396afc7604c6d013a17c79c1ee1",
+        "service_probe20.py": "2039789891b0eda9214b93071ca6b14af0a267d27e9e3a96bb3b903a325aa19f",
+        "service_recovery20.py": "ea3994af58938c6c19ff0ddbf5cc602733286fce86435551024cabbb4655e1a8",
+        "service_trial20.sh": "21d41e81fccad50a96fba47d3dec9441a5b46796c73fcf3eeb1c22795255d4ce",
+        "service_trial21.py": "4b5fdb74b61ebc6c22773e0e05ad4d6788c578d7b829f656779971ce883f73ce",
+        "service_window20.py": "ed9359985070fe24b7036d98ce6407f0274b0f5b04af3a1327de88fec76b0bb4",
+        "service_window_controller.py": "42b7f6e616060fa3d896a9849a2c5f57aacdde5bc810bb52b55bb44038cca9ca",
+        "test_service_native20.py": "42c7b422a0f1ca630c2b8dde275f2dd75bf1c4bb3b95a342e0d5f0bf9e98c3f2",
+        "tp8_preflight21.py": "64d5296c3909982f8bf22fcd56b5e40f5566e827c7489f168f26845f4f5f46a5"
+      },
+      "build": {
+        "archive": "ef1af2c414960cafccb3ca001fb38ffeea78fb23cfb228bad11ac9ec650e12a8",
+        "clean_builds": 2,
+        "commit": "0e206a450d2ba12b7c504bfb2761f92a57323b73",
+        "dependencies": {
+          "denied": 798,
+          "edges": 1675,
+          "entrypoints": [
+            "dcatpfi_tools.service_entry:dcat",
+            "dcatpfi_tools.service_entry:host",
+            "dcatpfi_tools.service_entry:registry",
+            "dcatpfi_tools.service_native:register"
+          ],
+          "inventory": 2917,
+          "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+          "required_classes": [
+            "dcatpfi_tools.service_native:Middleware",
+            "fault_injection.b3.service_worker:ServiceExtension",
+            "dcatpfi_tools.service_socket:LocalControl"
+          ],
+          "scanned": 409
+        },
+        "qualification_granted": false,
+        "sha256": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
+        "verified_sources": 409,
+        "wheel": "demoncatpfi-0.5.0.dev2026121511-py3-none-any.whl"
+      },
+      "profile": {
+        "model": "q4",
+        "operation": "roles-measure"
+      }
+    },
+    "guard_start": "2026-12-16T00:14:42+08:00",
+    "guard_deadline": "2026-12-16T01:14:42+08:00",
+    "device_autostart": false,
     "guard_tools": {
       "guard_service20.py": "6888bbd5866948f9aed063508b91317ae03433f1e88369f94426bd6d95bbd1d0",
       "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
     },
     "changed_at_check": {
-      "docs/PLAN-v1.md": "68782831459f7417e7782c87fcefbe3b7da70ab795d1f04916937d2437749bee",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/README.md": "8b546fe8d058982ec926e87e0765ae5d35e8f571df95a2627215d6ea8ec582ed",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "08e0e014be208b4a9be6d8b681cae0f2c0d0c011cd2f0906536b99f891c383aa",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/gates.json": "49d3d8146c640d3bf87827e261758b8ad602f645dc17f65d6df55846ff52b3b9",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-41.json": "90c5ccfe3829806bc6e70c5b5664bae6e2d6bc333cfd148a66d578e83e45c0e8",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qt8-gates.json": "cf7a233ede7f87c10a03621bffd36181315ff840cade2d234a225de143f9d9fc",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qt8-scope.json": "68e7d225b7d4b2f4a6ade773d22e6f49f69042ea71ba02891758c62bf46d9555",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qte8-scope.json": "5c2d831e59c77bb64ca5fcb03289b528c8b9618df27e586cf1927a748047fac5",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qtl8-scope.json": "b5dc67192b1a4c90bd216899e10f44da05de2bfaf1efc61b2af630db3a7fd880",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-41.json": "afec061e9e8b9ceadd669eaf726bd4bea2e021cebbbb005d5b6a0ad4edee5b0c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-41.md": "fb4c276160557118ed435358f79bb7f6db6835688132bb2e176d1233a564183b",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vl8-gates.json": "eaac40bff2dc694709d2bc6425548791e7ff5768b9d8ce42ef217afc6ba6f2a6",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vl8-scope.json": "00b319af4dedd46f352e32b42891c035c0e4a3735851770c3cc92d711dfad498",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vl9-scope.json": "24ab576c051c30e95964ff0ca713ce81a07e6b40cae9424c096e7588d53d5b11",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vle8-scope.json": "7c9c2d02e96ce4d3f7943557c469551cbd836ca7aee5558b87f7a4a8b7518785",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vt8-gates.json": "1d173f26d35c54dce6213b866db66c80d459779fc0a60d0fe71f1a4125ae8f20",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vt8-scope.json": "34a815fb4908aa8b50084242caba55aae5edc77b1849197c8022eb636396564f",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vt9-scope.json": "4742b0b6884fff5c11936dec7504dd167a14a8a4731e97f48fada3780053f228",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vte8-scope.json": "b5159d3ad025e0101742d8ced6d5c57d268f686b6a257ad96e4566827cb3019b",
-      "tools/weekend_lab/review_admission21.py": "be9300c400fa58766595cb9b3f1eb6bbbb849c7bf4218d963b767268c7182dd0",
-      "tools/weekend_lab/service_load_review20.py": "ccdcb9ee81b0a2acb02968361d35106c08dadfb806cac1bf453fd4b38d1c9ded",
-      "tools/weekend_lab/test_role_gates24.py": "79b73101c7eebadc99e871520852cc639c1cfaa4059f1a4c19e6a1c87aa0fd70",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/gdn28-images.json": "d602b2e03fdd7554ecf45aec64b9d72063ca1887dbb006c5de44394202cff26c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/gdn28.md": "cd022c27485fcfc8c9511ec2c5ee1f576bbe0acbc55bad3c697821eb299c862e",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/swa-pool28.json": "94be001e01254d400b04334299f125b46493e681f28b86a434c995353ac15647",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-q2-dev9.json": "317b3dc1affc37ec8c0c455d813df35dba55c1d0232484375e60e6d837b5a7fb",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-q3-dev9.json": "6d1270807fc29e750cb61c1b5d5e3558b5dd19ab6e6d3abf7817f7f403ecee3d",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-v2-dev9.json": "85b0c4ea408b510c0dede9281e4b208ba83baf13966a3c2b994323376b1e9e6e",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vl9-gates.json": "165bc2696c466c16d7e7ecd3a041625935d9067f3d7bdf3159d7e9141819e265",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vl9-join.json": "f4f3a60b7a95bfd4aee72573f33e95b9cd06b1f69c48246c07ae4530da3efc22",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vle9-mapped.json": "b51fe1e932a0875a0708f8aa4e9b9d66a84c85c88a28d7bb88629c7c3564302d",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vle9-review.json": "f95e80c129fbfbaf5ea41f7ea73f0613350704fde77aa7b5606ca9cc00a2c41d",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vle9-scope.json": "9673c3d8b37741a39475e3f92cbef6a84160ca7559580aa4b06570762bf1bb8b",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vlt9-mapped.json": "a032fb32ccee1bb2a9403f2fa93707a3c735210eb0ce16cd352aad2e7a82d993",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vlt9-review.json": "b179d77921351d20f494b340e36a0b21dd517312d0726bd109355270cfe9b0b4",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vlt9-scope.json": "e0eec0e6c38661a8b6ab70a6a54e9724a08465dc4af820902f555627eae18dd9",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vt9-gates.json": "9ef8522b90990e8a85ff035ea2247982e912e99fa64c9c030f5b1e6e2c9c6b56",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vt9-join.json": "368b352bce10f04331e9c46d580dd5bd54a04228f5f022e342b6e02650b9d584",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vte9-mapped.json": "ed97962affb16fbe18294d855a8e397f46696223f6a01c52f59c661cbbd6b2d0",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vte9-review.json": "62ad534d034040df4e1839c0e8a86bbf8e76c2b7c74a896678a20164a6099cbb",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vte9-scope.json": "efd6dbfaad24d6b3269ca8a2ed60e5a6d2f64f37a98c0ef7c47c334333afa4a0",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vtl9-mapped.json": "a032fb32ccee1bb2a9403f2fa93707a3c735210eb0ce16cd352aad2e7a82d993",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vtl9-review.json": "ea83741c68fd0c7321d832de5c1823ff586dea782c0ca768df9f677144c56faf",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vtl9-scope.json": "94926f8b710394173cb94439b4ebb2578e51e6306903eaad0a7e4c889126a5db"
+      "docs/PLAN-v1.md": "8d79eba66ad21b199ed551148b11f4280c1e999691cbf580defd79848be18018",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "0e416ae67c9ccc40d529156b22d6fad0bbc1f319620bee442d333993062daf37",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/gates.json": "6bf60f0d6b2c7bb4c6f486f769558c368dab6066defcbdf90b6d8f0e33249ff8",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-41.json": "f0807498a9ea1fe38ec39929adfc11b18df5fffb01e94d1cb68f5f824a4a2384",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-41.md": "73f1d1096376dd01ef8c223d0cef53c32dc92c3bec752f86b83d76d1582de5a9",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qt8-gates.json": "28bae9f50dc7064c0e812fc2d8264f7939d04ba50e7ceabb6b779a69fa8225e2",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "cc911fd19f6ad16f72b9a0776d4d2ae70dbec8e0992570bb51edf0c090f12103",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-41.json": "962284ce87640357f330ae5dd35fb57395f41f1f2c246312f32fbb466b01d6a3",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-41.md": "19e12b3468ce4bc994ed4d9ebc5f0b42385c562a55237b6d274c5cdc9763d194",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vl8-gates.json": "55deb20f77b71447430994d3853940b58877a3bbab936f787a3a4eb096ac2ecc",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vl9-gates.json": "133bac8d7f5ad2714cbf9a21456abd5875aa93f0fdcf866cd200b54d04e01263",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vt8-gates.json": "6882a4b6e16051269642fc0124b8d1027f0e7700b21ec5cd89d6dfa09be94461",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vt9-gates.json": "3db6d23f32f33ade83b6863f541f1b2105af55d0c3aed334d212994f23da2d44",
+      "tools/weekend_lab/role_controls24.py": "3dc83bc19414e9b1a44d13bae9c750cc3135d05e3924996ecfb38c13b735dc71",
+      "tools/weekend_lab/role_export24.py": "6759e4c56ed5c5bba1acd91a4fd44e51fcec958b037490a72b1ff629ab5735c3",
+      "tools/weekend_lab/role_gates24.py": "2b1a5be35d0688163c23ac100b2b0f4627a59e9b2847c62a167e1d2bdd5c1cce",
+      "tools/weekend_lab/role_join24.py": "046f995f628d1c2931ea8c49b31e729de7c974a588faeb6260abbcbfad52392a",
+      "tools/weekend_lab/role_native24.py": "b8126d4ef7cba04418f87d7e60bab6f4943c14bdab0312b9729e90d1484a37a2",
+      "tools/weekend_lab/role_review24.py": "55fb6f3d310c096ef355a063f06f8908a9ef23a397d40902814c367022759d3c",
+      "tools/weekend_lab/service_audit20.py": "f30f20ae466258fc7f820b0bff8fa467f97a6a7189d6aa8dcfa34d552046ef28",
+      "tools/weekend_lab/service_executor20.py": "cb3ba978d0cffdb46e55285797caf7f71009b6e0b9f17219c51f1193ff25bf36",
+      "tools/weekend_lab/service_load20.py": "d5727370216c690b7f46d2259739c93ba6d63396afc7604c6d013a17c79c1ee1",
+      "tools/weekend_lab/service_load_review20.py": "bc0ef7073637d0ef894cd5a2c84899ced756321eb51eda6aabfc905f666cac2d",
+      "tools/weekend_lab/service_matrix20.py": "588ac72f2decb43850f735190073b6154c5c19cef95bb6a82d8235ccfe347795",
+      "tools/weekend_lab/service_plain_review20.py": "6c0327bdf9f1b553b26cc6af5e682825e5037bd9047701b0d859fde4c31930ea",
+      "tools/weekend_lab/service_review20.py": "6bf6b9756d712a80754b6c929e10ae1b69cbe1e0a62bbd9a91efc83f71f9da41",
+      "tools/weekend_lab/service_trial21.py": "4b5fdb74b61ebc6c22773e0e05ad4d6788c578d7b829f656779971ce883f73ce",
+      "tools/weekend_lab/test_role_gates24.py": "de4c6334d9162ff542e4329b83790224657e897e7a1c7f8e6208a5995f1a39b7",
+      "tools/weekend_lab/tp8_preflight21.py": "64d5296c3909982f8bf22fcd56b5e40f5566e827c7489f168f26845f4f5f46a5",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev10.json": "46bf1d22a868f4d3451aa3521525eb05a2ffe26ca1fae035e87a98a19b0651ea",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev11.json": "a30b9dee7e0fb5e7f76d8eb70514f82d51917be388d1eb5c13b633781ff081c7",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/catalogue-dev10.json": "df828b3d654dee83f752b6848e4f7f45d8d1e93bf774358798b2e7ab9824f8da",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/catalogue-dev11.json": "ac3ce8167d8edb119466075eb6e97e6b615909cd32914b8a5504d7f9e3987b0b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev10-groups.json": "30ed13d802393314aecd0c5052e7099847b486af5baec19dd70f3a2600842725",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev10.json": "de46a2683a2d1bab7792d9109f47b41828e43bc4bbe8faf1d876bf6e3dc9fe90",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev11-groups.json": "00be1b446a96fe84ffc2e7be16c042b52b69ec09da93b0e067f1ee2cf4983ac8",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev11.json": "67dc4ef5b0fab54ec2011ba835ded4b8a9638d202fee971f13eb8843fbee32fe",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/daily-20261215.json": "a2e36dc6facd3341c7b70230fa5aa9ffc32d5ea2c2faf10d5bae18f046b3b85e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/daily-20261215.md": "ab726dcfa0dac6fa0e8802a017bd1319808c540a2a57abf44de04988ec5f9437",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/install-dev10.json": "357d18b888e0b7bd4122307c84717f1f294f50a1a0cb06fd7ba26e5f0ac480f3",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/install-dev11.json": "808c4043579d007b14e9aa3031dd896fbd5c3f9629b825c7db24b1dfaef4dc64",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/native-dev10.md": "b81375da81101be8267b9e75d6984435e8aea9bcbaeb4120aa6ae8054847d529",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/native-dev11.md": "ac3d10e10fa8bb040f07f7c57aea1768d0b9343f5afd5ec4a404866f58f06ca0",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg10a-active-mapped.json": "3dc5fac4874687a32aeec3ce721ce915ce38ec416fc1169f63b01121999d8479",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg10a-decode-mapped.json": "daa467ef85e7fa083d4e93e18a1d70098302c9346d0d15367a6973201c190244",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg10a-mapped.json": "aa9d039bb5da2a5e1496af5c7ddb85877e379601b1e7c936af25b121d1968d88",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg10a-review.json": "494cc8fffb161a65c2f516afaa477051bd3a549c1cf3bb96904f280f3a4154a6",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg11-decode-mapped.json": "a2d395973bb01c4b286a08455d5e5a822c939c8bbd55808d1f73f6a63073dd3e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg11-discovery.json": "ed04ef30cbd2dee125d52325f3b49aae500513b02b953ad4d9f6850b5fd95340",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg11-review.json": "37c7a34a6fc6357173125687431418f1958e2e306755dc1d924921661e0e0e08",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg11b-control.json": "10c234156e5d28d7e1ce1a332582c7dc73c00af15d36a233e9bc886e374ef77f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg11b-decode-mapped.json": "6839dcf2f77b0b0deae2133415d22b026a1dde36898d6fcae245315a15d35035",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg11b-outputs.json": "68b18061f83ee53901a74b26855ca433b1102044c07af1398997964eb5df297b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg11b-review.json": "d3d472a09b3f6477bf23137719fbeb34ae0bf79ce2a05251679b7f54da3b3bc1",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg11b-scope.json": "37a058b7933a6aa170e854b8da01dae3f721623f564525eccbbf7374ba798f4d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-q2-dev10.json": "4bf9b4e02e5b26cd9a5fa083e466f031199f038a4856c86f8c0ccd5faed74b52",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-q2-dev11.json": "d39600442cafa7f4955c16f2851082ce963b1c2a1c5db5a57b31a3e3253d81e5",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-q3-dev10.json": "815824117ad9c3389f9fd288ac13eb5e33b0abad855c9d4cf75bc8936f3e7755",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-q3-dev11.json": "837d093f8872c6d0caccee096e4d40a8164fe57e9136213f25feb647e522b994",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-v2-dev10.json": "f2088bcc629632b4db78a131fc7369112124e681fe95110c78170daba4b27319",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-v2-dev11.json": "34f235be36bdfc5b3cf4221c9a272c00d8b9a60386e82aec9eb30f311e9e52d6",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-v3-dev10.json": "ae55f2e701aa6841bcc4e76cf9f282e4a2bebdd2fad207e8b5be7adb2279a83c",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-v3-dev11.json": "0ffe117a1a0742f39646a695333a2a9985bf867080c4eed7aae1d28256f50a45",
+      "fault_injection/b3/service_qsa_pages.py": "005ebe42a785cb1f857d05ba6a5ea1baccbf11e8c82bec934ea3dfcffe8e32f4",
+      "fault_injection/b3/service_v41_alias.py": "3e3ba9a81fd04b2af5a717f262766c108aa4c435d0ea2f295b90ff8a67f88bfd",
+      "tools/weekend_lab/alias_review29.py": "b2ad656b4fd01c71630d5e9bc9a33c75ea7d8ec3ea7949d445eb909ef3fb186b",
+      "tools/weekend_lab/test_alias_review29.py": "92a808dc4414e80df611fb61347859e89bb5ff31e7c215a15ab3bd7b2f959588",
+      "tools/weekend_lab/test_qsa_pages32.py": "65380765d30ba171fc9aca0340f589a5f05c95c1762b232c66e97318dd60eded",
+      "tools/weekend_lab/test_v41_alias31.py": "0c268ca36fff700a697e4f176721598ca62380c762a1bdd8de4c4d3a0a5bc63f"
     },
     "preflight_only": []
   }

@@ -46,15 +46,27 @@ def role_sources(v41,worker):
         'quant.scale_overestimate':'b3.row10.scale_overestimate',
         'quant.scale_transfer_corruption':'b3.row31.scale_transfer_corruption',
         'weight.requant_bias':'b3.row2.weight_requant','weight.scale_corruption':'b3.row21.weight_scale_corruption'}
+    alias='b3.row15.alias_write_loss' in worker.RECIPES
+    if alias:
+        from fault_injection.b3 import service_gdn as gdn
+        expected['attention.alias_write_loss']='b3.row15.alias_write_loss'
     check(set(worker.RECIPES)==set(expected.values()) and
           all(PUBLIC[k]['internal_name']==v for k,v in expected.items()),'ROLE_ROUTES')
     modules={**norm.SOURCES,**rotary.DEPS} if v41 else {**text.COMMON,**text.NORM_DEPS,text.QSA:text.PATHS}
     files={}
+    if alias and not v41:
+        modules.update(gdn.SOURCES)
+        root,=map(Path,importlib.util.find_spec('fla_npu').submodule_search_locations)
+        path=root/'libfla_npu_stable.so'
+        digest=hashlib.sha256(path.read_bytes()).hexdigest()
+        check(digest==gdn.LAUNCHER,'GDN_NATIVE_SHA')
+        files[path.name]=dict(sha256=digest,matched=True)
     for module,accept in modules.items():
         pkg,*parts=module.split('.')
         roots=importlib.util.find_spec(pkg).submodule_search_locations
         paths={Path(p).joinpath(*parts).with_suffix('.py').resolve() for p in roots}
-        matches=[p for p in paths if p.is_file()]
+        paths.update(Path(p).joinpath(*parts,'__init__.py').resolve() for p in roots)
+        matches=sorted({p for p in paths if p.is_file()})
         actual=hashlib.sha256(matches[0].read_bytes()).hexdigest() if len(matches)==1 else None
         files[module]=dict(sha256=actual,matched=actual in accept if isinstance(accept,dict) else actual==accept)
     return dict(files=files,public=expected,scope='static source only',bound=False)
@@ -127,6 +139,10 @@ def main():
     # also be detected when a damaged wheel reports only the legacy nine.
     installed={p.as_posix() for p in metadata.files('demoncatpfi')}
     has_text='fault_injection/b3/service_text.py' in installed
+    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121510','0.5.0.dev2026121511'):
+        check(has_text and 'b3.row15.alias_write_loss' in worker.RECIPES and
+              all('fault_injection/b3/service_'+k+'.py' in installed for k in ('alias','gdn')),
+              'MISSING_ALIAS_MODULE')
     if metadata.version('demoncatpfi') in ('0.5.0.dev2026121508','0.5.0.dev2026121509'):
         check(has_text,'MISSING_ROLE_MODULE')
     if has_text or 'b3.row22.position_row_swap' in worker.RECIPES:

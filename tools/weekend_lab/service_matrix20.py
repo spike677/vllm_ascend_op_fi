@@ -66,6 +66,9 @@ def catalog(build,folder,*,output='catalogue.json'):
                                  method='fault_injection.b3.service_text.text_candidate',
                                  role_reader=contract.role.reader(m),site=None,requires_discovery=True)
                           for m in ('q4','v41')}
+            if contract.role.key=='alias':
+                profiles['q4']['method']='fault_injection.b3.service_gdn.select_gdn'
+                profiles['v41'].update(method=None,restriction='ALIAS_ADAPTER_UNAVAILABLE')
             item.update(semantic=selected,profiles=profiles,
                         implementation=build['sha256'],status='development',qualification_granted=False)
         else:

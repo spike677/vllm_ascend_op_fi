@@ -35,3 +35,7 @@ if ($s.current_window) {
 首批 dev1507 的 Qwen4 和 V4.1 各部署见 [batch1.md](batch1.md)。第二批 dev1508 的 [qt8 正式回执](qt8-review.json)、[qte8 独立回执](qte8-review.json)、[两窗关联](qt8-join.json)、[实测数值](qt8-logits.json)和[机理记录](role-decisions24.tsv)保留。合并失败曾报 ENVIRONMENT_DRIFT，只差隔离测量模块，按 wheel 摘要独立核验后通过。保留 qt8 的五次输出差异。[qtplain8 对照](qt8-outputs.json)已完成，第 22 行 CFE 一次短题差异成因未定，见[首错和判读](decisions.md)。混批最后一题的缓存计数不能证明第一题命中。
 
 第 3 批前读外层仓库 docs/side-review-20261215/cache-followup/README.md 和 trace/README.md。第 15 行分别验证 GDN 的 fla_npu 与 Triton、槽归属、同代际丢写与读回，V4.1 按原视图、scatter 和 MLA。14、40 分开核独立与融合、跨步消费和错写，核实对照及故障前的源差异。41 维持 DEFER。后续 7/13 核路由与合并、26/28 核目的区和双分块、8/33/35 核 CP 和模板、3/12 核激活及词表、19/23/24/34/39 核实际计算阶段、16/17/32 核卷积或线性路径、38 核实际发送区与组。沿用当前原语和安装制品，旁路材料只作线索。
+
+## 第三批 GDN 续接注意
+
+dev1510 的 qg10a 只读发现双拒，见 [首次选点](qg10a-review.json)。dev1511 产品源码 0e206a450 核实上游构造和 Ascend 两个补丁方法。离库安装、CPU 两种组规模和四镜像无设备预检见 build-dev11、install-dev11、cpu-dev11、cpu-dev11-groups 和 tp8-*-dev11。试验验证工具须另外核对七份源码和真实方法。以当前 [状态](queue-state.json) 中的 inputs 和 tools 为准，完整保留每次试验的输入。第一轮 qg11 的工具仍预期四份来源，qge11/qgl11 属于同一旧工具的本地未执行输入，禁止直接启动。后续定点验证必须重做输入预检。核实读回须同一请求代际、槽位、相邻位置且私有副本实际变化。独立测量和带载在正式入口后按顺序执行。Qwen4 第 14、40 行缓存预检和 V4.1 第 15 行本地源码单测不属于当前 dev1511 制品。

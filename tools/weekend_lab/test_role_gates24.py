@@ -7,6 +7,41 @@ from role_native24 import worker_pids
 
 
 class Window(unittest.TestCase):
+    def test_model_union_is_not_a_qualification(self):
+        from role_export24 import development
+        x=dict(deployment='A',window='one',public='op',limited=False,
+               mechanism='证据不足',text_changed=False,consumer='qmm',recovered=True,
+               qualification_granted=False,routes=['dcat'])
+        y=dict(x,deployment='B',window='two',routes=['cfe'])
+        row=dict(row=3,contract22=[x,y],roles24=[],work={'status':'snapshot'})
+        m=dict(rows=[row])
+        self.assertEqual(development(m)['rows'],[])
+        x['routes']=['dcat','cfe','reopen']
+        y['routes']=['dcat','cfe']
+        summary=development(m)
+        self.assertEqual(summary['rows'],[3])
+        self.assertEqual(summary['variants'],1)
+        self.assertEqual(len(row['installed_closures']),2)
+        self.assertFalse(summary['qualification_granted'])
+        self.assertEqual(row['work'],{'status':'snapshot'})
+        y['recovered']=False
+        with self.assertRaisesRegex(ValueError,'PROJECTION_CLOSURE'):
+            development(m)
+
+    def test_model_union_requires_both_audits(self):
+        from role_export24 import observed_routes
+        ok=dict(audit=True,recovery='state_verified',text_change=False)
+        z=dict(public='alias',reader='conv',formal='device',deployment='B',
+               grade='部分机理一致',writes_and_consumption=True,qualification_granted=False,
+               routes=dict(cfe=ok,dcat=ok))
+        r=dict(roles24=[z],contract22=[])
+        self.assertEqual(observed_routes(r)[0]['mechanism'],z['grade'])
+        for routes in (dict(cfe=ok),dict(cfe=ok,dcat=dict(ok,audit=False)),
+                       dict(cfe=dict(ok,recovery='unknown'),dcat=ok)):
+            z['routes']=routes
+            with self.assertRaisesRegex(ValueError,'ROLE_CLOSURE'):
+                observed_routes(r)
+
     def test_separate_load_dispatch(self):
         from service_load_review20 import check_role_reader
         for micro,reader in ((True,'dsa_v41_forward'),(False,'rotary_emb.forward')):

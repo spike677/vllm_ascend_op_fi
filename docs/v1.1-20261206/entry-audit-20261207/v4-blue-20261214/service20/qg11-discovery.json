@@ -1,0 +1,159 @@
+{
+  "archive": "357bf12ad148ccb1fed66a3f76ef9da7b2e24fc576f0c91e8c61d02250754d7c",
+  "checks_passed": true,
+  "discovery": {
+    "0": {
+      "dispatch": {
+        "core": {
+          "core": "vllm_ascend.attention.gdn.AscendGatedDeltaNetAttention._forward_core",
+          "layer": "vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn.QwenGatedDeltaNetAttention",
+          "patch": "vllm_ascend.patch.worker.patch_qwen3_5"
+        },
+        "kernel_width": 4,
+        "local": [
+          1024,
+          1024,
+          2048
+        ],
+        "native": {
+          "path": "/usr/local/python3.12.13/lib/python3.12/site-packages/fla_npu/libfla_npu_stable.so",
+          "sha256": "768f1218bdd97207926363eeb0ce2573e789f6aa4f62ddc806d72fb78d3fbf04"
+        },
+        "reader": "causal_conv1d_update",
+        "sources": {
+          "fla_npu.ops.ascendc": "34c118823f64c5d44126863636e1e22b951b81f3c9bcfbc0b591e6db4a89761d",
+          "fla_npu.ops.ascendc._stable": "b216b22ca2a646e8d7504457005b67d5b471c73b4bd9194c2699d6e25683bd7a",
+          "vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn": "ab382eb452adb1466f68d0e9e303f70b2b5248f77f3e73f211ea07e94dfd3c92",
+          "vllm.models.qwen4_exp.amd.model": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+          "vllm_ascend.attention.gdn": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+          "vllm_ascend.attention.gdn_attn_builder": "6fa5b6590ad4fe78142296756c2bdfe74b169a318aa909b87340e9c9bc9e7f56",
+          "vllm_ascend.patch.worker.patch_qwen3_5": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0"
+        }
+      },
+      "method": "Q4Alias",
+      "ownership": {
+        "columns": [
+          [
+            0,
+            1024
+          ],
+          [
+            0,
+            1024
+          ],
+          [
+            0,
+            2048
+          ]
+        ],
+        "layout": "gdn_qkv_columns"
+      },
+      "reason": "ValueError SERVICE_READ_ONLY",
+      "replica": {
+        "conv": [
+          784,
+          3,
+          4096
+        ],
+        "conv_dtype": "torch.bfloat16",
+        "ssm": [
+          784,
+          16,
+          128,
+          128
+        ],
+        "ssm_dtype": "torch.float32",
+        "stride": [
+          589824,
+          4096,
+          1
+        ]
+      },
+      "role": "alias",
+      "site": "language_model.model.layers.0.linear_attn",
+      "witness": "4c02bf516af288ee0b8c610b95cb5162ba28a5c530488cbbac081391ac36548a"
+    },
+    "1": {
+      "dispatch": {
+        "core": {
+          "core": "vllm_ascend.attention.gdn.AscendGatedDeltaNetAttention._forward_core",
+          "layer": "vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn.QwenGatedDeltaNetAttention",
+          "patch": "vllm_ascend.patch.worker.patch_qwen3_5"
+        },
+        "kernel_width": 4,
+        "local": [
+          1024,
+          1024,
+          2048
+        ],
+        "native": {
+          "path": "/usr/local/python3.12.13/lib/python3.12/site-packages/fla_npu/libfla_npu_stable.so",
+          "sha256": "768f1218bdd97207926363eeb0ce2573e789f6aa4f62ddc806d72fb78d3fbf04"
+        },
+        "reader": "causal_conv1d_update",
+        "sources": {
+          "fla_npu.ops.ascendc": "34c118823f64c5d44126863636e1e22b951b81f3c9bcfbc0b591e6db4a89761d",
+          "fla_npu.ops.ascendc._stable": "b216b22ca2a646e8d7504457005b67d5b471c73b4bd9194c2699d6e25683bd7a",
+          "vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn": "ab382eb452adb1466f68d0e9e303f70b2b5248f77f3e73f211ea07e94dfd3c92",
+          "vllm.models.qwen4_exp.amd.model": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+          "vllm_ascend.attention.gdn": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+          "vllm_ascend.attention.gdn_attn_builder": "6fa5b6590ad4fe78142296756c2bdfe74b169a318aa909b87340e9c9bc9e7f56",
+          "vllm_ascend.patch.worker.patch_qwen3_5": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0"
+        }
+      },
+      "method": "Q4Alias",
+      "ownership": {
+        "columns": [
+          [
+            1024,
+            2048
+          ],
+          [
+            1024,
+            2048
+          ],
+          [
+            2048,
+            4096
+          ]
+        ],
+        "layout": "gdn_qkv_columns"
+      },
+      "reason": "ValueError SERVICE_READ_ONLY",
+      "replica": {
+        "conv": [
+          784,
+          3,
+          4096
+        ],
+        "conv_dtype": "torch.bfloat16",
+        "ssm": [
+          784,
+          16,
+          128,
+          128
+        ],
+        "ssm_dtype": "torch.float32",
+        "stride": [
+          589824,
+          4096,
+          1
+        ]
+      },
+      "role": "alias",
+      "site": "language_model.model.layers.0.linear_attn",
+      "witness": "f9711f598f2f0ec4bb91b1449ebae54a140762f681a48a6eef92ba3c0351b04b"
+    }
+  },
+  "injection": false,
+  "old_tool": "2d4b4b8b8f723b6df549c298e5228caa46d5566abd60034c119629a34bb064f2",
+  "original": "3e68d561f7b415fcae54117d476e2e851b2410b7bc16131e8aacef1f63e48976",
+  "permit_created": false,
+  "provider_selected": true,
+  "qualification_granted": false,
+  "read_only_sha256": "3c16616825d1f0bc8ad014a2ab38d4ea2ea0a63f1068fe458a0b2b11279c62cf",
+  "real_elf": false,
+  "reason": "admission_setup:ValueError:ALIAS_DISPATCH",
+  "reviewed_tool": "4b5fdb74b61ebc6c22773e0e05ad4d6788c578d7b829f656779971ce883f73ce",
+  "window": "qg11"
+}

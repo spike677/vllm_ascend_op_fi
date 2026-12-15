@@ -21,7 +21,14 @@ QSA_WHEEL='f7bcbe2ed9c78941a661cc0ac6de1d713cf11eee3871faffaa5d952e18369ffb'
 CONTRACT_WHEEL='284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb'
 ROLE_WHEEL='2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c'
 SWA_WHEEL='6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a'
-ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL)
+# The earlier dev1510 binding refused the patched upstream class before any grant.
+ALIAS_WHEEL='6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e'
+ALIAS_NAME='b3.row15.alias_write_loss'
+ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL)
+
+
+def load_targets(artifact):
+    return (ALIAS_NAME,) if artifact==ALIAS_WHEEL else ROLE_STRESS
 NORM_NAMES=frozenset(('b3.row18.norm_output','b3.row30.norm_variance_over','b3.row30.norm_variance_under'))
 CLIP='b3.row6.position_clip'
 TEXT_NAMES=NORM_NAMES|{'b3.row22.position_row_swap',CLIP}
@@ -51,6 +58,8 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
+    if build['sha256']==ALIAS_WHEEL:
+        return REVIEWED|TEXT_NAMES|{ALIAS_NAME}
     return REVIEWED|TEXT_NAMES if build['sha256'] in ROLE_BUILDS else REVIEWED
 
 
@@ -93,11 +102,49 @@ def reviewed_scope(build,profile):
         scopes[SWA_WHEEL,'v41',operation]=frozenset({CLIP})
     for operation in ('roles-load','roles-long-load'):
         scopes[SWA_WHEEL,'v41',operation]=frozenset(ROLE_STRESS)
+    for operation in ('roles','roles-measure','roles-load'):
+        scopes[ALIAS_WHEEL,'q4',operation]=frozenset({ALIAS_NAME})
     require(key in scopes,'NOT_THIS_EXPERIMENT')
     return scopes[key]
 
 
+# Independent commitment to the named provider files reviewed in both target
+# images. A file count does not bind the patch, model or callable identities.
+GDN_DIGEST='fb8defab0d8b40ea288733353695d67609d18e6ea2cab8efa268e4b0b8666a27'
+GDN_CORE=dict(layer='vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn.QwenGatedDeltaNetAttention',
+              patch='vllm_ascend.patch.worker.patch_qwen3_5',
+              core='vllm_ascend.attention.gdn.AscendGatedDeltaNetAttention._forward_core')
+
+
+def gdn_sources(files):
+    return digest(json.dumps(files,sort_keys=True,separators=(',',':')).encode())==GDN_DIGEST
+
+
+def alias_check(group,v41):
+    require(not v41 and set(group)=={'0','1'},'ALIAS_MODEL')
+    shared=group['0']
+    for rank,entry in group.items():
+        i=int(rank)
+        require(entry.get('role')=='alias' and entry['site']=='language_model.model.layers.0.linear_attn'
+                and entry['method']=='Q4Alias' and hex_id(entry['witness']),'ALIAS_SCOPE')
+        dispatch=entry['dispatch']
+        parts=dispatch['local']
+        require(dispatch==shared['dispatch'] and dispatch['reader']=='causal_conv1d_update'
+                and gdn_sources(dispatch['sources']) and dispatch.get('core')==GDN_CORE
+                and dispatch['native']['sha256']=='768f1218bdd97207926363eeb0ce2573e789f6aa4f62ddc806d72fb78d3fbf04'
+                and dispatch['kernel_width']==4 and len(parts)==3 and parts[0]==parts[1]
+                and min(parts)>0 and sum(parts)==4096,'ALIAS_DISPATCH')
+        obj=entry['replica']
+        require(obj==shared['replica'] and obj['conv'][1:]==[3,4096]
+                and obj['ssm'][1:]==[16,128,128] and obj['conv'][0]==obj['ssm'][0]>1
+                and obj['conv_dtype']=='torch.bfloat16' and obj['ssm_dtype']=='torch.float32'
+                and entry['ownership']==dict(layout='gdn_qkv_columns',
+                    columns=[[i*d,(i+1)*d] for d in parts]),'ALIAS_LOCAL_LAYOUT')
+
+
 def text_check(name,group,v41):
+    if name==ALIAS_NAME:
+        return alias_check(group,v41)
     norm=name in NORM_NAMES
     role='norm' if norm else 'rotary'
     if v41:

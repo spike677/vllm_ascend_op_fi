@@ -1,0 +1,147 @@
+{
+  "archive": "f2d25b9720750d7acba84142335e247e354cd3320267cca84d5f88687b1b9bed",
+  "build": {
+    "archive": "32fed8d0631e9a1b129bde4e84d85ff006e12e4b2829aa5b368528e1a0dce80c",
+    "clean_builds": 2,
+    "commit": "74baa3f4592ea693e6e8485018fa437664ce370c",
+    "dependencies": {
+      "denied": 798,
+      "edges": 1675,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 409
+    },
+    "qualification_granted": false,
+    "sha256": "912108cced6dbde30d8d4b985383640b1ff0ebe1e365e31481efd6ee51e72e18",
+    "verified_sources": 409,
+    "wheel": "demoncatpfi-0.5.0.dev2026121510-py3-none-any.whl"
+  },
+  "chat": {
+    "applicable": true,
+    "completion_tokens": 8
+  },
+  "check": {
+    "error": null,
+    "files": 5,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 48.79,
+    "sha256": "d08709e3290495db8b7f7d0fec044defebac94e9a755537ce7b1d992834e6830"
+  },
+  "cleanup_warning": true,
+  "device": {
+    "error": "SERVICE_PROBE_FAILED",
+    "files": 16,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FAILED",
+    "seconds": 652.96,
+    "sha256": "5434b3b280a3016a9b59fd584bfbd939575302e55ce5b7651ac85b7d8bb3e7e1"
+  },
+  "failure": "ValueError: NO_ELIGIBLE_TEXT_SITE",
+  "files": 28,
+  "guard_ended": true,
+  "inputs": "af571f44cccf20f57dc0290ea01821c8c59bb94851465b3d79d14a8ebb7de073",
+  "installed": {
+    "sha256": "c54ee3de50a2d2292a6c08b85a9bb82802ce7b5fe86bdaad05483c9c95dd2a1a",
+    "version": "0.5.0.dev2026121510"
+  },
+  "listener": {
+    "business_status": 404,
+    "measure": false,
+    "socket_only": true
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "native_preflight": {
+    "acl": "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/acl/__init__.py",
+    "launch": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "acceptance",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19729",
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--enable-prefix-caching",
+      "--async-scheduling",
+      "--enable-prompt-tokens-details",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--seed",
+      "42",
+      "--language-model-only",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "local_only": true,
+    "measure": false,
+    "middleware": [
+      "Middleware",
+      "ScalingMiddleware",
+      "CORSMiddleware",
+      "PrometheusInstrumentatorMiddleware"
+    ],
+    "plugin": true
+  },
+  "no_process_after": [
+    2,
+    5
+  ],
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 599.2667301889742,
+    "exit": 0,
+    "reason": "admission_setup:ValueError:NO_ELIGIBLE_TEXT_SITE",
+    "removed": true
+  },
+  "stops": 0,
+  "stream": {
+    "disconnect_after": 1,
+    "done": true,
+    "frames": 8,
+    "inflight": 0
+  },
+  "warmup": {
+    "choices": 8,
+    "duration": 146.0318506329786,
+    "sha256": "4c79a2b73d3d9b8434fbb43275ec6fe54c1591b41341ed718e3903ff2826fc17"
+  },
+  "window": {
+    "finished": 1797349038.8141086,
+    "free": 63564709888,
+    "free_after": 63545610240,
+    "started": 1797348385.8559706
+  }
+}

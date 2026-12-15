@@ -8,7 +8,7 @@ from service_audit20 import validate_archive
 from service_plain_review20 import compare
 from service_recovery20 import check_clean
 from service_review20 import OUTPUT
-from service_trial21 import ROLE_WHEEL, text_waves
+from service_trial21 import ROLE_WHEEL, ALIAS_WHEEL, text_waves
 from sequence_control22 import PHASES, WIDTHS
 
 
@@ -56,16 +56,24 @@ def validate_mix(batch, suffix):
 def review(current,plain):
     get,sample,run,reviewed,data,hashes=read_case(current)
     original,test,control,_,_,_=read_case(plain)
-    check(run['build']['sha256']==control['build']['sha256']==ROLE_WHEEL and
+    # The control runs without any plugin, Worker extension or installed product.
+    # compare() checks image, model, CLI (apart from plugin registration) and API.
+    artifact=run['build']['sha256']
+    alias=artifact==ALIAS_WHEEL
+    check(artifact in (ROLE_WHEEL,ALIAS_WHEEL) and control['build']['sha256']==ROLE_WHEEL and
           all(r['profile']=='q4-tp2' and r['hardware']=='Ascend910B4' and r['prefix']
               and r['capacity']==8 and r['async_scheduling'] for r in reviewed['profiles']),'ROLE_PROFILE')
     comparison=compare(plain,current)
     validate_archive(data,get,hashes,run)
-    check(run['validated']==reviewed['validated'] and len(run['validated'])==11,'REPLAY')
+    check(run['validated']==reviewed['validated'] and len(run['validated'])==(2 if alias else 11),'REPLAY')
+    if alias:
+        check(sorted((x['row'],x['mode']) for x in run['validated'])==[(15,'cfe'),(15,'dcat')],'ALIAS_COHORT')
     prompts=text_waves()[-1]
-    warm=validate_mix(prompts,original)
-    last=test('paired-long-warm')
-    warm['raw_sha256']=last['raw_sha256']
+    warm=None
+    if not alias:
+        warm=validate_mix(prompts,original)
+        last=test('paired-long-warm')
+        warm['raw_sha256']=last['raw_sha256']
     keys=sorted([k[7:-9] for k in data if k.startswith('device/attempt-') and k.endswith('/base.json')],
                 key=lambda k:get(k+'base')['started'])
     short=[]
@@ -92,7 +100,7 @@ def review(current,plain):
             check(all(get(k+phase)['prompts']==original('warm-up')['prompts'][:width]
                       for phase,width in zip(PHASES,WIDTHS,strict=True)),'OBSERVED_SHORT')
             short.append((a,b))
-    check((len(short),len(mixed))==(9,2),'COHORT')
+    check((len(short),len(mixed))==((2,0) if alias else (9,2)),'COHORT')
     def controls(prefix,n):
         return [(test(f'paired-{prefix}{i:02d}-base'),test(f'paired-{prefix}{i:02d}-restored')) for i in range(n)]
     old=[]
@@ -116,13 +124,13 @@ def review(current,plain):
                     old.append(ref(name[7:-5]))
     immediate=controls('',19)
     old.extend(x for pair in immediate for x in pair)
-    return dict(service=current,archive=run['archive'],artifact=ROLE_WHEEL,comparison=comparison,
+    return dict(service=current,archive=run['archive'],artifact=artifact,comparison=comparison,
                 original=plain,original_archive=control['archive'],prior_short_only=prior,
                 matched_by='prompt array + choice index + token ids + text. Last choice reports cached_tokens=0.',
                 warm_repeat_cached=warm,proofs=proofs,full_logits=False,qualification_granted=False,
                 short=pairs_report(short,paced,old),short_paced='plainq4',
                 short_immediate=summarize(immediate,[],immediate[0][0]),
-                mixed=pairs_report(mixed,controls('long-',6)))
+                mixed=pairs_report(mixed,controls('long-',6)) if mixed else None)
 
 
 if __name__=='__main__':
@@ -130,5 +138,7 @@ if __name__=='__main__':
     (OUTPUT/(out['service']+'-outputs.json')).write_bytes(pack(out))
     for name in ('short','mixed'):
         z=out[name]
+        if not z:
+            continue
         print(name,[(z[k]['pairs_changed'],z[k]['pair_count']) for k in ('observed','control')],
               [a['restored']['outside'] for a in z['queries']],z['repeated_unseen_after_clean'])
