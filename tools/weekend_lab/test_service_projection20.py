@@ -32,16 +32,31 @@ class Project(unittest.TestCase):
         for runner, adapter in ((V2,SqueezeV2),(V1,SqueezeV1)):
             for name, spec in PROJECTIONS.items():
                 with self.subTest(runtime=runner.__module__, name=name):
-                    r = runner()
+                    qsa = adapter is SqueezeV2 and spec.mode == 'previous'
+                    if qsa:
+                        from test_qsa_input21 import Model, row, patch
+                        r = Model()
+                        def inspect_readers(*unused):
+                            return row.Readers(r.layer,r.proj,r.side,r.api,r.api.use_qsa_hotpath,
+                                               r.hot,True,next(iter(row.PATHS)))
+                    else:
+                        r = runner()
                     target = r.proj if adapter is SqueezeV2 else r.layer
                     active = Binding(r,target,adapter,r.ops,measure=True)
                     batch = Obj(num_scheduled_tokens={'a':2,'b':2}, total_num_scheduled_tokens=4,
                                 scheduled_spec_decode_tokens={})
                     stamp = dict(service='cpu',generation=1,owner='test',action='enable')
                     active.step('drained',stamp,name)
-                    active.step('applied',stamp,name)
-                    for _ in range(3):
-                        r.execute_model(batch)
+                    if qsa:
+                        with patch.object(row,'inspect_readers',inspect_readers), patch.object(row,'_stream',return_value=7):
+                            active.step('applied',stamp,name)
+                            for _ in range(3):
+                                r.execute_model(r.inputs)
+                        self.assertEqual(active.snapshot()['readers_verified']['index_after_restore'],3)
+                    else:
+                        active.step('applied',stamp,name)
+                        for _ in range(3):
+                            r.execute_model(batch)
                     item = active.snapshot()
                     self.assertFalse(item['first_failure'], item)
                     self.assertTrue(any(x['detail']['metrics'] for x in item['examples'].values()))
@@ -50,7 +65,7 @@ class Project(unittest.TestCase):
                     stamp['action'] = 'disable'
                     closed = active.step('applied',stamp,name)
                     self.assertTrue(closed['idle_audit'])
-                    self.assertEqual(r.calls,3)
+                    self.assertEqual(r.calls,6 if qsa else 3)
 
     def test_failed_attach_restores_parameters(self):
         r = V2()

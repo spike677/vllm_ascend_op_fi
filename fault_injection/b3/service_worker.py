@@ -115,7 +115,11 @@ class Binding:
         if stage == 'applied' and enable:
             require(self.live is None and key[2] > self.generation, 'D032_STALE')
             self.generation, self.key = key[2], key
-            self.live = self.adapter(self.runner, self.target, self.ops, RECIPES[name], measure=self.measure)
+            factory = self.adapter
+            if factory is SqueezeV2 and RECIPES[name].mode == 'previous':
+                from .service_qsa_input import QsaInputSwap
+                factory = QsaInputSwap
+            self.live = factory(self.runner, self.target, self.ops, RECIPES[name], measure=self.measure)
             if self.live.spec.mode in ('weight','weight_scale'):
                 # Register undo before the first write. Rollback uses this same path.
                 self.live.persistent = PersistentOperands(self.target, self.live.spec.mode)
@@ -140,7 +144,7 @@ class Binding:
         return dict(final=final, **self.audit())
 
 
-def trial_checks(runner, profile, name, target, adapter, identity):
+def trial_checks(runner, profile, name, target, adapter, identity, selection):
     config = deployment(runner)
     require(identity['runtime'] == config, 'SERVICE_CONFIG_DRIFT')
     require(identify(runner) is profile.model and profile.tp in (None, config['tp_size'])
@@ -161,8 +165,11 @@ def trial_checks(runner, profile, name, target, adapter, identity):
             require(fp32.dtype == torch.float32 and fp32.device == target.weight_scale.device
                     and torch.equal(fp32, target.weight_scale.float()), 'QMM_SCALE_FP32')
     if spec.mode == 'previous' and profile.model is Q4:
-        layer = runner.model.get_submodule(SITE.rsplit('.',1)[0])
-        require(not getattr(layer, 'use_qsa_hotpath', False), 'SERVICE_SHARED_READER_UNPROVEN')
+        from .environment import fingerprint as digest
+        from .service_qsa_input import inspect_readers
+        plan = inspect_readers(runner, target)
+        selection['dispatch'] = plan.describe()
+        selection['witness'] = digest(dict(location=selection['witness'], dispatch=selection['dispatch']))
 
 
 def candidate(runner, identity):
@@ -189,8 +196,8 @@ def resolve_sites(runner, profile, names, identity, boots):
                 chosen = candidate(runner, identity)
             facts, target, adapter = chosen
             item.update(facts)
-            trial_checks(runner, profile, name, target, adapter, identity)
-            item['permit'] = permit(name, facts['witness'], identity['rank'], identity['tp'], boots)
+            trial_checks(runner, profile, name, target, adapter, identity, item)
+            item['permit'] = permit(name, item['witness'], identity['rank'], identity['tp'], boots)
         except Exception as exc:
             item['reason'] = type(exc).__name__ + ' ' + str(exc)[:220]
         sites[name] = item
@@ -269,7 +276,7 @@ class ServiceExtension:
                     facts, module, adapter = candidate(runner, identity)
                     site = facts['site']
                     require(site == data['site'], 'SERVICE_TARGET_DRIFT')
-                    trial_checks(runner, profile, name, module, adapter, identity)
+                    trial_checks(runner, profile, name, module, adapter, identity, facts)
                     approval = permit(name, facts['witness'], rank, group, data['boots'])
                     require(approval == data['permit'], 'SERVICE_TRIAL_DRIFT')
                 if stage == 'drained' and stamp['action'] == 'enable':

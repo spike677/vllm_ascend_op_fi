@@ -1,0 +1,277 @@
+"""The Qwen4 projection-input swap has a second, potentially aliased reader."""
+from collections import Counter
+from dataclasses import dataclass
+import hashlib
+from pathlib import Path
+import sys
+import threading
+
+import torch
+
+from .quant import same
+from .quant_squeeze_join import local_spans
+from .quant_squeeze_v2 import SqueezeV2, require
+from .service_profiles import Q4
+
+OWNER = Q4.path.format(layer=Q4.layer).rsplit('.', 1)[0]
+QSA = 'vllm_ascend.models.qwen4_exp.qsa'
+PATHS = {
+    '41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f': 'direct_apply',
+    '7a442219c595c78d552626403cfa562022c88043d96d4d883a49116d0719476e': 'module_call',
+}
+SOURCES = {
+    'vllm_ascend.models.qwen4_exp.capabilities': '6f1130d47747a4db8909a955fdbcf1d4ac586e7b0f5709c426a7b5b35ece434d',
+    'vllm_ascend.models.qwen4_exp.qsa_projection_quant': 'e80d2bc244c301249a833d18444afa7ac215dbef72340b8a5378a49137eb4622',
+    'vllm_ascend.device.hardware_profile': '9be7cc39920838a438ffc06535462a047ca9fcad2c01fc7de928069210721125',
+    'vllm_ascend.quantization.methods.w8a8.w8a8_dynamic': 'a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01',
+    'vllm_ascend.quantization.method_adapters': 'ef51d0f5a15b59017ab802a0b3c2a77b79cc70490a4ff21ce341960947e74c42',
+    'vllm.models.qwen4_exp.amd.qsa': 'e370279369fdcda929ccd92b0b5bc88d463e1790f52c17b3e2b0437221939389',
+}
+
+
+def _digest(module):
+    path = getattr(module, '__file__', None)
+    require(path and Path(path).is_file(), 'QSA_SOURCE_MISSING')
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _storage(x):
+    return x.device, x.untyped_storage().data_ptr()
+
+
+def _separate(layer, target):
+    require(getattr(layer, 'fuse_indexer_projection', None) is not None and
+            type(layer.fuse_indexer_projection) is bool, 'QSA_FUSION_UNKNOWN')
+    require(not layer.fuse_indexer_projection, 'QSA_FUSED_INDEX_SLICE_UNPROVEN')
+    side = getattr(getattr(layer, 'indexer', None), 'index_qk_proj', None)
+    require(layer.qkv_proj is target and side is not None and side is not target
+            and target.quant_method is not side.quant_method, 'QSA_READER_UNKNOWN')
+    require(_storage(target.weight) != _storage(side.weight), 'QSA_READER_ALIAS')
+    return side
+
+
+@dataclass(frozen=True)
+class Readers:
+    owner: object
+    main: object
+    index: object
+    qsa: object
+    capability: object
+    hot: bool
+    reusable: bool
+    source: str
+
+    def describe(self):
+        return dict(adapter='qsa-input.1', qsa=self.source, branch=PATHS[self.source], hot=self.hot,
+                    shared_eligible=self.reusable, fused=False, index=OWNER+'.indexer.index_qk_proj')
+
+    def current(self):
+        require(_separate(self.owner, self.main) is self.index and
+                self.qsa.use_qsa_hotpath is self.capability and self.capability() is self.hot
+                and self.qsa.can_reuse_qsa_dynamic_quant(self.main, self.index) is self.reusable,
+                'QSA_DISPATCH_CHANGED')
+
+
+def inspect_readers(runner, target):
+    """Inspect actual loaded owners at resolve and both admission fences. No device writes."""
+    owner = runner.model.get_submodule(OWNER)
+    side = _separate(owner, target)
+    qsa = sys.modules.get(QSA)
+    source = _digest(qsa)
+    require(source in PATHS, 'QSA_SOURCE_UNREVIEWED')
+    for name, expected in SOURCES.items():
+        require(_digest(sys.modules.get(name)) == expected, 'QSA_DEPENDENCY_CHANGED:'+name)
+    cap, prep, hw, quant, methods, upstream = (sys.modules[k] for k in SOURCES)
+    require(type(owner) is qsa.AscendQwen4ExpQSAAttention and
+            owner.forward.__func__ is qsa.AscendQwen4ExpQSAAttention.forward and
+            owner.forward.__func__.__globals__ is vars(qsa) and
+            type(owner.indexer) is qsa.AscendQSAIndexer and qsa.upstream_qsa is upstream
+            and qsa.can_reuse_qsa_dynamic_quant is prep.can_reuse_qsa_dynamic_quant
+            and qsa.prepare_qsa_dynamic_quant is prep.prepare_qsa_dynamic_quant
+            and qsa.can_share_qsa_quant_input is prep.can_share_qsa_quant_input, 'QSA_BINDING')
+    for obj in (target, side):
+        method = obj.quant_method
+        scheme = method.quant_method
+        require(type(method) is methods.AscendLinearMethod and
+                method.apply.__func__ is methods.AscendLinearMethod.apply and
+                type(scheme) is quant.AscendW8A8DynamicLinearMethod and
+                scheme.apply.__func__ is quant.AscendW8A8DynamicLinearMethod.apply and
+                scheme.act_quant_type == torch.int8, 'QSA_METHOD')
+    fn = getattr(qsa, 'use_qsa_hotpath', None)
+    require(callable(fn) and fn is cap.use_qsa_hotpath and
+            cap.get_current_hardware_profile is hw.get_current_hardware_profile, 'QSA_HARDWARE_UNKNOWN')
+    hot = fn()
+    require(type(hot) is bool and
+            hw.get_current_hardware_profile().supports(hw.HardwareCapability.QWEN4EXP_QSA_HOTPATH) is hot,
+            'QSA_HARDWARE_UNKNOWN')
+    eligible = prep.can_reuse_qsa_dynamic_quant(target, side)
+    require(type(eligible) is bool, 'QSA_SHARE_UNKNOWN')
+    return Readers(owner, target, side, qsa, fn, hot, eligible)
+
+
+def _stream():
+    return torch.npu.current_stream().npu_stream
+
+
+def checked_prefix(view, whole):
+    return (isinstance(view, torch.Tensor) and view.ndim > 0 and 0 < len(view) <= len(whole)
+            and same(view, whole[:len(view)]))
+
+class QsaInputSwap(SqueezeV2):
+    """The main QMM may borrow the original rows only on the verified caller stream."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.plan = inspect_readers(self.runner, self.module)
+        self.events = Counter()
+        self.transaction = None
+        self.scope = None
+        self.storage_uncertain = False
+
+    def attach(self):
+        super().attach()
+        try:
+            self._bind(self.plan.owner, 'forward', self.layer)
+            self._bind(self.plan.main.quant_method, 'apply', self.projection)
+            self._bind(self.plan.index.quant_method, 'apply', self.projection)
+        except Exception:
+            self.detach()
+            raise
+
+    def _reject(self, exc):
+        self.first_failure = self.first_failure or (str(exc)[:144] if str(exc).startswith('QSA_')
+                                                    else type(exc).__name__)
+        self.rejected += 1
+
+    def layer(self, base, *args, **kw):
+        if self.thread != threading.get_ident() or self.frame is None:
+            return base(*args, **kw)
+        if self.transaction is not None or self.first_failure:
+            if self.transaction is not None:
+                self._reject(ValueError('QSA_NESTED'))
+            return base(*args, **kw)
+        try:
+            self.plan.current()
+            require(all(getattr(o,k) is h for o,k,h,_,_ in self.pins), 'QSA_PIN_CHANGED')
+            self.transaction = dict(stream=_stream(), reads=0, main_done=False)
+        except Exception as exc:
+            self._reject(exc)
+            return base(*args, **kw)
+        try:
+            result = base(*args, **kw)
+            t = self.transaction
+            if t.get('shared') and t['main_done'] and t['reads'] != 1:
+                self._reject(ValueError('QSA_SHARED_READER_MISSING'))
+            return result
+        finally:
+            self.transaction = self.pending = self.scope = None
+
+    def projection(self, base, *args, **kw):
+        if self.thread != threading.get_ident() or self.transaction is None:
+            return base(*args, **kw)
+        t = self.transaction
+        target = args[0] if args else kw.get('layer')
+        value = args[1] if len(args)>1 else kw.get('x')
+        try:
+            require(self.scope is None and not self.first_failure and t['stream']==_stream(),
+                    'QSA_PROJECTION_ORDER')
+            require(target is self.plan.main or target is self.plan.index, 'QSA_FOREIGN_PROJECTION')
+            self.scope = (target, value)
+        except Exception as exc:
+            self._reject(exc)
+            return base(*args, **kw)
+        try:
+            return base(*args, **kw)
+        finally:
+            self.scope = None
+
+    def dq(self, base, x, *args, **kw):
+        out = super().dq(base, x, *args, **kw)
+        if self.thread == threading.get_ident() and self.transaction is not None and self.pending:
+            try:
+                self.transaction['producer'] = _stream()
+            except Exception as exc:
+                self._reject(exc)
+        return out
+
+    def _paired(self, base, args, kwargs):
+        try:
+            return self._guarded_pair(base, args, kwargs)
+        except Exception as exc:
+            # The parent has the no-replay boundary. Preserve the concrete refusal.
+            if str(exc).startswith('QSA_'):
+                self.first_failure = self.first_failure or str(exc)[:144]
+            raise
+
+    def _guarded_pair(self, base, args, kwargs):
+        t = self.transaction
+        require(t is not None and self.scope and self.scope[0] is self.module and not self.first_failure
+                and not t['main_done'] and self.pending is not None, 'QSA_MAIN_UNBOUND')
+        require(t.get('producer') == t['stream'] == _stream(), 'QSA_STREAM_CHANGED')
+        source, (codes, scales) = self.pending
+        value = self.scope[1]
+        shared = isinstance(value, self.plan.qsa.PreparedLinearInput)
+        if shared:
+            require(self.plan.reusable and same(value.quantized, codes) and same(value.scale, scales),
+                    'QSA_PACKET_ALIAS')
+        else:
+            require(same(value, source), 'QSA_UNKNOWN_INPUT')
+        require(len({_storage(x) for x in (source, codes, scales, self.weight, self.plan.index.weight)})==5
+                and codes.is_contiguous() and codes.storage_offset()==0, 'QSA_SHARED_STORAGE')
+        spans = local_spans(*self.frame, source.shape[0])
+        saved = [(r.stop-1, codes[r.stop-1].clone()) for r in spans if r.stop-r.start >= 2]
+        before_hits = self.stats.counts['hits']
+        t.update(shared=shared,codes=codes,scales=scales,saved=saved)
+        try:
+            result = super()._paired(base, args, kwargs)
+        finally:
+            try:
+                require(t['stream']==_stream() and all(torch.equal(codes[i], v) for i,v in saved),
+                        'QSA_ORIGINAL_ROW_NOT_RESTORED')
+            except Exception:
+                self.storage_uncertain = True
+                raise
+        t['main_done'] = True
+        self.events['shared' if shared else 'independent'] += 1
+        self.events['restore_checks'] += len(saved)
+        if self.stats.counts['hits'] > before_hits:
+            self.events['restored_rows'] += len(saved)
+        return result
+
+    def qmm(self, base, *args, **kwargs):
+        t = self.transaction
+        w = args[1] if len(args)>1 else kwargs.get('x2')
+        if t is not None and t['main_done'] and self.thread == threading.get_ident():
+            x = args[0] if args else kwargs.get('x1')
+            try:
+                if same(w,self.plan.index.weight):
+                    require(self.scope and self.scope[0] is self.plan.index and t['stream']==_stream()
+                            and not t['reads'], 'QSA_INDEX_ORDER')
+                    if t['shared']:
+                        scale = kwargs.get('pertoken_scale')
+                        require(checked_prefix(x, t['codes']) and checked_prefix(scale,t['scales'])
+                                and len(scale)==len(x) and all(torch.equal(x[i],v)
+                                for i,v in t['saved'] if i<len(x)), 'QSA_INDEX_SAW_CHANGED_PACKET')
+                    else:
+                        require(_storage(x)!=_storage(t['codes']), 'QSA_UNEXPECTED_REUSE')
+                elif isinstance(x,torch.Tensor) and _storage(x)==_storage(t['codes']):
+                    raise ValueError('QSA_UNEXPECTED_READER')
+            except Exception as exc:
+                self._reject(exc)
+                return base(*args,**kwargs)
+            if not same(w,self.plan.index.weight):
+                return super().qmm(base,*args,**kwargs)
+            # The real call must never be retried, including on an operator error.
+            result = base(*args,**kwargs)
+            t['reads'] += 1
+            self.events['index_after_restore' if t['shared'] else 'index_independent'] += 1
+            return result
+        return super().qmm(base,*args,**kwargs)
+
+    def detach(self):
+        require(self.transaction is None and not self.storage_uncertain, 'QSA_RECOVERY_REQUIRED')
+        super().detach()
+
+    def report(self):
+        return dict(super().report(), dispatch=self.plan.describe(), readers_verified=dict(self.events),
+                    recovery_required=self.storage_uncertain)
