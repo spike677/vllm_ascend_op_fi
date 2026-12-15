@@ -2,7 +2,7 @@
 
 写入与消费 | 原机理一致 | 部分机理一致 | 效果代理 | 证据不足 | 短回答变化 | 恢复通过 | 已发黄区包可执行 | 开发未结案
 ---|---|---|---|---|---|---|---|---
-29 | 15 | 11 | 2 | 13 | 10 | 29 | 0 | 2
+29 | 14 | 12 | 2 | 13 | 10 | 29 | 28 | 3
 
 机理按原库约束中的对象、时点、消费者与破坏关系审查。四档合计 41 行，未独立注入项也归入证据不足。部署范围、效果与恢复另计。历史环境、版本和完整根因同时复现的记录为 0。
 
@@ -22,7 +22,7 @@
 |7|未合并的专家贡献丢失与 MLP 输出行丢失|已验证|部分机理一致|A2 真实权重 TP2|内部偏差，短回答改变|通过|
 |8|有效激活行被 padding/零行替换|未验证|证据不足|无独立注入回执|无独立效果结论|无独立结论|
 |9|重量化饱和|已验证|原机理一致|A2 真实权重 TP2|内部偏差，短回答变化未证实|通过|
-|10|批共享 scale 导致分辨率拥挤|已验证|原机理一致|A2 真实权重 TP2 B8|内部偏差，短回答变化未证实|通过|
+|10|离群值撑大尺度，挤压正常值的量化分辨率。单请求也可发生|已验证|部分机理一致|A2 真实权重 TP2 B8|内部偏差，短回答变化未证实|通过|
 |11|激活重量化错误|已验证|原机理一致|A2 真实权重 TP2|内部偏差，短回答改变|通过|
 |12|错误量化造成词表映射坍塌|已验证|部分机理一致|A2 真实权重 TP2|内部偏差，短回答改变|通过|
 |13|router 量化噪声改变路由|已验证|原机理一致|A2 真实权重 TP2|内部偏差，短回答变化未证实，专家 ID 改变|通过|
@@ -47,7 +47,7 @@
 |32|卷积输入/计算精度错误|已验证|部分机理一致|A2 真实权重 TP2 图片|内部偏差，短回答改变|通过|
 |33|paged decode 累加故障|未验证|证据不足|无独立注入回执|无独立效果结论|无独立结论|
 |34|指定形状的矩乘加法融合精度分歧|未验证|证据不足|无独立注入回执|无独立效果结论|无独立结论|
-|35|分母重放相关的错误输出|不适用|证据不足|无独立注入回执|无独立效果结论|无独立结论|
+|35|注意力输入形状改变 tiling 和并行粒度，影响浮点累加顺序|未验证|证据不足|无独立注入回执|无独立效果结论|无独立结论|
 |36|BIOS 配置问题|不适用|证据不足|无独立注入回执|无独立效果结论|无独立结论|
 |37|量化舍入偏差|已验证|原机理一致|A2 真实权重 TP2|内部偏差，短回答变化未证实，相同尺度下整数改变|通过|
 |38|TP 通信量化误差|已验证|原机理一致|A2 真实权重 TP2|内部偏差，短回答变化未证实|通过|
@@ -68,7 +68,7 @@
 |7|第 3 层已合并 MLP 的 prefill 输出清零|进入第 4 层残差前|attn_hyper_connection.combine_and_mix|丢失 MLP 贡献，未在 dispatch 处丢弃单专家的超容量行|[双 rank](dcat-blue-1214-q4-qplus-r1-review.json)|
 |8|无独立改写|未执行|未证实|PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引|—|
 |9|缩小激活量化尺度，重编码并钳位 INT8|动态量化后，QMM 前|同一 qkv_proj 的 npu_quant_matmul|饱和由干预尺度触发，未证明原校准集导致的离群分布|[双 rank](dcat-blue-1214-q4-qfollow-r3-review.json)|
-|10|同一调度批的激活共用绝对最大值尺度|按真实子批在量化与 QMM 间更换码值和尺度|qkv_proj 的 QMM 读取成对操作数|两 rank 对齐真实八请求，按请求核对分辨率损失，未假定每次都合八题|[双 rank](dcat-blue-1214-q4-qbatch-r2-review.json)|
+|10|同一调度批的激活共用 absmax/7 尺度，有效整数范围 [-7,7]|按真实子批在量化与 QMM 间更换码值和尺度|qkv_proj 的 QMM 读取成对操作数|证实 B8 共享和分辨率损失的组合，未分离共享与有效位宽缩小，未单独证明离群来源|[双 rank](dcat-blue-1214-q4-qbatch-r2-review.json)|
 |11|激活码值在原尺度下放大重编码并钳位|动态量化结果交付前|配对的 npu_quant_matmul|对齐错误重量化的整数分支|[双 rank](dcat-blue-1214-q4-qfollow-r2-review.json)|
 |12|首个基线 token 对应的 lm_head 本地权重行清零|词表投影前，仅归属 rank 改写|本地词表投影及 logits|补录原文要求错误量化造成映射重叠，单行清零未证明跨词碰撞|[双 rank](dcat-blue-1214-q4-qfollow-r2-review.json)|
 |13|非哈希 MoE 的实际路由分数降精度|专家选择前，跟踪选择 ID、权重与输出|AscendFusedMoEMethod.apply|同输入对照证实专家 ID 和 MoE 输出变化|[双 rank](dcat-blue-1214-q4-qfollow-r2-review.json)|
@@ -85,7 +85,7 @@
 |24|无独立改写|未执行|未证实|已观察 _categorical_sample_main。未调用指数噪声除法，阈值扰动尚无独立闭环|—|
 |25|无独立改写|未执行|未证实|负责人决定不支持独立 HCCL 故障工具|—|
 |26|GBSA 显式 out 重定向至残差副本，再镜像投影结果|第 3 层解码 GBSA 写入至残差合并之间|mlp_hyper_connection.combine_and_mix|实测错误目的区及合并读取，历史 FIA 内部越界未知|[双 rank](dcat-blue-1214-q4-qplus-r1-review.json)|
-|27|无独立改写|未执行|未证实|引用第 15 行，不重复计数|—|
+|27|无独立改写|未执行|未证实|按 D032 引用第 15 行别名断开，不重复计数|—|
 |28|首个因果行分子固定，重复一次有效键的分母贡献|重算归一化结果后替换，门控前|注意力门控读取重放结果|局部公式相符，未改变融合内核的原始归约状态|[双 rank](dcat-blue-1214-q4-qspec-r1-review.json)|
 |29|无独立改写|未执行|未证实|蓝区实测硬件为 A2，目标专有分支不适用|—|
 |30|用 64 倍二阶矩、原 epsilon 和权重重算 RMSNorm|重新取倒数平方根前改分母，返回旋转前写回|rotary_emb|符合归一化分母偏差，仅浮点前向，未复刻训练 INT 溢出|[双 rank](dcat-blue-1214-q4-qfollow-r3-review.json)|
@@ -93,13 +93,61 @@
 |32|仅视觉输入按 E4M3 路径舍入|patch 卷积读取前|真实 Conv3d 与后继加法|输入精度分支有证据，未证实完整 FP8 计算或累加路径|[双 rank](dcat-blue-1214-q4-qvision-r1-review.json)|
 |33|无独立改写|未执行|未证实|当前 BF16 稀疏 GBSA 与旧 FP16 内核 ABI 不同，接口没有分区累加控制|—|
 |34|无独立改写|未执行|未证实|缺少 MatmulAtomicAddUbFusion 的原形状和在线编译对照|—|
-|35|无独立改写|未执行|未证实|引用第 28 行，不重复计数|—|
+|35|无独立改写|未执行|未证实|第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序|—|
 |36|无独立改写|未执行|未证实|按部署记录核对 BIOS，不修改硬件设置|—|
 |37|固定输入与原 scale，对最近舍入匹配项改用 floor|局部量化后交给 QMM 前|同一激活、尺度的 QMM|D032 允许 floor。负数 floor 向负无穷取整，不能当作向零 trunc，未匹配项保持|[双 rank](dcat-blue-1214-q4-qround-r1-review.json)|
 |38|BF16 私有发送缓冲按 absMax/127 往返 INT8|Native HcclAllReduce 传入前|真实 HcclAllReduce 读取反量化缓冲|符合 quantBits=8 发送端算法，未主张链路传输 INT8|[双 rank](dcat-blue-1214-q4-qhccl-r1-review.json)|
 |39|词表投影 K 维从 2048 截成 32|局部结果聚合前|tp.all_gather|少算乘积，未证明累加器范围受限|[双 rank](dcat-blue-1214-q4-qfollow-r2-review.json)|
 |40|同请求同块末两槽交换|预填充 KV 写入时|GBSA 的有效槽读取|实际错槽成立，样本在当前预填充内回读，未单独证明后续 decode 持续污染|[双 rank](dcat-blue-1214-q4-qfollow-r3-review.json)|
 |41|V 末列置零|实际 KV 更新与 GBSA 读取之间|GBSA|输入替换、K 末列和 V 末列三个定义冲突，保留实测事实|[双 rank](dcat-blue-1214-q4-qfollow-r3-review.json)|
+
+## 验证包实跑
+
+本次包内驱动在蓝区 A2 执行。上表汇总历次已核对证据，下表单列本包本次请求。未标为入包的行只发现。黄区三个组合尚无现场回执。
+
+|行|验证包|配置|蓝区选点|执行路线|生成 token 变化|清理后 token 恢复|本轮回执|
+|---|---|---|---|---|---|---|---|
+|1|仅发现，未入包|—|—|—|—|—|—|
+|2|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.self_attn.qkv_proj|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|3|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.mlp.shared_expert.act_fn|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|4|仅发现，未入包|—|—|—|—|—|—|
+|5|仅发现，未入包|—|—|—|—|—|—|
+|6|yellow-kit-q4-r1 暂定|text18|language_model.model.layers.3.self_attn.rotary_emb|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|7|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.mlp|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|8|仅发现，未入包|—|—|—|—|—|—|
+|9|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.self_attn.qkv_proj|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|10|yellow-kit-q4-r1 可执行|qbatch-r2|language_model.model.layers.3.self_attn.qkv_proj|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18c-r1-review.json)|
+|11|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.self_attn.qkv_proj|L0_NORMAL|有|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|12|yellow-kit-q4-r1 可执行|text18|language_model.lm_head|L0_NORMAL|有|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|13|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.0.mlp.experts|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|14|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.self_attn|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|15|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.0.linear_attn|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|16|yellow-kit-q4-r1 暂定|qvision-r1|visual.patch_embed.proj|L0_NORMAL|有|与首条一致|[回执](review18/q4-field18d-r1-review.json)|
+|17|yellow-kit-q4-r1 暂定|qvision-r1|visual.patch_embed.proj|L0_NORMAL|有|与首条一致|[回执](review18/q4-field18d-r1-review.json)|
+|18|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.self_attn.q_norm|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|19|yellow-kit-q4-r1 暂定|text18|language_model.lm_head|L0_NORMAL|有|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|20|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.self_attn.qkv_proj|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|21|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.self_attn.qkv_proj|L0_NORMAL|有|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|22|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.self_attn.rotary_emb|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|23|yellow-kit-q4-r1 暂定|text18|language_model.lm_head|L0_NORMAL|有|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|24|仅发现，未入包|—|—|—|—|—|—|
+|25|仅发现，未入包|—|—|—|—|—|—|
+|26|yellow-kit-q4-r1 暂定|text18|language_model.model.layers.3|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|27|仅发现，未入包|—|—|—|—|—|—|
+|28|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.self_attn|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|29|仅发现，未入包|—|—|—|—|—|—|
+|30|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.self_attn.q_norm|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|31|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.self_attn.qkv_proj|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|32|yellow-kit-q4-r1 可执行|qvision-r1|visual.patch_embed.proj|L0_NORMAL|有|与其他正常对照一致|[回执](review18/q4-field18d-r1-review.json)|
+|33|仅发现，未入包|—|—|—|—|—|—|
+|34|仅发现，未入包|—|—|—|—|—|—|
+|35|仅发现，未入包|—|—|—|—|—|—|
+|36|仅发现，未入包|—|—|—|—|—|—|
+|37|yellow-kit-q4-r1 暂定|text18|language_model.model.layers.3.self_attn.qkv_proj|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|38|yellow-kit-q4-r1 可执行|qhccl-r1|@tp.all_reduce/HcclAllReduce|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18e-r1-review.json)|
+|39|yellow-kit-q4-r1 暂定|text18|language_model.lm_head|L0_NORMAL|有|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|40|yellow-kit-q4-r1 可执行|text18|language_model.model.layers.3.self_attn|L0_NORMAL|无|与首条一致|[回执](review18/q4-field18b-r2-review.json)|
+|41|仅发现，未入包|—|—|—|—|—|—|
 
 ## 开发与现场状态
 
@@ -141,7 +189,7 @@
 |32|相同输入和权重，卷积及位置加法结果变化|现场核验视觉塔|无现场回执|
 |33|每 rank 9 次解码，1→2、4→5、18→19 页，LSE 长度 0|核对 torch_npu 参数和 CANN 公开内核的 tiling、分区与归并。缺内核证明时保持未结案|无现场回执|
 |34|实际记录 QMM、GEMM 和无偏置 linear|原形状、相同输入、在线编译和二进制构建对比|无现场回执|
-|35|尚无闭环证据|引用第 28 行分母路径的验证结果|无现场回执|
+|35|缺同一有效输入的分块对照|固定同一注意力输入与有效序列，分开检查 4096 与 91 的分块、tiling 和累加顺序|无现场回执|
 |36|配置审查|按部署记录核对 BIOS，不修改硬件设置|无现场回执|
 |37|真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动|现场核对量化方法、尺度和实际读取|无现场回执|
 |38|HcclAllReduce 私有发送缓冲与 INT8 参考逐位一致，真实通信完成|黄区实际组和库身份核验|无现场回执|

@@ -2,7 +2,7 @@
 
 写入与消费 | 原机理一致 | 部分机理一致 | 效果代理 | 证据不足 | 小样首 token 变化 | 恢复通过 | 已发黄区包可执行 | 开发未结案
 ---|---|---|---|---|---|---|---|---
-26 | 11 | 11 | 3 | 16 | 3 | 26 | 15 | 9
+26 | 11 | 11 | 3 | 16 | 3 | 26 | 25 | 10
 
 机理按原库约束中的对象、时点、消费者与破坏关系审查。四档合计 41 行，未独立注入项也归入证据不足。部署范围、效果与恢复另计。历史环境、版本和完整根因同时复现的记录为 0。
 
@@ -22,7 +22,7 @@
 |7|未合并的专家贡献丢失与 MLP 输出行丢失|已验证|部分机理一致|A2 量化小样 TP2/EP2|内部偏差，首 token 未变，未评完整回答|通过|
 |8|有效激活行被 padding/零行替换|未验证|证据不足|无独立注入回执|无独立效果结论|无独立结论|
 |9|重量化饱和|已验证|原机理一致|A2 量化小样 TP2/EP2|内部偏差，首 token 未变，未评完整回答|通过|
-|10|批共享 scale 导致分辨率拥挤|已验证|效果代理|A2 量化小样 TP2/EP2|内部偏差，首 token 未变，未评完整回答|通过|
+|10|离群值撑大尺度，挤压正常值的量化分辨率。单请求也可发生|已验证|效果代理|A2 量化小样 TP2/EP2|内部偏差，首 token 未变，未评完整回答|通过|
 |11|激活重量化错误|已验证|原机理一致|A2 量化小样 TP2/EP2|内部偏差，首 token 未变，未评完整回答|通过|
 |12|错误量化造成词表映射坍塌|已验证|部分机理一致|A2 量化小样 TP2/EP2|内部偏差，首 token 未变，未评完整回答|通过|
 |13|router 量化噪声改变路由|已验证|原机理一致|A2 量化小样 TP2/EP2|内部偏差，首 token 未变，未评完整回答，专家 ID 改变|通过|
@@ -47,7 +47,7 @@
 |32|卷积输入/计算精度错误|未验证|证据不足|无独立注入回执|无独立效果结论|无独立结论|
 |33|paged decode 累加故障|未验证|证据不足|无独立注入回执|无独立效果结论|无独立结论|
 |34|指定形状的矩乘加法融合精度分歧|未验证|证据不足|无独立注入回执|无独立效果结论|无独立结论|
-|35|分母重放相关的错误输出|不适用|证据不足|无独立注入回执|无独立效果结论|无独立结论|
+|35|注意力输入形状改变 tiling 和并行粒度，影响浮点累加顺序|未验证|证据不足|无独立注入回执|无独立效果结论|无独立结论|
 |36|BIOS 配置问题|不适用|证据不足|无独立注入回执|无独立效果结论|无独立结论|
 |37|量化舍入偏差|已验证|原机理一致|A2 量化小样 TP2/EP2|内部偏差，首 token 未变，未评完整回答，相同尺度下整数改变|通过|
 |38|TP 通信量化误差|已验证|部分机理一致|A2 量化小样 TP2/EP2|内部偏差，首 token 未变，未评完整回答|通过|
@@ -68,7 +68,7 @@
 |7|第 0 层 MLP 输出清零|合并后的输出进入超连接前|npu_hc_post|整块贡献丢失，缺单专家部分有效行容量证据|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
 |8|无独立改写|未执行|未证实|PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引|—|
 |9|激活 scale 除以 256 并按 INT8 饱和重编码|动态量化与矩乘之间|indexer.wq_b 的配对 QMM|饱和算术成立，不复现离群值来源|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
-|10|单请求的逐 token scale 放大 64 倍|实际 QMM 读前|indexer.wq_b 的 QMM|没有 B8 合批与跨请求共享，不能证明批内挤压|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
+|10|单请求的逐 token scale 放大 64 倍|实际 QMM 读前|indexer.wq_b 的 QMM|整数不变，属于第 31 行同类尺度传递错误。单请求也可发生挤压，但需要按新尺度重新量化并证明分辨率损失|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
 |11|原 scale 下放大激活值重新编码并钳位|动态量化后交付 QMM 时|indexer.wq_b 的 QMM|激活错误重量化成立|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
 |12|归属 rank 的 lm_head 词表行 10 至 12 置零|读取词表前，清理后原字节校验|aten::linear|多行碰撞由直接清零造成，未证明错误量化为根因|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
 |13|非哈希层 router_logits 量化|专家选择前，关联生产者、选择器与 dispatch|_select_experts → quant_method.apply|独立只观测对照和注入的 ID 不同，覆盖非哈希专家|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json) [对照](local-trials/dcat-blue-1214-v41-routing-r2.json)|
@@ -85,21 +85,69 @@
 |24|指数噪声的奇数列乘 65536|真实指数采样后，概率除法前|aten::div_|固定 seed 的非贪心请求，验证采样噪声消费|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
 |25|无独立改写|未执行|未证实|负责人决定不支持独立 HCCL 故障工具|—|
 |26|注意力输出重定向到私有残差|投影后至超连接消费前|npu_hc_post|有残差目的区写入证据，未定位历史 FIA 内部错误|[双 rank](dcat-blue-1214-v41-dsdest-r1-review.json)|
-|27|无独立改写|未执行|未证实|引用第 15 行，不重复计数|—|
+|27|无独立改写|未执行|未证实|按 D032 引用第 15 行别名断开，不重复计数|—|
 |28|首个因果键保留分子和真实 sink，分母重复一次键贡献|注意力归一化结果交付前|后续逆旋转|局部公式相符，未改融合内核归约状态|[双 rank](dcat-blue-1214-v41-dsmass-r3-review.json)|
 |29|无独立改写|未执行|未证实|蓝区实测硬件为 A2，目标专有分支不适用|—|
-|30|RMSNorm 返回值乘 8|归一化已经结束|vllm::dsa_v41_forward|固定输出增益只模拟分母过小，没有重算方差|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
+|30|RMSNorm 返回值乘 8|归一化已经结束|vllm::dsa_v41_forward|忽略 epsilon 时对应二阶矩缩至 1/64，保留固定增益代理，未重算含 epsilon 的分母|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
 |31|交付的逐 token scale 除以 256|动态量化后，QMM 前|indexer.wq_b 的 npu_quant_matmul|成对读取的尺度传递错误|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
 |32|图块投影候选，未改写|未执行|CPU 观察到 aten::addmm，尚未验证故障消费|图块投影可观察输入和权重，未验证低精度格式转换和实际 addmm 消费|—|
 |33|无独立改写|未执行|未证实|Source105 的真实 Worker 单点有效果和恢复，不能外推到当前镜像、形状和完整层集|—|
 |34|无独立改写|未执行|未证实|eager 关闭图编译。未排除底层显式融合|—|
-|35|无独立改写|未执行|未证实|引用第 28 行，不重复计数|—|
+|35|无独立改写|未执行|未证实|第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序|—|
 |36|无独立改写|未执行|未证实|按部署记录核对 BIOS，不修改硬件设置|—|
 |37|原尺度和输入保持，最近舍入匹配值改用 floor|实际 QMM 消费前|indexer.wq_b 的 QMM|符合 D032 明列的 floor，不等同负数向零截断|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
 |38|TP all_reduce 入口对称三值量化|Python TP 缓冲交给实际 collective 前|c10d::allreduce_|INT2 入口，不等同 Native HCCL 的 absMax/127 INT8|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
 |39|无独立改写|未执行|未证实|选累加范围异常，输出非有限不证明内部溢出|—|
 |40|同请求私有 SWA 页交换 62 和 63 槽|原页写后，替代一次 MLA 读取|npu_sparse_flash_mla|仅私有页，未证明真实写错槽且持续到后续 decode|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
 |41|私有 SWA 页联合 KV 最后一列清零|实际页写入后至 MLA 读前|npu_sparse_flash_mla|联合尾列与历史 K 末列、输入替换的关系未决|[双 rank](dcat-blue-1214-v41-dsfield-r1-review.json)|
+
+## 验证包实跑
+
+本次包内驱动在蓝区 A2 执行。上表汇总历次已核对证据，下表单列本包本次请求。未标为入包的行只发现。黄区三个组合尚无现场回执。
+
+|行|验证包|配置|蓝区选点|执行路线|生成 token 变化|清理后 token 恢复|本轮回执|
+|---|---|---|---|---|---|---|---|
+|1|仅发现，未入包|—|—|—|—|—|—|
+|2|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.1.self_attn.indexer.wq_b|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|3|仅发现，未入包|—|—|—|—|—|—|
+|4|仅发现，未入包|—|—|—|—|—|—|
+|5|仅发现，未入包|—|—|—|—|—|—|
+|6|yellow-kit-v41-r4 暂定|micro41|language_model.model.layers.0.self_attn.kv_norm|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|7|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.0.mlp|L2_EXPLORATORY|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|8|仅发现，未入包|—|—|—|—|—|—|
+|9|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.1.self_attn.indexer.wq_b|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|10|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.1.self_attn.indexer.wq_b|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|11|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.1.self_attn.indexer.wq_b|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|12|yellow-kit-v41-r4 可执行|micro41|language_model.lm_head|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|13|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.3.mlp.gate|L2_EXPLORATORY|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|14|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.0.self_attn.swa_cache_layer|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|15|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.0.self_attn.kv_norm|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|16|仅发现，未入包|—|—|—|—|—|—|
+|17|仅发现，未入包|—|—|—|—|—|—|
+|18|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.0.input_layernorm|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|19|yellow-kit-v41-r4 暂定|micro41|language_model.lm_head|L0_NORMAL|有|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|20|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.1.self_attn.indexer.wq_b|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|21|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.1.self_attn.indexer.wq_b|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|22|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.0.self_attn.kv_norm|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|23|yellow-kit-v41-r4 暂定|micro41|language_model.model.layers.3.mlp.shared_experts.down_proj|L2_EXPLORATORY|有|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|24|yellow-kit-v41-r4 暂定|micro41|@random_sample|L0_NORMAL|有|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|25|仅发现，未入包|—|—|—|—|—|—|
+|26|yellow-kit-v41-r4 暂定|micro41|language_model.model.layers.0|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|27|仅发现，未入包|—|—|—|—|—|—|
+|28|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.0.self_attn|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|29|仅发现，未入包|—|—|—|—|—|—|
+|30|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.0.input_layernorm|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|31|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.1.self_attn.indexer.wq_b|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|32|仅发现，未入包|—|—|—|—|—|—|
+|33|仅发现，未入包|—|—|—|—|—|—|
+|34|仅发现，未入包|—|—|—|—|—|—|
+|35|仅发现，未入包|—|—|—|—|—|—|
+|36|仅发现，未入包|—|—|—|—|—|—|
+|37|yellow-kit-v41-r4 暂定|micro41|language_model.model.layers.1.self_attn.indexer.wq_b|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|38|yellow-kit-v41-r4 可执行|micro41|@tp.all_reduce|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|39|仅发现，未入包|—|—|—|—|—|—|
+|40|yellow-kit-v41-r4 可执行|micro41|language_model.model.layers.0.self_attn.swa_cache_layer|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
+|41|yellow-kit-v41-r4 暂定|micro41|language_model.model.layers.0.self_attn.swa_cache_layer|L0_NORMAL|无|与首条一致|[回执](review18/v41-dspair-r3-review.json)|
 
 ## 开发与现场状态
 
@@ -116,7 +164,7 @@
 |7|写入、消费、恢复通过。首 token 不变|在真实实例重选位，核对归属、消费及恢复|无现场回执|
 |8|配置核对及恢复分支源码审查|独立 PCP 配置核对有效行、padding 和重排读者|无现场回执|
 |9|写入、消费、恢复通过。首 token 不变|在真实实例重选位，核对归属、消费及恢复|无现场回执|
-|10|写入、消费、恢复通过。首 token 不变|同一 B8 的请求、异常值、共享尺度和逐行读回|无现场回执|
+|10|写入、消费、恢复通过。首 token 不变|以原始激活和新尺度重编码，核对分辨率损失与真实消费。批内变体另查调度|无现场回执|
 |11|写入、消费、恢复通过。首 token 不变|在真实实例重选位，核对归属、消费及恢复|无现场回执|
 |12|写入、消费、恢复通过。首 token 不变|在真实实例重选位，核对归属、消费及恢复|无现场回执|
 |13|量化小样双 rank 读取、选路、dispatch、恢复通过|A3 核对实际选路、派发和专家分片|无现场回执|
@@ -141,7 +189,7 @@
 |32|CPU 图片预处理与投影，未做视觉 NPU 注入|固定一侧精度，分别测试 E4M3 与 E5M2，核对原始边界|无现场回执|
 |33|尚无闭环证据|实际分页 decode，核实 launch、内核 ABI、布局及有效块|无现场回执|
 |34|尚无闭环证据|用原始形状和融合开关做差分，单列代理偏差|无现场回执|
-|35|尚无闭环证据|引用第 28 行分母路径的验证结果|无现场回执|
+|35|缺同一有效输入的分块对照|固定同一注意力输入与有效序列，分开检查 4096 与 91 的分块、tiling 和累加顺序|无现场回执|
 |36|配置审查|按部署记录核对 BIOS，不修改硬件设置|无现场回执|
 |37|双 rank 私有输入实测，原缓冲未变|现场核对真实消费和恢复|无现场回执|
 |38|写入、消费、恢复通过。首 token 不变|核对 TP 组与实际通信读者，Native 需动态库和 SHA|无现场回执|

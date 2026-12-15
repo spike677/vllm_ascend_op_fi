@@ -18,7 +18,7 @@ ROWS="""1|启动 RoPE 参数|位置表构建|rotary|rope
 7|MLP 行贡献|后继残差加法或超连接|forward|mlp
 8|CP 去填充行|hidden_restore_idx 关联后的读取|restore|hidden_restore_idx
 9|激活尺度与饱和整数|量化矩乘|apply|npu_dynamic_quant
-10|合批后的激活尺度|按请求分行的量化矩乘|apply|npu_dynamic_quant
+10|合批共享尺度和缩小有效位宽|按请求分行的量化矩乘|apply|npu_dynamic_quant
 11|激活重编码|QMM 数值输入|apply|npu_quant_matmul
 12|本地词表权重|投影、真实词表聚合|forward|lm_head
 13|MoE 路由分数|选择 ID、分发和实际输出|select_experts|router_logits
@@ -43,7 +43,7 @@ ROWS="""1|启动 RoPE 参数|位置表构建|rotary|rope
 32|图块输入精度|视觉投影|forward|patch
 33|分页解码归并|注意力输出及分区顺序|forward|attention
 34|MatMul 与 Add 融合|指定形状的编译图|apply|matmul
-35|同 28 的分母问题|复用 28，独立计数为零|forward|attention
+35|Attention 输入形状与浮点累加顺序|核实 4096 和 91 真实 tiling、分块与有效行|forward|attention
 36|主机 BIOS|不在模型内改写|device|device
 37|原尺度固定的舍入|矩乘读取量化值|apply|npu_dynamic_quant
 38|TP 通信输入|实际 collective 及返回|all_reduce|all_reduce
@@ -172,7 +172,7 @@ def build(m,k):
         if q and i in (16,17,32):fn,token='forward_oot','_forward_conv'
         if q and i==17:obj,reader='卷积前左上补零','真实图块 Conv3d 和后续加法'
         if not q and i==17:fn,token='preprocess','ImageOps.'
-        if not q and i==10:obj,reader='局部尺度偏大，未做 B8','indexer QMM'
+        if not q and i==10:obj,reader='整数未重新编码，尺度传递错误','indexer QMM'
         files=audit_files(m,i)
         inventory={}
         for f in files:

@@ -24,7 +24,7 @@ MoE 逐组核对实际 EP 成员和分发方法。缓存先核对页归属、布
 |7|text18|MLP 行贡献 `ascend_forward_context.py#L195`|后继残差加法或超连接|同名镜像待核实。检查专家并行、MegaMoE、MC2 或 AllGather/AllToAll 的实际选择。核实共享专家、分发与合并的行归属|
 |8|仅发现|CP 去填充行 `pcp_manager.py#L57`|PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引|同名镜像待核实。PCP 需独立成组。TP2 加 PCP2 至少四个 Worker，核对有效行和 padding 逆映射|
 |9|text18|激活尺度与饱和整数 `w8a8_dynamic.py#L111`|量化矩乘|同名镜像待核实。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
-|10|qbatch-r2|合批后的激活尺度 `w8a8_dynamic.py#L111`|按请求分行的量化矩乘|同名镜像待核实。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
+|10|qbatch-r2|合批共享尺度和缩小有效位宽 `w8a8_dynamic.py#L111`|按请求分行的量化矩乘|同名镜像待核实。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
 |11|text18|激活重编码 `w8a8_dynamic.py#L134`|QMM 数值输入|同名镜像待核实。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
 |12|text18|本地词表权重 `logits_processor.py#L100`|投影、真实词表聚合|同名镜像待核实。按真实词表半开区间和并行汇聚检查，不能从全局 rank 猜分片|
 |13|text18|MoE 路由分数 `moe_comm_method.py#L111`|选择 ID、分发和实际输出|同名镜像待核实。检查专家并行、MegaMoE、MC2 或 AllGather/AllToAll 的实际选择。核实共享专家、分发与合并的行归属|
@@ -49,7 +49,7 @@ MoE 逐组核对实际 EP 成员和分发方法。缓存先核对页归属、布
 |32|qvision-r1|图块输入精度 `conv.py#L26`|视觉投影|同名镜像待核实。启用视觉输入并验证图块与 padding。核实 Conv3d.forward_oot|
 |33|仅发现|分页解码归并 `gbsa.py#L35`|当前 BF16 稀疏 GBSA 与旧 FP16 内核 ABI 不同，接口没有分区累加控制|同名镜像待核实。QSA、GBSA、GDN 或缓存复用。核对缓存类型、页映射和消费者分派|
 |34|仅发现|MatMul 与 Add 融合 `w8a8_dynamic.py#L134`|缺少 MatmulAtomicAddUbFusion 的原形状和在线编译对照|同名镜像待核实。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
-|35|仅发现|同 28 的分母问题 `gbsa.py#L7`|随对应行验收|同名镜像待核实。QSA、GBSA、GDN 或缓存复用。核对缓存类型、页映射和消费者分派|
+|35|仅发现|Attention 输入形状与浮点累加顺序 `gbsa.py#L7`|第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序|同名镜像待核实。QSA、GBSA、GDN 或缓存复用。核对缓存类型、页映射和消费者分派|
 |36|仅发现|主机 BIOS `device_config.py#L15`|按部署记录核对 BIOS，不修改硬件设置|同名镜像待核实。核对部署配置与实例适用范围，无独立在线写入口|
 |37|text18，暂定|原尺度固定的舍入 `w8a8_dynamic.py#L111`|矩乘读取量化值|同名镜像待核实。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
 |38|qhccl-r1|TP 通信输入 `parallel_state.py#L53`|实际 collective 及返回|同名镜像待核实。核对实际 TP 通信组、顺序、HCCL ABI 和完整参与集合，禁止只试单 rank|
@@ -59,7 +59,7 @@ MoE 逐组核对实际 EP 成员和分发方法。缓存先核对页归属、布
 
 ## V4.1 官方 0.32rc1 A3
 
-镜像 `sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c`。共 41 行，25 行提供验证入口。见[安装及签名原件](v41-nodevice-080e0d74fd87.json)。
+镜像 `sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c`。共 41 行，25 行提供验证入口。见[安装及签名原件](v41-nodevice-839fe369570b.json)。
 
 - A2 在 hardware_profile.py 第 297–313 行。相关能力标志包括 RMS_NORM_CAST。
 - A3 在 hardware_profile.py 第 314–331 行。相关能力标志包括 CANN_MEGAMOE, MC2_FULLMESH_V2_COMM, RMS_NORM_CAST。
@@ -75,7 +75,7 @@ MoE 逐组核对实际 EP 成员和分发方法。缓存先核对页归属、布
 |7|step|MLP 行贡献 `ascend_forward_context.py#L211`|后继残差加法或超连接|已核文件同字节。检查专家并行、MegaMoE、MC2 或 AllGather/AllToAll 的实际选择。核实共享专家、分发与合并的行归属|
 |8|仅发现|CP 去填充行 `pcp_manager.py#L53`|PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引|已核文件同字节。PCP 需独立成组。TP2 加 PCP2 至少四个 Worker，核对有效行和 padding 逆映射|
 |9|step|激活尺度与饱和整数 `w8a8_dynamic.py#L101`|量化矩乘|已核文件同字节。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
-|10|step|局部尺度偏大，未做 B8 `w8a8_dynamic.py#L101`|indexer QMM|已核文件同字节。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
+|10|step|整数未重新编码，尺度传递错误 `w8a8_dynamic.py#L101`|indexer QMM|已核文件同字节。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
 |11|step|激活重编码 `w8a8_dynamic.py#L124`|QMM 数值输入|已核文件同字节。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
 |12|step|本地词表权重 `logits_processor.py#L100`|投影、真实词表聚合|已核文件同字节。按真实词表半开区间和并行汇聚检查，不能从全局 rank 猜分片|
 |13|extra|MoE 路由分数 `moe_comm_method.py#L116`|选择 ID、分发和实际输出|已核文件同字节。检查专家并行、MegaMoE、MC2 或 AllGather/AllToAll 的实际选择。核实共享专家、分发与合并的行归属|
@@ -100,7 +100,7 @@ MoE 逐组核对实际 EP 成员和分发方法。缓存先核对页归属、布
 |32|仅发现|图块输入精度 `mm_preprocess.py#L71`|图块投影可观察输入和权重，未验证低精度格式转换和实际 addmm 消费|已核文件同字节。启用视觉输入并验证图块与 padding。核实实际 PatchEmbed 投影，禁止由未见卷积推断不适用|
 |33|仅发现|分页解码归并 `dsa_v41.py#L3`|Source105 的真实 Worker 单点有效果和恢复，不能外推到当前镜像、形状和完整层集|已核文件同字节。MLA、SWA、压缩比与 KV 复用。核对缓存类型、页映射和消费者分派|
 |34|仅发现|MatMul 与 Add 融合 `w8a8_dynamic.py#L124`|eager 关闭图编译。未排除底层显式融合|已核文件同字节。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
-|35|仅发现|同 28 的分母问题 `dsa_v41.py#L3`|随对应行验收|已核文件同字节。MLA、SWA、压缩比与 KV 复用。核对缓存类型、页映射和消费者分派|
+|35|仅发现|Attention 输入形状与浮点累加顺序 `dsa_v41.py#L3`|第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序|已核文件同字节。MLA、SWA、压缩比与 KV 复用。核对缓存类型、页映射和消费者分派|
 |36|仅发现|主机 BIOS `device_config.py#L15`|按部署记录核对 BIOS，不修改硬件设置|已核文件同字节。核对部署配置与实例适用范围，无独立在线写入口|
 |37|extra，暂定|原尺度固定的舍入 `w8a8_dynamic.py#L101`|矩乘读取量化值|已核文件同字节。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
 |38|step|TP 通信输入 `parallel_state.py#L198`|实际 collective 及返回|已核文件同字节。核对实际 TP 通信组、顺序、HCCL ABI 和完整参与集合，禁止只试单 rank|
@@ -126,7 +126,7 @@ MoE 逐组核对实际 EP 成员和分发方法。缓存先核对页归属、布
 |7|step|MLP 行贡献 `ascend_forward_context.py#L196`|后继残差加法或超连接|已核文件同字节。检查专家并行、MegaMoE、MC2 或 AllGather/AllToAll 的实际选择。核实共享专家、分发与合并的行归属|
 |8|仅发现|CP 去填充行 `pcp_manager.py#L52`|在 CP 恢复点保留有效行、padding 和请求归属|已核文件同字节。PCP 需独立成组。TP2 加 PCP2 至少四个 Worker，核对有效行和 padding 逆映射|
 |9|step|激活尺度与饱和整数 `w8a8_dynamic.py#L101`|量化矩乘|已核文件同字节。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
-|10|step|局部尺度偏大，未做 B8 `w8a8_dynamic.py#L101`|indexer QMM|已核文件同字节。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
+|10|step|整数未重新编码，尺度传递错误 `w8a8_dynamic.py#L101`|indexer QMM|已核文件同字节。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
 |11|step|激活重编码 `w8a8_dynamic.py#L124`|QMM 数值输入|已核文件同字节。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
 |12|step|本地词表权重 `logits_processor.py#L100`|投影、真实词表聚合|已核文件同字节。按真实词表半开区间和并行汇聚检查，不能从全局 rank 猜分片|
 |13|仅发现|MoE 路由分数 `moe_comm_method.py#L116`|关联非哈希路由分数、选择 ID 和 dispatch 输入|已核文件同字节。检查专家并行、MegaMoE、MC2 或 AllGather/AllToAll 的实际选择。核实共享专家、分发与合并的行归属|
@@ -151,7 +151,7 @@ MoE 逐组核对实际 EP 成员和分发方法。缓存先核对页归属、布
 |32|仅发现|图块输入精度 `mm_preprocess.py#L105`|真实图片，核对卷积操作数精度和消费者|已核文件同字节。启用视觉输入并验证图块与 padding。核实实际 PatchEmbed 投影，禁止由未见卷积推断不适用|
 |33|仅发现|分页解码归并 `dsa_v1.py#L13`|实际分页 decode，核实 launch、内核 ABI、布局及有效块|已核文件同字节。MLA、SWA、压缩比与 KV 复用。核对缓存类型、页映射和消费者分派|
 |34|仅发现|MatMul 与 Add 融合 `w8a8_dynamic.py#L124`|用原始形状和融合开关做差分，单列代理偏差|已核文件同字节。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
-|35|仅发现|同 28 的分母问题 `dsa_v1.py#L13`|引用第 28 行分母路径的验证结果|已核文件同字节。MLA、SWA、压缩比与 KV 复用。核对缓存类型、页映射和消费者分派|
+|35|仅发现|Attention 输入形状与浮点累加顺序 `dsa_v1.py#L13`|固定同一注意力输入与有效序列，分开检查 4096 与 91 的分块、tiling 和累加顺序|已核文件同字节。MLA、SWA、压缩比与 KV 复用。核对缓存类型、页映射和消费者分派|
 |36|仅发现|主机 BIOS `device_config.py#L15`|按部署记录核对 BIOS，不修改硬件设置|已核文件同字节。核对部署配置与实例适用范围，无独立在线写入口|
 |37|step，暂定|原尺度固定的舍入 `w8a8_dynamic.py#L101`|矩乘读取量化值|已核文件同字节。读取实际量化方法、分片、NZ 格式、scale 与动态量化调用。内部融合无可撤销入口时只读|
 |38|step|TP 通信输入 `parallel_state.py#L194`|实际 collective 及返回|已核文件同字节。核对实际 TP 通信组、顺序、HCCL ABI 和完整参与集合，禁止只试单 rank|

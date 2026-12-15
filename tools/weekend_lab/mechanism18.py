@@ -19,7 +19,7 @@ Q4 = """2|M|第 3 层 QKV INT8 权重饱和加 96|首次读取前写入，跨步
 6|P|4096 起回绕读取 cos/sin 行|旋转前，4095 保持，4096/4097 读 0/1|rotary_emb 及实际 Q/K 旋转输出|证明边界错读，未触发缓存容量不足，亦非钳到 4095
 7|P|第 3 层已合并 MLP 的 prefill 输出清零|进入第 4 层残差前|attn_hyper_connection.combine_and_mix|丢失 MLP 贡献，未在 dispatch 处丢弃单专家的超容量行
 9|M|缩小激活量化尺度，重编码并钳位 INT8|动态量化后，QMM 前|同一 qkv_proj 的 npu_quant_matmul|饱和由干预尺度触发，未证明原校准集导致的离群分布
-10|M|同一调度批的激活共用绝对最大值尺度|按真实子批在量化与 QMM 间更换码值和尺度|qkv_proj 的 QMM 读取成对操作数|两 rank 对齐真实八请求，按请求核对分辨率损失，未假定每次都合八题
+10|P|同一调度批的激活共用 absmax/7 尺度，有效整数范围 [-7,7]|按真实子批在量化与 QMM 间更换码值和尺度|qkv_proj 的 QMM 读取成对操作数|证实 B8 共享和分辨率损失的组合，未分离共享与有效位宽缩小，未单独证明离群来源
 11|M|激活码值在原尺度下放大重编码并钳位|动态量化结果交付前|配对的 npu_quant_matmul|对齐错误重量化的整数分支
 12|P|首个基线 token 对应的 lm_head 本地权重行清零|词表投影前，仅归属 rank 改写|本地词表投影及 logits|补录原文要求错误量化造成映射重叠，单行清零未证明跨词碰撞
 13|M|非哈希 MoE 的实际路由分数降精度|专家选择前，跟踪选择 ID、权重与输出|AscendFusedMoEMethod.apply|同输入对照证实专家 ID 和 MoE 输出变化
@@ -48,7 +48,7 @@ V41 = """2|M|indexer.wq_b 的实际 INT8 参数重新量化|投影读前修改�
 6|P|cos/sin 在 4096、4097 回绕至 0、1|4098 个提示 token 的旋转读前，4095 不动|旋转、真实 SWA 散写和稀疏 MLA|证明越界位置错读，未造成缓存容量不足或钳至 4095
 7|P|第 0 层 MLP 输出清零|合并后的输出进入超连接前|npu_hc_post|整块贡献丢失，缺单专家部分有效行容量证据
 9|M|激活 scale 除以 256 并按 INT8 饱和重编码|动态量化与矩乘之间|indexer.wq_b 的配对 QMM|饱和算术成立，不复现离群值来源
-10|E|单请求的逐 token scale 放大 64 倍|实际 QMM 读前|indexer.wq_b 的 QMM|没有 B8 合批与跨请求共享，不能证明批内挤压
+10|E|单请求的逐 token scale 放大 64 倍|实际 QMM 读前|indexer.wq_b 的 QMM|整数不变，属于第 31 行同类尺度传递错误。单请求也可发生挤压，但需要按新尺度重新量化并证明分辨率损失
 11|M|原 scale 下放大激活值重新编码并钳位|动态量化后交付 QMM 时|indexer.wq_b 的 QMM|激活错误重量化成立
 12|P|归属 rank 的 lm_head 词表行 10 至 12 置零|读取词表前，清理后原字节校验|aten::linear|多行碰撞由直接清零造成，未证明错误量化为根因
 13|M|非哈希层 router_logits 量化|专家选择前，关联生产者、选择器与 dispatch|_select_experts → quant_method.apply|独立只观测对照和注入的 ID 不同，覆盖非哈希专家
@@ -63,7 +63,7 @@ V41 = """2|M|indexer.wq_b 的实际 INT8 参数重新量化|投影读前修改�
 24|M|指数噪声的奇数列乘 65536|真实指数采样后，概率除法前|aten::div_|固定 seed 的非贪心请求，验证采样噪声消费
 26|P|注意力输出重定向到私有残差|投影后至超连接消费前|npu_hc_post|有残差目的区写入证据，未定位历史 FIA 内部错误
 28|P|首个因果键保留分子和真实 sink，分母重复一次键贡献|注意力归一化结果交付前|后续逆旋转|局部公式相符，未改融合内核归约状态
-30|E|RMSNorm 返回值乘 8|归一化已经结束|vllm::dsa_v41_forward|固定输出增益只模拟分母过小，没有重算方差
+30|E|RMSNorm 返回值乘 8|归一化已经结束|vllm::dsa_v41_forward|忽略 epsilon 时对应二阶矩缩至 1/64，保留固定增益代理，未重算含 epsilon 的分母
 31|M|交付的逐 token scale 除以 256|动态量化后，QMM 前|indexer.wq_b 的 npu_quant_matmul|成对读取的尺度传递错误
 37|M|原尺度和输入保持，最近舍入匹配值改用 floor|实际 QMM 消费前|indexer.wq_b 的 QMM|符合 D032 明列的 floor，不等同负数向零截断
 38|P|TP all_reduce 入口对称三值量化|Python TP 缓冲交给实际 collective 前|c10d::allreduce_|INT2 入口，不等同 Native HCCL 的 absMax/127 INT8
@@ -251,7 +251,7 @@ def apply_review(model, rows, released):
             if i==23:effect+='，投影输出 Inf'
             if i==37:effect+='，相同尺度下整数改变'
         else:
-            ability=('不适用' if i in (1,4,5,25,27,29,35,36) or '不适用' in str(r['conclusion'])
+            ability=('不适用' if i in (1,4,5,25,27,29,36) or '不适用' in str(r['conclusion'])
                      else '无法实现' if r['conclusion']=='当前无法实现' else '未验证')
             obj,when,who='无独立改写','未执行','未证实'
             decision,scope,effect=LABELS['U'],'无独立注入回执','无独立效果结论'
@@ -262,11 +262,13 @@ def apply_review(model, rows, released):
                 if i==16:
                     r['design_review']='部分机理一致，限图块投影的数学等价，未实测故障'
             if model=='q4' and i==24:r['design_review']='随机阈值偏差属于部分机理，非指数噪声除法'
-            if i in (27,35):delta=f'引用第 {15 if i==27 else 28} 行，不重复计数'
+            if i==27:delta='按 D032 引用第 15 行别名断开，不重复计数'
             capture=None
         r.update(ability=ability,mechanism=decision,verification_scope=scope,effect_summary=effect,
                  historical_reproduction_proven=False,calculation=dict(
-                  requirement=a['reference_fault'],original=b['original'],boundary=b['qualification_boundary'],
+                  requirement={10:'离群值撑大尺度，挤压正常值的量化分辨率。单请求也可发生',
+                               35:'注意力输入形状改变 tiling 和并行粒度，影响浮点累加顺序'}.get(i,a['reference_fault']),
+                  archived_reference=a['reference_fault'] if i in (10,35) else None,original=b['original'],boundary=b['qualification_boundary'],
                   requirement_status=a['reference_status'],criteria=a['equivalence_criteria'],modified=obj,
                   timing=when,consumer=who,difference=delta,receipt=capture))
     metrics={name:[r['row'] for r in rows if pred(r)] for name,pred in {

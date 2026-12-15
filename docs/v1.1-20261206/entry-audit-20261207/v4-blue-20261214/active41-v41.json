@@ -1,16 +1,15 @@
 {
   "ability_counts": {
-    "不适用": 8,
+    "不适用": 7,
     "已验证": 26,
-    "未验证": 7
+    "未验证": 8
   },
   "counts": {
     "不支持": 1,
     "原机理一致": 11,
     "复用第 15 行": 1,
-    "复用第 28 行": 1,
     "效果代理": 3,
-    "未结论": 6,
+    "未结论": 7,
     "硬件不适用": 1,
     "证据不足": 1,
     "部分机理一致": 11,
@@ -20,15 +19,15 @@
   "disposition_counts": {
     "不支持": 1,
     "复用第 15 行": 1,
-    "复用第 28 行": 1,
     "待黄区验证": 12,
     "效果代理": 2,
-    "未结论": 9,
+    "未结论": 10,
     "硬件不适用": 1,
     "部署未启用": 1,
     "配置类": 4,
     "限定范围实现": 9
   },
+  "field_tag": "yellow-kit-v41-r4",
   "injection_rows": [
     2,
     3,
@@ -65,6 +64,10 @@
   },
   "metric_counts": {
     "answer_changed": 0,
+    "field_provisional": 7,
+    "field_token_changed": 3,
+    "field_token_matches_first": 25,
+    "field_token_restored": 25,
     "historical_reproduced": 0,
     "injected": 26,
     "insufficient": 16,
@@ -73,11 +76,79 @@
     "proxy": 3,
     "recovered": 26,
     "sample_token_changed": 3,
-    "undecided": 9,
-    "yellow_executable": 15
+    "undecided": 10,
+    "yellow_executable": 25
   },
   "metrics": {
     "answer_changed": [],
+    "field_provisional": [
+      6,
+      19,
+      23,
+      24,
+      26,
+      37,
+      41
+    ],
+    "field_token_changed": [
+      19,
+      23,
+      24
+    ],
+    "field_token_matches_first": [
+      2,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      26,
+      28,
+      30,
+      31,
+      37,
+      38,
+      40,
+      41
+    ],
+    "field_token_restored": [
+      2,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      26,
+      28,
+      30,
+      31,
+      37,
+      38,
+      40,
+      41
+    ],
     "historical_reproduced": [],
     "injected": [
       2,
@@ -197,25 +268,36 @@
       32,
       33,
       34,
+      35,
       39,
       41
     ],
     "yellow_executable": [
       2,
+      6,
       7,
       9,
       10,
       11,
       12,
+      13,
+      14,
+      15,
       18,
       19,
+      20,
       21,
+      22,
       23,
       24,
+      26,
+      28,
       30,
       31,
       37,
-      38
+      38,
+      40,
+      41
     ]
   },
   "model": "v41",
@@ -228,6 +310,7 @@
       "applicability": "部署配置",
       "blue": "配置审查",
       "calculation": {
+        "archived_reference": null,
         "boundary": "配置说明，不注入",
         "consumer": "未证实",
         "criteria": {
@@ -250,6 +333,7 @@
       "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "rope_scaling 配置错误",
+      "field_validation": null,
       "gap": "",
       "historical_reproduction_proven": false,
       "inference": "无独立结果",
@@ -264,7 +348,7 @@
       "resource_state": {},
       "row": 1,
       "verification_scope": "无独立注入回执",
-      "yellow": "配置对照"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -273,6 +357,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 不变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "持久权重/scale；覆盖派生副本与全部读取者",
         "consumer": "npu_quant_matmul 权重输入",
         "criteria": {
@@ -320,6 +405,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "持久权重重量化或参数扰动",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "816d49f660655ff5439d79b32f93154305b05a9d499ea9b1146991fca02d9967"
+      },
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
@@ -334,7 +431,7 @@
       "resource_state": {},
       "row": 2,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 2。候选入口 site17.py --row 2"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -343,6 +440,7 @@
       "applicability": "独立 BF16 小样",
       "blue": "开发位置通过，未迁入清单",
       "calculation": {
+        "archived_reference": null,
         "boundary": "命名机理代理：SwiGLU 输出保留 3 个尾数位的确定性舍入；不是融合算子内部 gate，也不是 int4",
         "consumer": "down_proj.forward",
         "criteria": {
@@ -391,6 +489,7 @@
         "local-trials/dcat-blue-1214-v41-routing-r3.json"
       ],
       "fault": "SwiGLU/gate 数值精度分歧",
+      "field_validation": null,
       "gap": "量化小样的共享专家融合输出在两个 rank 都为零，BF16 试验独立计入",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
@@ -405,7 +504,7 @@
       "resource_state": {},
       "row": 3,
       "verification_scope": "A2 独立 BF16小样 TP2/EP2",
-      "yellow": "未交付"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -414,6 +513,7 @@
       "applicability": "部署配置",
       "blue": "配置审查",
       "calculation": {
+        "archived_reference": null,
         "boundary": "校准数据分布影响，非运行时故障",
         "consumer": "未证实",
         "criteria": {
@@ -436,6 +536,7 @@
       "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "离线量化校准数据分布不匹配",
+      "field_validation": null,
       "gap": "",
       "historical_reproduction_proven": false,
       "inference": "无独立结果",
@@ -450,7 +551,7 @@
       "resource_state": {},
       "row": 4,
       "verification_scope": "无独立注入回执",
-      "yellow": "配置对照"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -459,6 +560,7 @@
       "applicability": "架构选型",
       "blue": "配置审查",
       "calculation": {
+        "archived_reference": null,
         "boundary": "功能缺失，不是可注入故障",
         "consumer": "未证实",
         "criteria": {
@@ -481,6 +583,7 @@
       "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "所需 RoPE 形态缺失",
+      "field_validation": null,
       "gap": "",
       "historical_reproduction_proven": false,
       "inference": "无独立结果",
@@ -495,7 +598,7 @@
       "resource_state": {},
       "row": 5,
       "verification_scope": "无独立注入回执",
-      "yellow": "配置对照"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -504,6 +607,7 @@
       "applicability": "四层量化小样 TP2/EP2，最大上下文 8192",
       "blue": "双 rank 旋转、实际散写与 MLA 读取通过",
       "calculation": {
+        "archived_reference": null,
         "boundary": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
         "consumer": "旋转、真实 SWA 散写和稀疏 MLA",
         "criteria": {
@@ -550,6 +654,18 @@
         "dcat-blue-1214-v41-dsrope-r2-review.json"
       ],
       "fault": "cos/sin 读取错误行",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": true,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.0.self_attn.kv_norm",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "62a9876ea45bbc98eb9f5629f404bf4cf7c62369e20d733718d26989cdea81ee"
+      },
       "gap": "真实部署尚待验证",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 未变化",
@@ -564,7 +680,7 @@
       "resource_state": {},
       "row": 6,
       "verification_scope": "A2 量化小样 TP2/EP2 4098 token",
-      "yellow": "未交付"
+      "yellow": "yellow-kit-v41-r4 暂定"
     },
     {
       "a3": "无现场回执",
@@ -573,6 +689,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 不变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "现象：贡献丢失；dense模型无MoE超容量",
         "consumer": "npu_hc_post",
         "criteria": {
@@ -620,6 +737,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "MLP 部分 token 行贡献丢失",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L2_EXPLORATORY",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.0.mlp",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "f05bfc813e7ddcdea6589b5c2a540be514dd2708275b645c09bbf8ce7860afee"
+      },
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
@@ -634,7 +763,7 @@
       "resource_state": {},
       "row": 7,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 7。候选入口 site17.py --row 7"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -643,6 +772,7 @@
       "applicability": "本次 TP2、PCP1，未部署 CP 恢复组",
       "blue": "配置核对及恢复分支源码审查",
       "calculation": {
+        "archived_reference": null,
         "boundary": "现象：有效激活行被零/padding替换；不证明CP restore索引错误",
         "consumer": "未证实",
         "criteria": {
@@ -668,6 +798,7 @@
         "boundary17.md"
       ],
       "fault": "有效激活行被 padding/零行替换",
+      "field_validation": null,
       "gap": "PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引",
       "historical_reproduction_proven": false,
       "inference": "未验证",
@@ -682,7 +813,7 @@
       "resource_state": {},
       "row": 8,
       "verification_scope": "无独立注入回执",
-      "yellow": "仅核对 PCP 启用条件"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -691,6 +822,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 不变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
         "consumer": "indexer.wq_b 的配对 QMM",
         "criteria": {
@@ -738,6 +870,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "重量化饱和",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "6946821058b03d87b1d5533cabe6a7c19c5906234c8cb124fbe9b0083230dad7"
+      },
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
@@ -752,7 +896,7 @@
       "resource_state": {},
       "row": 9,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 9。候选入口 site17.py --row 9"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -761,6 +905,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 不变",
       "calculation": {
+        "archived_reference": "批共享 scale 导致分辨率拥挤",
         "boundary": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
         "consumer": "indexer.wq_b 的 QMM",
         "criteria": {
@@ -769,7 +914,7 @@
           "recovery": "原 scale/量化值不变，清理批内关联",
           "timing": "同批量化和 QMM 之间"
         },
-        "difference": "没有 B8 合批与跨请求共享，不能证明批内挤压",
+        "difference": "整数不变，属于第 31 行同类尺度传递错误。单请求也可发生挤压，但需要按新尺度重新量化并证明分辨率损失",
         "modified": "单请求的逐 token scale 放大 64 倍",
         "original": "模式名称“离群值数值挤压”；故障原因“离群值数值过大导致 scale 过大，以至于正常数值精度被压缩，分辨率严重不足，极端情况下可能直接数值截断为 0”；影响“胡言乱语、重复输出”；真实性“已构造”",
         "receipt": {
@@ -794,7 +939,7 @@
           ],
           "review": "dcat-blue-1214-v41-dsfield-r1-review.json"
         },
-        "requirement": "批共享 scale 导致分辨率拥挤",
+        "requirement": "离群值撑大尺度，挤压正常值的量化分辨率。单请求也可发生",
         "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "timing": "实际 QMM 读前"
       },
@@ -808,21 +953,33 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "批共享 scale 导致分辨率拥挤",
-      "gap": "尺度偏大，未证明跨请求共享",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "6e0533f2cda17bd98f0b72517e212f4f3aa7e4147ddba03c5079f3f9dfa9f92f"
+      },
+      "gap": "QMM 前只放大尺度，整数不变，缺重新编码与挤压证据",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
       "injection": "小样写入、消费通过",
       "injection_proven": true,
       "mechanism": "效果代理",
       "method": "b3.row10.scale_overestimate",
-      "next": "同一 B8 的请求、异常值、共享尺度和逐行读回",
+      "next": "以原始激活和新尺度重编码，核对分辨率损失与真实消费。批内变体另查调度",
       "position": "language_model.model.layers.1.self_attn.indexer.wq_b",
       "recovery": "小样撤销、输出恢复",
       "recovery_proven": true,
       "resource_state": {},
       "row": 10,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 10。候选入口 site17.py --row 10"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -831,6 +988,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 不变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
         "consumer": "indexer.wq_b 的 QMM",
         "criteria": {
@@ -878,6 +1036,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "激活重量化错误",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "0dc6e14cebcb43077533fc17329692899902acb056a7367d749dd85928181d6f"
+      },
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
@@ -892,7 +1062,7 @@
       "resource_state": {},
       "row": 11,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 11。候选入口 site17.py --row 11"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -901,6 +1071,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 不变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
         "consumer": "aten::linear",
         "criteria": {
@@ -948,6 +1119,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "token词表映射坍塌，量化误差导致logits分布异常，lm_head被错误量化导致 Token 映射重叠",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.lm_head",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "5967848180ddbe70349ed22f169d6d599103f55924c1244250aaa3adc94dee6b"
+      },
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
@@ -962,7 +1145,7 @@
       "resource_state": {},
       "row": 12,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 12。候选入口 site17.py --row 12"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -971,6 +1154,7 @@
       "applicability": "非哈希 MoE 小样",
       "blue": "量化小样双 rank 读取、选路、dispatch、恢复通过",
       "calculation": {
+        "archived_reference": null,
         "boundary": "须观测router概率、top-k与真实路由；加噪不等于专家改变",
         "consumer": "_select_experts → quant_method.apply",
         "criteria": {
@@ -1019,6 +1203,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "router 量化噪声改变路由",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L2_EXPLORATORY",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.3.mlp.gate",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "1be74745464bfca74ecaa146f9c3540390c0449c10131c51c09ef07c71772a39"
+      },
       "gap": "仅确认非哈希路由输入改写与消费，真实专家分布待核",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
@@ -1033,7 +1229,7 @@
       "resource_state": {},
       "row": 13,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "未交付。候选入口 site17.py --row 13"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -1042,6 +1238,7 @@
       "applicability": "四层量化小样 TP2/EP2",
       "blue": "双 rank 私有输入实测，原缓冲未变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "KV持久性按请求/页代际恢复",
         "consumer": "npu_sparse_flash_mla",
         "criteria": {
@@ -1089,6 +1286,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "旋转后 K cache 精度损失",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.0.self_attn.swa_cache_layer",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "8f0cbff52c3ad8c016385bb1e16f78fc2166197abe91d97f6e6049603a36c2b0"
+      },
       "gap": "真实部署尚待验证",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 未变化",
@@ -1103,7 +1312,7 @@
       "resource_state": {},
       "row": 14,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "未交付。候选入口 site17.py --row 14"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -1112,6 +1321,7 @@
       "applicability": "四层量化小样 TP2/EP2，最大上下文 8192",
       "blue": "双 rank 旋转、实际散写与 MLA 读取通过",
       "calculation": {
+        "archived_reference": null,
         "boundary": "ND别名断开现象；无私有格式触发条件",
         "consumer": "实际 scatter 写入后由稀疏 MLA 消费",
         "criteria": {
@@ -1158,6 +1368,18 @@
         "dcat-blue-1214-v41-dsrope-r2-review.json"
       ],
       "fault": "ND 别名写入丢失",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.0.self_attn.kv_norm",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "76d924f6590dbdec96f31a8a2d447d5eb70a52e4a5d0140ef5c580fcced85749"
+      },
       "gap": "真实部署尚待验证",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 未变化",
@@ -1172,7 +1394,7 @@
       "resource_state": {},
       "row": 15,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "未交付"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -1181,6 +1403,7 @@
       "applicability": "视觉候选，需带视觉塔与真实图片",
       "blue": "CPU 图片预处理与投影，未做视觉 NPU 注入",
       "calculation": {
+        "archived_reference": null,
         "boundary": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
         "consumer": "CPU 观察到 aten::addmm，尚未验证故障消费",
         "criteria": {
@@ -1207,6 +1430,7 @@
         "vision-cpu.json"
       ],
       "fault": "卷积计算精度降低",
+      "field_validation": null,
       "gap": "非重叠图块投影等价于核大小等于步长的卷积，未改变硬件累加位宽",
       "historical_reproduction_proven": false,
       "inference": "未验证",
@@ -1221,7 +1445,7 @@
       "resource_state": {},
       "row": 16,
       "verification_scope": "无独立注入回执",
-      "yellow": "仅发现，不能写入"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -1230,6 +1454,7 @@
       "applicability": "视觉候选，需带视觉塔与真实图片",
       "blue": "CPU 图片预处理与投影，未做视觉 NPU 注入",
       "calculation": {
+        "archived_reference": null,
         "boundary": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
         "consumer": "CPU 观察到 aten::addmm，尚未验证故障消费",
         "criteria": {
@@ -1255,6 +1480,7 @@
         "vision-cpu.json"
       ],
       "fault": "卷积空间 padding 错误",
+      "field_validation": null,
       "gap": "普通宽高比走灰色 ImageOps.pad，极宽图走 resize。Aligner 的 F.pad 位于投影后，不能代替原卷积补边",
       "historical_reproduction_proven": false,
       "inference": "未验证",
@@ -1269,7 +1495,7 @@
       "resource_state": {},
       "row": 17,
       "verification_scope": "无独立注入回执",
-      "yellow": "仅发现，不能写入"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -1278,6 +1504,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 不变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "当前api_half只缩放单元素，非FP16强转原机理",
         "consumer": "vllm::dsa_v41_forward",
         "criteria": {
@@ -1325,6 +1552,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "API 数值缩放错误",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.0.input_layernorm",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "4e4920c8435dae0c1b13add051d926b3e8f78011ea7eb1e1c8ea454f020eec8c"
+      },
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
@@ -1339,7 +1578,7 @@
       "resource_state": {},
       "row": 18,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 18。候选入口 site17.py --row 18"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -1348,6 +1587,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 变化",
       "calculation": {
+        "archived_reference": null,
         "boundary": "有限微扰不证明累加顺序改变；实测变体单列",
         "consumer": "vllm::all_gather",
         "criteria": {
@@ -1395,6 +1635,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "矩阵乘累加精度或顺序错误",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": true,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.lm_head",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": true,
+        "version": "c1833726aa03404916cce966e43d0a05fbd13d27914292b1185eca6bd805875c"
+      },
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 变化",
@@ -1409,7 +1661,7 @@
       "resource_state": {},
       "row": 19,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 19。候选入口 site17.py --row 19"
+      "yellow": "yellow-kit-v41-r4 暂定"
     },
     {
       "a3": "无现场回执",
@@ -1418,6 +1670,7 @@
       "applicability": "四层量化小样 TP2/EP2",
       "blue": "双 rank 私有输入实测，原缓冲未变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
         "consumer": "npu_quant_matmul",
         "criteria": {
@@ -1465,6 +1718,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "输入缓冲区错用；历史也列视觉操作数精度变体",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "cbb59386b3fba0fe9c434753d6dc6406d46674f65ba2e7371ab12c7f971fa94f"
+      },
       "gap": "真实部署尚待验证",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 未变化",
@@ -1479,7 +1744,7 @@
       "resource_state": {},
       "row": 20,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "未交付。候选入口 site17.py --row 20"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -1488,6 +1753,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 不变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
         "consumer": "npu_quant_matmul",
         "criteria": {
@@ -1535,6 +1801,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "权重 scale 持久损坏",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "0561e9b65362828e7ac97779cb82e7de34165a897df061896dc5b961f984e7bb"
+      },
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
@@ -1549,7 +1827,7 @@
       "resource_state": {},
       "row": 21,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 21。候选入口 site17.py --row 21"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -1558,6 +1836,7 @@
       "applicability": "量化 TP2/EP2 小样，64 token 联合 KV 旋转",
       "blue": "双 rank 旋转、实际散写与 MLA 读取通过",
       "calculation": {
+        "archived_reference": null,
         "boundary": "错位置行代理；核对真实rotary消费者",
         "consumer": "旋转、SWA 散写和 MLA",
         "criteria": {
@@ -1605,6 +1884,18 @@
         "dcat-blue-1214-v41-dsrow-r1-review.json"
       ],
       "fault": "位置编码读取错误行",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.0.self_attn.kv_norm",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "dbff60bbab5a1c79945d58c0c5090d715426f0a3afcd146ee2b9d3aec67b9428"
+      },
       "gap": "真实部署尚待验证",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 未变化",
@@ -1619,7 +1910,7 @@
       "resource_state": {},
       "row": 22,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "未交付"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -1628,6 +1919,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 变化",
       "calculation": {
+        "archived_reference": null,
         "boundary": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
         "consumer": "aten::_foreach_add",
         "criteria": {
@@ -1675,6 +1967,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "矩阵乘内部溢出导致非有限输出",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": true,
+        "restored_tokens": true,
+        "route": "L2_EXPLORATORY",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.3.mlp.shared_experts.down_proj",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": true,
+        "version": "1a1fcf13d8ae6c9504d991b51210276ed0816ef6df10d8522de2ad251834db1d"
+      },
       "gap": "投影输出非有限，未证明内部累加溢出",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 变化",
@@ -1689,7 +1993,7 @@
       "resource_state": {},
       "row": 23,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 23。候选入口 site17.py --row 23"
+      "yellow": "yellow-kit-v41-r4 暂定"
     },
     {
       "a3": "无现场回执",
@@ -1698,6 +2002,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 变化",
       "calculation": {
+        "archived_reference": null,
         "boundary": "修改真实采样噪声，采样除法读取后恢复",
         "consumer": "aten::div_",
         "criteria": {
@@ -1745,6 +2050,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "采样指数噪声偏差",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": true,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "@random_sample",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": true,
+        "version": "4512b7ec362af97577087c76d7fa6432cee296e4332917b19dc0915f523e52cd"
+      },
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 变化",
@@ -1759,7 +2076,7 @@
       "resource_state": {},
       "row": 24,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 24。候选入口 site17.py --row 24"
+      "yellow": "yellow-kit-v41-r4 暂定"
     },
     {
       "a3": "无现场回执",
@@ -1768,6 +2085,7 @@
       "applicability": "独立外部工具",
       "blue": "未执行",
       "calculation": {
+        "archived_reference": null,
         "boundary": "独立通信通道；不能伪装成模块v1适配器",
         "consumer": "未证实",
         "criteria": {
@@ -1790,6 +2108,7 @@
       "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "独立 HCCL 故障工具的通信问题",
+      "field_validation": null,
       "gap": "负责人决定不支持独立 HCCL 故障工具",
       "historical_reproduction_proven": false,
       "inference": "无",
@@ -1804,7 +2123,7 @@
       "resource_state": {},
       "row": 25,
       "verification_scope": "无独立注入回执",
-      "yellow": "不提供"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -1813,6 +2132,7 @@
       "applicability": "量化 TP2/EP2 小样，投影层私有目的区",
       "blue": "双 rank 投影输出重定向，mHC 读取",
       "calculation": {
+        "archived_reference": null,
         "boundary": "仅fia_destination；residual_stomp保持排除。",
         "consumer": "npu_hc_post",
         "criteria": {
@@ -1859,6 +2179,18 @@
         "dcat-blue-1214-v41-dsdest-r1-review.json"
       ],
       "fault": "attention 输出写到错误目的区",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": true,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.0",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "724969f3a10fc0877006512b176563c4e5bad1f863206d3a2b76895b2d622d4f"
+      },
       "gap": "投影层目的地址改变，未验证 FIA 内核内部错误",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 未变化",
@@ -1873,7 +2205,7 @@
       "resource_state": {},
       "row": 26,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "未交付"
+      "yellow": "yellow-kit-v41-r4 暂定"
     },
     {
       "a3": "无现场回执",
@@ -1882,6 +2214,7 @@
       "applicability": "同一机理",
       "blue": "尚无闭环证据",
       "calculation": {
+        "archived_reference": null,
         "boundary": "同公共15能力一次登记，两库行备注",
         "consumer": "未证实",
         "criteria": {
@@ -1890,7 +2223,7 @@
           "recovery": "原存储与写入目标恢复",
           "timing": "写者与读者之间"
         },
-        "difference": "引用第 15 行，不重复计数",
+        "difference": "按 D032 引用第 15 行别名断开，不重复计数",
         "modified": "无独立改写",
         "original": "名称为公共 `15.alias_detach`，B 档 ND 别名断开。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。边界明确为同一公共 15 能力一次登记、两库行备注。根因和定位过程原文缺失。",
         "receipt": null,
@@ -1904,6 +2237,7 @@
       "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "与第15行相同的 ND alias 问题",
+      "field_validation": null,
       "gap": "随对应行验收",
       "historical_reproduction_proven": false,
       "inference": "无独立结果",
@@ -1918,7 +2252,7 @@
       "resource_state": {},
       "row": 27,
       "verification_scope": "无独立注入回执",
-      "yellow": "随对应行"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -1927,6 +2261,7 @@
       "applicability": "量化 TP2/EP2 小样，首个因果位置",
       "blue": "首位置分母重复，逆旋转实际读取",
       "calculation": {
+        "archived_reference": null,
         "boundary": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
         "consumer": "后续逆旋转",
         "criteria": {
@@ -1973,6 +2308,18 @@
         "dcat-blue-1214-v41-dsmass-r3-review.json"
       ],
       "fault": "attention softmax 分母重放错误",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.0.self_attn",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "0e3a087a669ef0f9812aeebd040194ec36d3cb68006904bbc99a8a06c5217db9"
+      },
       "gap": "局部参考与原输出逐位相符，未改动内核内部",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 未变化",
@@ -1987,7 +2334,7 @@
       "resource_state": {},
       "row": 28,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "未交付"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -1996,6 +2343,7 @@
       "applicability": "限 310P",
       "blue": "A2 非 310P",
       "calculation": {
+        "archived_reference": null,
         "boundary": "当前A3不具备310P条件",
         "consumer": "未证实",
         "criteria": {
@@ -2020,6 +2368,7 @@
         "../fault-contracts-41.json"
       ],
       "fault": "特定硬件条件下的缺陷",
+      "field_validation": null,
       "gap": "蓝区实测硬件为 A2，目标专有分支不适用",
       "historical_reproduction_proven": false,
       "inference": "无独立结果",
@@ -2034,7 +2383,7 @@
       "resource_state": {},
       "row": 29,
       "verification_scope": "无独立注入回执",
-      "yellow": "核对目标硬件"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -2043,6 +2392,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 不变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
         "consumer": "vllm::dsa_v41_forward",
         "criteria": {
@@ -2051,7 +2401,7 @@
           "recovery": "恢复状态/入口，原参数不变",
           "timing": "归一化内部除法之前"
         },
-        "difference": "固定输出增益只模拟分母过小，没有重算方差",
+        "difference": "忽略 epsilon 时对应二阶矩缩至 1/64，保留固定增益代理，未重算含 epsilon 的分母",
         "modified": "RMSNorm 返回值乘 8",
         "original": "名称为公共 18 方差误差命名变体，定义为固定增益 `1/sqrt(k)` 的归一化输出代理，不是 INT 训练方差实现。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant`。",
         "receipt": {
@@ -2090,6 +2440,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "归一化方差计算错误",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.0.input_layernorm",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "8f32ab114c5fe4a2055f5c60a5c86898a9c8ed88186189487f9a2e7e3f0b7f8f"
+      },
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
@@ -2104,7 +2466,7 @@
       "resource_state": {},
       "row": 30,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 30。候选入口 site17.py --row 30"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -2113,6 +2475,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 不变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "与黄区重量化能力合并，按命名变体登记",
         "consumer": "indexer.wq_b 的 npu_quant_matmul",
         "criteria": {
@@ -2160,6 +2523,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "重量化路径或 scale 传递错误",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "672525cc20c48b3c9d924e25d486b0593f018cdbfd25ddf24c439314758f78b0"
+      },
       "gap": "尚缺真实权重、A3 分支和八 Worker 实测",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
@@ -2174,7 +2549,7 @@
       "resource_state": {},
       "row": 31,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 31。候选入口 site17.py --row 31"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -2183,6 +2558,7 @@
       "applicability": "视觉候选，需带视觉塔与真实图片",
       "blue": "CPU 图片预处理与投影，未做视觉 NPU 注入",
       "calculation": {
+        "archived_reference": null,
         "boundary": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
         "consumer": "CPU 观察到 aten::addmm，尚未验证故障消费",
         "criteria": {
@@ -2208,6 +2584,7 @@
         "vision-cpu.json"
       ],
       "fault": "卷积输入/计算精度错误",
+      "field_validation": null,
       "gap": "图块投影可观察输入和权重，未验证低精度格式转换和实际 addmm 消费",
       "historical_reproduction_proven": false,
       "inference": "未验证",
@@ -2222,7 +2599,7 @@
       "resource_state": {},
       "row": 32,
       "verification_scope": "无独立注入回执",
-      "yellow": "仅发现，不能写入"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -2231,6 +2608,7 @@
       "applicability": "需核实",
       "blue": "尚无闭环证据",
       "calculation": {
+        "archived_reference": null,
         "boundary": "A3实际launch/三形状控制未闭合，关闭",
         "consumer": "未证实",
         "criteria": {
@@ -2255,6 +2633,7 @@
         "v41-scope17.md"
       ],
       "fault": "paged decode 累加故障",
+      "field_validation": null,
       "gap": "Source105 的真实 Worker 单点有效果和恢复，不能外推到当前镜像、形状和完整层集",
       "historical_reproduction_proven": false,
       "inference": "未验证",
@@ -2269,7 +2648,7 @@
       "resource_state": {},
       "row": 33,
       "verification_scope": "无独立注入回执",
-      "yellow": "未交付"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -2278,6 +2657,7 @@
       "applicability": "需核实",
       "blue": "尚无闭环证据",
       "calculation": {
+        "archived_reference": null,
         "boundary": "eager没有原图融合；只复现精度差现象",
         "consumer": "未证实",
         "criteria": {
@@ -2302,6 +2682,7 @@
         "v41-scope17.md"
       ],
       "fault": "图融合相关错误的有限精度代理",
+      "field_validation": null,
       "gap": "eager 关闭图编译。未排除底层显式融合",
       "historical_reproduction_proven": false,
       "inference": "未验证",
@@ -2316,15 +2697,16 @@
       "resource_state": {},
       "row": 34,
       "verification_scope": "无独立注入回执",
-      "yellow": "未交付"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
-      "ability": "不适用",
+      "ability": "未验证",
       "answer_changed": false,
-      "applicability": "同一机理",
-      "blue": "尚无闭环证据",
+      "applicability": "注意力形状与 tiling",
+      "blue": "缺同一有效输入的分块对照",
       "calculation": {
+        "archived_reference": "分母重放相关的错误输出",
         "boundary": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
         "consumer": "未证实",
         "criteria": {
@@ -2333,35 +2715,36 @@
           "recovery": "恢复分母状态并证明后续结果",
           "timing": "attention 归一化阶段"
         },
-        "difference": "引用第 28 行，不重复计数",
+        "difference": "第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序",
         "modified": "无独立改写",
         "original": "模式名称“浮点数累加序不当”；故障原因“attention 算子输入 shape 不一样导致 Tiling 策略并行粒度变化，输出微小差异带来精度误差”；影响“全量 4096 输入 vs 91 输入输出结果不一致”；真实性“可构造”",
         "receipt": null,
-        "requirement": "分母重放相关的错误输出",
+        "requirement": "注意力输入形状改变 tiling 和并行粒度，影响浮点累加顺序",
         "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "timing": "未执行"
       },
-      "conclusion": "复用第 28 行",
-      "conformance": "复用第 28 行",
-      "disposition": "复用第 28 行",
+      "conclusion": null,
+      "conformance": "未验证",
+      "disposition": null,
       "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "分母重放相关的错误输出",
-      "gap": "随对应行验收",
+      "field_validation": null,
+      "gap": "第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序",
       "historical_reproduction_proven": false,
-      "inference": "无独立结果",
-      "injection": "无独立试验",
+      "inference": "未验证",
+      "injection": "待证",
       "injection_proven": false,
       "mechanism": "证据不足",
-      "method": "引用第 28 行分母路径的验证结果",
-      "next": "引用第 28 行分母路径的验证结果",
-      "position": "内部 attention 分母状态",
-      "recovery": "无独立结果",
+      "method": "固定同一注意力输入与有效序列，分开检查 4096 与 91 的分块、tiling 和累加顺序",
+      "next": "固定同一注意力输入与有效序列，分开检查 4096 与 91 的分块、tiling 和累加顺序",
+      "position": "Attention 累加顺序",
+      "recovery": "未验证",
       "recovery_proven": false,
       "resource_state": {},
       "row": 35,
       "verification_scope": "无独立注入回执",
-      "yellow": "随对应行"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -2370,6 +2753,7 @@
       "applicability": "部署配置",
       "blue": "配置审查",
       "calculation": {
+        "archived_reference": null,
         "boundary": "不修改BIOS，不作为本工具注入",
         "consumer": "未证实",
         "criteria": {
@@ -2392,6 +2776,7 @@
       "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "BIOS 配置问题",
+      "field_validation": null,
       "gap": "",
       "historical_reproduction_proven": false,
       "inference": "无独立结果",
@@ -2406,7 +2791,7 @@
       "resource_state": {},
       "row": 36,
       "verification_scope": "无独立注入回执",
-      "yellow": "配置对照"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -2415,6 +2800,7 @@
       "applicability": "四层量化小样 TP2/EP2",
       "blue": "双 rank 私有输入实测，原缓冲未变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
         "consumer": "indexer.wq_b 的 QMM",
         "criteria": {
@@ -2464,6 +2850,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "量化舍入偏差",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": true,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "bb0124e33165c4fc384d173ec9d086d5c3754588f3c927c35a313448589cede4"
+      },
       "gap": "真实部署尚待验证",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 未变化",
@@ -2478,7 +2876,7 @@
       "resource_state": {},
       "row": 37,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "r3 仅提供旧复合变体。候选入口 site17.py --row 37"
+      "yellow": "yellow-kit-v41-r4 暂定"
     },
     {
       "a3": "无现场回执",
@@ -2487,6 +2885,7 @@
       "applicability": "小样 TP2/EP2",
       "blue": "写入、消费、恢复通过。首 token 不变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "独立HCCL通道；引用黄区结论",
         "consumer": "c10d::allreduce_",
         "criteria": {
@@ -2534,6 +2933,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "TP 通信量化误差",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "@tp.all_reduce",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "052cbb85e68c22af367c6cdc2e3e5b0ceebcb430c1a79ae5f98ea91d5c3db9fd"
+      },
       "gap": "TP 入口已验证，B.3 为 INT2，原库要求 INT8。缺原精度库与 HCCL 调用实测",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 不变",
@@ -2548,7 +2959,7 @@
       "resource_state": {},
       "row": 38,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "yellow-kit-v41-r3 清单 38。候选入口 site17.py --row 38"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -2557,6 +2968,7 @@
       "applicability": "需核实",
       "blue": "尚无闭环证据",
       "calculation": {
+        "archived_reference": null,
         "boundary": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
         "consumer": "未证实",
         "criteria": {
@@ -2581,6 +2993,7 @@
         "v41-scope17.md"
       ],
       "fault": "矩阵乘累加范围异常",
+      "field_validation": null,
       "gap": "选累加范围异常，输出非有限不证明内部溢出",
       "historical_reproduction_proven": false,
       "inference": "未验证",
@@ -2595,7 +3008,7 @@
       "resource_state": {},
       "row": 39,
       "verification_scope": "无独立注入回执",
-      "yellow": "未交付"
+      "yellow": "仅发现，未入包"
     },
     {
       "a3": "无现场回执",
@@ -2604,6 +3017,7 @@
       "applicability": "四层量化小样 TP2/EP2",
       "blue": "双 rank 私有输入实测，原缓冲未变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "污染在请求后续token生效，释放/重建边界恢复",
         "consumer": "npu_sparse_flash_mla",
         "criteria": {
@@ -2651,6 +3065,18 @@
         "dcat-blue-1214-v41-dsfield-r1-review.json"
       ],
       "fault": "KV 更新写入错误槽位",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": false,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.0.self_attn.swa_cache_layer",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "c51f6a86a17d2e1cda0e396517274c04230827c2139e88bc0df7bd47a2c566fa"
+      },
       "gap": "真实部署尚待验证",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 未变化",
@@ -2665,7 +3091,7 @@
       "resource_state": {},
       "row": 40,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "未交付。候选入口 site17.py --row 40"
+      "yellow": "yellow-kit-v41-r4 可执行"
     },
     {
       "a3": "无现场回执",
@@ -2674,6 +3100,7 @@
       "applicability": "四层量化小样 TP2/EP2",
       "blue": "双 rank 私有输入实测，原缓冲未变",
       "calculation": {
+        "archived_reference": null,
         "boundary": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
         "consumer": "npu_sparse_flash_mla",
         "criteria": {
@@ -2722,6 +3149,18 @@
         "boundary17.md"
       ],
       "fault": "KV 缓存尾列扰动（D032）",
+      "field_validation": {
+        "matches_first": true,
+        "profile": "micro41",
+        "provisional": true,
+        "restored_tokens": true,
+        "route": "L0_NORMAL",
+        "scope": "A2 TP2 EP2 V4.1 quantized four-layer dummy",
+        "site": "language_model.model.layers.0.self_attn.swa_cache_layer",
+        "source": "v41-dspair-r3-review.json",
+        "token_change": false,
+        "version": "6158c301be532a643009d50e88b3e670fd24562854e02af1b5ea9f588a5aaa2b"
+      },
       "gap": "历史 K/V 末列与输入替换的对应关系待核",
       "historical_reproduction_proven": false,
       "inference": "小样首 token 未变化",
@@ -2736,7 +3175,7 @@
       "resource_state": {},
       "row": 41,
       "verification_scope": "A2 量化小样 TP2/EP2",
-      "yellow": "未交付。候选入口 site17.py --row 41"
+      "yellow": "yellow-kit-v41-r4 暂定"
     }
   ]
 }

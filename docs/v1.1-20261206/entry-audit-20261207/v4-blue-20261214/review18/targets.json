@@ -61,6 +61,7 @@
       "1": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "配置说明，不注入",
           "consumer": "未证实",
           "criteria": {
@@ -186,6 +187,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "持久权重/scale；覆盖派生副本与全部读取者",
           "consumer": "npu_quant_matmul 权重实参",
           "criteria": {
@@ -373,6 +375,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "命名机理代理：SwiGLU 输出保留 3 个尾数位的确定性舍入；不是融合算子内部 gate，也不是 int4",
           "consumer": "AscendSiluAndMul.forward",
           "criteria": {
@@ -588,6 +591,7 @@
       "4": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "校准数据分布影响，非运行时故障",
           "consumer": "未证实",
           "criteria": {
@@ -741,6 +745,7 @@
       "5": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "功能缺失，不是可注入故障",
           "consumer": "未证实",
           "criteria": {
@@ -867,6 +872,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
           "consumer": "rotary_emb 及实际 Q/K 旋转输出",
           "criteria": {
@@ -1075,6 +1081,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "现象：贡献丢失；dense模型无MoE超容量",
           "consumer": "attn_hyper_connection.combine_and_mix",
           "criteria": {
@@ -1302,6 +1309,7 @@
       "8": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "现象：有效激活行被零/padding替换；不证明CP restore索引错误",
           "consumer": "未证实",
           "criteria": {
@@ -1459,6 +1467,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
           "consumer": "同一 qkv_proj 的 npu_quant_matmul",
           "criteria": {
@@ -1649,6 +1658,7 @@
           "profiles/qbatch-r2/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": "批共享 scale 导致分辨率拥挤",
           "boundary": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
           "consumer": "qkv_proj 的 QMM 读取成对操作数",
           "criteria": {
@@ -1657,8 +1667,8 @@
             "recovery": "原 scale/量化值不变，清理批内关联",
             "timing": "同批量化和 QMM 之间"
           },
-          "difference": "两 rank 对齐真实八请求，按请求核对分辨率损失，未假定每次都合八题",
-          "modified": "同一调度批的激活共用绝对最大值尺度",
+          "difference": "证实 B8 共享和分辨率损失的组合，未分离共享与有效位宽缩小，未单独证明离群来源",
+          "modified": "同一调度批的激活共用 absmax/7 尺度，有效整数范围 [-7,7]",
           "original": "模式名称“离群值数值挤压”；故障原因“离群值数值过大导致 scale 过大，以至于正常数值精度被压缩，分辨率严重不足，极端情况下可能直接数值截断为 0”；影响“胡言乱语、重复输出”；真实性“已构造”",
           "receipt": {
             "manifest_sha256": "fe59e5a87819dd9cfd26d843a2e3eb9e5b1161e9eb52d971fac92ba9f692f371",
@@ -1682,7 +1692,7 @@
             ],
             "review": "dcat-blue-1214-q4-qbatch-r2-review.json"
           },
-          "requirement": "批共享 scale 导致分辨率拥挤",
+          "requirement": "离群值撑大尺度，挤压正常值的量化分辨率。单请求也可发生",
           "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
           "timing": "按真实子批在量化与 QMM 间更换码值和尺度"
         },
@@ -1752,7 +1762,7 @@
           }
         },
         "native": "无本行额外动态库",
-        "object": "合批后的激活尺度",
+        "object": "合批共享尺度和缩小有效位宽",
         "profile": "qbatch-r2",
         "provisional": false,
         "reader": "按请求分行的量化矩乘",
@@ -1838,6 +1848,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
           "consumer": "配对的 npu_quant_matmul",
           "criteria": {
@@ -2025,6 +2036,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
           "consumer": "本地词表投影及 logits",
           "criteria": {
@@ -2213,6 +2225,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "须观测router概率、top-k与真实路由；加噪不等于专家改变",
           "consumer": "AscendFusedMoEMethod.apply",
           "criteria": {
@@ -2409,6 +2422,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "KV持久性按请求/页代际恢复",
           "consumer": "GBSA 经 topk_indices 读取目标 K",
           "criteria": {
@@ -2627,6 +2641,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "ND别名断开现象；无私有格式触发条件",
           "consumer": "下一步 causal_conv1d_update 读原槽",
           "criteria": {
@@ -2850,6 +2865,7 @@
           "profiles/qvision-r1/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
           "consumer": "AscendConv3dLayer.forward_oot 及下游加法",
           "criteria": {
@@ -2993,6 +3009,7 @@
           "profiles/qvision-r1/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
           "consumer": "patch_embed.proj 及后续加法",
           "criteria": {
@@ -3136,6 +3153,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "当前api_half只缩放单元素，非FP16强转原机理",
           "consumer": "rotary_emb",
           "criteria": {
@@ -3349,6 +3367,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "有限微扰不证明累加顺序改变；实测变体单列",
           "consumer": "tp.all_gather",
           "criteria": {
@@ -3536,6 +3555,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
           "consumer": "npu_quant_matmul",
           "criteria": {
@@ -3722,6 +3742,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
           "consumer": "实际 npu_quant_matmul 尺度参数",
           "criteria": {
@@ -3928,6 +3949,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "错位置行代理；核对真实rotary消费者",
           "consumer": "rotary_emb 的实际旋转",
           "criteria": {
@@ -4136,6 +4158,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
           "consumer": "汇聚后的对应 logits 列",
           "criteria": {
@@ -4363,6 +4386,7 @@
       "24": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "修改真实采样噪声，采样除法读取后恢复",
           "consumer": "未证实",
           "criteria": {
@@ -4455,6 +4479,7 @@
       "25": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "独立通信通道；不能伪装成模块v1适配器",
           "consumer": "未证实",
           "criteria": {
@@ -4584,6 +4609,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "仅fia_destination；residual_stomp保持排除。",
           "consumer": "mlp_hyper_connection.combine_and_mix",
           "criteria": {
@@ -4804,6 +4830,7 @@
       "27": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "同公共15能力一次登记，两库行备注",
           "consumer": "未证实",
           "criteria": {
@@ -4812,7 +4839,7 @@
             "recovery": "原存储与写入目标恢复",
             "timing": "写者与读者之间"
           },
-          "difference": "引用第 15 行，不重复计数",
+          "difference": "按 D032 引用第 15 行别名断开，不重复计数",
           "modified": "无独立改写",
           "original": "名称为公共 `15.alias_detach`，B 档 ND 别名断开。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。边界明确为同一公共 15 能力一次登记、两库行备注。根因和定位过程原文缺失。",
           "receipt": null,
@@ -4976,6 +5003,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
           "consumer": "注意力门控读取重放结果",
           "criteria": {
@@ -5191,6 +5219,7 @@
       "29": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "当前A3不具备310P条件",
           "consumer": "未证实",
           "criteria": {
@@ -5305,6 +5334,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
           "consumer": "rotary_emb",
           "criteria": {
@@ -5517,6 +5547,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "与黄区重量化能力合并，按命名变体登记",
           "consumer": "npu_quant_matmul 的 pertoken_scale",
           "criteria": {
@@ -5704,6 +5735,7 @@
           "profiles/qvision-r1/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
           "consumer": "真实 Conv3d 与后继加法",
           "criteria": {
@@ -5839,6 +5871,7 @@
       "33": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "A3实际launch/三形状控制未闭合，关闭",
           "consumer": "未证实",
           "criteria": {
@@ -5952,6 +5985,7 @@
       "34": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "eager没有原图融合；只复现精度差现象",
           "consumer": "未证实",
           "criteria": {
@@ -6103,6 +6137,7 @@
       "35": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": "分母重放相关的错误输出",
           "boundary": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
           "consumer": "未证实",
           "criteria": {
@@ -6111,11 +6146,11 @@
             "recovery": "恢复分母状态并证明后续结果",
             "timing": "attention 归一化阶段"
           },
-          "difference": "引用第 28 行，不重复计数",
+          "difference": "第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序",
           "modified": "无独立改写",
           "original": "模式名称“浮点数累加序不当”；故障原因“attention 算子输入 shape 不一样导致 Tiling 策略并行粒度变化，输出微小差异带来精度误差”；影响“全量 4096 输入 vs 91 输入输出结果不一致”；真实性“可构造”",
           "receipt": null,
-          "requirement": "分母重放相关的错误输出",
+          "requirement": "注意力输入形状改变 tiling 和并行粒度，影响浮点累加顺序",
           "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
           "timing": "未执行"
         },
@@ -6160,10 +6195,10 @@
           }
         },
         "native": "无本行额外动态库",
-        "object": "同 28 的分母问题",
+        "object": "Attention 输入形状与浮点累加顺序",
         "profile": null,
         "provisional": false,
-        "reader": "复用 28，独立计数为零",
+        "reader": "核实 4096 和 91 真实 tiling、分块与有效行",
         "references": [
           {
             "entry": "qsa_gbsa_attention",
@@ -6267,11 +6302,12 @@
         "source_differences": [],
         "target_verified": false,
         "version": null,
-        "why_closed": "随对应行验收"
+        "why_closed": "第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序"
       },
       "36": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "不修改BIOS，不作为本工具注入",
           "consumer": "未证实",
           "criteria": {
@@ -6386,6 +6422,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
           "consumer": "同一激活、尺度的 QMM",
           "criteria": {
@@ -6576,6 +6613,7 @@
           "profiles/qhccl-r1/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "独立HCCL通道；引用黄区结论",
           "consumer": "真实 HcclAllReduce 读取反量化缓冲",
           "criteria": {
@@ -6750,6 +6788,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
           "consumer": "tp.all_gather",
           "criteria": {
@@ -6938,6 +6977,7 @@
           "profiles/text18/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "污染在请求后续token生效，释放/重建边界恢复",
           "consumer": "GBSA 的有效槽读取",
           "criteria": {
@@ -7148,6 +7188,7 @@
       "41": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
           "consumer": "GBSA",
           "criteria": {
@@ -8673,7 +8714,7 @@
           }
         },
         "native": "无本行额外动态库",
-        "object": "局部尺度偏大，未做 B8",
+        "object": "整数未重新编码，尺度传递错误",
         "profile": "step",
         "provisional": false,
         "reader": "indexer QMM",
@@ -12016,10 +12057,10 @@
           }
         },
         "native": "无本行额外动态库",
-        "object": "同 28 的分母问题",
+        "object": "Attention 输入形状与浮点累加顺序",
         "profile": null,
         "provisional": false,
-        "reader": "复用 28，独立计数为零",
+        "reader": "核实 4096 和 91 真实 tiling、分块与有效行",
         "references": [
           {
             "entry": "forward",
@@ -12118,7 +12159,7 @@
         "source_differences": [],
         "target_verified": false,
         "version": null,
-        "why_closed": "引用第 28 行分母路径的验证结果"
+        "why_closed": "固定同一注意力输入与有效序列，分开检查 4096 与 91 的分块、tiling 和累加顺序"
       },
       "36": {
         "adapter_hashes": {},
@@ -12917,7 +12958,7 @@
     "archive_manifest_sha256": "18cbcc7dba1ad181ae1d1abef9a08cb9aaaabdc721851ad3f73fef442d3835ce",
     "blue": "b41",
     "device_trial": false,
-    "gate": "v41-nodevice-080e0d74fd87.json",
+    "gate": "v41-nodevice-839fe369570b.json",
     "hardware": {
       "file": "vllm_ascend/device/hardware_profile.py",
       "sha256": "eadfdcae29a72f4a07b7a57a2e3aaefcdd07c720524e8151a5b3400b8b715bd2",
@@ -12958,6 +12999,7 @@
       "1": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "配置说明，不注入",
           "consumer": "未证实",
           "criteria": {
@@ -13089,7 +13131,8 @@
       },
       "2": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/more_probe.py": "1fae519f3bab7eff8a688fba9c16005f03c0ed10b9568addefb0f62b35b8cd90",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -13098,6 +13141,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "持久权重/scale；覆盖派生副本与全部读取者",
           "consumer": "npu_quant_matmul 权重输入",
           "criteria": {
@@ -13297,12 +13341,13 @@
         "site_rule": "indexer",
         "source_differences": [],
         "target_verified": false,
-        "version": "40bf7250be052b62f752e67294be1dc0407aecd827d367c00cd292eb9c8d72be",
+        "version": "816d49f660655ff5439d79b32f93154305b05a9d499ea9b1146991fca02d9967",
         "why_closed": null
       },
       "3": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "命名机理代理：SwiGLU 输出保留 3 个尾数位的确定性舍入；不是融合算子内部 gate，也不是 int4",
           "consumer": "down_proj.forward",
           "criteria": {
@@ -13517,6 +13562,7 @@
       "4": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "校准数据分布影响，非运行时故障",
           "consumer": "未证实",
           "criteria": {
@@ -13670,6 +13716,7 @@
       "5": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "功能缺失，不是可注入故障",
           "consumer": "未证实",
           "criteria": {
@@ -13801,8 +13848,9 @@
       },
       "6": {
         "adapter_hashes": {
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
           "increment/ds_rope17.py": "4a5dcc2c2d9208c2a9156cff3a6eb1bdec83c684db72a4ea808cf254fa723315",
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/pair_worker17.py": "cd5adf9c9e49f9a4ed6e4889d9f1fe7cb2c999e4f63899d4f9a3dd8139477cc8",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -13811,6 +13859,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
           "consumer": "旋转、真实 SWA 散写和稀疏 MLA",
           "criteria": {
@@ -14019,12 +14068,13 @@
         "site_rule": "ds41.rotary_wrap4096",
         "source_differences": [],
         "target_verified": false,
-        "version": "c8497a4f5a6417aa730291477753bacf3e7a78d891c74d4815593fffa0a7a2a7",
+        "version": "62a9876ea45bbc98eb9f5629f404bf4cf7c62369e20d733718d26989cdea81ee",
         "why_closed": null
       },
       "7": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/position_worker.py": "c7630fb2b13b968a69220851cceeccceef01514f1e046de8892968d245daf6f2",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -14033,6 +14083,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "现象：贡献丢失；dense模型无MoE超容量",
           "consumer": "npu_hc_post",
           "criteria": {
@@ -14256,12 +14307,13 @@
         "site_rule": "mlp",
         "source_differences": [],
         "target_verified": false,
-        "version": "4f8e3f783d1470ab0326229d41fe116819905574bf75f2002c51ecd4e16bcd95",
+        "version": "f05bfc813e7ddcdea6589b5c2a540be514dd2708275b645c09bbf8ce7860afee",
         "why_closed": null
       },
       "8": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "现象：有效激活行被零/padding替换；不证明CP restore索引错误",
           "consumer": "未证实",
           "criteria": {
@@ -14402,7 +14454,8 @@
       },
       "9": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/position_dynamic.py": "3d2e6cc130f72226b57b68f4b60050c389a2c09d265a1e63040cfb2e5bfda219",
           "increment/position_worker.py": "c7630fb2b13b968a69220851cceeccceef01514f1e046de8892968d245daf6f2",
@@ -14412,6 +14465,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
           "consumer": "indexer.wq_b 的配对 QMM",
           "criteria": {
@@ -14616,12 +14670,13 @@
         "site_rule": "indexer",
         "source_differences": [],
         "target_verified": false,
-        "version": "5d68ed70e258dc6ab546d24160a60e7cc721216761e4d8383b2810506d81ec94",
+        "version": "6946821058b03d87b1d5533cabe6a7c19c5906234c8cb124fbe9b0083230dad7",
         "why_closed": null
       },
       "10": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/position_dynamic.py": "3d2e6cc130f72226b57b68f4b60050c389a2c09d265a1e63040cfb2e5bfda219",
           "increment/position_worker.py": "c7630fb2b13b968a69220851cceeccceef01514f1e046de8892968d245daf6f2",
@@ -14631,6 +14686,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": "批共享 scale 导致分辨率拥挤",
           "boundary": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
           "consumer": "indexer.wq_b 的 QMM",
           "criteria": {
@@ -14639,7 +14695,7 @@
             "recovery": "原 scale/量化值不变，清理批内关联",
             "timing": "同批量化和 QMM 之间"
           },
-          "difference": "没有 B8 合批与跨请求共享，不能证明批内挤压",
+          "difference": "整数不变，属于第 31 行同类尺度传递错误。单请求也可发生挤压，但需要按新尺度重新量化并证明分辨率损失",
           "modified": "单请求的逐 token scale 放大 64 倍",
           "original": "模式名称“离群值数值挤压”；故障原因“离群值数值过大导致 scale 过大，以至于正常数值精度被压缩，分辨率严重不足，极端情况下可能直接数值截断为 0”；影响“胡言乱语、重复输出”；真实性“已构造”",
           "receipt": {
@@ -14664,7 +14720,7 @@
             ],
             "review": "dcat-blue-1214-v41-dsfield-r1-review.json"
           },
-          "requirement": "批共享 scale 导致分辨率拥挤",
+          "requirement": "离群值撑大尺度，挤压正常值的量化分辨率。单请求也可发生",
           "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
           "timing": "实际 QMM 读前"
         },
@@ -14744,7 +14800,7 @@
           }
         },
         "native": "无本行额外动态库",
-        "object": "局部尺度偏大，未做 B8",
+        "object": "整数未重新编码，尺度传递错误",
         "profile": "step",
         "provisional": false,
         "reader": "indexer QMM",
@@ -14835,12 +14891,13 @@
         "site_rule": "indexer",
         "source_differences": [],
         "target_verified": false,
-        "version": "3b073fdd9153913529752f29f6b484b50a2acf0114a57235677f3c1307bd8803",
+        "version": "6e0533f2cda17bd98f0b72517e212f4f3aa7e4147ddba03c5079f3f9dfa9f92f",
         "why_closed": null
       },
       "11": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/position_dynamic.py": "3d2e6cc130f72226b57b68f4b60050c389a2c09d265a1e63040cfb2e5bfda219",
           "increment/position_worker.py": "c7630fb2b13b968a69220851cceeccceef01514f1e046de8892968d245daf6f2",
@@ -14850,6 +14907,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
           "consumer": "indexer.wq_b 的 QMM",
           "criteria": {
@@ -15049,12 +15107,13 @@
         "site_rule": "indexer",
         "source_differences": [],
         "target_verified": false,
-        "version": "5a38b137cb3d612d6a8c220d3eaed1491a18d189fdb7e0dfab8b11841de8a9d3",
+        "version": "0dc6e14cebcb43077533fc17329692899902acb056a7367d749dd85928181d6f",
         "why_closed": null
       },
       "12": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/position_worker.py": "c7630fb2b13b968a69220851cceeccceef01514f1e046de8892968d245daf6f2",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -15063,6 +15122,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
           "consumer": "aten::linear",
           "criteria": {
@@ -15244,12 +15304,13 @@
         "site_rule": "head",
         "source_differences": [],
         "target_verified": false,
-        "version": "2adf8777caa63036f5f02e2808e8d965131f0f21880edd456ffbc6e9a72b63c4",
+        "version": "5967848180ddbe70349ed22f169d6d599103f55924c1244250aaa3adc94dee6b",
         "why_closed": null
       },
       "13": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/extra17.py": "5638c38a6b4279fa9de2e7c4dd280e0ed573991c690da2a47c8a03e2f46f965d",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -15259,6 +15320,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "须观测router概率、top-k与真实路由；加噪不等于专家改变",
           "consumer": "_select_experts → quant_method.apply",
           "criteria": {
@@ -15459,13 +15521,14 @@
         "site_rule": "ds.row13.router_quant_noise",
         "source_differences": [],
         "target_verified": false,
-        "version": "1bf2ef17651476bb0e4fe2bf1ce7e8c858c284f478c7fdd8315494fbf8a54f91",
+        "version": "1be74745464bfca74ecaa146f9c3540390c0449c10131c51c09ef07c71772a39",
         "why_closed": null
       },
       "14": {
         "adapter_hashes": {
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
           "increment/ds_cache17.py": "69fb2e2a403dd03365662551f3f8d5d442b8aa27b585b067a5f5b850923bc985",
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/extra17.py": "5638c38a6b4279fa9de2e7c4dd280e0ed573991c690da2a47c8a03e2f46f965d",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -15474,6 +15537,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "KV持久性按请求/页代际恢复",
           "consumer": "npu_sparse_flash_mla",
           "criteria": {
@@ -15679,13 +15743,14 @@
         "site_rule": "ds41.swa.rotary_tail",
         "source_differences": [],
         "target_verified": false,
-        "version": "d1ee45f3b99f15f1c8535e225bbd47720976eb14a7dc7ba0854f32a5ce44353b",
+        "version": "8f0cbff52c3ad8c016385bb1e16f78fc2166197abe91d97f6e6049603a36c2b0",
         "why_closed": null
       },
       "15": {
         "adapter_hashes": {
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
           "increment/ds_rope17.py": "4a5dcc2c2d9208c2a9156cff3a6eb1bdec83c684db72a4ea808cf254fa723315",
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/pair_worker17.py": "cd5adf9c9e49f9a4ed6e4889d9f1fe7cb2c999e4f63899d4f9a3dd8139477cc8",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -15694,6 +15759,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "ND别名断开现象；无私有格式触发条件",
           "consumer": "实际 scatter 写入后由稀疏 MLA 消费",
           "criteria": {
@@ -15899,12 +15965,13 @@
         "site_rule": "ds41.detached_rotary",
         "source_differences": [],
         "target_verified": false,
-        "version": "ed1f698df4bf05eb9aefdbfb185aec9ddd62ca1ab8a3f0654c53ab5ccfaa1fe9",
+        "version": "76d924f6590dbdec96f31a8a2d447d5eb70a52e4a5d0140ef5c580fcced85749",
         "why_closed": null
       },
       "16": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
           "consumer": "CPU 观察到 aten::addmm，尚未验证故障消费",
           "criteria": {
@@ -16055,6 +16122,7 @@
       "17": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
           "consumer": "CPU 观察到 aten::addmm，尚未验证故障消费",
           "criteria": {
@@ -16148,7 +16216,8 @@
       },
       "18": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/position_worker.py": "c7630fb2b13b968a69220851cceeccceef01514f1e046de8892968d245daf6f2",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -16157,6 +16226,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "当前api_half只缩放单元素，非FP16强转原机理",
           "consumer": "vllm::dsa_v41_forward",
           "criteria": {
@@ -16349,12 +16419,13 @@
         "site_rule": "norm",
         "source_differences": [],
         "target_verified": false,
-        "version": "dd9db3573b1acaf37e715efb84f0180dc9697b82a08fb50db9ffd140636cc71e",
+        "version": "4e4920c8435dae0c1b13add051d926b3e8f78011ea7eb1e1c8ea454f020eec8c",
         "why_closed": null
       },
       "19": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/position_worker.py": "c7630fb2b13b968a69220851cceeccceef01514f1e046de8892968d245daf6f2",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -16363,6 +16434,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "有限微扰不证明累加顺序改变；实测变体单列",
           "consumer": "vllm::all_gather",
           "criteria": {
@@ -16544,13 +16616,14 @@
         "site_rule": "head",
         "source_differences": [],
         "target_verified": false,
-        "version": "d8b3e08f7b1a794fb23396632556176004ca71cb983a534e8f5474105a96857c",
+        "version": "c1833726aa03404916cce966e43d0a05fbd13d27914292b1185eca6bd805875c",
         "why_closed": null
       },
       "20": {
         "adapter_hashes": {
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
           "increment/ds_cache17.py": "69fb2e2a403dd03365662551f3f8d5d442b8aa27b585b067a5f5b850923bc985",
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/extra17.py": "5638c38a6b4279fa9de2e7c4dd280e0ed573991c690da2a47c8a03e2f46f965d",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/index_target18.py": "262a49900d26f687a9f3e5d4a718e5e8e3e04f85533875d110d52ed368571849",
@@ -16560,6 +16633,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
           "consumer": "npu_quant_matmul",
           "criteria": {
@@ -16755,12 +16829,13 @@
         "site_rule": "ds41.indexer.previous_input",
         "source_differences": [],
         "target_verified": false,
-        "version": "065c918b2eb18f561e2d81d4eb498fa1dd49a2aea37fde6679be0f255bc131ba",
+        "version": "cbb59386b3fba0fe9c434753d6dc6406d46674f65ba2e7371ab12c7f971fa94f",
         "why_closed": null
       },
       "21": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/more_probe.py": "1fae519f3bab7eff8a688fba9c16005f03c0ed10b9568addefb0f62b35b8cd90",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -16769,6 +16844,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
           "consumer": "npu_quant_matmul",
           "criteria": {
@@ -16974,13 +17050,14 @@
         "site_rule": "indexer",
         "source_differences": [],
         "target_verified": false,
-        "version": "735f286ef20e99c1d1d3905ce25ba586a4ee8fc835cb3594019ad834d750ef42",
+        "version": "0561e9b65362828e7ac97779cb82e7de34165a897df061896dc5b961f984e7bb",
         "why_closed": null
       },
       "22": {
         "adapter_hashes": {
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
           "increment/ds_row17.py": "9d006dd4e1f0ede42c15400b87cdd0d600cda6e84394cca58fc7836ca87c5b44",
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/pair_worker17.py": "cd5adf9c9e49f9a4ed6e4889d9f1fe7cb2c999e4f63899d4f9a3dd8139477cc8",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -16989,6 +17066,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "错位置行代理；核对真实rotary消费者",
           "consumer": "旋转、SWA 散写和 MLA",
           "criteria": {
@@ -17197,12 +17275,13 @@
         "site_rule": "ds41.previous_rotary",
         "source_differences": [],
         "target_verified": false,
-        "version": "33eabd12b210681d6f3913c7533fbe8c209df7f10ea2a069bd051913d1359e61",
+        "version": "dbff60bbab5a1c79945d58c0c5090d715426f0a3afcd146ee2b9d3aec67b9428",
         "why_closed": null
       },
       "23": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/projection_probe.py": "fc881036d64bac4543cb5ccc8b96cf5e59eaa1079c9cfeeb05125d14f2ee774d",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -17211,6 +17290,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
           "consumer": "aten::_foreach_add",
           "criteria": {
@@ -17437,12 +17517,13 @@
         "site_rule": "shared",
         "source_differences": [],
         "target_verified": false,
-        "version": "0e9010c426813ecd2d596e7512bfeda4a0a5345fcf90d332c8de60430201f040",
+        "version": "1a1fcf13d8ae6c9504d991b51210276ed0816ef6df10d8522de2ad251834db1d",
         "why_closed": null
       },
       "24": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/more_probe.py": "1fae519f3bab7eff8a688fba9c16005f03c0ed10b9568addefb0f62b35b8cd90",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -17451,6 +17532,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "修改真实采样噪声，采样除法读取后恢复",
           "consumer": "aten::div_",
           "criteria": {
@@ -17588,12 +17670,13 @@
         "site_rule": "sampler",
         "source_differences": [],
         "target_verified": false,
-        "version": "03625d2ebe5dfba79afca2885bc058307f4479b5afe9970df6fae22b81fd9f3b",
+        "version": "4512b7ec362af97577087c76d7fa6432cee296e4332917b19dc0915f523e52cd",
         "why_closed": null
       },
       "25": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "独立通信通道；不能伪装成模块v1适配器",
           "consumer": "未证实",
           "criteria": {
@@ -17712,8 +17795,9 @@
       },
       "26": {
         "adapter_hashes": {
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
           "increment/ds_dest17.py": "b5b204435759abd94638f402253f1f65db3c1540304ed6cc79b4096eb546a2f9",
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/pair_worker17.py": "cd5adf9c9e49f9a4ed6e4889d9f1fe7cb2c999e4f63899d4f9a3dd8139477cc8",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -17722,6 +17806,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "仅fia_destination；residual_stomp保持排除。",
           "consumer": "npu_hc_post",
           "criteria": {
@@ -17924,12 +18009,13 @@
         "site_rule": "ds41.private_residual_destination",
         "source_differences": [],
         "target_verified": false,
-        "version": "ed3e7e38fc22ef4770ad66e26ced006b7010b7f7309448c9b97ea5382a76c45a",
+        "version": "724969f3a10fc0877006512b176563c4e5bad1f863206d3a2b76895b2d622d4f",
         "why_closed": null
       },
       "27": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "同公共15能力一次登记，两库行备注",
           "consumer": "未证实",
           "criteria": {
@@ -17938,7 +18024,7 @@
             "recovery": "原存储与写入目标恢复",
             "timing": "写者与读者之间"
           },
-          "difference": "引用第 15 行，不重复计数",
+          "difference": "按 D032 引用第 15 行别名断开，不重复计数",
           "modified": "无独立改写",
           "original": "名称为公共 `15.alias_detach`，B 档 ND 别名断开。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。边界明确为同一公共 15 能力一次登记、两库行备注。根因和定位过程原文缺失。",
           "receipt": null,
@@ -18091,8 +18177,9 @@
       },
       "28": {
         "adapter_hashes": {
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
           "increment/ds_mass17.py": "cb9edf030ca03bc0c0e3ba31a6f87e65be7b5d56512b71b823d9da791b3b9565",
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/pair_worker17.py": "cd5adf9c9e49f9a4ed6e4889d9f1fe7cb2c999e4f63899d4f9a3dd8139477cc8",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -18101,6 +18188,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
           "consumer": "后续逆旋转",
           "criteria": {
@@ -18301,12 +18389,13 @@
         "site_rule": "ds41.first_causal_key_repeat",
         "source_differences": [],
         "target_verified": false,
-        "version": "c99a11193bc49a96e0edaa77fef5bcf8652cb4eac85fc2df11dac925625dc36b",
+        "version": "0e3a087a669ef0f9812aeebd040194ec36d3cb68006904bbc99a8a06c5217db9",
         "why_closed": null
       },
       "29": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "当前A3不具备310P条件",
           "consumer": "未证实",
           "criteria": {
@@ -18437,7 +18526,8 @@
       },
       "30": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/position_worker.py": "c7630fb2b13b968a69220851cceeccceef01514f1e046de8892968d245daf6f2",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -18446,6 +18536,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
           "consumer": "vllm::dsa_v41_forward",
           "criteria": {
@@ -18454,7 +18545,7 @@
             "recovery": "恢复状态/入口，原参数不变",
             "timing": "归一化内部除法之前"
           },
-          "difference": "固定输出增益只模拟分母过小，没有重算方差",
+          "difference": "忽略 epsilon 时对应二阶矩缩至 1/64，保留固定增益代理，未重算含 epsilon 的分母",
           "modified": "RMSNorm 返回值乘 8",
           "original": "名称为公共 18 方差误差命名变体，定义为固定增益 `1/sqrt(k)` 的归一化输出代理，不是 INT 训练方差实现。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant`。",
           "receipt": {
@@ -18638,12 +18729,13 @@
         "site_rule": "norm",
         "source_differences": [],
         "target_verified": false,
-        "version": "f65e04b6f884f9863f3bd5dc41d4be91931f8dc4c6cb41d8dd8b037f9f27b278",
+        "version": "8f32ab114c5fe4a2055f5c60a5c86898a9c8ed88186189487f9a2e7e3f0b7f8f",
         "why_closed": null
       },
       "31": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/position_dynamic.py": "3d2e6cc130f72226b57b68f4b60050c389a2c09d265a1e63040cfb2e5bfda219",
           "increment/position_worker.py": "c7630fb2b13b968a69220851cceeccceef01514f1e046de8892968d245daf6f2",
@@ -18653,6 +18745,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "与黄区重量化能力合并，按命名变体登记",
           "consumer": "indexer.wq_b 的 npu_quant_matmul",
           "criteria": {
@@ -18852,12 +18945,13 @@
         "site_rule": "indexer",
         "source_differences": [],
         "target_verified": false,
-        "version": "f66914fe0f542e1aa03e3f9fec368fbf73ce85976ebac7b39181b1f0bd54e821",
+        "version": "672525cc20c48b3c9d924e25d486b0593f018cdbfd25ddf24c439314758f78b0",
         "why_closed": null
       },
       "32": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
           "consumer": "CPU 观察到 aten::addmm，尚未验证故障消费",
           "criteria": {
@@ -19008,6 +19102,7 @@
       "33": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "A3实际launch/三形状控制未闭合，关闭",
           "consumer": "未证实",
           "criteria": {
@@ -19165,6 +19260,7 @@
       "34": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "eager没有原图融合；只复现精度差现象",
           "consumer": "未证实",
           "criteria": {
@@ -19327,6 +19423,7 @@
       "35": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": "分母重放相关的错误输出",
           "boundary": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
           "consumer": "未证实",
           "criteria": {
@@ -19335,11 +19432,11 @@
             "recovery": "恢复分母状态并证明后续结果",
             "timing": "attention 归一化阶段"
           },
-          "difference": "引用第 28 行，不重复计数",
+          "difference": "第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序",
           "modified": "无独立改写",
           "original": "模式名称“浮点数累加序不当”；故障原因“attention 算子输入 shape 不一样导致 Tiling 策略并行粒度变化，输出微小差异带来精度误差”；影响“全量 4096 输入 vs 91 输入输出结果不一致”；真实性“可构造”",
           "receipt": null,
-          "requirement": "分母重放相关的错误输出",
+          "requirement": "注意力输入形状改变 tiling 和并行粒度，影响浮点累加顺序",
           "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
           "timing": "未执行"
         },
@@ -19379,10 +19476,10 @@
           }
         },
         "native": "无本行额外动态库",
-        "object": "同 28 的分母问题",
+        "object": "Attention 输入形状与浮点累加顺序",
         "profile": null,
         "provisional": false,
-        "reader": "复用 28，独立计数为零",
+        "reader": "核实 4096 和 91 真实 tiling、分块与有效行",
         "references": [
           {
             "entry": "forward",
@@ -19479,11 +19576,12 @@
         "source_differences": [],
         "target_verified": false,
         "version": null,
-        "why_closed": "随对应行验收"
+        "why_closed": "第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序"
       },
       "36": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "不修改BIOS，不作为本工具注入",
           "consumer": "未证实",
           "criteria": {
@@ -19614,8 +19712,9 @@
       },
       "37": {
         "adapter_hashes": {
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
           "increment/ds_cache17.py": "69fb2e2a403dd03365662551f3f8d5d442b8aa27b585b067a5f5b850923bc985",
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/extra17.py": "5638c38a6b4279fa9de2e7c4dd280e0ed573991c690da2a47c8a03e2f46f965d",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/index_target18.py": "262a49900d26f687a9f3e5d4a718e5e8e3e04f85533875d110d52ed368571849",
@@ -19626,6 +19725,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
           "consumer": "indexer.wq_b 的 QMM",
           "criteria": {
@@ -19826,12 +19926,13 @@
         "site_rule": "ds41.indexer.fixed_scale_floor",
         "source_differences": [],
         "target_verified": false,
-        "version": "9c48983ae96ac298d3762d026cd640308d13753cec02b738eaf76b1bfe7a0e9e",
+        "version": "bb0124e33165c4fc384d173ec9d086d5c3754588f3c927c35a313448589cede4",
         "why_closed": null
       },
       "38": {
         "adapter_hashes": {
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/position_worker.py": "c7630fb2b13b968a69220851cceeccceef01514f1e046de8892968d245daf6f2",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -19840,6 +19941,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "独立HCCL通道；引用黄区结论",
           "consumer": "c10d::allreduce_",
           "criteria": {
@@ -20006,12 +20108,13 @@
         "site_rule": "group",
         "source_differences": [],
         "target_verified": false,
-        "version": "af6082b95543e633ae52683b45a0257e3cfe542e082ef251821729a629e2a0a8",
+        "version": "052cbb85e68c22af367c6cdc2e3e5b0ceebcb430c1a79ae5f98ea91d5c3db9fd",
         "why_closed": null
       },
       "39": {
         "adapter_hashes": {},
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
           "consumer": "未证实",
           "criteria": {
@@ -20145,8 +20248,9 @@
       },
       "40": {
         "adapter_hashes": {
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
           "increment/ds_cache17.py": "69fb2e2a403dd03365662551f3f8d5d442b8aa27b585b067a5f5b850923bc985",
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/extra17.py": "5638c38a6b4279fa9de2e7c4dd280e0ed573991c690da2a47c8a03e2f46f965d",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -20155,6 +20259,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "污染在请求后续token生效，释放/重建边界恢复",
           "consumer": "npu_sparse_flash_mla",
           "criteria": {
@@ -20360,13 +20465,14 @@
         "site_rule": "ds41.swa.private_slot_swap",
         "source_differences": [],
         "target_verified": false,
-        "version": "983c416e4beac2fb43bfca7f74c293733ba11b3ad30c6672beef0462fe43760c",
+        "version": "c51f6a86a17d2e1cda0e396517274c04230827c2139e88bc0df7bd47a2c566fa",
         "why_closed": null
       },
       "41": {
         "adapter_hashes": {
+          "increment/ds_base_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
           "increment/ds_cache17.py": "69fb2e2a403dd03365662551f3f8d5d442b8aa27b585b067a5f5b850923bc985",
-          "increment/ds_trace18.py": "1bdf8adc1fef2bb8cf0ce43cf3418d634dd6d704c0062a69007b59b493e7f06d",
+          "increment/ds_trace18.py": "c2909755072a1584a92b54365d99bf1be3aa27e06bec01fd34094e97fcfc14a3",
           "increment/extra17.py": "5638c38a6b4279fa9de2e7c4dd280e0ed573991c690da2a47c8a03e2f46f965d",
           "increment/increment_worker.py": "bdc967295e8ea6a4f3bc83fb10e8309c5a29c0f556500927273c9db50bbaa2c7",
           "increment/routes18.py": "4f0c80949e1f8bddf7cc5560dd8758b47b291d04b64b2e48105d74742f5aabb6",
@@ -20375,6 +20481,7 @@
           "increment/sitefacts18.py": "d92f49423f058c921262bd0eba369b07b3f31a78084417df5d37593dce21f5ac"
         },
         "blue_actual": {
+          "archived_reference": null,
           "boundary": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
           "consumer": "npu_sparse_flash_mla",
           "criteria": {
@@ -20580,10 +20687,10 @@
         "site_rule": "ds41.swa.last_column",
         "source_differences": [],
         "target_verified": false,
-        "version": "99041d921b158604a2e96f467e5602108560fd615337f5580c96e5860e6a375e",
+        "version": "6158c301be532a643009d50e88b3e670fd24562854e02af1b5ea9f588a5aaa2b",
         "why_closed": null
       }
     },
-    "zip_sha256": "080e0d74fd87c1689f534ddd31f91a2817fdaa587646fbd57b9a5607819029ec"
+    "zip_sha256": "839fe369570bafb032af52c5c8471bd2bcb3900f0a044ff8e3aa2259ae97c27d"
   }
 }
