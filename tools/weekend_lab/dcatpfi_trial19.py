@@ -18,6 +18,9 @@ MODES=(('control',1),('requant_scale',64),('outlier',64),('shared_int8',1),('sha
        ('transfer_only',64),('requant_scale',64))
 
 
+FOCUSED=(('control',1),('requant_scale',64),('requant_scale',64),('transfer_only',64))
+
+
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 
 
@@ -43,6 +46,21 @@ def verify_imports():
         require(p.parts[1]!='trial' and sha(p.read_bytes())==manifest[key],'D032_IMPORT')
         loaded[module]=dict(path=str(p),sha256=manifest[key])
     return dict(package=dist.version,loaded=loaded,manifest=sha(Path('/trial/modules.json').read_bytes()))
+
+
+def fingerprint(target):
+    """Logical bytes of the selected read-only operands. Never cast NZ in place."""
+    import torch
+    def record(t):
+        raw=t.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes()
+        require(len(raw)==t.numel()*t.element_size(),'D032_BYTES')
+        return dict(shape=list(t.shape),dtype=str(t.dtype),nbytes=len(raw),sha256=sha(raw))
+    return dict(weight=record(target.weight),scale=record(target.weight_scale))
+
+
+def assert_same_snapshot(before,after):
+    require(len(before)==len(after)==2 and [x['rank'] for x in before]==[0,1]
+            and all(x['idle'] for x in before) and before==after,'D032_TARGET_DRIFT')
 
 
 def choose(runner):
@@ -101,6 +119,12 @@ class Probe:
                 live=getattr(self,'_d032_active',None)
                 if act=='identity':
                     return dict(rank=rank,identity=identity,idle=live is None)
+                if act=='snapshot':
+                    require(identity==expected[rank] and live is None,'D032_SNAPSHOT_STATE')
+                    torch.npu.synchronize()
+                    target,widths=choose(runner)
+                    require(widths==identity['widths'] and target is self._d032_target,'D032_TARGET_DRIFT')
+                    return dict(rank=rank,idle=True,**fingerprint(target))
                 require(identity==expected[rank] and owner and (mode,gain) in MODES,'D032_IDENTITY')
                 torch.npu.synchronize()
                 if act=='open':
@@ -131,7 +155,7 @@ def model_args(prefix):
         trust_remote_code=True,worker_extension_cls='dcatpfi_trial19.Probe')
 
 
-def trial(prefix=False):
+def trial(prefix=False, *, followup=False):
     from vllm import LLM,SamplingParams
     params=model_args(prefix)
     saved('setup',dict(args=params,imports=verify_imports(),qualification_granted=False))
@@ -170,8 +194,21 @@ def trial(prefix=False):
     require(all(r['idle'] for r in first) and all(w['prefix']==prefix and w['capacity']>=len(prompts)
             and w['software']==expected[0]['software'] for w in expected),'D032_INITIAL')
     gold={n:infer('baseline-'+n,batch) for n,batch in probes.items()}
+    def repeat_b8(label,number):
+        # Keep all mismatches, including any seen before the first write.
+        samples=[]
+        for index in range(number):
+            rows=infer(label+'-'+str(index),probes['eight'])
+            samples.append([k for k,(a,b) in enumerate(zip(rows,gold['eight'])) if a!=b])
+        drain()
+        saved(label+'-diff',dict(different_indices=samples,total=number,reference='baseline-eight'))
+    if followup:
+        drain()
+        original=rpc('target-initial','snapshot')
+        repeat_b8('untouched',10)
+        assert_same_snapshot(original,rpc('target-warmed','snapshot'))
     results=[]
-    for index,(mode,gain) in enumerate(MODES):
+    for index,(mode,gain) in enumerate(FOCUSED if followup else MODES):
         key=str(index)+'-'+mode
         owner=secrets.token_hex(16)
         drain()
@@ -196,12 +233,19 @@ def trial(prefix=False):
             closed=rpc(key+'-close','close')
             closing=time.monotonic()-start
             require(all(x['idle'] for x in closed) and rpc(key+'-after','identity')==first,'D032_RESTORE')
+        if followup:assert_same_snapshot(original,rpc(key+'-target','snapshot'))
         off={n:infer(key+'-off-'+n,batch) for n,batch in probes.items()}
         recovered={n:off[n]==gold[n] for n in gold}
         item=dict(name=key,mode=mode,gain=gain,changed=delta,restored=recovered,
             seconds_open=elapsed,seconds_close=closing,ranks=[{k:w[k] for k in
             ('rank','steps','readers','attempts','skipped','batches','missing','rejected','idle')} for w in closed])
         saved(key+'-summary',item)
+        if followup:
+            if mode=='transfer_only' or not all(recovered.values()):
+                repeat_b8(key+'-repeat',5)
+            drain()
+            assert_same_snapshot(original,rpc(key+'-final','snapshot'))
+            require(rpc(key+'-audit','identity')==first,'D032_AUDIT')
         require(all(recovered.values()),'D032_OFF_TOKEN_DRIFT')
         for row in closed:
             require(row['attempts']['hits']>1 if mode!='control' else row['attempts']['hits']==0,'D032_HITS')
@@ -221,4 +265,6 @@ if __name__=='__main__':
                                model_loaded=False,qualification_granted=False))
     elif sys.argv[1:]==['--offline']:
         trial()
-    else:raise SystemExit('usage: --imports | --offline')
+    elif sys.argv[1:]==['--followup']:
+        trial(followup=True)
+    else:raise SystemExit('usage: --imports | --offline | --followup')

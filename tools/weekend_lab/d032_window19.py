@@ -19,7 +19,7 @@ def write(p,data):
     with p.open('x') as f:json.dump(data,f,indent=2,sort_keys=True)
 
 
-def cmd(offline,out):
+def cmd(offline,out,followup=False):
     name=ROOT.name+('-device' if offline else '-check')
     args=['docker','run','--rm','--runtime','runc','--name',name,'--label','owner=demoncat',
           '--label','dcat.task='+name,'--network','host' if offline else 'none',
@@ -33,7 +33,7 @@ def cmd(offline,out):
                       '/usr/local/sbin/npu-smi:/usr/local/bin/npu-smi:ro']:
             args+=['-v',mount]
     else:args+=['--cap-drop=ALL','-v',str(MODEL)+':/model:ro']
-    return args+['--entrypoint','bash',PIN,'/trial/d032_trial19.sh','--offline' if offline else '--imports']
+    return args+['--entrypoint','bash',PIN,'/trial/d032_trial19.sh','--followup' if followup else ('--offline' if offline else '--imports')]
 
 
 def run(offline):
@@ -58,10 +58,11 @@ def run(offline):
             (out/'before.txt').write_text(before)
             require(all('No running processes found in NPU %s'%i in before for i in (2,5)),'BUSY')
             data['scan']=preflight(out)
+        data['followup']=sys.argv[1]=='followup'
         data['phase']='RUNNING'
         write(out/'begin.json',data)
         with (out/'trial.log').open('xb') as f:
-            r=sp.run(cmd(offline,out),stdout=f,stderr=sp.STDOUT,timeout=1740)
+            r=sp.run(cmd(offline,out,data['followup']),stdout=f,stderr=sp.STDOUT,timeout=1740)
         data['exit']=r.returncode
         require(r.returncode==0,'TRIAL_FAILED')
         result=json.loads((out/('completed.json' if offline else 'precheck.json')).read_bytes())
@@ -79,5 +80,5 @@ def run(offline):
 
 
 if __name__=='__main__':
-    require(sys.argv[1] in ('precheck','device'),'COMMAND')
-    run(sys.argv[1]=='device')
+    require(sys.argv[1] in ('precheck','device','followup'),'COMMAND')
+    run(sys.argv[1] in ('device','followup'))

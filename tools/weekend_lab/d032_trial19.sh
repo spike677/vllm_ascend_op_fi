@@ -11,7 +11,7 @@ cd /tmp
 python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl
 case "$1" in
   --imports) test ! -e /dev/davinci_manager ;;
-  --offline) test -f /model/config.json && test -e /dev/davinci2 && test -e /dev/davinci5
+  --offline|--followup) test -f /model/config.json && test -e /dev/davinci2 && test -e /dev/davinci5
              export DCAT_D032_ISOLATED=offline-tp2 ;;
   *) exit 2 ;;
 esac
