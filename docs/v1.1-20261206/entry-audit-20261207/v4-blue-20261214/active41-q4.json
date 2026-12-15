@@ -1,15 +1,34 @@
 {
+  "ability_counts": {
+    "不适用": 8,
+    "已验证": 29,
+    "未验证": 4
+  },
   "counts": {
     "不支持": 1,
-    "原机理实现": 1,
+    "原机理一致": 15,
+    "原机理在本部署中不存在": 1,
     "复用第 15 行": 1,
     "复用第 28 行": 1,
-    "当前无法实现": 4,
+    "效果代理": 2,
+    "未结论": 1,
+    "硬件不适用": 1,
+    "证据不足": 1,
+    "部分机理一致": 11,
+    "部署未启用": 2,
+    "配置类": 4
+  },
+  "disposition_counts": {
+    "不支持": 1,
+    "原机理在本部署中不存在": 1,
+    "复用第 15 行": 1,
+    "复用第 28 行": 1,
     "效果代理": 2,
     "未结论": 2,
     "硬件不适用": 1,
+    "部署未启用": 2,
     "配置类": 4,
-    "限定范围实现": 24
+    "限定范围实现": 26
   },
   "injection_rows": [
     2,
@@ -82,12 +101,22 @@
       "q4.qsa.value_zero": "BINDING_OBSERVED"
     }
   },
+  "mechanism_counts": {
+    "原机理一致": 15,
+    "效果代理": 2,
+    "证据不足": 13,
+    "部分机理一致": 11
+  },
   "metric_counts": {
     "answer_changed": 10,
+    "historical_reproduced": 0,
     "injected": 29,
-    "original": 1,
+    "insufficient": 13,
+    "original": 15,
+    "partial": 11,
     "proxy": 2,
     "recovered": 29,
+    "sample_token_changed": 0,
     "undecided": 2,
     "yellow_executable": 0
   },
@@ -104,6 +133,7 @@
       32,
       39
     ],
+    "historical_reproduced": [],
     "injected": [
       2,
       3,
@@ -135,8 +165,50 @@
       40,
       41
     ],
+    "insufficient": [
+      1,
+      4,
+      5,
+      8,
+      24,
+      25,
+      27,
+      29,
+      33,
+      34,
+      35,
+      36,
+      41
+    ],
     "original": [
+      2,
+      3,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      20,
+      21,
+      22,
+      30,
+      31,
+      37,
       38
+    ],
+    "partial": [
+      6,
+      7,
+      12,
+      16,
+      17,
+      18,
+      19,
+      26,
+      28,
+      32,
+      40
     ],
     "proxy": [
       23,
@@ -173,8 +245,9 @@
       40,
       41
     ],
+    "sample_token_changed": [],
     "undecided": [
-      26,
+      33,
       41
     ],
     "yellow_executable": []
@@ -184,17 +257,39 @@
   "rows": [
     {
       "a3": "无现场回执",
+      "ability": "不适用",
       "answer_changed": false,
       "applicability": "部署配置",
       "blue": "配置审查",
+      "calculation": {
+        "boundary": "配置说明，不注入",
+        "consumer": "未证实",
+        "criteria": {
+          "object": "位置编码配置",
+          "readers_and_scope": "使用该配置的全部位置编码请求",
+          "recovery": "恢复配置并重建受影响实例，不能只撤 hook",
+          "timing": "构造位置编码之前"
+        },
+        "difference": "核对启动 rope_scaling 与模型配置，另建错误配置对照",
+        "modified": "无独立改写",
+        "original": "名称为 `rope_scaling` 配置问题。场景为 Qwen3.8 A3 TP2 推理，错误类别属于配置项。现象、根因链、触发 shape、定位过程原文缺失。现有结论是它属于配置说明，不需要故障注入。",
+        "receipt": null,
+        "requirement": "rope_scaling 配置错误",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "未执行"
+      },
       "conclusion": "配置类",
       "conformance": "配置类",
+      "disposition": "配置类",
+      "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "rope_scaling 配置错误",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "无独立结果",
       "injection": "无独立试验",
       "injection_proven": false,
+      "mechanism": "证据不足",
       "method": "核对启动 rope_scaling 与模型配置，另建错误配置对照",
       "next": "核对启动 rope_scaling 与模型配置，另建错误配置对照",
       "position": "位置编码配置",
@@ -202,15 +297,57 @@
       "recovery_proven": false,
       "resource_state": {},
       "row": 1,
+      "verification_scope": "无独立注入回执",
       "yellow": "配置对照"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 INT8 NZ",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "持久权重/scale；覆盖派生副本与全部读取者",
+        "consumer": "npu_quant_matmul 权重实参",
+        "criteria": {
+          "object": "权重及其 scale 和派生副本",
+          "readers_and_scope": "选定参数的全部真实读取者",
+          "recovery": "排空读取，逐字节恢复原件及派生副本并审计",
+          "timing": "真实参数读取之前"
+        },
+        "difference": "符合参数扰动分支，未声称复刻历史量化器",
+        "modified": "第 3 层 QKV INT8 权重饱和加 96",
+        "original": "名称为 `weight/faulty_requant`、`weight/param_perturb` 的 v2 版本。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.quant`。现象是持久权重或 scale 被重量化、扰动后，派生副本和全部读取者都受影响。根因链是持久参数区域被修改后未同步恢复。具体触发 shape、定位过程和修复步骤原文缺失。",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 9435109,
+              "rank": 0,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 1
+            },
+            {
+              "changed": 9435152,
+              "rank": 1,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "持久权重重量化或参数扰动",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "首次读取前写入，跨步保持"
+      },
+      "conclusion": "原机理一致",
       "conformance": "实际 INT8 权重扰动",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
         "dcat-blue-1214-q4-qkv-r1-input.json",
@@ -221,9 +358,11 @@
       ],
       "fault": "持久权重重量化或参数扰动",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "INT8 饱和加 96",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
@@ -234,24 +373,68 @@
         "b3.row2.weight_requant": "INCOMPATIBLE"
       },
       "row": 2,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 真实权重文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "命名机理代理：SwiGLU 输出保留 3 个尾数位的确定性舍入；不是融合算子内部 gate，也不是 int4",
+        "consumer": "AscendSiluAndMul.forward",
+        "criteria": {
+          "object": "门控分支中间值",
+          "readers_and_scope": "实际门控分支的有效 token",
+          "recovery": "移除改写并验证后续输出恢复",
+          "timing": "门控乘法之前；若改最终输出则声明时点迁移"
+        },
+        "difference": "门控输入分歧已证实，仅共享专家",
+        "modified": "共享专家 gate 半区 BF16 尾数截至 0 位",
+        "original": "名称为 `activation_mismatch/swiglu_divergence`，并保留配置说明。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.precision`。现象是 SwiGLU 分支出现数值差。边界原文明确“不是所有模型都有该调用”，因此只能对实际存在 gate 分支的模型生效。根因、完整触发 shape、定位过程和修复方式原文缺失。",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 18752,
+              "rank": 0,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.mlp.shared_expert.act_fn",
+              "writes": 4
+            },
+            {
+              "changed": 18771,
+              "rank": 1,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.mlp.shared_expert.act_fn",
+              "writes": 4
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "SwiGLU/gate 数值精度分歧",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "SwiGLU 激活与乘法前，up 半区不动"
+      },
+      "conclusion": "原机理一致",
       "conformance": "共享专家 gate 截短尾数",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json",
         "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "SwiGLU/gate 数值精度分歧",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "共享专家门控输入截短尾数",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.mlp.shared_expert.act_fn",
@@ -261,21 +444,44 @@
         "b3.row3.activation_precision": "NO_MATCHER"
       },
       "row": 3,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "不适用",
       "answer_changed": false,
       "applicability": "部署配置",
       "blue": "配置审查",
+      "calculation": {
+        "boundary": "校准数据分布影响，非运行时故障",
+        "consumer": "未证实",
+        "criteria": {
+          "object": "校准数据和生成的量化参数",
+          "readers_and_scope": "使用制品的全部推理请求",
+          "recovery": "恢复原制品并重建缓存，保留新旧身份",
+          "timing": "量化制品生成阶段"
+        },
+        "difference": "在制品构建阶段对照校准集与量化参数清单",
+        "modified": "无独立改写",
+        "original": "名称为量化校准数据集分布。场景为 Qwen3.8 A3 TP2 推理，错误类别属于配置项。现象是校准数据分布会影响量化参数，但它不是运行时故障。根因链、触发条件、定位过程和修复方式原文缺失。",
+        "receipt": null,
+        "requirement": "离线量化校准数据分布不匹配",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "未执行"
+      },
       "conclusion": "配置类",
       "conformance": "配置类",
+      "disposition": "配置类",
+      "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "离线量化校准数据分布不匹配",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "无独立结果",
       "injection": "无独立试验",
       "injection_proven": false,
+      "mechanism": "证据不足",
       "method": "在制品构建阶段对照校准集与量化参数清单",
       "next": "在制品构建阶段对照校准集与量化参数清单",
       "position": "校准数据和生成的量化参数",
@@ -283,21 +489,44 @@
       "recovery_proven": false,
       "resource_state": {},
       "row": 4,
+      "verification_scope": "无独立注入回执",
       "yellow": "配置对照"
     },
     {
       "a3": "无现场回执",
+      "ability": "不适用",
       "answer_changed": false,
       "applicability": "架构选型",
       "blue": "配置审查",
+      "calculation": {
+        "boundary": "功能缺失，不是可注入故障",
+        "consumer": "未证实",
+        "criteria": {
+          "object": "位置编码能力",
+          "readers_and_scope": "需要此形态的模型",
+          "recovery": "无写入；明确不适用",
+          "timing": "模型准入阶段"
+        },
+        "difference": "对照实际旋转算子的 NeoX 与 interleave 模式，核实选型",
+        "modified": "无独立改写",
+        "original": "名称为 GPT-NeoX RoPE 能力缺失。场景为当前 A3 不适用，错误类别为功能缺失。现象是当前实现不具备 GPT-NeoX 形态的 RoPE 能力。根因、触发条件、定位过程和修复方式原文缺失。",
+        "receipt": null,
+        "requirement": "所需 RoPE 形态缺失",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "未执行"
+      },
       "conclusion": "配置类",
       "conformance": "配置类",
+      "disposition": "配置类",
+      "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "所需 RoPE 形态缺失",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "无独立结果",
       "injection": "无独立试验",
       "injection_proven": false,
+      "mechanism": "证据不足",
       "method": "对照实际旋转算子的 NeoX 与 interleave 模式，核实选型",
       "next": "对照实际旋转算子的 NeoX 与 interleave 模式，核实选型",
       "position": "位置编码能力",
@@ -305,24 +534,68 @@
       "recovery_proven": false,
       "resource_state": {},
       "row": 5,
+      "verification_scope": "无独立注入回执",
       "yellow": "配置对照"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 真实权重文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
+        "consumer": "rotary_emb 及实际 Q/K 旋转输出",
+        "criteria": {
+          "object": "旋转位置索引和对应 cos/sin 行",
+          "readers_and_scope": "选定 token 的真实旋转读者",
+          "recovery": "撤销索引替换，恢复原表及输出",
+          "timing": "旋转运算读取之前"
+        },
+        "difference": "证明边界错读，未触发缓存容量不足，亦非钳到 4095",
+        "modified": "4096 起回绕读取 cos/sin 行",
+        "original": "名称为公共 `22.wrong_row`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `I.address`。现象是错误 cos/sin 行。边界明确为不复现超过 4096 长度的缓存不足。根因链、定位过程和修复方式原文缺失。",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 53077,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.rotary_emb",
+              "writes": 1
+            },
+            {
+              "changed": 53077,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.rotary_emb",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "cos/sin 读取错误行",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "旋转前，4095 保持，4096/4097 读 0/1"
+      },
+      "conclusion": "部分机理一致",
       "conformance": "4095 保留，4096/4097 分别读取 0/1，未证明缓存不足",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json",
         "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "cos/sin 读取错误行",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "部分机理一致",
       "method": "从位置 4096 起改取周期内的表行",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn.rotary_emb",
@@ -332,24 +605,68 @@
         "b3.row6.position_clip": "NO_MATCHER"
       },
       "row": 6,
+      "verification_scope": "A2 真实权重 TP2 4098 token",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": true,
       "applicability": "真实权重 TP2 文本",
       "blue": "写入、消费、清理、审计通过。文字变化，清理后文字恢复，4 token 恢复，logprob 基线波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "现象：贡献丢失；dense模型无MoE超容量",
+        "consumer": "attn_hyper_connection.combine_and_mix",
+        "criteria": {
+          "object": "MLP 输出选定 token 行",
+          "readers_and_scope": "原输出的实际下游读者；行集合需记录",
+          "recovery": "撤改写，确认后续请求恢复",
+          "timing": "输出进入 residual 之前"
+        },
+        "difference": "丢失 MLP 贡献，未在 dispatch 处丢弃单专家的超容量行",
+        "modified": "第 3 层已合并 MLP 的 prefill 输出清零",
+        "original": "目标是复现“某个专家本应处理的一部分 token，其贡献在最终合并时被错误丢弃”。注入点选在真正参与合并的路由权重上，按本次 dispatch 批次的容量，把超出容量的路由权重置零，首版不重新归一化；保留原 dispatch 与专家计算，只改最终合并的贡献，便于把数据错误与通信、布局错误分开。触发条件是容量因子大于 0 且至少一条路由超容量，否则记“条件未触发”。",
+        "receipt": {
+          "manifest_sha256": "19b186a5debb3820cf62edd1cf98ad45cdc89cf0c8b158842ccf19843c294d28",
+          "ranks": [
+            {
+              "changed": 259890,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.mlp",
+              "writes": 1
+            },
+            {
+              "changed": 259890,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.mlp",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qplus-r1-review.json"
+        },
+        "requirement": "MLP 部分 token 行贡献丢失",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "进入第 4 层残差前"
+      },
+      "conclusion": "部分机理一致",
       "conformance": "MLP 贡献丢失",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答改变",
       "evidence": [
         "dcat-blue-1214-q4-qproduct-r4-review.json",
         "q4-product-effects17.json"
       ],
       "fault": "MLP 部分 token 行贡献丢失",
       "gap": "仅 TP2 文本。概率未逐位复原",
+      "historical_reproduction_proven": false,
       "inference": "文字变化",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "部分机理一致",
       "method": "b3.row7.mlp_contribution_loss",
       "next": "核对 A3 实际部署路径",
       "position": "MLP 输出选定 token 行",
@@ -360,15 +677,36 @@
         "b3.row7.projection_input_loss": "NO_MATCHER"
       },
       "row": 7,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "未验证",
       "answer_changed": false,
       "applicability": "本次 TP2、PCP1，未部署 CP 恢复组",
       "blue": "三组请求各 4 步，PCP 均未开启",
-      "conclusion": "当前无法实现",
+      "calculation": {
+        "boundary": "现象：有效激活行被零/padding替换；不证明CP restore索引错误",
+        "consumer": "未证实",
+        "criteria": {
+          "object": "有效行与 padding 的映射",
+          "readers_and_scope": "真实有效行；排除 padding，保持请求对齐",
+          "recovery": "恢复行映射及缓冲区，清理跨 rank 状态",
+          "timing": "prepare/分发行映射后，消费者读取前"
+        },
+        "difference": "PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引",
+        "modified": "无独立改写",
+        "original": "目标是复现“有效 token 在去 padding／重排时被 padding 数据替换”。注入点在 allgather 完成之后、恢复索引被消费之前，把一个有效输出位置的 restore_idx 临时指向本次布局中已初始化的 padding 行，保持索引长度、dtype、合法范围与 collective 尺寸不变；前置条件是 CP 已启用且本次请求确实产生 padding，否则记不适用。",
+        "receipt": null,
+        "requirement": "有效激活行被 padding/零行替换",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "未执行"
+      },
+      "conclusion": "部署未启用",
       "conformance": "未验证",
+      "disposition": "部署未启用",
+      "effect_summary": "无独立效果结论",
       "evidence": [
         "q4-scope17.md",
         "boundary17.md",
@@ -376,9 +714,11 @@
       ],
       "fault": "有效激活行被 padding/零行替换",
       "gap": "PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引",
+      "historical_reproduction_proven": false,
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
+      "mechanism": "证据不足",
       "method": "在 CP 恢复点保留有效行、padding 和请求归属",
       "next": "独立 PCP 配置核对有效行、padding 和重排读者",
       "position": "hidden_restore_idx",
@@ -386,15 +726,57 @@
       "recovery_proven": false,
       "resource_state": {},
       "row": 8,
+      "verification_scope": "无独立注入回执",
       "yellow": "仅核对 PCP 启用条件"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 INT8 NZ",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
+        "consumer": "同一 qkv_proj 的 npu_quant_matmul",
+        "criteria": {
+          "object": "量化整数和配套 scale",
+          "readers_and_scope": "同一生产者配对的 QMM",
+          "recovery": "私有操作数撤销；原量化值和 scale 不被污染",
+          "timing": "DQ 后、真实 QMM 读取前"
+        },
+        "difference": "饱和由干预尺度触发，未证明原校准集导致的离群分布",
+        "modified": "缩小激活量化尺度，重编码并钳位 INT8",
+        "original": "模式名称“离群值饱和”；故障原因“激活值中存在极少数极大值，量化后被截断”；影响“胡言乱语、重复输出”；分类 量化 / msmodelslim / 量化算法；真实性“已构造”",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 151380,
+              "rank": 0,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 4
+            },
+            {
+              "changed": 151380,
+              "rank": 1,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 4
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "重量化饱和",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "动态量化后，QMM 前"
+      },
+      "conclusion": "原机理一致",
       "conformance": "激活尺度饱和",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
         "dcat-blue-1214-q4-qkv-r1-input.json",
@@ -404,9 +786,11 @@
       ],
       "fault": "重量化饱和",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "缩小激活尺度并饱和",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
@@ -416,24 +800,68 @@
         "b3.row9.quant_saturation": "NO_MATCHER"
       },
       "row": 9,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "真实权重 TP2 B8",
       "blue": "同批读到 8/8，回答变化 []，八题 token 恢复 True",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
+        "consumer": "qkv_proj 的 QMM 读取成对操作数",
+        "criteria": {
+          "object": "同批请求的量化 scale",
+          "readers_and_scope": "实际同批请求，必须有 batch 对齐证据",
+          "recovery": "原 scale/量化值不变，清理批内关联",
+          "timing": "同批量化和 QMM 之间"
+        },
+        "difference": "两 rank 对齐真实八请求，按请求核对分辨率损失，未假定每次都合八题",
+        "modified": "同一调度批的激活共用绝对最大值尺度",
+        "original": "模式名称“离群值数值挤压”；故障原因“离群值数值过大导致 scale 过大，以至于正常数值精度被压缩，分辨率严重不足，极端情况下可能直接数值截断为 0”；影响“胡言乱语、重复输出”；真实性“已构造”",
+        "receipt": {
+          "manifest_sha256": "fe59e5a87819dd9cfd26d843a2e3eb9e5b1161e9eb52d971fac92ba9f692f371",
+          "ranks": [
+            {
+              "changed": 299402,
+              "rank": 0,
+              "reads": 5,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 5
+            },
+            {
+              "changed": 299402,
+              "rank": 1,
+              "reads": 5,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 5
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qbatch-r2-review.json"
+        },
+        "requirement": "批共享 scale 导致分辨率拥挤",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "按真实子批在量化与 QMM 间更换码值和尺度"
+      },
+      "conclusion": "原机理一致",
       "conformance": "已核对实际子批、共用尺度及逐请求量化偏差",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "dcat-blue-1214-q4-qbatch-r1-review.json",
         "dcat-blue-1214-q4-qbatch-r2-review.json"
       ],
       "fault": "批共享 scale 导致分辨率拥挤",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "回答变化未证实",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "按实际合批的激活最大值共享尺度，逐请求核对 QMM 参数",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
@@ -444,15 +872,57 @@
         "b3.row10.scale_overestimate": "NO_MATCHER"
       },
       "row": 10,
+      "verification_scope": "A2 真实权重 TP2 B8",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": true,
       "applicability": "TP2 INT8 NZ",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字变化，清理后文字恢复。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
+        "consumer": "配对的 npu_quant_matmul",
+        "criteria": {
+          "object": "激活量化整数及 scale",
+          "readers_and_scope": "真实 QMM 的配对输入",
+          "recovery": "私有替换撤销，原激活和 scale 保持不变",
+          "timing": "量化结果交付消费者前"
+        },
+        "difference": "对齐错误重量化的整数分支",
+        "modified": "激活码值在原尺度下放大重编码并钳位",
+        "original": "名称为 `activation/faulty_requant`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant`。重量化语义和真实消费者由黄区确认。现象、根因链、触发 shape、定位过程和修复方式原文缺失。",
+        "receipt": {
+          "manifest_sha256": "589da777d914d872a40abe07de72ae5759e1b9e6398b3e2871e5671cac6442f1",
+          "ranks": [
+            {
+              "changed": 4770510,
+              "rank": 0,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 4
+            },
+            {
+              "changed": 4770510,
+              "rank": 1,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 4
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r2-review.json"
+        },
+        "requirement": "激活重量化错误",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "动态量化结果交付前"
+      },
+      "conclusion": "原机理一致",
       "conformance": "激活重编码",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答改变",
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
         "dcat-blue-1214-q4-qkv-r1-input.json",
@@ -461,9 +931,11 @@
       ],
       "fault": "激活重量化错误",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "激活重新编码",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
@@ -473,23 +945,67 @@
         "b3.row11.activation_requant": "NO_MATCHER"
       },
       "row": 11,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": true,
       "applicability": "TP2 真实权重文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字变化，清理后文字恢复。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
+        "consumer": "本地词表投影及 logits",
+        "criteria": {
+          "object": "待核实的词表输出列",
+          "readers_and_scope": "指定词表列和实际所有者 rank",
+          "recovery": "恢复存储、词表分片身份和输出",
+          "timing": "输出列形成或读取时；原时点未知"
+        },
+        "difference": "补录原文要求错误量化造成映射重叠，单行清零未证明跨词碰撞",
+        "modified": "首个基线 token 对应的 lm_head 本地权重行清零",
+        "original": "12\ttoken词表映射坍塌\t量化误差导致logits分布异常，lm_head被错误量化导致 Token 映射重叠；\t频繁出现无关词\t推理\t精度错误\tLogits熵值检查\t暂无\t是\t暂无\t篡改特定Token ID对应的权重向量\t\"1、关键层量化的误差累计\nlm_head前的tensor有极大值\"",
+        "receipt": {
+          "manifest_sha256": "589da777d914d872a40abe07de72ae5759e1b9e6398b3e2871e5671cac6442f1",
+          "ranks": [
+            {
+              "changed": 2048,
+              "rank": 0,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.lm_head",
+              "writes": 1
+            },
+            {
+              "changed": 0,
+              "rank": 1,
+              "reads": 0,
+              "restored": true,
+              "site": "language_model.lm_head",
+              "writes": 0
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r2-review.json"
+        },
+        "requirement": "原始描述缺失，历史仅有 logits 错误/列替换线索",
+        "requirement_status": "INCOMPLETE_IDENTITY",
+        "timing": "词表投影前，仅归属 rank 改写"
+      },
+      "conclusion": "部分机理一致",
       "conformance": "本地词表行置零，归属 rank 读取",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答改变",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json"
       ],
       "fault": "token词表映射坍塌，量化误差导致logits分布异常，lm_head被错误量化导致 Token 映射重叠",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化，基线概率波动",
       "injection": "归属 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "部分机理一致",
       "method": "将首个基线 token 的本地词表行置零",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.lm_head",
@@ -499,15 +1015,57 @@
         "b3.row12.vocabulary_collapse": "NO_MATCHER"
       },
       "row": 12,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "真实权重 TP2 文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。原始路由分数逐位相同，量化后专家 ID 与真实 MoE 输出变化。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "须观测router概率、top-k与真实路由；加噪不等于专家改变",
+        "consumer": "AscendFusedMoEMethod.apply",
+        "criteria": {
+          "object": "router logits/概率/top-k 输入",
+          "readers_and_scope": "实际专家选择和 dispatch；仅噪声不等于换专家",
+          "recovery": "撤噪声并清空请求关联，不污染 router 参数",
+          "timing": "专家选择之前"
+        },
+        "difference": "同输入对照证实专家 ID 和 MoE 输出变化",
+        "modified": "非哈希 MoE 的实际路由分数降精度",
+        "original": "模式名称“MoE 专家路由偏移”；故障原因“量化噪声导致 Router 算出的概率分布发生偏移，选择了错误的专家”；影响“下游评测不达标”；真实性“可构造”",
+        "receipt": {
+          "manifest_sha256": "589da777d914d872a40abe07de72ae5759e1b9e6398b3e2871e5671cac6442f1",
+          "ranks": [
+            {
+              "changed": 593386,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.0.mlp.experts",
+              "writes": 1
+            },
+            {
+              "changed": 593386,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.0.mlp.experts",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r2-review.json"
+        },
+        "requirement": "router 量化噪声改变路由",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "专家选择前，跟踪选择 ID、权重与输出"
+      },
+      "conclusion": "原机理一致",
       "conformance": "同分数对照，专家和 MoE 结果变化",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实，专家 ID 改变",
       "evidence": [
         "dcat-blue-1214-q4-qproduct-r4-review.json",
         "q4-product-effects17.json",
@@ -515,9 +1073,11 @@
       ],
       "fault": "router 量化噪声改变路由",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "q4.row13.router_quant_noise",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.0.mlp.experts",
@@ -527,24 +1087,68 @@
         "q4.row13.router_quant_noise": "BINDING_OBSERVED"
       },
       "row": 13,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 真实权重文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "KV持久性按请求/页代际恢复",
+        "consumer": "GBSA 经 topk_indices 读取目标 K",
+        "criteria": {
+          "object": "新写入 K 槽位和 scale",
+          "readers_and_scope": "所属请求、页和 KV head 的全部读者",
+          "recovery": "页释放前恢复字节，租约归零；重建必须按已有协议证明",
+          "timing": "位置变换后写入、后续 attention 读取前"
+        },
+        "difference": "证明旋转后 K 精度丢失，仅所选稀疏注意力槽",
+        "modified": "旋转后最后一个 K 按 token 对称量化回读",
+        "original": "名称为 `kv_rope_quant_loss` 的 v3 版本，定义为 Qwen3.8 full-attention K cache 在 RoPE 之后发生量化精度损失。场景为 0.26 R6 A3 TP2 推理，错误类别为 `K.precision`。真实 key cache 的 shape 为 `[8568,128,2,256]`，dtype 为 bf16，stride 为 `[65536,512,256,1]`，每个 slot 为 1024 字节，每个 rank 有 16 个 full-attention 层。",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 214,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn",
+              "writes": 1
+            },
+            {
+              "changed": 227,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "旋转后 K cache 精度损失",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "写目标页前，保留实际槽映射"
+      },
+      "conclusion": "原机理一致",
       "conformance": "K 写入前取整，QSA 读取",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json",
         "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "旋转后 K cache 精度损失",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "旋转后 K 按 token 量化并回读",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn",
@@ -561,24 +1165,68 @@
         "b3.row14.key_integer_quant.token_pre": "NO_MATCHER"
       },
       "row": 14,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 真实权重文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "ND别名断开现象；无私有格式触发条件",
+        "consumer": "下一步 causal_conv1d_update 读原槽",
+        "criteria": {
+          "object": "共享存储的别名与私有副本",
+          "readers_and_scope": "实际共享 base 的读写关系",
+          "recovery": "恢复别名/写入目标和存储，不留下私有副本租约",
+          "timing": "写者和预期读者之间"
+        },
+        "difference": "共享状态读写断开，未证明芯片私有格式触发",
+        "modified": "GDN 卷积状态写入私有副本，原槽未更新",
+        "original": "名称为公共 `15.alias_detach`，B 档 ND 别名断开。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。现象是 ND 别名断开。边界明确为没有私有格式触发条件。根因链和定位过程原文缺失。",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 12270,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.0.linear_attn",
+              "writes": 1
+            },
+            {
+              "changed": 12271,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.0.linear_attn",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "ND 别名写入丢失",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "首次 decode 更新时"
+      },
+      "conclusion": "原机理一致",
       "conformance": "私有更新，次步原槽未更新",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json",
         "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "ND 别名写入丢失",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "GDN 首次 decode 在私有副本更新，次步读取原槽",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.0.linear_attn",
@@ -588,23 +1236,67 @@
         "b3.row15.alias_write_loss": "NO_MATCHER"
       },
       "row": 15,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": true,
       "applicability": "真实权重 TP2 图片",
       "blue": "相同输入和权重，卷积及位置加法结果变化",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
+        "consumer": "AscendConv3dLayer.forward_oot 及下游加法",
+        "criteria": {
+          "object": "卷积输入、权重和计算精度",
+          "readers_and_scope": "真实卷积读者及其输出",
+          "recovery": "原权重输入不变，恢复计算入口",
+          "timing": "卷积内部乘加之前"
+        },
+        "difference": "证明操作数降精度，硬件乘加累积位宽未知",
+        "modified": "Conv3d 输入、权重、偏置转 FP16 并截短尾数",
+        "original": "名称为 `conv2d_compute_downcast` 扩展到 Conv3d。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.precision`。边界要求只读真实输入和权重，Conv2d 原语不能直接套到 3D。现象、根因、完整触发 shape 和修复方式原文缺失。",
+        "receipt": {
+          "manifest_sha256": "af2b62e422b9bb04e493c7f39843e235cddec2e7c759191708fecf19feb381e0",
+          "ranks": [
+            {
+              "changed": 3,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "visual.patch_embed.proj",
+              "writes": 1
+            },
+            {
+              "changed": 3,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "visual.patch_embed.proj",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qvision-r1-review.json"
+        },
+        "requirement": "卷积计算精度降低",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "视觉 patch 卷积前"
+      },
+      "conclusion": "部分机理一致",
       "conformance": "卷积使用低精度操作数，硬件累加位宽未测",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答改变",
       "evidence": [
         "dcat-blue-1214-q4-qvision-r1-review.json"
       ],
       "fault": "卷积计算精度降低",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "token 变化",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "部分机理一致",
       "method": "卷积操作数降精度，以 FP16 执行",
       "next": "现场核验视觉塔",
       "position": "visual.patch_embed.proj",
@@ -614,23 +1306,67 @@
         "b3.row16.visual_compute_precision": "NO_MATCHER"
       },
       "row": 16,
+      "verification_scope": "A2 真实权重 TP2 图片",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": true,
       "applicability": "真实权重 TP2 图片",
       "blue": "相同输入和权重，卷积及位置加法结果变化",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+        "consumer": "patch_embed.proj 及后续加法",
+        "criteria": {
+          "object": "卷积输入的空间边界",
+          "readers_and_scope": "实际卷积窗口，不改变无关通道/时间维",
+          "recovery": "恢复入口和原输入，输出后续恢复",
+          "timing": "卷积读取前"
+        },
+        "difference": "空间 padding 偏差成立，历史转置卷积 padding_h 加一和输出高减二未复现",
+        "modified": "Conv3d 左、上各补 15 个零，时间轴不变",
+        "original": "目标是复现“转置卷积 padding 错误造成的空间尺寸与位置变化”。注入点在实际执行的 conv_transpose2d 或 ConvTranspose2d.forward，只把 padding_h 加 1，固定 kernel、stride、dilation、output_padding、groups 与 dtype；在其他参数不变时输出高减少 2，再分别记录下游 view 报错与正常返回但结果错误两类后果。",
+        "receipt": {
+          "manifest_sha256": "af2b62e422b9bb04e493c7f39843e235cddec2e7c759191708fecf19feb381e0",
+          "ranks": [
+            {
+              "changed": 1,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "visual.patch_embed.proj",
+              "writes": 1
+            },
+            {
+              "changed": 1,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "visual.patch_embed.proj",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qvision-r1-review.json"
+        },
+        "requirement": "卷积空间 padding 错误",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "实际空间卷积前"
+      },
+      "conclusion": "部分机理一致",
       "conformance": "空间边界补零，时间轴不变",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答改变",
       "evidence": [
         "dcat-blue-1214-q4-qvision-r1-review.json"
       ],
       "fault": "卷积空间 padding 错误",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "token 变化",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "部分机理一致",
       "method": "卷积前左上补零",
       "next": "现场核验视觉塔",
       "position": "visual.patch_embed.proj",
@@ -641,24 +1377,68 @@
         "b3.row17.visual_output_gain": "NO_MATCHER"
       },
       "row": 17,
+      "verification_scope": "A2 真实权重 TP2 图片",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 真实权重文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "当前api_half只缩放单元素，非FP16强转原机理",
+        "consumer": "rotary_emb",
+        "criteria": {
+          "object": "实际 API 返回值",
+          "readers_and_scope": "被缩放元素/行的实际读者",
+          "recovery": "撤销返回值替换，确认输出恢复",
+          "timing": "返回后下游读取前"
+        },
+        "difference": "API 缩放已证，范围与 api_half 单元素和 FP16 转换不同",
+        "modified": "q_norm 返回值乘 256",
+        "original": "名称为公共 `18.api_half`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.perturb`。当前 `api_half` 只缩放单个元素，不是 FP16 强转原机理。现象、根因、定位过程和修复方式原文缺失。",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 151550,
+              "rank": 0,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.q_norm",
+              "writes": 4
+            },
+            {
+              "changed": 151549,
+              "rank": 1,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.q_norm",
+              "writes": 4
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "API 数值缩放错误",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "归一化返回后"
+      },
+      "conclusion": "部分机理一致",
       "conformance": "API 输出放大后被旋转读取",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json",
         "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "API 数值缩放错误",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "部分机理一致",
       "method": "q_norm 返回值放大 256 倍",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn.q_norm",
@@ -668,23 +1448,67 @@
         "b3.row18.norm_output": "NO_MATCHER"
       },
       "row": 18,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": true,
       "applicability": "TP2 真实权重文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字变化，清理后文字恢复。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "有限微扰不证明累加顺序改变；实测变体单列",
+        "consumer": "tp.all_gather",
+        "criteria": {
+          "object": "累加中间值",
+          "readers_and_scope": "全部被改变的累加路径",
+          "recovery": "撤内部改写，原操作数不变",
+          "timing": "矩阵乘内部累加阶段"
+        },
+        "difference": "顺序和精度同时改变，缺固定精度的正序对照",
+        "modified": "词表矩乘分 32 段逆序累加并截短每段和部分和尾数",
+        "original": "模式名称“浮点数累加序不当”；故障原因“累加序实现不一致，如二分累加对比顺序累加，导致精度差异，如未设置 export CLOSE_MATMUL_K_SHIFT=1 时会有计算误差，具体可能是在 router 选择时容易出现较大偏差，导致评分下降”；影响“模型在某些推理任务上下游评分下降”；真实性“可构造”",
+        "receipt": {
+          "manifest_sha256": "589da777d914d872a40abe07de72ae5759e1b9e6398b3e2871e5671cac6442f1",
+          "ranks": [
+            {
+              "changed": 496539,
+              "rank": 0,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.lm_head",
+              "writes": 4
+            },
+            {
+              "changed": 496506,
+              "rank": 1,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.lm_head",
+              "writes": 4
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r2-review.json"
+        },
+        "requirement": "矩阵乘累加精度或顺序错误",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "局部词表结果汇聚前"
+      },
+      "conclusion": "部分机理一致",
       "conformance": "分段逆序低精度累加",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答改变",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json"
       ],
       "fault": "矩阵乘累加精度或顺序错误",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "部分机理一致",
       "method": "词表投影按 32 段低精度逆序累加",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.lm_head",
@@ -694,15 +1518,57 @@
         "b3.row19.accumulation_precision": "NO_MATCHER"
       },
       "row": 19,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 INT8 NZ",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
+        "consumer": "npu_quant_matmul",
+        "criteria": {
+          "object": "算子实际输入存储",
+          "readers_and_scope": "选定实际读者，区分错址与精度变体",
+          "recovery": "读完恢复原输入字节，所有 lease 清零",
+          "timing": "真实算子读取之前"
+        },
+        "difference": "验证输入缓冲替代，不推断硬件指针错误",
+        "modified": "QMM 输入末行替换为前一行",
+        "original": "名称为公共 `20.buffer_substitute`，黄区另有 `operator_input_precision_transform`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage` 和 `A.precision`。现象是输入内容被替换。边界明确为不声称原 kernel 地址槽错误，降低精度属于另一能力。",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 1975,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 1
+            },
+            {
+              "changed": 1975,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "输入缓冲区错用；历史也列视觉操作数精度变体",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "真实 QMM 读取前替换，读后原址恢复"
+      },
+      "conclusion": "原机理一致",
       "conformance": "QMM 末行输入替换",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
         "dcat-blue-1214-q4-qkv-r1-input.json",
@@ -712,9 +1578,11 @@
       ],
       "fault": "输入缓冲区错用；历史也列视觉操作数精度变体",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "实际 QMM 读取前替换末行，读后原址恢复",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
@@ -726,15 +1594,57 @@
         "b3.row20.visual_operand_quant": "NO_MATCHER"
       },
       "row": 20,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": true,
       "applicability": "TP2 INT8 NZ",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字变化，清理后文字恢复。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
+        "consumer": "实际 npu_quant_matmul 尺度参数",
+        "criteria": {
+          "object": "权重 scale 及派生表示",
+          "readers_and_scope": "选定参数所有读取者",
+          "recovery": "排空、逐字节恢复和派生副本审计",
+          "timing": "权重读取之前"
+        },
+        "difference": "覆盖实测投影和它已发现的派生表示",
+        "modified": "破坏 QKV 权重尺度及 FP32 派生副本",
+        "original": "名称为 `param_perturb`，按区域寿命选择 v1 或 v2。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.perturb`。边界要求：修改 weight、scale 等持久参数时必须使用 v2，不能用 v1 局部恢复。现象、完整触发条件和定位过程原文缺失。",
+        "receipt": {
+          "manifest_sha256": "589da777d914d872a40abe07de72ae5759e1b9e6398b3e2871e5671cac6442f1",
+          "ranks": [
+            {
+              "changed": 9216,
+              "rank": 0,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 1
+            },
+            {
+              "changed": 9216,
+              "rank": 1,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r2-review.json"
+        },
+        "requirement": "权重 scale 持久损坏",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "首次投影前保持，关闭时恢复"
+      },
+      "conclusion": "原机理一致",
       "conformance": "权重尺度及派生副本损坏",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答改变",
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
         "dcat-blue-1214-q4-qkv-r1-input.json",
@@ -743,9 +1653,11 @@
       ],
       "fault": "权重 scale 持久损坏",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "破坏权重尺度及存在的 FP32 副本",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
@@ -755,24 +1667,68 @@
         "b3.row21.weight_scale_corruption": "NO_MATCHER"
       },
       "row": 21,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 真实权重文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "错位置行代理；核对真实rotary消费者",
+        "consumer": "rotary_emb 的实际旋转",
+        "criteria": {
+          "object": "位置索引/cos-sin 行",
+          "readers_and_scope": "对应 token 的真实旋转算子",
+          "recovery": "恢复表和入口，后续请求逐位恢复",
+          "timing": "旋转读取前"
+        },
+        "difference": "独立位置偏移实验，未复用第 6 行的回绕结果",
+        "modified": "第二个位置起读取前一行 cos/sin",
+        "original": "名称为公共 `22.wrong_row`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `I.address`。现象是错位置行代理。边界要求核对真实 rotary 消费者。根因链、触发 shape、定位过程和修复方式原文缺失。",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 2944,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.rotary_emb",
+              "writes": 1
+            },
+            {
+              "changed": 2944,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.rotary_emb",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "位置编码读取错误行",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "短序列旋转前"
+      },
+      "conclusion": "原机理一致",
       "conformance": "前一行替代当前行，独立于 4096 边界",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json",
         "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "位置编码读取错误行",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "从第二个位置起改取前一表行",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn.rotary_emb",
@@ -782,23 +1738,67 @@
         "b3.row22.position_row_swap": "NO_MATCHER"
       },
       "row": 22,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": true,
       "applicability": "TP2 真实权重文本",
       "blue": "词表投影单列置 Inf，TP 聚合消费",
+      "calculation": {
+        "boundary": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
+        "consumer": "汇聚后的对应 logits 列",
+        "criteria": {
+          "object": "内部累加值及输出",
+          "readers_and_scope": "对应输出及下游读者",
+          "recovery": "原参数不变，撤故障后输出恢复",
+          "timing": "原故障在矩阵乘内部"
+        },
+        "difference": "未发生可证的 baddbmm 乘加中间溢出",
+        "modified": "词表投影已算出的列写入 Inf",
+        "original": "模式名称“精度溢出：数值格式精度不够导致精度溢出”；故障原因“baddbmm 公式 out=β input + α (batch1@batch2)，计算时括号内为中间变量，超出 fp16 表示范围”；影响“推理计算值为 Inf”；真实性“可构造”",
+        "receipt": {
+          "manifest_sha256": "f7f552ad52d14523daa5c2ce06865787c69f2863a20444407bef223145261223",
+          "ranks": [
+            {
+              "changed": 1,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.lm_head",
+              "writes": 1
+            },
+            {
+              "changed": 1,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.lm_head",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qspec-r1-review.json"
+        },
+        "requirement": "矩阵乘内部溢出导致非有限输出",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "局部输出汇聚前"
+      },
       "conclusion": "效果代理",
       "conformance": "输出代理，未证明 GEMM 内部溢出",
+      "disposition": "效果代理",
+      "effect_summary": "内部偏差，短回答改变，投影输出 Inf",
       "evidence": [
         "dcat-blue-1214-q4-qspec-r1-review.json"
       ],
       "fault": "矩阵乘内部溢出导致非有限输出",
       "gap": "输出代理，未证明 GEMM 内部溢出",
+      "historical_reproduction_proven": false,
       "inference": "文字变化",
       "injection": "双 rank 写入和读取通过",
       "injection_proven": true,
+      "mechanism": "效果代理",
       "method": "实际词表投影输出置 Inf，核对聚合后对应列",
       "next": "核对实际内核中间值与原始故障条件",
       "position": "language_model.lm_head",
@@ -808,26 +1808,50 @@
         "b3.row23.nonfinite_projection": "NO_MATCHER"
       },
       "row": 23,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "未验证",
       "answer_changed": false,
-      "applicability": "当前 V2 categorical 采样分支无指数除法",
+      "applicability": "V2 categorical 内核直接比较随机阈值",
       "blue": "贪心与随机各 4 步，两 rank 皆为 categorical",
-      "conclusion": "当前无法实现",
+      "calculation": {
+        "boundary": "修改真实采样噪声，采样除法读取后恢复",
+        "consumer": "未证实",
+        "criteria": {
+          "object": "随机采样中的噪声",
+          "readers_and_scope": "非贪心采样请求；固定 RNG 对照",
+          "recovery": "恢复采样入口，业务随机状态按契约保持",
+          "timing": "概率与噪声组合、选 token 之前"
+        },
+        "difference": "已观察 _categorical_sample_main。未调用指数噪声除法，阈值扰动尚无独立闭环",
+        "modified": "无独立改写",
+        "original": "名称为 `exponential_perturb`，注入点为采样 site。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `R.perturb`。现象是真实采样噪声被修改，采样除法读取修改值后恢复。边界要求 temperature 大于 0、seed 固定，贪心请求作为范围负例。完整公式参数和定位过程原文缺失。",
+        "receipt": null,
+        "requirement": "采样指数噪声偏差",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "未执行"
+      },
+      "conclusion": "原机理在本部署中不存在",
       "conformance": "未验证",
+      "design_review": "随机阈值偏差属于部分机理，非指数噪声除法",
+      "disposition": "原机理在本部署中不存在",
+      "effect_summary": "无独立效果结论",
       "evidence": [
         "q4-scope17.md",
         "dcat-blue-1214-q4-qspec-r2-review.json"
       ],
       "fault": "采样指数噪声偏差",
-      "gap": "实际后端按累计概率选取，无逐词指数噪声除法",
+      "gap": "已观察 _categorical_sample_main。未调用指数噪声除法，阈值扰动尚无独立闭环",
+      "historical_reproduction_proven": false,
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
+      "mechanism": "证据不足",
       "method": "固定随机种子，核对指数噪声除法和采样 token",
-      "next": "仅切换至约定指数噪声实现后另验，保留现有部署",
+      "next": "固定概率和 seed，只改变采样阈值，验证首次跨越阈值的 token 和恢复。作为部分机理单列",
       "position": "V2 sampler 的 KernelOverride",
       "recovery": "未验证",
       "recovery_proven": false,
@@ -835,21 +1859,44 @@
         "b3.row24.sampling_noise_bias": "NO_MATCHER"
       },
       "row": 24,
+      "verification_scope": "无独立注入回执",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "不适用",
       "answer_changed": false,
       "applicability": "独立外部工具",
       "blue": "未执行",
+      "calculation": {
+        "boundary": "独立通信通道；不能伪装成模块v1适配器",
+        "consumer": "未证实",
+        "criteria": {
+          "object": "集合通信缓冲和通信组",
+          "readers_and_scope": "实际成员组全部 rank",
+          "recovery": "恢复缓冲、通信组同步和健康",
+          "timing": "真实 collective 执行时"
+        },
+        "difference": "负责人决定不支持独立 HCCL 故障工具",
+        "modified": "无独立改写",
+        "original": "名称为黄区独立 HCCL 工具。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `C.comm`。现象是独立通信通道被改写。边界明确为不能伪装成模块 v1 适配器。根因、定位过程和修复方式原文缺失。",
+        "receipt": null,
+        "requirement": "独立 HCCL 故障工具的通信问题",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "未执行"
+      },
       "conclusion": "不支持",
       "conformance": "负责人决定不支持",
+      "disposition": "不支持",
+      "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "独立 HCCL 故障工具的通信问题",
       "gap": "负责人决定不支持独立 HCCL 故障工具",
+      "historical_reproduction_proven": false,
       "inference": "无",
       "injection": "未执行",
       "injection_proven": false,
+      "mechanism": "证据不足",
       "method": "不提供替代机制",
       "next": "保留原库记录，不复用第 38 行",
       "position": "独立通信通道",
@@ -857,48 +1904,116 @@
       "recovery_proven": false,
       "resource_state": {},
       "row": 25,
+      "verification_scope": "无独立注入回执",
       "yellow": "不提供"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 真实权重文本",
-      "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
-      "conclusion": null,
-      "conformance": "QSA 写入残差副本，原生 FIA 待核",
+      "blue": "双 rank 地址、实写、合并读取、原缓冲、审计及 4 个 token 恢复通过",
+      "calculation": {
+        "boundary": "仅fia_destination；residual_stomp保持排除。",
+        "consumer": "mlp_hyper_connection.combine_and_mix",
+        "criteria": {
+          "object": "FIA 输出与实际 residual 目的区",
+          "readers_and_scope": "同层全部有效 token；匹配列范围的真实读者",
+          "recovery": "消费后逐字节恢复 residual，lease 和 native 区归零",
+          "timing": "residual 消费前"
+        },
+        "difference": "实测错误目的区及合并读取，历史 FIA 内部越界未知",
+        "modified": "GBSA 显式 out 重定向至残差副本，再镜像投影结果",
+        "original": "名称为公共 `26.fia_destination`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。现象是 FIA 数据写入真实 residual。边界明确为不声称 kernel 真实越界。根因、定位过程和修复方式原文缺失。",
+        "receipt": {
+          "manifest_sha256": "19b186a5debb3820cf62edd1cf98ad45cdc89cf0c8b158842ccf19843c294d28",
+          "ranks": [
+            {
+              "changed": 2048,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3",
+              "writes": 1
+            },
+            {
+              "changed": 2047,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qplus-r1-review.json"
+        },
+        "requirement": "attention 输出写到错误目的区",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "第 3 层解码 GBSA 写入至残差合并之间"
+      },
+      "conclusion": "部分机理一致",
+      "conformance": "显式 out 的目的区重定向，未核实历史 FIA 内部越界",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json",
-        "dcat-blue-1214-q4-qfollow-r3-review.json"
+        "dcat-blue-1214-q4-qfollow-r3-review.json",
+        "dcat-blue-1214-q4-qdest-r1-review.json"
       ],
       "fault": "attention 输出写到错误目的区",
-      "gap": "实测写入私有残差副本，未证明 FIA 原生输出地址错误",
+      "gap": "以 GBSA 限定实测，未证明 FIA 越界",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
-      "method": "QSA 输出误写到同层残差副本，消费后放弃副本",
-      "next": "追查实际输出缓冲与 residual 的地址及读写时序",
-      "position": "language_model.model.layers.3",
+      "mechanism": "部分机理一致",
+      "method": "让 GBSA 的 out 直接指向残差副本，镜像投影输出后交由下游合并",
+      "next": "在现场验证相同算子签名和残差位置",
+      "position": "第 3 层 GBSA 解码，KV 长度 128",
       "recovery": "撤销、审计通过，回答恢复，概率有差异",
       "recovery_proven": true,
       "resource_state": {
         "b3.row26.attention_destination": "NO_MATCHER"
       },
       "row": 26,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "不适用",
       "answer_changed": false,
       "applicability": "同一机理",
       "blue": "尚无闭环证据",
+      "calculation": {
+        "boundary": "同公共15能力一次登记，两库行备注",
+        "consumer": "未证实",
+        "criteria": {
+          "object": "共享 base 的别名关系",
+          "readers_and_scope": "实际 alias 关系",
+          "recovery": "原存储与写入目标恢复",
+          "timing": "写者与读者之间"
+        },
+        "difference": "引用第 15 行，不重复计数",
+        "modified": "无独立改写",
+        "original": "名称为公共 `15.alias_detach`，B 档 ND 别名断开。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。边界明确为同一公共 15 能力一次登记、两库行备注。根因和定位过程原文缺失。",
+        "receipt": null,
+        "requirement": "与第15行相同的 ND alias 问题",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "未执行"
+      },
       "conclusion": "复用第 15 行",
       "conformance": "复用第 15 行",
+      "disposition": "复用第 15 行",
+      "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "与第15行相同的 ND alias 问题",
       "gap": "随对应行验收",
+      "historical_reproduction_proven": false,
       "inference": "无独立结果",
       "injection": "无独立试验",
       "injection_proven": false,
+      "mechanism": "证据不足",
       "method": "沿用第 15 行别名验证，引用同一原件",
       "next": "沿用第 15 行别名验证，引用同一原件",
       "position": "共享 base 的别名关系",
@@ -906,24 +2021,68 @@
       "recovery_proven": false,
       "resource_state": {},
       "row": 27,
+      "verification_scope": "无独立注入回执",
       "yellow": "随对应行"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 真实权重文本",
       "blue": "首个因果行复算分母，归一化后接入门控",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
+        "consumer": "注意力门控读取重放结果",
+        "criteria": {
+          "object": "内部归一化分母状态",
+          "readers_and_scope": "同一 query 的注意力归一化读者",
+          "recovery": "恢复内部状态/入口，不污染 KV",
+          "timing": "attention 内部归一化时"
+        },
+        "difference": "局部公式相符，未改变融合内核的原始归约状态",
+        "modified": "首个因果行分子固定，重复一次有效键的分母贡献",
+        "original": "名称为公共 `28.fia.denominator_replay`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `S.state`。现象是分母重复贡献。边界明确为错误归约代理，不是合法 tiling 重排。根因、定位过程和修复方式原文缺失。",
+        "receipt": {
+          "manifest_sha256": "f7f552ad52d14523daa5c2ce06865787c69f2863a20444407bef223145261223",
+          "ranks": [
+            {
+              "changed": 2048,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn",
+              "writes": 1
+            },
+            {
+              "changed": 2048,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qspec-r1-review.json"
+        },
+        "requirement": "attention softmax 分母重放错误",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "重算归一化结果后替换，门控前"
+      },
+      "conclusion": "部分机理一致",
       "conformance": "验证首行等效重放，融合算子内部未改动",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "q4-scope17.md",
         "dcat-blue-1214-q4-qspec-r1-review.json"
       ],
       "fault": "attention softmax 分母重放错误",
       "gap": "验证首行等效重放，融合算子内部未改动",
+      "historical_reproduction_proven": false,
       "inference": "文字未证实变化",
       "injection": "双 rank 写入和读取通过",
       "injection_proven": true,
+      "mechanism": "部分机理一致",
       "method": "重算首个因果行并重放一次分母贡献，核对门控读取",
       "next": "核对实际内核中间值与原始故障条件",
       "position": "language_model.model.layers.3.self_attn",
@@ -933,23 +2092,46 @@
         "b3.row28.attention_denominator_proxy": "NO_MATCHER"
       },
       "row": 28,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "不适用",
       "answer_changed": false,
       "applicability": "限 310P",
       "blue": "A2 非 310P",
+      "calculation": {
+        "boundary": "当前A3不具备310P条件",
+        "consumer": "未证实",
+        "criteria": {
+          "object": "特定硬件的算子状态",
+          "readers_and_scope": "原硬件/算子范围",
+          "recovery": "按原故障恢复协议；当前未有完整条件",
+          "timing": "原硬件触发条件满足时"
+        },
+        "difference": "蓝区实测硬件为 A2，目标专有分支不适用",
+        "modified": "无独立改写",
+        "original": "名称为 310P 特有硬件条件。场景为当前 A3 不适用，错误类别为硬件条件。现象是当前 A3 不具备 310P 条件。根因、触发条件、定位过程和修复方式原文缺失。",
+        "receipt": null,
+        "requirement": "特定硬件条件下的缺陷",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "未执行"
+      },
       "conclusion": "硬件不适用",
       "conformance": "硬件不适用",
+      "disposition": "硬件不适用",
+      "effect_summary": "无独立效果结论",
       "evidence": [
         "../fault-contracts-41.json"
       ],
       "fault": "特定硬件条件下的缺陷",
       "gap": "蓝区实测硬件为 A2，目标专有分支不适用",
+      "historical_reproduction_proven": false,
       "inference": "无独立结果",
       "injection": "无独立试验",
       "injection_proven": false,
+      "mechanism": "证据不足",
       "method": "核对 310P 专有硬件分支",
       "next": "核对 310P 专有硬件分支",
       "position": "特定硬件的算子状态",
@@ -957,24 +2139,68 @@
       "recovery_proven": false,
       "resource_state": {},
       "row": 29,
+      "verification_scope": "无独立注入回执",
       "yellow": "核对目标硬件"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 真实权重文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+        "consumer": "rotary_emb",
+        "criteria": {
+          "object": "方差或归一化分母",
+          "readers_and_scope": "真实 norm 读者",
+          "recovery": "恢复状态/入口，原参数不变",
+          "timing": "归一化内部除法之前"
+        },
+        "difference": "符合归一化分母偏差，仅浮点前向，未复刻训练 INT 溢出",
+        "modified": "用 64 倍二阶矩、原 epsilon 和权重重算 RMSNorm",
+        "original": "名称为公共 18 方差误差命名变体，定义为固定增益 `1/sqrt(k)` 的归一化输出代理，不是 INT 训练方差实现。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant`。",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 151550,
+              "rank": 0,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.q_norm",
+              "writes": 4
+            },
+            {
+              "changed": 151549,
+              "rank": 1,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.q_norm",
+              "writes": 4
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "归一化方差计算错误",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "重新取倒数平方根前改分母，返回旋转前写回"
+      },
+      "conclusion": "原机理一致",
       "conformance": "二阶矩放大后重算",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json",
         "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "归一化方差计算错误",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "q_norm 二阶矩放大 64 倍",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn.q_norm",
@@ -985,15 +2211,57 @@
         "b3.row30.norm_variance_under": "NO_MATCHER"
       },
       "row": 30,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 INT8 NZ",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "与黄区重量化能力合并，按命名变体登记",
+        "consumer": "npu_quant_matmul 的 pertoken_scale",
+        "criteria": {
+          "object": "量化输出或配套 scale",
+          "readers_and_scope": "同一量化链的实际读者",
+          "recovery": "撤私有替换，原值与关联记录归零",
+          "timing": "生产者到真实消费者之间"
+        },
+        "difference": "验证尺度传递错误",
+        "modified": "逐 token scale 除以 256，保留量化整数",
+        "original": "名称为黄区 `fake/faulty_requant`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.quant`。现象是重量化结果改变。边界要求与黄区重量化能力合并，按命名变体登记。根因、完整参数和定位过程原文缺失。",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 74,
+              "rank": 0,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 4
+            },
+            {
+              "changed": 74,
+              "rank": 1,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 4
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "重量化路径或 scale 传递错误",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "动态量化交付 QMM 时"
+      },
+      "conclusion": "原机理一致",
       "conformance": "逐 token 尺度传递错误",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
         "dcat-blue-1214-q4-qkv-r1-input.json",
@@ -1003,9 +2271,11 @@
       ],
       "fault": "重量化路径或 scale 传递错误",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "交付给 QMM 的逐 token 尺度除以 256",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
@@ -1016,23 +2286,67 @@
         "b3.row31.scale_transfer_corruption": "NO_MATCHER"
       },
       "row": 31,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": true,
       "applicability": "真实权重 TP2 图片",
       "blue": "相同输入和权重，卷积及位置加法结果变化",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
+        "consumer": "真实 Conv3d 与后继加法",
+        "criteria": {
+          "object": "卷积输入与计算操作数",
+          "readers_and_scope": "实际卷积读者",
+          "recovery": "原输入权重不变，入口恢复",
+          "timing": "卷积读取或计算阶段"
+        },
+        "difference": "输入精度分支有证据，未证实完整 FP8 计算或累加路径",
+        "modified": "仅视觉输入按 E4M3 路径舍入",
+        "original": "名称为黄区 `operator_input_precision` 和 `compute_downcast` 扩展到 Conv3d。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.precision`。边界要求输入 cast 与内部低精度重算分别记变体，3D 和图片仍待验收。根因和定位过程原文缺失。",
+        "receipt": {
+          "manifest_sha256": "af2b62e422b9bb04e493c7f39843e235cddec2e7c759191708fecf19feb381e0",
+          "ranks": [
+            {
+              "changed": 1,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "visual.patch_embed.proj",
+              "writes": 1
+            },
+            {
+              "changed": 1,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "visual.patch_embed.proj",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qvision-r1-review.json"
+        },
+        "requirement": "卷积输入/计算精度错误",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "patch 卷积读取前"
+      },
+      "conclusion": "部分机理一致",
       "conformance": "E4M3 仅作用于输入",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答改变",
       "evidence": [
         "dcat-blue-1214-q4-qvision-r1-review.json"
       ],
       "fault": "卷积输入/计算精度错误",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "token 变化",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "部分机理一致",
       "method": "仅输入经 E4M3 舍入",
       "next": "现场核验视觉塔",
       "position": "visual.patch_embed.proj",
@@ -1043,15 +2357,36 @@
         "b3.row32.visual_input_quant": "NO_MATCHER"
       },
       "row": 32,
+      "verification_scope": "A2 真实权重 TP2 图片",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "未验证",
       "answer_changed": false,
       "applicability": "当前 QSA 的 GBSA 路径",
       "blue": "每 rank 9 次解码，1→2、4→5、18→19 页，LSE 长度 0",
-      "conclusion": "当前无法实现",
+      "calculation": {
+        "boundary": "A3实际launch/三形状控制未闭合，关闭",
+        "consumer": "未证实",
+        "criteria": {
+          "object": "paged attention 累加路径",
+          "readers_and_scope": "真实页表和有效 token",
+          "recovery": "恢复累加入口、页生命周期与资源",
+          "timing": "decode 实际累加阶段"
+        },
+        "difference": "当前 BF16 稀疏 GBSA 与旧 FP16 内核 ABI 不同，接口没有分区累加控制",
+        "modified": "无独立改写",
+        "original": "名称为公共 `33.paged_decode`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `S.accumulate`。边界明确为 A3 实际 launch 和三形状控制未闭合，当前关闭。现象、根因和定位过程原文缺失。",
+        "receipt": null,
+        "requirement": "paged decode 累加故障",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "未执行"
+      },
+      "conclusion": null,
       "conformance": "未验证",
+      "disposition": null,
+      "effect_summary": "无独立效果结论",
       "evidence": [
         "q4-scope17.md",
         "dcat-blue-1214-q4-qspec-r1-review.json",
@@ -1060,25 +2395,48 @@
       ],
       "fault": "paged decode 累加故障",
       "gap": "当前 BF16 稀疏 GBSA 与旧 FP16 内核 ABI 不同，接口没有分区累加控制",
+      "historical_reproduction_proven": false,
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
+      "mechanism": "证据不足",
       "method": "三组跨页时核对映射、显式 out 和 LSE",
-      "next": "先取得当前 GBSA 分区和归并记录，另审内核方案",
+      "next": "核对 torch_npu 参数和 CANN 公开内核的 tiling、分区与归并。缺内核证明时保持未结案",
       "position": "generic_block_sparse_attention_out",
       "recovery": "未验证",
       "recovery_proven": false,
       "resource_state": {},
       "row": 33,
+      "verification_scope": "无独立注入回执",
       "yellow": "仅核对实际分派"
     },
     {
       "a3": "无现场回执",
+      "ability": "未验证",
       "answer_changed": false,
       "applicability": "当前 eager 路径",
       "blue": "实际记录 QMM、GEMM 和无偏置 linear",
-      "conclusion": "当前无法实现",
+      "calculation": {
+        "boundary": "eager没有原图融合；只复现精度差现象",
+        "consumer": "未证实",
+        "criteria": {
+          "object": "原图融合的计算语义",
+          "readers_and_scope": "原融合读者及其结果",
+          "recovery": "恢复图/算子入口和状态",
+          "timing": "融合计算阶段"
+        },
+        "difference": "缺少 MatmulAtomicAddUbFusion 的原形状和在线编译对照",
+        "modified": "无独立改写",
+        "original": "模式名称“矩阵乘加融合后数据格式转换精度丢失”；故障原因“MatmulAtomicAddUbFusion 打开矩阵乘法加法融合，特定 shape 下 matmul 算子在线编译和二进制的输出会有精度差距”；影响“盘古 7B 从 910B 迁移到 310P 存在精度误差”；真实性“可构造”",
+        "receipt": null,
+        "requirement": "图融合相关错误的有限精度代理",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "未执行"
+      },
+      "conclusion": "部署未启用",
       "conformance": "未验证",
+      "disposition": "部署未启用",
+      "effect_summary": "无独立效果结论",
       "evidence": [
         "q4-scope17.md",
         "dcat-blue-1214-q4-qspec-r2-review.json",
@@ -1087,9 +2445,11 @@
       ],
       "fault": "图融合相关错误的有限精度代理",
       "gap": "缺少 MatmulAtomicAddUbFusion 的原形状和在线编译对照",
+      "historical_reproduction_proven": false,
       "inference": "未验证",
       "injection": "待证",
       "injection_proven": false,
+      "mechanism": "证据不足",
       "method": "核对融合条件及调用输入",
       "next": "原形状、相同输入、在线编译和二进制构建对比",
       "position": "量化 QKV、注意力 GEMM 和词表投影",
@@ -1097,21 +2457,44 @@
       "recovery_proven": false,
       "resource_state": {},
       "row": 34,
+      "verification_scope": "无独立注入回执",
       "yellow": "仅核对构建和形状"
     },
     {
       "a3": "无现场回执",
+      "ability": "不适用",
       "answer_changed": false,
       "applicability": "同一机理",
       "blue": "尚无闭环证据",
+      "calculation": {
+        "boundary": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
+        "consumer": "未证实",
+        "criteria": {
+          "object": "内部 attention 分母状态",
+          "readers_and_scope": "同 query 的归一化读者",
+          "recovery": "恢复分母状态并证明后续结果",
+          "timing": "attention 归一化阶段"
+        },
+        "difference": "引用第 28 行，不重复计数",
+        "modified": "无独立改写",
+        "original": "模式名称“浮点数累加序不当”；故障原因“attention 算子输入 shape 不一样导致 Tiling 策略并行粒度变化，输出微小差异带来精度误差”；影响“全量 4096 输入 vs 91 输入输出结果不一致”；真实性“可构造”",
+        "receipt": null,
+        "requirement": "分母重放相关的错误输出",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "未执行"
+      },
       "conclusion": "复用第 28 行",
       "conformance": "复用第 28 行",
+      "disposition": "复用第 28 行",
+      "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "分母重放相关的错误输出",
       "gap": "随对应行验收",
+      "historical_reproduction_proven": false,
       "inference": "无独立结果",
       "injection": "无独立试验",
       "injection_proven": false,
+      "mechanism": "证据不足",
       "method": "引用第 28 行分母路径的验证结果",
       "next": "引用第 28 行分母路径的验证结果",
       "position": "内部 attention 分母状态",
@@ -1119,21 +2502,44 @@
       "recovery_proven": false,
       "resource_state": {},
       "row": 35,
+      "verification_scope": "无独立注入回执",
       "yellow": "随对应行"
     },
     {
       "a3": "无现场回执",
+      "ability": "不适用",
       "answer_changed": false,
       "applicability": "部署配置",
       "blue": "配置审查",
+      "calculation": {
+        "boundary": "不修改BIOS，不作为本工具注入",
+        "consumer": "未证实",
+        "criteria": {
+          "object": "系统硬件配置",
+          "readers_and_scope": "整机及相关服务",
+          "recovery": "恢复已记录配置，按系统维护流程验证",
+          "timing": "启动和部署阶段"
+        },
+        "difference": "按部署记录核对 BIOS，不修改硬件设置",
+        "modified": "无独立改写",
+        "original": "名称为 BIOS 硬件配置。场景为当前 A3 不适用，错误类别为硬件配置。现象、根因、触发条件、定位过程和修复方式原文缺失。现有范围决定是不修改 BIOS，不作为工具注入。",
+        "receipt": null,
+        "requirement": "BIOS 配置问题",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "未执行"
+      },
       "conclusion": "配置类",
       "conformance": "配置类",
+      "disposition": "配置类",
+      "effect_summary": "无独立效果结论",
       "evidence": [],
       "fault": "BIOS 配置问题",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "无独立结果",
       "injection": "无独立试验",
       "injection_proven": false,
+      "mechanism": "证据不足",
       "method": "按部署记录核对 BIOS，不修改硬件设置",
       "next": "按部署记录核对 BIOS，不修改硬件设置",
       "position": "系统硬件配置",
@@ -1141,15 +2547,57 @@
       "recovery_proven": false,
       "resource_state": {},
       "row": 36,
+      "verification_scope": "无独立注入回执",
       "yellow": "配置对照"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 INT8 NZ",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
+        "consumer": "同一激活、尺度的 QMM",
+        "criteria": {
+          "object": "量化整数的舍入结果",
+          "readers_and_scope": "同一输入及 scale 对应的真实读者",
+          "recovery": "私有结果撤销，不修改全局 round",
+          "timing": "量化结果被 QMM 读取前"
+        },
+        "difference": "D032 允许 floor。负数 floor 向负无穷取整，不能当作向零 trunc，未匹配项保持",
+        "modified": "固定输入与原 scale，对最近舍入匹配项改用 floor",
+        "original": "目标是在同一重量化路径中切换舍入规则。注入点只在 activation/faulty_requant 内部的 torch.round，加 rounding_mode（nearest_even／trunc／floor／ceil），默认 nearest_even；同一调用内做 nearest_even 与目标模式的对照，把重量化影响与舍入影响分开，避免全局替换 torch.round。",
+        "receipt": {
+          "manifest_sha256": "c048835d8c8334c74be69d368c9f6c0bd1eeb3e661cfd4df60396001923fda59",
+          "ranks": [
+            {
+              "changed": 75841,
+              "rank": 0,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 4
+            },
+            {
+              "changed": 75841,
+              "rank": 1,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn.qkv_proj",
+              "writes": 4
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qround-r1-review.json"
+        },
+        "requirement": "量化舍入偏差",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "局部量化后交给 QMM 前"
+      },
+      "conclusion": "原机理一致",
       "conformance": "同输入、原尺度就地引用，仅局部向下舍入；历史 trunc 对负数不同",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实，相同尺度下整数改变",
       "evidence": [
         "q4-survey-r4-bindings-v4.json",
         "dcat-blue-1214-q4-qkv-r1-input.json",
@@ -1160,9 +2608,11 @@
       ],
       "fault": "量化舍入偏差",
       "gap": "当前验证 floor，未声称旧配置 trunc 等价。旧窗口的文字变化伴随尺度放大",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "保持原始 per-token scale，匹配最近舍入的整数改用 floor",
       "next": "现场核对量化方法、尺度和实际读取",
       "position": "language_model.model.layers.3.self_attn.qkv_proj",
@@ -1172,15 +2622,57 @@
         "b3.row37.rounding_bias": "NO_MATCHER"
       },
       "row": 37,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "真实权重 TP2 文本",
       "blue": "HcclAllReduce 私有发送缓冲与 INT8 参考逐位一致，真实通信完成",
-      "conclusion": "原机理实现",
+      "calculation": {
+        "boundary": "独立HCCL通道；引用黄区结论",
+        "consumer": "真实 HcclAllReduce 读取反量化缓冲",
+        "criteria": {
+          "object": "真实 collective 缓冲区",
+          "readers_and_scope": "真实成员组和所有参与 rank",
+          "recovery": "缓冲字节/原入口恢复，通信资源归零",
+          "timing": "collective 输入或传输处理阶段"
+        },
+        "difference": "符合 quantBits=8 发送端算法，未主张链路传输 INT8",
+        "modified": "BF16 私有发送缓冲按 absMax/127 往返 INT8",
+        "original": "名称为黄区独立 HCCL 工具，定义为 Qwen3.8 TP allreduce 的 `quantBits=8` 量化误差。场景为 0.26 R6 A3 TP2 推理，错误类别为 `C.quant`。量化流程是对当前 sendBuf 按 absMax 做 int8 量化再反量化，qMax 为 127，qMin 为 -128，步长为 absMax/127，执行四舍五入、截断和反量化，再调用真实 allreduce。",
+        "receipt": {
+          "manifest_sha256": "800d0b024b09e108440bb09b127e7b0716f74c937437329463826ebc957f5767",
+          "ranks": [
+            {
+              "changed": 4593216,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "@tp.all_reduce/HcclAllReduce",
+              "writes": 1
+            },
+            {
+              "changed": 4553098,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "@tp.all_reduce/HcclAllReduce",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qhccl-r1-review.json"
+        },
+        "requirement": "TP 通信量化误差",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "Native HcclAllReduce 传入前"
+      },
+      "conclusion": "原机理一致",
       "conformance": "原生 HCCL，absMax/127 量化与反量化",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "dcat-blue-1214-q4-qproduct-r4-review.json",
         "q4-product-effects17.json",
@@ -1188,9 +2680,11 @@
       ],
       "fault": "TP 通信量化误差",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "token 未证实变化",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "原机理一致",
       "method": "BF16 私有发送缓冲按 absMax/127 做 INT8 量化及反量化",
       "next": "黄区实际组和库身份核验",
       "position": "@tp.all_reduce/HcclAllReduce",
@@ -1201,23 +2695,67 @@
         "b3.row38.communication_quant.native": "INCOMPATIBLE"
       },
       "row": 38,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": true,
       "applicability": "TP2 真实权重文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字变化，清理后文字恢复。基线概率波动",
+      "calculation": {
+        "boundary": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
+        "consumer": "tp.all_gather",
+        "criteria": {
+          "object": "内部累加范围",
+          "readers_and_scope": "实际累加读者和输出",
+          "recovery": "撤故障，原权重/输入不变",
+          "timing": "内部乘加阶段"
+        },
+        "difference": "少算乘积，未证明累加器范围受限",
+        "modified": "词表投影 K 维从 2048 截成 32",
+        "original": "模式名称“累加器溢出”；故障原因“矩阵乘法中间结果超过硬件累加器表示范围”；影响“输出出现 NaN 或 Inf，导致推理进程崩溃或结果全为零”；真实性为空，分类 量化",
+        "receipt": {
+          "manifest_sha256": "589da777d914d872a40abe07de72ae5759e1b9e6398b3e2871e5671cac6442f1",
+          "ranks": [
+            {
+              "changed": 496578,
+              "rank": 0,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.lm_head",
+              "writes": 4
+            },
+            {
+              "changed": 496586,
+              "rank": 1,
+              "reads": 4,
+              "restored": true,
+              "site": "language_model.lm_head",
+              "writes": 4
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r2-review.json"
+        },
+        "requirement": "矩阵乘累加范围异常",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "局部结果聚合前"
+      },
       "conclusion": "效果代理",
       "conformance": "截 K 只证明乘积缺失，内部范围未证实",
+      "disposition": "效果代理",
+      "effect_summary": "内部偏差，短回答改变",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json"
       ],
       "fault": "矩阵乘累加范围异常",
       "gap": "缩短 K 改变了输入贡献，未证实累加器范围异常或溢出",
+      "historical_reproduction_proven": false,
       "inference": "文字变化，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "效果代理",
       "method": "词表投影 K 从 2048 截到 32",
       "next": "核对内部累加上限和实际乘加分段",
       "position": "language_model.lm_head",
@@ -1227,24 +2765,68 @@
         "b3.row39.accumulation_range": "NO_MATCHER"
       },
       "row": 39,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 真实权重文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。实际读入的操作数或状态发生偏差。基线概率波动",
-      "conclusion": "限定范围实现",
+      "calculation": {
+        "boundary": "污染在请求后续token生效，释放/重建边界恢复",
+        "consumer": "GBSA 的有效槽读取",
+        "criteria": {
+          "object": "请求所属 K cache 槽位",
+          "readers_and_scope": "本请求与受误写目标的真实读者",
+          "recovery": "恢复所有被改槽位，页释放前归还租约",
+          "timing": "写入后、后续 token 读取前"
+        },
+        "difference": "实际错槽成立，样本在当前预填充内回读，未单独证明后续 decode 持续污染",
+        "modified": "同请求同块末两槽交换",
+        "original": "名称为 `kv_update_misdirect` 的 v3 版本，定义为 Qwen3.8 full-attention K cache 的 KV 更新写错位置。场景为 0.26 R6 A3 TP2 推理，错误类别为 `K.address`。污染应在请求后续 token 生效，释放和重建边界能够恢复。完整触发 shape 和定位过程原文缺失。",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 1022,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn",
+              "writes": 1
+            },
+            {
+              "changed": 1024,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "KV 更新写入错误槽位",
+        "requirement_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
+        "timing": "预填充 KV 写入时"
+      },
+      "conclusion": "部分机理一致",
       "conformance": "同请求相邻槽交换",
+      "disposition": "限定范围实现",
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json",
         "dcat-blue-1214-q4-qfollow-r3-review.json"
       ],
       "fault": "KV 更新写入错误槽位",
       "gap": "",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "部分机理一致",
       "method": "本请求同块末两槽互换写入",
       "next": "核对 A3 实际部署路径",
       "position": "language_model.model.layers.3.self_attn",
@@ -1255,15 +2837,57 @@
         "b3.row40.kv_misdirect.in_block": "NO_MATCHER"
       },
       "row": 40,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     },
     {
       "a3": "无现场回执",
+      "ability": "已验证",
       "answer_changed": false,
       "applicability": "TP2 真实权重文本",
       "blue": "真实写入、消费、撤销及空闲审计通过。文字未证实变化，清理后文字恢复。基线概率波动",
-      "conclusion": null,
+      "calculation": {
+        "boundary": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
+        "consumer": "GBSA",
+        "criteria": {
+          "object": "待核实；当前实现为 K cache 尾部",
+          "readers_and_scope": "当前 KV 槽位的实际读者",
+          "recovery": "恢复槽位字节、页租约和 native 区",
+          "timing": "当前为 KV 写入/读取之间；历史时点未知"
+        },
+        "difference": "输入替换、K 末列和 V 末列三个定义冲突，保留实测事实",
+        "modified": "V 末列置零",
+        "original": "名称为公共 `20.buffer_substitute`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。现象是同公共 20 的输入覆盖，一次登记、两个库行备注。根因、定位过程和修复方式原文缺失。",
+        "receipt": {
+          "manifest_sha256": "9e25fe57fed1b2e9b1da496c3ff8c6d280fa0f82c4da9d2b5d4b2f8e3c03aa48",
+          "ranks": [
+            {
+              "changed": 1,
+              "rank": 0,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn",
+              "writes": 1
+            },
+            {
+              "changed": 1,
+              "rank": 1,
+              "reads": 1,
+              "restored": true,
+              "site": "language_model.model.layers.3.self_attn",
+              "writes": 1
+            }
+          ],
+          "review": "dcat-blue-1214-q4-qfollow-r3-review.json"
+        },
+        "requirement": "原始描述缺失；旧记录输入替换与后续 KV 尾部映射冲突",
+        "requirement_status": "INCOMPLETE_IDENTITY",
+        "timing": "实际 KV 更新与 GBSA 读取之间"
+      },
+      "conclusion": "证据不足",
       "conformance": "V 末列置零，原文映射未证实",
+      "disposition": null,
+      "effect_summary": "内部偏差，短回答变化未证实",
       "evidence": [
         "dcat-blue-1214-q4-qfollow-r2-review.json",
         "dcat-blue-1214-q4-qfollow-r3-review.json",
@@ -1271,9 +2895,11 @@
       ],
       "fault": "KV 缓存尾列扰动（D032）",
       "gap": "实际改写 V 末列，历史 K 末列及输入替换描述冲突",
+      "historical_reproduction_proven": false,
       "inference": "文字变化未证实，基线概率波动",
       "injection": "双 rank 写入、消费通过",
       "injection_proven": true,
+      "mechanism": "证据不足",
       "method": "V 末列置零，按 D032 核对",
       "next": "分别核对原文的 K 末列、V 末列与输入替换语义，禁止按相同编号推定对应",
       "position": "language_model.model.layers.3.self_attn",
@@ -1283,6 +2909,7 @@
         "b3.row41.kv_tail_corruption": "NO_MATCHER"
       },
       "row": 41,
+      "verification_scope": "A2 真实权重 TP2",
       "yellow": "通用包待交付，现场身份待核"
     }
   ]

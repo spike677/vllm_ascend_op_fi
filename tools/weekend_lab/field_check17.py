@@ -4,8 +4,8 @@ from q4_field17 import PIN
 import subprocess
 import sys
 
-def stage():
-    b=build()
+def stage(builder=build):
+    b=builder()
     h=sha(b)
     p='/home/dcat-q38-full-20261201/dcat-blue-1214-field-'+h[:16]
     code="""import io,pathlib,sys,hashlib,zipfile,shutil
@@ -30,7 +30,9 @@ with zipfile.ZipFile(io.BytesIO(b)) as z:
     return p,h
 
 if __name__=='__main__':
-    p,h=stage()
+    plus='--qplus' in sys.argv
+    if plus:from pack_qplus17 import build
+    p,h=stage(build)
     if '--stage-only' in sys.argv:print(p,h);sys.exit()
     script="""set -euo pipefail
 cd /kit
@@ -53,7 +55,7 @@ done
     result=subprocess.run(['ssh','npu-dual',shlex.join(args)],input=script.encode(),capture_output=True,timeout=550)
     if result.returncode:raise RuntimeError(result.stderr.decode(errors='replace')[-1200:])
     lines=[l for l in result.stdout.decode().splitlines() if l.startswith('/kit/profiles/')]
-    assert len(lines)==len(set(lines))==7
+    assert len(lines)==len(set(lines))==(8 if plus else 7)
     print(h,lines)
-    (OUT/'q4-field17-install.json').write_bytes(pack(dict(zip_sha256=h,device=False,
+    (OUT/('q4-plus17-install.json' if plus else 'q4-field17-install.json')).write_bytes(pack(dict(zip_sha256=h,device=False,
         image=PIN,imports=lines,qualification_granted=False)))

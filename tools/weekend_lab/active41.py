@@ -217,7 +217,7 @@ def build(model):
             r.update(method='重算首个因果行并重放一次分母贡献，核对门控读取')
         if q and i==38 and r['injection_proven'] and 'qhccl-' in evidence[-1]:
             r.update(method='BF16 私有发送缓冲按 absMax/127 做 INT8 量化及反量化')
-            if r['recovery_proven']:r['conclusion']='原机理实现'
+            if r['recovery_proven']:r['conclusion']='限定范围实现'
         elif i==38 and r['injection_proven']:
             r['gap']='TP 入口已验证，B.3 为 INT2，原库要求 INT8。缺原精度库与 HCCL 调用实测'
             r['next']=NEXT[38]
@@ -231,17 +231,22 @@ def build(model):
             r.update(applicability='真实权重 TP2 图片',method={16:'卷积操作数降精度，以 FP16 执行',17:'卷积前左上补零',32:'仅输入经 E4M3 舍入'}[i])
         if q and i==10 and r['injection_proven']:r['applicability']='真实权重 TP2 B8'
         if q and i==24 and scan.exists():
-            r.update(conclusion='当前无法实现',applicability='当前 V2 categorical 采样分支无指数除法')
+            r.update(conclusion='原机理在本部署中不存在',applicability='V2 categorical 内核直接比较随机阈值',
+                     gap='已观察 _categorical_sample_main。未调用指数噪声除法，阈值扰动尚无独立闭环',
+                     next='固定概率和 seed，只改变采样阈值，验证首次跨越阈值的 token 和恢复。作为部分机理单列')
         if not q and i in (16,17,32):
             vision=load(OUT/'vision-cpu.json')
             assert vision['source_sha256'][1]=='b40a59a5a3bb8adf47cbcfaf024bc1d557db9dcf3ba89a519a6591f5906d9562'
             assert vision['projection']['operator']==['aten::addmm'] and vision['exact_equal']
-            r.update(conclusion='模型不适用',applicability='仅限已核对的视觉塔卷积机理',
-                position='DeepseekV41PatchEmbed.proj',blue='CPU 图片预处理与投影，未做视觉 NPU 注入',
-                method='核对上游 patch 展平和 Linear 的真实调用',
-                gap='PatchEmbed 将图片块展平后用 Linear，未调用卷积，不适用于原卷积故障',
-                next='若现场有独立卷积实现，按真实算子重新核对',
-                conformance='卷积机理不适用，线性投影未计入')
+            gap={16:'非重叠图块投影等价于核大小等于步长的卷积，未改变硬件累加位宽',
+                 17:'普通宽高比走灰色 ImageOps.pad，极宽图走 resize。Aligner 的 F.pad 位于投影后，不能代替原卷积补边',
+                 32:'图块投影可观察输入和权重，未验证低精度格式转换和实际 addmm 消费'}[i]
+            r.update(conclusion=None,applicability='视觉候选，需带视觉塔与真实图片',
+                position='mm_preprocess.load_image' if i==17 else 'DeepseekV41PatchEmbed.proj',
+                blue='CPU 图片预处理与投影，未做视觉 NPU 注入',method='14×14 图块展平至 588 后投影至 1024',
+                gap=gap,next={16:'单独控制图块投影精度，验证下一层读取',17:'非方形图片对照补边与极宽图分支，追踪边缘图块到投影输出',
+                            32:'固定一侧精度，分别测试 E4M3 与 E5M2，核对原始边界'}[i],
+                conformance='候选，尚无现场注入',yellow='仅发现，不能写入')
             r['evidence'].append('vision-cpu.json')
         if not q:
             trial=OUT/'dcat-blue-1214-v41-dsfield-r1-review.json'
@@ -295,12 +300,28 @@ def build(model):
                     if i==28:r.update(conclusion='限定范围实现',applicability='量化 TP2/EP2 小样，首个因果位置',
                                       next='现场核对有效行、sink、归一化和消费者')
                     r['evidence'].append(f.name)
+        if q and i==26:
+            dest='dcat-blue-1214-q4-qdest-r1-review.json'
+            job=load(OUT/dest)
+            assert job['complete'] and not job['qualification_granted']
+            pair=job['rows']['26']
+            from qchecks17 import validate
+            for phase in ('observe','inject'):
+                assert [w['rank'] for w in pair[phase]['ranks']]==[0,1]
+                for w in pair[phase]['ranks']:validate(i,w,phase=='inject')
+            assert r['injection_proven'] and r['recovery_proven']
+            r.update(method='让 GBSA 的 out 直接指向残差副本，镜像投影输出后交由下游合并',
+                     position='第 3 层 GBSA 解码，KV 长度 128',conclusion='限定范围实现',
+                     blue='双 rank 地址、实写、合并读取、原缓冲、审计及 4 个 token 恢复通过',
+                     conformance='显式 out 的目的区重定向，未核实历史 FIA 内部越界',
+                     gap='以 GBSA 限定实测，未证明 FIA 越界',next='在现场验证相同算子签名和残差位置')
+            r['evidence'].append(dest)
         if i==41:
             r['evidence'].append('boundary17.md')
             r['next']='分别核对原文的 K 末列、V 末列与输入替换语义，禁止按相同编号推定对应'
         if i==8:
             assert not r['injection_proven']
-            r.update(conclusion='当前无法实现',applicability='本次 TP2、PCP1，未部署 CP 恢复组',
+            r.update(conclusion='部署未启用',applicability='本次 TP2、PCP1，未部署 CP 恢复组',
                      position='hidden_restore_idx',blue='配置核对及恢复分支源码审查',
                      gap='PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引',
                      next='独立 PCP 配置核对有效行、padding 和重排读者',yellow='仅核对 PCP 启用条件')
@@ -314,28 +335,30 @@ def build(model):
             r['evidence']+=['boundary17.md',filename] if i!=8 else [filename]
             if i==8:r['blue']='三组请求各 4 步，PCP 均未开启'
             if i==33:
-                r.update(conclusion='当前无法实现',applicability='当前 QSA 的 GBSA 路径',
+                r.update(conclusion=None,applicability='当前 QSA 的 GBSA 路径',
                          position='generic_block_sparse_attention_out',method='三组跨页时核对映射、显式 out 和 LSE',
                          blue='每 rank 9 次解码，1→2、4→5、18→19 页，LSE 长度 0',
                          gap='当前 BF16 稀疏 GBSA 与旧 FP16 内核 ABI 不同，接口没有分区累加控制',
-                         next='先取得当前 GBSA 分区和归并记录，另审内核方案',yellow='仅核对实际分派')
+                         next='核对 torch_npu 参数和 CANN 公开内核的 tiling、分区与归并。缺内核证明时保持未结案',yellow='仅核对实际分派')
             if i==34:
-                r.update(conclusion='当前无法实现',applicability='当前 eager 路径',
+                r.update(conclusion='部署未启用',applicability='当前 eager 路径',
                          position='量化 QKV、注意力 GEMM 和词表投影',method='核对融合条件及调用输入',
                          blue='实际记录 QMM、GEMM 和无偏置 linear',yellow='仅核对构建和形状',
                          gap='缺少 MatmulAtomicAddUbFusion 的原形状和在线编译对照',
                          next='原形状、相同输入、在线编译和二进制构建对比')
     assert len(rows)==41
-    counts=dict(Counter(r['conclusion'] or '未结论' for r in rows))
-    for k in ['原机理实现','限定范围实现','效果代理']:counts.setdefault(k,0)
+    for r in rows:r['disposition']=r['conclusion']
+    counts=dict(Counter(r['disposition'] or '未结论' for r in rows))
     hits=[r['row'] for r in rows if r['injection_proven']]
     record=dict(model=model,counts=counts,injection_rows=hits,rows=rows,qualification_granted=False)
-    metrics=dict(injected=hits,original=[r['row'] for r in rows if r['conclusion']=='原机理实现'],
-        proxy=[r['row'] for r in rows if r['conclusion']=='效果代理'],
-        answer_changed=[r['row'] for r in rows if r['answer_changed']],
-        recovered=[r['row'] for r in rows if r['recovery_proven']],
-        yellow_executable=sorted(cases) if not q else [],
-        undecided=[r['row'] for r in rows if not r['conclusion']])
+    from mechanism18 import apply_review,render
+    metrics=apply_review(model,rows,[] if q else cases)
+    record['disposition_counts']=counts
+    for row in rows:
+        if row['injection_proven']:row['conclusion']=row['mechanism']
+    record['counts']=dict(Counter(r['conclusion'] or '未结论' for r in rows))
+    record['mechanism_counts']=dict(Counter(r['mechanism'] for r in rows))
+    record['ability_counts']=dict(Counter(r['ability'] for r in rows))
     record['metrics']=metrics
     record['metric_counts']={k:len(v) for k,v in metrics.items()}
     if q:
@@ -345,24 +368,12 @@ def build(model):
         assert sum(len(r['resource_state']) for r in rows)+len(record['inventory']['unassigned'])==len(matches)
     name='active41-'+model
     (OUT/(name+'.json')).write_bytes(pack(record))
-    lines=['# '+('Qwen4' if q else 'DeepSeek V4.1')+' 原库逐行核查','',
-           '每行只列一项代表。结论空白表示未结案。开发证据和 A3 资格分别审查。','',
-           '、'.join(k+' '+str(n) for k,n in counts.items()),'']
-    if q:
-        lines+=['原目录 58 项无匹配，7 项不兼容。权重类 6 项包括两项第 2 行变体及四项通用能力。第 21 行单独缺少 scale 绑定。第 38 行的 Native 缺库身份。GDN 与 QSA 置零暂列扩展，未证明与 KV 错槽或精度损失一致。逐名对应见 JSON。','']
-    lines+=['|库行|原库故障|适用性|位置|方法|蓝区实测|黄区入口|A3 实测|结论|未完成原因|下一步|','|---|---|---|---|---|---|---|---|---|---|---|']
+    lines=render(record)+['','## 开发与现场状态','',
+             '本表记录开发进度。机理结论见上表。开发未结案按尚无处置结论的行统计。','',
+             '|行|蓝区记录|后续工作|A3|','|---|---|---|---|']
     for r in rows:
-        vals=[str(v or '').replace('|','/').replace('\n',' ') for v in list(r.values())[:11]]
-        if r['evidence']:vals[5]='['+vals[5]+']('+r['evidence'][-1]+')'
-        lines.append('|'+'|'.join(vals)+'|')
-    titles=['写入消费','原机理确认','效果代理','回答变化' if q else '小样首 token 变化','恢复通过','黄区可执行','未结案']
-    lines[3:3]=['各项可重叠。黄区可执行仅指已经交付清单中的项目。','',
-               '、'.join(f'{title} {len(metrics[k])}' for title,k in zip(titles,metrics)),'']
-    lines+=['','## 分项核查','',f'已证实写入和消费 {len(hits)} 行。推理影响单列。相同文字不代表概率逐位相同。','',
-        '|库行|注入能力|机理符合程度|推理影响|恢复|','|---|---|---|---|---|']
-    for r in rows:
-        lines.append('|'+'|'.join(str(r[k]) for k in ('row','injection','conformance','inference','recovery'))+'|')
+        lines.append('|'+'|'.join(str(r[k] or '—').replace('|','/').replace('\n',' ') for k in ('row','blue','next','a3'))+'|')
     (OUT/(name+'.md')).write_bytes(('\n'.join(lines)+'\n').encode())
-    print(name,counts)
+    print(name,record['metric_counts'])
 if __name__=='__main__':
     for name in ['q4','v41']:build(name)
