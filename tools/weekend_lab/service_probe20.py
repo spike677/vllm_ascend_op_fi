@@ -76,7 +76,9 @@ def save(label, result):
 
 
 def command(label, text, expected=0):
-    p = sp.run(['dcat', text], text=True, capture_output=True, timeout=220)
+    argv = text if isinstance(text, list) else ['dcat', text]
+    p = sp.run(argv, text=True, capture_output=True, timeout=220)
+    save(label+'-command',dict(argv=argv,exit=p.returncode))
     (OUT/(label+'.log')).write_text(p.stdout+p.stderr)
     check(p.returncode == expected, label+' EXIT '+str(p.returncode)+' '+p.stdout[:170]+p.stderr[-160:])
     location, = [s[10:] for s in p.stdout.splitlines() if s.startswith('JSON_FILE=')]
@@ -99,7 +101,7 @@ def infer(label, prompts, n=4):
         body.pop('logprobs')
     t = time.monotonic()
     try:
-        with urllib.request.urlopen(request_json('/v1/completions', body), timeout=180) as reply:
+        with urllib.request.urlopen(request_json('/v1/completions', body), timeout=600 if label in ('warm-up', 'base') else 180) as reply:
             raw = reply.read()
     except urllib.error.HTTPError as exc:
         (OUT/(label+'-http.txt')).write_bytes(exc.read())
@@ -211,6 +213,102 @@ def main():
     save('completed', summary)
 
 
+def cfe_catalogue():
+    import configparser
+    from dcatpfi_tools.b3_public_names import PUBLIC
+    from dcatpfi_tools.records import section
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    path = OUT/'candidate.cfe'
+    result = sp.run(['dcatpfi-registry', 'export-cfe', '--output', str(path)], check=True, capture_output=True)
+    assert json.loads(result.stdout)['recipes'] == len(CONTRACTS)
+    config = configparser.ConfigParser(interpolation=None, strict=True)
+    config.read(path, encoding='utf8')
+    routes = {}
+    for public, meta in PUBLIC.items():
+        internal = meta['internal_name']
+        if internal not in CONTRACTS:
+            continue
+        sec = config[section(public)]
+        check(sec['mechanism'] == public and set(sec)=={'+','?','-','mechanism'}, 'CFE_BINDING')
+        routes[public] = {}
+        for opcode,verb in (('+','enable'),('?','status'),('-','disable')):
+            check(sec[opcode].split() == ['dcatpfi-registry',verb,'#mechanism#'], 'CFE_TEMPLATE')
+            routes[public][verb] = ['dcatpfi-registry',verb,sec['mechanism']]
+    check(len(config.sections()) == len(routes) == len(CONTRACTS), 'CFE_COUNT')
+    return routes
+
+
+def sweep():
+    from dcatpfi_tools.b3_public_names import PUBLIC
+    from fault_injection.b3.service_catalogue import CONTRACTS, describe
+    routes = cfe_catalogue()
+    listed = command('catalogue', 'list fault')
+    summary = {}
+    for seq,public in enumerate(routes):
+        internal = PUBLIC[public]['internal_name']
+        spec = CONTRACTS[internal]
+        prefix = 'row'+str(describe(internal)['row'])+'-'+spec.mode+'-'
+        show = command(prefix+'show', 'show '+public)
+        check(show['service'] == listed['service'] and show['sites'][internal] == listed['sites'][internal],
+              'BINDING_DRIFT')
+        shown = show['sites'][internal]
+        if 'reason' in shown:
+            summary[public] = dict(reason=shown['reason'], state='not_applicable')
+            save(prefix+'unsupported', summary[public])
+            continue
+        n = 1 if V41 else 4
+        sample = [list(range(30,94))] if V41 else (
+            SAMPLE['prompt'] if public==B8 else SAMPLE['prompt'][:1])
+        base = infer(prefix+'base',sample,n)
+        opened = command(prefix+'open','inject '+public)
+        try:
+            a = infer(prefix+'first',sample,n)
+            first = command(prefix+'a','query '+public)
+            b = infer(prefix+'later',sample,n)
+            last = command(prefix+'b','query '+public)
+            cfe = command(prefix+'registry-query',routes[public]['status'])
+        finally:
+            close = command(prefix+'close','clean '+public)
+        off = infer(prefix+'restored',sample,n)
+        idle = command(prefix+'idle','query')
+        check(close['recovery_proven'] and not idle['active_key'] and
+              all(x['value']['report']['idle'] for x in idle['ranks']) and
+              all(x['idle_audit'] and x['bytes_verified'] and x['restored'] and
+                  all(x[k]==0 for k in ('leases','bindings','owners','hooks')) for x in close['ranks']),
+              'RECOVERY_OR_AUDIT')
+        check(len({s['service'] for s in (listed,show,first,last,cfe,idle)})==1 and
+              cfe['active_key']==first['active_key']==last['active_key']==opened['active_key'], 'SESSION')
+        facts = []
+        for i,x in enumerate(last['ranks']):
+            report = x['value']['report']
+            counters = report['attempts']
+            prior = first['ranks'][i]['value']['report']['attempts']
+            check(cfe['ranks'][i]['value']['report']['attempts']==counters and
+                  x['value']['recipe']==describe(internal), 'CLI_CONTRACT')
+            hit = counters['hits']>prior['hits']>0
+            clean = (not report['first_failure'] and not report['missing'] and not report['rejected']
+                     and counters['attempts']==counters['consumed'] and not counters['failed'])
+            measured = any(e['detail']['metrics'] for e in report['examples'].values())
+            if spec.persistent:
+                recovery=close['ranks'][i]['final']['physical_recovery']
+                check(report['persistent_writes']==1 and recovery and
+                      all(y['before_sha256']==y['restored_sha256'] for y in recovery),'RESTORE_HASH')
+            facts.append(dict(rank=x['rank'], hit=hit, measured=measured, clean=clean,
+                              calls=counters, prior=prior, batches=report['batches']))
+        passed = all(r['hit'] and r['measured'] and r['clean'] for r in facts)
+        summary[public] = dict(state='passed' if passed else 'needs_review', ranks=facts, audit=True,
+                               semantic=spec.version, actual=shown, prefix=prefix,
+                               tokens_changed=base['tokens']!=a['tokens'] or base['tokens']!=b['tokens'],
+                               restored=off['tokens']==base['tokens'], text_changed=a['text']!=base['text'])
+        save(prefix+'result',summary[public])
+        check(summary[public]['restored'], 'OFF_TOKEN_DRIFT')
+        check(all(r['clean'] for r in facts), 'CONSUMER_ERROR')
+    save('assessment', dict(items=summary, qualification_granted=False, real_elf=False))
+    check(all(x['state']=='passed' or (V41 and n==B8 and x['state']=='not_applicable')
+              for n,x in summary.items()), 'REVIEW')
+    save('completed',dict(devices_used=True, qualification_granted=False))
+
+
 def launch():
     if sys.argv[1] == '--imports':
         from dcatpfi_tools.service_api import arguments, attach
@@ -235,10 +333,13 @@ def launch():
               and parsed.async_scheduling == (not V41) and parsed.enable_prefix_caching == (not V41), 'API_ARGS')
         check(shutil.which('dcat'), 'DCAT')
         sp.run(['dcat', '--help'], check=True)
+        check(shutil.which('dcatpfi-service') and shutil.which('dcatpfi-registry'),'ENTRY')
+        cfe_catalogue()
+        from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import PhysicalStorageWitness
         save('precheck', dict(software=software(), args=ARGS, qualification_granted=False, devices_used=False))
         return
     check(sys.argv[1] == '--offline', 'MODE')
-    process = sp.Popen([sys.executable, '-P', '-B', '-m', 'dcatpfi_tools.service_api', *ARGS])
+    process = sp.Popen(['dcatpfi-service', *ARGS])
     try:
         until = time.monotonic()+1580
         while True:
@@ -250,10 +351,8 @@ def launch():
             except OSError:
                 pass
             time.sleep(2)
-        if V41:
-            micro()
-        else:
-            main()
+        infer('warm-up',[list(range(30,94))] if V41 else SAMPLE['prompt'],1 if V41 else 4)
+        sweep()
     finally:
         if process.poll() is None:
             process.terminate()

@@ -1,0 +1,126 @@
+"""Independent streaming verification of the installed API windows, including large logits."""
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tarfile
+
+from q4_preflight19 import check, sha, O
+from q4_compare19 import pack
+
+OUTPUT=O/'service20'
+
+
+def read_archive(folder):
+    data, hashes = {}, {}
+    p=folder/'evidence.tar.gz'
+    with tarfile.open(p,'r|gz') as archive:
+        for member in archive:
+            if member.isdir():continue
+            name=member.name
+            check(member.isfile() and name not in hashes, 'DUPLICATE_OR_SPECIAL')
+            raw=archive.extractfile(member).read()
+            hashes[name]=sha(raw)
+            if name.endswith(('.json','.log','.jsonl','.txt','.cfe')):
+                data[name]=raw
+    def read(name):
+        return json.loads(data[name+'.json'])
+    info=dict(archive=hashlib.file_digest(p.open('rb'),'sha256').hexdigest(),files=len(hashes),
+              inputs=hashes['in/inputs.json'],build=read('in/build'),qualification_granted=False)
+    for stage in ('check','device'):
+        if stage+'/state.json' not in data:continue
+        state=read(stage+'/state')
+        expected=read(stage+'/files')
+        contents={k[len(stage)+1:]:v for k,v in hashes.items()
+                  if k.startswith(stage+'/') and k!=stage+'/files.json'}
+        check(expected==contents and state['inputs']==info['inputs'],'EVIDENCE_DRIFT')
+        info[stage]=dict(image=state['image'],result=state['phase'],error=state.get('error'),
+                         files=len(expected),sha256=hashes[stage+'/files.json'],
+                         seconds=round(state['finished']-state['started'],2))
+        if stage=='device':
+            guard=[json.loads(line) for line in data['bounded.jsonl'].splitlines()]
+            check(guard[-1]['phase']=='guard_ended','GUARD')
+            log=data.get('device/trial.log',b'')
+            info.update(guard_ended=True,stops=sum(e['phase']=='stopped' for e in guard),
+                        cleanup_warning=b'resource_tracker:' in log)
+        if stage=='check' and state['phase']=='FINISHED':
+            installed=read('check/precheck')['software']
+            info['installed']=dict(version=installed['version'],sha256=installed['sha256'])
+    return data, hashes, info
+
+
+def concurrent(read, data, hashes):
+    summary=read('completed')
+    check(summary['loaded']==[1,1] and all(summary['tokens']), 'LOAD_OR_TOKENS')
+    for name in ('base','cold','warm','different','open-request','close-request'):
+        check(read(name)['ended']>read(name)['started'], 'CLOCK')
+    windows={}
+    for count in (1,2,8):
+        group=[read(f'parallel-{count}-{i}') for i in range(count)]
+        start=max(x['started'] for x in group)
+        stop=min(x['ended'] for x in group)
+        check(start<stop,'NO_OVERLAP')
+        windows[count]=dict(first_start=min(x['started'] for x in group),
+                            last_finish=max(x['ended'] for x in group),overlap=stop-start)
+    check(read('eight')['ended']<=windows[1]['first_start'] and
+          windows[1]['last_finish']<=windows[2]['first_start'] and
+          windows[2]['last_finish']<=windows[8]['first_start'] and
+          windows[8]['last_finish']<=read('close-request')['started'],'WAVE_ORDER')
+    first,last=read('first'),read('second')
+    check(first['active_key']==last['active_key'] and first['service']==last['service'],'OWNER_DRIFT')
+    evidence=[]
+    for i,r in enumerate(last['ranks']):
+        rank=r['rank']
+        check(first['ranks'][i]['rank']==rank,'RANK_DRIFT')
+        a,b=[x['ranks'][i]['value']['report'] for x in (first,last)]
+        def delta(k):
+            return {key:v-a[k].get(key,0) for key,v in b[k].items()}
+        d=delta('batches')
+        c=delta('attempts')
+        check(not b['first_failure'] and c['consumed']==c['attempts']==sum(d.values())
+              and all(n>=0 for n in d.values()) and not c['failed'] and c['hits']>0
+              and d.get('8-single',0)+d.get('8-multi',0)>0,'JOIN')
+        path='device/logits-rank-'+str(rank)+'/'
+        trace=[json.loads(line) for line in data[path+'index.jsonl'].splitlines()]
+        stat=read('end')['ranks'][i]['value']['trace']
+        check(len(trace)==stat['calls'] and not stat['failed'] and not stat['dropped'],'LOGITS')
+        for j,t in enumerate(trace,1):
+            check(j==t['step'] and hashes[path+('%05d.bin'%j)]==t['sha256'],'LOGITS_HASH')
+        evidence.append(dict(rank=rank,delta=d,counts=c,trace=stat,
+                             membership=[x['membership_sha256'] for x in [a,b]]))
+    check(len(evidence)==2 and evidence[0]['membership']==evidence[1]['membership'],'MEMBERS')
+    for label in ('open','close','again0-open','again0-close','again1-open','again1-close'):
+        stage=read(label)
+        check(not stage['exit_code'] and stage['evidence']['applied']['proof']['prefix_reset_verified'],'PREFIX')
+        if label.endswith('close'):
+            check(stage['recovery_proven'] and all(r['bytes_verified'] and r['idle_audit']
+                  for r in stage['ranks']),'RESTORE')
+    check(read('repeat')['exit_code']==4,'REPEAT')
+    check(all(r['value']['report']['idle'] for r in read('end')['ranks']),'IDLE')
+    return dict(results=summary,parallel_intervals=windows,ranks=evidence,
+                repeat_restored=[read('again'+str(i)+'-restored')['tokens']==read('base')['tokens']
+                                 for i in (0,1)], independent_b8_increment=True, per_request_join_proven=False)
+
+
+def review(rev):
+    folder=Path('.codex-tmp/dcat-blue-1215-service-'+rev)
+    data, hashes, info=read_archive(folder)
+    def read(name):return json.loads(data['device/'+name+'.json'])
+    if rev=='r4':
+        info['concurrency']=concurrent(read,data,hashes)
+    if 'device/catalogue.json' in data:
+        listing=read('catalogue')
+        info['profiles']=[{k:r.get(k) for k in ('rank','ep','tp','capacity','prefix','async_scheduling','eager')}
+                          for r in listing['identity']]
+        check(all(r['software']['sha256']==info['installed']['sha256'] for r in listing['identity']),
+              'INSTALLATION')
+    if 'device/assessment.json' in data and 'items' in read('assessment'):
+        info['items']=read('assessment')['items']
+    if 'device/trial.log' in data and info['device']['result']!='FINISHED':
+        info['failure']=data['device/trial.log'].decode('utf8','replace').splitlines()[-1][:145]
+    (OUTPUT/(rev+'-review.json')).write_bytes(pack(info))
+    print(rev,info.get('device',info.get('check')),info['archive'],info.get('failure',''))
+
+
+if __name__=='__main__':
+    for arg in sys.argv[1:]:review(arg)

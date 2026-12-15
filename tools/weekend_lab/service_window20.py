@@ -9,6 +9,8 @@ import sys
 import time
 
 
+A3_PINS = {'q4-a3': 'sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49',
+           'v41-a3': 'sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c'}
 V41_PIN = 'sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1'
 V41_CONFIG = {'config.json':'5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da',
               'quant_model_description.json':'09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa'}
@@ -37,9 +39,9 @@ def run(device, inputs):
     for name, h in json.loads(description).items():
         require(name == Path(name).name and digest((HERE/name).read_bytes()) == h, 'FILES')
     variant = json.loads((HERE/'profile.json').read_bytes())['model']
-    require(variant in ('q4', 'v41'), 'MODEL_PROFILE')
-    is_v41 = variant == 'v41'
-    pin = V41_PIN if is_v41 else PIN
+    require(variant in ('q4', 'v41') or (variant in A3_PINS and not device), 'MODEL_PROFILE')
+    is_v41 = variant.split('-')[0] == 'v41'
+    pin = A3_PINS.get(variant, V41_PIN if is_v41 else PIN)
     out = ROOT/('device' if device else 'check')
     out.mkdir()
     state = dict(started=time.time(), phase='CHECKING', inputs=inputs, devices_used=device, image=pin,
@@ -63,10 +65,10 @@ def run(device, inputs):
         args = cmd(device, out)
         require(args[-2] == '/trial/d032_trial19.sh', 'CONTAINER_TEMPLATE')
         args[-2] = '/trial/service_trial20.sh'
+        args[args.index(PIN)] = pin
         if is_v41:
-            args[args.index(PIN)] = pin
             args[args.index(str(MODEL)+':/model:ro')] = str(model)+':/model:ro'
-        args.append(variant)
+        args.append(variant.split('-')[0])
         state['phase'] = 'RUNNING'
         write(out/'begin.json', state)
         with (out/'trial.log').open('xb') as log:

@@ -20,9 +20,9 @@ ORIG = '8e97afd6a7fd422c53cfcc52fa455ad851ebfba1'
 BASE = 'd19a4aac96df9e4bf880f94dde19b425b4fc8cb81c8081e9527ad0e5e66f12f8'
 GIT = ['git','--work-tree=.','-c','core.bare=false']
 START = {
-    'dcat':'dcatpfi_tools.b3_cli', 'registry-legacy':'dcatpfi_tools.registry',
+    'dcat':'dcatpfi_tools.b3_cli','CFE/service':'dcatpfi_tools.service_entry', 'registry-legacy':'dcatpfi_tools.registry',
     'registry-b3':'dcatpfi_tools.b3_registry','serving':'dcatpfi_tools.service_api',
-    'worker':'fault_injection.b3.service_worker','product-legacy':'dcatpfi_tools.product',
+    'worker':'fault_injection.b3.service_worker','install-test':'tools.weekend_lab.verify_install20','product-legacy':'dcatpfi_tools.product',
     'host-legacy':'dcatpfi_tools.serving_start','position':'dcatpfi_tools.position_admin',
     'discovery':'dcatpfi_field.__main__', 'field-worker':'dcatpfi_field.worker',
     'legacy-serve':'dcatpfi_tools.b3_serve','validation':'tools.weekend_lab.service_probe20',
@@ -147,6 +147,10 @@ def build(base, current, ref):
         for x in reverse[todo.pop()]-indirect:
             indirect.add(x)
             todo.append(x)
+    # A script entry point, a package initializer and a string-selected Worker
+    # are not all discoverable from Python import statements.
+    for entry in ('dcat','registry-b3','serving'):
+        by_entry[entry].update(closure({'dcatpfi_tools.service_entry'}))
     inventory=[]
     discovery=wheel(next((O/'upgrade19').glob('dcatpfi_field-*.whl')).read_bytes())
     for path in sorted(raw):
@@ -157,6 +161,9 @@ def build(base, current, ref):
         if p in discovery:owner='dcatpfi_field'
         elif p in new:owner='demoncatpfi'
         else:owner='-'
+        if owner=='demoncatpfi':
+            check(k not in indirect, 'DEVELOPMENT_DEPENDENCY:'+path)
+            check(sha(raw[path])==new[p], 'PRODUCT_BYTES:'+path)
         if owner!='-':decision='保留，独立发行'
         elif root in ('experiments','reference_host','profiles'):decision='冻结历史输入'
         elif root=='tools':decision='独立验证或建设工具' if callers else '保留工具，禁止产品导入'

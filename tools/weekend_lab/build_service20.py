@@ -41,7 +41,7 @@ def wheel(commit, dest):
 
 def inputs(dest, ref, model='q4'):
     dest.mkdir(parents=True, exist_ok=False)
-    check(model in ('q4','v41'), 'MODEL')
+    check(model in ('q4','v41','q4-a3','v41-a3'), 'MODEL')
     (dest/'profile.json').write_bytes(pack(dict(model=model)))
     result = wheel(ref, dest)
     (dest/'build.json').write_bytes(pack(result))
