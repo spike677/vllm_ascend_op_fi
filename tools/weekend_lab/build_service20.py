@@ -44,8 +44,8 @@ def wheel(commit, dest):
 def inputs(dest, ref, model='q4', operation='sweep'):
     dest.mkdir(parents=True, exist_ok=False)
     check(model in ('q4','v41','q4-a3','v41-a3'), 'MODEL')
-    check(operation=='sweep' or operation=='plain' and model in ('q4','v41') or
-          operation=='load' and model=='q4' or operation in ('multi','multi-measure','multi-plain') and model=='v41',
+    check(operation=='sweep' or operation=='admission' and model in ('q4','v41') or operation=='plain' and model in ('q4','v41') or
+          operation in ('load','admission-load') and model=='q4' or operation in ('multi','multi-measure','multi-plain') and model=='v41',
           'OPERATION')
     (dest/'profile.json').write_bytes(pack(dict(model=model,operation=operation)))
     result = wheel(ref, dest)
@@ -54,7 +54,7 @@ def inputs(dest, ref, model='q4', operation='sweep'):
     with zipfile.ZipFile(KIT) as f:
         (dest/'prompts.json').write_bytes(f.read('profiles/qbatch-r2/request.json'))
     for src in (D/'service_window20.py', D/'service_trial20.sh', D/'service_probe20.py',
-                D/'service_window_controller.py', D/'service_executor20.py', D/'test_service_native20.py',
+                D/'service_window_controller.py', D/'tp8_preflight21.py', D/'service_trial21.py', D/'service_executor20.py', D/'test_service_native20.py',
                 D/'service_recovery20.py', D/'service_load20.py',
                 D/'d032_window19.py', D/'q4_field17.py', D.parent/'card_scan.py', D.parent/'p3_docker_inventory.py'):
         if src.suffix == '.py':

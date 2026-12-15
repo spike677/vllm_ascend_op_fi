@@ -53,6 +53,11 @@ def run(public, route, selected, deployment, phase):
             view = command(f'query-{i}',route['status'] if cfe else 'query '+public)
             check(view['active_key']==key and receipt_id(view)==deployment,'ACTIVE_IDENTITY')
             views.append(view)
+        if trial.OPERATION=='admission' and public=='weight.requant_bias' and cfe:
+            from service_trial21 import revoke
+            permit=selected[internal]['permit']
+            revoke(permit)
+            save('revoked-before-clean',dict(permit=permit,owner=key['owner'],generation=key['key'][2]))
     finally:
         state = status()
         check(receipt_id(state)==deployment and not state['inflight'] and state['active_key']==key and
@@ -121,7 +126,11 @@ def main():
     results={}
     priority=['quant.scale_overestimate','weight.scale_corruption','quant.scale_transfer_corruption',
               'quant.rounding_bias','quant.batch_scale_crowding']
-    for public in dict.fromkeys(([B8] if trial.MULTI else [])+priority+list(routes)):
+    order=list(dict.fromkeys(([B8] if trial.MULTI else [])+priority+list(routes)))
+    if trial.OPERATION=='admission':
+        order.remove('weight.requant_bias')
+        order.append('weight.requant_bias')
+    for public in order:
         route=routes[public]
         internal=PUBLIC[public]['internal_name']
         site=listing['sites'][internal]
@@ -150,6 +159,14 @@ def main():
             results[label]=item
     trial.OUT=parent
     idle(status(),deployment)
+    if trial.OPERATION=='admission':
+        from service_trial21 import PERMIT,REVIEWED,SHARED
+        check(not PERMIT.exists(),'REVOKE_MISSING')
+        after=command('after-revoke','list fault')
+        check(receipt_id(after)==deployment and set(after['sites'])==REVIEWED and
+              all(all(('SERVICE_SINGLE_SEQUENCE' if V41 and name==SHARED else 'SERVICE_READ_ONLY')
+                      in fact.get('reason','') for fact in item['discovery'].values())
+                  for name,item in after['sites'].items()),'DEFAULT_READ_ONLY')
     activate(EVIDENCE/'completed.json',dict(items=results,qualification_granted=False,real_elf=False))
 
 

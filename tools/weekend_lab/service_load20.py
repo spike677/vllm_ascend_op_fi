@@ -115,6 +115,15 @@ def main():
         hashes={p.relative_to(EVIDENCE).as_posix():sha(p) for p in sorted(folder.iterdir()) if p.is_file()}
         activate(EVIDENCE/('load-'+str(i)+'.json'),dict(deployment=deployment,public=public,files=hashes))
     idle(status(),deployment)
+    if trial.OPERATION=='admission-load':
+        from service_trial21 import revoke
+        from dcatpfi_tools.b3_public_names import PUBLIC
+        trial.OUT=parent
+        permit,={identity['sites'][PUBLIC[p]['internal_name']]['permit'] for p in REPRESENTATIVES}
+        revoke(permit)
+        after=command('after-revoke','list fault')
+        check(receipt_id(after)==deployment and all('reason' in s and 'permit' not in s
+              for s in after['sites'].values()),'DEFAULT_READ_ONLY')
     activate(EVIDENCE/'completed.json',dict(stress=True,real_elf=False,qualification_granted=False))
 
 

@@ -183,7 +183,14 @@ def main():
     reports=[summarize('q4','n2','plainq2',8,'nload1'),summarize('v41','vn2','plainv2',1)]
     if (ROOT/'vm1-review.json').exists() and finished(receipt('vm1')):
         reports.append(summarize('v41','vm1','plainvm1',8))
-    (ROOT/'gates.json').write_bytes(pack(dict(deployments=reports,published=False,qualification_granted=False)))
+    from join_admission21 import gates
+    combined=dict(deployments=reports,published=False,qualification_granted=False)
+    active=gates(GATES)
+    if active:
+        combined['admission21']=active
+        for entry in active:
+            print(entry['window'],[g['index'] for g in entry['gates'] if g['complete']])
+    (ROOT/'gates.json').write_bytes(pack(combined))
     for x in reports:
         print(x['window'],[g['index'] for g in x['gates'] if g['complete']],x['missing_measurement'])
 

@@ -268,10 +268,19 @@ def launch():
         check(shutil.which('dcatpfi-service') and shutil.which('dcatpfi-registry'),'ENTRY')
         cfe_catalogue()
         import service_executor20
-        if OPERATION=='load':
+        if OPERATION in ('load','admission-load'):
             import service_load20
             check(not V41 and all(isinstance(p,str) for p in SAMPLE['prompt']) and len(SAMPLE['prompt'])==8,'LOAD_INPUT')
         import service_window_controller
+        parsed_model=None
+        if OPERATION in ('admission','admission-load'):
+            from tp8_preflight21 import parsed_config
+            parsed_model=parsed_config(V41)
+            import service_trial21 as scoped
+            from fault_injection.b3.service_catalogue import CONTRACTS
+            check(set(CONTRACTS)==scoped.REVIEWED and not scoped.PERMIT.exists() and
+                  os.environ.get('DCAT_SERVICE_TRIAL_FILE')==str(scoped.PERMIT) and
+                  json.loads(Path('/trial/build.json').read_bytes())['sha256']==scoped.WHEEL,'ISOLATED_ADMISSION')
         from vllm.entrypoints.openai.completion.protocol import CompletionRequest
         samples = [[list(range(30,94))]] if V41 and not MULTI else [SAMPLE['prompt'][:n] for n in (1,2,3,8)]
         for sample in samples:
@@ -279,7 +288,7 @@ def launch():
             check(parsed_body.return_token_ids and parsed_body.prompt == (sample[0] if V41 and len(sample)==1 else sample),
                   'REQUEST_PROTOCOL')
         from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import PhysicalStorageWitness
-        save('precheck', dict(software=software(), args=ARGS, launch=LAUNCH, qualification_granted=False,
+        save('precheck', dict(software=software(), parsed=parsed_model, args=ARGS, launch=LAUNCH, qualification_granted=False,
               middleware=[c.__name__ for c in middleware], local_only=True, plugin=plugin_ready(),acl=cann,
               measure=MEASURE, devices_used=False))
         return

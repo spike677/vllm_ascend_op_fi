@@ -41,7 +41,7 @@ def run(device, inputs):
     profile = json.loads((HERE/'profile.json').read_bytes())
     variant = profile['model']
     operation = profile['operation']
-    require(operation in ('plain','sweep') or operation=='load' and variant=='q4' or
+    require(operation in ('plain','sweep') or operation=='admission' and variant in ('q4','v41') or operation in ('load','admission-load') and variant=='q4' or
             operation in ('multi','multi-measure','multi-plain') and variant=='v41','OPERATION')
     require(variant in ('q4', 'v41') or (variant in A3_PINS and not device), 'MODEL_PROFILE')
     is_v41 = variant.split('-')[0] == 'v41'

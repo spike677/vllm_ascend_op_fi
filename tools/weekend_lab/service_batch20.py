@@ -69,7 +69,6 @@ def main():
     if (ROOT/'vm1-review.json').exists() and read(ROOT/'vm1-review.json').get('device',{}).get('result')=='FINISHED':
         data.append(summary('v41','vm1',install['sha256']))
     result=dict(artifact=install['sha256'],deployments=data,qualification_granted=False,site_elf_tested=False)
-    (ROOT/'batch1.json').write_bytes(pack(result))
     lines=['# 量化投影首批验收记录 · 2026-12-15','',
            '实际安装 '+install['wheel']+'，SHA256 为 `'+install['sha256']+'`。'
            '记录蓝区原生服务，控制命令使用安装后的 dcat 与 CFE 模板。真实 ELF、A3 硬件与跨机控制留待现场。','',
@@ -117,6 +116,9 @@ def main():
     lines+=['','以上覆盖为跨有效开发配置的行去重结果。历史开发包的 28 行和 25 行、全库开发覆盖、'
             '当前两个部署通过的变体分开计数。库行 25 保留，不开发替代机制。'
             '计算机理一致不代表复现历史芯片和软件缺陷。每个部署按自身资格单独审查。','']
+    from join_admission21 import batch
+    batch(result,lines)
+    (ROOT/'batch1.json').write_bytes(pack(result))
     (ROOT/'batch1.md').write_bytes(('\n'.join(lines)).encode())
 
 

@@ -22,7 +22,7 @@ OUT=O/'service20'
 GRADES={v:k for k,v in LEVELS.items()}
 
 
-def catalog(build,folder):
+def catalog(build,folder,*,output='catalogue.json'):
     # The old catalogue is a reviewed input for replay. Never assign current
     # profile semantics to a wheel whose binding code has since changed.
     if build['sha256']=='7927a37d70666073fee89c797bf868ca55aa2eb0310f60b937d0495b5067ae32':
@@ -63,7 +63,8 @@ def catalog(build,folder):
             item.update(status='legacy-frozen',version='B.3',reason='未迁入本批，不输出到服务 CFE')
         variants[name]=item
     check({v['source'] for v in variants.values() if 'semantic' in v}==set(CONTRACTS),'SERVICE_NAMES')
-    (OUT/'catalogue.json').write_bytes(pack(dict(public=variants,installed_files=projection,build=build['sha256'])))
+    check(output!='catalogue.json','PROTECT_FROZEN_DEV3')
+    (OUT/output).write_bytes(pack(dict(public=variants,installed_files=projection,build=build['sha256'])))
     return variants
 
 
@@ -170,6 +171,9 @@ def main(folder,previous):
         table(m,variants,build,development)
     from source_review21 import add_to_tables
     add_to_tables()
+    from join_admission21 import attach
+    for model in ('q4','v41'):
+        attach(model)
 
 
 if __name__=='__main__':

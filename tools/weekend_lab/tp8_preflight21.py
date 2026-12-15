@@ -8,6 +8,22 @@ import subprocess
 import sys
 
 
+def parsed_config(v41):
+    # Read the actual config through the plugin-registered parser, without a model or device.
+    from types import SimpleNamespace
+    from vllm.transformers_utils.config import get_config, get_hf_text_config
+    from fault_injection.b3.service_admission import identify, Q4, V41
+    source=Path('/model/config.json')
+    cfg=get_config('/model',trust_remote_code=False)
+    text=get_hf_text_config(cfg)
+    model=SimpleNamespace(hf_config=cfg,hf_text_config=text)
+    role=identify(SimpleNamespace(vllm_config=SimpleNamespace(model_config=model)))
+    check(role is (V41 if v41 else Q4),'PARSED_MODEL_IDENTITY')
+    return dict(source=hashlib.sha256(source.read_bytes()).hexdigest(),role=role.role,
+                outer=cfg.model_type,text=text.model_type,architectures=list(cfg.architectures),
+                parser=type(cfg).__name__,text_parser=type(text).__name__)
+
+
 def check(ok, reason):
     if not ok:
         raise RuntimeError(reason)
@@ -105,7 +121,7 @@ def main():
     check(all(a in operators['npu_quant_matmul'] for a in ('x1','x2','scale','pertoken_scale')),'QMM')
     check(callable(memcpy) and not os.environ.get('DCAT_SERVICE_MEASURE'),'ACL')
     src={m.__name__:hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest() for m in (worker,profiles,native)}
-    print('PROOF21 '+json.dumps(dict(plugin=True,profile=profile,argv=argv,sites=sites,software=src,
+    print('PROOF21 '+json.dumps(dict(plugin=True,parsed=parsed_config(v41),profile=profile,argv=argv,sites=sites,software=src,
           versions={k:metadata.version(k) for k in ('vllm','vllm-ascend','torch','torch-npu')},
           cfe=len(c.sections()),operators=operators,negative_arguments=3,
           devices_used=False,qualified=False,loaded_model=False,trial=False,

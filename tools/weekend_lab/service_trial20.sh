@@ -2,7 +2,7 @@
 set -euo pipefail
 cd /trial
 sha256sum --quiet -c SHA256SUMS
-unset LD_PRELOAD ASCEND_RT_VISIBLE_DEVICES VLLM_BATCH_INVARIANT VLLM_SERVER_DEV_MODE
+unset DCAT_SERVICE_TRIAL_FILE LD_PRELOAD ASCEND_RT_VISIBLE_DEVICES VLLM_BATCH_INVARIANT VLLM_SERVER_DEV_MODE
 export OMP_NUM_THREADS=4 VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V2_MODEL_RUNNER=1
 export VLLM_HOST_IP=127.0.0.1 HCCL_CONNECT_TIMEOUT=120 HCCL_EXEC_TIMEOUT=120 GLOO_SOCKET_IFNAME=lo
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
@@ -29,7 +29,7 @@ export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
 cd /tmp
 case "$3" in
   plain|multi-plain) unset DCAT_SERVICE_ENABLED DCAT_SERVICE_SOCKET ;;
-  sweep|load|multi|multi-measure) python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl ;;
+  sweep|admission|admission-load|load|multi|multi-measure) python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl ;;
   *) exit 2 ;;
 esac
 case "$1" in
@@ -37,6 +37,7 @@ case "$1" in
   --offline) test -f /model/config.json && test -e /dev/davinci2 && test -e /dev/davinci5 ;;
   *) exit 2 ;;
 esac
+if [[ "$3" == admission || "$3" == admission-load ]]; then export DCAT_SERVICE_TRIAL_FILE=/tmp/dcatpfi/projection-trial.json; fi
 if [[ "$3" == multi-measure ]]; then export DCAT_SERVICE_MEASURE=isolated; fi
 if [[ "$1" == --imports ]]; then
   if [[ "$3" != plain && "$3" != multi-plain ]]; then python -B /trial/test_service_native20.py; fi

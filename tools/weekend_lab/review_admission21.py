@@ -1,0 +1,128 @@
+"""Verify installation and revocation from archived command receipts, outside the service."""
+import json
+from pathlib import Path
+
+from q4_preflight19 import check, read, sha
+from service_audit20 import validate_archive
+from service_review20 import read_archive, OUTPUT
+from source_review21 import group_identity, validate_routes
+from service_trial21 import WHEEL, plan
+
+
+def same_session(facts, reference):
+    check(facts['exit_code']==0 and facts['active_key'] is None and facts['inflight']==0
+          and facts['identity']==reference['identity'] and facts['service']==reference['service']
+          and facts['qualification_granted'] is False, 'TRIAL_SESSION_DRIFT')
+
+
+def check_scope(discovery, enabled, after, grant, expected):
+    for state in (discovery, enabled, after):
+        same_session(state,discovery)
+    expected=dict(expected,expires=grant['expires'])
+    fingerprint=sha(json.dumps(expected,sort_keys=True).encode())
+    targets=expected['targets']
+    check(grant['targets']==sorted(targets) and grant['permit']==fingerprint
+          and not grant['qualification_granted'],'TRIAL_FILE_MISMATCH')
+    check(after['sites']==discovery['sites'] and set(enabled['sites'])==set(after['sites']),
+          'TRIAL_NOT_REVOKED')
+    for name, prior in discovery['sites'].items():
+        view=enabled['sites'][name]
+        check('reason' in prior and 'permit' not in prior,'TRIAL_INITIAL')
+        if name not in targets:
+            if view!=prior:
+                check('reason' in view and 'permit' not in view and
+                      set(view['discovery'])==set(prior['discovery']) and all(
+                          v == dict(prior['discovery'][i], reason='ValueError SERVICE_TRIAL_TARGET')
+                          for i,v in view['discovery'].items()),'TRIAL_EXCLUSION')
+            continue
+        check(view.get('permit')==fingerprint and 'reason' not in view
+              and set(view['discovery'])==set(targets[name]),'TRIAL_SCOPE')
+        for i, fact in view['discovery'].items():
+            original=dict(prior['discovery'][i])
+            check(original.pop('reason')=='ValueError SERVICE_READ_ONLY' and
+                  fact==dict(original,permit=fingerprint) and view['site']==fact['site'] and
+                  fact['witness']==targets[name][i],'TRIAL_TARGET_CHANGED')
+    return fingerprint
+
+
+def revoked_binding(permit, opened, marker, closed, idle, ranks):
+    key=opened['active_key']
+    stamp=closed['evidence']['stamp']
+    check(key['name']=='b3.row2.weight_requant' and opened['evidence']['permit']==permit
+          and marker=={'permit':permit,'owner':key['owner'],'generation':key['key'][2]} and
+          stamp==dict(service=key['key'][0],owner=key['owner'],generation=marker['generation'],action='disable'),
+          'REVOKE_OWNER')
+    check(closed['recovery_proven'] and idle['active_key'] is None and idle['inflight']==0
+          and sorted(r['rank'] for r in closed['ranks'])==sorted(ranks)
+          and all(r['owner']==key['owner'] and r['generation']==marker['generation']
+                  and r['restored'] and r['bytes_verified'] and r['idle_audit']
+                  and r['final']['physical_recovery'] and all(s['bytes']>0 and
+                      s['before_sha256']==s['restored_sha256'] for s in r['final']['physical_recovery'])
+                  for r in closed['ranks']),'REVOKE_RECOVERY')
+
+
+def replay(rev, model):
+    folder=Path('.codex-tmp/dcat-blue-1215-service-'+rev)
+    doc=read(OUTPUT/(rev+'-review.json'))
+    data, hashes, info=read_archive(folder)
+    check(doc['archive']==info['archive'] and doc['inputs']==info['inputs'] and
+          info['build']['sha256']==WHEEL and info['guard_ended'] and
+          info['device']['result']=='FINISHED','TRIAL_ARCHIVE')
+    def get(label):
+        return json.loads(data['device/'+label+'.json'])
+    identity=group_identity(doc)
+    load='representatives' in doc
+    if not load:
+        validate_routes(doc,identity)
+    validate_archive(data,get,hashes,info)
+    if load:
+        from service_load_review20 import review_load
+        review_load(get,hashes,info)
+    fields=['closed','profiles','model','installed','device','representatives' if load else 'validated']
+    check(all(info[k]==doc[k] for k in fields),
+          'TRIAL_REVIEW_DRIFT')
+    discovery,enabled,grant=[get(k) for k in ('read-only','initial','scoped-trial')]
+    profile=read(folder/'in/profile.json')
+    manifest=json.loads(data['in/inputs.json'])
+    check(all(sha((folder/'in'/k).read_bytes())==h for k,h in manifest.items()),'INPUTS')
+    parsed=json.loads(data['check/precheck.json'])['parsed']
+    check(all(r['runtime']['outer_type']==parsed['outer'] and r['runtime']['text_type']==parsed['text']
+              and r['runtime']['model_role']==parsed['role']
+              and r['runtime']['architectures']==parsed['architectures'] for r in enabled['identity']),
+          'PRECHECK_VS_RUNTIME')
+    check(not any('fault_injection/b3/service_position_ops.py' in x['loaded'] for x in doc['workers']),
+          'UNREVIEWED_MODULE')
+    identity_fields=dict(service=enabled['service'],workers=enabled['identity'],arguments=get('identity')['entry'][2:],
+                         build=hashes['in/build.json'],profile=manifest['profile.json'])
+    check(sha(json.dumps(identity_fields,sort_keys=True).encode())==grant['id'],'DEPLOYMENT_HASH')
+    check(profile['model']==model and profile['operation']==('admission-load' if load else 'admission')
+          and get('identity')['id']==grant['id'] and
+          get('identity')['sites']==enabled['sites'],'TRIAL_ID')
+    expected=plan(discovery,get('begin'),info['build'],profile)
+    last,=[k.split('/')[1] for k in data if k.endswith('/after-revoke.json')]
+    root=last+'/weight-cfe/'
+    labels=('read-only','initial',last+'/after-revoke')
+    for label in labels:
+        check(get(label+'-command')=={'argv':['dcat','list fault'],'exit':0},'TRIAL_LIST')
+    fingerprint=check_scope(discovery,enabled,get(labels[-1]),grant,expected)
+    if not load:
+        revoked_binding(fingerprint,*(get(root+k) for k in
+                        ('open','revoked-before-clean','close','idle')),identity['ranks'])
+        check(get(root+'close-command')=={'argv':['dcatpfi-registry','disable','weight.requant_bias'],'exit':0},
+              'TRIAL_CFE_DISABLE')
+    for k in data:
+        if k.endswith('/open.json') and k.startswith('device/attempt-'):
+            item=json.loads(data[k])
+            name=item['active_key']['name']
+            check(item['evidence']['permit']==fingerprint and name in expected['targets']
+                  and item['evidence']['discovery']==enabled['sites'][name]['discovery'],'UNBOUND_ENABLE')
+    keys=[*labels,'begin','identity','scoped-trial','completed','release']
+    if not load:
+        keys.extend(root+k for k in
+                ('open','revoked-before-clean','close','restored','idle','close-command'))
+    facts={name:{rank:r['ownership'] for rank,r in enabled['sites'][name]['discovery'].items()}
+           for name in expected['targets']}
+    return dict(group=identity,targets=facts,parsed=parsed,precheck_sha256=hashes['check/precheck.json'],
+                runtime=[x['runtime'] for x in enabled['identity']], reverted_to_read_only=True,
+                revoked_before_persistent_clean=None if load else True,real_elf=False,qualification_granted=False,
+                sha256={k:hashes['device/'+k+'.json'] for k in keys})
