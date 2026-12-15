@@ -72,6 +72,17 @@ class Readers:
                 'QSA_DISPATCH_CHANGED')
 
 
+def capability_state(qsa, cap, hw):
+    fn = getattr(qsa, 'use_qsa_hotpath', None)
+    require(callable(fn) and fn is cap.use_qsa_hotpath and
+            cap.get_current_hardware_profile is hw.get_current_hardware_profile, 'QSA_HARDWARE_UNKNOWN')
+    hot = fn()
+    require(type(hot) is bool and
+            hw.get_current_hardware_profile().supports(hw.HardwareCapability.QWEN4EXP_QSA_HOTPATH) is hot,
+            'QSA_HARDWARE_UNKNOWN')
+    return fn, hot
+
+
 def inspect_readers(runner, target):
     """Inspect actual loaded owners at resolve and both admission fences. No device writes."""
     owner = runner.model.get_submodule(OWNER)
@@ -97,13 +108,7 @@ def inspect_readers(runner, target):
                 type(scheme) is quant.AscendW8A8DynamicLinearMethod and
                 scheme.apply.__func__ is quant.AscendW8A8DynamicLinearMethod.apply and
                 scheme.act_quant_type == torch.int8, 'QSA_METHOD')
-    fn = getattr(qsa, 'use_qsa_hotpath', None)
-    require(callable(fn) and fn is cap.use_qsa_hotpath and
-            cap.get_current_hardware_profile is hw.get_current_hardware_profile, 'QSA_HARDWARE_UNKNOWN')
-    hot = fn()
-    require(type(hot) is bool and
-            hw.get_current_hardware_profile().supports(hw.HardwareCapability.QWEN4EXP_QSA_HOTPATH) is hot,
-            'QSA_HARDWARE_UNKNOWN')
+    fn, hot = capability_state(qsa, cap, hw)
     eligible = prep.can_reuse_qsa_dynamic_quant(target, side)
     require(type(eligible) is bool, 'QSA_SHARE_UNKNOWN')
     return Readers(owner=owner, main=target, index=side, qsa=qsa, capability=fn,

@@ -1,7 +1,33 @@
-"""The reviewed subset of the B.3 catalogue for the installed projection service."""
+"""Semantic contracts for the installed service and its role-specific readers."""
 from dataclasses import dataclass
 from fractions import Fraction
+from math import isfinite
 from .catalogue import LIBRARY
+
+
+@dataclass(frozen=True)
+class Role:
+    key: str
+    version: str
+    timing: str
+    restore: str
+    q4_reader: str
+    v41_reader: str
+
+    def reader(self, model):
+        if self.q4_reader == self.v41_reader:
+            return self.q4_reader
+        if model in ('q4','v41'):
+            return self.q4_reader if model == 'q4' else self.v41_reader
+        raise ValueError('SERVICE_MODEL_FOR_READER')
+
+
+PROJECTION = Role('projection','projection.1','动态量化后、矩阵乘前',
+                  '撤销包装，释放私有操作数','npu_quant_matmul','npu_quant_matmul')
+NORM = Role('norm','norm.1','归一化完成后、下游读取前',
+            '撤销包装并释放临时结果，隔离派生缓存','rotary_emb.forward','dsa_v41_forward')
+ROTARY = Role('rotary','rotary.1','根据本次有效位置读取旋转表时',
+              '归还原表，撤销包装，隔离受影响的缓存','_forward_prepared','npu_sparse_flash_mla')
 
 
 @dataclass(frozen=True)
@@ -12,6 +38,16 @@ class Contract:
     relation_template: str
     invariant: str
     metric: str
+    role: Role = PROJECTION
+
+    def __post_init__(self):
+        if type(self.gain) not in (int, float) or not isfinite(self.gain) or self.gain<=0:
+            raise ValueError('SERVICE_INTENSITY')
+        if self.role==ROTARY and type(self.gain) is not int:
+            raise ValueError('SERVICE_POSITION_PARAMETER')
+        if self.role==NORM and ((self.mode=='variance_under' and self.gain>=1) or
+                (self.mode in ('norm_output','variance_over') and self.gain<=1)):
+            raise ValueError('SERVICE_NORM_PARAMETER')
 
     @property
     def relation(self):
@@ -43,17 +79,50 @@ CONTRACTS = {
     'b3.row37.rounding_bias': Contract('floor_fixed', 1, '2.0.0', '仅将可复算为最近舍入的元素改为向下取整',
         '尺度不变，不将向下取整等同向零截断', '整数差与负数向零截断的差异'),
 }
-if not CONTRACTS.keys() <= LIBRARY.keys():
+# Discovery is independent from adapter availability and the per-boot trial permit.
+TEXT_CONTRACTS = {
+    'b3.row18.norm_output': Contract('norm_output',256,'2.0.0','将有效行的归一化输出扩大 {gain} 倍',
+        '不改归一化参数、残差和填充行','真实读者、有效行和变化元素数',NORM),
+    'b3.row30.norm_variance_over': Contract('variance_over',64,'2.0.0','将分母中的输入二阶矩扩大 {gain} 倍',
+        '保持原 epsilon、权重及偏移量','重算结果、真实读者和变化行',NORM),
+    'b3.row30.norm_variance_under': Contract('variance_under',1/64,'2.0.0','将分母中的输入二阶矩缩至 {gain}',
+        '保持原 epsilon、权重及偏移量','重算结果、真实读者和变化行',NORM),
+    'b3.row6.position_clip': Contract('position_clip',4096,'2.0.0','达到 {gain} 时截断到最后一行',
+        '不改低位、其他层或共享表','逻辑位置、实际读取行和旋转读者',ROTARY),
+    'b3.row22.position_row_swap': Contract('previous_position',1,'2.0.0','有效位置回退 {gain} 行，最低为零',
+        '按同序列逻辑位置查表，原表和填充不变','逻辑位置、实际读取行和旋转读者',ROTARY),
+}
+# A distinct development variant, never reported as position_clip.
+WRONG_ROW = Contract('wrong_row_4096',4096,'2.0.0','越界后读前一个 {gain} 行区段的对应位置',
+                     '保持界内位置、共享表和无关层不变','边界两侧映射与旋转读者',ROTARY)
+TEXT_MODES = {spec.mode:spec for spec in (*TEXT_CONTRACTS.values(),WRONG_ROW)}
+if len(TEXT_MODES)!=len(TEXT_CONTRACTS)+1 or not (CONTRACTS.keys()|TEXT_CONTRACTS.keys()) <= LIBRARY.keys():
     raise ValueError('SERVICE_CATALOGUE_DRIFT')
 
 
-def describe(name):
+if not CONTRACTS.keys().isdisjoint(TEXT_CONTRACTS):
+    raise ValueError('SERVICE_DUPLICATE_NAME')
+CONTRACTS.update(TEXT_CONTRACTS)
+
+
+def describe(name, model=None, site=None):
     c = CONTRACTS[name]
+    # Unknown model identities can list the catalogue without inventing a reader.
+    result = description(name, c, model, unresolved=model is None and c.role!=PROJECTION)
+    if site is not None or c.role!=PROJECTION:
+        result['legacy_scope'] = result['scope']
+        result['scope'] = site
+        result['role'] = c.role.key
+    return result
+
+
+def description(name, c, model, *, unresolved=False):
     return dict(name=name, row=LIBRARY[name]['row'], handler=LIBRARY[name]['handler'],
                 scope=LIBRARY[name]['scope'], kind=LIBRARY[name]['kind'],
                 semantic_version=c.version, mode=c.mode, gain=c.gain, relation=c.relation,
-                invariant=c.invariant, metric=c.metric, adapter_version='projection.1',
-                consumer='npu_quant_matmul', timing='排空后一次写入' if c.persistent else '动态量化后、矩阵乘前',
+                invariant=c.invariant, metric=c.metric, adapter_version=c.role.version,
+                consumer=None if unresolved else c.role.reader(model),
+                timing='排空后一次写入' if c.persistent else c.role.timing,
                 restore=('排空并原址恢复所有快照' if c.persistent else
                          '矩阵乘后原址恢复相邻编码并核实读者，撤销包装' if c.mode=='previous' else
-                         '撤销包装，释放私有操作数'))
+                         c.role.restore))

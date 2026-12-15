@@ -1,11 +1,42 @@
+from dataclasses import replace
 import unittest
 
 import torch
 from fault_injection.b3.quant_squeeze import Span
+from fault_injection.b3.service_catalogue import TEXT_MODES, TEXT_CONTRACTS, description
 from fault_injection.b3.service_position_ops import logical_rows, rotary_operand, normalized_operand
 
 
 class Position(unittest.TestCase):
+    def test_parameters_and_actual_readers_come_from_contract(self):
+        for name, rule in TEXT_CONTRACTS.items():
+            q4=description(name,rule,'q4')
+            v41=description(name,rule,'v41')
+            self.assertNotEqual(q4['consumer'],v41['consumer'])
+            with self.assertRaisesRegex(ValueError,'MODEL_FOR_READER'):
+                description(name,rule,None)
+        spans=[Span('same',0,3)]
+        p=torch.tensor([4,5,6,-1])
+        for mode,gain,expected in [('position_clip',5,[4,4,4,-1]),('wrong_row_4096',5,[4,0,1,-1]),
+                                   ('previous_position',2,[2,3,4,-1])]:
+            rule=replace(TEXT_MODES[mode],gain=gain)
+            self.assertEqual(logical_rows(p,spans,9,rule).tolist(),expected)
+            self.assertIn(str(gain),rule.relation)
+        y=torch.ones(4,2,dtype=torch.bfloat16)
+        self.assertEqual(normalized_operand(y,spans,replace(TEXT_MODES['norm_output'],gain=7))[:,0].tolist(),
+                         [7,7,7,1])
+        for mode,factor in [('variance_under',.25),('variance_over',4)]:
+            rule=replace(TEXT_MODES[mode],gain=factor)
+            z=normalized_operand(y,spans,rule,x=y,gamma=y[0],epsilon=1e-4)
+            self.assertTrue(torch.equal(z[:3],torch.rsqrt(y[:3].float()*factor+1e-4).to(z.dtype)))
+            self.assertTrue(torch.equal(z[3],y[3]))
+        for mode,bad in [('norm_output',0),('variance_under',4),('variance_over',.25),
+                         ('position_clip',1.5),('previous_position',True)]:
+            with self.assertRaises(ValueError):
+                replace(TEXT_MODES[mode],gain=bad)
+        with self.assertRaisesRegex(ValueError,'NORM_MODE'):
+            normalized_operand(y,spans,TEXT_MODES['position_clip'])
+
     def test_absolute_boundaries_padding_interleaving(self):
         cache=torch.arange(4100).unsqueeze(1).bitwise_right_shift(torch.arange(14)).bitwise_and(1).float()
         # Two sequences start mid-prompt, followed by decode. Padding is intentionally non-indexable.

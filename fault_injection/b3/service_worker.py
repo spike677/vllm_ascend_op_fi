@@ -14,10 +14,11 @@ from .service_admission import identify, deployment, ownership, runner_api, loca
 from .service_profiles import Q4, V41, PROFILES, group_members
 
 SITE = Q4.path.format(layer=Q4.layer)
-from .service_catalogue import CONTRACTS
+from .service_catalogue import CONTRACTS, PROJECTION
 
-RECIPES = {**PROJECTIONS, **{n: Squeeze(c.mode, c.gain) for n, c in CONTRACTS.items()
-                              if n not in PROJECTIONS}}
+RECIPES = {n: (c if c.role != PROJECTION else
+               PROJECTIONS[n] if n in PROJECTIONS else Squeeze(c.mode, c.gain))
+           for n,c in CONTRACTS.items()}
 
 
 def software():
@@ -78,16 +79,19 @@ def choose(runner):
 
 class Binding:
     """One generation per service. Request completion alone never removes a binding."""
-    def __init__(self, runner, target, adapter, ops, *, measure=False):
+    def __init__(self, runner, target, adapter, ops, *, measure=False, role=PROJECTION):
         self.runner, self.target, self.adapter, self.ops = runner, target, adapter, ops
-        self.measure = measure
-        self.before = fingerprint(target)
+        self.measure, self.role = measure, role
+        # Pin the undo checks at bind time. A later discovery or permission
+        # change must not replace or prevent cleanup of an existing generation.
+        self._snapshot = fingerprint if role == PROJECTION else adapter.operands
+        self.before = self._snapshot(target)
         self.live = self.key = None
         self.generation = 0
 
     def audit(self):
         require(self.live is None and self.key is None, 'D032_ACTIVE_BINDING')
-        require(fingerprint(self.target) == self.before, 'D032_BYTES_CHANGED')
+        require(self._snapshot(self.target) == self.before, 'D032_BYTES_CHANGED')
         return dict(bytes_verified=True, restored=True, idle_audit=True,
                     leases=0, bindings=0, owners=0, hooks=0, operands=self.before)
 
@@ -97,15 +101,18 @@ class Binding:
         return self.live.report()
 
     def matches(self):
-        return (self.live is not None and bool(self.live.pins)
-                and all(getattr(o, n) is h for o, n, h, _, _ in self.live.pins)
-                and self.live.module.weight is self.live.weight
-                and self.live.module.weight_scale is self.live.scale)
+        if self.live is None or not self.live.pins or self.live.module is not self.target:
+            return False
+        if not all(getattr(o, n) is h for o, n, h, _, _ in self.live.pins):
+            return False
+        if self.role != PROJECTION:
+            return self.live.bound()
+        return self.target.weight is self.live.weight and self.target.weight_scale is self.live.scale
 
     def step(self, stage, stamp, name):
         key = (stamp['service'], stamp['owner'], stamp['generation'], name)
         enable = stamp['action'] == 'enable'
-        require(name in RECIPES, 'D032_RECIPE')
+        require(name in RECIPES and CONTRACTS[name].role==self.role, 'D032_RECIPE')
         if stage == 'drained':
             if enable:
                 require(self.live is None and key[2] > self.generation, 'D032_STALE')
@@ -158,6 +165,9 @@ def trial_checks(runner, profile, name, target, adapter, identity, selection):
     spec = RECIPES[name]
     if spec.mode == 'shared_int8':
         require(config['capacity'] >= 2, 'SERVICE_SINGLE_SEQUENCE')
+    if spec.mode in ('position_clip','wrong_row_4096'):
+        limit = config['max_model_len']
+        require(type(limit) is int and limit > spec.gain, 'TEXT_TRIGGER_OUTSIDE_CAPACITY')
     if spec.mode == 'weight_scale':
         import torch
         fp32 = getattr(target, 'weight_scale_fp32', None)
@@ -171,7 +181,7 @@ def trial_checks(runner, profile, name, target, adapter, identity, selection):
         selection['witness'] = digest(dict(location=selection['witness'], dispatch=selection['dispatch']))
 
 
-def candidate(runner, identity):
+def projection_candidate(runner, identity):
     site, target, adapter = choose(runner)
     role = identify(runner)
     owner = ownership(runner, target, role, identity['rank'], identity['tp'])
@@ -183,17 +193,25 @@ def candidate(runner, identity):
     return facts, target, adapter
 
 
+def candidate(runner, identity, role=PROJECTION):
+    if role == PROJECTION:
+        return projection_candidate(runner, identity)
+    from .service_text import text_candidate
+    return text_candidate(runner, identity, role)
+
+
 def resolve_sites(runner, profile, names, identity, boots):
     """Read-only inventory remains visible on an unapproved instance."""
     sites = {}
-    chosen = None
+    chosen = {}
     for name in names:
         require(name in RECIPES, 'SERVICE_RECIPE')
         item = {}
         try:
-            if chosen is None:
-                chosen = candidate(runner, identity)
-            facts, target, adapter = chosen
+            role = CONTRACTS[name].role
+            if role not in chosen:
+                chosen[role] = candidate(runner, identity, role)
+            facts, target, adapter = chosen[role]
             item.update(facts)
             trial_checks(runner, profile, name, target, adapter, identity, item)
             item['permit'] = permit(name, item['witness'], identity['rank'], identity['tp'], boots)
@@ -272,19 +290,25 @@ class ServiceExtension:
                 name = data['name']
                 require(name in RECIPES, 'SERVICE_UNREVIEWED')
                 if enabling:
-                    facts, module, adapter = candidate(runner, identity)
+                    role = CONTRACTS[name].role
+                    facts, module, adapter = candidate(runner, identity, role)
                     site = facts['site']
                     require(site == data['site'], 'SERVICE_TARGET_DRIFT')
                     trial_checks(runner, profile, name, module, adapter, identity, facts)
                     approval = permit(name, facts['witness'], rank, group, data['boots'])
                     require(approval == data['permit'], 'SERVICE_TRIAL_DRIFT')
                 if stage == 'drained' and stamp['action'] == 'enable':
-                    if binding is None or binding.site != site:
+                    if (binding is None or binding.site != site or binding.role != role
+                            or binding.target is not module or binding.adapter is not adapter):
                         if binding is not None:
                             binding.audit()
-                        binding = Binding(runner, module, adapter, torch_npu, measure=self._dcat_measure)
+                        binding = Binding(runner, module, adapter, torch_npu, measure=self._dcat_measure,
+                                          role=role)
                         binding.site = site
                         self._dcat_binding = binding
+                if stage == 'applied' and enabling:
+                    require(binding is not None and binding.site==site and binding.role==role
+                            and binding.target is module and binding.adapter is adapter,'SERVICE_TARGET_DRIFT')
                 if stage == 'no_write':
                     require(stamp['action'] == 'enable', 'SERVICE_NOT_ENABLING')
                     if binding is not None:

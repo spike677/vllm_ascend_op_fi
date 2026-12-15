@@ -13,9 +13,12 @@ def _tensor(value, dtype, ndim=None):
         raise ValueError('B3_PILOT_TENSOR_LAYOUT')
 
 
-def norm_output(value):
+def norm_output(value, *, gain=None):
     _tensor(value, torch.bfloat16)
-    return value * 256
+    if gain is None:
+        from .service_catalogue import TEXT_MODES
+        gain = TEXT_MODES['norm_output'].gain
+    return value * gain
 
 
 def activation_precision(value):

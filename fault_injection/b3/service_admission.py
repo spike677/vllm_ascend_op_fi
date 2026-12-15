@@ -73,6 +73,8 @@ def deployment(runner):
                 eager=config.model_config.enforce_eager,
                 prefix=config.cache_config.enable_prefix_caching,
                 asynchronous=config.scheduler_config.async_scheduling,
+                max_model_len=getattr(config.model_config,'max_model_len',None),
+                max_batched_tokens=getattr(config.scheduler_config,'max_num_batched_tokens',None),
                 capacity=config.scheduler_config.max_num_seqs)
 
 

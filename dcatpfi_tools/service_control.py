@@ -17,8 +17,10 @@ def check(ok, code):
         raise RuntimeError(code)
 
 
-def recipe(name):
-    return describe(name)
+def recipe(name, identity=None, site=None):
+    runtime = (identity or {}).get('runtime') or {}
+    model = {'qkv':'q4','index_query':'v41'}.get(runtime.get('model_role'))
+    return describe(name, model, site)
 
 
 def reject(code, **extra):
@@ -87,7 +89,7 @@ class Controller:
                 result[name] = dict(reason=repr(denied), discovery=group)
             elif (not sites[0].get('site') or not sites[0].get('permit') or
                   any(not s.get('witness') or any(s.get(k) != sites[0].get(k)
-                      for k in ('site','method','permit','replica')) for s in sites)):
+                      for k in ('site','method','permit','replica','role','dispatch')) for s in sites)):
                 result[name] = dict(reason='SERVICE_SITE_DRIFT', discovery=group)
             else:
                 result[name] = dict(site=sites[0]['site'], permit=sites[0]['permit'], discovery=group)
@@ -97,11 +99,11 @@ class Controller:
         return dict(state='available_unvalidated' if site.get('site') else 'unavailable',
                     reason=site.get('reason'), qualification_granted=False,
                     environment_sha256=fingerprint(dict(name=name, site=site.get('site'),
-                        ranks=self.identity, recipe=recipe(name))))
+                        ranks=self.identity, recipe=recipe(name,self.identity[0],site.get('site')))))
 
     def metadata(self, x, name, site):
         supported = 'site' in site
-        return dict(supported=supported, recipe=recipe(name), reason=site.get('reason'),
+        return dict(supported=supported, recipe=recipe(name,x,site.get('site')), reason=site.get('reason'),
                     targets=[dict(name=site['site'])] if supported else [],
                     environment=self.environment(name, site))
 
@@ -129,7 +131,8 @@ class Controller:
                 report = item['report']
                 counts = report.get('attempts', {})
                 v = dict(owner=active['owner'] if active else None,
-                         recipe=recipe(active['name']) if active else {}, report=report, trace=item['trace'],
+                         recipe=recipe(active['name'],x,active['site']) if active else {},
+                         report=report, trace=item['trace'],
                          request_count=self.completed, frame_count=report.get('steps', 0),
                          targets=[dict(name=active['site'], applied=counts.get('hits', 0),
                                        failed=counts.get('failed', 0)+report.get('rejected', 0))] if active else [])

@@ -31,8 +31,12 @@ class SqueezeV2:
     """One worker, only supported for unsharded and non-speculative token rows."""
     def __init__(self, runner, projection, ops, spec, *, measure=False):
         require(type(spec) in (Squeeze, Projection), 'D032_VARIANT')
+        self._init_schedule(runner, projection, ops, spec, measure)
+        self.weight, self.scale = projection.weight, projection.weight_scale
+
+    def _init_schedule(self, runner, module, ops, spec, measure):
         self.persistent = None
-        self.runner, self.module, self.ops = runner, projection, ops
+        self.runner, self.module, self.ops = runner, module, ops
         self.spec = spec
         self.measure = measure
         self.stats = SqueezeCounters()
@@ -44,7 +48,6 @@ class SqueezeV2:
         self.examples = {}
         self.trace = hashlib.sha256()
         self.first_failure = None
-        self.weight, self.scale = projection.weight, projection.weight_scale
 
     def _bind(self, obj, name, call):
         base = getattr(obj, name)

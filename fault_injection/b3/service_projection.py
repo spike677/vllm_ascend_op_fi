@@ -32,10 +32,10 @@ class Projection:
             raise ValueError("QMM_GAIN")
 
 
-from .service_catalogue import CONTRACTS
+from .service_catalogue import CONTRACTS, PROJECTION
 
 PROJECTIONS = {n: Projection(c.mode, c.gain) for n, c in CONTRACTS.items()
-               if c.mode not in ('shared_int8', 'requant_scale')}
+               if c.role == PROJECTION and c.mode not in ('shared_int8', 'requant_scale')}
 
 
 def require(condition, reason):

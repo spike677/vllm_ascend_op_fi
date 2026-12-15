@@ -2,6 +2,7 @@
 import torch
 
 from .primitives import norm_output
+from .service_catalogue import Contract, NORM, ROTARY, TEXT_MODES
 from .quant_squeeze import validate_spans
 
 
@@ -10,12 +11,20 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
+def _contract(spec, role):
+    if isinstance(spec, str):
+        spec = TEXT_MODES.get(spec)
+    require(isinstance(spec,Contract) and spec.role==role and spec.mode in TEXT_MODES
+            and TEXT_MODES[spec.mode].role==role, 'POSITION_MODE' if role==ROTARY else 'NORM_MODE')
+    return spec
+
+
 def logical_rows(positions, spans, limit, mode):
     """Return the row to read for each valid text position. Never index by batch offset."""
     require(positions.ndim in (1, 2) and positions.dtype in (torch.int32,torch.int64)
             and (positions.ndim==1 or positions.shape[0]==3),'POSITION_LAYOUT')
     validate_spans(spans,positions.shape[-1])
-    require(mode in ('position_clip','wrong_row_4096','previous_position'),'POSITION_MODE')
+    rule=_contract(mode,ROTARY)
     require(type(limit) is int and limit>0,'POSITION_CAPACITY')
     mapped=positions.clone()
     for part in spans:
@@ -25,12 +34,12 @@ def logical_rows(positions, spans, limit, mode):
         require((positions.ndim==1 or torch.equal(current,p.expand_as(current))) and
                 bool(((p>=0)&(p<limit)).all()) and
                 (p.numel()==1 or bool(((p[1:]-p[:-1])==1).all())),'POSITION_NOT_LINEAR_TEXT')
-        if mode=='position_clip':
-            donor=p.clamp_max(4095)
-        elif mode=='wrong_row_4096':
-            donor=torch.where(p>=4096,p-4096,p)
+        if rule.mode=='position_clip':
+            donor=p.clamp_max(rule.gain-1)
+        elif rule.mode=='wrong_row_4096':
+            donor=torch.where(p>=rule.gain,p-rule.gain,p)
         else:
-            donor=(p-1).clamp_min(0)
+            donor=(p-rule.gain).clamp_min(0)
         mapped[...,sl]=donor.expand_as(current)
     return mapped
 
@@ -55,8 +64,8 @@ def normalized_operand(y, spans, mode, *, x=None, gamma=None, epsilon=None, weig
     """Account for the activation's outer token axis separately from heads and channels."""
     require(y.dtype==torch.bfloat16 and y.ndim in (2,3) and y.shape[-1]>0,'NORM_LAYOUT')
     validate_spans(spans,y.shape[0])
-    require(mode in ('norm_output','variance_over','variance_under'),'NORM_MODE')
-    if mode!='norm_output':
+    rule=_contract(mode,NORM)
+    if rule.mode!='norm_output':
         require(isinstance(x,torch.Tensor) and isinstance(gamma,torch.Tensor) and
                 x.shape==y.shape and x.dtype==y.dtype and x.device==gamma.device==y.device and
                 gamma.shape==(y.shape[-1],) and gamma.dtype in (torch.bfloat16,torch.float32) and
@@ -64,11 +73,10 @@ def normalized_operand(y, spans, mode, *, x=None, gamma=None, epsilon=None, weig
     result=y.clone()
     for part in spans:
         sl=slice(part.start,part.stop)
-        if mode=='norm_output':
-            result[sl]=norm_output(y[sl])
+        if rule.mode=='norm_output':
+            result[sl]=norm_output(y[sl],gain=rule.gain)
         else:
             source=x[sl].float()
             moment=source.square().mean(dim=-1,keepdim=True)
-            factor=64 if mode=='variance_over' else 1/64
-            result[sl]=(source*torch.rsqrt(moment*factor+epsilon)*(gamma.float()+weight_offset)).to(y.dtype)
+            result[sl]=(source*torch.rsqrt(moment*rule.gain+epsilon)*(gamma.float()+weight_offset)).to(y.dtype)
     return result
