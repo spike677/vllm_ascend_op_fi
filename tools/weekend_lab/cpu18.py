@@ -24,7 +24,7 @@ def main():
     if not result.wasSuccessful() or result.skipped or len(result.cases)!=result.testsRun:
         raise SystemExit(1)
     names={name.split('.')[0]+'.py' for name in result.cases}
-    names.update(('sitefacts18.py','routes18.py','import18.py','pack18.py','target_check18.py','cpu18.py'))
+    names.update(('sitefacts18.py','routes18.py','import18.py','pack18.py','ds_trace18.py','ds_base_trace18.py','target_check18.py','cpu18.py'))
     data=dict(files=hashes(D,sorted(names)),host=hashes(F,USAGE),count=result.testsRun,
               passed=result.wasSuccessful(),test_ids=sorted(result.cases),errors=len(result.errors),
               failures=len(result.failures),python=platform.python_version(),torch=str(torch.__version__),

@@ -301,7 +301,11 @@ def ds(m):
     f['increment_worker.py']=s.encode()
 
     f['routes18.py']=(D/'routes18.py').read_bytes()
-    f['ds_trace18.py']=(D/'ds_trace18.py').read_bytes()
+    if m=='v41':
+        f['ds_base_trace18.py']=(D/'ds_base_trace18.py').read_bytes()
+        f['ds_trace18.py']=(D/'ds_trace18.py').read_bytes()
+    else:
+        f['ds_trace18.py']=(D/'ds_base_trace18.py').read_bytes()
     f['run17.py']=(D/'ds_session18.py').read_bytes()
     f['inventory18.json']=pack(inventory(spec))
     s=f['increment_worker.py'].decode()
@@ -341,6 +345,7 @@ def ds(m):
         for k in ('increment_worker','run17','rules17','routes18','sitefacts18','ds_trace18'):
             script[k]=sha(f[k+'.py'])
         for k in modules(c['row'],m):script[k]=sha(ast.dump(ast.parse(f[k+'.py'])).encode())
+        if m=='v41':script['ds_base_trace18']=sha(f['ds_base_trace18.py'])
         entry['implementation']['geometry']=sha(base['trial_worker41.py' if m=='v41' else 'trial_worker.py'])
         entry['version']=sha(pack(entry['implementation']))
     f['manifest18.json']=pack(spec)

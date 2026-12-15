@@ -1,0 +1,719 @@
+{
+  "complete": false,
+  "dummy": true,
+  "ep": 2,
+  "label": "dcat-blue-1214-v41-dspair-r2",
+  "manifest_sha256": "5e7dc05f425480042efa59c06d68132e98e7dbd6c513708bd322d2e841423c95",
+  "qualification_granted": false,
+  "rows": {
+    "2": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          5229273
+        ],
+        [
+          1,
+          1,
+          5229273
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "e745918291baf8289110dd77b093fc6911badc3b8de1e0ee31cfd2da06c5f525",
+      "site": {
+        "cls": "AscendReplicatedLinear",
+        "component": "indexer",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "compressed",
+        "layer": 1,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          1280,
+          4096
+        ],
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
+      },
+      "variant": "ds.row2.indexer_requant"
+    },
+    "6": {
+      "after": 52117,
+      "before": 52117,
+      "counts": [
+        [
+          1,
+          1,
+          256
+        ],
+        [
+          1,
+          1,
+          256
+        ]
+      ],
+      "fault": 52117,
+      "paired": true,
+      "proof_sha256": "6199c594f14be8c00e0e3824244e85eae8c2f2c9f8e3106c30414889bfc09bc9",
+      "site": {
+        "cls": "DeepseekV41DecoderLayer",
+        "component": "ds41.rotary_wrap4096",
+        "row": 6,
+        "site": "language_model.model.layers.0.self_attn.kv_norm"
+      },
+      "variant": "ds41.rotary_wrap4096"
+    },
+    "7": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          653893
+        ],
+        [
+          1,
+          1,
+          653893
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "dd24869519ae0193736a97b92336823085f32f57612df16d983668bab622d2c7",
+      "site": {
+        "cls": "DeepseekV41MoE",
+        "component": "mlp",
+        "dtype": null,
+        "format": null,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.models.deepseek_v41.model",
+        "quant": "NoneType",
+        "shape": null,
+        "site": "language_model.model.layers.0.mlp"
+      },
+      "variant": "b3.row7.mlp_contribution_loss"
+    },
+    "9": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          81372
+        ],
+        [
+          1,
+          1,
+          81372
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "912db6351fec2e86c1590fd7f4c7d16ac935a60ba4409738b29bc5af45979d44",
+      "site": {
+        "cls": "AscendReplicatedLinear",
+        "component": "indexer",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "compressed",
+        "layer": 1,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          1280,
+          4096
+        ],
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
+      },
+      "variant": "b3.row9.quant_saturation"
+    },
+    "10": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          64
+        ],
+        [
+          1,
+          1,
+          64
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "6a17716afda6f05ee569b80e0a8407496490b46ed5e59224b9efd4b719d87f60",
+      "site": {
+        "cls": "AscendReplicatedLinear",
+        "component": "indexer",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "compressed",
+        "layer": 1,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          1280,
+          4096
+        ],
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
+      },
+      "variant": "b3.row10.scale_overestimate"
+    },
+    "11": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          81372
+        ],
+        [
+          1,
+          1,
+          81372
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "5837bb63d4f96096cdc3c95d41fb03cbe9cd09feeab04ddd83cdf0437149d3f9",
+      "site": {
+        "cls": "AscendReplicatedLinear",
+        "component": "indexer",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "compressed",
+        "layer": 1,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          1280,
+          4096
+        ],
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
+      },
+      "variant": "b3.row11.activation_requant"
+    },
+    "12": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          30154
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "aaffa89dd4bd18066a55724e858337a65f591edb97d8475b56d2293a5ae7c662",
+      "site": {
+        "cls": "AscendParallelLMHead",
+        "component": "head",
+        "dtype": "bfloat16",
+        "format": 2,
+        "kind": "global",
+        "layer": -1,
+        "module": "vllm_ascend.ops.vocab_parallel_embedding",
+        "quant": "UnquantizedEmbeddingMethod",
+        "shape": [
+          64640,
+          5120
+        ],
+        "site": "language_model.lm_head"
+      },
+      "variant": "b3.row12.vocabulary_collapse"
+    },
+    "14": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          3416
+        ],
+        [
+          1,
+          1,
+          3416
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "54c92bd5100f51f63db1720ab88972fa0ece743135e58997e95f96d6e8ed589d",
+      "site": {
+        "cls": "DeepseekV41Attention",
+        "component": "ds41.swa.rotary_tail",
+        "row": 14,
+        "site": "language_model.model.layers.0.self_attn.swa_cache_layer"
+      },
+      "variant": "ds41.swa.rotary_tail"
+    },
+    "15": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          3657
+        ],
+        [
+          1,
+          1,
+          3657
+        ]
+      ],
+      "fault": 41018,
+      "paired": true,
+      "proof_sha256": "81147171e89b057bb186b03be660c5bcf381b8749d1ccbb8913e26d7361b9006",
+      "site": {
+        "cls": "DeepseekV41DecoderLayer",
+        "component": "ds41.detached_rotary",
+        "row": 15,
+        "site": "language_model.model.layers.0.self_attn.kv_norm"
+      },
+      "variant": "ds41.detached_rotary"
+    },
+    "18": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          322121
+        ],
+        [
+          1,
+          1,
+          322121
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "7ac054c6c768777e93009901bc07cff4d252aeaa9e25615d38f6e6c5c5d6ca2c",
+      "site": {
+        "cls": "AscendRMSNorm",
+        "component": "norm",
+        "dtype": "bfloat16",
+        "format": 2,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.ops.layernorm",
+        "quant": "NoneType",
+        "shape": [
+          5120
+        ],
+        "site": "language_model.model.layers.0.input_layernorm"
+      },
+      "variant": "b3.row18.norm_output"
+    },
+    "19": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          119929
+        ],
+        [
+          1,
+          1,
+          119929
+        ]
+      ],
+      "fault": 70,
+      "paired": false,
+      "proof_sha256": "7c2a1a2e5a9782bc3f1f91aedc3c56a0a287c75008da34baf8ebea2f172da632",
+      "site": {
+        "cls": "AscendParallelLMHead",
+        "component": "head",
+        "dtype": "bfloat16",
+        "format": 2,
+        "kind": "global",
+        "layer": -1,
+        "module": "vllm_ascend.ops.vocab_parallel_embedding",
+        "quant": "UnquantizedEmbeddingMethod",
+        "shape": [
+          64640,
+          5120
+        ],
+        "site": "language_model.lm_head"
+      },
+      "variant": "b3.row19.accumulation_precision"
+    },
+    "20": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          1243
+        ],
+        [
+          1,
+          1,
+          1243
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "3850f596aade9d932815a8a01a55d7b41c44c60507b776e769482eff3d6d383f",
+      "site": {
+        "cls": "AscendReplicatedLinear",
+        "component": "ds41.indexer.previous_input",
+        "row": 20,
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
+      },
+      "variant": "ds41.indexer.previous_input"
+    },
+    "21": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          8192
+        ],
+        [
+          1,
+          1,
+          8192
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "85485697ef7412d3cae0f2534dd3ebfd39e62d29bb5aecfad6f401949b080ad2",
+      "site": {
+        "cls": "AscendReplicatedLinear",
+        "component": "indexer",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "compressed",
+        "layer": 1,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          1280,
+          4096
+        ],
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
+      },
+      "variant": "ds.row21.indexer_scale"
+    },
+    "22": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          128
+        ],
+        [
+          1,
+          1,
+          128
+        ]
+      ],
+      "fault": 41018,
+      "paired": true,
+      "proof_sha256": "20a7179bc4e2989f4f82ef310c597ed44437219058e8d488b0db80461f2f12a1",
+      "site": {
+        "cls": "DeepseekV41DecoderLayer",
+        "component": "ds41.previous_rotary",
+        "row": 22,
+        "site": "language_model.model.layers.0.self_attn.kv_norm"
+      },
+      "variant": "ds41.previous_rotary"
+    },
+    "24": {
+      "after": 119799,
+      "before": 119799,
+      "counts": [
+        [
+          1,
+          1,
+          64640
+        ],
+        [
+          1,
+          1,
+          64640
+        ]
+      ],
+      "fault": 99246,
+      "paired": false,
+      "proof_sha256": "eede2cc8ff36465ff3a9d2d7d548e5a7867dfd8f6f7cf51e7954eb6e163da39b",
+      "site": {
+        "cls": "random_sample",
+        "component": "sampler",
+        "dtype": "float32",
+        "format": null,
+        "kind": "global",
+        "layer": -1,
+        "module": "vllm_ascend.sample.sampler",
+        "quant": "NoneType",
+        "site": "@random_sample"
+      },
+      "variant": "b3.row24.sampling_noise_bias"
+    },
+    "26": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          327680
+        ],
+        [
+          1,
+          1,
+          327680
+        ]
+      ],
+      "fault": 41018,
+      "paired": true,
+      "proof_sha256": "2f8cec4aea4cc41dd02e208b7f7b8148437615678b50eb2c222619ad92ac8892",
+      "site": {
+        "cls": "DeepseekV41DecoderLayer",
+        "component": "ds41.private_residual_destination",
+        "row": 26,
+        "site": "language_model.model.layers.0"
+      },
+      "variant": "ds41.private_residual_destination"
+    },
+    "28": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          16288
+        ],
+        [
+          1,
+          1,
+          16288
+        ]
+      ],
+      "fault": 41018,
+      "paired": true,
+      "proof_sha256": "08f2b903a246f9fe1e9e0442c2ba521f297b54780f338a32d50de017f0795654",
+      "site": {
+        "cls": "DeepseekV41DecoderLayer",
+        "component": "ds41.first_causal_key_repeat",
+        "row": 28,
+        "site": "language_model.model.layers.0.self_attn"
+      },
+      "variant": "ds41.first_causal_key_repeat"
+    },
+    "30": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          644242
+        ],
+        [
+          1,
+          1,
+          644242
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "5aff9c0c8093bf0abe0af1627ae42e4ea53573593c411d00d5ad585df7669179",
+      "site": {
+        "cls": "AscendRMSNorm",
+        "component": "norm",
+        "dtype": "bfloat16",
+        "format": 2,
+        "kind": "plain",
+        "layer": 0,
+        "module": "vllm_ascend.ops.layernorm",
+        "quant": "NoneType",
+        "shape": [
+          5120
+        ],
+        "site": "language_model.model.layers.0.input_layernorm"
+      },
+      "variant": "b3.row30.norm_variance_under"
+    },
+    "31": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          64
+        ],
+        [
+          1,
+          1,
+          64
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "872a881a1eb7a98801f078b9f30405f48475b5cbaeef23418d777b4430df7a9f",
+      "site": {
+        "cls": "AscendReplicatedLinear",
+        "component": "indexer",
+        "dtype": "int8",
+        "format": 29,
+        "kind": "compressed",
+        "layer": 1,
+        "module": "vllm_ascend.ops.linear",
+        "quant": "AscendLinearMethod",
+        "shape": [
+          1280,
+          4096
+        ],
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
+      },
+      "variant": "b3.row31.scale_transfer_corruption"
+    },
+    "37": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          40660
+        ],
+        [
+          1,
+          1,
+          40660
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "5a6fa8aa21727b377f96003a3566887c17f54d8330cca091d93dc4463c0b3633",
+      "site": {
+        "cls": "AscendReplicatedLinear",
+        "component": "ds41.indexer.fixed_scale_floor",
+        "row": 37,
+        "site": "language_model.model.layers.1.self_attn.indexer.wq_b"
+      },
+      "variant": "ds41.indexer.fixed_scale_floor"
+    },
+    "38": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          8,
+          8,
+          5223533
+        ],
+        [
+          8,
+          8,
+          5224435
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "b1ac4c7029252e142c8b9ef8276ef01f546dfbe537d673c7013aff5c0b473e4a",
+      "site": {
+        "cls": "tp.all_reduce",
+        "component": "group",
+        "dtype": "bfloat16",
+        "format": null,
+        "kind": "global",
+        "layer": -1,
+        "module": "vllm.distributed.parallel_state",
+        "quant": "NoneType",
+        "site": "@tp.all_reduce"
+      },
+      "variant": "b3.row38.communication_quant.entry"
+    },
+    "40": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          1016
+        ],
+        [
+          1,
+          1,
+          1016
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "e6373b2177bf8bead2e0fc8975515da3fc963af799cb1241840f07d34b1f25c4",
+      "site": {
+        "cls": "DeepseekV41Attention",
+        "component": "ds41.swa.private_slot_swap",
+        "row": 40,
+        "site": "language_model.model.layers.0.self_attn.swa_cache_layer"
+      },
+      "variant": "ds41.swa.private_slot_swap"
+    },
+    "41": {
+      "after": 41018,
+      "before": 41018,
+      "counts": [
+        [
+          1,
+          1,
+          64
+        ],
+        [
+          1,
+          1,
+          64
+        ]
+      ],
+      "fault": 41018,
+      "paired": false,
+      "proof_sha256": "0c463acf4de22010f8e29a399e5daaac4c24d006017ceba882ceb84b926efbd8",
+      "site": {
+        "cls": "DeepseekV41Attention",
+        "component": "ds41.swa.last_column",
+        "row": 41,
+        "site": "language_model.model.layers.0.self_attn.swa_cache_layer"
+      },
+      "variant": "ds41.swa.last_column"
+    }
+  },
+  "state": {
+    "closed": true,
+    "elapsed": 185.80968182400102,
+    "phase": "FINISHED"
+  },
+  "tp": 2,
+  "zip_sha256": "080e0d74fd87c1689f534ddd31f91a2817fdaa587646fbd57b9a5607819029ec"
+}

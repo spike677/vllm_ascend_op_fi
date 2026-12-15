@@ -7,10 +7,10 @@ from routes18 import check
 F=O/'field18'
 R=O/'review18'
 CONFIG={'q4':('yellow-kit-q4-r1','f202cd51719e',28),
-        'v41':('yellow-kit-v41-r4','080e0d74fd87',25),
+        'v41':('yellow-kit-v41-r4','839fe369570b',25),
         'v4':(None,'2540c3dda06f',15)}
 WINDOWS={'q4':['q4-field18b-r2','q4-field18c-r1','q4-field18d-r1','q4-field18e-r1'],
-         'v41':['v41-dspair-r2']}
+         'v41':['v41-dspair-r3']}
 USAGE=['start_q4.py','start_v41.py','field_host18.py','return18.py']
 
 def digest(path):return sha(path.read_bytes())

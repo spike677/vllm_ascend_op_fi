@@ -198,6 +198,11 @@ def validate_ds(i,s,env,t):
         if root and not pair:
             observer=rankset(t[root+'untrace'],ids)
             check(all(w['trace']['removed'] and w['trace']['seen'] and w['trace']['writes']==0 for w in observer.values()),'OBSERVE')
+            if i in (13,23):
+                expected='_select_experts' if i==13 else 'npu_quant_matmul'
+                for w in observer.values():
+                    example=w['trace']['example']
+                    check(example['operator']==expected and example['site']==site,'OPERATOR_IDENTITY')
         for pre in (['control-',''] if pair else ['']):
             k=root+pre
             for op in ('identity','arm','disarm','clean','verify'):
@@ -283,6 +288,9 @@ def one(bundle,line,blue=False):
                  mechanism_review=review.get(i,{}).get('mechanism'),observed=False)
         report['rows'][key]=row
         try:
+            if 'trial-blocked' in t:
+                row.update(status='BLOCKED',diagnostic='trial: '+str(t['trial-blocked']['reason'])[:96])
+                continue
             if 'blocked' in t or 'failure' in t or 'result' not in t:
                 row.update(status='BLOCKED' if 'blocked' in t else 'INCOMPLETE',diagnostic=next((k for k in ('blocked','failure','scan-identity') if k in t),'NO_RESULT'))
                 continue

@@ -19,7 +19,7 @@ class Host(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp=tempfile.TemporaryDirectory()
         cls.root=Path(cls.tmp.name)
-        for m,k in (('q4',os.getenv('Q4_VERSION','f202cd51719e')),('v41',os.getenv('V41_VERSION','080e0d74fd87'))):
+        for m,k in (('q4',os.getenv('Q4_VERSION','f202cd51719e')),('v41',os.getenv('V41_VERSION','839fe369570b'))):
             bundle=F/(m+'-field18-'+k+'.zip')
             assert sha(bundle.read_bytes()).startswith(k)
             with zipfile.ZipFile(bundle) as z:z.extractall(cls.root/m)
