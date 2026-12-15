@@ -11,7 +11,7 @@ from service_plain_review20 import compare
 from service_recovery20 import check_clean
 from service_review20 import read_archive, OUTPUT
 from service_audit20 import validate_archive
-from service_trial21 import WHEEL
+from service_trial21 import WHEEL, CONTRACT_WHEEL
 
 
 def read_case(tag):
@@ -96,10 +96,11 @@ def values(samples):
             for i,a in enumerate(x['answers'])}
 
 
-def audit(current='qad2',plain='plainq2',paired=None):
+def audit(current='qad2',plain='plainq2',paired=None,*,artifact=WHEEL):
     get,sample,run,reviewed,d,h=read_case(current)
     _,ref,reference,_,_,_=read_case(plain)
-    check(run['build']['sha256']==WHEEL and len(reviewed['validated'])==19 and
+    check(artifact in (WHEEL,CONTRACT_WHEEL) and run['build']['sha256']==artifact and
+          len(reviewed['validated'])==19 and
           all(r['profile']=='q4-tp2' and r['hardware']=='Ascend910B4' and r['prefix']
               and r['async_scheduling'] for r in reviewed['profiles']),'DEVELOPMENT_ONLY')
     control=compare(plain,current)
@@ -133,7 +134,7 @@ def audit(current='qad2',plain='plainq2',paired=None):
             k:h['device/'+name+k+'.json'] for k in ('open','close','idle','result')}))
     matched=summarize(pairs,[ref('warm-up'),initial],clean)
     reference_output=[ref('warm-up'),clean]
-    result=dict(artifact=WHEEL,window=current,archive=run['archive'],control=plain,
+    result=dict(artifact=artifact,window=current,archive=run['archive'],control=plain,
                 comparison_sha256=sha(pack(control)),control_archive=reference['archive'],
                 original=reference_output,pre_arm=initial,pairs=pairs,summary=matched,audit=evidence,
                 count_unit='one HTTP prompt array',full_logits_available=False,qualification_granted=False)

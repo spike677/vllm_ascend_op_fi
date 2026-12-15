@@ -208,8 +208,17 @@ def evidence(model, rev, plain, load, *, wheel=WHEEL):
                 native=bool(success and ctrl and pressure is not False and passed['reopen']==['quant.scale_overestimate']),
                 field_elf=False,a3_hardware=False,qualification_granted=False)
 
+def baseline_artifact(model, run):
+    # Existing names are deliberately pinned to the original capacity. New
+    # configurations have separate evidence, even on the exact same wheel.
+    cap={'q4':8,'v41':1}[model]
+    check(run['profiles'] and all(p['capacity']==cap and p['profile'].split('-')[0]==model
+          for p in run['profiles']) and not run['listener']['measure'], 'SEPARATE_DEPLOYMENT')
+    return run['build']['sha256']
+
+
 def save_case(model, window, original, load=None):
-    wheel=receipt(window)['build']['sha256']
+    wheel=baseline_artifact(model,receipt(window))
     version,_=artifact_info(wheel)
     result=evidence(model,window,original,load,wheel=wheel)
     filename=f'{model}-{version}.json'
