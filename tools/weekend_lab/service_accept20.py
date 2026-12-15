@@ -71,7 +71,7 @@ def documented_command(usage,model,capacity):
     name='micro41' if model=='v41' else 'acceptance'
     command,=[args for args in commands if args[args.index('--served-model-name')+1]==name]
     i=command.index('--max-num-seqs')+1
-    if model=='v41' and capacity==8:
+    if model=='v41' and capacity==8 and command[i]=='1':
         check(command[i]=='1' and '多请求小样把容量设为 8' in usage,'MULTI_INSTRUCTIONS')
         command[i]='8'
     check(command[i]==str(capacity),'DOCUMENTED_CAPACITY')

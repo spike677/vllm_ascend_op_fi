@@ -53,13 +53,22 @@ def logged_sources(log):
     return result
 
 
+def worker_pids(log):
+    # Ray/DP groups are not covered by this TP2-specific evidence collector.
+    found=set(re.findall(r'\(Worker_TP(\d+)(?:_EP(\d+))? pid=(\d+)\)',log))
+    jobs={int(rank):int(pid) for rank,_,pid in found}
+    if (len(found)!=2 or set(jobs)!={0,1} or len(set(jobs.values()))!=2 or
+            len({bool(ep) for _,ep,_ in found})!=1 or
+            any((ep and ep!=rank) or int(pid)<=1 for rank,ep,pid in found)):
+        raise RuntimeError('EXPECTED_TP2_LOG')
+    return jobs
+
+
 def mapped():
     # Only the Worker PIDs named by this isolated container's vLLM log are inspected.
     folder=Path('/evidence')
     log=(folder/'trial.log').read_text(errors='replace')
-    jobs={int(k):int(v) for k,v in re.findall(r'Worker_TP(\d+) pid=(\d+)',log)}
-    if set(jobs)!={0,1} or len(set(jobs.values()))!=2:
-        raise RuntimeError('EXPECTED_TP2_LOG')
+    jobs=worker_pids(log)
     files={}
     ranks=[]
     for rank,pid in sorted(jobs.items()):

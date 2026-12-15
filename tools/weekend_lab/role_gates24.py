@@ -1,0 +1,193 @@
+"""Correlate dev1508 roles on one deployment. Never grants qualification."""
+from collections import Counter
+from pathlib import Path
+
+from gates_admission21 import installed_evidence
+from q4_compare19 import pack
+from q4_preflight19 import check, read, sha
+from review_admission21 import replay
+from role_export24 import reviewed_groups
+from role_join24 import join
+from service_accept20 import ROOT, GATES, ROWS, deployed, documented_command, linux_checks, receipt
+from service_plain_review20 import compare
+from service_trial21 import ROLE_WHEEL, ROLE_STRESS
+
+
+def verify_install():
+    images=('q2','q3','v2','v3')
+    names,usage=installed_evidence(ROLE_WHEEL,'dev8',Path('.codex-tmp/wheel24-a'),
+                                   ROWS+Counter([6,18,22,30,30]),images)
+    for target in images:
+        roles=read(ROOT/f'tp8-{target}-dev8.json')['roles']
+        check(roles['public']=={k:v['source'] for k,v in names.items()} and not roles['bound']
+              and roles['files'] and all(v['matched'] and len(v['sha256'])==64
+                                         for v in roles['files'].values()),'STATIC_SCOPE')
+    return names,usage
+
+
+def expected_argv(usage,model,long_run):
+    args=documented_command(usage,model,8)
+    if long_run:
+        check(model=='v41' and '各从 2048 改为 8192' in usage,'LONG_PROFILE')
+        for key in ('--max-model-len','--max-num-batched-tokens'):
+            pos=args.index(key)+1
+            check(args[pos]=='2048','LONG_BASE')
+            args[pos]='8192'
+    return args
+
+
+def matched_routes(model,run,names,proof):
+    expected=Counter((p,k) for p in proof for k in ('dcat','cfe'))
+    if 'norm.output_gain' in proof:
+        expected[('norm.output_gain','reopen')]+=1
+    check(Counter((x['public'],x['mode']) for x in run['validated'])==expected,'ROUTE_SET')
+    for item in run['validated']:
+        contract=names[item['public']]
+        role=contract['profiles'][model]
+        recipe=proof[item['public']]['recipe']
+        check(item['passed'] and item['injection_result']=='verified' and item['native_serve'] and
+              item['audit'] and item['recovered'] and not item['measured_native'] and not item['real_elf']
+              and item['site']==recipe['scope'] and item['consumer']==role['role_reader']==recipe['consumer']
+              and item['adapter']==role['version']==recipe['adapter_version']
+              and item['semantic']==recipe['semantic_version'] and item['primitive']==recipe['mode']
+              and contract['source']==recipe['name'] and item['row']==recipe['row']
+              and item['command_and_result_sha256'] and not any(len(h)!=64 for h in
+                    item['command_and_result_sha256'].values()),'EXECUTION')
+        check(sorted(x['rank'] for x in item['ranks'])==sorted(x['rank'] for x in run['profiles'])
+              and all(x['idle_audit'] and len(x['waves'])>=2 and all(
+                w['matched'] and not w['failed'] and w['attempts']==w['consumed']>0
+                for w in x['waves']) for x in item['ranks']),'CONSUMPTION')
+    return len(expected)
+
+
+def match_scope(tag,model,mode,names,usage):
+    run=receipt(tag)
+    deployed(run,ROLE_WHEEL)
+    scope=replay(tag,model,artifact=ROLE_WHEEL)
+    check(scope==read(ROOT/(tag+'-scope.json')) and scope['profile']==dict(model=model,operation=mode)
+          and not scope['unavailable'] and scope['reverted_to_read_only']
+          and scope['route_count']==scope['verified_routes']>0 and not scope['measures_enabled']
+          and set(scope['targets'])<={item['source'] for item in names.values()},'PERMIT_SCOPE')
+    check(expected_argv(usage,model,mode=='roles-long')==run['native_preflight']['launch'],'COMMAND_LINE')
+    return run,scope
+
+
+def load_checks(tag,model,names,usage,deployment):
+    run,scope=match_scope(tag,model,'roles-load',names,usage)
+    check(scope['group']['deployment_sha256']==deployment and
+          set(scope['targets'])==set(ROLE_STRESS),'LOAD_DEPLOYMENT')
+    out=[]
+    for case in run['representatives']:
+        check(case['passed'] and case['audit'] and case['duplicate']=='SERVICE_ALREADY_ACTIVE'
+              and all(case['conditions'].values()) and len(case['restored'])==3 and all(
+                  x['recovery_result']=='state_verified' for x in case['restored']),'LOAD_TEST')
+        groups={}
+        for count in (1,2,8):
+            obs=case['workloads']['batch-'+str(count)]
+            check(obs['concurrent'] and all(x['consumed']>0 and x['matched'] for x in obs['ranks']),
+                  'PARALLEL_REQUESTS')
+            groups[count]=[x['observed_max'] for x in obs['ranks']]
+        out.append(dict(public=case['public'],peak_observed_per_rank=groups,cache=case['cache_proof'],
+                        off_token_drift=sum(x['off_token_difference'] for x in case['restored'])))
+    return dict(window=tag,archive=run['archive'],evidence=out)
+
+
+def baseline(tag,plain,model):
+    facts=compare(plain,tag)
+    check(facts==read(ROOT/(tag+'-control.json')) and facts['same_chat'] is not False
+          and all(facts[k] for k in ('same_stream_text','same_stream_token_ids','cancelled',
+                  'control_absent_before_install','socket_removed')),'BASELINE_CONTROL')
+    equal={k:facts[k]['same_text'] and facts[k]['same_tokens']
+           for k in ('warm','idle','mixed_long') if k in facts}
+    base=dict(plain=plain,archive=facts['original'],exact=equal,verified=all(equal.values()))
+    if model=='q4':
+        from role_controls24 import review
+        outputs=review(tag,plain)
+        check(outputs==read(ROOT/(tag+'-outputs.json')) and outputs['comparison']==facts,'PAIR_REVIEW')
+        first,=[r['base'] for r in outputs['short']['queries']
+                if r['base']['name'].endswith('/norm_output-dcat/base')]
+        base['idle_within_control']=not first['outside']
+        base['isolated_after_clean']={k:[r['restored']['name'] for r in outputs[k]['queries']
+            if r['restored']['outside']] for k in ('short','mixed')}
+        base['repeat_after_clean']={k:outputs[k]['repeated_unseen_after_clean'] for k in ('short','mixed')}
+        base['outputs_sha256']=sha(pack(outputs))
+    return base
+
+
+def verify_tables(model,tag):
+    results={}
+    for key in ('q4','v41'):
+        matrix=read(ROOT/(key+'-41.json'))
+        groups=list(reviewed_groups(key))
+        check([g for g,_ in groups]==matrix['roles24'] and
+              [r['row'] for r in matrix['rows']]==list(range(1,42)),'MATRIX_DEPLOYMENT')
+        for row in matrix['rows']:
+            linked=[dict(r,deployment=g['deployment'],source=g['source']) for g,items in groups
+                    for r in items if int(r['row'])==row['row']]
+            check(linked==row['roles24'] and row['active_rule'] and row['work']
+                  and not row['qualification_granted'],'MATRIX_BINDINGS')
+        results[key]=sha((ROOT/(key+'-41.json')).read_bytes())
+        if model==key:
+            check(sum(g['formal']==tag for g,_ in groups)==1,'MISSING_REVIEW')
+    return results
+
+
+def reviewed_recovery(controls,pressure,joined):
+    review=read(ROOT/'qt8-state-review.json')
+    change=read(ROOT/'qt8-outputs.json')
+    unusual=[r['restored']['raw_sha256'] for r in change['short']['queries'] if r['restored']['outside']]
+    check(review['service']==joined['formal']=='qt8' and review['decision']=='state_verified'
+          and not review['exact_tokens'] and not review['qualification_granted']
+          and review['outputs_sha256']==controls['outputs_sha256']
+          and review['pressure_archive']==pressure['archive']
+          and review['measurement_archive']==joined['measurement_archive']
+          and review['basis']=='PLAN v1.8 §5.2' and controls['idle_within_control']
+          and controls['exact']['warm'] and not any(controls['repeat_after_clean'].values())
+          and not controls['isolated_after_clean']['mixed'] and unusual==[review['isolated_response_sha256']]
+          and all(not r['off_token_difference'] for r in receipt(joined['measured'])['validated'])
+          and all(0 not in positions for key in ('observed','control')
+                  for positions in change['mixed'][key]['changed_by_pair']),'STATE_DECISION')
+    return review['basis']
+
+
+def summarize(model,tag,measure,plain,stress=None,long_run=False):
+    names,usage=verify_install()
+    window,scope=match_scope(tag,model,'roles-long' if long_run else 'roles',names,usage)
+    group=scope['group']['deployment_sha256']
+    joined=join(tag,measure)
+    check(joined==read(ROOT/(tag+'-join.json')) and joined['formal_archive']==window['archive']
+          and joined['artifact']==ROLE_WHEEL,'JOIN')
+    variants=joined['variants']
+    check({names[p]['source'] for p in variants}==set(scope['targets']),'CHECKPOINTS')
+    expected=Counter([6] if long_run else [18,30,30,22]+([6] if model=='q4' else []))
+    check(Counter(v['recipe']['row'] for v in variants.values())==expected,'PLANNED_ROWS')
+    count=matched_routes(model,window,names,variants)
+    linux=linux_checks(tag,window)
+    tables=verify_tables(model,tag)
+    controls=baseline(tag,plain,model)
+    pressure=load_checks(stress,model,names,usage,group) if stress else None
+    refs=[tag+'-scope.json',tag+'-review.json',tag+'-join.json',measure+'-review.json',
+          measure+'-scope.json',tag+'-control.json',plain+'-review.json',
+          'install-dev8.json','build-dev8.json','catalogue-dev8.json','native-dev8.md',
+          'cpu-dev8.json','cpu-dev8-groups.json','role-decisions24.tsv','active-criteria24.tsv']
+    refs.extend('tp8-'+k+'-dev8.json' for k in ('q2','q3','v2','v3'))
+    if stress:
+        refs.extend([stress+'-scope.json',stress+'-review.json'])
+    if model=='q4':
+        refs.extend([tag+'-outputs.json',tag+'-logits.json'])
+    status=dict.fromkeys(GATES,'verified')
+    status[GATES[-1]]='pending_control_review'
+    if tag=='qt8' and pressure:
+        controls['state_review']=reviewed_recovery(controls,pressure,joined)
+        refs.append(tag+'-state-review.json')
+    if (controls['verified'] or controls.get('state_review')) and pressure and not any(
+            r['off_token_drift'] for r in pressure['evidence']):
+        status[GATES[-1]]='verified'
+    return dict(model=model,artifact=ROLE_WHEEL,formal=tag,measured=measure,formal_archive=window['archive'],
+                measured_archive=joined['measurement_archive'],installation=joined['install'],deployment=group,
+                profiles=window['profiles'],native_linux=linux,tables=tables,
+                variants=sorted(variants),rows=sorted(expected),checkpoints=count,
+                off_token_differences=sum(x['off_token_difference'] for x in window['validated']),
+                control=controls,load=pressure,gates=status,passed=sum(v=='verified' for v in status.values()),
+                sources={k:sha((ROOT/k).read_bytes()) for k in refs},scope='blue_dev1508_isolated_tp2',
+                qualification_granted=False,field_validated=False,real_elf=False,release_authorized=False)

@@ -58,6 +58,12 @@ def artifact_info(wheel):
 
 def installation(wheel=WHEEL):
     version,folder=artifact_info(wheel)
+    targets=('q2','q3','v2','v3') if wheel==CONTRACT_WHEEL else ('q2','q3','v3')
+    return installed_evidence(wheel,version,folder,ROWS,targets)
+
+
+def installed_evidence(wheel,version,folder,rows_expected,targets):
+    """Verify the exact installed distribution before applying batch-specific checks."""
     install=read(ROOT/f'install-{version}.json')
     build=read(ROOT/f'build-{version}.json')
     cpu=read(ROOT/f'cpu-{version}.json')
@@ -88,11 +94,10 @@ def installation(wheel=WHEEL):
             check(needed.items()<={t['case']:t['exit'] for t in rows}.items()
                   and all(t.get('isolated') for t in rows if t['exit']==5),'CPU_FAILURES')
     names={p:x for p,x in catalog['public'].items() if x.get('semantic')}
-    check(len(catalog['public'])==65 and Counter(x['semantic']['row'] for x in names.values())==ROWS,'CATALOGUE')
+    check(len(catalog['public'])==65 and Counter(x['semantic']['row'] for x in names.values())==rows_expected,'CATALOGUE')
     usage=(ROOT/f'native-{version}.md').read_text(encoding='utf-8')
     check(wheel in usage and build['wheel'] in usage and 'DCAT_SERVICE_TRIAL_FILE' in usage,'USAGE')
     images=read(ROOT/'source-index21.json')['images']
-    targets=('q2','q3','v2','v3') if wheel==CONTRACT_WHEEL else ('q2','q3','v3')
     for target in targets:
         test=read(ROOT/f'tp8-{target}-{version}.json')
         check(test['wheel']==wheel and test['image']==images[target]['image']

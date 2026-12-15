@@ -1,0 +1,16 @@
+{
+  "service": "qt8",
+  "basis": "PLAN v1.8 §5.2",
+  "scope": "A2 Qwen4 dev1508，TP2，容量 8，前缀与异步开启，状态级恢复",
+  "outputs_sha256": "50dfdd53da1dd49bf5b3107550d0cfc5c0999a471bb006c3e7e76b0370ce2fe2",
+  "pressure_archive": "1fb32f205559684ebd56217de5893e176567e82ee0ae8c477ac3ef1929d09bf6",
+  "measurement_archive": "70f2a25f1f90d4365387eb59402021c840baeab56f08eae6e7bac176e8e1d3c2",
+  "decision": "state_verified",
+  "exact_tokens": false,
+  "qualification_granted": false,
+  "first_idle": "与新无插件实例的第三题有差异。同批宽度、同提示和题位在 plainq4 出现过相同回答，清理之前已存在波动。",
+  "isolated_response_sha256": "456815c21075893b5274fade98767d1ebdd05fc15dac96c705e488c939dfa4b3",
+  "isolated_response": "第 22 行 CFE 恢复首题生成 The integers are，正常四 token 截断。相同批次和题位的无扩展样本中未见完整同答，尚未归因。带载重测和独立测量的同变体未出现清理后差异。其他变体开启期间的相同答案不作正常对照。",
+  "mixed": "恢复时的短题答案均见于无插件长短混排对照。两组正式混排及六组无插件对照均有短题间差异，八组长题恒定。最后一题缓存计数不能证明长题命中。",
+  "proof": "正式 11 次全组恢复和新请求通过，两个带载代表均核对缓存失效、复用及重复开启拒绝，6 组恢复无差异。测量窗口的 5 组恢复一致。无清理后持续异常证据。该判读只适用本开发部署，正式稳定部署需预定精确范围重新核对。"
+}
