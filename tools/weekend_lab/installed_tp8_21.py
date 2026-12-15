@@ -33,6 +33,10 @@ NAME='b3.row10.scale_overestimate'
 GROUP=[16,4,5,14,7,2,11,30]
 
 
+class DeepseekV41Config(Obj):
+    pass
+
+
 class V2Step(V2):
     __module__='vllm_ascend.worker.v2.model_runner'
 
@@ -67,9 +71,9 @@ def build(rank, members, v41):
         target=runner.layer=layer.indexer.wq_b
         target.forward=runner.forward
         target.weight.data.fill_(1)
-        outer=Obj(model_type='deepseek_v41',architectures=['DeepseekV41ForCausalLM'])
-        cfg=Obj(model_type='deepseek_v41_text',index_source_layer_ids=[1,2],kv_source_layer_ids=[1,2],
-                compress_ratios=[0,2,2,0],num_hidden_layers=4,q_lora_rank=1280,index_n_heads=32,index_head_dim=128)
+        outer=cfg=DeepseekV41Config(model_type='deepseek_v41',architectures=['DeepseekV41ForCausalLM'],
+                index_source_layer_ids=[1,2],kv_source_layer_ids=[1,2],
+                compress_ratios=[0,2,1,1],num_hidden_layers=4,q_lora_rank=1280,index_n_heads=32,index_head_dim=128)
     else:
         runner=V2Step()
         target=runner.proj=layer.qkv_proj=torch.nn.Module()
@@ -80,8 +84,8 @@ def build(rank, members, v41):
                                           requires_grad=False)
         target.weight_scale=torch.nn.Parameter(torch.ones(n,dtype=torch.bfloat16),requires_grad=False)
         target.quant_method=Obj(quant_method=AscendW8A8DynamicLinearMethod())
-        outer=Obj(model_type='qwen4_moe',architectures=['Qwen4MoeForConditionalGeneration'])
-        cfg=Obj(model_type='qwen4_moe_text',hidden_size=2048,num_attention_heads=16,
+        outer=Obj(model_type='qwen4_exp',architectures=['Qwen4MoeForConditionalGeneration'])
+        cfg=Obj(model_type='qwen4_exp_text',hidden_size=2048,num_attention_heads=16,
                 num_key_value_heads=2,head_dim=256,num_hidden_layers=4)
     target.weight_scale_fp32=target.weight_scale.detach().float()
     runner.model=model

@@ -1,0 +1,147 @@
+{
+  "archive": "be77609ae647d90b751b4829cd4d4117e5d377c870a9dbd63d6bc14e5f72585f",
+  "build": {
+    "archive": "3aed78feb739a4c7f2b17b267851ae9851055f332332b5d39ded58bc21fe29ab",
+    "clean_builds": 2,
+    "commit": "e04dd2543aa79e8f8ddaeeef7dd4ece29e300a6d",
+    "dependencies": {
+      "denied": 798,
+      "edges": 1610,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 401
+    },
+    "qualification_granted": false,
+    "sha256": "ca9e55bb67c989c9fe36091d9b7e74ef59e09f15bc09bf051f37fa213f3364e4",
+    "verified_sources": 401,
+    "wheel": "demoncatpfi-0.5.0.dev2026121504-py3-none-any.whl"
+  },
+  "chat": {
+    "applicable": true,
+    "completion_tokens": 8
+  },
+  "check": {
+    "error": null,
+    "files": 5,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 52.05,
+    "sha256": "0cd1ee88cb8e4a7c9a27687f5248510e88be6fa4d012ba6eb5c8a605d674c906"
+  },
+  "cleanup_warning": true,
+  "device": {
+    "error": "SERVICE_PROBE_FAILED",
+    "files": 16,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FAILED",
+    "seconds": 659.97,
+    "sha256": "700bbedaf23dc02c14c41a6c33eed57eaf59738bb55ef4bdb0e0b8f50deb46f0"
+  },
+  "failure": "ValueError: UNREVIEWED_SITE:b3.row2.weight_requant:ValueError SERVICE_MODEL_UNKNOWN",
+  "files": 28,
+  "guard_ended": true,
+  "inputs": "5fbffba0c5030d227f1b7c85c96fff062aacc64343a230d200ad073a6e1ddcb7",
+  "installed": {
+    "sha256": "69fac30bd89364c8d73debd8dd4c0eb06cabcf786c4d933354bab7f8d2e2ff27",
+    "version": "0.5.0.dev2026121504"
+  },
+  "listener": {
+    "business_status": 404,
+    "measure": false,
+    "socket_only": true
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "native_preflight": {
+    "acl": "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/acl/__init__.py",
+    "launch": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "acceptance",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19729",
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--enable-prefix-caching",
+      "--async-scheduling",
+      "--enable-prompt-tokens-details",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--seed",
+      "42",
+      "--language-model-only",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "local_only": true,
+    "measure": false,
+    "middleware": [
+      "Middleware",
+      "ScalingMiddleware",
+      "CORSMiddleware",
+      "PrometheusInstrumentatorMiddleware"
+    ],
+    "plugin": true
+  },
+  "no_process_after": [
+    2,
+    5
+  ],
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 604.6945008171024,
+    "exit": 0,
+    "reason": "window_timeout:ValueError:UNREVIEWED_SITE:b3.row2.weight_requant:ValueError SERVICE_MODEL_UNKNOWN",
+    "removed": true
+  },
+  "stops": 0,
+  "stream": {
+    "disconnect_after": 1,
+    "done": true,
+    "frames": 8,
+    "inflight": 0
+  },
+  "warmup": {
+    "choices": 8,
+    "duration": 146.0084557730006,
+    "sha256": "8f183f7520246ebed5a3f7136d397490c5d4cbadec6f98b735eb50c4b7f1211c"
+  },
+  "window": {
+    "finished": 1797329174.2711658,
+    "free": 65285570560,
+    "free_after": 65264918528,
+    "started": 1797328514.3038707
+  }
+}

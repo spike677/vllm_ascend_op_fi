@@ -25,9 +25,18 @@ def identify(runner):
     text = getattr(cfg, 'hf_text_config', None)
     family = (getattr(outer, 'model_type', None), getattr(text, 'model_type', None))
     architectures = tuple(getattr(outer, 'architectures', None) or ())
-    if family == ('qwen4_moe', 'qwen4_moe_text') and 'Qwen4MoeForConditionalGeneration' in architectures:
+    # Ascend patch_qwen4_config.Qwen4MoeConfig.from_dict converts both
+    # model_type values to *_exp and retains the released architecture.
+    # A native experimental architecture or a mixed pair is not this adapter.
+    if family in (('qwen4_moe', 'qwen4_moe_text'), ('qwen4_exp', 'qwen4_exp_text')) and (
+            'Qwen4MoeForConditionalGeneration' in architectures):
         return Q4
-    if family == ('deepseek_v41', 'deepseek_v41_text') and 'DeepseekV41ForCausalLM' in architectures:
+    # vLLM's DeepseekV41Config flattens the nested text fields, skipping
+    # text_config.model_type. Only accept that exact flat identity or the
+    # original nested one, never V4 or the draft model.
+    flat = (family == ('deepseek_v41', 'deepseek_v41') and
+            type(outer).__name__ == type(text).__name__ == 'DeepseekV41Config')
+    if (flat or family == ('deepseek_v41', 'deepseek_v41_text')) and 'DeepseekV41ForCausalLM' in architectures:
         return V41
     return None
 
@@ -49,7 +58,10 @@ def deployment(runner):
     fields = ('model_type','num_hidden_layers','hidden_size','num_attention_heads',
               'num_key_value_heads','head_dim','index_source_layer_ids','kv_source_layer_ids',
               'compress_ratios','index_n_heads','index_head_dim','q_lora_rank')
+    outer = getattr(config.model_config, 'hf_config', None)
     return dict(model_role=profile.role if profile else None, runner=runner_api(runner),
+                outer_type=getattr(outer, 'model_type', None), text_type=getattr(cfg, 'model_type', None),
+                architectures=list(getattr(outer, 'architectures', None) or []),
                 config_sha256=fingerprint({k:getattr(cfg, k, None) for k in fields}),
                 tp_size=pc.tensor_parallel_size, ep_enabled=pc.enable_expert_parallel,
                 pcp=getattr(pc, 'prefill_context_parallel_size', 1),

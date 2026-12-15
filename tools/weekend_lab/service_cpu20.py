@@ -12,7 +12,7 @@ import unittest
 from zipfile import ZipFile
 
 TESTS=('test_squeeze_v1_19','test_squeeze_v2_19','test_service_projection20','test_service20',
-       'test_service_native20')
+       'test_service_native20','test_service_identity21')
 
 
 def check(value,reason):
