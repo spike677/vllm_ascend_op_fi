@@ -38,6 +38,42 @@ class Driver(unittest.TestCase):
             self.assertEqual(set(grant['targets']),trial.REVIEWED-({trial.SHARED} if v else set()))
             self.assertEqual(set(grant['boots']),{'0','1'})
 
+    def test_preflight_grant_scopes(self):
+        for v41 in (True,False):
+            args=records(v41)
+            self.assertEqual(trial.reviewed_scope(*args[2:]),set(trial.plan(*args)['targets']))
+            args[2]['sha256']=trial.QSA_WHEEL
+            if v41:
+                with self.assertRaisesRegex(ValueError,'NOT_THIS_EXPERIMENT'):
+                    trial.reviewed_scope(*args[2:])
+            else:
+                self.assertEqual(trial.reviewed_scope(*args[2:]),{trial.QSA_TARGET})
+            for invalid in (dict(args[3],operation='admission-load'),dict(args[3],targets=['all'])):
+                with self.assertRaisesRegex(ValueError,'NOT_THIS_EXPERIMENT'):
+                    trial.reviewed_scope(args[2],invalid)
+
+    def test_only_reviewed_reader_pair(self):
+        args=records(False)
+        args[2]['sha256']=trial.QSA_WHEEL
+        group=args[0]['sites'][trial.QSA_TARGET]['discovery']
+        with self.assertRaisesRegex(ValueError,'QSA_SCOPE'):
+            trial.plan(*args)
+        for row in group.values():
+            row['dispatch']=dict(adapter='qsa-input.1',qsa=trial.QSA_PATH,branch='direct_apply',
+                                 hot=False,shared_eligible=True,fused=False,
+                                 index=trial.Q4[2].rsplit('.',1)[0]+'.indexer.index_qk_proj')
+        self.assertEqual(set(trial.plan(*args)['targets']),{trial.QSA_TARGET})
+        group['0']['dispatch']['hot']=True
+        with self.assertRaisesRegex(ValueError,'QSA_SCOPE'):
+            trial.plan(*args)
+        args[3]['operation']='admission-load'
+        with self.assertRaises(ValueError):
+            trial.plan(*args)
+        args=records(True)
+        args[2]['sha256']=trial.QSA_WHEEL
+        with self.assertRaises(ValueError):
+            trial.plan(*args)
+
     def test_only_three_load_targets(self):
         for v41 in (True,False):
             args=records(v41)

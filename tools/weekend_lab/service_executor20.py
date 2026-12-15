@@ -16,6 +16,12 @@ def step(name, payload):
     temp.replace(write)
 
 
+def revoke_target():
+    from service_trial21 import QSA_WHEEL
+    build=json.loads(Path('/trial/build.json').read_bytes())
+    return 'projection.input_buffer_swap' if build['sha256']==QSA_WHEEL else 'weight.requant_bias'
+
+
 def run(public, route, selected, deployment, phase):
     use_multi = not V41 or trial.MULTI
     cfe = phase == 'cfe'
@@ -53,7 +59,7 @@ def run(public, route, selected, deployment, phase):
             view = command(f'query-{i}',route['status'] if cfe else 'query '+public)
             check(view['active_key']==key and receipt_id(view)==deployment,'ACTIVE_IDENTITY')
             views.append(view)
-        if trial.OPERATION=='admission' and public=='weight.requant_bias' and cfe:
+        if trial.OPERATION=='admission' and cfe and revoke_target()==public:
             from service_trial21 import revoke
             permit=selected[internal]['permit']
             revoke(permit)
@@ -128,8 +134,9 @@ def main():
               'quant.rounding_bias','quant.batch_scale_crowding']
     order=list(dict.fromkeys(([B8] if trial.MULTI else [])+priority+list(routes)))
     if trial.OPERATION=='admission':
-        order.remove('weight.requant_bias')
-        order.append('weight.requant_bias')
+        last=revoke_target()
+        order.remove(last)
+        order.append(last)
     for public in order:
         route=routes[public]
         internal=PUBLIC[public]['internal_name']

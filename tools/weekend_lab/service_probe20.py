@@ -278,9 +278,11 @@ def launch():
             parsed_model=parsed_config(V41)
             import service_trial21 as scoped
             from fault_injection.b3.service_catalogue import CONTRACTS
-            check(set(CONTRACTS)==scoped.REVIEWED and not scoped.PERMIT.exists() and
+            build=json.loads(Path('/trial/build.json').read_bytes())
+            scope=scoped.reviewed_scope(build,json.loads(Path('/trial/profile.json').read_bytes()))
+            check(set(CONTRACTS)==scoped.REVIEWED and scope<=set(CONTRACTS) and not scoped.PERMIT.exists() and
                   os.environ.get('DCAT_SERVICE_TRIAL_FILE')==str(scoped.PERMIT) and
-                  json.loads(Path('/trial/build.json').read_bytes())['sha256']==scoped.WHEEL,'ISOLATED_ADMISSION')
+                  scoped.digest((Path('/trial')/build['wheel']).read_bytes())==build['sha256'],'ISOLATED_ADMISSION')
         from vllm.entrypoints.openai.completion.protocol import CompletionRequest
         samples = [[list(range(30,94))]] if V41 and not MULTI else [SAMPLE['prompt'][:n] for n in (1,2,3,8)]
         for sample in samples:

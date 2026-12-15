@@ -17,6 +17,9 @@ V41=('sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1',
      {'config.json':'5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da',
       'quant_model_description.json':'09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa'},
      'language_model.model.layers.1.self_attn.indexer.wq_b')
+QSA_WHEEL='f7bcbe2ed9c78941a661cc0ac6de1d713cf11eee3871faffaa5d952e18369ffb'
+QSA_TARGET='b3.row20.input_buffer_swap'
+QSA_PATH='41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f'
 SHARED='b3.row10.batch_scale_crowding'
 LOAD_TARGETS=frozenset((SHARED,'b3.row10.scale_overestimate','b3.row21.weight_scale_corruption'))
 REVIEWED=frozenset((SHARED,'b3.row20.input_buffer_swap','b3.row11.activation_requant',
@@ -38,10 +41,21 @@ def hex_id(value,size=64):
     return isinstance(value,str) and len(value)==size and all(c in '0123456789abcdef' for c in value)
 
 
+def reviewed_scope(build,profile):
+    """Use the same immutable artifact and experiment restrictions before and after startup."""
+    require(set(profile)=={'model','operation'},'NOT_THIS_EXPERIMENT')
+    key=(build['sha256'],profile['model'],profile['operation'])
+    scopes={(WHEEL,'q4','admission'):REVIEWED,
+            (WHEEL,'q4','admission-load'):LOAD_TARGETS,
+            (WHEEL,'v41','admission'):REVIEWED-{SHARED},
+            (QSA_WHEEL,'q4','admission'):frozenset({QSA_TARGET})}
+    require(key in scopes,'NOT_THIS_EXPERIMENT')
+    return scopes[key]
+
+
 def plan(discovery,begin,build,profile):
-    load=profile['operation']=='admission-load' and profile['model']=='q4'
-    require(build['sha256']==WHEEL and (profile['operation']=='admission' or load) and
-            profile['model'] in ('q4','v41'), 'NOT_THIS_EXPERIMENT')
+    scope=reviewed_scope(build,profile)
+    reader_trial=build['sha256']==QSA_WHEEL
     v41=profile['model']=='v41'
     pin,model,site=V41 if v41 else Q4
     require(begin['image']==pin and begin['model']==model and begin['devices_used'] is True and
@@ -74,8 +88,18 @@ def plan(discovery,begin,build,profile):
                     and hex_id(f.get('witness')),'UNREVIEWED_SITE:'+name+':'+str(f.get('reason'))[:140])
         if v41:
             require(group['0']['replica']==group['1']['replica'] and group['0']['replica'],'REPLICA_DRIFT')
-        if not load or name in LOAD_TARGETS:
+        if reader_trial:
+            if name!=QSA_TARGET:
+                continue
+            first=group['0'].get('dispatch')
+            require(first and first==group['1'].get('dispatch') and
+                    first['adapter']=='qsa-input.1' and first['qsa']==QSA_PATH and
+                    first['branch']=='direct_apply' and first['fused'] is False and
+                    first['index']==site.rsplit('.',1)[0]+'.indexer.index_qk_proj' and
+                    type(first['hot']) is bool and type(first['shared_eligible']) is bool, 'QSA_SCOPE')
+        if name in scope:
             targets[name]={k:f['witness'] for k,f in group.items()}
+    require(set(targets)==scope,'INCOMPLETE_REVIEWED_SCOPE')
     return dict(boots=boots,targets=targets,scope='isolated-development',expires=int(time.time())+3500)
 
 
@@ -99,7 +123,8 @@ def revoke(expected):
 def authorize(trial,session,check_session,software_sha):
     read=lambda p:json.loads(Path(p).read_bytes())
     build=read('/trial/build.json')
-    require(digest((Path('/trial')/build['wheel']).read_bytes())==WHEEL,'WHEEL')
+    require(digest((Path('/trial')/build['wheel']).read_bytes())==build['sha256']
+            and build['sha256'] in (WHEEL,QSA_WHEEL),'WHEEL')
     discovery=trial.command('read-only','list fault')
     require(check_session(discovery)==session and
             all(x['software']['sha256']==software_sha for x in discovery['identity']),'WORKER_IDENTITY')
