@@ -12,6 +12,13 @@ from q4_compare19 import pack
 OUTPUT=O/'service20'
 
 
+def q4_measured_role(info,pre):
+    from service_trial21 import Q4,ROLE_WHEEL
+    return (info['check']['image']==Q4[0] and info['build']['sha256']==ROLE_WHEEL and
+            pre['parsed']['role']=='qkv' and '--enable-prefix-caching' in pre['launch'] and
+            '--async-scheduling' in pre['launch'])
+
+
 def read_archive(folder):
     data, hashes = {}, {}
     p=folder/'evidence.tar.gz'
@@ -59,8 +66,8 @@ def read_archive(folder):
                 continue
             if 'launch' in pre:
                 check(pre['launch']==['vllm','serve',*pre['args']] and pre['local_only'] and
-                      (not pre['measure'] or '--skip-tokenizer-init' in pre['launch'] and
-                       pre['launch'][pre['launch'].index('--max-num-seqs')+1]=='8') and
+                      (not pre['measure'] or ('--skip-tokenizer-init' in pre['launch'] or
+                       q4_measured_role(info,pre)) and pre['launch'][pre['launch'].index('--max-num-seqs')+1]=='8') and
                       not pre['devices_used'] and pre['plugin'],'NATIVE_PREFLIGHT')
                 info['native_preflight']={k:pre[k] for k in ('launch','middleware','local_only','measure','plugin')}
                 if 'acl' in pre:

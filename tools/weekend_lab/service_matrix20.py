@@ -15,7 +15,7 @@ sys.path.insert(0,str(ROOT))
 from dcatpfi_tools.b3_public_names import PUBLIC
 from fault_injection.b3.catalogue import LIBRARY
 from fault_injection.b3.generic_catalogue import MODES
-from fault_injection.b3.service_catalogue import CONTRACTS,describe
+from fault_injection.b3.service_catalogue import CONTRACTS,describe,PROJECTION
 from fault_injection.b3.service_profiles import Q4,V41
 
 OUT=O/'service20'
@@ -55,9 +55,18 @@ def catalog(build,folder,*,output='catalogue.json'):
         item=dict(source=source,sources=v['internal_names'],source_rows=v['source_rows'],
                   legacy=[LIBRARY.get(n,dict(handler='generic',name=n)) for n in v['internal_names']])
         if source in CONTRACTS:
+            contract=CONTRACTS[source]
             selected=describe(source)
             selected.pop('scope')
-            item.update(semantic=selected,profiles={'q4':Q4.__dict__,'v41':V41.__dict__},
+            if contract.role==PROJECTION:
+                profiles={'q4':Q4.__dict__,'v41':V41.__dict__}
+            else:
+                # Actual site, ownership and dispatch come only from a matching group discovery.
+                profiles={m:dict(role=contract.role.key,version=contract.role.version,
+                                 method='fault_injection.b3.service_text.text_candidate',
+                                 role_reader=contract.role.reader(m),site=None,requires_discovery=True)
+                          for m in ('q4','v41')}
+            item.update(semantic=selected,profiles=profiles,
                         implementation=build['sha256'],status='development',qualification_granted=False)
         else:
             item.update(status='legacy-frozen',version='B.3',reason='未迁入本批，不输出到服务 CFE')

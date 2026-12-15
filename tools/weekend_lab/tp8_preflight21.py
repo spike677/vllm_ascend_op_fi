@@ -29,6 +29,37 @@ def check(ok, reason):
         raise RuntimeError(reason)
 
 
+def role_sources(v41,worker):
+    """Check the installed role files against the selected image, without model construction."""
+    import importlib.util
+    from dcatpfi_tools.b3_public_names import PUBLIC
+    from fault_injection.b3 import service_text as text
+    from fault_injection.b3 import service_v41_rotary as rotary, service_v41_text as norm
+    expected={
+        'norm.output_gain':'b3.row18.norm_output','norm.variance_over':'b3.row30.norm_variance_over',
+        'norm.variance_under':'b3.row30.norm_variance_under','rope.position_clip':'b3.row6.position_clip',
+        'rope.position_row_swap':'b3.row22.position_row_swap',
+        'projection.input_buffer_swap':'b3.row20.input_buffer_swap',
+        'quant.activation_requant':'b3.row11.activation_requant',
+        'quant.batch_scale_crowding':'b3.row10.batch_scale_crowding',
+        'quant.rounding_bias':'b3.row37.rounding_bias','quant.saturation':'b3.row9.quant_saturation',
+        'quant.scale_overestimate':'b3.row10.scale_overestimate',
+        'quant.scale_transfer_corruption':'b3.row31.scale_transfer_corruption',
+        'weight.requant_bias':'b3.row2.weight_requant','weight.scale_corruption':'b3.row21.weight_scale_corruption'}
+    check(set(worker.RECIPES)==set(expected.values()) and
+          all(PUBLIC[k]['internal_name']==v for k,v in expected.items()),'ROLE_ROUTES')
+    modules={**norm.SOURCES,**rotary.DEPS} if v41 else {**text.COMMON,**text.NORM_DEPS,text.QSA:text.PATHS}
+    files={}
+    for module,accept in modules.items():
+        pkg,*parts=module.split('.')
+        roots=importlib.util.find_spec(pkg).submodule_search_locations
+        paths={Path(p).joinpath(*parts).with_suffix('.py').resolve() for p in roots}
+        matches=[p for p in paths if p.is_file()]
+        actual=hashlib.sha256(matches[0].read_bytes()).hexdigest() if len(matches)==1 else None
+        files[module]=dict(sha256=actual,matched=actual in accept if isinstance(accept,dict) else actual==accept)
+    return dict(files=files,public=expected,scope='static source only',bound=False)
+
+
 def main():
     check(not list(Path('/dev').glob('davinci*')), 'DEVICE')
     profile = os.environ['DCAT_SERVICE_PROFILE']
@@ -91,6 +122,9 @@ def main():
             setattr(args, field, old)
     deployment = profiles.PROFILES[profile]
     check(deployment.tp==8 and deployment.ep==v41,'PROFILE_POLICY')
+    extra_proof={}
+    if metadata.version('demoncatpfi')=='0.5.0.dev2026121508':
+        extra_proof=role_sources(v41,worker)
     if hasattr(deployment, 'trial'):
         check(not deployment.trial, 'UNEXPECTED_TRIAL')
         sites=worker.resolve_sites(None,deployment,tuple(worker.RECIPES))
@@ -98,7 +132,7 @@ def main():
                                     for s in sites.values()),'UNEXPECTED_TRIAL')
     else:
         from fault_injection.b3.service_admission import permit
-        check(len(worker.RECIPES)==9 and not os.environ.get('DCAT_SERVICE_TRIAL_FILE'),'NO_OPERATOR')
+        check((extra_proof or len(worker.RECIPES)==9) and not os.environ.get('DCAT_SERVICE_TRIAL_FILE'),'NO_OPERATOR')
         sites={}
         for name in worker.RECIPES:
             try:
@@ -114,6 +148,17 @@ def main():
     c=configparser.ConfigParser(interpolation=None, strict=True)
     c.read('/tmp/candidate.cfe')
     check(len(c.sections())==len(sites) and all(set(c[k])=={'+','-','?','mechanism'} for k in c.sections()),'CFE')
+    if extra_proof:
+        from dcatpfi_tools.records import section
+        for name in extra_proof['public']:
+            s=c[section(name)]
+            check(s['mechanism']==name and all(s[op].split()==['dcatpfi-registry',verb,'#mechanism#']
+                  for op,verb in (('+','enable'),('?','status'),('-','disable'))),'CFE_TARGET:'+name)
+        schemas={}
+        for name in (('inplace_partial_rotary_mul','npu_sparse_flash_mla') if v41 else ('npu_rms_norm','npu_rotary_mul')):
+            op=getattr(torch.ops._C_ascend if v41 else torch.ops.npu,name,None)
+            schemas[name]=str(op.default._schema) if op is not None and hasattr(op,'default') else None
+        extra_proof['schema_before_worker_init']=schemas
     operators={}
     for name in ('npu_dynamic_quant','npu_quant_matmul'):
         check(callable(getattr(torch_npu,name)), name)
@@ -123,7 +168,7 @@ def main():
     src={m.__name__:hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest() for m in (worker,profiles,native)}
     print('PROOF21 '+json.dumps(dict(plugin=True,parsed=parsed_config(v41),profile=profile,argv=argv,sites=sites,software=src,
           versions={k:metadata.version(k) for k in ('vllm','vllm-ascend','torch','torch-npu')},
-          cfe=len(c.sections()),operators=operators,negative_arguments=3,
+          cfe=len(c.sections()),operators=operators,roles=extra_proof,negative_arguments=3,
           devices_used=False,qualified=False,loaded_model=False,trial=False,
           actual_field_parameters_verified=False,scope='reference arguments only',measurement=False)))
 

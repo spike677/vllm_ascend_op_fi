@@ -29,3 +29,22 @@ dev1507 的第 2、21 行返回历史范围 `attention.output_projection`，第 
 |Qwen4 input_adapter.py|bdda88340c7918236214e1d63fed58f90ad5e32cbe32fa671f9394b10c19bc10|同 A2|
 |V4.1 Ascend model.py|3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1|同 A2|
 |V4.1 dsa_v41.py|9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579|同 A2|
+
+## dev1508 的安装与证据边界
+
+代码版本 `ac87d6c2e` 的[两次干净构建](build-dev8.json)得到相同的 wheel。按[制品目录](catalogue-dev8.json)核对 12 行 14 个名字。归一化与旋转记录各模型读者，实际站点从本次发现回执中取得。投影未获得本批试验许可。通过[安装 CPU 测试](cpu-dev8.json) 74 项，Windows 跳过的本地 socket 生命周期用例在 Linux 容器另测。首次八进程调用因本机同时可见 0.1.0 和 dev1508 被拒绝，改为 `-I -S`、离库安装和专用依赖后，[公共控制测试](cpu-dev8-groups.json)通过 TP2、TP8 和各自启用 EP 的 50 个场景。真实选择的是量化投影，设备和计算使用 CPU 模拟。八卡硬件和本批各角色仍按各自实测范围记录。
+
+|S1 镜像|依赖源码|入口与操作|状态|
+|---|---|---|---|
+|[Qwen4 A2](tp8-q2-dev8.json)|9 / 9|14 条 CFE，各核对三操作|无设备，TP8 参考参数|
+|[Qwen4 A3](tp8-q3-dev8.json)|9 / 9|14 条 CFE，各核对三操作|无设备，TP8 参考参数|
+|[V4.1 A2](tp8-v2-dev8.json)|6 / 6|14 条 CFE，各核对三操作|无设备，TP8/EP8 参考参数，小样配置|
+|[V4.1 A3](tp8-v3-dev8.json)|6 / 6|14 条 CFE，各核对三操作|无设备，TP8/EP8 参考参数，小样配置|
+
+**S2 与 S3**　原 [dispatch22](dispatch22.md) 末列含历史设备结果及静态预测。这里重新按 PLAN §4.2 划分。S2 包括与安装路径绑定的二进制和加载证据，S3 单独查真实设备分派、目标、命中、读者与恢复。框架名称相同或源码哈希相等都不能证实第三方二进制可由该源码重建。
+
+V4.1 的 `utils.py:542–584` 依据硬件能力和环境延迟导入自定义扩展，`platform.py:140–143` 的设备寻址也会导入。无 Worker 初始化时两份镜像的 `inplace_partial_rotary_mul`、`npu_sparse_flash_mla` 未注册。第一份 V4.1 A2 无设备直接导入日志 SHA256 为 `439b63c61c2097cc66bb1da9ed30c6a0298f150deae35f6a1e302f1481d42a24`。后续用子进程分开保存 ELF 本体、内核库、动态依赖、构造器返回和注册状态。Qwen4 此前也有 [A2](../review19/direct-a2.json) 和 [A3](../review19/direct-a3.json) 无设备导入首错。缺少可归因证据时不据此重编库或调整业务配置。
+
+**准入和判据**　第 18 行当前改归一化输出，强度 ×256，单独审查与历史 api_half 的关系。第 30 行按原输入计算二阶矩，分别乘 64 和 1/64 后保留原 epsilon。Qwen4 的 Gemma 权重偏移为 1，V4.1 的 RMSNorm 偏移为 0。前者读取展平后同一 Q 存储，后者核对实际 DSA、Q 和 qr。第 6 行本批只开放截断，输入 4098 个 token，在真实计算中核对 4095、4096、4097 都读 4095。开发中的跨段错行对应 4095、0、1，第 22 行前驱对应 4094、4095、4096，不能互认。V4.1 首层 SWA 还核对缓存槽、scatter、流汇合、真实稀疏 MLA 输入与输出。回放页表另走路径，不能复用主表关系。
+
+**本批二进制复核**　[V4.1 A2](native24-v2-dev8b.json) 与 [V4.1 A3](native24-v3-dev8b.json) 的扩展和内核库分别核对了路径、SHA、build-id 和直接依赖。A3 扩展比 A2 多声明 `libgomp.so.1`，两份内核库的直接依赖名集合相同。两边均在导入扩展时收到 SIGABRT，没有执行到算子注册检查。不能据此认定新增依赖是失败原因。Qwen4 A2 无设备首错的扩展 SHA 为 `e260e70af8bd860d66e1bea8cc596e31c9a7daa5b5529432b007e0ed2d66235a`，与[隔离服务两 rank 实际映射](qt8-mapped.json)相同。两 rank 各映射同一组 8 个相关文件，5 个存在 build-id。映射不能证明对应算子已经执行。

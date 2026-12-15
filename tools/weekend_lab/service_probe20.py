@@ -38,14 +38,19 @@ if V41:
 ARGS = [ARGS[1], *ARGS[2:], '--middleware', 'dcatpfi_tools.service_native.Middleware']
 OPERATION=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')
 PLAIN=OPERATION in ('plain','multi-plain')
-MULTI=OPERATION in ('multi','multi-measure','multi-plain','multi-load')
-MEASURE=OPERATION=='multi-measure'
-SCOPED=OPERATION in ('admission','admission-load','multi','multi-measure','multi-load')
+ROLES=OPERATION in ('roles','roles-measure','roles-long','roles-long-measure')
+LONG_MICRO=OPERATION in ('roles-long','roles-long-measure')
+MULTI=(ROLES and V41) or OPERATION in ('multi','multi-measure','multi-plain','multi-load')
+MEASURE=OPERATION in ('multi-measure','roles-measure','roles-long-measure')
+SCOPED=ROLES or OPERATION in ('admission','admission-load','multi','multi-measure','multi-load')
 if MULTI:
     if not V41 or ARGS[ARGS.index('--max-num-seqs')+1]!='1':
         raise ValueError('MICRO_ONLY')
     # Separate blue sample. The original single-sequence deployment remains unchanged.
     ARGS[ARGS.index('--max-num-seqs')+1]='8'
+    if LONG_MICRO:
+        for option in ('--max-model-len','--max-num-batched-tokens'):
+            ARGS[ARGS.index(option)+1]='8192'
     SAMPLE={'prompt':[list(range(30+10*i,94+10*i-i%3)) for i in range(8)]}
 DELTA=['--worker-extension-cls','fault_injection.b3.service_worker.ServiceExtension',
        '--middleware','dcatpfi_tools.service_native.Middleware']
@@ -295,10 +300,16 @@ def launch():
             from fault_injection.b3.service_catalogue import CONTRACTS
             build=json.loads(Path('/trial/build.json').read_bytes())
             scope=scoped.reviewed_scope(build,json.loads(Path('/trial/profile.json').read_bytes()))
-            check(set(CONTRACTS)==scoped.REVIEWED and scope<=set(CONTRACTS) and not scoped.PERMIT.exists() and
+            check(set(CONTRACTS)==scoped.catalogue(build) and scope<=set(CONTRACTS) and not scoped.PERMIT.exists() and
                   os.environ.get('DCAT_SERVICE_TRIAL_FILE')==str(scoped.PERMIT) and
                   scoped.digest((Path('/trial')/build['wheel']).read_bytes())==build['sha256'],'ISOLATED_ADMISSION')
         from vllm.entrypoints.openai.completion.protocol import CompletionRequest
+        if ROLES and scoped.CLIP in scope:
+            for batch in scoped.text_waves():
+                request=CompletionRequest.model_validate(completion(batch,4))
+                check(request.prompt==(batch[0] if V41 and len(batch)==1 else batch) and
+                      max(map(len,batch))+4<=parsed.max_model_len and
+                      sum(map(len,batch))<=parsed.max_num_batched_tokens,'POSITION_PROMPTS')
         samples = [[list(range(30,94))]] if V41 and not MULTI else [SAMPLE['prompt'][:n] for n in (1,2,3,8)]
         for sample in samples:
             parsed_body = CompletionRequest.model_validate(completion(sample, 1 if V41 else 4))

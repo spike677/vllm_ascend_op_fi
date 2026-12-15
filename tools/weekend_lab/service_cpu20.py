@@ -15,6 +15,18 @@ TESTS=('test_squeeze_v1_19','test_squeeze_v2_19','test_qsa_input21','test_servic
        'test_service_native20','test_service_identity21','test_projection_contract22')
 
 
+ROLE_TESTS=('test_service_position_ops','test_service_text24','test_v41_text24',
+            'test_service_swa24','test_swa_reader24')
+
+
+def suites_for(wheel):
+    with ZipFile(wheel) as archive:
+        added = 'fault_injection/b3/service_text.py' in archive.namelist()
+        if 'dev2026121508' in wheel.name and not added:
+            raise ValueError('ROLE_ADAPTER_MISSING')
+    return TESTS + (ROLE_TESTS if added else ())
+
+
 def check(value,reason):
     if not value:raise RuntimeError(reason)
 
@@ -30,14 +42,21 @@ def isolated(wheel):
     if os.name=='nt' and os.environ.get('DCAT_CPU_DLL_DIR'):
         # The test machine provides the VC runtime outside of System32.
         dll=os.add_dll_directory(os.environ['DCAT_CPU_DLL_DIR'])
+    deps=os.environ.get('DCAT_CPU_DEPENDENCIES')
+    if deps:
+        check(sys.flags.no_site and Path(deps).is_absolute() and Path(deps).is_dir(),'ISOLATED_DEPS')
+        sys.path.insert(0,deps)
     sys.path.insert(0,str(dest))
+    from importlib import metadata
+    owners=list(metadata.distributions(name='demoncatpfi'))
+    check(len(owners)==1 and Path(owners[0].locate_file('')).resolve()==dest,'INSTALL_OWNER')
     with ZipFile(wheel) as z:
         source={p:sha(z.read(p)) for p in z.namelist() if p.endswith('.py')}
     for p,expected in source.items():
         check(sha((dest/p).read_bytes())==expected,'FILE:'+p)
     suites=unittest.TestSuite()
     fixtures={}
-    for name in TESTS:
+    for name in suites_for(wheel):
         path=base/(name+'.py')
         fixtures[name]=sha(path.read_bytes())
         spec=importlib.util.spec_from_file_location(name,path)
@@ -60,7 +79,7 @@ def isolated(wheel):
           'dcatpfi_tools/service_control.py' in loaded,'NOT_LOADED')
     skipped={t.id():s for t,s in results.skipped}
     result=dict(artifact=sha(wheel.read_bytes()),loaded=loaded,checked=len(source),
-                isolated=True,devices_used=False,fixtures=fixtures,
+                isolated=True,single_owner=True,no_site=bool(sys.flags.no_site),devices_used=False,fixtures=fixtures,
                 legacy_source_only={'test_service_transition19':'B.2 scheduler_control excluded. Test service_engine via test_service20.'},
                 passed=[n for n in names if n not in skipped],skipped=skipped,qualification_granted=False)
     (base/'tested.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n',encoding='utf8')
@@ -76,11 +95,12 @@ def main(root,report):
     py=[sys.executable,'-I','-B']
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
-        for file in [Path(__file__),*(Path(__file__).with_name(m+'.py') for m in TESTS)]:
+        for file in [Path(__file__),*(Path(__file__).with_name(m+'.py') for m in suites_for(wheel))]:
             shutil.copyfile(file,folder/file.name)
         subprocess.run(py+['-m','pip','install','--no-index','--no-deps','--no-compile','--quiet',
                            '--target','installed',str(wheel)],cwd=tmp,env=env,check=True)
-        subprocess.run(py+['service_cpu20.py','--isolated',str(wheel)],cwd=tmp,env=env,check=True)
+        clean=py+(['-S'] if env.get('DCAT_CPU_DEPENDENCIES') else [])
+        subprocess.run(clean+['service_cpu20.py','--isolated',str(wheel)],cwd=tmp,env=env,check=True)
         result=json.loads((folder/'tested.json').read_bytes())
         check(result['artifact']==build['sha256'],'ARTIFACT')
         report.write_bytes((json.dumps(result,sort_keys=True,indent=2)+'\n').encode())

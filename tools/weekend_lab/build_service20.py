@@ -44,11 +44,16 @@ def wheel(commit, dest):
 def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
     dest.mkdir(parents=True, exist_ok=False)
     check(model in ('q4','v41','q4-a3','v41-a3'), 'MODEL')
-    check(operation=='sweep' or operation=='admission' and model in ('q4','v41') or operation=='plain' and model in ('q4','v41') or
+    check(operation in ('roles','roles-measure') and model in ('q4','v41') or
+          operation in ('roles-long','roles-long-measure') and model=='v41' or
+          operation=='sweep' or operation=='admission' and model in ('q4','v41') or operation=='plain' and model in ('q4','v41') or
           operation in ('load','admission-load') and model=='q4' or operation in ('multi','multi-measure','multi-plain','multi-load') and model=='v41',
           'OPERATION')
     (dest/'profile.json').write_bytes(pack(dict(model=model,operation=operation)))
     result = wheel(ref, dest)
+    if operation.startswith('roles'):
+        from service_trial21 import reviewed_scope
+        reviewed_scope(result,read(dest/'profile.json'))
     (dest/'build.json').write_bytes(pack(result))
     check(digest(KIT) == read(R/'a2-check.json')['zip_sha256'], 'SAMPLE_DRIFT')
     with zipfile.ZipFile(KIT) as f:

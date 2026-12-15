@@ -33,6 +33,9 @@ def metric(sample):
 def measured(recipe, records, snapshots):
     """Evidence for this specific computation, independent of output wording."""
     mode = recipe['mode']
+    if recipe.get('role') in ('norm','rotary'):
+        from role_review24 import role_metrics
+        return role_metrics(recipe,records)
     examples = {k: metric(v['detail']) for k, v in records.items() if v['detail']['code'] == 'CHANGED'}
     for m in examples.values():
         if mode in ('weight', 'weight_scale'):
@@ -165,6 +168,9 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
             v = members(reply,group)[rank]['value']
             check(v['recipe']==recipe and v['owner']==owner, 'ACTIVE')
             rpt = v['report']
+            if recipe.get('role') in ('norm','rotary'):
+                check(recipe['scope']==key['site'] and rpt['role']==recipe['role'] and
+                      rpt['reader']==recipe['consumer'] and not rpt.get('fused_steps'),'ROLE_READER')
             check(rpt['persistent_writes']==int(persistent), 'PHYSICAL_WRITES')
             waves.append(validate_wave(rpt,prior,len(call['prompts']),recipe['mode']=='shared_int8'))
             prior = rpt
@@ -237,4 +243,4 @@ def validate_archive(data, read, hashes, info):
         info['validated'] = result
     if 'device/completed.json' in data:
         info['closed'] = {k:v['reason'] for k,v in read('completed').get('items',{}).items()
-                          if v.get('state')=='not_applicable'}
+                          if v.get('state') in ('not_applicable','outside_trial_or_blocked')}

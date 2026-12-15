@@ -1,0 +1,144 @@
+"""S2. No-device registration check or read-only library mapping for this service."""
+import hashlib
+import importlib
+from importlib import metadata
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+
+
+def digest(path):
+    with path.open('rb') as source:
+        return hashlib.file_digest(source,'sha256').hexdigest()
+
+
+def elf(path):
+    path=path.resolve(strict=True)
+    facts=dict(path=str(path),sha256=digest(path),build_id=None,needed=None)
+    if shutil.which('readelf'):
+        p=subprocess.run(['readelf','-d','-n',str(path)],capture_output=True,text=True,check=True)
+        m=re.search(r'Build ID: ([a-f0-9]+)',p.stdout)
+        facts.update(build_id=m[1] if m else None,
+                     needed=re.findall(r'\(NEEDED\).*?\[(.*?)\]',p.stdout))
+    return facts
+
+
+def relevant(path):
+    return re.fullmatch(r'(?:vllm_ascend_C|_C|libvllm_ascend_kernels|lib(?:cust_opapi|torch_npu|opapi|ascendcl|hccl))'
+                        r'(?:\.cpython-\d+[-a-zA-Z0-9_]*)?\.so(?:\.\d+)*',path.name) and (
+               not path.name.startswith('_C.') or 'torch_npu' in path.parts)
+
+
+def mapped():
+    # Only the Worker PIDs named by this isolated container's vLLM log are inspected.
+    folder=Path('/evidence')
+    log=(folder/'trial.log').read_text(errors='replace')
+    jobs={int(k):int(v) for k,v in re.findall(r'Worker_TP(\d+) pid=(\d+)',log)}
+    if set(jobs)!={0,1} or len(set(jobs.values()))!=2:
+        raise RuntimeError('EXPECTED_TP2_LOG')
+    files={}
+    ranks=[]
+    for rank,pid in sorted(jobs.items()):
+        proc=Path('/proc')/str(pid)
+        start=(proc/'stat').read_text().rsplit(')',1)[-1].split()[19]
+        seen=set()
+        for line in (proc/'maps').read_text().splitlines():
+            parts=line.split(None,5)
+            if len(parts)!=6 or not parts[5].startswith('/'):
+                continue
+            path=Path(parts[5])
+            if not relevant(path):
+                continue
+            path=path.resolve(strict=True)
+            if path.stat().st_ino!=int(parts[4]):
+                raise RuntimeError('LIBRARY_REPLACED')
+            if str(path) not in files:
+                files[str(path)]=elf(path)
+            seen.add(str(path))
+        if not seen or (proc/'stat').read_text().rsplit(')',1)[-1].split()[19]!=start:
+            raise RuntimeError('WORKER_MAP')
+        ranks.append(dict(rank=rank,pid=pid,libraries=sorted(seen)))
+    build=json.loads(Path('/trial/build.json').read_bytes())
+    print('MAPPED24 '+json.dumps(dict(image=json.loads((folder/'begin.json').read_bytes())['image'],
+        level='S2',libraries=files,ranks=ranks,wheel=build['sha256'],scope='worker mappings only',
+        source_binary_equivalence_proven=False,actual_operator_execution=False,qualification_granted=False)))
+
+
+def isolated():
+    """Inspect binary identity even when a vendor constructor exits before registration."""
+    if list(Path('/dev').glob('davinci*')) or Path('/dev/devmm_svm').exists():
+        raise RuntimeError('DEVICE')
+    import importlib.util
+    import sys
+    from fault_injection.b3 import service_text,service_v41_rotary
+    software={m.__name__:digest(Path(m.__file__)) for m in (service_text,service_v41_rotary)}
+    root=Path(importlib.util.find_spec('vllm_ascend').origin).resolve().parent
+    binaries=sorted(root.glob('vllm_ascend_C*.so'))+[root/'libvllm_ascend_kernels.so']
+    if len(binaries)!=2 or not all(p.is_file() for p in binaries):
+        raise RuntimeError('EXTENSION_PATH')
+    files=[elf(p) for p in binaries]
+    proc=subprocess.run([sys.executable,'-B','-P',__file__,'load'],timeout=220,capture_output=True)
+    messages=proc.stdout.splitlines()
+    completed=[json.loads(s[9:]) for s in messages if s.startswith(b'NATIVE24 ')]
+    facts=dict(level='S2',software=software,libraries=files,exit_code=proc.returncode,
+               source_binary_equivalence_proven=False,devices_used=False,
+               actual_operator_execution=False,qualification_granted=False,
+               import_started=any(s.startswith(b'ELF24 ') for s in messages),
+               import_returned=b'IMPORTED24' in messages,
+               stderr_sha256=hashlib.sha256(proc.stderr).hexdigest(),
+               stderr_markers=[s.decode(errors='replace')[:150] for s in proc.stderr.splitlines()
+                               if b'what():' in s or b'Fatal Python error' in s or b'Error:' in s][-3:],
+               loaded=bool(proc.returncode==0 and completed))
+    if facts['loaded']:
+        facts['runtime'],=completed
+    sys.stderr.buffer.write(proc.stderr)
+    print('NATIVE24 '+json.dumps(facts),flush=True)
+
+
+def main():
+    if list(Path('/dev').glob('davinci*')):
+        raise RuntimeError('DEVICE')
+    import torch
+    import torch_npu
+    import vllm_ascend.utils as utils
+    from fault_injection.b3 import service_text,service_v41_rotary
+    # Mimic the extension import and registration. No mock HardwareProfile and no dispatch.
+    utils.bootstrap_custom_op_env()
+    spec=importlib.util.find_spec('vllm_ascend.vllm_ascend_C')
+    print('ELF24 '+json.dumps(elf(Path(spec.origin))),flush=True)
+    extension=importlib.import_module('vllm_ascend.vllm_ascend_C')
+    print('IMPORTED24',flush=True)
+    libraries={'vendor':elf(Path(extension.__file__)),'torch_npu':elf(Path(torch_npu._C.__file__))}
+    maps={Path(x.split(None,5)[-1]).resolve() for x in Path('/proc/self/maps').read_text().splitlines()
+          if len(x.split(None,5))==6 and x.split(None,5)[5].startswith('/')}
+    if not all(Path(f['path']) in maps for f in libraries.values()):
+        raise RuntimeError('DLOPEN')
+    for path in sorted(maps):
+        if path.is_file() and re.fullmatch(r'lib(cust_opapi|torch_npu|opapi|ascendcl)\.so(\.\d+)*',path.name):
+            libraries[str(path)]=elf(path)
+    schemas={}
+    for namespace,ops in (('_C_ascend',('inplace_partial_rotary_mul','npu_sparse_flash_mla')),
+                          ('npu',('npu_rms_norm','npu_rotary_mul','npu_dynamic_quant','npu_quant_matmul'))):
+        for op in ops:
+            f=getattr(getattr(torch.ops,namespace),op,None)
+            schemas[namespace+'.'+op]=str(f.default._schema) if f is not None and hasattr(f,'default') else None
+    software={m.__name__:digest(Path(m.__file__)) for m in (service_text,service_v41_rotary)}
+    print('NATIVE24 '+json.dumps(dict(level='S2',software=software,libraries=libraries,
+          schemas=schemas,torch_abi=bool(torch._C._GLIBCXX_USE_CXX11_ABI),
+          versions={k:metadata.version(k) for k in ('torch','torch-npu','vllm','vllm-ascend','demoncatpfi')},
+          source_binary_equivalence_proven=False,devices_used=False,
+          actual_operator_execution=False,qualification_granted=False)))
+
+
+if __name__=='__main__':
+    import sys
+    if sys.argv[1:]==['mapped']:
+        mapped()
+    elif sys.argv[1:]==['load']:
+        main()
+    elif len(sys.argv)==1:
+        isolated()
+    else:
+        raise ValueError('USAGE')

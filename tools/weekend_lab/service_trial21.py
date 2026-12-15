@@ -19,6 +19,11 @@ V41=('sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1',
      'language_model.model.layers.1.self_attn.indexer.wq_b')
 QSA_WHEEL='f7bcbe2ed9c78941a661cc0ac6de1d713cf11eee3871faffaa5d952e18369ffb'
 CONTRACT_WHEEL='284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb'
+ROLE_WHEEL='2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c'
+NORM_NAMES=frozenset(('b3.row18.norm_output','b3.row30.norm_variance_over','b3.row30.norm_variance_under'))
+CLIP='b3.row6.position_clip'
+TEXT_NAMES=NORM_NAMES|{'b3.row22.position_row_swap',CLIP}
+TEXT_OPS=('roles','roles-measure','roles-long','roles-long-measure')
 QSA_TARGET='b3.row20.input_buffer_swap'
 QSA_PATH='41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f'
 SHARED='b3.row10.batch_scale_crowding'
@@ -42,6 +47,19 @@ def hex_id(value,size=64):
     return isinstance(value,str) and len(value)==size and all(c in '0123456789abcdef' for c in value)
 
 
+def catalogue(build):
+    return REVIEWED|TEXT_NAMES if build['sha256']==ROLE_WHEEL else REVIEWED
+
+
+def text_waves():
+    # Multiple real prefill lengths in one batch. Keep the first tokens distinct between
+    # waves so the first 4096 positions cannot all be served from a warm prefix.
+    def long(i):
+        return [400+i]+[51+((j+17*i)%200) for j in range(4097)]
+    return [[long(i)]+[list(range(800+j,864+j)) for j in range(n-1)]
+            for i,n in enumerate((1,1,2,3))]
+
+
 def reviewed_scope(build,profile):
     """Use the same immutable artifact and experiment restrictions before and after startup."""
     require(set(profile)=={'model','operation'},'NOT_THIS_EXPERIMENT')
@@ -56,15 +74,64 @@ def reviewed_scope(build,profile):
             (CONTRACT_WHEEL,'v41','multi'):REVIEWED,
             (CONTRACT_WHEEL,'v41','multi-load'):LOAD_TARGETS,
             (CONTRACT_WHEEL,'v41','multi-measure'):REVIEWED}
+    for operation in ('roles','roles-measure'):
+        scopes[ROLE_WHEEL,'q4',operation]=TEXT_NAMES
+        scopes[ROLE_WHEEL,'v41',operation]=TEXT_NAMES-{CLIP}
+    for operation in ('roles-long','roles-long-measure'):
+        scopes[ROLE_WHEEL,'v41',operation]=frozenset({CLIP})
     require(key in scopes,'NOT_THIS_EXPERIMENT')
     return scopes[key]
+
+
+def text_check(name,group,v41):
+    norm=name in NORM_NAMES
+    role='norm' if norm else 'rotary'
+    if v41:
+        method='V41Norm' if norm else 'V41Rotary'
+        site='language_model.model.layers.0.'+('input_layernorm' if norm else 'self_attn')
+        reader='dsa_v41_forward' if norm else 'npu_sparse_flash_mla'
+    else:
+        method='Q4Text'
+        site=Q4[2].rsplit('.',1)[0]+('.q_norm' if norm else '.rotary_emb')
+        reader='rotary_emb.forward' if norm else '_forward_prepared'
+    first=group['0']
+    for rank,f in group.items():
+        i=int(rank)
+        expected=(dict(layout='replicated_hidden',width=5120,reader_heads=[i*32,(i+1)*32])
+                  if v41 else dict(layout='q_k_heads',q=[i*8,(i+1)*8],kv=[i,i+1],dim=256))
+        require(f.get('reason')=='ValueError SERVICE_READ_ONLY' and f.get('site')==site and
+                f.get('role')==role and f.get('method')==method and f.get('ownership')==expected and
+                hex_id(f.get('witness')),'TEXT_SITE:'+name+':'+str(f.get('reason'))[:130])
+        branch=f['dispatch']
+        require(branch==first['dispatch'] and branch['consumer']==reader and
+                len(branch['sources'])>=4 and all(hex_id(h) for h in branch['sources'].values()),
+                'TEXT_READER')
+        replica=f['replica']
+        require(replica and replica==first['replica'],'TEXT_REPLICA')
+        if v41:
+            require(type(branch['overlap']) is bool and type(branch['sequence_parallel']) is bool
+                    and branch['name'] and (not norm or not branch['sequence_parallel']),'TEXT_V41_BRANCH')
+        else:
+            require(branch['qsa']==QSA_PATH and type(branch['hot']) is bool and
+                    branch['parent_fused'] is False,'TEXT_Q4_BRANCH')
+        if norm:
+            require(replica['shape']==[5120 if v41 else 256] and replica['dtype']=='torch.bfloat16'
+                    and 0<replica['epsilon']<1 and hex_id(replica['sha256']),'TEXT_NORM')
+        elif v41:
+            require(replica['geometry'][1:]==[128,1,512] and replica['dtype']=='torch.bfloat16'
+                    and len(replica['tables'])==2 and all(hex_id(t['sha256']) for t in replica['tables']),
+                    'TEXT_SWA')
+        else:
+            require(replica['shape'][-1]==64 and hex_id(replica['sha256']),'TEXT_TABLE')
 
 
 def plan(discovery,begin,build,profile):
     scope=reviewed_scope(build,profile)
     v41=profile['model']=='v41'
-    multi=v41 and profile['operation'] in ('multi','multi-measure','multi-load')
-    measured=profile['operation']=='multi-measure'
+    text=profile['operation'] in TEXT_OPS
+    long_case=profile['operation'] in ('roles-long','roles-long-measure')
+    multi=v41 and (text or profile['operation'] in ('multi','multi-measure','multi-load'))
+    measured=profile['operation'] in ('multi-measure','roles-measure','roles-long-measure')
     check_reader=not v41 and build['sha256'] in (QSA_WHEEL,CONTRACT_WHEEL)
     pin,model,site=V41 if v41 else Q4
     require(begin['image']==pin and begin['model']==model and begin['devices_used'] is True and
@@ -79,12 +146,28 @@ def plan(discovery,begin,build,profile):
                 and r['eager'] and r['measure'] is measured and r['hardware']=='Ascend910B4'
                 and r['capacity']==(1 if v41 and not multi else 8) and r['async_scheduling']==(not v41)
                 and r['prefix']==(not v41) and hex_id(r['boot'],32),'UNREVIEWED_GROUP')
+        if text:
+            runtime=r['runtime']
+            limit=2048 if v41 and not long_case else 8192
+            require(runtime['max_model_len']==runtime['max_batched_tokens']==limit and
+                    runtime['runner']==('v1' if v41 else 'v2') and
+                    runtime['model_role']==('index_query' if v41 else 'qkv'),'TEXT_RUNTIME')
     boots={str(r['rank']):r['boot'] for r in rows}
-    require(set(discovery['sites'])==REVIEWED,'UNREVIEWED_CONTRACT')
+    require(set(discovery['sites'])==catalogue(build),'UNREVIEWED_CONTRACT')
     targets={}
     for name,s in discovery['sites'].items():
         group=s['discovery']
         require(set(group)==set(boots) and 'reason' in s,'MISSING_DISCOVERY')
+        if text:
+            require(all('permit' not in f and f.get('reason') for f in group.values()),'PREMATURE_PERMIT')
+            if name not in scope:
+                continue
+            if any(f['reason']!='ValueError SERVICE_READ_ONLY' for f in group.values()):
+                # An unavailable role cannot grant itself or disqualify any independent role.
+                continue
+            text_check(name,group,v41)
+            targets[name]={k:f['witness'] for k,f in group.items()}
+            continue
         if name==SHARED and v41 and not multi:
             require(all('SERVICE_SINGLE_SEQUENCE' in f['reason'] for f in group.values()),'EXPECTED_LIMIT')
             continue
@@ -106,7 +189,10 @@ def plan(discovery,begin,build,profile):
                     type(first['hot']) is bool and type(first['shared_eligible']) is bool, 'QSA_SCOPE')
         if name in scope:
             targets[name]={k:f['witness'] for k,f in group.items()}
-    require(set(targets)==scope,'INCOMPLETE_REVIEWED_SCOPE')
+    if text:
+        require(targets and set(targets)<=scope,'NO_ELIGIBLE_TEXT_SITE')
+    else:
+        require(set(targets)==scope,'INCOMPLETE_REVIEWED_SCOPE')
     return dict(boots=boots,targets=targets,scope='isolated-development',expires=int(time.time())+3500)
 
 
@@ -131,7 +217,7 @@ def authorize(trial,session,check_session,software_sha):
     read=lambda p:json.loads(Path(p).read_bytes())
     build=read('/trial/build.json')
     require(digest((Path('/trial')/build['wheel']).read_bytes())==build['sha256']
-            and build['sha256'] in (WHEEL,QSA_WHEEL,CONTRACT_WHEEL),'WHEEL')
+            and build['sha256'] in (WHEEL,QSA_WHEEL,CONTRACT_WHEEL,ROLE_WHEEL),'WHEEL')
     discovery=trial.command('read-only','list fault')
     require(check_session(discovery)==session and
             all(x['software']['sha256']==software_sha for x in discovery['identity']),'WORKER_IDENTITY')

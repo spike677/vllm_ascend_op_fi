@@ -6,7 +6,7 @@ from q4_preflight19 import check, read, sha
 from service_audit20 import validate_archive
 from service_review20 import read_archive, OUTPUT
 from source_review21 import group_identity, validate_routes
-from service_trial21 import WHEEL, QSA_WHEEL, CONTRACT_WHEEL, QSA_TARGET, plan
+from service_trial21 import WHEEL, QSA_WHEEL, CONTRACT_WHEEL, QSA_TARGET, plan, ROLE_WHEEL, TEXT_OPS
 
 
 def same_session(facts, reference):
@@ -71,7 +71,8 @@ def revoked_binding(permit, opened, marker, closed, idle, ranks, *, reader=False
 
 def replay(rev, model, *, reader=False, artifact=None):
     artifact=artifact or (QSA_WHEEL if reader else WHEEL)
-    check(artifact in (WHEEL, QSA_WHEEL, CONTRACT_WHEEL) and reader==(artifact==QSA_WHEEL),
+    text=artifact==ROLE_WHEEL
+    check(artifact in (WHEEL, QSA_WHEEL, CONTRACT_WHEEL, ROLE_WHEEL) and reader==(artifact==QSA_WHEEL),
           'UNREVIEWED_BUILD_SCOPE')
     folder=Path('.codex-tmp/dcat-blue-1215-service-'+rev)
     doc=read(OUTPUT/(rev+'-review.json'))
@@ -96,11 +97,15 @@ def replay(rev, model, *, reader=False, artifact=None):
     discovery,enabled,grant=[get(k) for k in ('read-only','initial','scoped-trial')]
     profile=read(folder/'in/profile.json')
     multi=model=='v41' and all(x['capacity']==8 for x in doc['profiles'])
-    measure=multi and doc['listener']['measure']
+    measure=(multi or text) and doc['listener']['measure']
     operation=('multi-measure' if measure else 'multi') if multi else ('admission-load' if load else 'admission')
     if multi and load:
         check(not measure,'LOAD_MEASUREMENT')
         operation='multi-load'
+    if text:
+        operation=profile['operation']
+        check(operation in TEXT_OPS and not load and operation.endswith('-measure')==measure,
+              'ROLE_OPERATION')
     manifest=json.loads(data['in/inputs.json'])
     check(all(sha((folder/'in'/k).read_bytes())==h for k,h in manifest.items()),'INPUTS')
     parsed=json.loads(data['check/precheck.json'])['parsed']
@@ -108,8 +113,9 @@ def replay(rev, model, *, reader=False, artifact=None):
               and r['runtime']['model_role']==parsed['role']
               and r['runtime']['architectures']==parsed['architectures'] for r in enabled['identity']),
           'PRECHECK_VS_RUNTIME')
-    check(not any('fault_injection/b3/service_position_ops.py' in x['loaded'] for x in doc['workers']),
-          'UNREVIEWED_MODULE')
+    if not text:
+        check(not any('fault_injection/b3/service_position_ops.py' in x['loaded'] for x in doc['workers']),
+              'UNREVIEWED_MODULE')
     identity_fields=dict(service=enabled['service'],workers=enabled['identity'],arguments=get('identity')['entry'][2:],
                          build=hashes['in/build.json'],profile=manifest['profile.json'])
     check(sha(json.dumps(identity_fields,sort_keys=True).encode())==grant['id'],'DEPLOYMENT_HASH')
@@ -123,6 +129,9 @@ def replay(rev, model, *, reader=False, artifact=None):
     for label in labels:
         check(get(label+'-command')=={'argv':['dcat','list fault'],'exit':0},'TRIAL_LIST')
     fingerprint=check_scope(discovery,enabled,get(labels[-1]),grant,expected)
+    if text:
+        from role_review24 import validate_roles
+        return validate_roles(doc,identity,grant,expected,parsed,profile,data,hashes,get,keys=labels)
     if not load:
         revoked_binding(fingerprint,*(get(root+k) for k in
                         ('open','revoked-before-clean','close','idle')),identity['ranks'],reader=reader)

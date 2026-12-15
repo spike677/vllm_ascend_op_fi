@@ -17,6 +17,13 @@ def step(name, payload):
 
 
 def revoke_target():
+    if trial.ROLES:
+        chosen=json.loads((EVIDENCE/'scoped-trial.json').read_bytes())['targets']
+        from dcatpfi_tools.b3_public_names import PUBLIC
+        # The final eligible target tests cleanup after removing the actual trial permit.
+        order=['norm.output_gain','norm.variance_over','norm.variance_under',
+               'rope.position_row_swap','rope.position_clip']
+        return [k for k in order if PUBLIC[k]['internal_name'] in chosen][-1]
     from service_trial21 import QSA_WHEEL
     build=json.loads(Path('/trial/build.json').read_bytes())
     return 'projection.input_buffer_swap' if build['sha256']==QSA_WHEEL else 'weight.requant_bias'
@@ -39,6 +46,9 @@ def run(public, route, selected, deployment, phase):
             waves += [SAMPLE['prompt']]
     elif public == B8:
         waves = [SAMPLE['prompt'], SAMPLE['prompt']]
+    if trial.ROLES and spec.mode=='position_clip':
+        from service_trial21 import text_waves
+        waves=text_waves()
     label = dict(public=public, deployment=deployment, folder=trial.OUT.relative_to(EVIDENCE).as_posix())
     step('idle',label)
     before = command('show','show '+public)
@@ -77,6 +87,8 @@ def run(public, route, selected, deployment, phase):
     idle(end,deployment)
     check_clean(closed,end,spec.persistent)
     ranks = {x['rank'] for x in end['identity']}
+    expected=(describe(internal, 'v41' if V41 else 'q4',selected[internal]['site'])
+              if hasattr(spec,'role') else describe(internal))
     facts=[]
     for rank in sorted(ranks):
         prior = dict(hits=0,attempts=0,consumed=0)
@@ -85,8 +97,11 @@ def run(public, route, selected, deployment, phase):
         for batch, view in zip(waves,views):
             item, = [r['value'] for r in view['ranks'] if r['rank']==rank]
             rpt=item['report']
-            check(item['recipe']==describe(internal) and not rpt['first_failure'] and
+            check(item['recipe']==expected and not rpt['first_failure'] and
                   not rpt['missing'] and not rpt['rejected'] and not rpt['attempts']['failed'],'CONSUMER_ERROR')
+            if trial.ROLES:
+                check(rpt['reader']==expected['consumer'] and rpt['role']==expected['role']
+                      and not rpt.get('fused_steps'), 'TEXT_DISPATCH')
             counts=rpt['attempts']
             check(counts['consumed']==counts['attempts']>prior['attempts'], 'CONTINUOUS_CONSUMPTION')
             if spec.persistent:
@@ -97,7 +112,12 @@ def run(public, route, selected, deployment, phase):
                                  hits=counts['hits']-prior['hits'],membership=rpt['membership_sha256'],
                                  batches=delta,actual_multiple=multi))
             prior,batches=counts,rpt['batches']
-        check(bool(rpt['examples'])==trial.MEASURE and not item['trace'] and
+        if trial.ROLES and trial.MEASURE and not V41:
+            trace=item['trace']
+            check(trace and trace['calls'] and not trace['dropped'] and not trace['failed'],'TEXT_LOGITS')
+        else:
+            check(not item['trace'],'UNEXPECTED_TRACE')
+        check(bool(rpt['examples'])==trial.MEASURE and
               all(r['plugin'] and r['measure']==trial.MEASURE for r in end['identity']), 'MEASUREMENT_MODE')
         facts.append(dict(rank=rank,waves=per_rank))
     for i in range(len(waves)):
@@ -133,6 +153,10 @@ def main():
     priority=['quant.scale_overestimate','weight.scale_corruption','quant.scale_transfer_corruption',
               'quant.rounding_bias','quant.batch_scale_crowding']
     order=list(dict.fromkeys(([B8] if trial.MULTI else [])+priority+list(routes)))
+    if trial.ROLES:
+        first=['norm.output_gain','norm.variance_over','norm.variance_under',
+               'rope.position_row_swap','rope.position_clip']
+        order=list(dict.fromkeys(first+order))
     if trial.SCOPED:
         last=revoke_target()
         order.remove(last)
@@ -142,10 +166,11 @@ def main():
         internal=PUBLIC[public]['internal_name']
         site=listing['sites'][internal]
         if 'reason' in site:
-            results[public]=dict(state='not_applicable',reason=site['reason'])
+            results[public]=dict(state='outside_trial_or_blocked' if trial.ROLES else 'not_applicable',
+                                 reason=site['reason'])
             continue
         phases=['dcat'] if trial.MEASURE else ['dcat','cfe']
-        if public=='quant.scale_overestimate' and not trial.MEASURE:
+        if (public=='quant.scale_overestimate' or trial.ROLES and public=='norm.output_gain') and not trial.MEASURE:
             phases.append('reopen')
         for phase in phases:
             label=CONTRACTS[internal].mode+'-'+phase
@@ -167,10 +192,17 @@ def main():
     trial.OUT=parent
     idle(status(),deployment)
     if trial.SCOPED:
-        from service_trial21 import PERMIT,REVIEWED,SHARED
+        from service_trial21 import PERMIT,catalogue,SHARED
         check(not PERMIT.exists(),'REVOKE_MISSING')
         after=command('after-revoke','list fault')
-        check(receipt_id(after)==deployment and set(after['sites'])==REVIEWED and
+        build=json.loads(Path('/trial/build.json').read_bytes())
+        if trial.ROLES:
+            initial=json.loads((EVIDENCE/'read-only.json').read_bytes())
+            check(receipt_id(after)==deployment and after['sites']==initial['sites']
+                  and all('permit' not in s and 'reason' in s for s in after['sites'].values()),
+                  'TEXT_ORIGINAL_DISCOVERY')
+        else:
+            check(receipt_id(after)==deployment and set(after['sites'])==catalogue(build) and
               all(all(('SERVICE_SINGLE_SEQUENCE' if V41 and not trial.MULTI and name==SHARED else 'SERVICE_READ_ONLY')
                       in fact.get('reason','') for fact in item['discovery'].values())
                   for name,item in after['sites'].items()),'DEFAULT_READ_ONLY')
