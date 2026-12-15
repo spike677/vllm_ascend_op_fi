@@ -50,7 +50,7 @@ python3 -B start_q4.py launch "$OUT" "$KIT" "$MODEL" "$PROFILE" "$NAME" "${CARDS
 python3 -B start_q4.py run "$OUT" "$KIT" --discover
 ```
 
-发现只列候选，不执行试注入。启动检查、设备、并行组、镜像或绑定存疑时，先回传发现事实。保持原服务的融合配置。后续每组关闭后再启动下一组，依次将 `PROFILE` 改为 `qbatch-r2`、`qvision-r1`、`qhccl-r1`。
+Qwen4 的 `--discover` 只列身份和 `inventory18` 候选，未逐行调用 `field_binding18`，没有观测调用或执行试注入。V4.1 r4 的 `rows --discover` 依赖会写入的 `tools`，仅授权发现时请遵守[只读边界](../field18/README.md#仅授权发现时)。启动检查、设备、并行组、镜像或绑定存疑时，先回传发现事实。保持原服务的融合配置。后续每组关闭后再启动下一组，依次将 `PROFILE` 改为 `qbatch-r2`、`qvision-r1`、`qhccl-r1`。
 
 ### 2. 分开检查实际路径
 

@@ -227,7 +227,7 @@ def build(m,k):
 def render(doc):
     lines=[]
     for name,d in doc.items():
-        title={'q4':'Qwen4 开发镜像，A2 与 A3 分别核实','v41':'V4.1 官方 0.32rc1 A3','v4':'V4 官方 0.30 A3'}[name]
+        title={'q4':'Qwen4 开发镜像，A2 基准','v41':'V4.1 官方 0.32rc1 A3','v4':'V4 官方 0.30 A3'}[name]
         rows=d['rows']
         lines+=['## '+title,'','镜像 `'+d['image']+'`。共 41 行，'+str(sum(bool(t['profile']) for t in rows.values()))+' 行提供验证入口。见[安装及签名原件]('+d['gate']+')。','']
         hw=d['hardware']['targets']
@@ -238,7 +238,7 @@ def render(doc):
             entry=(x['profile']+('，暂定' if x['provisional'] else '')) if x['profile'] else '仅发现'
             loc=next((r for r in x['references'] if r['token']),None)
             ref=(' `'+Path(loc['file']).name+'#L'+str(loc['lines'][0])+'`') if loc else '，未见直接调用证据'
-            diff='同名镜像待核实' if name=='q4' else ('差异文件 '+str(len(x['source_differences'])) if x['source_differences'] else '已核文件同字节')
+            diff='以 A2 为准，现场需核对' if name=='q4' else ('差异文件 '+str(len(x['source_differences'])) if x['source_differences'] else '已核文件同字节')
             lines.append('|'+str(i)+'|'+entry+'|'+x['object']+ref+'|'+(x['reader'] if x['profile'] else x['why_closed']).replace('|','/')+'|'+diff+'。'+x['dispatch']+'|')
         lines.append('')
     return lines
@@ -246,9 +246,9 @@ def render(doc):
 def main(keys):
     result={m:build(m,h) for m,h in keys.items()}
     dest=O/'review18'
-    lines=['# 目标环境逐行核对','',
+    lines=['# 目标环境逐行核对','','**12 月 15 日更正**　下方 Qwen4 记录来自 A2 镜像。A3 专用镜像及分行执行限制见[独立核对单](../review19/README.md)。','',
         '每项比对镜像源码、注册入口与安装内容。表中行号是源码定位线索，只有 Worker 实际命中才能证明执行。硬件能力标志只表示可能的分派，不表示必然使用。','',
-        '[完整记录](targets.json) 给出逐行适配器 SHA、依赖差异、Python 方法和相关算子签名、消费者及清理路径。镜像内只执行安装、导入、清单和动态库符号检查，未调用 A3 通信或推理。Qwen4 以开发镜像为唯一基准，不外推到两款标准镜像。','',
+        '[完整记录](targets.json) 给出逐行适配器 SHA、依赖差异、Python 方法和相关算子签名、消费者及清理路径。镜像内只执行安装、导入、清单和动态库符号检查，未调用 A3 通信或推理。Qwen4 本页只对应 A2 构建。','',
         'MoE 逐组核对实际 EP 成员和分发方法。缓存先核对页归属、布局、生命周期和共享关系。跨硬件的新增融合路径先做零写入观察。已知接口消失时保留候选和错误，无安全恢复手段就停止该行。','']
     (dest/'targets.json').write_bytes(pack(result))
     (dest/'targets.md').write_bytes(('\n'.join(lines+render(result)).rstrip()+'\n').encode())

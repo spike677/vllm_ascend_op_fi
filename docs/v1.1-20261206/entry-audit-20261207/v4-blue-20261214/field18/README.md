@@ -1,5 +1,11 @@
 # 黄区开发验证 · Qwen4 与 DeepSeek V4.1
 
+## 仅授权发现时
+
+- Qwen4 r1 的 `run --discover` 只调用身份与 `inventory18`。清单中有同名对象，不代表已执行 `field_binding18`、实际触发、试写、消费或恢复。普通 `run --row` 在发现后可以写入。
+- V4.1 r4 的 `rows --discover` 仍依赖 `tools/PASS`。`tools` 会在两个独立用例中真实注入 logits 和 TP，仅授权只读时不要执行 `tools` 或任何 `rows`。只核安装运行 `offline`，另获基线推理授权才运行 `plain`。
+- 上述两包用于专用开发配置。原服务的图执行、调度、容量、并行、缓存、推测解码、LoRA 和现有预加载库保持原样。优先在同配置隔离副本做只读发现，无法证明适配的行单列。不可用降低容量或关闭优化后的结果代替原配置验收。
+
 ## Qwen4 镜像勘误（12 月 15 日）
 
 Qwen4 A2 与 A3 使用同一验证包、不同参考镜像。请先按[硬件与现场身份核对单](../review19/README.md)记录实际引用、ID、架构与部署。A3 专用镜像无设备预检中。第 14、26、28、40 行在 QSA 快速路径下有明确拒绝条件，A3 先做发现，勿直接运行整组。标签中的旧说明以本次勘误为准。
@@ -95,7 +101,13 @@ IMAGE=quay.io/ascend/vllm-ascend:v0.32.0rc1-a3
 RUN=$(date +%Y%m%d%H%M%S)
 OUT="$PWD/v41-a3-$RUN"
 NAME="dcat-v41-a3-$RUN"
-for STAGE in offline plain tools rows
+python3 -B start_v41.py offline "$KIT" "$MODEL" "$OUT" "$NAME" --image "$IMAGE" --start
+```
+
+**以下命令包含实际注入。** 仅在获准执行专用实例验证时继续。已完成的阶段不要重复运行。若只获基线推理授权，可单独运行 `plain`，到此为止。
+
+```bash
+for STAGE in plain tools rows
 do
   python3 -B start_v41.py "$STAGE" "$KIT" "$MODEL" "$OUT" "$NAME" --image "$IMAGE" --start
 done
@@ -110,7 +122,7 @@ python3 -B return18.py v41 "$KIT" "$OUT/series" "$OUT.txt"
 |rows|重新加载，普查、选点、逐行执行、恢复和审计|逐行 `ROW`、`DISCOVERY` 或独立拒绝记录，末尾 `EVIDENCE_SHA256` 和 `FINISHED`|
 |导出|核对包和原件摘要，输出单份文字|`FACTS`、已记录的行和文件 SHA256|
 
-只做 41 行普查可在 `rows` 命令加 `--session scan --discover`，前置 `tools` 本身包含两项控制测试。如果只想核对安装，不执行写入，最多运行至 `plain`。单行复核在 `rows` 命令加 `--session row26b --row 26`，然后把导出路径改为 `"$OUT/row26b"`。同一证据根目录只允许复用同一套已通过的前置阶段。更换镜像、模型或包请新建目录。每阶段创建新容器，不修改基础镜像。
+仅在已获注入授权且已通过同部署 `tools` 后，才可给 `rows` 添加 `--session scan --discover`。该参数仅禁止本阶段试注入，不会撤销先前的两次写入。单行复核在 `rows` 命令加 `--session row26b --row 26`，然后把导出路径改为 `"$OUT/row26b"`。同一证据根目录只允许复用同一套已通过的前置阶段。更换镜像、模型或包请新建目录。每阶段创建新容器，不修改基础镜像。
 
 ## 现场确认与回传
 
