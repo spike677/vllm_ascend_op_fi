@@ -9,7 +9,7 @@ from review_admission21 import replay
 from service_accept20 import deployed
 from service_audit20 import members
 from service_review20 import read_archive, OUTPUT
-from service_trial21 import QSA_WHEEL, QSA_TARGET, REVIEWED
+from service_trial21 import CONTRACT_WHEEL, QSA_TARGET, REVIEWED
 from source_review21 import validate_routes
 
 NAME='projection.input_buffer_swap'
@@ -36,14 +36,13 @@ def increments(report, prior, wave, dispatch):
 def audit(rev):
     root=Path('.codex-tmp/dcat-blue-1215-service-'+rev)
     doc=read(OUTPUT/(rev+'-review.json'))
-    deployed(doc,QSA_WHEEL)
-    scope=replay(rev,'q4',reader=True)
-    check(set(scope['targets'])=={QSA_TARGET} and scope['revoked_before_input_clean']
-          and validate_routes(doc,scope['group'])=={(NAME,'dcat'),(NAME,'cfe')}
-          and set(doc['closed'])=={x['public'] for x in read(OUTPUT/'q4-dev5.json')['records']}-{NAME},
-          'READER_ONLY')
+    deployed(doc,CONTRACT_WHEEL)
+    scope=replay(rev,'q4',artifact=CONTRACT_WHEEL)
+    seen=validate_routes(doc,scope['group'])
+    check(set(scope['targets'])==REVIEWED and scope['revoked_before_persistent_clean']
+          and {(NAME,'dcat'),(NAME,'cfe')}<=seen and not doc['closed'], 'READER_SCOPE')
     data,hashes,info=read_archive(root)
-    check(info['archive']==doc['archive'] and info['build']==read(OUTPUT/'build-dev6.json'),'READER_ARCHIVE')
+    check(info['archive']==doc['archive'] and info['build']==read(OUTPUT/'build-dev7.json'),'READER_ARCHIVE')
     def get(name):
         return json.loads(data['device/'+name+'.json'])
     group=set(scope['group']['ranks'])
@@ -51,7 +50,7 @@ def audit(rev):
     check(set(active)==REVIEWED,'CATALOGUE')
     selected=active[QSA_TARGET]['discovery']
     launch=root/'in'/info['build']['wheel']
-    check(sha(launch.read_bytes())==QSA_WHEEL,'WHEEL')
+    check(sha(launch.read_bytes())==CONTRACT_WHEEL,'WHEEL')
     with ZipFile(launch) as wh:
         files={k:sha(wh.read(k)) for k in wh.namelist() if k.endswith('.py')}
     reader_path='fault_injection/b3/service_qsa_input.py'
@@ -60,9 +59,12 @@ def audit(rev):
         src=w['software']['loaded']
         check(src.items()<=files.items() and w['software']['sha256']==info['installed']['sha256'],
               'READER_ARTIFACT')
+        check(reader_path in src, 'READER_NOT_LOADED')
         loaded.append(dict(rank=w['rank'],reader_in_boot_inventory=reader_path in src))
     routes=[]
     for step in doc['validated']:
+        if step['public']!=NAME:
+            continue
         check(step['row']==20 and step['passed'] and step['public']==NAME and step['primitive']=='previous'
               and step['consumer']=='npu_quant_matmul' and not step['real_elf'] and not step['measured_native']
               and step['native_serve'] and step['audit'] and step['recovered'],'READER_CYCLE')
@@ -90,6 +92,7 @@ def audit(rev):
             ranks.append(dict(rank=rid,dispatch=dispatch,totals=prior,waves=waves))
         routes.append(dict(mode=step['mode'],ranks=ranks,commands=step['command_and_result_sha256'],
                            off_token_difference=step['off_token_difference'],audit=True))
+    check(sorted(r['mode'] for r in routes)==['cfe','dcat'], 'READER_ROUTES')
     return dict(window=rev,scope=scope,reader_file_sha256=files[reader_path],workers=loaded,
                 routes=routes,site_elf=False,a3_hardware=False,qualification_granted=False)
 

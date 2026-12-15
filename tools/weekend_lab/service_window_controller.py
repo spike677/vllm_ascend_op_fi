@@ -125,7 +125,16 @@ def launch():
             activate(EVIDENCE/'completed.json',dict(plain=True,argv=launcher,qualification_granted=False))
             cause='plain'
             return
-        if trial.OPERATION in ('admission','admission-load'):
+        if trial.MULTI:
+            # Match the clean, three-prompt plain baseline before an isolated trial.
+            from service_trial21 import PERMIT
+            check(not PERMIT.exists() and not PERMIT.is_symlink(), 'PREMATURE_GRANT')
+            first=status()
+            token=receipt_id(first)
+            idle(first,token)
+            trial.infer('before-grant',trial.SAMPLE['prompt'][:3],4)
+            idle(status(),token)
+        if trial.SCOPED:
             cause='admission_setup'
             from service_trial21 import authorize
             before=status()

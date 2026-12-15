@@ -8,28 +8,30 @@
     "vm1",
     "vme1",
     "qread2",
-    "plainq4"
+    "qad7",
+    "vad7",
+    "qald7"
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
   "current_window": {
+    "name": "plainq4",
+    "manual": true,
+    "scope": "Qwen4 无扩展同序 114 条业务对照",
+    "wheel": null,
+    "guard": 1797334304.1668704
+  },
+  "last_window": {
     "name": "qread3",
     "manual": true,
     "scope": "dev1506 首次授权前 114 次同序列干净请求，第 20 行 QSA 主投影及索引读者双入口实证",
     "wheel": "f7bcbe2ed9c78941a661cc0ac6de1d713cf11eee3871faffaa5d952e18369ffb",
-    "guard": 1797333375.6600757
-  },
-  "last_window": {
-    "name": "plainv2",
-    "manual": true,
-    "scope": "V4.1 无插件原生启动和相同输入对照，核对清除后的服务状态",
-    "wheel": null,
-    "guard": 1797333164.9000907,
-    "archive": "a6181505558715bff36d4fb69c070c591d7c785a071e48992bca247000f99881",
+    "guard": 1797333375.6600757,
+    "archive": "407c06270acfd11fa762d97c1a4d5779ded76567300dd88aa5e9e07b0a374be6",
     "release": {
-      "elapsed": 153.48692231904715,
+      "elapsed": 815.8969218209386,
       "exit": 0,
-      "reason": "plain",
+      "reason": "admission_setup:ValueError:UNREVIEWED_SITE:b3.row20.input_buffer_swap:TypeError Readers.__init__() missing 1 required positional argument: 'source'",
       "removed": true
     },
     "guard_ended": true,
@@ -37,7 +39,9 @@
       2,
       5
     ],
-    "injection": false
+    "injection": false,
+    "scope_failure": "Readers.__init__ missing source, both ranks before authorization",
+    "clean_sequence": 114
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -203,6 +207,26 @@
       "injection": true,
       "verified": 17,
       "drift": 0
+    },
+    {
+      "name": "plainv2",
+      "manual": true,
+      "scope": "V4.1 无插件原生启动和相同输入对照，核对清除后的服务状态",
+      "wheel": null,
+      "guard": 1797333164.9000907,
+      "archive": "a6181505558715bff36d4fb69c070c591d7c785a071e48992bca247000f99881",
+      "release": {
+        "elapsed": 153.48692231904715,
+        "exit": 0,
+        "reason": "plain",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": false
     }
   ],
   "preflight_refusals": [
@@ -217,5 +241,17 @@
   ],
   "held_inputs": {
     "qread2": "保留预检与同一 wheel，qread3 加入首轮许可前的只读等节奏对照，避免重复加载。"
+  },
+  "contract_review": {
+    "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+    "source": "2cb15b6a9",
+    "receipt": "dev7-difference.json",
+    "qualification_granted": false,
+    "device_free": {
+      "q2": "4bb358b808fa1f1277beeac906ce65113589c432a86e9aafefaf7d521afa7d67",
+      "q3": "42bc5f44176ce48f5a86950fdfbc16c5585ab31e429c92305c24eb4bcf2e8186",
+      "v2": "0375a6a79a213656d69f5fce752bd536f4704be5c3fea80793126f4e3a76fa2d",
+      "v3": "0375a6a79a213656d69f5fce752bd536f4704be5c3fea80793126f4e3a76fa2d"
+    }
   }
 }

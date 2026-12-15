@@ -40,6 +40,7 @@ OPERATION=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')
 PLAIN=OPERATION in ('plain','multi-plain')
 MULTI=OPERATION in ('multi','multi-measure','multi-plain')
 MEASURE=OPERATION=='multi-measure'
+SCOPED=OPERATION in ('admission','admission-load','multi','multi-measure')
 if MULTI:
     if not V41 or ARGS[ARGS.index('--max-num-seqs')+1]!='1':
         raise ValueError('MICRO_ONLY')
@@ -279,7 +280,7 @@ def launch():
             check(not V41 and all(isinstance(p,str) for p in SAMPLE['prompt']) and len(SAMPLE['prompt'])==8,'LOAD_INPUT')
         import service_window_controller
         parsed_model=None
-        if OPERATION in ('admission','admission-load'):
+        if SCOPED:
             from tp8_preflight21 import parsed_config
             parsed_model=parsed_config(V41)
             import service_trial21 as scoped

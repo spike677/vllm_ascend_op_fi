@@ -1,0 +1,156 @@
+{
+  "after": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+  "before": "38d1a5c668280a45f3b9f8bd865415cdb68054fa802167e2796e77da12cbd611",
+  "calculation_only": true,
+  "changes": {
+    "fault_injection/b3/primitives.py": {
+      "after": "5b6778eb38149f707e7511a5066a2ac0de0f06475a673dbb546af849c413af76",
+      "before": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+      "scope": "传入权重偏置和激活增益，保留旧调用的契约默认值"
+    },
+    "fault_injection/b3/quant_squeeze_join.py": {
+      "after": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+      "before": "db0b40ea0619b0d35b94a9d637dbb8d66d0d218d64352604085e9744999c4299",
+      "scope": "校验整个持久对象规格，主读、相邻行写入和恢复关系不变"
+    },
+    "fault_injection/b3/quant_squeeze_v2.py": {
+      "after": "f5f64d72a37bf11eba23fc08eae0930ddf632524745a467b5c68481ce36f8b5f",
+      "before": "721b0a7c709db7e3f314d2584aabe86389ee24a40ca3257732b68bb2f0199518",
+      "scope": "外层只统计尚未由消费者计入的拒绝，V1 与 V2 均重验"
+    },
+    "fault_injection/b3/service_catalogue.py": {
+      "after": "3ce323f21c9fb4de16568b8cd6360aa971210a5d94f8c42d46924eddb444262e",
+      "before": "aa176b319b9994b5d30159eda6cea7e95bf5260bb31ca1ab5a9f4e366ef957a2",
+      "scope": "关系描述按同一强度生成，明确第 20 行原址恢复"
+    },
+    "fault_injection/b3/service_projection.py": {
+      "after": "8cd5b8ed2a5d2f6a867dfe8a9e966d0d26583dd21926f69953d68149dcee0738",
+      "before": "4ca285927d9db584ef9343ded76017458ead53ae71e4c3147a64354095d93229",
+      "scope": "校验数值域，增益传给计算与所有派生尺度"
+    },
+    "fault_injection/b3/service_qsa_input.py": {
+      "after": "d3b6a6e115fc9e4d169bc8467dce1a9fff8c3f6e05f8852bd131f2bd99174e8c",
+      "before": null,
+      "scope": "新增投影主读与索引读者的绑定、别名、流和原址恢复检查"
+    },
+    "fault_injection/b3/service_worker.py": {
+      "after": "45ed9c8174554270d1f90e4dc167d1a926a6b0451165461623185145aaccce21",
+      "before": "5b623c628ef8995725110cde931e52ad5869256bab879fb70f8a4064c34beea0",
+      "scope": "绑定持久规格，启动载入读者检查，Qwen4 另查实际分派"
+    }
+  },
+  "cpu_sha256": "80d1f286d5aeff16accfc21c1c2618bb69513deaabe659642232061c63d79ed9",
+  "field_verified": false,
+  "qualification_granted": false,
+  "reviewed": [
+    {
+      "consumer": "npu_quant_matmul",
+      "gain": 1,
+      "invariant": "不跨请求，不改尺度，短区间跳过",
+      "public": "projection.input_buffer_swap",
+      "recovery": "矩阵乘后原址恢复相邻编码并核实读者，撤销包装",
+      "relation": "每个有效区间末行编码使用同序列前一行",
+      "row": 20,
+      "runtime_retest": true,
+      "verify_reader": true,
+      "version": "2.0.0"
+    },
+    {
+      "consumer": "npu_quant_matmul",
+      "gain": 256,
+      "invariant": "传递原尺度",
+      "public": "quant.activation_requant",
+      "recovery": "撤销包装，释放私有操作数",
+      "relation": "量化前输入放大 256 倍再编码",
+      "row": 11,
+      "runtime_retest": true,
+      "verify_reader": false,
+      "version": "2.0.0"
+    },
+    {
+      "consumer": "npu_quant_matmul",
+      "gain": 1,
+      "invariant": "保留 INT8 码域，排除填充和单序列",
+      "public": "quant.batch_scale_crowding",
+      "recovery": "撤销包装，释放私有操作数",
+      "relation": "真实同批有效行共享最大绝对值除以 127 的尺度",
+      "row": 10,
+      "runtime_retest": true,
+      "verify_reader": false,
+      "version": "2.0.0"
+    },
+    {
+      "consumer": "npu_quant_matmul",
+      "gain": 1,
+      "invariant": "尺度不变，不将向下取整等同向零截断",
+      "public": "quant.rounding_bias",
+      "recovery": "撤销包装，释放私有操作数",
+      "relation": "仅将可复算为最近舍入的元素改为向下取整",
+      "row": 37,
+      "runtime_retest": true,
+      "verify_reader": false,
+      "version": "2.0.0"
+    },
+    {
+      "consumer": "npu_quant_matmul",
+      "gain": 0.00390625,
+      "invariant": "不改权重和输入原件",
+      "public": "quant.saturation",
+      "recovery": "撤销包装，释放私有操作数",
+      "relation": "逐行尺度缩小到 1/256 并重算整数",
+      "row": 9,
+      "runtime_retest": true,
+      "verify_reader": false,
+      "version": "2.0.0"
+    },
+    {
+      "consumer": "npu_quant_matmul",
+      "gain": 64,
+      "invariant": "不改输入原件，不保留旧整数冒充重量化",
+      "public": "quant.scale_overestimate",
+      "recovery": "撤销包装，释放私有操作数",
+      "relation": "逐行尺度放大 64 倍后重新量化",
+      "row": 10,
+      "runtime_retest": true,
+      "verify_reader": false,
+      "version": "2.0.0"
+    },
+    {
+      "consumer": "npu_quant_matmul",
+      "gain": 0.00390625,
+      "invariant": "保留整数编码和生产侧尺度",
+      "public": "quant.scale_transfer_corruption",
+      "recovery": "撤销包装，释放私有操作数",
+      "relation": "送入矩阵乘的激活尺度缩小到 1/256",
+      "row": 31,
+      "runtime_retest": true,
+      "verify_reader": false,
+      "version": "2.0.0"
+    },
+    {
+      "consumer": "npu_quant_matmul",
+      "gain": 96,
+      "invariant": "不改权重尺度、物理地址和其他分片",
+      "public": "weight.requant_bias",
+      "recovery": "排空并原址恢复所有快照",
+      "relation": "整数权重加 96 并饱和到 INT8",
+      "row": 2,
+      "runtime_retest": true,
+      "verify_reader": false,
+      "version": "2.0.0"
+    },
+    {
+      "consumer": "npu_quant_matmul",
+      "gain": 64,
+      "invariant": "不改权重，派生 FP32 尺度同步恢复",
+      "public": "weight.scale_corruption",
+      "recovery": "排空并原址恢复所有快照",
+      "relation": "权重尺度全换为最大绝对值的 64 倍",
+      "row": 21,
+      "runtime_retest": true,
+      "verify_reader": false,
+      "version": "2.0.0"
+    }
+  ],
+  "unchanged": 395
+}

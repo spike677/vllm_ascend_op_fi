@@ -37,7 +37,7 @@ case "$1" in
   --offline) test -f /model/config.json && test -e /dev/davinci2 && test -e /dev/davinci5 ;;
   *) exit 2 ;;
 esac
-if [[ "$3" == admission || "$3" == admission-load ]]; then export DCAT_SERVICE_TRIAL_FILE=/tmp/dcatpfi/projection-trial.json; fi
+if [[ "$3" == admission || "$3" == admission-load || "$3" == multi || "$3" == multi-measure ]]; then export DCAT_SERVICE_TRIAL_FILE=/tmp/dcatpfi/projection-trial.json; fi
 if [[ "$3" == multi-measure ]]; then export DCAT_SERVICE_MEASURE=isolated; fi
 if [[ "$1" == --imports ]]; then
   if [[ "$3" != plain && "$3" != multi-plain ]]; then python -B /trial/test_service_native20.py; fi

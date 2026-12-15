@@ -63,9 +63,13 @@ def compare(plain,native):
             check(message['role']=='assistant','CHAT_ROLE')
             return message.get('content'),message.get('reasoning')
         chat=response(a)==response(b)
+    multi=y['profiles'][0]['profile']=='v41-tp2-ep2' and y['profiles'][0]['capacity']>1
+    if multi:
+        check(b('before-grant')['ended']<=b('attempt-0/shared_int8-dcat/base')['started'],
+              'IDLE_CONTROL_ORDER')
     return dict(original=x['archive'],enabled=y['archive'],image=x['device']['image'],model=x['model'],
                 original_cli=a('completed')['argv'],added_arguments=EXTRA,stacks='separate fresh containers',
-                warm=check_case('warm-up','warm-up'),idle=check_case('baseline','attempt-0/requant_scale-dcat/base'),
+                warm=check_case('warm-up','warm-up'),idle=check_case('baseline','before-grant' if multi else 'attempt-0/requant_scale-dcat/base'),
                 same_stream_token_ids=left[0]==right[0],same_stream_text=left[1]==right[1],cancelled=True,
                 same_chat=chat,warning_counts=dict(original=wx,enabled=wy),same_warnings=wx==wy,
                 control_absent_before_install=x['release']['removed'],socket_removed=y['release']['removed'],

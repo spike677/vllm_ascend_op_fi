@@ -1,0 +1,121 @@
+{
+  "actual_field_parameters_verified": false,
+  "archive": "42bc5f44176ce48f5a86950fdfbc16c5585ab31e429c92305c24eb4bcf2e8186",
+  "argv": [
+    "serve",
+    "/model",
+    "--tensor-parallel-size",
+    "8",
+    "--enforce-eager",
+    "--quantization",
+    "ascend",
+    "--worker-extension-cls",
+    "fault_injection.b3.service_worker.ServiceExtension",
+    "--middleware",
+    "dcatpfi_tools.service_native.Middleware",
+    "--host",
+    "127.0.0.1",
+    "--served-model-name",
+    "acceptance",
+    "--port",
+    "19729",
+    "--dtype",
+    "bfloat16",
+    "--distributed-executor-backend",
+    "mp",
+    "--enable-prefix-caching",
+    "--async-scheduling",
+    "--enable-prompt-tokens-details",
+    "--max-model-len",
+    "8192",
+    "--max-num-seqs",
+    "8",
+    "--max-num-batched-tokens",
+    "8192",
+    "--seed",
+    "42",
+    "--language-model-only",
+    "--limit-mm-per-prompt",
+    "{\"image\":0,\"video\":0}",
+    "--gpu-memory-utilization",
+    "0.8",
+    "--trust-remote-code"
+  ],
+  "cfe": 9,
+  "devices_used": false,
+  "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+  "loaded_model": false,
+  "measurement": false,
+  "negative_arguments": 3,
+  "operators": {
+    "npu_dynamic_quant": "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)",
+    "npu_quant_matmul": "npu::npu_quant_matmul(Tensor x1, Tensor x2, Tensor scale, *, Tensor? offset=None, Tensor? pertoken_scale=None, Tensor? bias=None, int? output_dtype=None, int? x1_dtype=None, int? x2_dtype=None, int? pertoken_scale_dtype=None, int? scale_dtype=None, int[]? group_sizes=None, Tensor? y_scale=None) -> Tensor"
+  },
+  "parsed": {
+    "architectures": [
+      "Qwen4MoeForConditionalGeneration"
+    ],
+    "outer": "qwen4_exp",
+    "parser": "Qwen4ExpConfig",
+    "role": "qkv",
+    "source": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+    "text": "qwen4_exp_text",
+    "text_parser": "Qwen4ExpTextConfig"
+  },
+  "plugin": true,
+  "probe_sha256": "c74dba0f84ccff8d002e0ec440e0f5e0a69c01d7a3df8c34740f070298eefab8",
+  "profile": "q4-tp8",
+  "qualified": false,
+  "scope": "reference arguments only",
+  "sites": {
+    "b3.row10.batch_scale_crowding": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row10.scale_overestimate": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row11.activation_requant": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row2.weight_requant": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row20.input_buffer_swap": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row21.weight_scale_corruption": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row31.scale_transfer_corruption": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row37.rounding_bias": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row9.quant_saturation": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    }
+  },
+  "software": {
+    "dcatpfi_tools.service_native": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+    "fault_injection.b3.service_profiles": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+    "fault_injection.b3.service_worker": "45ed9c8174554270d1f90e4dc167d1a926a6b0451165461623185145aaccce21"
+  },
+  "trial": false,
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7",
+    "vllm": "0.1.dev1+g65ada0c40.empty",
+    "vllm-ascend": "0.1.dev7495+gcd01a021e"
+  },
+  "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb"
+}

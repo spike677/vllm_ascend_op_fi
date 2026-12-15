@@ -1,0 +1,130 @@
+{
+  "actual_field_parameters_verified": false,
+  "archive": "0375a6a79a213656d69f5fce752bd536f4704be5c3fea80793126f4e3a76fa2d",
+  "argv": [
+    "serve",
+    "/model",
+    "--tensor-parallel-size",
+    "8",
+    "--enforce-eager",
+    "--quantization",
+    "ascend",
+    "--worker-extension-cls",
+    "fault_injection.b3.service_worker.ServiceExtension",
+    "--middleware",
+    "dcatpfi_tools.service_native.Middleware",
+    "--host",
+    "127.0.0.1",
+    "--served-model-name",
+    "dsv41-w4a8-1017",
+    "--port",
+    "8020",
+    "--data-parallel-size",
+    "1",
+    "--data-parallel-size-local",
+    "1",
+    "--enable-expert-parallel",
+    "--no-enable-prefix-caching",
+    "--no-async-scheduling",
+    "--max-model-len",
+    "32768",
+    "--max-num-seqs",
+    "16",
+    "--max-num-batched-tokens",
+    "16384",
+    "--gpu-memory-utilization",
+    "0.9",
+    "--block-size",
+    "128",
+    "--tokenizer-mode",
+    "deepseek_v41",
+    "--reasoning-parser",
+    "deepseek_v41",
+    "--tool-call-parser",
+    "deepseek_v41",
+    "--enable-auto-tool-choice",
+    "--safetensors-load-strategy",
+    "lazy",
+    "--engram-config",
+    "{\"cpu_offload\":true,\"dp_shared_memory\":false}",
+    "--additional-config",
+    "{\"enable_cpu_binding\":true,\"enable_shared_expert_dp\":true}"
+  ],
+  "cfe": 9,
+  "devices_used": false,
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "loaded_model": false,
+  "measurement": false,
+  "negative_arguments": 3,
+  "operators": {
+    "npu_dynamic_quant": "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)",
+    "npu_quant_matmul": "npu::npu_quant_matmul(Tensor x1, Tensor x2, Tensor scale, *, Tensor? offset=None, Tensor? pertoken_scale=None, Tensor? bias=None, int? output_dtype=None, int? x1_dtype=None, int? x2_dtype=None, int? pertoken_scale_dtype=None, int? scale_dtype=None, int[]? group_sizes=None, Tensor? y_scale=None) -> Tensor"
+  },
+  "parsed": {
+    "architectures": [
+      "DeepseekV41ForCausalLM"
+    ],
+    "outer": "deepseek_v41",
+    "parser": "DeepseekV41Config",
+    "role": "index_query",
+    "source": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "text": "deepseek_v41",
+    "text_parser": "DeepseekV41Config"
+  },
+  "plugin": true,
+  "probe_sha256": "c74dba0f84ccff8d002e0ec440e0f5e0a69c01d7a3df8c34740f070298eefab8",
+  "profile": "v41-tp8-ep8",
+  "qualified": false,
+  "scope": "reference arguments only",
+  "sites": {
+    "b3.row10.batch_scale_crowding": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row10.scale_overestimate": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row11.activation_requant": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row2.weight_requant": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row20.input_buffer_swap": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row21.weight_scale_corruption": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row31.scale_transfer_corruption": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row37.rounding_bias": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row9.quant_saturation": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    }
+  },
+  "software": {
+    "dcatpfi_tools.service_native": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+    "fault_injection.b3.service_profiles": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+    "fault_injection.b3.service_worker": "45ed9c8174554270d1f90e4dc167d1a926a6b0451165461623185145aaccce21"
+  },
+  "trial": false,
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7",
+    "vllm": "0.32.0+empty",
+    "vllm-ascend": "0.32.0rc1"
+  },
+  "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb"
+}

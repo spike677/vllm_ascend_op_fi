@@ -15,18 +15,25 @@ from service_trial21 import WHEEL
 
 
 def read_case(tag):
+    record=closed_artifacts(tag)
+    check(record[2]['device']['result']=='FINISHED','RUN')
+    return record
+
+
+def closed_artifacts(tag):
+    """Check immutable artifacts only. The caller verifies which phases actually finished."""
     root=Path('.codex-tmp/dcat-blue-1215-service-'+tag)
     d,h,record=read_archive(root)
     def get(k):
         return json.loads(d['device/'+k+'.json'])
     reviewed=read(OUTPUT/(tag+'-review.json'))
     check(record['archive']==reviewed['archive'] and record['guard_ended']
-          and record['device']['result']=='FINISHED' and get('release')['removed']
+          and get('release')['removed']
           and get('release')['exit']==0 and not record['qualification_granted'],'RUN')
     with tarfile.open(root/'evidence.tar.gz') as tar:
         raw={x.name[7:-4]:json.load(tar.extractfile(x)) for x in tar if x.isfile()
              and x.name.startswith('device/') and x.name.endswith('.raw') and
-             x.name.rsplit('/',1)[-1].startswith(('warm-up.','base.','baseline.','restored.','paired-','array-'))}
+             x.name.rsplit('/',1)[-1].startswith(('warm-up.','base.','baseline.','restored.','paired-','array-','sequence-'))}
     def sample(k):
         doc=get(k)
         answers=sorted(raw[k]['choices'],key=lambda c:c['index'])

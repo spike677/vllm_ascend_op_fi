@@ -74,6 +74,54 @@ class Driver(unittest.TestCase):
         with self.assertRaises(ValueError):
             trial.plan(*args)
 
+    def test_reviewed_contract_build(self):
+        for expert in (False,True):
+            args=records(expert)
+            args[2]['sha256']=trial.CONTRACT_WHEEL
+            if not expert:
+                with self.assertRaisesRegex(ValueError,'QSA_SCOPE'):
+                    trial.plan(*args)
+                rows=args[0]['sites'][trial.QSA_TARGET]['discovery']
+                for row in rows.values():
+                    row['dispatch']=dict(adapter='qsa-input.1',qsa=trial.QSA_PATH,branch='direct_apply',
+                         hot=False,shared_eligible=True,fused=False,
+                         index=trial.Q4[2].rsplit('.',1)[0]+'.indexer.index_qk_proj')
+            targets=trial.REVIEWED-({trial.SHARED} if expert else set())
+            self.assertEqual(set(trial.plan(*args)['targets']),targets)
+            if not expert:
+                rows['1']['dispatch']['fused']=True
+                with self.assertRaisesRegex(ValueError,'QSA_SCOPE'):
+                    trial.plan(*args)
+                rows['1']['dispatch']['fused']=False
+                args[3]['operation']='admission-load'
+                self.assertEqual(set(trial.plan(*args)['targets']),trial.LOAD_TARGETS)
+            args[2]['sha256']='1'*64
+            with self.assertRaisesRegex(ValueError,'NOT_THIS_EXPERIMENT'):
+                trial.plan(*args)
+
+    def test_multi_requires_its_own_profile_and_proof(self):
+        for op in ('multi','multi-measure'):
+            args=records(True)
+            args[3]['operation']=op
+            with self.assertRaisesRegex(ValueError,'NOT_THIS_EXPERIMENT'):
+                trial.plan(*args)
+            args[2]['sha256']=trial.CONTRACT_WHEEL
+            with self.assertRaisesRegex(ValueError,'UNREVIEWED_GROUP'):
+                trial.plan(*args)
+            for r in args[0]['identity']:
+                r.update(capacity=8,measure=op=='multi-measure')
+            with self.assertRaisesRegex(ValueError,'UNREVIEWED_SITE'):
+                trial.plan(*args)
+            for v in args[0]['sites'][trial.SHARED]['discovery'].values():
+                v['reason']='ValueError SERVICE_READ_ONLY'
+            self.assertEqual(set(trial.plan(*args)['targets']),trial.REVIEWED)
+            args[0]['identity'][0]['measure']=op!='multi-measure'
+            with self.assertRaisesRegex(ValueError,'UNREVIEWED_GROUP'):
+                trial.plan(*args)
+            args[3]['model']='q4'
+            with self.assertRaisesRegex(ValueError,'NOT_THIS_EXPERIMENT'):
+                trial.plan(*args)
+
     def test_only_three_load_targets(self):
         for v41 in (True,False):
             args=records(v41)

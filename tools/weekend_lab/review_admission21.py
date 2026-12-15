@@ -6,7 +6,7 @@ from q4_preflight19 import check, read, sha
 from service_audit20 import validate_archive
 from service_review20 import read_archive, OUTPUT
 from source_review21 import group_identity, validate_routes
-from service_trial21 import WHEEL, QSA_WHEEL, QSA_TARGET, plan
+from service_trial21 import WHEEL, QSA_WHEEL, CONTRACT_WHEEL, QSA_TARGET, plan
 
 
 def same_session(facts, reference):
@@ -69,12 +69,15 @@ def revoked_binding(permit, opened, marker, closed, idle, ranks, *, reader=False
                   for r in closed['ranks']),'REVOKE_RECOVERY')
 
 
-def replay(rev, model, *, reader=False):
+def replay(rev, model, *, reader=False, artifact=None):
+    artifact=artifact or (QSA_WHEEL if reader else WHEEL)
+    check(artifact in (WHEEL, QSA_WHEEL, CONTRACT_WHEEL) and reader==(artifact==QSA_WHEEL),
+          'UNREVIEWED_BUILD_SCOPE')
     folder=Path('.codex-tmp/dcat-blue-1215-service-'+rev)
     doc=read(OUTPUT/(rev+'-review.json'))
     data, hashes, info=read_archive(folder)
     check(doc['archive']==info['archive'] and doc['inputs']==info['inputs'] and
-          info['build']['sha256']==(QSA_WHEEL if reader else WHEEL) and info['guard_ended'] and
+          info['build']['sha256']==artifact and info['guard_ended'] and
           info['device']['result']=='FINISHED','TRIAL_ARCHIVE')
     def get(label):
         return json.loads(data['device/'+label+'.json'])
@@ -92,6 +95,9 @@ def replay(rev, model, *, reader=False):
           'TRIAL_REVIEW_DRIFT')
     discovery,enabled,grant=[get(k) for k in ('read-only','initial','scoped-trial')]
     profile=read(folder/'in/profile.json')
+    multi=model=='v41' and all(x['capacity']==8 for x in doc['profiles'])
+    measure=multi and doc['listener']['measure']
+    operation=('multi-measure' if measure else 'multi') if multi else ('admission-load' if load else 'admission')
     manifest=json.loads(data['in/inputs.json'])
     check(all(sha((folder/'in'/k).read_bytes())==h for k,h in manifest.items()),'INPUTS')
     parsed=json.loads(data['check/precheck.json'])['parsed']
@@ -104,12 +110,12 @@ def replay(rev, model, *, reader=False):
     identity_fields=dict(service=enabled['service'],workers=enabled['identity'],arguments=get('identity')['entry'][2:],
                          build=hashes['in/build.json'],profile=manifest['profile.json'])
     check(sha(json.dumps(identity_fields,sort_keys=True).encode())==grant['id'],'DEPLOYMENT_HASH')
-    check(profile['model']==model and profile['operation']==('admission-load' if load else 'admission')
+    check(profile['model']==model and profile['operation']==operation
           and get('identity')['id']==grant['id'] and
           get('identity')['sites']==enabled['sites'],'TRIAL_ID')
     expected=plan(discovery,get('begin'),info['build'],profile)
     last,=[k.split('/')[1] for k in data if k.endswith('/after-revoke.json')]
-    root=last+('/previous-cfe/' if reader else '/weight-cfe/')
+    root=last+('/previous-cfe/' if reader else '/weight-dcat/' if measure else '/weight-cfe/')
     labels=('read-only','initial',last+'/after-revoke')
     for label in labels:
         check(get(label+'-command')=={'argv':['dcat','list fault'],'exit':0},'TRIAL_LIST')
@@ -118,7 +124,8 @@ def replay(rev, model, *, reader=False):
         revoked_binding(fingerprint,*(get(root+k) for k in
                         ('open','revoked-before-clean','close','idle')),identity['ranks'],reader=reader)
         public='projection.input_buffer_swap' if reader else 'weight.requant_bias'
-        check(get(root+'close-command')=={'argv':['dcatpfi-registry','disable',public],'exit':0},
+        argv=['dcat','clean '+public] if measure else ['dcatpfi-registry','disable',public]
+        check(get(root+'close-command')=={'argv':argv,'exit':0},
               'TRIAL_CFE_DISABLE')
     for k in data:
         if k.endswith('/open.json') and k.startswith('device/attempt-'):
