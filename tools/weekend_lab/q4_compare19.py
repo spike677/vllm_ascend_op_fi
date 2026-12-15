@@ -244,6 +244,22 @@ def classify(src_a,src_b,docs,schema_a,schema_b):
                 schemas=sorted(ops),schema_changes=op_changed,onsite=None,qualification_granted=False))
     return rows,guards
 
+def hardware_tables(a,b,raw_a,raw_b,legacy):
+    result={}
+    for zone,receipt,files in [('a2',a,raw_a),('a3',b,raw_b)]:
+        p=read(R/('profile-'+zone+'.json'))
+        check(p['sha256']==files[HARD]['sha256'] and p['image']==receipt['identity']['config_id'],'PROFILE_IDENTITY')
+        check(p['probe_sha256']==digest(D/'q4_profiles19.py'),'PROFILE_PROBE')
+        check(p['explicit_profile_query'] and not p['runtime_dispatch_observed']
+              and not p['devices_used'] and not p['qualification_granted'],'PROFILE_SCOPE')
+        for name in ('A2','A3'):
+            v=p['profiles'][name]
+            check(set(legacy[name]['flags'])<=set(v['capabilities']),'FEATURE_DRIFT')
+            check(any('.'+v['moe']+',' in s for s in legacy[name]['policy']),'MOE_POLICY')
+            check(v['qsa_hotpath']==('QWEN4EXP_QSA_HOTPATH' in v['capabilities']),'HOTPATH')
+        result[zone]=p['profiles']
+    return result
+
 def compare(a2='r1',a3='r1'):
     a,ma,da=receipt('a2',a2)
     b,mb,db=receipt('a3',a3)
@@ -262,10 +278,15 @@ def compare(a2='r1',a3='r1'):
     key=core['hardware']['file']
     check(raw_b[key]['sha256']==core['hardware']['sha256'],'REVIEW_HARDWARE')
     table=core['hardware']['targets']
-    delta=sorted(set(table['A3']['flags'])-set(table['A2']['flags']))
+    verified=hardware_tables(a,b,raw_a,raw_b,table)
+    a2_caps=set(verified['a2']['A2']['capabilities'])
+    a3_caps=set(verified['a3']['A3']['capabilities'])
+    delta=sorted(a3_caps-a2_caps)
     diff=dict(groups=sections,dynamic_libraries=libs,native_linked_same=a['native']['linked']==b['native']['linked'],
               schemas=pairs(sa,sb),schema_names=sorted(sb),no_registration=[k for k in sorted(sb) if not sb[k]],
               device_trial=False,qualification_granted=False,hardware=table,additional_a3_flags=delta,
+              additional_a2_flags=sorted(a2_caps-a3_caps),profiles_agree=verified['a2']==verified['a3'],
+              runtime_dispatch_observed=False,explicit_profiles=verified,
               a3_source=inspect_src(docs),guards=guards,tools_identical=a['identity']['tools']==b['identity']['tools'],
               distributions_same=a['source']['packages']==b['source']['packages'],cann_records_same=a['source']['cann']==b['source']['cann'],
               plugins_match=a['plugins']==b['plugins'],zip_sha256=digest(KIT))
