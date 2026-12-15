@@ -1,10 +1,14 @@
 # 黄区开发验证 · Qwen4 与 DeepSeek V4.1
 
+## Qwen4 镜像勘误（12 月 15 日）
+
+Qwen4 A2 与 A3 使用同一验证包、不同参考镜像。请先按[硬件与现场身份核对单](../review19/README.md)记录实际引用、ID、架构与部署。A3 专用镜像的无设备验证待完成。标签内旧说明以本勘误为准，A2 实测只适用于已验证的 A2 范围。
+
 本次提供三个独立的验证环境。每次使用专用实例、一个全新的证据目录。现场可自行选卡、选模型路径和镜像引用。三个结果不能互相替代。黄区完成确认前均无产品资格。
 
 |目标|Git 标签|候选 ZIP|行数|应核对的环境|
 |---|---|---|---:|---|
-|Qwen4 A2 与 A3|`yellow-kit-q4-r1`|[q4-field18-f202cd51719e.zip](q4-field18-f202cd51719e.zip)|28|同一开发镜像的两次独立运行，实际权重|
+|Qwen4 A2 与 A3|`yellow-kit-q4-r1`|[q4-field18-f202cd51719e.zip](q4-field18-f202cd51719e.zip)|28|两款官方构建分别核对，每次使用实际权重|
 |DeepSeek V4.1 A3|`yellow-kit-v41-r4`|[v41-field18-839fe369570b.zip](v41-field18-839fe369570b.zip)|25|官方 0.32rc1 A3，完整 W4A8，TP8/EP8|
 |DeepSeek V4|沿用已有发布|仅供本轮目标镜像离线对照|15|官方 0.30 A3，未调整已发版本|
 
@@ -37,14 +41,19 @@ KIT="$PWD/kit"
 
 ## Qwen4 · 分别执行 A2 和 A3
 
-每个环境按表中顺序运行四个独立 profile。先修改模型路径、设备和环境标识。蓝区参考镜像配置 ID 为 `sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7`。只记录实际镜像，不根据名称或 ID 拒绝。选卡数决定 TP。TP4、TP8 仅做过 CPU 模拟，EP 可用 `--ep` 显式启用。指定不同端口可传 `--port 端口号`。不要同时启动占用同一设备的两个服务。
+每个环境按表中顺序运行四个独立 profile。先修改模型路径、设备和环境标识。蓝区 A2 参考镜像配置 ID 为 `sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7`。只记录实际镜像，不根据名称或 ID 拒绝。选卡数决定 TP。TP4、TP8 仅做过 CPU 模拟，EP 可用 `--ep` 显式启用。指定不同端口可传 `--port 端口号`。不要同时启动占用同一设备的两个服务。
 
 ```bash
 set -eu
 KIT="$PWD/kit"
-ZONE=a2
+ZONE=a2  # A3 改为 a3，现场有其他实际引用时按实填写
 MODEL=/AIdata/JW/Qwen/Qwen4-35B-A3B
-IMAGE=quay.io/ascend/vllm-ascend:qwen4-35b-a3b
+case "$ZONE" in
+  a2) IMAGE=quay.io/ascend/vllm-ascend:qwen4-35b-a3b ;;
+  a3) IMAGE=quay.io/ascend/vllm-ascend:qwen4-35b-a3b-a3 ;;
+  *) exit 2 ;;
+esac
+docker image inspect "$IMAGE" --format '{{.Id}} {{.Architecture}} {{json .RepoDigests}}' > "$ZONE-$(date +%s)-image.txt"
 CARDS=(0 1)
 RUN=$(date +%Y%m%d%H%M%S)
 for PROFILE in text18 qbatch-r2 qvision-r1 qhccl-r1
