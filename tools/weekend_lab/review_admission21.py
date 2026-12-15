@@ -69,6 +69,21 @@ def revoked_binding(permit, opened, marker, closed, idle, ranks, *, reader=False
                   for r in closed['ranks']),'REVOKE_RECOVERY')
 
 
+def runtime_group(identity, run, members, entry):
+    """The earlier projection summary omitted the lengths of the effective V1/V2 deployment."""
+    from q4_compare19 import pack
+    check(entry==run['native_preflight']['launch'] and entry[:2]==['vllm','serve'],'ROLE_COMMAND')
+    check([r['rank'] for r in members]==identity['ranks'] and members and
+          all(r['runtime']==members[0]['runtime'] for r in members),'ROLE_RUNTIME_GROUP')
+    runtime=members[0]['runtime']
+    for arg,field in (('--max-model-len','max_model_len'),('--max-num-batched-tokens','max_batched_tokens'),
+                      ('--max-num-seqs','capacity'),('--tensor-parallel-size','tp_size')):
+        check(entry.count(arg)==1 and entry[entry.index(arg)+1]==str(runtime[field]),'ROLE_CLI_RUNTIME')
+    deployment=dict(identity['deployment'],runtime=runtime,launch=entry)
+    return dict(identity,base_deployment_sha256=identity['deployment_sha256'],
+                deployment=deployment,deployment_sha256=sha(pack(deployment)))
+
+
 def replay(rev, model, *, reader=False, artifact=None):
     artifact=artifact or (QSA_WHEEL if reader else WHEEL)
     text=artifact in ROLE_BUILDS
@@ -129,6 +144,8 @@ def replay(rev, model, *, reader=False, artifact=None):
     for label in labels:
         check(get(label+'-command')=={'argv':['dcat','list fault'],'exit':0},'TRIAL_LIST')
     fingerprint=check_scope(discovery,enabled,get(labels[-1]),grant,expected)
+    if text:
+        identity=runtime_group(identity,doc,enabled['identity'],get('identity')['entry'])
     if text and load:
         from role_review24 import validate_stress
         return validate_stress(doc,identity,grant,expected,parsed,profile,data,hashes,get,keys=labels)

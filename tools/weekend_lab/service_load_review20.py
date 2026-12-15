@@ -66,6 +66,23 @@ def check_role_reader(recipe, report, name, micro):
         check(type(report.get('fused_steps')) is int and report['fused_steps']==0, 'LOAD_QSA_DISPATCH')
 
 
+def terminal_band(closed, prior):
+    """Account for the in-flight generation after the final query, up to detach."""
+    from role_review24 import checked_band
+    check(sorted(r['rank'] for r in closed)==sorted(prior),'SWA_FINAL_GROUP')
+    proof={}
+    for row in closed:
+        rank=row['rank']
+        before=checked_band(prior[rank])
+        after=checked_band(row['final'])
+        check(after['checked']>before['checked'] and
+              after['expired_aliases']>=before['expired_aliases'] and
+              (before['sample'] is None or before['sample']==after['sample']),
+              'SWA_FINAL_SEQUENCE')
+        proof[str(rank)]=after
+    return proof
+
+
 def review_load(read,hashes,info):
     session=read('identity')['id']
     image=info['device']['image']
@@ -166,4 +183,6 @@ def review_load(read,hashes,info):
         summaries.append(dict(public=name,workloads=stats,switches=switches,conditions=conditions,
                               cache=cache,cache_proof=proof,restored=after,duplicate=duplicate.get('code'),audit=True,
                               passed=all(conditions.values())))
+        if role_load and info['build']['sha256']==SWA_WHEEL and any(x['role']=='rotary' for x in prior.values()):
+            summaries[-1]['terminal_band']=terminal_band(closed['ranks'],prior)
     info['representatives']=summaries

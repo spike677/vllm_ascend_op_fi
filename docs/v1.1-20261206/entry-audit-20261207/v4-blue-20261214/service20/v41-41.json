@@ -139,7 +139,7 @@
     "legacy": "criteria and requirement remain historical",
     "references": {
       "active-criteria24.tsv": "642dac850f7c3cd66d8d476ebcdde2698600b5ec1a4e5935d720abce1cf6b5d5",
-      "role-decisions24.tsv": "6aad2f4b393e1c0b0f76b9e5827eb307870ef12b1d12d37043058b8d202d6943"
+      "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf"
     }
   },
   "roles24": [
@@ -152,6 +152,49 @@
           "sha256": "46efe85a2150cf471cabdb28fcaac4d3bde4747f91cfa0e264b54615ccea704f",
           "version": "0.5.0.dev2026121508"
         },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "micro41",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19731",
+          "--tensor-parallel-size",
+          "2",
+          "--enable-expert-parallel",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--load-format",
+          "dummy",
+          "--skip-tokenizer-init",
+          "--quantization",
+          "ascend",
+          "--language-model-only",
+          "--enforce-eager",
+          "--no-enable-prefix-caching",
+          "--no-async-scheduling",
+          "--block-size",
+          "128",
+          "--max-model-len",
+          "2048",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "2048",
+          "--gpu-memory-utilization",
+          "0.64",
+          "--seed",
+          "42",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
         "model": {
           "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
           "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
@@ -192,9 +235,35 @@
             ]
           }
         ],
+        "runtime": {
+          "architectures": [
+            "DeepseekV41ForCausalLM"
+          ],
+          "asynchronous": false,
+          "capacity": 8,
+          "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": true,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 2048,
+          "max_model_len": 2048,
+          "model_role": "index_query",
+          "outer_type": "deepseek_v41",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": false,
+          "runner": "v1",
+          "speculative": false,
+          "text_type": "deepseek_v41",
+          "tp_size": 2
+        },
         "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c"
       },
-      "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+      "deployment": "cf553fa12b5c60b93e293f4ead7af6fc7ab6b47c80ac84e157098d60043cae95",
       "formal": "vt8",
       "measured": "vte8",
       "measurement_archive": "35987bec97cc6157a97e579f1ef20fe501b5efc59c36251370df9dbad54b2e36",
@@ -211,6 +280,49 @@
           "sha256": "46efe85a2150cf471cabdb28fcaac4d3bde4747f91cfa0e264b54615ccea704f",
           "version": "0.5.0.dev2026121508"
         },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "micro41",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19731",
+          "--tensor-parallel-size",
+          "2",
+          "--enable-expert-parallel",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--load-format",
+          "dummy",
+          "--skip-tokenizer-init",
+          "--quantization",
+          "ascend",
+          "--language-model-only",
+          "--enforce-eager",
+          "--no-enable-prefix-caching",
+          "--no-async-scheduling",
+          "--block-size",
+          "128",
+          "--max-model-len",
+          "8192",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "8192",
+          "--gpu-memory-utilization",
+          "0.64",
+          "--seed",
+          "42",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
         "model": {
           "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
           "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
@@ -251,15 +363,297 @@
             ]
           }
         ],
+        "runtime": {
+          "architectures": [
+            "DeepseekV41ForCausalLM"
+          ],
+          "asynchronous": false,
+          "capacity": 8,
+          "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": true,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 8192,
+          "max_model_len": 8192,
+          "model_role": "index_query",
+          "outer_type": "deepseek_v41",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": false,
+          "runner": "v1",
+          "speculative": false,
+          "text_type": "deepseek_v41",
+          "tp_size": 2
+        },
         "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c"
       },
-      "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+      "deployment": "f585f38ae9900525f5711cd0ba0cc53b84abbad0e94781c7353e82df87d008d7",
       "formal": "vl8",
       "measured": "vle8",
       "measurement_archive": "ea5d4b34a4964a0db2036d24cc1841435172d880fc6ea9d0448408621340930c",
       "qualification_granted": false,
       "sha256": "ed279ae51b08aa896ac38120a05d634871d272d88846191c60e1f0f93d894fc0",
       "source": "vl8-join.json"
+    },
+    {
+      "archive": "620c899f11f239d1ce5524e57f1d6d9843f395aee26b06f53d360f142b84f471",
+      "artifact": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a",
+      "configuration": {
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "installation": {
+          "sha256": "bebd6693c812359d8f9dd7b01d867d5c111e8cde127f5bd4e40347ff8b61dc29",
+          "version": "0.5.0.dev2026121509"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "micro41",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19731",
+          "--tensor-parallel-size",
+          "2",
+          "--enable-expert-parallel",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--load-format",
+          "dummy",
+          "--skip-tokenizer-init",
+          "--quantization",
+          "ascend",
+          "--language-model-only",
+          "--enforce-eager",
+          "--no-enable-prefix-caching",
+          "--no-async-scheduling",
+          "--block-size",
+          "128",
+          "--max-model-len",
+          "2048",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "2048",
+          "--gpu-memory-utilization",
+          "0.64",
+          "--seed",
+          "42",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": {
+          "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+          "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+        },
+        "profiles": [
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "DeepseekV41ForCausalLM"
+          ],
+          "asynchronous": false,
+          "capacity": 8,
+          "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": true,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 2048,
+          "max_model_len": 2048,
+          "model_role": "index_query",
+          "outer_type": "deepseek_v41",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": false,
+          "runner": "v1",
+          "speculative": false,
+          "text_type": "deepseek_v41",
+          "tp_size": 2
+        },
+        "wheel": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a"
+      },
+      "deployment": "225b89044bc03ca1a6bf94a6180e71d4addf6d664e866dd2cd8b388838b746e1",
+      "formal": "vt9",
+      "measured": "vte9",
+      "measurement_archive": "ba80bbdedaaa8d5a0b8fea0f4229ce8a0485c9f8252e8cc0b15687be29989805",
+      "qualification_granted": false,
+      "sha256": "368b352bce10f04331e9c46d580dd5bd54a04228f5f022e342b6e02650b9d584",
+      "source": "vt9-join.json"
+    },
+    {
+      "archive": "5f4270a40d8c82e4cacc2c4951e52323284cf7f5d72e1eb0af3f367e7ee000e1",
+      "artifact": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a",
+      "configuration": {
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "installation": {
+          "sha256": "bebd6693c812359d8f9dd7b01d867d5c111e8cde127f5bd4e40347ff8b61dc29",
+          "version": "0.5.0.dev2026121509"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "micro41",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19731",
+          "--tensor-parallel-size",
+          "2",
+          "--enable-expert-parallel",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--load-format",
+          "dummy",
+          "--skip-tokenizer-init",
+          "--quantization",
+          "ascend",
+          "--language-model-only",
+          "--enforce-eager",
+          "--no-enable-prefix-caching",
+          "--no-async-scheduling",
+          "--block-size",
+          "128",
+          "--max-model-len",
+          "8192",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "8192",
+          "--gpu-memory-utilization",
+          "0.64",
+          "--seed",
+          "42",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": {
+          "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+          "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+        },
+        "profiles": [
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "DeepseekV41ForCausalLM"
+          ],
+          "asynchronous": false,
+          "capacity": 8,
+          "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": true,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 8192,
+          "max_model_len": 8192,
+          "model_role": "index_query",
+          "outer_type": "deepseek_v41",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": false,
+          "runner": "v1",
+          "speculative": false,
+          "text_type": "deepseek_v41",
+          "tp_size": 2
+        },
+        "wheel": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a"
+      },
+      "deployment": "f55735930ad1b3548e33a3ac8b24e9ac3648c4a6faf342a4ee40331eb62ed65b",
+      "formal": "vl9",
+      "measured": "vle9",
+      "measurement_archive": "7776fbff710668a69ed4fa97c6dff8fe8354016ebaf842a03aca19118eef35d2",
+      "qualification_granted": false,
+      "sha256": "f4f3a60b7a95bfd4aee72573f33e95b9cd06b1f69c48246c07ae4530da3efc22",
+      "source": "vl9-join.json"
     }
   ],
   "rows": [
@@ -1928,7 +2322,7 @@
             "transfer_physical_slots": false
           },
           "counterexample": "仅有 4098 长度、单次回退、取模回绕或在旋转后改值都不成立。跨窗仅按逻辑计算核对，不复用物理槽。",
-          "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+          "deployment": "f585f38ae9900525f5711cd0ba0cc53b84abbad0e94781c7353e82df87d008d7",
           "field_validated": false,
           "finding": "两 rank 均记录 4095、4096、4097 实际读行 4095、4095、4095，跨两物理页，偏移 127、0、1。值经旋转、scatter、MLA，同批短题低位不变。证明截断关系，未复现原缓存容量不足。",
           "formal": "vl8",
@@ -2020,6 +2414,302 @@
           "row": "6",
           "site": "language_model.model.layers.0.self_attn",
           "source": "vl8-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        },
+        {
+          "adapter": "rotary.1",
+          "comparison": {
+            "comparison": "logical_role_only",
+            "formal_and_measurement_identical": false,
+            "geometry": {
+              "0": {
+                "formal_geometry": [
+                  4524,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_geometry": [
+                  4526,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_page_max": 72,
+                "measured_page_min": 2,
+                "measured_samples": 20
+              },
+              "1": {
+                "formal_geometry": [
+                  4524,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_geometry": [
+                  4526,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_page_max": 72,
+                "measured_page_min": 2,
+                "measured_samples": 20
+              }
+            },
+            "measurement_dispatch": {
+              "0": {
+                "dispatch": {
+                  "consumer": "npu_sparse_flash_mla",
+                  "name": "language_model.model.layers.0.self_attn.v41_attn",
+                  "overlap": true,
+                  "sequence_parallel": false,
+                  "sources": {
+                    "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                    "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                    "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                    "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+                  }
+                },
+                "method": "V41Rotary",
+                "ownership": {
+                  "layout": "replicated_hidden",
+                  "reader_heads": [
+                    0,
+                    32
+                  ],
+                  "width": 5120
+                },
+                "replica": {
+                  "dtype": "torch.bfloat16",
+                  "geometry": [
+                    4526,
+                    128,
+                    1,
+                    512
+                  ],
+                  "tables": [
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    },
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    }
+                  ]
+                },
+                "role": "rotary",
+                "site": "language_model.model.layers.0.self_attn"
+              },
+              "1": {
+                "dispatch": {
+                  "consumer": "npu_sparse_flash_mla",
+                  "name": "language_model.model.layers.0.self_attn.v41_attn",
+                  "overlap": true,
+                  "sequence_parallel": false,
+                  "sources": {
+                    "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                    "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                    "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                    "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+                  }
+                },
+                "method": "V41Rotary",
+                "ownership": {
+                  "layout": "replicated_hidden",
+                  "reader_heads": [
+                    32,
+                    64
+                  ],
+                  "width": 5120
+                },
+                "replica": {
+                  "dtype": "torch.bfloat16",
+                  "geometry": [
+                    4526,
+                    128,
+                    1,
+                    512
+                  ],
+                  "tables": [
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    },
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    }
+                  ]
+                },
+                "role": "rotary",
+                "site": "language_model.model.layers.0.self_attn"
+              }
+            },
+            "review_sha256": "2edd464b4cd74ea976d8cecf80dee05fbec90b2dde50fea186355a85178c3460",
+            "transfer_physical_slots": false
+          },
+          "counterexample": "越界后必须饱和到 4095，不能以整段长度、回绕或回退一行替代。未证实历史缓存容量根因。",
+          "deployment": "f55735930ad1b3548e33a3ac8b24e9ac3648c4a6faf342a4ee40331eb62ed65b",
+          "field_validated": false,
+          "finding": "两个 rank 的连续三点分别位于 71/127、70/0、70/1，各读取旋转行 4095。混批低位 61、62 保持。两次启动池有 4524 和 4526 页，逐步检查各自页表，未跨实例复用槽。",
+          "formal": "vl9",
+          "gain": "4096",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "band": {
+              "0": {
+                "checked": 18,
+                "expired_aliases": 0,
+                "sample": null,
+                "window": 128
+              },
+              "1": {
+                "checked": 18,
+                "expired_aliases": 0,
+                "sample": null,
+                "window": 128
+              }
+            },
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 16,
+                "skips": 2
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 16,
+                "skips": 2
+              }
+            },
+            "off_change": false,
+            "proof": "0d7f32e2e5a6532e55c215f1915199a7ae1e4c5329fc439a6ac341c62e467b89",
+            "query": "f3540663840ff7e407eadab06ba8af258afed0a70c3be36592c8dcc0b5a58a41",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "v41",
+          "public": "rope.position_clip",
+          "qualification_granted": false,
+          "reader": "npu_sparse_flash_mla",
+          "role": "rotary",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "band": {
+                "0": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                },
+                "1": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                }
+              },
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 16,
+                  "skips": 2
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 16,
+                  "skips": 2
+                }
+              },
+              "off_change": false,
+              "proof": "68e2f19be9c691e93789f2e65031eb50f37e4a095977981bf8bf805ae6632009",
+              "query": "15bca6fb6f827b977b7e16f671746a0dcc1e922965ad79e758096eeb8e50af7a",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "band": {
+                "0": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                },
+                "1": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                }
+              },
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 16,
+                  "skips": 2
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 16,
+                  "skips": 2
+                }
+              },
+              "off_change": false,
+              "proof": "3adf22bd28524f0d3851800e87ff5dd9f2b360413a0586d0f740e7c5a370753d",
+              "query": "f03c2fd5c13d97227d04b8dd64027b656d325a7b3c231680edb46e6374bf7625",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "6",
+          "site": "language_model.model.layers.0.self_attn",
+          "source": "vl9-join.json",
           "version": "2.0.0",
           "writes_and_consumption": true
         }
@@ -6341,7 +7031,7 @@
           "adapter": "norm.1",
           "comparison": null,
           "counterexample": "投影准备收到原始对象、只改 padding 或直接修改 logits 时均不成立。",
-          "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+          "deployment": "cf553fa12b5c60b93e293f4ead7af6fc7ab6b47c80ac84e157098d60043cae95",
           "field_validated": false,
           "finding": "第 0 层 input_layernorm 返回后放大有效行，DSA 与投影准备接收同一张量。两 rank 的 64 行样本各改变 322121 个元素。与 30 两方向的操作数摘要不同，后续 Q 的摘要却相同，不认定差异继续传播。未复现历史 api_half 的精度转换。",
           "formal": "vt8",
@@ -9110,7 +9800,7 @@
             "transfer_physical_slots": false
           },
           "counterexample": "查错物理页、跨请求取上一 token 或只错 4096 边界均不能证明读前一逻辑行。",
-          "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+          "deployment": "cf553fa12b5c60b93e293f4ead7af6fc7ab6b47c80ac84e157098d60043cae95",
           "field_validated": false,
           "finding": "第 0 层 SWA 在旋转调用处取前一逻辑行。两 rank 的 64 行样本各有 63 行变化，63 读 62，解码 64 读 63。沿原槽发布并由 MLA 读取。符合错误表行计算定义，未确认历史内核缺陷。正式和测量池容量单列。",
           "formal": "vt8",
@@ -9202,6 +9892,147 @@
           "row": "22",
           "site": "language_model.model.layers.0.self_attn",
           "source": "vt8-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        },
+        {
+          "adapter": "rotary.1",
+          "comparison": null,
+          "counterexample": "连续逻辑行不保证物理相邻，必须核对同一请求、实际窗口和当前页表。常规组未触发并发首错不能证明带载分支。",
+          "deployment": "225b89044bc03ca1a6bf94a6180e71d4addf6d664e866dd2cd8b388838b746e1",
+          "field_validated": false,
+          "finding": "实装第 0 层两个 rank 在有效位置 61、62、63 分别读取 60、61、62。旋转后真实发布到 SWA，实际 MLA 读取。每个入口各 18 步核对因果带，常规组未见过期页号别名。",
+          "formal": "vt9",
+          "gain": "1",
+          "grade": "原机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "band": {
+              "0": {
+                "checked": 18,
+                "expired_aliases": 0,
+                "sample": null,
+                "window": 128
+              },
+              "1": {
+                "checked": 18,
+                "expired_aliases": 0,
+                "sample": null,
+                "window": 128
+              }
+            },
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              }
+            },
+            "off_change": false,
+            "proof": "6a611b69d0b93251c9a816f45ee1918d4bc1e7808b1e01a6ff7889281a52cb7a",
+            "query": "25471210c9471e11dc146247855aeed91465b440a8769be374212e10b2f0f74a",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "v41",
+          "public": "rope.position_row_swap",
+          "qualification_granted": false,
+          "reader": "npu_sparse_flash_mla",
+          "role": "rotary",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "band": {
+                "0": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                },
+                "1": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                }
+              },
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "44df44f7ffed811d80becf061877c476bc54efea7c700303788540085c3ac37c",
+              "query": "9f023d31a3a7de2e7aed7f310bfca500c641f493f780cf6f46be525ff023ee44",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "band": {
+                "0": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                },
+                "1": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                }
+              },
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "b6e4ac3f1ba58f639842ed86e3e69eaa24f7acdf84ffab882e02f84f55cfee3a",
+              "query": "3f0460d888b5487188b274a4eb435c71f5de3fd48c0fbddd0673a47ce44a0ac6",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "22",
+          "site": "language_model.model.layers.0.self_attn",
+          "source": "vt9-join.json",
           "version": "2.0.0",
           "writes_and_consumption": true
         }
@@ -9929,7 +10760,7 @@
           "adapter": "norm.1",
           "comparison": null,
           "counterexample": "直接除以 8、一起缩放 epsilon 或未进入实际投影均不能证明本契约。",
-          "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+          "deployment": "cf553fa12b5c60b93e293f4ead7af6fc7ab6b47c80ac84e157098d60043cae95",
           "field_validated": false,
           "finding": "第 0 层以原输入二阶矩乘 64 重算，保留 1e-20 和原权重，权重偏移为零。两 rank 记录投影读入同一改写对象，未见三个归一化变体间的投影 Q 摘要差异。缺历史训练方差错误根因。",
           "formal": "vt8",
@@ -10028,7 +10859,7 @@
           "adapter": "norm.1",
           "comparison": null,
           "counterexample": "固定输出乘 8 在低范数时与二阶矩重算不同。不可由下游输出相同推断没有写入。",
-          "deployment": "0b4791e0afb7b9c4974d52d7d85154fa34ccf3e58e27df57de1e4f2ff4d3d215",
+          "deployment": "cf553fa12b5c60b93e293f4ead7af6fc7ab6b47c80ac84e157098d60043cae95",
           "field_validated": false,
           "finding": "第 0 层使用 1/64 二阶矩和原 epsilon 1e-20，沿原下游投影消费。放大与缩小两项的操作数 SHA 不同，输出 token 未变。仅验证推理分母偏小。",
           "formal": "vt8",

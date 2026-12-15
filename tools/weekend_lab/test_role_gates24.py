@@ -23,6 +23,24 @@ class Window(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'LOAD_QSA_DISPATCH'):
                     check_role_reader(recipe,report,'test',micro)
 
+    def test_terminal_band_uses_final_inflight_step(self):
+        from service_load_review20 import terminal_band
+        def report(n):
+            return dict(role='rotary',reader='npu_sparse_flash_mla',
+                        attempts=dict(failed=0,attempts=n,consumed=n),first_failure=None,
+                        swa_band=dict(checked=n,expired_aliases=1,window=128,sample=dict(
+                            page=11,block=0,end_exclusive=128,first_read=128,first_query=255,
+                            reader=0,writer=[1,0])))
+        prior={k:report(2) for k in (0,1)}
+        events=[dict(rank=k,final=report(130)) for k in (1,0)]
+        self.assertEqual(terminal_band(events,prior)['0']['checked'],130)
+        for bad in (events[:1],events[:1]*2,[events[0],dict(rank=0,final=report(2))]):
+            with self.assertRaises(ValueError):
+                terminal_band(bad,prior)
+        events[0]['final']['swa_band']['sample']['page']=12
+        with self.assertRaisesRegex(ValueError,'SWA_FINAL_SEQUENCE'):
+            terminal_band(events,prior)
+
     def test_native_mask_witness(self):
         from role_review24 import checked_band
         sample=dict(reader=1,block=0,page=7,writer=[0,1],first_query=255,
@@ -37,6 +55,21 @@ class Window(unittest.TestCase):
                        dict(sample=dict(sample,writer=[1,0]))):
             with self.assertRaisesRegex(ValueError,'SWA_'):
                 checked_band(dict(report,swa_band=dict(proof,**change)))
+
+    def test_effective_deployment(self):
+        from review_admission21 import runtime_group
+        base=dict(deployment_sha256='base',deployment=dict(model='small'),ranks=[0,1])
+        def probe(n,other=None,cli=None):
+            argv=['vllm','serve','/model','--max-model-len',str(cli or n),
+                  '--max-num-batched-tokens',str(n),'--max-num-seqs','8','--tensor-parallel-size','2']
+            members=[dict(rank=i,runtime=dict(max_model_len=k,max_batched_tokens=k,capacity=8,tp_size=2))
+                     for i,k in enumerate([n,other or n])]
+            return runtime_group(base,dict(native_preflight=dict(launch=argv)),members,argv)
+        self.assertNotEqual(probe(2048)['deployment_sha256'],probe(8192)['deployment_sha256'])
+        self.assertEqual(probe(2048)['base_deployment_sha256'],'base')
+        for changes in (dict(other=8192),dict(cli=8192)):
+            with self.assertRaisesRegex(Exception,'ROLE_'):
+                probe(2048,**changes)
 
     def test_log_rank_pairs(self):
         for suffix in ('','_EP{}'):
