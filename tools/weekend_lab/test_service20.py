@@ -67,7 +67,11 @@ class Engine:
         rows = []
         for rank, binding in enumerate(self.workers):
             item = dict(rank=rank, boot=str(rank), ok=True)
-            if stage == 'status':
+            if stage == 'resolve':
+                item['sites'] = {n: (dict(reason='wrong geometry') if rank == 1 and
+                                    n == getattr(self, 'unavailable', None) else dict(site='qkv_proj'))
+                                 for n in data['names']}
+            elif stage == 'status':
                 item.update(binding=binding.key, report=binding.snapshot(), trace=None)
             elif rank == 1 and stage == 'applied' and self.reject:
                 item.update(ok=False, error='RANK_REFUSED')
@@ -78,15 +82,16 @@ class Engine:
                 item.update(**state, **data['stamp'], stage=stage, synchronized=True, active_readers=0,
                             pending_streams=0, pending_outputs=0, async_scheduling=True, local_cache_isolated=True)
             rows.append(item)
-        return rows[:1] if self.missing else rows
+        return rows[:1] if self.missing and stage != 'resolve' else rows
 
 
 class Controls(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.engine = Engine()
         self.control = c = Controller(self.engine, timeout=1)
-        c.boots = ['0', '1']
-        c.identity = [dict(site='qkv_proj'), dict(site='qkv_proj')]
+        c.members = (0, 1)
+        c.boots = {'0': '0', '1': '1'}
+        c.identity = [dict(rank=i, software={'sha256': 'cpu'}) for i in c.members]
         c.prefix = True
 
     async def enable(self):
@@ -113,6 +118,18 @@ class Controls(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(b.audit()['idle_audit'])
         self.assertEqual(self.engine.resets, 4)
         self.assertEqual(self.engine.resumes, 4)
+
+    async def test_lazy_failure_is_local(self):
+        c = self.control
+        self.engine.unavailable = NAME
+        other = 'b3.row10.scale_overestimate'
+        items = (await c.command('list', {}))['ranks'][0]['value']['recipes']
+        self.assertFalse(items[NAME]['supported'])
+        self.assertTrue(items[other]['supported'])
+        self.assertEqual((await self.enable())['exit_code'], 4)
+        self.assertFalse(self.engine.paused or c.gate.quarantined)
+        self.assertEqual((await c.command('enable', dict(name=other, owner=OWNER)))['exit_code'], 0)
+        self.assertEqual((await self.clean())['exit_code'], 0)
 
     async def test_single_refusal_rolls_back(self):
         self.engine.reject = True

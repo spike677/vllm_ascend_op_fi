@@ -13,31 +13,28 @@ from .quant_squeeze_v2 import SqueezeV2, require
 
 def index_projection(model, config, get_format):
     """Resolve from the deployed layer map, never by matching tensor widths alone."""
-    sources = tuple(config.index_source_layer_ids)
-    require(sources and all(type(i) is int and 0 <= i < config.num_hidden_layers for i in sources)
-            and tuple(sorted(set(sources))) == sources, 'D032_INDEX_SOURCES')
-    layer = sources[0]
-    require(layer in config.kv_source_layer_ids and len(config.compress_ratios) > layer
-            and config.compress_ratios[layer] == 2, 'D032_INDEX_RATIO')
-    require((config.q_lora_rank, config.index_n_heads, config.index_head_dim) == (1280, 32, 128),
-            'D032_INDEX_GEOMETRY')
-    suffix = f'layers.{layer}.self_attn.indexer.wq_b'
+    from .service_profiles import V41 as profile
+    layer = profile.index_source(config)
+    heads, width = profile.heads, profile.head_dim
+    require((config.q_lora_rank, config.index_n_heads, config.index_head_dim) ==
+            (profile.hidden, heads, width), 'D032_INDEX_GEOMETRY')
+    suffix = profile.path.format(layer=layer)
     found = [(name, obj) for name, obj in model.named_modules(remove_duplicate=False)
              if name == suffix or name.endswith('.' + suffix)]
     require(len(found) == 1, 'D032_INDEX_COUNT')
     name, obj = found[0]
     parent = model.get_submodule(name.rsplit('.', 1)[0])
     require(model.get_submodule(name) is obj and parent.wq_b is obj
-            and type(parent).__name__ == 'DeepseekV41Indexer'
-            and (parent.n_heads, parent.width) == (32, 128)
+            and type(parent).__name__ == profile.parent
+            and (parent.n_heads, parent.width) == (heads, width)
             and getattr(obj, 'bias', None) is None, 'D032_INDEX_OWNER')
     scheme = getattr(getattr(obj, 'quant_method', None), 'quant_method', None)
-    require(type(scheme).__name__ == 'AscendW8A8DynamicLinearMethod'
+    require(type(scheme).__name__ == profile.method
             and scheme.act_quant_type == torch.int8
             and not getattr(obj, '_fused_preprocess_managed', False), 'D032_INDEX_SCHEME')
     w, s = obj.weight, obj.weight_scale
-    require(w.shape == (1280, 4096) and w.dtype == torch.int8 and get_format(w) == 29
-            and s.shape == (4096,) and s.dtype == torch.bfloat16 and w.device == s.device
+    require(w.shape == (profile.hidden, heads * width) and w.dtype == torch.int8 and get_format(w) == profile.storage_format
+            and s.shape == (heads * width,) and s.dtype == torch.bfloat16 and w.device == s.device
             and torch.isfinite(s).all().item(), 'D032_INDEX_LAYOUT')
     for tensor in (w, s):
         require(not tensor.requires_grad and tensor.is_contiguous() and tensor.storage_offset() == 0

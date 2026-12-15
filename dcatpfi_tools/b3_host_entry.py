@@ -1,7 +1,7 @@
 """Reviewed host entry selection; this does not establish Worker compatibility."""
 import importlib
 
-QWEN4_VLLM_VERSION = '0.1.dev1+g65ada0c40.empty'
+from fault_injection.b3.service_profiles import QWEN4_VLLM_VERSION, V41_VLLM_VERSION
 
 
 def api_components(version=None, import_module=None, *, allow_readonly_032=False, allow_service_032=False):
@@ -20,7 +20,7 @@ def api_components(version=None, import_module=None, *, allow_readonly_032=False
                  api.FlexibleArgumentParser, api.validate_parsed_serve_args)
         protocol = 'vllm.entrypoints.openai.engine.protocol'
     elif (upstream == '0.30.0' or upstream == version_label(QWEN4_VLLM_VERSION)['normalized']
-          or ((allow_readonly_032 or allow_service_032) and upstream == '0.32.0')):
+          or ((allow_readonly_032 or allow_service_032) and upstream == V41_VLLM_VERSION)):
         api = load('vllm.entrypoints.launchers.api_server.entry')
         qwen4 = upstream == version_label(QWEN4_VLLM_VERSION)['normalized']
         cli = load('vllm.entrypoints.common.cli_args' if qwen4

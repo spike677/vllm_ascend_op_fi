@@ -16,7 +16,7 @@ VER='0.1.0.dev1'
 WHEEL=NAME+'-'+VER+'-py3-none-any.whl'
 BASE='__init__ capabilities catalog core coverage delivery_scope environment lifecycle providers'
 B3=('__init__ model_profile primitives quant quant_squeeze quant_squeeze_evidence quant_squeeze_join '
-    'quant_squeeze_v2 readonly_v2_rows stack')
+    'quant_squeeze_v2 readonly_v2_rows stack storage service_projection service_catalogue catalogue')
 MODULES=tuple('fault_injection/'+m+'.py' for m in BASE.split())+tuple('fault_injection/b3/'+m+'.py' for m in B3.split())
 
 

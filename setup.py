@@ -1,0 +1,26 @@
+"""Product source selection. Build modules are copied unchanged by setuptools."""
+from setuptools import find_namespace_packages, setup
+from setuptools.command.build_py import build_py
+
+WITNESS = 'demoncat.runtime.vllm_ascend.worker_extension.qwen38'
+HOST = frozenset("""
+    __init__ b3_cli b3_control b3_display b3_host_entry b3_public_names b3_registry
+    consistency_gate deployment_metadata effect_consistency effect_modalities
+    effect_recovery equivalence frozen_identity hidden_rows measured_registration
+    records release_chain service_baseline service_api service_control service_engine
+    service_transition_evidence service_entry service_install
+""".split())
+
+
+class ProductSources(build_py):
+    def find_package_modules(self, package, package_dir):
+        modules = super().find_package_modules(package, package_dir)
+        allow = {'dcatpfi_tools': HOST, WITNESS: {'__init__', 'physical_storage_witness'}}.get(package)
+        return [m for m in modules if allow is None or m[1] in allow]
+
+
+setup(cmdclass={'build_py': ProductSources}, include_package_data=False,
+      packages=['dcatpfi_tools', WITNESS] + find_namespace_packages(
+          include=['fault_injection', 'fault_injection.*'],
+          exclude=['*.tests', '*.tests.*', '*.__pycache__']),
+      package_dir={WITNESS: 'src/' + WITNESS.replace('.', '/')})

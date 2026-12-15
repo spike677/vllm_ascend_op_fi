@@ -28,10 +28,12 @@ def serve(rank, pipe):
             runner = V1() if ep else V2()
             target = runner.layer if ep else runner.proj
             binding = Binding(runner, target, SqueezeV1 if ep else SqueezeV2, runner.ops)
-            group = list(range(8))
-            row['identity'] = dict(rank=rank, pid=os.getpid(), boot=row['boot'], site='CPU', tp=group,
+            group = [16, 4, 5, 14, 7, 2, 11, 30]
+            row['identity'] = dict(rank=rank, pid=os.getpid(), boot=row['boot'], profile='CPU', tp=group,
                                    software={'sha256': 'cpu'}, capacity=8, prefix=True, eager=True,
-                                   method='v1' if ep else 'v2', async_scheduling=True, ep=group if ep else None)
+                                   method='v1' if ep else 'v2', async_scheduling=True, ep=group[::-1] if ep else None)
+        elif stage == 'resolve':
+            row['sites'] = {n: dict(site='test') for n in payload['names']}
         elif stage == 'step':
             runner.execute_model(Obj(num_scheduled_tokens={'first': 2, 'last': 1}, total_num_scheduled_tokens=3, scheduled_spec_decode_tokens={}))
             row.update(calls=runner.calls)
@@ -56,7 +58,7 @@ class Pool(Engine):
         self.links, self.jobs = [], []
         self.trouble = None
         ctx = multiprocessing.get_context('spawn')
-        for rank in range(8):
+        for rank in (2, 4, 5, 7, 11, 14, 16, 30):
             link, child = ctx.Pipe()
             job = ctx.Process(target=serve, args=(rank, child))
             job.start()

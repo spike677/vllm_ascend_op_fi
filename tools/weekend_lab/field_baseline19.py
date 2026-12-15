@@ -13,11 +13,11 @@ ROOT=D.parents[1]
 DEST=O/'upgrade19'
 COMMIT='28aceeb432e361c96d50d9ad24fb59c8a98f5957'
 RELEASE='c350cca896dd4e070d5e345a496a042c6af728636afcc0ac93fe873a25fda568'
-# Levels are independent of delivery status. Retain unanswered definitions as null.
-DEFS={
- 'q4':{2:{2,3,9,11,13,14,15,20,21,22,30,31,37,38},3:{6,7,10,12,16,17,18,19,26,28,32,40},4:{23,39}},
- 'v41':{2:{2,9,11,13,15,20,21,22,24,31,37},3:{3,6,7,12,14,18,19,26,28,38,40},4:{10,23,30}},
-}
+# Read the signed-off classification together with the exact implementation
+# and per-rank observations. Do not promote labels from the row number.
+LEVELS={'原机理一致':2,'部分机理一致':3,'效果代理':4}
+
+
 Q= {2,9,10,11,20,21,31,37}
 QKV={14,15,26,28,40}
 FKV={14,15,26,28,40,41}
@@ -101,11 +101,53 @@ def constraints(m,i,active):
 def git(*args):
     return sp.check_output(['git','--work-tree=.','-c','core.bare=false',*args],cwd=ROOT)
 
-def fact_level(m,i,a,f):
-    if not a['injection_proven'] or not a['recovery_proven']:return None,None
-    grade=next((k for k,s in DEFS[m].items() if i in s),None)
-    effect=3 if (f and f['token_change']) else 1
-    return grade,effect
+def review_fact(m,a,f,version,zip_sha):
+    import re
+    if not (f and version and version==f.get('version') and a.get('injection_proven') is True
+            and a.get('recovery_proven') is True and f.get('restored_tokens') is True):
+        return None
+    path=O/'review18'/f['source']
+    if path.parent!=O/'review18' or not path.is_file():
+        return None
+    doc=read(path)
+    r=doc['rows'].get(str(a['row']),{})
+    raw=r.get('phases',{}).get('inject',{})
+    calc=a['calculation']
+    counts=raw.get('counts',{})
+    ids=[version,zip_sha,doc.get('archive_sha256'),r.get('evidence_sha256'),r.get('binding_sha256')]
+    if not (doc.get('closed') and doc.get('zip_sha256')==zip_sha
+            and all(re.fullmatch('[0-9a-f]{64}',x or '') for x in ids)
+            and r.get('version')==version and r.get('site')==f['site']
+            and r.get('observed') and r.get('status')=='OBSERVED' and raw.get('idle') is True
+            and (raw.get('restored_tokens') is True or raw.get('health_exact_controls'))
+            and set(counts)=={'0','1'} and calc.get('modified') and calc.get('consumer')
+            and calc.get('timing') and calc.get('requirement')):
+        return None
+    # Zero is legitimate only on a documented non-owning vocabulary shard.
+    if not all(isinstance(v,list) and len(v)==3 and all(type(k) is int and k>=0 for k in v)
+               for v in counts.values()) or not any(min(v)>0 for v in counts.values()):
+        return None
+    for rank,v in counts.items():
+        if min(v)>0:continue
+        witnesses=(calc.get('receipt') or {}).get('ranks',[])
+        if not (v==[0,0,0] and f['site'].endswith('.lm_head') and
+                any(w['rank']==int(rank) and w['site'].removesuffix('.weight')==f['site'] and w['restored'] and
+                    w['reads']==w['writes']==w['changed']==0 for w in witnesses)):
+            return None
+    # Preserve later corrections. A conflict may reduce confidence, never increase it.
+    labels=(a.get('mechanism'),r.get('mechanism_review'))
+    grade=max(LEVELS[x] for x in labels) if all(x in LEVELS for x in labels) else None
+    return dict(model=m,version=version,reference=f['source'],review_sha256=sha(path.read_bytes()),
+                archive=doc['archive_sha256'],evidence=r['evidence_sha256'],binding=r['binding_sha256'],
+                classifications=labels,grade=grade,counts=counts,provisional=r['provisional'],
+                effect=3 if f.get('token_change') else 1)
+
+
+def fact_level(m,i,a,f,version,zip_sha):
+    check(i==a['row'],'FACT_ORDER')
+    fact=review_fact(m,a,f,version,zip_sha)
+    return (fact['grade'],fact['effect']) if fact else (None,None)
+
 
 def model(m,release):
     spec=release['models'][m]
@@ -138,7 +180,7 @@ def model(m,release):
             if v:
                 check(v['version']==spec['versions'][k]==f['version']==inv[k]['version'],'VERSION')
                 check(all(inputs[n]==h for n,h in ref['adapter_hashes'].items()),'RELEASED_ADAPTER')
-            grade,effect=fact_level(m,i,a,f)
+            grade,effect=fact_level(m,i,a,f,v['version'] if v else None,spec['zip_sha256'])
             entry=ref['entry']
             site=inv[k].get('expected',{}).get('site')
             facts_row=a['calculation']

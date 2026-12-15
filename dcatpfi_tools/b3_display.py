@@ -74,6 +74,8 @@ GENERIC_MODES = {
 
 
 def description(definition):
+    if 'semantic_version' in definition:
+        return HANDLERS[definition['handler']][0], definition['relation']
     if definition['handler'] == 'generic':
         _, target, mode = definition['name'].split('.')
         title, effect = GENERIC_MODES[mode]
@@ -89,7 +91,7 @@ def description(definition):
 
 def location(definition, rank_values):
     """Count observed target paths, never infer layer count from a recipe."""
-    label = SCOPES[definition['scope']]
+    label = '量化投影' if 'semantic_version' in definition else SCOPES[definition['scope']]
     paths = [tuple(sorted(t['name'] for t in row.get('targets', []))) for row in rank_values]
     if not paths or not paths[0]:
         return label + '；位置数量未提供'

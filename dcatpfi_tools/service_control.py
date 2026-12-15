@@ -3,7 +3,7 @@ import asyncio
 import secrets
 import time
 
-from fault_injection.b3.catalogue import LIBRARY
+from fault_injection.b3.service_catalogue import describe
 from fault_injection.b3.service_worker import RECIPES, software
 from .b3_control import Ingress, checked
 from .service_engine import boundary, fence
@@ -16,8 +16,7 @@ def check(ok, code):
 
 
 def recipe(name):
-    spec = RECIPES[name]
-    return dict(LIBRARY[name], name=name, mode=spec.mode, gain=spec.gain)
+    return describe(name)
 
 
 def reject(code, **extra):
@@ -27,8 +26,9 @@ def reject(code, **extra):
 class Controller:
     def __init__(self, engine, *, timeout=150):
         self.engine, self.timeout = engine, timeout
-        self.members = tuple(range(engine.vllm_config.parallel_config.tensor_parallel_size))
-        check(len(self.members) in (2, 8), 'SERVICE_TP_UNREVIEWED')
+        self.members = ()
+        self.world = engine.vllm_config.parallel_config.tensor_parallel_size
+        check(self.world in (2, 8), 'SERVICE_TP_UNREVIEWED')
         self.gate = Ingress()
         self.lock = asyncio.Lock()
         self.service = secrets.token_hex(16)
@@ -40,33 +40,58 @@ class Controller:
         if stage != 'identity':
             data['boots'] = self.boots
         replies = await self.engine.collective_rpc('dcat_service', args=(stage, data), timeout=self.timeout)
+        if stage == 'identity':
+            check(isinstance(replies, list) and len(replies) == self.world and
+                  all(r.get('ok') is True for r in replies), 'SERVICE_SETUP:' + repr(replies)[:420])
+            members = tuple(replies[0]['identity']['tp'])
+            check(len(set(members)) == self.world == len(members) and
+                  all(type(r) is int and r >= 0 for r in members), 'SERVICE_TP_GROUP')
+            self.members = members
         checked(replies, self.members)
-        rows = sorted(replies, key=lambda r: r['rank'])
+        by_rank = {r['rank']: r for r in replies}
+        rows = [by_rank[rank] for rank in self.members]
         if stage != 'identity':
-            check([r['boot'] for r in rows] == self.boots, 'SERVICE_BOOT_DRIFT')
+            check({str(r['rank']): r['boot'] for r in rows} == self.boots, 'SERVICE_BOOT_DRIFT')
         return rows
 
     async def start(self):
         receipts = await self.rpc('identity')
-        check(checked(receipts, self.members), 'SERVICE_SETUP:' + repr(receipts)[:420])
         self.identity = [r['identity'] for r in receipts]
-        self.boots = [r['boot'] for r in self.identity]
-        check(len(set(self.boots)) == len(self.members), 'SERVICE_DUPLICATE_WORKER')
+        self.boots = {str(r['rank']): r['boot'] for r in receipts}
+        check(len(set(self.boots.values())) == self.world, 'SERVICE_DUPLICATE_WORKER')
         installed = software()
-        for rank, x in enumerate(self.identity):
-            check(x['rank'] == rank and x['tp'] == list(self.members) and x['eager'] is True
-                  and x['software']['sha256'] == installed['sha256'], 'SERVICE_INSTALLATION')
+        for rank, x in zip(self.members, self.identity):
+            check(x['rank'] == rank and x['boot'] == self.boots[str(rank)] and x['tp'] == list(self.members)
+                  and x['eager'] is True and x['software']['sha256'] == installed['sha256'],
+                  'SERVICE_INSTALLATION')
             if x.get('ep') is not None:
-                check(x['ep'] == list(self.members), 'SERVICE_EP_GROUP')
-            for k in ('capacity', 'prefix', 'async_scheduling', 'site', 'method', 'ep'):
+                check(len(x['ep']) == self.world and set(x['ep']) == set(self.members), 'SERVICE_EP_GROUP')
+            for k in ('capacity', 'prefix', 'async_scheduling', 'profile', 'ep'):
                 check(x[k] == self.identity[0][k], 'SERVICE_PROFILE_DRIFT:' + k)
         self.prefix = self.identity[0]['prefix']
         check(type(self.prefix) is bool, 'SERVICE_PREFIX_UNKNOWN')
 
-    def metadata(self, x, name):
-        return dict(supported=True, recipe=recipe(name), targets=[dict(name=x['site'])],
-                    environment=dict(state='available_unvalidated',
-                                     environment_sha256=x['software']['sha256']))
+    async def resolve(self, names):
+        rows = await self.rpc('resolve', names=names)
+        check(checked(rows, self.members), 'SERVICE_RESOLUTION_FAILED')
+        result = {}
+        for name in names:
+            sites = [row['sites'][name] for row in rows]
+            denied = [(row['rank'], s['reason']) for row, s in zip(rows, sites) if s.get('reason')]
+            if denied:
+                result[name] = dict(reason=repr(denied))
+            elif not sites[0].get('site') or any(s != sites[0] for s in sites):
+                result[name] = dict(reason='SERVICE_SITE_DRIFT')
+            else:
+                result[name] = sites[0]
+        return result
+
+    def metadata(self, x, name, site):
+        supported = 'site' in site
+        return dict(supported=supported, recipe=recipe(name), reason=site.get('reason'),
+                    targets=[dict(name=site['site'])] if supported else [],
+                    environment=dict(state='available_unvalidated' if supported else 'unavailable',
+                                     reason=site.get('reason'), environment_sha256=x['software']['sha256']))
 
     async def inspect(self, action, payload):
         name = payload.get('name')
@@ -76,13 +101,16 @@ class Controller:
         if action == 'status':
             rows = await self.rpc('status')
             check(checked(rows, self.members), 'SERVICE_STATUS_FAILED')
-        for rank, x in enumerate(self.identity):
+            sites = {}
+        else:
+            sites = await self.resolve(list(RECIPES) if action == 'list' else [name])
+        for index, x in enumerate(self.identity):
             if action == 'list':
-                v = dict(recipes={n: self.metadata(x, n) for n in RECIPES})
+                v = dict(recipes={n: self.metadata(x, n, sites[n]) for n in RECIPES})
             elif action == 'inspect':
-                v = self.metadata(x, name)
+                v = self.metadata(x, name, sites[name])
             else:
-                item = rows[rank]
+                item = rows[index]
                 active = self.current
                 expected = list(active['key']) if active else []
                 check(list(item['binding'] or []) == expected, 'SERVICE_STATUS_MISMATCH')
@@ -91,10 +119,10 @@ class Controller:
                 v = dict(owner=active['owner'] if active else None,
                          recipe=recipe(active['name']) if active else {}, report=report, trace=item['trace'],
                          request_count=self.completed, frame_count=report.get('steps', 0),
-                         targets=[dict(name=x['site'], applied=counts.get('hits', 0),
-                                       failed=counts.get('failed', 0)+report.get('rejected', 0))])
-            result.append(dict(rank=rank, ok=True, value=v))
-        return dict(exit_code=0, ranks=result, identity=self.identity, active_key=self.current,
+                         targets=[dict(name=active['site'], applied=counts.get('hits', 0),
+                                       failed=counts.get('failed', 0)+report.get('rejected', 0))] if active else [])
+            result.append(dict(rank=x['rank'], ok=True, value=v))
+        return dict(exit_code=0, ranks=result, identity=self.identity, sites=sites, active_key=self.current,
                     service=self.service, inflight=self.gate.inflight,
                     qualification_granted=False)
 
@@ -118,16 +146,23 @@ class Controller:
                         or len(payload['owner']) != 37):
                     return reject('SERVICE_RECIPE_OR_OWNER')
                 name, owner = payload['name'], payload['owner']
+                try:
+                    selected = (await self.resolve([name]))[name]
+                except Exception as error:
+                    return reject('SERVICE_SELECTION_UNPROVEN', reason=str(error)[:256])
+                if 'site' not in selected:
+                    return reject('SERVICE_ITEM_INAPPLICABLE', reason=selected['reason'])
+                site = selected['site']
                 self.generation += 1
             elif action == 'clean':
                 if not self.current or payload != {'expected': self.current}:
                     return reject('SERVICE_CLEAN_GENERATION_MISMATCH')
-                name, owner = self.current['name'], self.current['owner']
+                name, owner, site = self.current['name'], self.current['owner'], self.current['site']
             else:
                 return reject('SERVICE_COMMAND')
             ctx = Transition(self.service, self.generation, owner, self.members, self.prefix, True,
                              False, 'enable' if enable else 'disable')
-            evidence = dict(started_inflight=self.gate.inflight, stamp=ctx.stamp(), name=name)
+            evidence = dict(started_inflight=self.gate.inflight, stamp=ctx.stamp(), name=name, site=site)
             start = time.monotonic()
             try:
                 reply = await asyncio.wait_for(self.switch(ctx, name, evidence, start), self.timeout)
@@ -152,7 +187,7 @@ class Controller:
                 async def proof(stage, rows):
                     evidence[stage] = await fence(self.engine, self.gate, ctx, token, stage, rows)
                 async def apply(stage):
-                    rows = await self.rpc(stage, stamp=ctx.stamp(), name=name)
+                    rows = await self.rpc(stage, stamp=ctx.stamp(), name=name, site=evidence['site'])
                     if not checked(rows, self.members):
                         evidence['first_refusal'] = rows
                         raise ValueError('SERVICE_' + stage.upper() + '_REFUSED')
@@ -167,11 +202,11 @@ class Controller:
                     # An RPC timeout is ambiguous, and a failed clean is never retried here.
                     if not enable or 'first_refusal' not in evidence:
                         raise
-                    await apply('rolled_back')
+                    await apply('no_write' if 'drained' not in evidence else 'rolled_back')
                     reply = dict(exit_code=4, code=str(error), recovery_proven=True)
                 else:
                     key = [self.service, ctx.owner, ctx.generation, name]
-                    self.current = dict(name=name, owner=ctx.owner, key=key) if enable else None
+                    self.current = dict(name=name, owner=ctx.owner, key=key, site=evidence["site"]) if enable else None
                     self.completed = 0
                     reply = dict(exit_code=0, ranks=result, recovery_proven=not enable,
                                  active_key=self.current)

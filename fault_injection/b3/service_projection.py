@@ -1,0 +1,160 @@
+"""Additional approved QMM operand transforms on the same V1/V2 schedule join."""
+from dataclasses import dataclass
+
+import torch
+
+from .primitives import activation_quant, weight_requant
+from .quant_squeeze import _layout, validate_spans
+from .storage import DenseRegionSnapshot, Snapshot
+
+
+@dataclass(frozen=True)
+class Projection:
+    mode: str
+    gain: float = 1
+
+
+from .service_catalogue import CONTRACTS
+
+PROJECTIONS = {n: Projection(c.mode, c.gain) for n, c in CONTRACTS.items()
+               if c.mode not in ('shared_int8', 'requant_scale')}
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def transform_projection(x, q, scale, spans, spec):
+    _layout(x, q, scale)
+    validate_spans(spans, len(q))
+    mode = spec.mode
+    if mode in ('weight', 'weight_scale'):
+        return q, scale, None
+    nq = q if mode == 'transfer' else q.clone()
+    ns = scale.clone() if mode in ('saturation', 'transfer') else scale
+    eligible = 0
+    for run in spans:
+        part = slice(run.start, run.stop)
+        if mode in ('saturation', 'requant'):
+            code, factor = activation_quant(x[part], scale[part], mode)
+            nq[part] = code
+            if mode == 'saturation':
+                ns[part] = factor
+        elif mode == 'previous':
+            if run.stop - run.start < 2:
+                continue
+            nq[run.stop-1].copy_(q[run.stop-2])
+        elif mode == 'transfer':
+            ns[part] = scale[part]/256
+        elif mode == 'floor_fixed':
+            s = scale[part].float().reshape(-1, 1)
+            require(torch.all(torch.isfinite(s) & (s > 0)).item(), 'QMM_SCALE')
+            raw = x[part].float()/s
+            require(torch.isfinite(raw).all().item(), 'QMM_NONFINITE')
+            nearest = raw.round().clamp(-128, 127).to(q.dtype)
+            floor = raw.floor().clamp(-128, 127).to(q.dtype)
+            nq[part] = torch.where(nearest == q[part], floor, q[part])
+        else:
+            raise ValueError('QMM_UNKNOWN_RECIPE')
+        eligible += 1
+    return nq, ns, None if eligible else 'NO_ADJACENT_TOKEN'
+
+
+def projection_metrics(source, q, scale, nq, ns, spans, spec, persistent):
+    if persistent is not None:
+        return dict(changed=persistent.changed, before=[s.before_sha256 for s in persistent.changes],
+                    during=persistent.sealed, writes=1)
+    def valid(t):
+        return torch.cat([t[r.start:r.stop] for r in spans], dim=0)
+    before, after = valid(q), valid(nq)
+    stats = dict(changed=int((before != after).sum().item()),
+                 changed_scales=int((valid(scale) != valid(ns)).sum().item()),
+                 changed_rows=int((before != after).any(dim=1).sum().item()))
+    if spec.mode in ('saturation', 'requant'):
+        stats.update(saturated=int(((after == -128) | (after == 127)).sum().item()),
+                     saturated_before=int(((before == -128) | (before == 127)).sum().item()))
+    if spec.mode == 'previous':
+        stats['adjacent_pairs'] = sum(r.stop - r.start >= 2 for r in spans)
+    if spec.mode == 'floor_fixed':
+        x = valid(source).float() / valid(scale).float().reshape(-1, 1)
+        stats.update(negative_trunc_difference=int(((x < 0) & (before != after) &
+                     (after.float() != x.trunc().clamp(-128, 127))).sum().item()))
+    return stats
+
+
+class PersistentOperands:
+    """Installed once under the controller's drain. Retain undo until exact release."""
+    def __init__(self, module, mode):
+        self.module = module
+        self.mode = mode
+        self.changes = []
+        self.sealed = []
+        self.restored = []
+        self.changed = []
+
+    def install(self):
+        if self.mode == 'weight':
+            w = self.module.weight
+            snap = Snapshot(w, 1 << 25)
+            require(w.dtype == torch.int8 and snap.size == w.numel()
+                    and w.storage_offset() == 0 and w.is_contiguous(), 'QMM_UNPADDED_NZ')
+            if snap.cpu:
+                require(torch.any(w != weight_requant(w)).item(), 'QMM_NO_CHANGE')
+                self.changes.append(snap)
+                updated = weight_requant(w)
+                self.changed.append(int((w != updated).sum().item()))
+                w.copy_(updated)
+            else:
+                import ctypes
+                witness = snap.witness
+                require(witness.format == 29 and witness.read() == snap.saved, 'QMM_WEIGHT_IDENTITY')
+                raw = torch.frombuffer(bytearray(snap.saved), dtype=torch.int8)
+                updated = weight_requant(raw)
+                require(updated.shape == raw.shape and torch.equal(updated, (raw.int()+96).clamp(-128,127).to(raw))
+                        and torch.any(updated != raw).item(), 'QMM_WEIGHT_TRANSFORM')
+                self.changed.append(int((raw != updated).sum().item()))
+                payload = updated.numpy().tobytes()
+                snap.check()
+                require(witness.read() == snap.saved and len(payload) == snap.size, 'QMM_WEIGHT_BEFORE')
+                self.changes.append(snap)
+                code = witness.copy(snap.storage.data_ptr(), snap.size,
+                                    ctypes.create_string_buffer(payload), snap.size, 1)
+                require(not code, 'QMM_WEIGHT_WRITE')
+                witness.stream.synchronize()
+                require(witness.read() == payload, 'QMM_WEIGHT_BYTES')
+        elif self.mode == 'weight_scale':
+            s = self.module.weight_scale
+            derived = getattr(self.module, 'weight_scale_fp32', None)
+            tensors = [s]
+            if derived is not None:
+                require(derived.dtype == torch.float32 and torch.equal(derived, s.float()), 'QMM_SCALE_FP32')
+                tensors.append(derived)
+            target = (s.float().abs().amax()*64).expand_as(s).to(s).contiguous()
+            require(torch.all(torch.isfinite(target) & (target > 0)).item()
+                    and not torch.equal(target, s), 'QMM_SCALE_REPLACEMENT')
+            snapshots = [DenseRegionSnapshot(t, 1<<20) for t in tensors]
+            for snap in snapshots:
+                self.changes.append(snap)
+                value = target.to(snap.tensor)
+                self.changed.append(int((snap.tensor != value).sum().item()))
+                snap.tensor.copy_(value)
+                require(torch.equal(snap.tensor, value), 'QMM_SCALE_WRITE')
+        else:
+            raise ValueError('QMM_PERSISTENT_MODE')
+        self.sealed = [snap.digest() for snap in self.changes]
+        self.verify()
+
+    def verify(self):
+        require(self.sealed and [s.digest() for s in self.changes] == self.sealed, 'QMM_PERSISTENT_DRIFT')
+        binding = [self.module.weight] if self.mode == 'weight' else [self.module.weight_scale]
+        if len(self.changes) == 2:
+            binding.append(self.module.weight_scale_fp32)
+        require(all(t is snap.tensor for t, snap in zip(binding, self.changes)), 'QMM_OWNER_CHANGED')
+
+    def restore(self):
+        if self.sealed:
+            self.verify()
+        for snap in reversed(self.changes):
+            self.restored.append(snap.restore())
+        self.changes.clear()

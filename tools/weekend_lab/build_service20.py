@@ -31,7 +31,7 @@ def wheel(commit, dest):
         check(samples[0] == samples[1], 'REPRODUCE')
         with zipfile.ZipFile(artifact) as f:
             included = [p for p in f.namelist() if p.endswith('.py')]
-            check(all((base/p).read_bytes() == f.read(p) for p in included), 'SOURCE_DRIFT')
+            check(all((base/('src/'+p if p.startswith('demoncat/') else p)).read_bytes() == f.read(p) for p in included), 'SOURCE_DRIFT')
             check('fault_injection/b3/service_worker.py' in included, 'BINDING')
         name = dest / artifact.name
         name.write_bytes(samples[0])

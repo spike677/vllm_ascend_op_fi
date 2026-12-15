@@ -16,7 +16,8 @@ import zipfile
 
 TESTS = ('test_quant_squeeze19', 'test_squeeze_join19', 'test_squeeze_v1_rows19',
          'test_squeeze_v1_19', 'test_squeeze_v2_19')
-PACKAGES = ('dcatpfi_tools', 'fault_injection', 'engineering_closure', 'native_execution_strategy')
+PACKAGES = ('dcatpfi_tools', 'fault_injection', 'setup.py',
+            'src/demoncat/runtime/vllm_ascend/worker_extension/qwen38')
 NAMES = ('catalogue', 'primitives', 'quant', 'readonly_v2_rows', 'quant_squeeze',
          'quant_squeeze_v1_rows', 'quant_squeeze_join', 'quant_squeeze_evidence',
          'quant_squeeze_v2', 'quant_squeeze_v1')

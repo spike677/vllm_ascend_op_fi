@@ -58,13 +58,15 @@ def attach(api):
 
 def arguments():
     from .b3_host_entry import api_components
-    from .b3_host_entry import QWEN4_VLLM_VERSION
+    from fault_injection.b3.service_profiles import PROFILES, QWEN4_VLLM_VERSION, V41_VLLM_VERSION, V41
     from importlib.metadata import version
     from .frozen_identity import version_label
     profile = os.environ.get('DCAT_SERVICE_PROFILE')
-    v41 = profile in ('v41-tp2-ep2', 'v41-tp8-ep8')
+    if profile not in PROFILES:
+        raise ValueError('SERVICE_PROFILE')
+    v41 = PROFILES[profile].model is V41
     runtime = version_label(version('vllm'))
-    if (v41 and runtime['public'] != '0.32.0') or (not v41 and
+    if (v41 and runtime['public'] != V41_VLLM_VERSION) or (not v41 and
             runtime['normalized'] != version_label(QWEN4_VLLM_VERSION)['normalized']):
         raise ValueError('SERVICE_UNREVIEWED_IMAGE')
     api, setup, parser, flexible, validate, _ = api_components(allow_service_032=v41)
@@ -72,10 +74,9 @@ def arguments():
     args = parser(flexible()).parse_args()
     api.configure_logging_from_args(args)
     validate(args)
-    if (args.host != '127.0.0.1' or not args.enforce_eager or args.tensor_parallel_size not in (2, 8)
+    if (args.host != '127.0.0.1' or not args.enforce_eager or args.tensor_parallel_size != PROFILES[profile].tp
             or getattr(args, 'uds', None) or getattr(args, 'api_server_count', 1) not in (None, 1)
             or args.worker_extension_cls != 'fault_injection.b3.service_worker.ServiceExtension'
-            or profile not in ('q4-tp2', 'q4-tp8', 'v41-tp2-ep2', 'v41-tp8-ep8')
             or os.environ.get('VLLM_SERVER_DEV_MODE')):
         raise ValueError('SERVICE_PRIVATE_EAGER_ONLY')
     return api, args

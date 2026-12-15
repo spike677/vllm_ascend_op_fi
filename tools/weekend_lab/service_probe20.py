@@ -39,7 +39,7 @@ def micro():
     command('show', 'show '+GAIN)
     for r in listed['identity']:
         check(not r['async_scheduling'] and not r['prefix'] and r['capacity'] == 1 and
-              r['site'].endswith('layers.1.self_attn.indexer.wq_b'), 'MICRO_PROFILE')
+              listed['sites']['b3.row10.scale_overestimate']['site'].endswith('layers.1.self_attn.indexer.wq_b'), 'MICRO_PROFILE')
     prompts = [list(range(30,94))]
     normal = infer('base', prompts, 1)
     command('before', 'query')
@@ -86,6 +86,11 @@ def command(label, text, expected=0):
     return item
 
 
+def request_json(path, body):
+    return urllib.request.Request(BASE+path, data=json.dumps(body).encode('utf-8'),
+                                  headers={'Content-Type': 'application/json'}, method='POST')
+
+
 def infer(label, prompts, n=4):
     body = dict(model='acceptance', prompt=prompts, temperature=0, seed=42, max_tokens=n,
                 logprobs=5, return_token_ids=True, ignore_eos=True)
@@ -94,7 +99,7 @@ def infer(label, prompts, n=4):
         body.pop('logprobs')
     t = time.monotonic()
     try:
-        with urllib.request.urlopen(BASE+'/v1/completions', json.dumps(body).encode(), timeout=180) as reply:
+        with urllib.request.urlopen(request_json('/v1/completions', body), timeout=180) as reply:
             raw = reply.read()
     except urllib.error.HTTPError as exc:
         (OUT/(label+'-http.txt')).write_bytes(exc.read())
@@ -113,7 +118,7 @@ def infer(label, prompts, n=4):
 
 
 def status():
-    with urllib.request.urlopen(BASE+'/b3/control', b'{"action":"status","payload":{}}', timeout=45) as r:
+    with urllib.request.urlopen(request_json('/b3/control', dict(action='status', payload={})), timeout=45) as r:
         return json.loads(r.read())
 
 
@@ -220,6 +225,10 @@ def launch():
         from starlette.routing import Match
         for path in ('/b3/control','/v1/completions'):
             scope = dict(type='http', path=path, method='POST', root_path='', app=app)
+            request = request_json(path, dict(model='acceptance'))
+            check(request.get_header('Content-type') == 'application/json' and
+                  request.get_method() == 'POST' and json.loads(request.data)['model'] == 'acceptance',
+                  'REQUEST_JSON')
             check(any(r.matches(scope)[0] == Match.FULL for r in app.routes), 'API_ROUTE:'+path)
         parsed = AsyncEngineArgs.from_cli_args(args)
         check(parsed.model == '/model' and parsed.enforce_eager and parsed.max_num_seqs == (1 if V41 else 8)

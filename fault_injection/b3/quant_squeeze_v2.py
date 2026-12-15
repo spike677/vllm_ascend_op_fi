@@ -12,6 +12,7 @@ import torch
 
 from .quant import same
 from .quant_squeeze import Squeeze
+from .service_projection import Projection
 from .quant_squeeze_join import local_spans, invoke_qmm, SqueezeCounters
 from .readonly_v2_rows import request_rows
 
@@ -29,7 +30,8 @@ def _hash(t):
 class SqueezeV2:
     """One worker, only supported for unsharded and non-speculative token rows."""
     def __init__(self, runner, projection, ops, spec, *, measure=False):
-        require(type(spec) is Squeeze, 'D032_VARIANT')
+        require(type(spec) in (Squeeze, Projection), 'D032_VARIANT')
+        self.persistent = None
         self.runner, self.module, self.ops = runner, projection, ops
         self.spec = spec
         self.measure = measure
@@ -157,7 +159,8 @@ class SqueezeV2:
         sample = self.measure and label not in self.examples
         self.trace.update(repr([(s.sequence,s.start,s.stop) for s in spans]).encode())
         result = invoke_qmm(base,args,kwargs,module=self.module,source=source,
-                     produced=produced,spans=spans,spec=self.spec,stats=self.stats,sample=sample)
+                     produced=produced,spans=spans,spec=self.spec,stats=self.stats,sample=sample,
+                     persistent=self.persistent)
         self.batches[label] += 1
         self.padding += source.shape[0]-valid
         self.completed += grouped
@@ -170,6 +173,8 @@ class SqueezeV2:
 
     def report(self):
         return dict(mode=self.spec.mode,gain=self.spec.gain,steps=self.steps,attempts=dict(self.stats.counts),
+                    persistent_writes=int(bool(self.persistent and self.persistent.sealed)),
+                    persistent_sha256=list(self.persistent.sealed) if self.persistent else [],
                     skipped=dict(self.stats.skipped),first_failure=self.first_failure or self.stats.first_error,
                     missing=self.missing,rejected=self.rejected,readers=self.completed,batches=dict(self.batches),padding=self.padding,
                     membership_sha256=self.trace.hexdigest(),examples=dict(self.examples),pins=len(self.pins),

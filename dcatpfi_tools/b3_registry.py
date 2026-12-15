@@ -14,9 +14,9 @@ from .b3_public_names import PUBLIC,row_filter
 NAMES=frozenset(PUBLIC)
 
 
-def cfe_text():
-    lines=['# B.3 candidate; 45 public library recipes + 20 generic capabilities (67 source entries); no qualification grant','']
-    for name in sorted(NAMES):
+def cfe_text(names=NAMES):
+    lines=['# B.3 validation only, no qualification grant','']
+    for name in sorted(names):
         lines.extend(['['+section(name)+']','mechanism = '+name,
                       '+ = dcatpfi-registry enable #mechanism#',
                       '? = dcatpfi-registry status #mechanism#',
@@ -24,7 +24,7 @@ def cfe_text():
     return '\n'.join(lines)
 
 
-def main(argv=None):
+def main(argv=None, *, names=NAMES):
     p=argparse.ArgumentParser(prog='dcatpfi-registry');commands=p.add_subparsers(dest='action',required=True)
     for action in ('list','show','enable','status','disable'):
         q=commands.add_parser(action)
@@ -38,11 +38,11 @@ def main(argv=None):
     a=p.parse_args(argv)
     if a.action=='export-cfe':
         target=Path(a.output);target.parent.mkdir(parents=True,exist_ok=True)
-        with target.open('x',encoding='utf8',newline='\n') as stream:stream.write(cfe_text())
-        print(json.dumps(dict(path=str(target.resolve()),recipes=len(NAMES),qualification_granted=False)))
+        with target.open('x',encoding='utf8',newline='\n') as stream:stream.write(cfe_text(names))
+        print(json.dumps(dict(path=str(target.resolve()),recipes=len(names),qualification_granted=False)))
         return 0
     name=unsection(a.mechanism) if getattr(a,'mechanism',None) else None
-    if name is not None and name not in NAMES:
+    if name is not None and name not in names:
         print('未知 B.3 机制，请先执行 list');return 4
     verb={'list':'list','show':'show','enable':'inject','status':'query','disable':'clean'}[a.action]
     filters=[]

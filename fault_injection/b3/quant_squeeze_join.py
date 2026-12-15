@@ -3,6 +3,7 @@ from collections import Counter, deque
 import torch
 
 from .quant import same
+from .service_projection import Projection, projection_metrics, transform_projection
 from .quant_squeeze import Squeeze, Span, validate_spans, transform
 
 
@@ -56,14 +57,14 @@ class SqueezeCounters:
         self.history.append(dict(code=code, **facts))
 
 
-def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, stats, sample=False):
+def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, stats, sample=False, persistent=None):
     """Use on the selected projection only, after binding and schedule verification.
 
     Match both DQ operands and layer parameters at the consumer, then call it
     exactly once. A precondition failure is propagated to the runtime guard.
     """
     try:
-        if type(spec) is not Squeeze or not isinstance(produced, (list,tuple)) or len(produced)!=2:
+        if type(spec) not in (Projection, Squeeze) or not isinstance(produced, (list,tuple)) or len(produced)!=2:
             raise ValueError('D032_PRODUCER')
         fields = ('x1','x2','scale')
         if len(args)>3 or any(k in kwargs for k in fields[:len(args)]):
@@ -77,15 +78,26 @@ def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, sta
                 or any(values.get(k) is not None for k in ('offset','group_sizes','y_scale'))):
             raise ValueError('D032_PAIR')
         spans = tuple(spans)
-        nq,ns,reason = transform(source,q,scale,spans,spec)
+        if type(spec) is Projection:
+            nq,ns,reason = transform_projection(source,q,scale,spans,spec)
+        else:
+            nq,ns,reason = transform(source,q,scale,spans,spec)
         changed = None
-        if reason is None:
+        if spec.mode in ('weight','weight_scale'):
+            if persistent is None or persistent.mode != spec.mode:
+                raise ValueError('QMM_NO_PERSISTENT_OPERAND')
+            if sample or not stats.counts['attempts']:
+                persistent.verify()
+            changed = [True for _ in spans]
+        elif reason is None:
             changed = [bool(((q[r.start:r.stop]!=nq[r.start:r.stop]).any() |
                            (scale[r.start:r.stop]!=ns[r.start:r.stop]).any()).item()) for r in spans]
             if not any(changed):
                 reason='NO_NUMERICAL_CHANGE'
         metrics = None
-        if sample:
+        if sample and type(spec) is Projection:
+            metrics = projection_metrics(source,q,scale,nq,ns,spans,spec,persistent)
+        if sample and type(spec) is Squeeze:
             from .quant_squeeze_evidence import measure
             metrics = measure(source,q,scale,nq,ns,spans,spec)
         if reason is None:
@@ -94,7 +106,26 @@ def invoke_qmm(base, args, kwargs, *, module, source, produced, spans, spec, sta
                 args = (nq, *args[1:])
             else:
                 kwargs['x1'] = nq
-        result = base(*args,**kwargs)
+        if spec.mode == 'previous' and reason is None:
+            # The real activation buffer is replaced only for this consumer.
+            # Keep each sequence's last valid row separate, excluding padding.
+            destinations = [r.stop-1 for r in spans if r.stop-r.start >= 2]
+            saved = [(i, q[i].clone()) for i in destinations]
+            if args:
+                args = (q, *args[1:])
+            else:
+                kwargs['x1'] = q
+            try:
+                for i, _ in saved:
+                    q[i].copy_(nq[i])
+                result = base(*args,**kwargs)
+            finally:
+                for i, value in saved:
+                    q[i].copy_(value)
+                if not all(torch.equal(q[i],value) for i,value in saved):
+                    raise RuntimeError('QMM_INPUT_RESTORATION')
+        else:
+            result = base(*args,**kwargs)
         if (not isinstance(result,torch.Tensor) or result.ndim!=2 or result.device!=source.device
                 or result.shape!=(source.shape[0],module.weight.shape[1])):
             raise ValueError('D032_CONSUMER_RESULT')
