@@ -35,7 +35,12 @@ def attach(api):
 
     def build(args, *a, **kw):
         app = original_build(args, *a, **kw)
-        app.add_middleware(Admission)
+        # The upstream launcher may have materialized the ASGI stack already.
+        # Wrap that exact stack before the server starts. Never rebuild or drop it.
+        if app.middleware_stack is None:
+            app.add_middleware(Admission)
+        else:
+            app.middleware_stack = Admission(app.middleware_stack)
 
         @app.post('/b3/control', include_in_schema=False)
         async def control(request: Request):

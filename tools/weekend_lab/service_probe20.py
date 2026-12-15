@@ -138,8 +138,8 @@ def main():
         check(r['async_scheduling'] and r['prefix'] and r['capacity'] == 8, 'CONFIG')
     command('show', 'show '+B8)
     prompts = SAMPLE['prompt']
-    prefix = 'The archive contains a blue notebook and a red pencil. '*76
-    other = 'The archive contains a white notebook and a black pencil. '*76
+    prefix = 'The archive contains a blue notebook and a red pencil. '*148
+    other = 'The archive contains a white notebook and a black pencil. '*148
     base = infer('base', prompts)
     a = infer('cold', [prefix+prompts[0]])
     b = infer('warm', [prefix+prompts[1]])
@@ -208,13 +208,19 @@ def main():
 
 def launch():
     if sys.argv[1] == '--imports':
-        from dcatpfi_tools.service_api import arguments
+        from dcatpfi_tools.service_api import arguments, attach
         from dcatpfi_tools.service_engine import install
         from dcatpfi_tools.service_control import software
         from vllm.engine.arg_utils import AsyncEngineArgs
         install()
         sys.argv = ['service'] + ARGS
-        _, args = arguments()
+        api, args = arguments()
+        attach(api)
+        app = api.build_app(args, ('generate',), None)
+        from starlette.routing import Match
+        for path in ('/b3/control','/v1/completions'):
+            scope = dict(type='http', path=path, method='POST', root_path='', app=app)
+            check(any(r.matches(scope)[0] == Match.FULL for r in app.routes), 'API_ROUTE:'+path)
         parsed = AsyncEngineArgs.from_cli_args(args)
         check(parsed.model == '/model' and parsed.enforce_eager and parsed.max_num_seqs == (1 if V41 else 8)
               and parsed.async_scheduling == (not V41) and parsed.enable_prefix_caching == (not V41), 'API_ARGS')

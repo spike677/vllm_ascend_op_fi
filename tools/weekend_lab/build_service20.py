@@ -50,6 +50,8 @@ def inputs(dest, ref, model='q4'):
         (dest/'prompts.json').write_bytes(f.read('profiles/qbatch-r2/request.json'))
     for src in (D/'service_window20.py', D/'service_trial20.sh', D/'service_probe20.py',
                 D/'d032_window19.py', D/'q4_field17.py', D.parent/'card_scan.py', D.parent/'p3_docker_inventory.py'):
+        if src.suffix == '.py':
+            compile(src.read_bytes(), src.name, 'exec')
         (dest/src.name).write_bytes(src.read_bytes())
     contents = {p.name: digest(p) for p in sorted(dest.iterdir())}
     (dest/'inputs.json').write_bytes(pack(contents))

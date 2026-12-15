@@ -47,8 +47,8 @@ def run(device, inputs):
     try:
         require(state['free'] >= 10*1024**3, 'SPACE')
         actual = sp.check_output(['docker', 'image', 'inspect', pin, '--format', '{{.Id}}'])
-        require(actual.decode().strip() == pin, 'IMAGE'
-        model = micro() if is_v41 else MODEL)
+        require(actual.decode().strip() == pin, 'IMAGE')
+        model = micro() if is_v41 else MODEL
         if device:
             check = json.loads((ROOT/'check/state.json').read_bytes())
             require(check['phase'] == 'FINISHED' and check['inputs'] == inputs, 'PREFLIGHT')
