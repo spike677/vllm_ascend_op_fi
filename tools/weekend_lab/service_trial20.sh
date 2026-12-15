@@ -22,4 +22,7 @@ case "$1" in
   --offline) test -f /model/config.json && test -e /dev/davinci2 && test -e /dev/davinci5 ;;
   *) exit 2 ;;
 esac
-exec timeout -k 45s 3350s python -P -B /trial/service_probe20.py "$1"
+if [[ "$1" == --imports ]]; then
+  exec timeout -k 45s 3350s python -B /trial/service_probe20.py --imports
+fi
+exec timeout -k 45s 3350s python -B /trial/service_window_controller.py

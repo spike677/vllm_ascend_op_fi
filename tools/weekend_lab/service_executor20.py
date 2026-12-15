@@ -1,0 +1,154 @@
+"""Restartable blue validation driver. The window controller owns the service process."""
+import json
+from pathlib import Path
+import sys
+
+import service_probe20 as trial
+from service_probe20 import check, command, infer, save, status, V41, SAMPLE, B8
+from service_window_controller import EVIDENCE, idle, receipt_id, sha, activate
+
+
+def step(name, payload):
+    write = EVIDENCE/'last-state.json'
+    temp = write.with_suffix('.next')
+    temp.write_text(json.dumps(dict(stage=name, **payload), sort_keys=True))
+    temp.replace(write)
+
+
+def run(public, route, selected, deployment, phase):
+    use_multi = not V41
+    cfe = phase == 'cfe'
+    from dcatpfi_tools.b3_public_names import PUBLIC
+    from fault_injection.b3.service_catalogue import CONTRACTS, describe
+    internal = PUBLIC[public]['internal_name']
+    spec = CONTRACTS[internal]
+    check(selected[internal].get('site'), 'SITE')
+    tokens = 1 if V41 else 4
+    normal = [list(range(30,94))] if V41 else SAMPLE['prompt'][:1]
+    waves = [normal, normal]
+    if use_multi:
+        waves += [SAMPLE['prompt'][:2], SAMPLE['prompt'][:3]]
+    elif public == B8:
+        waves = [SAMPLE['prompt'], SAMPLE['prompt']]
+    label = dict(public=public, deployment=deployment, folder=trial.OUT.relative_to(EVIDENCE).as_posix())
+    step('idle',label)
+    before = command('show','show '+public)
+    check(before['sites'][internal]==selected[internal] and
+          all(r['value']['supported'] for r in before['ranks']), 'SHOW')
+    base = infer('base',waves[-1],tokens)
+    idle(status(),deployment)
+    # Write intent before launching any mutating subprocess. No retry on a lost return.
+    step('opening',label)
+    opened = command('open',route['enable'] if cfe else 'inject '+public)
+    key = opened['active_key']
+    check(key['name']==internal and key['owner']==key['key'][1] and key['key'][0]==before['service'],'OWNER')
+    step('active',dict(label,key=key))
+    views=[]
+    try:
+        for i, batch in enumerate(waves):
+            infer(f'work-{i}',batch,tokens)
+            view = command(f'query-{i}',route['status'] if cfe else 'query '+public)
+            check(view['active_key']==key and receipt_id(view)==deployment,'ACTIVE_IDENTITY')
+            views.append(view)
+    finally:
+        state = status()
+        check(receipt_id(state)==deployment and not state['inflight'] and state['active_key']==key and
+              all(r['value']['owner']==key['owner'] for r in state['ranks']), 'CLEAN_OWNER')
+        step('closing',dict(label,key=key))
+        closed = command('close',route['disable'] if cfe else 'clean '+public)
+    check(closed['recovery_proven'] and closed['evidence']['stamp']['owner']==key['owner']
+          and closed['evidence']['stamp']['generation']==key['key'][2],'CLEAN_PROOF')
+    restored = infer('restored',waves[-1],tokens)
+    end = command('idle','query')
+    idle(end,deployment)
+    check(base['tokens']==restored['tokens'],'OFF_TOKEN_DRIFT')
+    ranks = {x['rank'] for x in end['identity']}
+    check(len(closed['ranks'])==len(ranks) and {r['rank'] for r in closed['ranks']}==ranks,'CLEAN_GROUP')
+    for r in closed['ranks']:
+        check(r['restored'] and r['bytes_verified'] and r['idle_audit'] and
+              all(r[k]==0 for k in ('leases','bindings','owners','hooks')), 'IDLE')
+        if spec.persistent:
+            records=r['final']['physical_recovery']
+            check(records and all(r['before_sha256']==r['restored_sha256'] for r in records),'PHYSICAL_RESTORE')
+    step('restored',dict(label,proof={k:sha(trial.OUT/(k+'.json')) for k in
+        ('open','base','close','restored','idle')}))
+    facts=[]
+    for rank in sorted(ranks):
+        prior = dict(hits=0,attempts=0,consumed=0)
+        batches = {}
+        per_rank = []
+        for batch, view in zip(waves,views):
+            item, = [r['value'] for r in view['ranks'] if r['rank']==rank]
+            rpt=item['report']
+            check(item['recipe']==describe(internal) and not rpt['first_failure'] and
+                  not rpt['missing'] and not rpt['rejected'] and not rpt['attempts']['failed'],'CONSUMER_ERROR')
+            counts=rpt['attempts']
+            check(counts['consumed']==counts['attempts']>prior['attempts'], 'CONTINUOUS_CONSUMPTION')
+            if spec.persistent:
+                check(rpt['persistent_writes']==1,'PERSISTENT_INSTALL_COUNT')
+            delta={k:v-batches.get(k,0) for k,v in rpt['batches'].items()}
+            multi=any(v>0 and not k.startswith('1-') for k,v in delta.items())
+            per_rank.append(dict(requests=len(batch),calls=counts['consumed']-prior['consumed'],
+                                 hits=counts['hits']-prior['hits'],membership=rpt['membership_sha256'],
+                                 batches=delta,actual_multiple=multi))
+            prior,batches=counts,rpt['batches']
+        check(any(x['detail']['metrics'] for x in rpt['examples'].values()), 'MEASUREMENT')
+        facts.append(dict(rank=rank,waves=per_rank))
+    for i in range(len(waves)):
+        check(len({r['waves'][i]['membership'] for r in facts})==1,'GROUP_JOIN')
+    # A single sequence must skip the shared-scale fault. Two HTTP requests
+    # are not proof that a device actually co-scheduled them.
+    ok = all((w['hits']==0 if w['requests']==1 and public==B8 else w['hits']>0)
+             and (w['requests']==1 or w['actual_multiple']) for r in facts for w in r['waves'])
+    result=dict(public=public,semantic=spec.version,ranks=facts,restored=True,audit=True,
+                state='passed' if ok else 'needs_review',mode=phase,
+                real_elf=False,qualification_granted=False)
+    save('result',result)
+    return result
+
+
+def main():
+    session=json.loads((EVIDENCE/'identity.json').read_bytes())
+    deployment=session['id']
+    idle(status(),deployment)
+    parent=Path(sys.argv[1])
+    trial.OUT=parent
+    routes=trial.cfe_catalogue()
+    listing=command('catalogue','list fault')
+    check(receipt_id(listing)==deployment and listing['sites']==session['sites'],'RECONNECT')
+    from dcatpfi_tools.b3_public_names import PUBLIC
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    results={}
+    for public, route in routes.items():
+        internal=PUBLIC[public]['internal_name']
+        site=listing['sites'][internal]
+        if 'reason' in site:
+            results[public]=dict(state='not_applicable',reason=site['reason'])
+            continue
+        phases=['dcat','cfe'] if V41 else ['cfe']
+        if V41 and public=='quant.scale_overestimate':
+            phases.append('reopen')
+        for phase in phases:
+            label=CONTRACTS[internal].mode+'-'+phase
+            checkpoint=EVIDENCE/('checkpoint-'+label+'.json')
+            if checkpoint.exists():
+                proof=json.loads(checkpoint.read_bytes())
+                check(proof['deployment']==deployment and proof['public']==public,'CHECKPOINT')
+                for path,h in proof['files'].items():
+                    check(sha(EVIDENCE/path)==h,'CHECKPOINT_DRIFT')
+                results[label]=proof['result']
+                continue
+            root=parent/label
+            root.mkdir()
+            trial.OUT=root
+            item=run(public,route,session['sites'],deployment,phase)
+            files={p.relative_to(EVIDENCE).as_posix():sha(p) for p in sorted(root.glob('*')) if p.is_file()}
+            activate(checkpoint,dict(deployment=deployment,public=public,files=files,result=item))
+            results[label]=item
+    trial.OUT=parent
+    idle(status(),deployment)
+    activate(EVIDENCE/'completed.json',dict(items=results,qualification_granted=False,real_elf=False))
+
+
+if __name__=='__main__':
+    main()
