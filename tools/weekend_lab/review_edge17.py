@@ -16,7 +16,7 @@ def check_fixture(w,b,live):
     assert (w['output']!=b['output'])==live
 
 def review(m,rev):
-    assert (m=='v41' and rev.startswith('dsedge-')) or (m=='q4' and rev.startswith('qboundary-'))
+    assert (m=='v41' and rev.startswith(('dsedge-','dsmlp-'))) or (m=='q4' and rev.startswith('qboundary-'))
     q=m=='q4'
     label='dcat-blue-1214-'+m+'-'+rev
     p=BASE/label
@@ -43,26 +43,30 @@ def review(m,rev):
         c,=resp['choices']
         assert len(c['token_ids'])==count
         return c['token_ids']
-    if not q:
-        prefix='3-'
-        if '3-inject-result.json' in h and get('3-inject-result')['ok']:
+    for mode in (() if q else (3,39) if rev.startswith('dsmlp-') else (3,)):
+        prefix=str(mode)+'-'
+        key='fixture' if mode==3 else 'narrow'
+        if prefix+'inject-result.json' in h and get(prefix+'inject-result')['ok']:
             ranks('initial-audit')
             base=choice('base',64,1)
             assert base==choice('repeat',64,1)
-            f=out['fixture']=dict(base=base)
+            f=out[key]=dict(base=base)
             for stage in ['observe','inject']:
                 y=choice(stage,64,1)
                 ranks(stage+'-audit')
                 end=f[stage]=ranks(stage+'-close')
                 for x,a,b in zip(end,ranks(stage+'-'+stage),f['observe']):
-                    assert x['owner']==a['owner']==label+'-3-'+stage
-                    assert x['mode']==3 and x['phase']==stage and x['restored'] and not x['bytes_check']
-                    check_fixture(x,b,stage=='inject')
+                    assert x['owner']==a['owner']==label+'-'+prefix+stage
+                    assert x['mode']==mode and x['phase']==stage and x['restored'] and not x['bytes_check']
+                    if rev.startswith('dsmlp-'):
+                        from validate_mlp17 import check_mlp
+                        check_mlp(x,b,stage=='inject',fixture=True)
+                    else:check_fixture(x,b,stage=='inject')
                 assert choice(stage+'-after',64,1)==base
                 if stage=='observe':assert y==base
                 else:f['fault']=y
             print('W8A8',[(w['changed'],w['shape']) for w in f['inject']])
-        elif '3-observe-close.json' in h:out['fixture_gap']=ranks('observe-close')
+        elif prefix+'observe-close.json' in h:out[key+'_gap']=ranks('observe-close')
     for size in [128,512,2304]:
         prefix=str(size)+'-'
         if prefix+'observe-close.json' not in h:continue
@@ -97,7 +101,7 @@ def review(m,rev):
                 assert all(s['result']==s['q'] for s in x['steps'])
         out['windows'][size]=dict(tokens=base,ranks=data)
         print(size,[(w['calls'],w['reads'],list(w['ops'])[:6]) for w in data])
-    out['complete']=out['state']['phase']=='FINISHED' and len(out['windows'])==3 and (q or 'fixture' in out)
+    out['complete']=out['state']['phase']=='FINISHED' and len(out['windows'])==3 and (q or 'fixture' in out) and (not rev.startswith('dsmlp-') or 'narrow' in out)
     (OUT/(label+'-review.json')).write_bytes(pack(out))
     print(out['state'],out['complete'])
 if __name__=='__main__':review(*sys.argv[1:3])
