@@ -141,13 +141,13 @@
       "active-criteria24.tsv": "17da0f4dd242f3c25656d234ec73588a14a5cb8e33601f41fd6270398d2e8df1",
       "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
       "cache-decisions39.tsv": "8760e1113f053363fd71460018e97bb3238e6e54c23ab25fd302ccd646189316",
-      "gate-decisions69.tsv": "ab2555935a5c237f2ae192aef82b24a987164d7a7816ae2b8befaae44c8432b1",
+      "gate-decisions69.tsv": "136027ebb265b4d1f83c23bffd3ec3ed69d0fbb8d88aba05682137810a4023a6",
       "mlp-decisions56.tsv": "e4dfde77e78d7d76e4f1355af9857a78b1c6cbf8a6b55e3ae94482c11604a669",
       "moe-decisions57.tsv": "a2295c655f3e0da79b0444a98ee5018ee40aa32ce5f14551006e75808ba6483a",
       "moe-replay65.tsv": "ca35914711677ad4e6379efeb6d01c84fe5c5b8ac5f7d3367a8ca6280b4f42bc",
       "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
       "tail-decisions63.tsv": "4dd9792fcf47611cfb115fc895fc19e880043304a9956d862cfe38762929cd6e",
-      "v41-effect62.json": "82b762ec26d6c2a18b99ef2224b9c812df4b461bbf0256472407a8a1775e1abd",
+      "v41-effect62.json": "466a5b881d265336b6731f6cb91db39e5beade5f907ddafe49fc87446a4c8641",
       "vad7-choices.json": "0cf486a04f413a24caa314c293095967d304545128c77861604076c1452110b9",
       "vk15-choices.json": "e68a1d3cf33738e48672b8fb33d43ca3b46d2644b95d63fa37cc863e4114b9cb",
       "vke15-scores.json": "dc2f026da86409e4e20b06509c8da806c6b8e8351f3f5e2657484b47b2499108",
@@ -163,6 +163,8 @@
       "vr24-choices.json": "a95ff5bf87f9047fb82d893f62bf642cfe56304dfe29246cb4592384be055c1a",
       "vre21-scores.json": "becfe7f747c4fdcb96f0358e5b98c08882f83ca78d52c67a57b67820be624edc",
       "vre24-scores.json": "91176601236fce061c1e3a419548245812f784c7bf0908a069e1b7f42c595f7a",
+      "vs25-choices.json": "befe9fb8dc403748bfd75d92468a66774c16453cd072322b5a8d92d0f9edc36d",
+      "vse25-scores.json": "5b593407b2ac72b8358d8e9903e45227b1e7e134391a4e4e69bc2e7d2c4e99cb",
       "vt41-choices.json": "2cb34cbd5ebd3d6d1667f12bb1caff21aa0a80f5eef7c7f97f4145f9189dc61c",
       "vt8-choices.json": "151426e50fbc2a7ae3487b9d7c681a49660ef2192079b2750171b59b207bd67b",
       "vt9-choices.json": "9beca72abc0fec2c01d35fdef407fd53869043a289ab2a58abea849202eefe70",
@@ -177,6 +179,7 @@
     "qualification_granted": false,
     "rows": [
       2,
+      3,
       6,
       7,
       9,
@@ -198,6 +201,7 @@
     "scope": "per-build observations",
     "text_unavailable": [
       2,
+      3,
       6,
       7,
       9,
@@ -217,7 +221,7 @@
       41
     ],
     "token_changes": [],
-    "variants": 21
+    "variants": 22
   },
   "roles24": [
     {
@@ -1371,6 +1375,134 @@
       "qualification_granted": false,
       "sha256": "a20947459d7a09516dd3b19667a7199fe4b51facb2d0c5f27f4e74b2f867335c",
       "source": "vt41-join.json"
+    },
+    {
+      "archive": "40b495db04ddf301b6692adc3f4f46301bbdd1e6b2fda5d4a7659709a2d9c3e7",
+      "artifact": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81",
+      "configuration": {
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "installation": {
+          "sha256": "867febedb1df1c49c48ee7894c9834f9df7c13062253c23cb880cd36aa80d1ae",
+          "version": "0.5.0.dev2026121614"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "micro41",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19731",
+          "--tensor-parallel-size",
+          "2",
+          "--enable-expert-parallel",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--load-format",
+          "dummy",
+          "--skip-tokenizer-init",
+          "--quantization",
+          "ascend",
+          "--language-model-only",
+          "--enforce-eager",
+          "--no-enable-prefix-caching",
+          "--no-async-scheduling",
+          "--block-size",
+          "128",
+          "--max-model-len",
+          "2048",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "2048",
+          "--gpu-memory-utilization",
+          "0.64",
+          "--seed",
+          "42",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": {
+          "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+          "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+        },
+        "profiles": [
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "DeepseekV41ForCausalLM"
+          ],
+          "asynchronous": false,
+          "capacity": 8,
+          "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": true,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 2048,
+          "max_model_len": 2048,
+          "model_role": "index_query",
+          "outer_type": "deepseek_v41",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": false,
+          "runner": "v1",
+          "speculative": false,
+          "text_type": "deepseek_v41",
+          "tp_size": 2
+        },
+        "wheel": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81"
+      },
+      "deployment": "b2cdfd0a8c099885c43fa6c0daec202ccb4249f9d349838892022f0758872b73",
+      "formal": "vs25",
+      "measured": "vse25",
+      "measurement_archive": "93c929b031b7c9dab4ebdfa164e2b154ef709abf24c73c8a61df978392f8f6ea",
+      "qualification_granted": false,
+      "sha256": "647e51ab4881e0fc69a96300c74190c8080e76908078f909ec5e5cdf028de553",
+      "source": "vs25-join.json"
     }
   ],
   "rows": [
@@ -2684,9 +2816,87 @@
       "difference": "时点从乘前移到乘后。量化对照未形成可证改写，严禁外推 W8A8",
       "effect": "—",
       "field_validation": null,
-      "fixed_reference": [],
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "API_ACTUAL_TOKEN": 12
+          },
+          "public": "activation.swiglu_precision",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 3,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 11.76963210105896,
+              "ppl": 129266.58496193535,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 7.947286029263978e-08,
+              "nll": 11.76963218053182,
+              "ppl": 129266.59523512101,
+              "ppl_ratio": 1.0000000794728634,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.0,
+              "nll": 11.76963210105896,
+              "ppl": 129266.58496193535,
+              "ppl_ratio": 1.0,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "3.0.0",
+          "tag": "vse25",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "b2cdfd0a8c099885c43fa6c0daec202ccb4249f9d349838892022f0758872b73",
+          "mechanism": "原机理一致",
+          "public": "activation.swiglu_precision",
+          "text_available": false,
+          "text_changed": null,
+          "token_changed": false,
+          "window": "vs25"
+        }
+      ],
       "legacy_injection": "未入包",
       "legacy_receipt": null,
       "legacy_version": null,
@@ -2717,7 +2927,173 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "shared_gate.1",
+          "comparison": null,
+          "counterexample": "若实际走数据并行却沿用 TP 有效行、命中填充、改反量化尺度、干预激活输出、编码或逐 token 尺度未到达下投影则不成立。不得从 token 相同推断内部无变化。",
+          "deployment": "b2cdfd0a8c099885c43fa6c0daec202ccb4249f9d349838892022f0758872b73",
+          "field_validated": false,
+          "finding": "四层样板第 2 层共享专家实选张量并行。融合反量化前对 INT32 门控有效行向零截为 1 位，保持右半区、源数据和尺度。两入口每 rank 465 个有效行改变、18 次消费。独立测量另证激活产生的 INT8 编码、逐 token 尺度和下投影 QMM 的三个实参。仅认定门控精度计算关系，未还原历史具体版本。",
+          "formal": "vs25",
+          "gain": "1",
+          "grade": "原机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              }
+            },
+            "gate_rows": {
+              "0": {
+                "attempts": 18,
+                "changed": 465,
+                "consumed": 18,
+                "empty": 0,
+                "hits": 18,
+                "parts": 28,
+                "skips": 0,
+                "valid": 465
+              },
+              "1": {
+                "attempts": 18,
+                "changed": 465,
+                "consumed": 18,
+                "empty": 0,
+                "hits": 18,
+                "parts": 28,
+                "skips": 0,
+                "valid": 465
+              }
+            },
+            "off_change": false,
+            "proof": "b5f6240905eff7dc7b7b365f8c691c83ad27e65ea2c667a8286cd0b34e614290",
+            "query": "4f59cfb7cceb89cca34be20e1b81021f19b4160dc30eadb9deaaac5297ed1342",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "v41",
+          "public": "activation.swiglu_precision",
+          "qualification_granted": false,
+          "reader": "npu_dequant_swiglu_quant",
+          "role": "shared_gate",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "gate_rows": {
+                "0": {
+                  "attempts": 18,
+                  "changed": 465,
+                  "consumed": 18,
+                  "empty": 0,
+                  "hits": 18,
+                  "parts": 28,
+                  "skips": 0,
+                  "valid": 465
+                },
+                "1": {
+                  "attempts": 18,
+                  "changed": 465,
+                  "consumed": 18,
+                  "empty": 0,
+                  "hits": 18,
+                  "parts": 28,
+                  "skips": 0,
+                  "valid": 465
+                }
+              },
+              "off_change": false,
+              "proof": "91663b858832cb62e41a3173b6ac381de35dbd4a1e04a8b2f84706b25735fd5e",
+              "query": "92027f8981c0c6697d26169ce33fc612bb7d9a37ae858adde385185d03e09113",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "gate_rows": {
+                "0": {
+                  "attempts": 18,
+                  "changed": 465,
+                  "consumed": 18,
+                  "empty": 0,
+                  "hits": 18,
+                  "parts": 28,
+                  "skips": 0,
+                  "valid": 465
+                },
+                "1": {
+                  "attempts": 18,
+                  "changed": 465,
+                  "consumed": 18,
+                  "empty": 0,
+                  "hits": 18,
+                  "parts": 28,
+                  "skips": 0,
+                  "valid": 465
+                }
+              },
+              "off_change": false,
+              "proof": "850feff1d69a18c2c05ff319dd7c4bedf88778a96155c08e46f46917dc47773a",
+              "query": "b8e1abf11efc1fec9953efbc62925ac5d1a5470c7cb4d14548c172ee3cc49939",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "3",
+          "site": "language_model.model.layers.2.mlp.shared_experts",
+          "source": "vs25-join.json",
+          "version": "3.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 3,
       "timing": "门控乘法之后，down_proj 之前",
       "verification": "A2 独立 BF16小样 TP2/EP2",
@@ -21093,6 +21469,56 @@
       "source": "vre24-scores.json",
       "tag": "vre24",
       "wheel": "21fe890339bbd82bb2fc2a14f9070aa58eade2e05596777e023902635e35f43f"
+    },
+    "vse25": {
+      "archive": "93c929b031b7c9dab4ebdfa164e2b154ef709abf24c73c8a61df978392f8f6ea",
+      "deployment_sha256": "b2cdfd0a8c099885c43fa6c0daec202ccb4249f9d349838892022f0758872b73",
+      "environment_sha256": "ebb5d08022924a2fee261e311ea653e0e18c82e0eabea0401809af8af38a2718",
+      "formal": "vs25",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121614",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "7b5617467f720594ae5e7179cb76358dcb16bbabdd97289409d3eb7ead96f3ae",
+      "sha256": "5b593407b2ac72b8358d8e9903e45227b1e7e134391a4e4e69bc2e7d2c4e99cb",
+      "source": "vse25-scores.json",
+      "tag": "vse25",
+      "wheel": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81"
     },
     "vte41": {
       "archive": "14cd5bfde11d5140767477c0b6fa7a80399cf5a888a9e96254ae026878e9a798",

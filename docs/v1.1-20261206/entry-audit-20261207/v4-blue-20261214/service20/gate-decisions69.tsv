@@ -1,2 +1,3 @@
 model	formal	row	public	version	gain	reader	grade	finding	counterexample
 q4	qs25	3	activation.swiglu_precision	3.0.0	1	npu_swiglu	原机理一致	第 3 层共享专家投影完成后，仅将有效行的 BF16 Gate 向零截为 1 位有效二进制数，保持 Up 半区与原缓冲。两个 rank 独立测量各有 147 行改变、19 次真实激活消费，6 类输入均有样本。结论限此计算关系和当前 TP2 路径，未复现历史版本的具体舍入误差。	若修改的是激活输出、改变 Up 或填充、未被 npu_swiglu 读取，或真实分支绕过该参数，则不能按该机理认定。下游回答变化不能代替消费回执。
+v41	vs25	3	activation.swiglu_precision	3.0.0	1	npu_dequant_swiglu_quant	原机理一致	四层样板第 2 层共享专家实选张量并行。融合反量化前对 INT32 门控有效行向零截为 1 位，保持右半区、源数据和尺度。两入口每 rank 465 个有效行改变、18 次消费。独立测量另证激活产生的 INT8 编码、逐 token 尺度和下投影 QMM 的三个实参。仅认定门控精度计算关系，未还原历史具体版本。	若实际走数据并行却沿用 TP 有效行、命中填充、改反量化尺度、干预激活输出、编码或逐 token 尺度未到达下投影则不成立。不得从 token 相同推断内部无变化。
