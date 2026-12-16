@@ -21,6 +21,22 @@ class BitChecks(unittest.TestCase):
         wrong=key_reference(src,z,16)
         self.assertEqual((wrong['other_bit_mismatches'],wrong['numeric_mismatches']),(1,1))
 
+    def test_capture_is_from_actual_quantizer(self):
+        from fault_injection.b3.primitives import key_quant
+        x=torch.tensor([[[-.25,0.1201171875,3.84375]]],dtype=torch.bfloat16)
+        proof={}
+        y,_=key_quant(x,granularity='token',format='integer',witness=proof)
+        normal,_=key_quant(x,granularity='token',format='integer')
+        self.assertTrue(torch.equal(normal.view(torch.int16),y.view(torch.int16)))
+        ref=key_reference(x,y,16,lattice=proof)['lattice']
+        self.assertEqual(ref['cpu_scale'],ref['device_scale'])
+        self.assertNotEqual(ref['cpu_scale'],ref['reciprocal_scale'])
+        self.assertEqual((ref['at_m32'],ref['invalid_writeback'],ref['first_difference']),(1,0,None))
+        y[0,0,1]=0
+        ref=key_reference(x,y,16,lattice=proof)['lattice']
+        self.assertEqual((ref['first_difference']['index'],ref['invalid_writeback']),(1,1))
+        self.assertEqual(ref['first_difference']['cpu_code'],4)
+
     def test_joint_prefix(self):
         src=torch.zeros(512,dtype=torch.bfloat16)
         src[448:]=112.

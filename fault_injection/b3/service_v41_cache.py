@@ -55,7 +55,7 @@ class JointReader(AliasReader):
             require(list(batch.req_ids)==[s.sequence for s in spans],'TEXT_JOINT_BATCH')
             lengths=batch.num_prompt_tokens[:len(spans)].tolist()
             require(all(type(k) is int and k>0 for k in lengths),'TEXT_JOINT_PROMPT')
-            write=JointWrite(x.spec,x.cache,idx,updates,state,lengths,x.records,x.fresh)
+            write=JointWrite(x.spec,x.cache,idx,updates,state,lengths,x.records,x.fresh,measure=x.measure)
             if state['info'][-1]:
                 state['source']=_hash(updates)
             write.seed()

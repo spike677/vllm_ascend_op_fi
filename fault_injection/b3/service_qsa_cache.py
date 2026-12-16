@@ -181,7 +181,8 @@ class QsaCache(SqueezeV2):
     def stage(self,caches,key,value,slots,source,writer):
         require(self.active is None and source is None and slots is self.mapping,'QSA_WRITE_SOURCE')
         same_views(self.caches,caches)
-        change=MainWrite(self.spec,self.caches,self.rows,key,value,slots,self.previous,self.fresh)
+        change=MainWrite(self.spec,self.caches,self.rows,key,value,slots,self.previous,self.fresh,
+                         measure=self.measure)
         change.seed()
         self.writers[writer]+=1
         self.active=change

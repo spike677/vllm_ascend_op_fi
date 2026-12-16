@@ -4,7 +4,35 @@ import torch
 from .quant_squeeze_v2 import _hash, require
 
 
-def key_reference(original, written, gain, *, first=0):
+def _bits(value):
+    return value.reshape(1).contiguous().view(torch.uint8).numpy().tobytes()[::-1].hex()
+
+
+def _lattice(lattice, x, step, gain, codes, expected, observed):
+    scale = lattice['scale'].cpu().view(())
+    clipped = lattice['clamped'].cpu().reshape(-1)
+    encoded = lattice['encoded'].cpu().reshape(-1)
+    require(scale.dtype == clipped.dtype == encoded.dtype == torch.float32
+            and x.shape == encoded.shape == clipped.shape, 'CACHE_LATTICE_LAYOUT')
+    maximum = x.abs().max()
+    reciprocal = maximum * torch.tensor(1 / 7, dtype=torch.float32) / gain
+    delta = (codes != encoded) | (expected.view(torch.int16) != observed.view(torch.int16))
+    different = (codes != encoded) | (expected != observed)
+    index = different if different.any() else delta
+    first = None
+    if index.any():
+        i = int(index.nonzero()[0, 0])
+        first = dict(index=i, input_bf16=_bits(x[i].bfloat16()), cpu_q=_bits(x[i]/(step if step else 1.)),
+                     clamped_q=_bits(clipped[i]), cpu_code=int(codes[i]), device_code=int(encoded[i]),
+                     expected_bf16=_bits(expected[i]), stored_bf16=_bits(observed[i]))
+    return dict(maximum=_bits(maximum), cpu_scale=_bits(step), device_scale=_bits(scale),
+                reciprocal_scale=_bits(reciprocal), at_m32=int((x.abs()==maximum/32).sum()),
+                code_mismatches=int((codes != encoded).sum()), first_difference=first,
+                invalid_codes=int(((encoded != clipped.round()) | (encoded.abs()>7)).sum()),
+                invalid_writeback=int(((encoded*scale).bfloat16()!=observed).sum()))
+
+
+def key_reference(original, written, gain, *, first=0, lattice=None):
     # No inference or device quantizer replay. Retain the raw identities, including
     # both signs of zero. For joint SWA, even the zero signs in the prefix matter.
     source = original.detach().cpu().contiguous()
@@ -28,7 +56,8 @@ def key_reference(original, written, gain, *, first=0):
     # implementations that return positive zero for every zero integer code.
     positive = expected.clone()
     positive.view(-1)[first:][codes == 0] = 0.
-    return dict(key=_hash(expected), positive_zero_key=_hash(positive), actual=_hash(actual),
+    evidence = _lattice(lattice,x,step,gain,codes,part,observed) if lattice is not None else None
+    return dict(lattice=evidence, key=_hash(expected), positive_zero_key=_hash(positive), actual=_hash(actual),
                 source=_hash(source), gain=gain, scale=step.item(), elements=x.numel(),
                 changed=int((part != x).sum()), saturated=int((codes.abs() == 7).sum()),
                 distinct=int(torch.unique(codes).numel()), zero_codes=int((codes == 0).sum()),

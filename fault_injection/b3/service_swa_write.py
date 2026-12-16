@@ -18,6 +18,7 @@ class JointRow:
     normal: torch.Tensor
     written: torch.Tensor
     moved: object = None
+    lattice: object = None
 
     def previous(self,pos,page,offset):
         return self.position+1==pos and page==self.page and self.offset+1==offset
@@ -34,7 +35,7 @@ class JointRow:
 
 class JointWrite:
     """Only decode slots of one generation. Proof is retired on cancellation or a gap."""
-    def __init__(self, spec, cache, indices, normal, state, prompt_lengths, prior, fresh):
+    def __init__(self, spec, cache, indices, normal, state, prompt_lengths, prior, fresh, *, measure=False):
         self.quant=spec.mode=='key_post_int4'
         require(self.quant or (spec.mode=='misdirect_k' and spec.gain==1),'TEXT_JOINT_RULE')
         spans=state['info'][0]
@@ -83,12 +84,14 @@ class JointWrite:
             if self.quant:
                 if self.payload is normal:
                     self.expected=self.payload=normal.clone()
-                tail,finite=key_quant(src[None,None,448:],granularity='token',format='integer',gain=spec.gain)
+                lattice={} if measure else None
+                tail,finite=key_quant(src[None,None,448:],granularity='token',format='integer',
+                                      gain=spec.gain,witness=lattice)
                 require(bool(finite),'TEXT_JOINT_ENCODING')
                 self.payload[q,448:].copy_(tail[0,0])
                 dst=self.payload[q].clone()
                 require(equal_bits(src[:448],dst[:448]),'TEXT_JOINT_PREFIX')
-                self.records[seq]=JointRow(pos,page,offset,src,dst)
+                self.records[seq]=JointRow(pos,page,offset,src,dst,lattice=lattice)
                 self.counts['changed']+=int(not equal_bits(src,dst))
             elif prev is not None and prev.moved is None and offset!=127 and not equal_bits(prev.written,src):
                 target=(page,prev.offset)
@@ -126,7 +129,7 @@ class JointWrite:
                 row=prev.evidence()
                 row.update(query=query,next_position=prev.position+1,next_offset=prev.offset+1)
                 if self.quant:
-                    ref=key_reference(prev.normal,prev.written,self.gain,first=448)
+                    ref=key_reference(prev.normal,prev.written,self.gain,first=448,lattice=prev.lattice)
                     row.update(reference=ref['key'],prefix=_hash(prev.normal[:448]),proof=ref,
                                saved_prefix=_hash(prev.written[:448]),scale=ref['scale'],
                                changed=ref['changed'])

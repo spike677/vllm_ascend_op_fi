@@ -19,6 +19,7 @@ class Stored:
     # The normal rotated operand is kept only for comparison, never used for restoration.
     operand: torch.Tensor
     displaced: object = None
+    lattice: object = None
 
     def precedes(self, current, fresh):
         old,new=self.row.owner,current.owner
@@ -40,7 +41,7 @@ class Stored:
 
 class MainWrite:
     """Plan before touching memory. Leave prefill, padding and the index stream intact."""
-    def __init__(self, spec, caches, rows, key, value, mapping, prior, fresh):
+    def __init__(self, spec, caches, rows, key, value, mapping, prior, fresh, *, measure=False):
         self.caches=caches
         self.decoded=tuple(row for row in rows if not row.prefill)
         require(len({row.request for row in self.decoded})==len(self.decoded)>0,'QSA_DECODE_COUNT')
@@ -87,10 +88,12 @@ class MainWrite:
             v=value[q].reshape(h,w).clone()
             require(bool(torch.isfinite(k).all() & torch.isfinite(v).all()),'QSA_NONFINITE_OPERAND')
             if self.quant:
-                result,valid=key_quant(k.unsqueeze(0),granularity='token',format='integer',gain=spec.gain)
+                lattice={} if measure else None
+                result,valid=key_quant(k.unsqueeze(0),granularity='token',format='integer',
+                                       gain=spec.gain,witness=lattice)
                 require(bool(valid),'QSA_BAD_KEY')
                 self.key[q].copy_(result[0].reshape_as(key[q]))
-                self.writes[seq]=Stored(row,result[0],v,k)
+                self.writes[seq]=Stored(row,result[0],v,k,lattice=lattice)
                 self.counters['changed']+=int(not equal_bits(k,result[0]))
                 continue
             # A fresh suffix has no trustworthy old contents. Seed it from this
@@ -159,5 +162,5 @@ class MainWrite:
                 if self.quant:
                     # A bounded, independent CPU reference on the sampled operand.
                     # Keep only digests and counts. Do not replay the model operator.
-                    result['reference']=key_reference(prev.operand,prev.key,self.gain)
+                    result['reference']=key_reference(prev.operand,prev.key,self.gain,lattice=prev.lattice)
                 self.examples.append(result)

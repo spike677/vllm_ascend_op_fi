@@ -90,7 +90,7 @@ def mantissa(value, bits=0):
     return torch.where(finite, torch.bitwise_and(words, keep), words).view(value.dtype)
 
 
-def key_quant(value, *, granularity, format, pre_rope=None, gain=16):
+def key_quant(value, *, granularity, format, pre_rope=None, gain=16, witness=None):
     if value.ndim != 3 or value.dtype not in (torch.bfloat16, torch.float16, torch.float32):
         raise ValueError('B3_KEY_LAYOUT')
     source = value if pre_rope is None else pre_rope
@@ -107,6 +107,10 @@ def key_quant(value, *, granularity, format, pre_rope=None, gain=16):
     x = (value.float() / divisor).clamp(-limit, limit)
     if format == 'integer':
         encoded = torch.round(x)
+        if witness is not None:
+            # Owned temporaries, retained for one step in isolated measurement only.
+            # No second quantization and no reference to the caller's input storage.
+            witness.update(scale=scale.detach(),clamped=x.detach(),encoded=encoded.detach())
     else:
         # Exact E4M3 finite lattice, then retain its top fraction bit. This
         # avoids relying on float8 casts which may not be available on Ascend.
