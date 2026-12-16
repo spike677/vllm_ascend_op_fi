@@ -13,12 +13,18 @@ from service_plain_review20 import compare
 from service_trial21 import ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, load_targets
 
 
-def verify_install(wheel=ROLE_WHEEL):
+def verify_install(wheel=ROLE_WHEEL,*,pending=None):
     images=('q2','q3','v2','v3')
     version,folder={ROLE_WHEEL:('dev8','wheel24-a'),SWA_WHEEL:('dev9','wheel28-a'),
                     ALIAS_WHEEL:('dev11','wheel31-a'), CACHE_WHEEL:('dev12','wheel33-a'),
                     JOINT_WHEEL:('dev13','wheel36-a'), KEY_WHEEL:('dev15','wheel39-a'),
                     MLP_WHEEL:('dev18','wheel46-a'),MOE_WHEEL:('dev21','wheel50-a')}[wheel]
+    # A partial review can record evidence while the PC recovers the last
+    # image. Never ignore an existing but invalid receipt or mark gate 2 green.
+    if (pending is not None and wheel in (MLP_WHEEL,MOE_WHEEL)
+            and not (ROOT/f'tp8-v3-{version}.json').exists()):
+        pending.append(f'tp8-v3-{version}.json')
+        images=images[:-1]
     names,usage=installed_evidence(wheel,version,Path('.codex-tmp')/folder,
                                    ROWS+Counter([6,18,22,30,30]+([15,14,40,7,7,13] if wheel==MOE_WHEEL else [15,14,40,7] if wheel==MLP_WHEEL else [15] if wheel==ALIAS_WHEEL else [15,14,40] if wheel in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL) else [])),images)
     for target in images:
@@ -164,7 +170,8 @@ def reviewed_recovery(controls,pressure,joined):
 def summarize(model,tag,measure,plain,stress=None,long_run=False):
     wheel=read(ROOT/(tag+'-scope.json'))['artifact']
     version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21'}[wheel]
-    names,usage=verify_install(wheel)
+    pending=[]
+    names,usage=verify_install(wheel,pending=pending)
     window,scope=match_scope(tag,model,'roles-long' if long_run else 'roles',names,usage,wheel=wheel)
     group=scope['group']['deployment_sha256']
     joined=join(tag,measure)
@@ -214,6 +221,37 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         refs.extend([tag+'-outputs.json',tag+'-logits.json'])
     status=dict.fromkeys(GATES,'verified')
     status[GATES[-1]]='pending_control_review'
+    if pending:
+        status[GATES[1]]='pending_v41_a3_install'
+        check(all(f in refs for f in pending),'INSTALLATION_PENDING')
+        refs=[f for f in refs if f not in pending]
+        controls['pending_installation']=pending
+    if wheel in (MLP_WHEEL,MOE_WHEEL):
+        refs.append('mlp-decisions56.tsv' if wheel==MLP_WHEEL else 'moe-decisions57.tsv')
+        for name in (tag,measure,stress):
+            if not name:
+                continue
+            f=name+'-decode-mapped.json'
+            mapped=read(ROOT/f)
+            check(mapped['image']==scope['group']['deployment']['image'] and
+                  mapped['wheel']==wheel and mapped['level']=='S2' and
+                  not mapped['qualification_granted'] and not mapped['actual_operator_execution'] and
+                  sorted(m['rank'] for m in mapped['ranks'])==scope['group']['ranks'] and
+                  all(m['libraries'] and all(path==mapped['libraries'][path]['path'] and
+                      len(mapped['libraries'][path]['sha256'])==64 for path in m['libraries'])
+                      for m in mapped['ranks']),'MAPPED_LIBRARY_IDENTITY')
+            refs.append(f)
+        if model=='q4':
+            from role_logits24 import report
+            check(report(tag)==read(ROOT/(tag+'-logits.json')),'LOGIT_IDENTITY')
+            if tag=='qm18' and pressure:
+                check(controls['idle_within_control'] and controls['exact']['warm']
+                      and not any(controls['repeat_after_clean'].values())
+                      and not any(controls['isolated_after_clean'].values())
+                      and not any(r['off_token_difference'] for r in receipt(measure)['validated'])
+                      and {r['mode']:r['off_token_difference'] for r in window['validated']}=={'dcat':True,'cfe':False},
+                      'QM18_OFF_CONTROLS')
+                controls['state_review']='PLAN v1.8 §5.2 qm18，首次恢复与首条不等，两次清理均在相同输入无插件对照范围内。'
     if wheel==ALIAS_WHEEL:
         from alias_review29 import verify_decoded
         from role_logits24 import report
@@ -286,7 +324,9 @@ def reports():
             ('v41','vl9','vle9','plainvl8','vlt9',True),
             ('q4','qg11b','qge11b','qtplain8','qgl11b',False),
             ('q4','qk15','qke15','qtplain8','qkl15',False),
-            ('v41','vk15','vke15','plainvm7','vkl15',False)]:
+            ('v41','vk15','vke15','plainvm7','vkl15',False),
+            ('q4','qm18','qme18','qtplain8','qml18',False),
+            ('v41','vm18','vme18','plainvm7','vml18',False)]:
         if not (ROOT/(formal+'-join.json')).exists():
             continue
         controlled=(ROOT/(pressure+'-scope.json')).exists()

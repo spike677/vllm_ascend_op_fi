@@ -1,0 +1,156 @@
+{
+  "artifact": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2",
+  "checkpoints": 2,
+  "control": {
+    "archive": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
+    "exact": {
+      "idle": false,
+      "warm": true
+    },
+    "idle_within_control": true,
+    "isolated_after_clean": {
+      "short": []
+    },
+    "outputs_sha256": "57d2c29307c8e1a21121278eac790ea7a982a3add121b2b116525028cdce9123",
+    "pending_installation": [
+      "tp8-v3-dev18.json"
+    ],
+    "plain": "qtplain8",
+    "repeat_after_clean": {
+      "short": []
+    },
+    "state_review": "PLAN v1.8 §5.2 qm18，首次恢复与首条不等，两次清理均在相同输入无插件对照范围内。",
+    "verified": false
+  },
+  "deployment": "80cb4dc31be792031d5edf1cfc9cdbef359fc7acd1d70e97b06d3fd656aa25a2",
+  "field_validated": false,
+  "formal": "qm18",
+  "formal_archive": "9df36613f224dab24bdcd3ef8cabf007220473074d6849831a374460fdfc8923",
+  "gates": {
+    "CFE 和 registry": "verified",
+    "两张完整 41 行表": "verified",
+    "单项隔离": "verified",
+    "原生用户入口": "verified",
+    "同一实现与生命周期": "verified",
+    "离库安装与回退": "pending_v41_a3_install",
+    "能力目录唯一": "verified"
+  },
+  "installation": {
+    "sha256": "da310ea10dc2e3818052f7587d08eeeadc424ae30c9a4fd1bcff564cc551a242",
+    "version": "0.5.0.dev2026121607"
+  },
+  "load": {
+    "archive": "cabfe05d18ae6f0d8de59b6ab9b4b2a66acf9ba7056b23ecfbcacd5e827fea31",
+    "evidence": [
+      {
+        "cache": {
+          "active_reset": true,
+          "baseline_checked": true,
+          "cold_baseline": true,
+          "previous_clean": null,
+          "restored_reset": true,
+          "warm_idle_indices": []
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "mlp.contribution_loss"
+      }
+    ],
+    "window": "qml18"
+  },
+  "measured": "qme18",
+  "measured_archive": "0560d5e2553594a1b3b9225b9289c7f5807f1253a8eda9ea5f143d9ef6564b48",
+  "model": "q4",
+  "native_linux": {
+    "log_sha256": "8a0cd7a8e34e7c2bf6090f1563022eca31e2ca83f565fd7cd14d37d303cb57e2",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "off_token_differences": 1,
+  "passed": 6,
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "rows": [
+    7
+  ],
+  "scope": "blue_dev1607_q4_mlp_tp2",
+  "sources": {
+    "active-criteria24.tsv": "1d6f383ab4ba93899c3523143fdd73b7a6fc12b2c9d58507f5474571ea0e6c84",
+    "build-dev18.json": "175daa987283093235e8d02a17210beda271f8fc084c2687be047795a50e9c74",
+    "catalogue-dev18.json": "4b194063b280954c7a09cc865896d720447e9976a1bc5b1b954ad358f9f292df",
+    "cpu-dev18-groups.json": "78c8331e30d1656f20e8780b40ec312571a1d7a6cdcca8ab79dcab265aae4b7f",
+    "cpu-dev18.json": "319a569ca934e592044560dddaec23b9c48291d8d50f2e1a8f9ec3ea75d9c095",
+    "install-dev18.json": "9cde79d30a6566b34a270fbca5e96af741b35519072c981c26c295918127f84c",
+    "mlp-decisions56.tsv": "e4dfde77e78d7d76e4f1355af9857a78b1c6cbf8a6b55e3ae94482c11604a669",
+    "native-dev18.md": "defb4e505683c8de80e3b25c0f8f0ae0b29ad7e8ca3bf8b38a0db4e69653059b",
+    "qm18-control.json": "92af21846f880ba1a4a9a389ff548899ff2fc523019a0e9c69324903167b0035",
+    "qm18-decode-mapped.json": "a6887821524eebd1aa30794a3e258319f1ec750bec0298898a28a9500d9d87c5",
+    "qm18-join.json": "b2fb24fdbd3277f29293365f394d0db151ebaba9d415a14528c0306f117c520c",
+    "qm18-logits.json": "760a95d01dfc5e8ec8af1fdad01b61d389a14df815f8d469deec819424f1ec94",
+    "qm18-outputs.json": "57d2c29307c8e1a21121278eac790ea7a982a3add121b2b116525028cdce9123",
+    "qm18-review.json": "4dc8e69f12e1fbaf3fa616de0b9eecdfd791d24b486fda6dbcdf1d0429a7613b",
+    "qm18-scope.json": "6b8da7aed043dcf5c802a77c1ba4c6dee7bd1176a772367f696928ff2402d995",
+    "qme18-decode-mapped.json": "a6887821524eebd1aa30794a3e258319f1ec750bec0298898a28a9500d9d87c5",
+    "qme18-review.json": "e784ac5a51392ddf129eedbcd1d4f3975031b825feec0b02c41a806c8d845ea4",
+    "qme18-scope.json": "5366793214a965fbb9951d24ff87ded53f83987287e2ed37cb5d1aeb2b3770b6",
+    "qml18-decode-mapped.json": "dbb6766c529a13803ef9451dea33a03f4d223d05827a75125f8545c3bc41e0ab",
+    "qml18-review.json": "e1bd32864ad414b5e411ecb2698063dfa2f0839d15a3867e3f0b45b1e29873ad",
+    "qml18-scope.json": "81c5e1b8a74e3c5f1bd68754d3ba488ad641ae6226c7aa4771826e369c871725",
+    "qtplain8-review.json": "da559b43dbc307b5274294f57d38a4389818b64b7f0ec64de2fb5cb8d6462e78",
+    "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+    "tp8-q2-dev18.json": "bedf110504ca95e1d18decb7e062ad9fe0e76940d3af42cf66e530fd1c5d3a33",
+    "tp8-q3-dev18.json": "0e6addc68dd1a1a846d20050c4380e4ce887f51e06a6fbc70ad7510d745f4ebc",
+    "tp8-v2-dev18.json": "aa67dbc9be07e6e3c7bfda4b6e6046930b41116ff7990221e00569ac3a612023"
+  },
+  "tables": {
+    "q4": "a27fb92998c1dd77763fe0e931652fba2d4addefc476dfcee6d425f59e45527e",
+    "v41": "bbce6877a931f62dfc5eb6591622c5904e53c3f333b247c82c19ef2d1604985c"
+  },
+  "variants": [
+    "mlp.contribution_loss"
+  ]
+}

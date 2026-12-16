@@ -103,12 +103,14 @@
     "current": "active_rule, review21, work and deployment-specific contracts",
     "legacy": "criteria and requirement remain historical",
     "references": {
-      "active-criteria24.tsv": "c81ce37019838a306bf99c746933a4dd1340b7d9fe55dc0c7f6e785f1938edab",
+      "active-criteria24.tsv": "1d6f383ab4ba93899c3523143fdd73b7a6fc12b2c9d58507f5474571ea0e6c84",
       "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
       "cache-decisions39.tsv": "8760e1113f053363fd71460018e97bb3238e6e54c23ab25fd302ccd646189316",
+      "mlp-decisions56.tsv": "e4dfde77e78d7d76e4f1355af9857a78b1c6cbf8a6b55e3ae94482c11604a669",
       "qad7-choices.json": "b2fe7c24ce324d453010c57cd4178181570d5834e73d735cfb87c1086de7d352",
       "qg11b-choices.json": "23cf8aea90e07c116dd2e91e55fbf3a14b0bb5aa1dd10cae5fee54fa4c2279bd",
       "qk15-choices.json": "57f54e6b4c5520840cae4d354058830e44cc7c525f10ace84573088a93c7d754",
+      "qm18-choices.json": "b76b815c49979c6e5f0b3fad3c5d2b48142db4b0d1304c56ecec1372fe007b6b",
       "qt8-choices.json": "152d97d18f9133eb89fcf37da48f3bb595e6e32167db09a999394b0cdb94b2dd",
       "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf"
     }
@@ -118,6 +120,7 @@
     "observed_changes": [
       2,
       6,
+      7,
       10,
       14,
       18,
@@ -130,6 +133,7 @@
     "rows": [
       2,
       6,
+      7,
       9,
       10,
       11,
@@ -149,6 +153,7 @@
     "token_changes": [
       2,
       6,
+      7,
       10,
       14,
       18,
@@ -157,7 +162,7 @@
       30,
       40
     ],
-    "variants": 17
+    "variants": 18
   },
   "roles24": [
     {
@@ -510,6 +515,123 @@
       "qualification_granted": false,
       "sha256": "5c3c2a5de117b2511378cfb4db210db24be38c25c0438d7bd6a7f26ce2642e7d",
       "source": "qk15-join.json"
+    },
+    {
+      "archive": "9df36613f224dab24bdcd3ef8cabf007220473074d6849831a374460fdfc8923",
+      "artifact": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2",
+      "configuration": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "da310ea10dc2e3818052f7587d08eeeadc424ae30c9a4fd1bcff564cc551a242",
+          "version": "0.5.0.dev2026121607"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "acceptance",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19729",
+          "--tensor-parallel-size",
+          "2",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--quantization",
+          "ascend",
+          "--enforce-eager",
+          "--enable-prefix-caching",
+          "--async-scheduling",
+          "--enable-prompt-tokens-details",
+          "--max-model-len",
+          "8192",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "8192",
+          "--seed",
+          "42",
+          "--language-model-only",
+          "--limit-mm-per-prompt",
+          "{\"image\":0,\"video\":0}",
+          "--gpu-memory-utilization",
+          "0.8",
+          "--trust-remote-code",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "Qwen4MoeForConditionalGeneration"
+          ],
+          "asynchronous": true,
+          "capacity": 8,
+          "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": false,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 8192,
+          "max_model_len": 8192,
+          "model_role": "qkv",
+          "outer_type": "qwen4_exp",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": true,
+          "runner": "v2",
+          "speculative": false,
+          "text_type": "qwen4_exp_text",
+          "tp_size": 2
+        },
+        "wheel": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2"
+      },
+      "deployment": "80cb4dc31be792031d5edf1cfc9cdbef359fc7acd1d70e97b06d3fd656aa25a2",
+      "formal": "qm18",
+      "measured": "qme18",
+      "measurement_archive": "0560d5e2553594a1b3b9225b9289c7f5807f1253a8eda9ea5f143d9ef6564b48",
+      "qualification_granted": false,
+      "sha256": "b2fb24fdbd3277f29293365f394d0db151ebaba9d415a14528c0306f117c520c",
+      "source": "qm18-join.json"
     }
   ],
   "rows": [
@@ -2530,8 +2652,8 @@
     },
     {
       "active_rule": {
-        "condition": "核对单专家超额部分，保留未超额行及合并结果",
-        "status": "按逐项审查"
+        "condition": "原文部分有效 token 的 MLP 输出归零，必须同序列保留非零输出，检查后续 HC 读取。单专家超容量仅删除超额权重的合并贡献，保持派发、其余权重、共享专家和原分母。历史整层归零单列效果对照。",
+        "status": "分变体"
       },
       "admission21": [],
       "change": "第 3 层已合并 MLP 的 prefill 输出清零",
@@ -2554,7 +2676,17 @@
       "effect": "E1",
       "field_validation": null,
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "80cb4dc31be792031d5edf1cfc9cdbef359fc7acd1d70e97b06d3fd656aa25a2",
+          "mechanism": "原机理一致",
+          "public": "mlp.contribution_loss",
+          "text_available": true,
+          "text_changed": true,
+          "token_changed": true,
+          "window": "qm18"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "05938434053453d56a7857468245bb865a4ec48d1de7e179c1e4acd7ee59f8a5",
@@ -2615,7 +2747,107 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "mlp_output.1",
+          "comparison": null,
+          "counterexample": "若只清整块、丢单专家贡献、混入填充、改动原输出或残差、未在同序列保留非零行或缺后继实际读取，则不成立。",
+          "deployment": "80cb4dc31be792031d5edf1cfc9cdbef359fc7acd1d70e97b06d3fd656aa25a2",
+          "field_validated": false,
+          "finding": "真实权重 TP2 第 3 层 MLP 合并输出由后继 combine_and_mix 读取。按每序列实际绝对位置，对偶数位置的输出行在私有操作数中置零，保留其他有效行和原残差。两 rank 各有同序列 18 个位置中改写 9 行且非零保留 9 行的独立读者证据。判定仅覆盖部分有效 token 丢失。",
+          "formal": "qm18",
+          "gain": "2",
+          "grade": "原机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 20,
+                "consumed": 20,
+                "failed": 0,
+                "hits": 17,
+                "skips": 3
+              },
+              "1": {
+                "attempts": 20,
+                "consumed": 20,
+                "failed": 0,
+                "hits": 17,
+                "skips": 3
+              }
+            },
+            "off_change": false,
+            "proof": "8e35f27dc574daf041add5c657766f9fdf271efe55c66eea851b4f1351fa7642",
+            "query": "ddfa68f733e003f0bad1d85d34ff77d81bb509160a2aeae416a30054bb9ca404",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "q4",
+          "public": "mlp.contribution_loss",
+          "qualification_granted": false,
+          "reader": "attn_hyper_connection",
+          "role": "mlp_output",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 17,
+                  "skips": 2
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 17,
+                  "skips": 2
+                }
+              },
+              "off_change": false,
+              "proof": "275ee074bce9a2746fba25080871cd2512e94c83b2c371bcdd21ef6f2cf58cbd",
+              "query": "f2a38723e1f234778a3767c2d20af183e0e86563929af0b41f106caae681c6dc",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 17,
+                  "skips": 2
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 17,
+                  "skips": 2
+                }
+              },
+              "off_change": true,
+              "proof": "1fc681163c770d3fcd64f82ac4b29844c04ad2fea35d3c6fe4d21414d3b966e7",
+              "query": "d73bede58370eb460ab13ccde1b6703b57c05ef683734296908d8e3ffc6a1d88",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            }
+          },
+          "row": "7",
+          "site": "language_model.model.layers.3.mlp",
+          "source": "qm18-join.json",
+          "version": "3.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 7,
       "timing": "进入第 4 层残差前",
       "verification": "A2 真实权重 TP2",
@@ -8933,8 +9165,8 @@
     },
     {
       "active_rule": {
-        "condition": "验证分数、专家选择、分发和合并，另核 A3 MC2",
-        "status": "按逐项审查"
+        "condition": "核实际 gate 分数、选择逻辑 ID、映射后物理 ID、下发与合并。仅换序、同一专家换副本、强制改写选择与量化后逻辑换员分列。V4.1 检查哈希与非哈希分支、视觉偏置及共享项。",
+        "status": "按读者"
       },
       "admission21": [],
       "change": "非哈希 MoE 的实际路由分数降精度",

@@ -1,0 +1,3 @@
+model	formal	row	public	version	gain	reader	grade	finding	counterexample
+q4	qm18	7	mlp.contribution_loss	3.0.0	2	attn_hyper_connection	原机理一致	真实权重 TP2 第 3 层 MLP 合并输出由后继 combine_and_mix 读取。按每序列实际绝对位置，对偶数位置的输出行在私有操作数中置零，保留其他有效行和原残差。两 rank 各有同序列 18 个位置中改写 9 行且非零保留 9 行的独立读者证据。判定仅覆盖部分有效 token 丢失。	若只清整块、丢单专家贡献、混入填充、改动原输出或残差、未在同序列保留非零行或缺后继实际读取，则不成立。
+v41	vm18	7	mlp.contribution_loss	3.0.0	2	npu_hc_post	原机理一致	四层量化小样 TP2 EP2 第 0 层 MLP 输出在 HC 合并前对每序列绝对偶数位置置零。两个 rank 分别在同一序列 64 个位置中改写 32 个，另 32 个保持非零，由 npu_hc_post 实际读取。范围限本次样板层的部分行。	若混用四路残差维和 token 维、改动残差、整块清零、缺真实 HC 读取或仅有单专家权重置零，均不符合此变体。
