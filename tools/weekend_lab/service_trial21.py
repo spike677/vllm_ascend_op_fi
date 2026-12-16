@@ -39,9 +39,10 @@ TAIL_WHEEL='72e0ce0ad8c94e93f2e484580622078912c26e69ef3fdc23a33e30402ad906b6'
 TAIL_NAME='b3.row41.kv_tail_corruption'
 GATE_WHEEL='25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81'
 GATE_NAME='b3.row3.activation_precision'
-VOCAB_WHEEL='fb5cc75f72f580ad2a892a518ccc55d2936d96428f5e60db5f97e7e4d28fdae4'
+VOCAB_REPLAY_WHEEL='fb5cc75f72f580ad2a892a518ccc55d2936d96428f5e60db5f97e7e4d28fdae4'
+VOCAB_WHEEL='438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec'
 VOCAB_NAME='b3.row12.vocabulary_collapse'
-ROLE_BUILDS=(VOCAB_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
+ROLE_BUILDS=(VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
 
 
 def load_targets(artifact,model=None):
@@ -99,7 +100,7 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
-    if build['sha256']==VOCAB_WHEEL:
+    if build['sha256'] in (VOCAB_WHEEL,VOCAB_REPLAY_WHEEL):
         return catalogue(dict(sha256=GATE_WHEEL))|{VOCAB_NAME}
     if build['sha256']==GATE_WHEEL:
         return catalogue(dict(sha256=TAIL_WHEEL))|{GATE_NAME}
@@ -163,6 +164,8 @@ def reviewed_scope(build,profile):
         scopes[JOINT_WHEEL,'v41',operation]=frozenset(JOINT_NAMES)
         for family in ('q4','v41'):
             scopes[VOCAB_WHEEL,family,operation]=frozenset({VOCAB_NAME})
+            if operation=='roles' and family=='q4':
+                scopes[VOCAB_REPLAY_WHEEL,family,operation]=frozenset({VOCAB_NAME})
             scopes[GATE_WHEEL,family,operation]=frozenset({GATE_NAME})
             scopes[TAIL_WHEEL,family,operation]=frozenset({TAIL_NAME})
             scopes[MOE_WHEEL,family,operation]=frozenset(MOE_NAMES)
@@ -511,7 +514,7 @@ def moe_check(name,group,v41,*,artifact=None):
 
 def text_check(name,group,v41,*,artifact=None):
     if name==VOCAB_NAME:
-        require(artifact==VOCAB_WHEEL,'VOCAB_UNREVIEWED_WHEEL')
+        require(artifact in (VOCAB_WHEEL,VOCAB_REPLAY_WHEEL),'VOCAB_UNREVIEWED_WHEEL')
         from vocabulary_trial75 import site_check
         return site_check(group,v41)
     if name==GATE_NAME:

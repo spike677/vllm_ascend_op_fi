@@ -1,0 +1,46 @@
+{
+  "tag": "qh26b",
+  "archive_sha256": "b17d93b234bbe9e0980b5094480ce03e5c7f742c12e1ce16cdf7a857583e75a8",
+  "original_wheel": "fb5cc75f72f580ad2a892a518ccc55d2936d96428f5e60db5f97e7e4d28fdae4",
+  "commands": [
+    "device/ops/20261216-124006-list-6edcbeb3a7b3405da35fa2dca4bd9885.json",
+    "device/ops/20261216-124007-list-230f7e99c2834343ad3f664ea71d15e8.json",
+    "device/ops/20261216-124009-show-63016a13dc9a4855a443666ca1ef8204.json",
+    "device/ops/20261216-124008-list-66ab1095d6174823ba9fdd922d0f7133.json"
+  ],
+  "command": {
+    "argv": [
+      "dcat",
+      "show lm_head.vocabulary_collapse"
+    ],
+    "exit": 1
+  },
+  "session": "c2f6f4ec2f11d911c1024c54b6b09c575586b398077c89462db85e610ddd2d24",
+  "show_backend_exit": 0,
+  "failure": "KeyError: vocabulary_int8",
+  "injection": false,
+  "active_binding": false,
+  "release": {
+    "elapsed": 746.2073197030695,
+    "exit": 0,
+    "reason": "executor_failed_safe:RuntimeError:OPERATOR_CLOSED",
+    "removed": true
+  },
+  "stop_request_sha256": "2aed9ed71acae7652c98c4fc9ff962915b5bab54b2c2d1c46919f6d3ad7c881e",
+  "show_sha256": "823d4a43af210939d0f869a48465fb406b5090d20f0beb0fdb969d5471d61776",
+  "replay": {
+    "wheel": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec",
+    "python_files": 432,
+    "changes": [
+      "dcatpfi_tools/b3_display.py"
+    ],
+    "rendered": [
+      "lm_head.vocabulary_collapse · 词表映射坍塌（库行 12）",
+      "作用：以目标词表行的逐特征均值为中心，将有符号 INT8 步长放大 256 倍并重新编码、反量化",
+      "位置：词表投影 · 1 个位置",
+      "状态：可用；环境未验证；环境 ba2b1ff1a835"
+    ],
+    "device_used": false
+  },
+  "qualification_granted": false
+}

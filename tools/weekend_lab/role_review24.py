@@ -78,7 +78,7 @@ def role_catalogue(doc):
                         JOINT_WHEEL:'catalogue-dev13.json',KEY_WHEEL:'catalogue-dev15.json',
                         MLP_WHEEL:'catalogue-dev18.json',MOE_WHEEL:'catalogue-dev21.json',
                         REPLAY_WHEEL:'catalogue-dev24.json', TAIL_WHEEL:'catalogue-dev23.json',
-                        VOCAB_WHEEL:'catalogue-dev26.json',GATE_WHEEL:'catalogue-dev25.json'}[doc['build']['sha256']])
+                        VOCAB_WHEEL:'catalogue-dev27.json',GATE_WHEEL:'catalogue-dev25.json'}[doc['build']['sha256']])
 
 
 def validate_roles(doc,group,grant,expected,parsed,profile,data,hashes,get,*,keys):

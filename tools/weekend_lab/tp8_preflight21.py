@@ -179,7 +179,7 @@ def main():
     # also be detected when a damaged wheel reports only the legacy nine.
     installed={p.as_posix() for p in metadata.files('demoncatpfi')}
     has_text='fault_injection/b3/service_text.py' in installed
-    vocab=metadata.version('demoncatpfi')=='0.5.0.dev2026121615'
+    vocab=metadata.version('demoncatpfi') in ('0.5.0.dev2026121615','0.5.0.dev2026121616')
     if vocab:
         check('b3.row12.vocabulary_collapse' in worker.RECIPES and
               all('fault_injection/b3/service_vocabulary'+k+'.py' in installed

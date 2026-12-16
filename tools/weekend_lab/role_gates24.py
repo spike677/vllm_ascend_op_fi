@@ -20,7 +20,7 @@ def verify_install(wheel=ROLE_WHEEL,*,pending=None):
                     JOINT_WHEEL:('dev13','wheel36-a'), KEY_WHEEL:('dev15','wheel39-a'),
                     MLP_WHEEL:('dev18','wheel46-a'),MOE_WHEEL:('dev21','wheel50-a'),
                     TAIL_WHEEL:('dev23','wheel63-a'), REPLAY_WHEEL:('dev24','wheel65-a'),
-                    VOCAB_WHEEL:('dev26','artifact-dev26'),
+                    VOCAB_WHEEL:('dev27','artifact-dev27'),
                     GATE_WHEEL:('dev25','wheel70-a')}[wheel]
     # A partial review can record evidence while the PC recovers the last
     # image. Never ignore an existing but invalid receipt or mark gate 2 green.
@@ -175,7 +175,7 @@ def reviewed_recovery(controls,pressure,joined):
 
 def summarize(model,tag,measure,plain,stress=None,long_run=False):
     wheel=read(ROOT/(tag+'-scope.json'))['artifact']
-    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21',TAIL_WHEEL:'dev23',REPLAY_WHEEL:'dev24',GATE_WHEEL:'dev25',VOCAB_WHEEL:'dev26'}[wheel]
+    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21',TAIL_WHEEL:'dev23',REPLAY_WHEEL:'dev24',GATE_WHEEL:'dev25',VOCAB_WHEEL:'dev27'}[wheel]
     pending=[]
     names,usage=verify_install(wheel,pending=pending)
     window,scope=match_scope(tag,model,'roles-long' if long_run else 'roles',names,usage,wheel=wheel)
@@ -376,7 +376,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
                 SWA_WHEEL:'blue_dev1509_rotary_tp2',ALIAS_WHEEL:'blue_dev1511_gdn_tp2',
     CACHE_WHEEL:'blue_dev1601_qsa_cache_tp2',JOINT_WHEEL:'blue_dev1602_swa_cache_tp2_ep2',
     TAIL_WHEEL:('blue_dev1612_q4_tail_tp2' if model=='q4' else 'blue_dev1612_v41_joint_tail_tp2_ep2'),
-    VOCAB_WHEEL:('blue_dev1615_q4_vocab_tp2' if model=='q4' else 'blue_dev1615_v41_vocab_tp2_ep2'),
+    VOCAB_WHEEL:('blue_dev1616_q4_vocab_tp2' if model=='q4' else 'blue_dev1616_v41_vocab_tp2_ep2'),
     GATE_WHEEL:('blue_dev1614_q4_gate_tp2' if model=='q4' else 'blue_dev1614_v41_gate_tp2_ep2'),
     REPLAY_WHEEL:'blue_dev1613_v41_moe_replay_tp2_ep2',
     MOE_WHEEL:('blue_dev1610_q4_moe_tp2' if model=='q4' else 'blue_dev1610_v41_moe_tp2_ep2'),
