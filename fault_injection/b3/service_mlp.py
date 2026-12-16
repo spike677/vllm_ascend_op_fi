@@ -188,6 +188,9 @@ class MLPBinding:
             self.detach()
             raise
 
+    def report(self):
+        return dict(super().report(), role=MLP.key, reader=MLP.reader(self.model))
+
     def execute(self,base,scheduler_output,*args,**kwargs):
         self.path.refused = False
 
