@@ -9,7 +9,7 @@ from service_review20 import OUTPUT
 from service_trial21 import ROLE_BUILDS
 
 HEADER='## 当前判据和各批实测回执'
-DECISIONS=('role-decisions24.tsv','alias-decisions29.tsv','cache-decisions39.tsv','mlp-decisions56.tsv','moe-decisions57.tsv','moe-replay65.tsv','tail-decisions63.tsv','gate-decisions69.tsv')
+DECISIONS=('role-decisions24.tsv','alias-decisions29.tsv','cache-decisions39.tsv','mlp-decisions56.tsv','moe-decisions57.tsv','moe-replay65.tsv','tail-decisions63.tsv','gate-decisions69.tsv','vocabulary-decisions75.tsv')
 
 
 def table(name):

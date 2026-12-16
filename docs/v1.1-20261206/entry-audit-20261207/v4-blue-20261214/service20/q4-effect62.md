@@ -1,6 +1,6 @@
 # Qwen4 A2 TP2 真实权重固定参考评分
 
-独立测量有 214/220 个生成位置可比。每个窗口按自身基线取参考答案，跨版本结果分列。这些数值描述样本变化，机理、状态恢复和正式资格分别复核。
+独立测量有 223/232 个生成位置可比。每个窗口按自身基线取参考答案，跨版本结果分列。这些数值描述样本变化，机理、状态恢复和正式资格分别复核。
 
 三阶段依次为基线、故障和清理后。每个样本按输入 token、choice index、位置和完整前缀对齐，三阶段共用有效位置。NLL 按有效 token 数加权，PPL 为 exp(NLL)。ΔNLL 和 PPL 比值比较故障和基线，清理后的差值与比值见逐项 JSON。回答与 token 列计自由生成变化的样本数。
 
@@ -21,6 +21,7 @@ r5 是 dev1501 的独立测量。qad7 是 dev1507 双入口验收中的 dcat 请
 |10|quant.batch_scale_crowding 2.0.0|[r5](r5-scores.json)|8/8|32/32|0.097768 / 0.097601 / 0.107206|1.102707 / 1.102523 / 1.113164|-0.000166|0.999834|0 / 0|向量有限|齐|
 |10|quant.scale_overestimate 2.0.0|[r5](r5-scores.json)|1/1|4/4|0.083186 / 0.107686 / 0.101785|1.086744 / 1.113698 / 1.107145|0.024500|1.024802|0 / 0|向量有限|齐|
 |11|quant.activation_requant 2.0.0|[r5](r5-scores.json)|1/1|4/4|0.198543 / 0.111815 / 0.085233|1.219624 / 1.118306 / 1.088971|-0.086728|0.916926|0 / 0|向量有限|齐|
+|12|lm_head.vocabulary_collapse 3.0.0|[qhe27](qhe27-scores.json)|3/3|9/12|0.103261 / 1.294920 / 0.110172|1.108780 / 3.650703 / 1.116470|1.191659|3.292539|3 / 3|向量有限|PREFIX_DIVERGED×3|
 |13|moe.router_round 1.0.0|[qre21d](qre21d-scores.json)|3/3|9/12|0.111520 / 0.397343 / 0.120643|1.117976 / 1.487865 / 1.128222|0.285822|1.330856|1 / 1|向量有限|PREFIX_DIVERGED×3|
 |14|kv.key_quant.int4.token_post 2.0.0|[qke15](qke15-scores.json)|3/3|12/12|0.075620 / 0.122972 / 0.082243|1.078553 / 1.130853 / 1.085719|0.047352|1.048491|0 / 0|向量有限|齐|
 |15|attention.alias_write_loss 2.0.0|[qge11b](qge11b-scores.json)|3/3|12/12|0.096338 / 0.080836 / 0.086557|1.101131 / 1.084193 / 1.090414|-0.015502|0.984618|0 / 0|向量有限|齐|
@@ -56,5 +57,6 @@ r5 是 dev1501 的独立测量。qad7 是 dev1507 双入口验收中的 dcat 请
 - r5 仅补缺失的参考位置。weight.scale_corruption。
 - qad7 补独立采集。weight.requant_bias、quant.saturation、quant.batch_scale_crowding、quant.scale_overestimate、quant.activation_requant、projection.input_buffer_swap、weight.scale_corruption、quant.scale_transfer_corruption、quant.rounding_bias。
 - qre21d 仅补缺失的参考位置。moe.router_round。
+- qhe27 仅补缺失的参考位置。lm_head.vocabulary_collapse。
 
 [制品、部署、原件摘要与分项结果](q4-effect62.json)

@@ -1,0 +1,157 @@
+{
+  "artifact": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec",
+  "checkpoints": 2,
+  "control": {
+    "archive": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
+    "exact": {
+      "idle": true,
+      "warm": true
+    },
+    "idle_within_control": true,
+    "isolated_after_clean": {
+      "short": []
+    },
+    "outputs_sha256": "6d084441b5a9742dad91a100ed014d428605d824ca527d2fba9b0da3c63eeeb5",
+    "plain": "qtplain8",
+    "repeat_after_clean": {
+      "short": []
+    },
+    "state_review": "正式 dcat 恢复与本次基线相同。CFE 的 choice 1 恢复与本次基线不同，在无插件同题 38 个回答中，恢复答案出现 38 次，开启前基线出现 0 次。无插件对照 19 对中 4 对有差异，清理后九份回答全部落在逐题对照内。含一份本轮基线未在对照中出现。独立测量和带载清理未见持续差异，核到两秩解绑、缓存失效、空闲与新请求，未证实具体波动来源。保留差异，不认定稳定部署逐位一致。",
+    "verified": true
+  },
+  "deployment": "0ef4e475ab7e767df5c449f82698c816a3baf7efc22cd08938ddcf407f801565",
+  "field_validated": false,
+  "formal": "qh27",
+  "formal_archive": "3c62e87b65d66ac77b203b718cf75baa5f5f0890bef80ed928a5dd04598f92ca",
+  "gates": {
+    "CFE 和 registry": "verified",
+    "两张完整 41 行表": "verified",
+    "单项隔离": "verified",
+    "原生用户入口": "verified",
+    "同一实现与生命周期": "verified",
+    "离库安装与回退": "verified",
+    "能力目录唯一": "verified"
+  },
+  "installation": {
+    "sha256": "7536e873eff89685311b84239890a6f46d766b94b7dc5f3752eed7f937073f7c",
+    "version": "0.5.0.dev2026121616"
+  },
+  "load": {
+    "archive": "bd1c150143da4bf375e38852f22bbf87c766680c64d6fb13c1cb1ea02d5a0858",
+    "evidence": [
+      {
+        "cache": {
+          "active_reset": true,
+          "baseline_checked": true,
+          "cold_baseline": true,
+          "previous_clean": null,
+          "restored_reset": true,
+          "warm_idle_indices": []
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "lm_head.vocabulary_collapse"
+      }
+    ],
+    "window": "qhl27"
+  },
+  "measured": "qhe27",
+  "measured_archive": "cb7a6ca9c0a90b250604552291ecd93bd0f60a8423330b05bc5d5c8043e28d6e",
+  "model": "q4",
+  "native_linux": {
+    "log_sha256": "ed31c6fb37c395bce5ad86e8a83610a6a641b701153f0e3cb6fb6567d166d290",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "off_token_differences": 1,
+  "passed": 7,
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "rows": [
+    12
+  ],
+  "scope": "blue_dev1616_q4_vocab_tp2",
+  "sources": {
+    "active-criteria24.tsv": "17da0f4dd242f3c25656d234ec73588a14a5cb8e33601f41fd6270398d2e8df1",
+    "build-dev27.json": "4563b7ae9aa72500c3df32247688292b3196ae3da4248c178663f24ed8890e3b",
+    "catalogue-dev27.json": "0a1040a929cd3fcae8c6d6ae090289a5e91890432c20ed0d3a2bf83e66425c33",
+    "cpu-dev27-groups.json": "a20c879fc0aee34d4647619056cbfec768f8b3f955367e95d4f8241d55f9a45b",
+    "cpu-dev27.json": "c0313112c1c83fd27064377684ffb885743cac85e0767c5c7b932175e26f8179",
+    "install-dev27.json": "713964d8b8a1cfe9eb0e618df771b98019ae5dd1d2ff286237ce4c76ef148ada",
+    "native-dev27.md": "fc3c1cb918a068e85da94a0b66236f24d56d254ec45a1f5490744b66082de89b",
+    "qh27-control.json": "c8d720a6369d662c7411dad4d7070184804a8030fcd97ca17d8688bb5c6527cb",
+    "qh27-decode-mapped.json": "c7875afdf8b513339a6fe0db2894878e1a1df822b71c7f981e780add29ff6634",
+    "qh27-join.json": "6238a701897554e092b912e006262ab9c9b52be07feec30a7ed531af62b94b8c",
+    "qh27-logits.json": "8907b7ff89d677caa33cdd93441be777a791750856ba4f9b97403f8109f9fb97",
+    "qh27-off-contrast.json": "949e700b6a58de3546d6180f1435846923d81753ac57c16c687ad68be724e026",
+    "qh27-outputs.json": "6d084441b5a9742dad91a100ed014d428605d824ca527d2fba9b0da3c63eeeb5",
+    "qh27-review.json": "7ee476b6ede443f9255aad64e7057eebb87ae5500b1173a53a2d284235d3ced1",
+    "qh27-scope.json": "732f1dc37231afc9427b245f05e3a9a0b99791c4c9aac4eeee3c5d1686feda95",
+    "qh27-state-review.json": "bdfff64620f8aae3a888cdb2cc12b084d6ad5ea15668ab2340fb8242b5bbde20",
+    "qhe27-decode-mapped.json": "3c82fadabe82d0b4f0bc91665757b7e55750fb9d57b4db6457985f1534afae0b",
+    "qhe27-review.json": "cdacb02488d6c0c1522880baada3a5169cb0de3ea9bbd6224915b35168c5d51d",
+    "qhe27-scope.json": "b5f55f1c5b65c632a1323a40562de6657568fabfd0aba37dc7c8b5653d08acb7",
+    "qhl27-decode-mapped.json": "15a59702de9145477f93bc173d7f18ecb6b7a08ead89c912baf828f7114b2fea",
+    "qhl27-review.json": "637901fb7b8c1bdc787d7257531ee9256d9586ba75e0755bede4689ac3275545",
+    "qhl27-scope.json": "51dd765e9f46d2cd33b86d8771aaf22c9af4ad4e57eb4d908d37be0fc9ef0beb",
+    "qtplain8-review.json": "da559b43dbc307b5274294f57d38a4389818b64b7f0ec64de2fb5cb8d6462e78",
+    "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+    "tp8-q2-dev27.json": "f33f13fa726f6b30e483ac1fbde7cbcb5487217e5d935ac5c9d4c07f06be7295",
+    "tp8-q3-dev27.json": "a9859badf288b23b3a03a15f022a5a2c5373e2582500e21a578cb119e2bf3c67",
+    "tp8-v2-dev27.json": "27ad09fd7f76c9d80e3f4ea730324971b009be60d88d60b32b3d75fea59aa6b5",
+    "tp8-v3-dev27.json": "fbc60d8bc36c3afbe2e809d7100fab2ed6e3ccc77d1e7701c1af312b48d37e5a",
+    "vocabulary-decisions75.tsv": "82263eee31767d4b95153833cde3a101dd119a0c08ef9ef2cff8bb9c63142c39",
+    "vocabulary-source75.json": "2ad424b7dec060e683c4accbc4bfeae7eaaf5df1bb19a08108f069858a5fb556"
+  },
+  "tables": {
+    "q4": "caa705be139601582703c9db5635dd4a0f15f0d417acc51eb1635bb3a5b5c7e5",
+    "v41": "d5d85bf758671399b27c6d12cf7c09bdd6fa1d428012f7c60b247328cff13b7a"
+  },
+  "variants": [
+    "lm_head.vocabulary_collapse"
+  ]
+}
