@@ -7,7 +7,55 @@ from .service_vocabulary_read import HeadRead, sample_rows
 from .service_vocabulary_site import SITE, describe_local
 
 
-class VocabularyBinding(SqueezeV2):
+class HeadProjection(SqueezeV2):
+    """Runner mapping and reader binding for the observed LM-head invocation."""
+    def attach(self):
+        require(not self.pins and not self.steps and self.bound(),'VOCAB_ATTACH')
+        try:
+            if self.model=='q4':
+                self._bind(self.runner,'sample',self.sample)
+            self._bind(self.processor,'_get_logits_normal',self.normal)
+            self._bind(self.method,'apply',self.apply)
+            self._bind(self.processor,'_gather_logits',self.gather)
+            # The live binding and its undo record exist before the first write.
+            if self.persistent is not None:
+                self.persistent.install()
+        except Exception:
+            self.detach()
+            raise
+
+    def sample(self, base, hidden_states, input_batch, *args, **kwargs):
+        require(self.frame is None,'VOCAB_SAMPLE_OVERLAP')
+        self.frame=input_batch
+        try:
+            return base(hidden_states,input_batch,*args,**kwargs)
+        finally:
+            self.frame=None
+
+    def mapping(self):
+        if self.model=='q4':
+            require(self.frame is not None and self.runner.batch_sharder is None,
+                    'VOCAB_SAMPLE_CONTEXT')
+            return sample_rows(self.frame)
+        n=int(self.runner.num_discarded_requests)
+        require(0<=n<=self.runner.input_batch.num_reqs,'VOCAB_DISCARD_COUNT')
+        discard=tuple(map(int,self.runner.discard_request_indices.np[:n]))
+        require(len(discard)==n,'VOCAB_DISCARD_INCOMPLETE')
+        return sample_rows(self.runner.input_batch,discard=discard)
+
+    def apply(self,base,layer,x,bias=None):
+        if self.pending is None or layer is not self.module or self.thread!=threading.get_ident():
+            return base(layer,x,bias=bias)
+        with self.pending:
+            return base(layer,x,bias=bias)
+
+    def gather(self,base,logits):
+        if self.pending is None or self.thread!=threading.get_ident():
+            return base(logits)
+        return self.pending.gather(base,logits)
+
+
+class VocabularyBinding(HeadProjection):
     """One owned parameter block per group, one observation per real projection."""
     def __init__(self, runner, module, ops, spec, *, measure=False):
         from vllm.distributed.parallel_state import get_tp_group
@@ -47,50 +95,6 @@ class VocabularyBinding(SqueezeV2):
                 and self.runner.model.get_submodule(SITE) is module
                 and module.quant_method is self.method and module.weight is self.persistent.original
                 and self.runner.model.get_submodule('language_model.logits_processor') is self.processor)
-
-    def attach(self):
-        require(not self.pins and not self.steps and self.bound(),'VOCAB_ATTACH')
-        try:
-            if self.model=='q4':
-                self._bind(self.runner,'sample',self.sample)
-            self._bind(self.processor,'_get_logits_normal',self.normal)
-            self._bind(self.method,'apply',self.apply)
-            self._bind(self.processor,'_gather_logits',self.gather)
-            # The live binding and its undo record exist before the first write.
-            self.persistent.install()
-        except Exception:
-            self.detach()
-            raise
-
-    def sample(self, base, hidden_states, input_batch, *args, **kwargs):
-        require(self.frame is None,'VOCAB_SAMPLE_OVERLAP')
-        self.frame=input_batch
-        try:
-            return base(hidden_states,input_batch,*args,**kwargs)
-        finally:
-            self.frame=None
-
-    def mapping(self):
-        if self.model=='q4':
-            require(self.frame is not None and self.runner.batch_sharder is None,
-                    'VOCAB_SAMPLE_CONTEXT')
-            return sample_rows(self.frame)
-        n=int(self.runner.num_discarded_requests)
-        require(0<=n<=self.runner.input_batch.num_reqs,'VOCAB_DISCARD_COUNT')
-        discard=tuple(map(int,self.runner.discard_request_indices.np[:n]))
-        require(len(discard)==n,'VOCAB_DISCARD_INCOMPLETE')
-        return sample_rows(self.runner.input_batch,discard=discard)
-
-    def apply(self,base,layer,x,bias=None):
-        if self.pending is None or layer is not self.module or self.thread!=threading.get_ident():
-            return base(layer,x,bias=bias)
-        with self.pending:
-            return base(layer,x,bias=bias)
-
-    def gather(self,base,logits):
-        if self.pending is None or self.thread!=threading.get_ident():
-            return base(logits)
-        return self.pending.gather(base,logits)
 
     def normal(self,base,hidden_states,lm_head,embedding_bias=None):
         require(self.thread is None and self.pending is None and lm_head is self.module,

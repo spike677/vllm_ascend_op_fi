@@ -36,6 +36,9 @@ OVERFLOW = Role('expert_capacity','expert_capacity.1','实际派发与专家计�
                 '释放临时合并权重，撤销绑定并隔离派生缓存',
                 'npu_moe_token_unpermute','npu_moe_token_unpermute')
 
+ORDER = Role('head_reduction','head_reduction.1','本地词表投影中按 K 分组重算，在原词表汇聚前送入逆序结果',
+             '释放私有重算结果，撤销包装，排空并隔离本次缓存',
+             'logits_processor._gather_logits','logits_processor._gather_logits')
 VOCAB = Role('vocabulary','vocabulary.1','排空后在词表投影前一次写入选中的行',
              '排空，原址恢复所持词表行并隔离派生缓存',
              'torch.nn.functional.linear','torch.nn.functional.linear')
@@ -74,6 +77,9 @@ class Contract:
             raise ValueError('SERVICE_ROUTER_LEVELS')
         if self.role==OVERFLOW and (self.mode!='expert_overflow' or type(self.gain) is not int):
             raise ValueError('SERVICE_EXPERT_CAPACITY')
+        if self.role==ORDER and (self.mode!='reverse_bf16' or type(self.gain) is not int
+                                or not 2<=self.gain<=64 or (self.gain & (self.gain-1))):
+            raise ValueError('SERVICE_REDUCTION_GROUPS')
         if self.role==GATE and (self.mode!='gate_precision' or type(self.gain) is not int or self.gain!=1):
             raise ValueError('SERVICE_GATE_BITS')
         if self.role==MLP and (self.mode!='mlp_rows' or type(self.gain) is not int or self.gain<2):
@@ -199,6 +205,14 @@ CONTRACTS[VOCAB_NAME] = VocabularyContract('vocabulary_int8',256,'3.0.0',
     '核正确编码可区分、错误编码与还原行碰撞、真实线性投影和词表汇聚、逐位恢复',VOCAB)
 
 
+ORDER_NAME = 'b3.row19.accumulation_precision'
+if ORDER_NAME not in LIBRARY or ORDER_NAME in CONTRACTS:
+    raise ValueError('SERVICE_ORDER_NAME')
+CONTRACTS[ORDER_NAME] = Contract('reverse_bf16',32,'3.0.0',
+    '将有效采样行的词表矩乘按 K 等分 {gain} 段，固定 BF16 部分积，用逆序串行累加值参与实际汇聚',
+    '正序、逆序与二分树共用同一份部分积。输入、权重和无效行保持不变',
+    '逐项比较归约顺序、原矩乘与分段基线、输出及汇聚实参，原内核内部次序另核',ORDER)
+
 GATE_NAME = 'b3.row3.activation_precision'
 if GATE_NAME not in LIBRARY or GATE_NAME in CONTRACTS:
     raise ValueError('SERVICE_GATE_NAME')
@@ -263,6 +277,8 @@ def describe(name, model=None, site=None):
     c = model_contract(CONTRACTS[name],model)
     # Unknown model identities can list the catalogue without inventing a reader.
     result = description(name, c, model, unresolved=model is None and c.role!=PROJECTION)
+    if c.role==ORDER:
+        result['handler']=c.mode
     if c.role==VOCAB:
         result.update(handler=c.mode, token_ids=list(c.token_ids), snapshot_cap_bytes=c.snapshot_cap_bytes)
     if site is not None or c.role!=PROJECTION:
