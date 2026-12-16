@@ -28,7 +28,7 @@ def elf(path):
 def relevant(path):
     return re.fullmatch(r'(?:vllm_ascend_C|_C|libvllm_ascend_kernels|lib(?:cust_opapi|torch_npu|opapi|ascendcl|hccl|fla_npu_stable)'
                         r'|inplace_partial_rotary_mul|partial_rotary_mul_quant|lightning_indexer'
-                        r'|npu_sparse_flash_mla|npu_rms_norm|scatter_cache_sk)'
+                        r'|(?:npu_)?generic_block_sparse_attention(?:_out)?|gbsa|npu_sparse_flash_mla|npu_rms_norm|scatter_cache_sk)'
                         r'(?:\.cpython-\d+[-a-zA-Z0-9_]*)?\.so(?:\.\d+)*',path.name) and (
                not path.name.startswith('_C.') or 'torch_npu' in path.parts)
 
