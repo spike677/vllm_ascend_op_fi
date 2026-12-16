@@ -9,7 +9,7 @@ from q4_compare19 import pack
 from q4_preflight19 import check, sha, read
 from service_review20 import OUTPUT, read_archive
 from service_audit20 import validate_archive
-from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL
+from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL
 
 
 def load(tag,measure):
@@ -48,12 +48,23 @@ def load(tag,measure):
                              {0:{},1:{}},micro=scope['profile']['model']=='v41')
             check(result['verified'],'GATE_NO_WRITES')
         remote=recipe.get('role')=='expert_capacity' and scope['profile']['model']=='v41'
+        vocabulary=recipe.get('role')=='vocabulary'
+        if vocabulary:
+            from vocabulary_trial75 import wave,recipe_check,site_check
+            micro=scope['profile']['model']=='v41'
+            check(scope['artifact']==VOCAB_WHEEL,'VOCAB_ARTIFACT')
+            recipe_check(recipe)
+            site_check(discovery,micro)
+            reports={v['rank']:v['value']['report'] for v in view['ranks']}
+            result=wave(reports,{0:{},1:{}},micro=micro)
+            check(result['verified'] and reports[0]['vocabulary']['patch']['source']==
+                  dispatch['0']['operands']['weight']['sha256'],'VOCAB_SOURCE_SEAL')
         if recipe.get('role') in ('expert_capacity','expert_routing'):
             from moe_review50 import group_wave
             joined,_=group_wave(view['ranks'],{0:{},1:{}},recipe['role'],scope['profile']['model']=='v41')
             check(joined['verified'],'MOE_NO_WRITES')
-        check(set(counts)==set(dispatch) and all((c['hits']>0 or remote) and c['attempts']==c['consumed']>0
-              and not c['failed'] for c in counts.values()),'CONSUMED')
+        check(set(counts)==set(dispatch) and all((c['hits']>0 or remote or (vocabulary and rank=='1')) and c['attempts']==c['consumed']>0
+              and not c['failed'] for rank,c in counts.items()),'CONSUMED')
         item=roles.setdefault(row['public'],dict(recipe=recipe,dispatch=dispatch,routes={}))
         check(recipe==item['recipe'] and dispatch==item['dispatch'] and row['mode'] not in item['routes'],'SITE')
         prompts=sha(pack([get(folder+k)['prompts'] for k in ('base','work-0','work-1','work-2','work-3','restored')]))
@@ -66,6 +77,8 @@ def load(tag,measure):
             item['routes'][row['mode']]['main_cache']={str(v['rank']):
                 {k:v['value']['report'][k] for k in ('cache','main_writes','gbsa','batches')}
                 for v in view['ranks']}
+        if vocabulary:
+            item['routes'][row['mode']]['vocabulary']={str(i):r['vocabulary'] for i,r in reports.items()}
         if recipe.get('role')=='shared_gate':
             item['routes'][row['mode']]['gate_rows']={str(r):facts for r,facts in result['by_rank'].items()}
         if scope['artifact'] in (MOE_WHEEL,REPLAY_WHEEL):
@@ -89,6 +102,12 @@ def load(tag,measure):
         if measure:
             item['sample_by_rank']={str(x['rank']):x['metrics'] for x in row['ranks']}
             check(all(item['sample_by_rank'].values()),'MISSING_WITNESS')
+            if vocabulary:
+                a,b=(item['sample_by_rank'][str(i)] for i in (0,1))
+                check(a.keys()==b.keys() and all(
+                    a[k][f]==b[k][f] for k in a
+                    for f in ('rows','valid','selected','columns','tokens','hidden')),
+                    'VOCAB_SAMPLE_AGREEMENT')
     identity=get('initial')['identity']
     stable=[{k:v for k,v in x.items() if k not in ('boot','pid','measure')} for x in identity]
     environment=dict(image=info['device']['image'],model=info['model'],wheel=info['build']['sha256'],
@@ -193,7 +212,7 @@ def join(formal,measured):
         observer='fault_injection/b3/service_logits.py'
         wheel=Path('.codex-tmp/dcat-blue-1215-service-'+measured)/'in'
         file=wheel/read(wheel/'build.json')['wheel']
-        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL),'MEASUREMENT_WHEEL')
+        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL,VOCAB_WHEEL),'MEASUREMENT_WHEEL')
         with ZipFile(file) as z:
             check(z.namelist().count(observer)==1,'OBSERVER_COUNT')
             extra={observer:sha(z.read(observer))}

@@ -10,7 +10,7 @@ from role_export24 import reviewed_groups
 from role_join24 import join
 from service_accept20 import ROOT, GATES, ROWS, deployed, documented_command, linux_checks, receipt
 from service_plain_review20 import compare
-from service_trial21 import ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, load_targets
+from service_trial21 import ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, load_targets
 
 
 def verify_install(wheel=ROLE_WHEEL,*,pending=None):
@@ -20,6 +20,7 @@ def verify_install(wheel=ROLE_WHEEL,*,pending=None):
                     JOINT_WHEEL:('dev13','wheel36-a'), KEY_WHEEL:('dev15','wheel39-a'),
                     MLP_WHEEL:('dev18','wheel46-a'),MOE_WHEEL:('dev21','wheel50-a'),
                     TAIL_WHEEL:('dev23','wheel63-a'), REPLAY_WHEEL:('dev24','wheel65-a'),
+                    VOCAB_WHEEL:('dev26','artifact-dev26'),
                     GATE_WHEEL:('dev25','wheel70-a')}[wheel]
     # A partial review can record evidence while the PC recovers the last
     # image. Never ignore an existing but invalid receipt or mark gate 2 green.
@@ -28,7 +29,7 @@ def verify_install(wheel=ROLE_WHEEL,*,pending=None):
         pending.append(f'tp8-v3-{version}.json')
         images=images[:-1]
     names,usage=installed_evidence(wheel,version,Path('.codex-tmp')/folder,
-                                   ROWS+Counter([6,18,22,30,30]+([15,14,40,7,7,13,41,3] if wheel==GATE_WHEEL else [15,14,40,7,7,13,41] if wheel in (TAIL_WHEEL,REPLAY_WHEEL) else [15,14,40,7,7,13] if wheel==MOE_WHEEL else [15,14,40,7] if wheel==MLP_WHEEL else [15] if wheel==ALIAS_WHEEL else [15,14,40] if wheel in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL) else [])),images)
+                                   ROWS+Counter([6,18,22,30,30]+([15,14,40,7,7,13,41,3,12] if wheel==VOCAB_WHEEL else [15,14,40,7,7,13,41,3] if wheel==GATE_WHEEL else [15,14,40,7,7,13,41] if wheel in (TAIL_WHEEL,REPLAY_WHEEL) else [15,14,40,7,7,13] if wheel==MOE_WHEEL else [15,14,40,7] if wheel==MLP_WHEEL else [15] if wheel==ALIAS_WHEEL else [15,14,40] if wheel in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL) else [])),images)
     for target in images:
         roles=read(ROOT/f'tp8-{target}-{version}.json')['roles']
         check(roles['public']=={k:v['source'] for k,v in names.items()} and not roles['bound']
@@ -122,9 +123,10 @@ def baseline(tag,plain,model):
         mlp=outputs['artifact']==MLP_WHEEL
         moe=outputs['artifact'] in (MOE_WHEEL,REPLAY_WHEEL)
         tail=outputs['artifact']==TAIL_WHEEL
+        vocab=outputs['artifact']==VOCAB_WHEEL
         gate=outputs['artifact']==GATE_WHEEL
-        cohorts=('short',) if gate or tail or alias or cache or mlp or moe else ('short','mixed')
-        entry='gate_precision' if gate else 'tail_column' if tail else 'expert_overflow' if moe else 'mlp_rows' if mlp else 'alias_lost_update' if alias else 'key_post_int4' if cache else 'norm_output'
+        cohorts=('short',) if vocab or gate or tail or alias or cache or mlp or moe else ('short','mixed')
+        entry='vocabulary_int8' if vocab else 'gate_precision' if gate else 'tail_column' if tail else 'expert_overflow' if moe else 'mlp_rows' if mlp else 'alias_lost_update' if alias else 'key_post_int4' if cache else 'norm_output'
         first,=[r['base'] for r in outputs['short']['queries']
                 if r['base']['name'].endswith('/'+entry+'-dcat/base')]
         base['idle_within_control']=not first['outside']
@@ -173,7 +175,7 @@ def reviewed_recovery(controls,pressure,joined):
 
 def summarize(model,tag,measure,plain,stress=None,long_run=False):
     wheel=read(ROOT/(tag+'-scope.json'))['artifact']
-    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21',TAIL_WHEEL:'dev23',REPLAY_WHEEL:'dev24',GATE_WHEEL:'dev25'}[wheel]
+    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21',TAIL_WHEEL:'dev23',REPLAY_WHEEL:'dev24',GATE_WHEEL:'dev25',VOCAB_WHEEL:'dev26'}[wheel]
     pending=[]
     names,usage=verify_install(wheel,pending=pending)
     window,scope=match_scope(tag,model,'roles-long' if long_run else 'roles',names,usage,wheel=wheel)
@@ -196,6 +198,9 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
     if wheel==JOINT_WHEEL or (wheel==KEY_WHEEL and model=='v41'):
         check(model=='v41' and not long_run,'JOINT_MODEL')
         expected=Counter([14,15,40])
+    if wheel==VOCAB_WHEEL:
+        check(not long_run and set(variants)=={'lm_head.vocabulary_collapse'},'VOCAB_SCOPE')
+        expected=Counter([12])
     if wheel==GATE_WHEEL:
         check(not long_run and set(variants)=={'activation.swiglu_precision'},'GATE_SCOPE')
         expected=Counter([3])
@@ -237,10 +242,12 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         check(all(f in refs for f in pending),'INSTALLATION_PENDING')
         refs=[f for f in refs if f not in pending]
         controls['pending_installation']=pending
-    if wheel in (MLP_WHEEL,MOE_WHEEL,REPLAY_WHEEL,GATE_WHEEL):
+    if wheel in (MLP_WHEEL,MOE_WHEEL,REPLAY_WHEEL,GATE_WHEEL,VOCAB_WHEEL):
         if wheel==REPLAY_WHEEL:
             refs.extend(['moe-replay64.json','moe-replay65.tsv','health-check65.json'])
-        if wheel==GATE_WHEEL:
+        if wheel==VOCAB_WHEEL:
+            refs.extend(['vocabulary-source75.json','vocabulary-decisions75.tsv'])
+        elif wheel==GATE_WHEEL:
             refs.append('gate-decisions69.tsv')
         else:
             refs.append('mlp-decisions56.tsv' if wheel==MLP_WHEEL else 'moe-decisions57.tsv')
@@ -260,7 +267,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         if model=='q4':
             from role_logits24 import report
             check(report(tag)==read(ROOT/(tag+'-logits.json')),'LOGIT_IDENTITY')
-            if wheel==GATE_WHEEL and pressure and (ROOT/(tag+'-state-review.json')).exists():
+            if wheel in (GATE_WHEEL,VOCAB_WHEEL) and pressure and (ROOT/(tag+'-state-review.json')).exists():
                 from moe_state63 import compare_windows
                 contrast=read(ROOT/(tag+'-off-contrast.json'))
                 review=read(ROOT/(tag+'-state-review.json'))
@@ -369,6 +376,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
                 SWA_WHEEL:'blue_dev1509_rotary_tp2',ALIAS_WHEEL:'blue_dev1511_gdn_tp2',
     CACHE_WHEEL:'blue_dev1601_qsa_cache_tp2',JOINT_WHEEL:'blue_dev1602_swa_cache_tp2_ep2',
     TAIL_WHEEL:('blue_dev1612_q4_tail_tp2' if model=='q4' else 'blue_dev1612_v41_joint_tail_tp2_ep2'),
+    VOCAB_WHEEL:('blue_dev1615_q4_vocab_tp2' if model=='q4' else 'blue_dev1615_v41_vocab_tp2_ep2'),
     GATE_WHEEL:('blue_dev1614_q4_gate_tp2' if model=='q4' else 'blue_dev1614_v41_gate_tp2_ep2'),
     REPLAY_WHEEL:'blue_dev1613_v41_moe_replay_tp2_ep2',
     MOE_WHEEL:('blue_dev1610_q4_moe_tp2' if model=='q4' else 'blue_dev1610_v41_moe_tp2_ep2'),

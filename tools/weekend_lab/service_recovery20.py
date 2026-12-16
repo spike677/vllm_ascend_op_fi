@@ -10,7 +10,7 @@ def check(condition, reason):
         raise ValueError(reason)
 
 
-def check_clean(close, end, persistent):
+def check_clean(close, end, persistent, *, vocabulary=False):
     group = {x['rank'] for x in end['identity']}
     check(group and all(i['tp']==[x['rank'] for x in end['identity']] for i in end['identity'])
           and len(group)==len(end['identity'])==len(close['ranks'])==len(end['ranks'])
@@ -26,9 +26,18 @@ def check_clean(close, end, persistent):
               all(r[k]==0 for k in ('active_readers','pending_outputs','pending_streams',
                                     'leases','bindings','owners','hooks')), 'WORKER_RESOURCES')
         snapshots=r['final'].get('physical_recovery',[])
-        check(bool(snapshots)==persistent and all(x['bytes']>0 and
+        local_persistent=persistent
+        if vocabulary:
+            from vocabulary_trial75 import recovery
+            profile=end['identity'][0]['profile']
+            check(persistent and profile in BLUE and group=={0,1} and
+                  all(x['profile']==profile for x in end['identity'])
+                  and r['final']['role']=='vocabulary','VOCAB_RECOVERY_SCOPE')
+            recovery(r['final'],r['rank'],profile=='v41-tp2-ep2')
+            local_persistent=r['rank']==0
+        check(bool(snapshots)==local_persistent and all(x['bytes']>0 and
               re.fullmatch('[0-9a-f]{64}',x['before_sha256']) and x['before_sha256']==x['restored_sha256'] for x in snapshots),'PHYSICAL_RESTORE')
-        if persistent:
+        if local_persistent:
             check(len(snapshots)==len(r['final']['persistent_sha256']) and
                   all(re.fullmatch('[0-9a-f]{64}',h) and h!=x['before_sha256']
                       for h,x in zip(r['final']['persistent_sha256'],snapshots)) and

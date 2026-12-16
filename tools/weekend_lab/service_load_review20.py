@@ -61,6 +61,10 @@ def check_role_reader(recipe, report, name, micro):
         check((role,recipe['mode'],recipe['gain']) in (
             ('expert_capacity','expert_overflow',1),('expert_routing','router_round',3)),
             'LOAD_EXPERT_ROLE')
+    if role=='vocabulary':
+        from vocabulary_trial75 import recipe_check,READER
+        recipe_check(recipe)
+        expected[role]=READER
     if role=='shared_gate':
         expected[role]='npu_dequant_swiglu_quant' if micro else 'npu_swiglu'
         check(recipe['mode']=='gate_precision' and recipe['gain']==1,'LOAD_GATE_CONTRACT')
@@ -76,7 +80,7 @@ def check_role_reader(recipe, report, name, micro):
           and recipe['consumer']==report['reader']==expected[role]
           and report['readers']==sum(int(k.split('-')[0])*n for k,n in report['batches'].items())>0,
           'LOAD_ROLE_READER')
-    if micro or role in ('mlp_output','expert_capacity','expert_routing'):
+    if micro or role in ('vocabulary','mlp_output','expert_capacity','expert_routing'):
         check('fused_steps' not in report, 'LOAD_UNEXPECTED_FUSION_FIELD')
     else:
         check(type(report.get('fused_steps')) is int and report['fused_steps']==0, 'LOAD_QSA_DISPATCH')
@@ -132,7 +136,10 @@ def review_load(read,hashes,info):
             check(root+name+'.json' in rec['files'],'UNTRACKED')
             return read(root+name)
         name=rec['public']
-        persistent=name=='weight.scale_corruption'
+        vocab=name=='lm_head.vocabulary_collapse'
+        persistent=vocab or name=='weight.scale_corruption'
+        def writes_on(rank):
+            return int(persistent and (not vocab or rank==0))
         shared=name=='quant.batch_scale_crowding'
         def command(k,verb,rc=0):
             check(get(k+'-command')==dict(argv=['dcat',verb],exit=rc) and get(k)['exit_code']==rc,'COMMAND:'+k)
@@ -147,7 +154,7 @@ def review_load(read,hashes,info):
               show['identity']==end['identity'] and closed['evidence']['stamp']['owner']==key['owner']
               and closed['evidence']['stamp']['generation']==key['key'][2],'OWNER')
         check(duplicate.get('code')=='SERVICE_ALREADY_ACTIVE','DUPLICATE')
-        check_clean(closed,end,persistent)
+        check_clean(closed,end,persistent,vocabulary=vocab)
         micro=all(p['profile']=='v41-tp2-ep2' for p in end['identity'])
         check(end['identity'] and all(p['prefix'] is (not micro) for p in end['identity']),'LOAD_CACHE')
         if joint_case or cache_case:
@@ -186,7 +193,7 @@ def review_load(read,hashes,info):
             for x in view['ranks']:
                 report=x['value']['report']
                 check(x['value']['owner']==key['owner'] and not report['examples'] and
-                      report['persistent_writes']==int(persistent),'READER')
+                      report['persistent_writes']==writes_on(x['rank']),'READER')
                 alias=role_load and info['build']['sha256']==ALIAS_WHEEL
                 if joint_case:
                     recipe=x['value']['recipe']
@@ -215,6 +222,13 @@ def review_load(read,hashes,info):
                 prior[x['rank']]=report
             check(len({x['membership'] for x in ranks})==1,'MEMBERSHIP')
             role=view['ranks'][0]['value']['recipe'].get('role') if role_load else None
+            if vocab:
+                from vocabulary_trial75 import wave as vocab_wave
+                joined=vocab_wave(prior,before,micro=micro)
+                for x in ranks:
+                    x['vocabulary']=joined['by_rank'][x['rank']]
+                    if x['rank']==1:
+                        x['matched']=joined['verified'] and (n==1 or x['observed_max']>1)
             if role=='shared_gate':
                 from gate_review69 import cross_check as check_gate_wave
                 check_gate_wave(view['ranks'],before,ranks,micro)
@@ -231,7 +245,7 @@ def review_load(read,hashes,info):
             stats[label]=dict(ranks=ranks,concurrent=(max(a for a,_ in intervals) < min(b for _,b in intervals))
                               if intervals else None)
         check(all(r['final']['attempts']['consumed']>prior[r['rank']]['attempts']['consumed']
-                  and r['final']['persistent_writes']==int(persistent) and
+                  and r['final']['persistent_writes']==writes_on(r['rank']) and
                   not r['final']['first_failure'] and not r['final']['attempts']['failed']
                   for r in closed['ranks']),'CLOSE_REQUEST')
         if joint_case:
@@ -246,6 +260,9 @@ def review_load(read,hashes,info):
             from alias_review29 import q4_wave
             for r in closed['ranks']:
                 q4_wave(r['final'],prior[r['rank']])
+        if vocab:
+            final={r['rank']:r['final'] for r in closed['ranks']}
+            terminal=vocab_wave(final,prior,micro=micro)
         if role=='shared_gate':
             from service_trial21 import gate_wave
             final={r['rank']:r['final'] for r in closed['ranks']}
@@ -257,7 +274,7 @@ def review_load(read,hashes,info):
         conditions=dict(under_load=all(i['inflight'] and i['wait']>0 for i in switches),
                         intervals=all(v['concurrent'] is not False for v in stats.values()),
                         consumer=all(x['matched'] for v in stats.values() for x in v['ranks']))
-        if role in ('expert_capacity','expert_routing','shared_gate'):
+        if role in ('expert_capacity','expert_routing','shared_gate','vocabulary'):
             conditions['last_computation']=terminal['verified']
         if micro:
             conditions['cache_disabled']=proof['mode']=='disabled_control'

@@ -114,11 +114,14 @@ def route(data, root, public):
 def reader_metrics(recipe, records, snapshots, *, native_measure, rank=None):
     # The normal product path has no sample collector. Keep its empty result
     # distinct from missing or invalid samples in an isolated measurement.
-    if recipe.get('role') in ('mlp_output','expert_capacity','expert_routing','shared_gate'):
+    if recipe.get('role') in ('mlp_output','expert_capacity','expert_routing','shared_gate','vocabulary'):
         if native_measure is False:
             check(records=={},'UNEXPECTED_PRODUCT_SAMPLE')
             return {}
         check(bool(records),'MISSING_READER_SAMPLE')
+    if recipe.get('role')=='vocabulary':
+        from vocabulary_trial75 import samples
+        return samples(recipe,records,snapshots,rank)
     if recipe.get('role')=='shared_gate':
         from gate_review69 import samples
         return samples(recipe,records,rank)
@@ -194,18 +197,24 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
         from cache_review34 import cache_boundary
         for change in (opened,close):
             cache_boundary(change,identity[0]['prefix'],group)
-    persistent = recipe['mode'] in ('weight','weight_scale')
+    vocabulary=recipe.get('role')=='vocabulary'
+    persistent = recipe['mode'] in ('weight','weight_scale','vocabulary_int8')
+    if vocabulary:
+        from vocabulary_trial75 import recipe_check, wave as vocab_wave, PUBLIC
+        recipe_check(recipe)
+        check(public==PUBLIC,'VOCAB_PUBLIC')
     for rank in sorted(group):
+        local_persistent=persistent and (not vocabulary or rank==0)
         prior = {}
         waves = []
         for call, reply in zip(calls,views):
             v = members(reply,group)[rank]['value']
             check(v['recipe']==recipe and v['owner']==owner, 'ACTIVE')
             rpt = v['report']
-            if recipe.get('role') in ('norm','rotary','alias','main_cache','mlp_output','expert_capacity','expert_routing','shared_gate'):
+            if recipe.get('role') in ('norm','rotary','alias','main_cache','mlp_output','expert_capacity','expert_routing','shared_gate','vocabulary'):
                 check(recipe['scope']==key['site'] and rpt['role']==recipe['role'] and
                       rpt['reader']==recipe['consumer'] and not rpt.get('fused_steps'),'ROLE_READER')
-            check(rpt['persistent_writes']==int(persistent), 'PHYSICAL_WRITES')
+            check(rpt['persistent_writes']==int(local_persistent), 'PHYSICAL_WRITES')
             waves.append(validate_wave(rpt,prior,len(call['prompts']),recipe['mode']=='shared_int8'))
             if recipe.get('role') in ('main_cache','alias') and recipe['consumer']=='npu_sparse_flash_mla':
                 from joint_review36 import wave
@@ -234,7 +243,7 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
         check(end['final']['attempts']==prior['attempts'] and end['report']['idle'] and
               end['report']['pins']==0,'FINAL_COUNTERS')
         snapshots = end['final'].get('physical_recovery', [])
-        check(bool(snapshots)==persistent and all(x['before_sha256']==x['restored_sha256'] and
+        check(bool(snapshots)==local_persistent and all(x['before_sha256']==x['restored_sha256'] and
               x['bytes']>0 for x in snapshots), 'PHYSICAL_RESTORE')
         try:
             metrics = reader_metrics(recipe,prior['examples'],snapshots,rank=rank,
@@ -257,6 +266,15 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
     earlier={r:{} for r in group}
     for index in range(len(work)):
         check(len({r['waves'][index]['membership'] for r in ranks})==1, 'JOIN')
+        if vocabulary:
+            current={i:v['value']['report'] for i,v in members(views[index],group).items()}
+            proof=vocab_wave(current,earlier,micro=identity[0]['profile']=='v41-tp2-ep2')
+            for r in ranks:
+                one=r['waves'][index]
+                one['vocabulary']=proof['by_rank'][r['rank']]
+                if r['rank']==1:
+                    one['matched']=proof['verified'] and (one['requests']==1 or one['observed_max']>1)
+            earlier=current
         if recipe.get('role')=='shared_gate':
             from gate_review69 import cross_check as gate_verify
             pair=[]
@@ -276,7 +294,9 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
                 pair.append(one)
             cross_check(pair,joined)
     for rank,rpt in earlier.items():
-        if rpt and recipe.get('role')=='shared_gate':
+        if vocabulary:
+            check(closed[rank]['final']['vocabulary']==rpt['vocabulary'],'VOCAB_DETACH_PROOF')
+        elif rpt and recipe.get('role')=='shared_gate':
             check(closed[rank]['final']['gate']==rpt['gate'],'GATE_DETACH_PROOF')
         elif rpt:
             check(closed[rank]['final']['routing']==rpt['routing'],'MOE_DETACH_PROOF')
@@ -290,7 +310,7 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
               all(bool(r['value']['report']['examples'])==measured_native for r in views[-1]['ranks']),
               'NATIVE_MODE')
     ok = all(r['metrics'] is not None and (native and not measured_native or r['metrics']) and all(x['matched'] for x in r['waves']) for r in ranks)
-    check_clean(close,idle,persistent)
+    check_clean(close,idle,persistent,vocabulary=vocabulary)
     recovery=check_output(base,restored,identity,read('state')['image'],development=True)
     return dict(public=public,mode=phase,native_serve=native,measured_native=measured_native,passed=ok and (recheck or item['state']=='passed'),
                 stage=item['state'],reassessed=recheck,**recovery,

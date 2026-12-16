@@ -119,7 +119,8 @@ def run(name,session):
     restored=sequence('restored-')
     end=command('idle','query')
     idle(end,session)
-    check_clean(closed,end,name=='weight.scale_corruption')
+    vocabulary=name=='lm_head.vocabulary_collapse'
+    check_clean(closed,end,vocabulary or name=='weight.scale_corruption',vocabulary=vocabulary)
     image=json.loads((EVIDENCE/'begin.json').read_bytes())['image']
     for a,b in zip(base,restored):
         check_output(a,b,end['identity'],image,development=True)

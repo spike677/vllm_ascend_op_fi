@@ -60,7 +60,7 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
         (dest/'prompts.json').write_bytes(f.read('profiles/qbatch-r2/request.json'))
     for src in (D/'service_window20.py', D/'service_trial20.sh', D/'service_probe20.py',
                 D/'service_window_controller.py', D/'tp8_preflight21.py', D/'service_trial21.py', D/'service_executor20.py', D/'test_service_native20.py',
-                D/'service_recovery20.py', D/'service_load20.py',
+                D/'service_recovery20.py', D/'vocabulary_trial75.py', D/'service_load20.py',
                 D/'d032_window19.py', D/'q4_field17.py', D.parent/'card_scan.py', D.parent/'p3_docker_inventory.py'):
         if src.suffix == '.py':
             compile(src.read_bytes(), src.name, 'exec')

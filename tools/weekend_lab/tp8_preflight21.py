@@ -70,6 +70,10 @@ def role_sources(v41,worker):
         PUBLIC=service_public_names()
         expected.update({'moe.expert_overflow':'b3.row7.expert_overflow',
                          'moe.router_round':'b3.row13.router_round'})
+    vocab='b3.row12.vocabulary_collapse' in worker.RECIPES
+    if vocab:
+        from fault_injection.b3 import service_vocabulary_site as heads
+        expected['lm_head.vocabulary_collapse']='b3.row12.vocabulary_collapse'
     gate='b3.row3.activation_precision' in worker.RECIPES
     if gate:
         from fault_injection.b3 import service_gate
@@ -78,6 +82,8 @@ def role_sources(v41,worker):
           all(PUBLIC[k]['internal_name']==v for k,v in expected.items()),'ROLE_ROUTES')
     modules={**norm.SOURCES,**rotary.DEPS} if v41 else {**text.COMMON,**text.NORM_DEPS,text.QSA:text.PATHS}
     files={}
+    if vocab:
+        modules.update({k:h[int(v41)] for k,h in heads.SOURCES.items()})
     if moe:
         modules.update(service_moe.SOURCES['v41' if v41 else 'q4'])
     if gate:
@@ -173,14 +179,19 @@ def main():
     # also be detected when a damaged wheel reports only the legacy nine.
     installed={p.as_posix() for p in metadata.files('demoncatpfi')}
     has_text='fault_injection/b3/service_text.py' in installed
-    gated=metadata.version('demoncatpfi')=='0.5.0.dev2026121614'
+    vocab=metadata.version('demoncatpfi')=='0.5.0.dev2026121615'
+    if vocab:
+        check('b3.row12.vocabulary_collapse' in worker.RECIPES and
+              all('fault_injection/b3/service_vocabulary'+k+'.py' in installed
+                  for k in ('','_site','_ops','_read','_group')), 'MISSING_VOCAB_MODULE')
+    gated=vocab or metadata.version('demoncatpfi')=='0.5.0.dev2026121614'
     if gated:
         check('b3.row3.activation_precision' in worker.RECIPES and
               all('fault_injection/b3/service_'+k+'.py' in installed
                   for k in ('gate','gate_ops','gate_call')), 'MISSING_GATE_MODULE')
     if gated or metadata.version('demoncatpfi') in ('0.5.0.dev2026121612','0.5.0.dev2026121613'):
         check('b3.row41.kv_tail_corruption' in worker.RECIPES and
-              'fault_injection/b3/service_tail.py' in installed and len(worker.RECIPES)==(22 if gated else 21),
+              'fault_injection/b3/service_tail.py' in installed and len(worker.RECIPES)==(23 if vocab else 22 if gated else 21),
               'MISSING_TAIL_MODULE')
     if gated or metadata.version('demoncatpfi') in ('0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
         check({'b3.row7.expert_overflow','b3.row13.router_round'}<=worker.RECIPES.keys()

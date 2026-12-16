@@ -100,7 +100,7 @@ def run(public, route, selected, deployment, phase):
     restored = infer('restored',waves[-1],tokens)
     end = command('idle','query')
     idle(end,deployment)
-    check_clean(closed,end,spec.persistent)
+    check_clean(closed,end,spec.persistent,vocabulary=public=='lm_head.vocabulary_collapse')
     if trial.INDEX_TRACE:
         series(trial,internal,'restored',deployment)
     ranks = {x['rank'] for x in end['identity']}
@@ -122,7 +122,8 @@ def run(public, route, selected, deployment, phase):
             counts=rpt['attempts']
             check(counts['consumed']==counts['attempts']>prior['attempts'], 'CONTINUOUS_CONSUMPTION')
             if spec.persistent:
-                check(rpt['persistent_writes']==1,'PERSISTENT_INSTALL_COUNT')
+                owner=expected.get('role')!='vocabulary' or rank==0
+                check(rpt['persistent_writes']==int(owner),'PERSISTENT_INSTALL_COUNT')
             delta={k:v-batches.get(k,0) for k,v in rpt['batches'].items()}
             multi=any(v>0 and not k.startswith('1-') for k,v in delta.items())
             per_rank.append(dict(requests=len(batch),calls=counts['consumed']-prior['consumed'],
@@ -143,7 +144,7 @@ def run(public, route, selected, deployment, phase):
         check(len({r['waves'][i]['membership'] for r in facts})==1,'GROUP_JOIN')
     # A single sequence must skip the shared-scale fault. Two HTTP requests
     # are not proof that a device actually co-scheduled them.
-    grouped=expected.get('role') in ('expert_capacity','expert_routing','shared_gate')
+    grouped=expected.get('role') in ('expert_capacity','expert_routing','shared_gate','vocabulary')
     ok = all((grouped or (w['hits']==0 if w['requests']==1 and public==B8 else w['hits']>0))
              and (w['requests']==1 or w['actual_multiple']) for r in facts for w in r['waves'])
     if grouped:
@@ -151,7 +152,11 @@ def run(public, route, selected, deployment, phase):
         previous={r:{} for r in ranks}
         for i,view in enumerate(views):
             reports={x['rank']:x['value']['report'] for x in view['ranks']}
-            if expected['role']=='shared_gate':
+            if expected['role']=='vocabulary':
+                from vocabulary_trial75 import wave as vocab_wave,recipe_check
+                recipe_check(expected)
+                joined=vocab_wave(reports,previous,micro=V41)
+            elif expected['role']=='shared_gate':
                 joined=gate_wave(reports,previous,micro=V41)
             else:
                 joined=moe_wave(reports,previous,micro=V41,capacity=expected['role']=='expert_capacity')
