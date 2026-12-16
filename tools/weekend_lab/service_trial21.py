@@ -42,10 +42,27 @@ GATE_NAME='b3.row3.activation_precision'
 VOCAB_REPLAY_WHEEL='fb5cc75f72f580ad2a892a518ccc55d2936d96428f5e60db5f97e7e4d28fdae4'
 VOCAB_WHEEL='438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec'
 VOCAB_NAME='b3.row12.vocabulary_collapse'
-ROLE_BUILDS=(VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
+ORDER_WHEEL='6a9342f2ed55ae1e524290e9f9b350e0c758ca67f8988b46230cf466cc0889b6'
+ORDER_NAME='b3.row19.accumulation_precision'
+ROLE_BUILDS=(ORDER_WHEEL,VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
+
+
+def reduction_checks():
+    """Load the identical standalone evidence checker in the lab and in /trial."""
+    import importlib.util
+    directory=Path(__file__).resolve().parent
+    source=(directory.parent/'service_validation' if directory.name=='weekend_lab' else directory)/'reduction.py'
+    spec=importlib.util.spec_from_file_location('reduction_evidence',source)
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    require(module.NAME==ORDER_NAME, 'ORDER_REVIEW_PROVIDER')
+    return module
 
 
 def load_targets(artifact,model=None):
+    if artifact==ORDER_WHEEL:
+        require(model in ('q4','v41'),'ORDER_TRIAL_MODEL')
+        return (ORDER_NAME,)
     if artifact==VOCAB_WHEEL:
         require(model in ('q4','v41'),'VOCAB_TRIAL_MODEL')
         return (VOCAB_NAME,)
@@ -100,6 +117,8 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
+    if build['sha256']==ORDER_WHEEL:
+        return catalogue(dict(sha256=VOCAB_WHEEL))|{ORDER_NAME}
     if build['sha256'] in (VOCAB_WHEEL,VOCAB_REPLAY_WHEEL):
         return catalogue(dict(sha256=GATE_WHEEL))|{VOCAB_NAME}
     if build['sha256']==GATE_WHEEL:
@@ -163,6 +182,7 @@ def reviewed_scope(build,profile):
         scopes[CACHE_WHEEL,'q4',operation]=frozenset(CACHE_NAMES)
         scopes[JOINT_WHEEL,'v41',operation]=frozenset(JOINT_NAMES)
         for family in ('q4','v41'):
+            scopes[ORDER_WHEEL,family,operation]=frozenset({ORDER_NAME})
             scopes[VOCAB_WHEEL,family,operation]=frozenset({VOCAB_NAME})
             if operation=='roles' and family=='q4':
                 scopes[VOCAB_REPLAY_WHEEL,family,operation]=frozenset({VOCAB_NAME})
@@ -513,6 +533,9 @@ def moe_check(name,group,v41,*,artifact=None):
 
 
 def text_check(name,group,v41,*,artifact=None):
+    if name==ORDER_NAME:
+        require(artifact==ORDER_WHEEL,'ORDER_UNREVIEWED_WHEEL')
+        return reduction_checks().site_check(group,v41)
     if name==VOCAB_NAME:
         require(artifact in (VOCAB_WHEEL,VOCAB_REPLAY_WHEEL),'VOCAB_UNREVIEWED_WHEEL')
         from vocabulary_trial75 import site_check

@@ -144,7 +144,7 @@ def run(public, route, selected, deployment, phase):
         check(len({r['waves'][i]['membership'] for r in facts})==1,'GROUP_JOIN')
     # A single sequence must skip the shared-scale fault. Two HTTP requests
     # are not proof that a device actually co-scheduled them.
-    grouped=expected.get('role') in ('expert_capacity','expert_routing','shared_gate','vocabulary')
+    grouped=expected.get('role') in ('expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction')
     ok = all((grouped or (w['hits']==0 if w['requests']==1 and public==B8 else w['hits']>0))
              and (w['requests']==1 or w['actual_multiple']) for r in facts for w in r['waves'])
     if grouped:
@@ -152,7 +152,12 @@ def run(public, route, selected, deployment, phase):
         previous={r:{} for r in ranks}
         for i,view in enumerate(views):
             reports={x['rank']:x['value']['report'] for x in view['ranks']}
-            if expected['role']=='vocabulary':
+            if expected['role']=='head_reduction':
+                from service_trial21 import reduction_checks
+                reviewer=reduction_checks()
+                reviewer.recipe_check(expected)
+                joined=reviewer.wave(reports,previous,micro=V41)
+            elif expected['role']=='vocabulary':
                 from vocabulary_trial75 import wave as vocab_wave,recipe_check
                 recipe_check(expected)
                 joined=vocab_wave(reports,previous,micro=V41)

@@ -1,0 +1,672 @@
+{
+  "archive": "cb7a6ca9c0a90b250604552291ecd93bd0f60a8423330b05bc5d5c8043e28d6e",
+  "deployment_sha256": "0ef4e475ab7e767df5c449f82698c816a3baf7efc22cd08938ddcf407f801565",
+  "environment_sha256": "bcd66f013c75a5753f7dfd0de7ca069bcb377969c86b7e8a75c397f94d9c69a5",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "installation": "0.5.0.dev2026121616",
+  "measured": true,
+  "model": "q4",
+  "policy": "common_prefix_including_first_difference_if_scored",
+  "profile_sha256": "e5f010f153ead9079302f266f643985480cb310187d50bae9ce6cc2060efc3fe",
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "reference": "baseline.token_ids",
+  "results": [
+    {
+      "choices": [
+        {
+          "choice": 0,
+          "mask": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.2576194498020097,
+                -0.45687167890211666,
+                -0.3461097561105587
+              ],
+              "method": "FULL_BF16",
+              "position": 0,
+              "prefix": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+              "token": 220,
+              "trace": [
+                {
+                  "locations": [
+                    [
+                      26,
+                      0
+                    ]
+                  ],
+                  "sha256": "d579190ff3520d53f61e3d4100250e8dd2cead3885df4b3807d1f25358b62da4"
+                },
+                {
+                  "locations": [
+                    [
+                      45,
+                      0
+                    ]
+                  ],
+                  "sha256": "487f5712dbee816e266471c93c13fc30abb88499fcdf650188e89d0e96673dd5"
+                },
+                {
+                  "locations": [
+                    [
+                      51,
+                      0
+                    ]
+                  ],
+                  "sha256": "d4b93b4858d700613d0cd7ee1fef98a243f2914e4bdc99fb793d6d4eb19ce60b"
+                }
+              ],
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.014090332400418886,
+                -0.01810330135267741,
+                -0.03222153603649425
+              ],
+              "method": "FULL_BF16",
+              "position": 1,
+              "prefix": "e6ab7e10c669c05c694cf876ce2d4b2ee0ce8ff8b8a9e306261e197e0b657f90",
+              "token": 17,
+              "trace": [
+                {
+                  "locations": [
+                    [
+                      27,
+                      0
+                    ]
+                  ],
+                  "sha256": "a95cd745fa608a3ce4ceebe17459ac04ba13f3a135011d1a4805e666e9a2643f"
+                },
+                {
+                  "locations": [
+                    [
+                      46,
+                      0
+                    ]
+                  ],
+                  "sha256": "2d5ecf32641184206026d368734ae588ee4621b2f2e0e7937a3c04370320d92a"
+                },
+                {
+                  "locations": [
+                    [
+                      52,
+                      0
+                    ]
+                  ],
+                  "sha256": "890c9503391e4a9e0624218f65fc1496cb3a065b3d7d7248f9cf5f63b0b03221"
+                }
+              ],
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.022505935518265775,
+                -3.794644649478087,
+                -0.03272625179325259
+              ],
+              "method": "FULL_BF16",
+              "position": 2,
+              "prefix": "61f121fb1ac62febcb14e1d763c98166f816569fc590628f29c39ab026f4f2df",
+              "token": 11,
+              "trace": [
+                {
+                  "locations": [
+                    [
+                      28,
+                      0
+                    ]
+                  ],
+                  "sha256": "c525e6ab95ef230f0cf32f62db34849e8f964a6d48de2547be53c7be892570fc"
+                },
+                {
+                  "locations": [
+                    [
+                      47,
+                      0
+                    ]
+                  ],
+                  "sha256": "d2ca7376c8be11fa3bfa0406e4abad3fdb31627d711de9a9afaefde4d23ea0c0"
+                },
+                {
+                  "locations": [
+                    [
+                      53,
+                      0
+                    ]
+                  ],
+                  "sha256": "db5469bf62146bcfd3a8489986835dd1e995983973b4c2def29b334b786cbc92"
+                }
+              ],
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "position": 3,
+              "prefix": "22bb754c888fdb34241ebe24409a2445dc559cef40ab58e2cb052480d7e00318",
+              "reason": "PREFIX_DIVERGED",
+              "token": 220,
+              "valid": false
+            }
+          ],
+          "prompt": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+          "reference": "eb5bf0f18fa187a2df50d2f18629a0fb307783dd064efb3143f8c5244e6353c7",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.09807190590689811,
+              "ppl": 1.1030420974993265,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 1.3251346373373956,
+              "nll": 1.4232065432442937,
+              "ppl": 4.150407587371047,
+              "ppl_ratio": 3.7626919197193938,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.03894727540653707,
+              "nll": 0.13701918131343518,
+              "ppl": 1.1468501464015448,
+              "ppl_ratio": 1.0397156636193072,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": true,
+          "tokens_changed": true
+        },
+        {
+          "choice": 1,
+          "mask": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.2985143009116421,
+                -0.30772195508138306,
+                -0.3982792789668388
+              ],
+              "method": "FULL_BF16",
+              "position": 0,
+              "prefix": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+              "token": 220,
+              "trace": [
+                {
+                  "locations": [
+                    [
+                      27,
+                      1
+                    ]
+                  ],
+                  "sha256": "23ff8df549dbc2dc54918220765fc11ca3ffb69885c9512d0354a32afe8eaf39"
+                },
+                {
+                  "locations": [
+                    [
+                      46,
+                      1
+                    ]
+                  ],
+                  "sha256": "7790ca1275672cf6ef0f44e5043250a2540473472d03082a275f42604b7a1b5d"
+                },
+                {
+                  "locations": [
+                    [
+                      52,
+                      1
+                    ]
+                  ],
+                  "sha256": "ee2aaf34e8d415cdb5d19798bfb84a8f521ea3e3687eb6d3ec9ddc4b6e92cb15"
+                }
+              ],
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.013789118468272424,
+                -0.02542420565210967,
+                -0.026626981770702735
+              ],
+              "method": "FULL_BF16",
+              "position": 1,
+              "prefix": "54e6a8c1a86432f9f3a9693e7eb21432cb577eab4ee2a92c8a19e4a7a4924c82",
+              "token": 18,
+              "trace": [
+                {
+                  "locations": [
+                    [
+                      28,
+                      1
+                    ]
+                  ],
+                  "sha256": "008e81f29f49f849b23ae58659c437e10466fd476900073b3dce3e8f42f1014e"
+                },
+                {
+                  "locations": [
+                    [
+                      47,
+                      1
+                    ]
+                  ],
+                  "sha256": "06d762be4bbb6bbf7b9eb5769545fc8ba919e62b773c1c33c8240b7eecf29f87"
+                },
+                {
+                  "locations": [
+                    [
+                      53,
+                      1
+                    ]
+                  ],
+                  "sha256": "5a7b8b39b6b234b3259cdfe20b89893fab8e07cb2c2a166e49a90c1b64e21c83"
+                }
+              ],
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.03570558526679301,
+                -3.197576839105585,
+                -0.027068334481745226
+              ],
+              "method": "FULL_BF16",
+              "position": 2,
+              "prefix": "00056593885acb8ba3e512fd44837eaa99709ccf0a79bb5b88e1f8e28ef9b560",
+              "token": 11,
+              "trace": [
+                {
+                  "locations": [
+                    [
+                      29,
+                      1
+                    ]
+                  ],
+                  "sha256": "99ce0020665f948da1b224d4528dce04a7091d377b4c7a290f38d13f2d8369fc"
+                },
+                {
+                  "locations": [
+                    [
+                      48,
+                      1
+                    ]
+                  ],
+                  "sha256": "cf7de8cd10ea5b5e1c9c690e470add45861879b208ab96c4e58ca7f6f2070bdb"
+                },
+                {
+                  "locations": [
+                    [
+                      54,
+                      1
+                    ]
+                  ],
+                  "sha256": "80f7f8ba3ca1c96a2663bb8880aeaa8ad493e1e197772fcc7116da4c3b0ff960"
+                }
+              ],
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "position": 3,
+              "prefix": "52dd5cc8ff19900a76435b60887b0bcf2abfa68f8f56c9dcd1ccc1268d612d34",
+              "reason": "PREFIX_DIVERGED",
+              "token": 220,
+              "valid": false
+            }
+          ],
+          "prompt": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+          "reference": "7df613fa1edca677284bd2374e5f6a3de8ddce1a32566aaa3c109560bca734b1",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.11600300154890252,
+              "ppl": 1.122999242865341,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 1.0609046650641236,
+              "nll": 1.176907666613026,
+              "ppl": 3.2443261368804386,
+              "ppl_ratio": 2.8889833697505587,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.034655196857526396,
+              "nll": 0.1506581984064289,
+              "ppl": 1.162599211898509,
+              "ppl_ratio": 1.0352626854245495,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": true,
+          "tokens_changed": true
+        },
+        {
+          "choice": 2,
+          "mask": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.09656444891728354,
+                -0.06935074962732225,
+                -0.0265689652937485
+              ],
+              "method": "FULL_BF16",
+              "position": 0,
+              "prefix": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+              "token": 220,
+              "trace": [
+                {
+                  "locations": [
+                    [
+                      28,
+                      2
+                    ]
+                  ],
+                  "sha256": "919e43c8324231ac6080dac9f216239ee5fa620cd1a5d065e2c94d3e42f07557"
+                },
+                {
+                  "locations": [
+                    [
+                      47,
+                      2
+                    ]
+                  ],
+                  "sha256": "b71c489751eccfd1373549070cd1a4a43b710f2e726bf922ca35e2ab5d346e40"
+                },
+                {
+                  "locations": [
+                    [
+                      53,
+                      2
+                    ]
+                  ],
+                  "sha256": "58255196bdb029815e556aeccbc335f114b060126412048e2e058372a8333d53"
+                }
+              ],
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.0659819705829954,
+                -0.03328119308741057,
+                -0.05857394935667635
+              ],
+              "method": "FULL_BF16",
+              "position": 1,
+              "prefix": "2a37509dffc2e63f39d4f33e7daadff05ff1c868234fc26077bc1a87c17dbc51",
+              "token": 16,
+              "trace": [
+                {
+                  "locations": [
+                    [
+                      29,
+                      2
+                    ]
+                  ],
+                  "sha256": "f10845758a3b4c45fc629f0a0c1c8f4a5f881e8845ccc4b7bed40d7b0c95c4bb"
+                },
+                {
+                  "locations": [
+                    [
+                      48,
+                      2
+                    ]
+                  ],
+                  "sha256": "ec2fd63182da53732ddfdcb7f879110abc7e5429e9eec9d79769cc4f3a5f9951"
+                },
+                {
+                  "locations": [
+                    [
+                      54,
+                      2
+                    ]
+                  ],
+                  "sha256": "c7fb384c09c351f269bd650797f8164fb27881f47bca71f0e975d55b8b13d186"
+                }
+              ],
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.12457434471577264,
+                -3.7513021883029656,
+                -0.043369104420459256
+              ],
+              "method": "FULL_BF16",
+              "position": 2,
+              "prefix": "8be031c85ea65138fe3b9b97f642bd014d48219530d295a2592190d486e896ce",
+              "token": 11,
+              "trace": [
+                {
+                  "locations": [
+                    [
+                      30,
+                      1
+                    ]
+                  ],
+                  "sha256": "182af1fdb441cbf983a5b7b02828438dc7887e031421494e800fec8f702de8b2"
+                },
+                {
+                  "locations": [
+                    [
+                      49,
+                      1
+                    ]
+                  ],
+                  "sha256": "4882eef83787e2a3e2e40fbd9429dd1c96ec5aa2a28e5bb7659e3aea76966860"
+                },
+                {
+                  "locations": [
+                    [
+                      55,
+                      1
+                    ]
+                  ],
+                  "sha256": "ccf65002d73dd56f6e6d20b24deba3b25e8d8db39ea4c5744701f15eacb6417e"
+                }
+              ],
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "position": 3,
+              "prefix": "91bcf698075732c133fd32cea2deef4982e70ba46277184ec21e1b5cb50d39ff",
+              "reason": "PREFIX_DIVERGED",
+              "token": 220,
+              "valid": false
+            }
+          ],
+          "prompt": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+          "reference": "b6a5e77e8089d04b670fa259949569fcc337b3fcad9c4747688b8567450463de",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.09570692140535053,
+              "ppl": 1.1004365023447222,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 1.1889377889338821,
+              "nll": 1.2846447103392327,
+              "ppl": 3.613383931179236,
+              "ppl_ratio": 3.2835914870872847,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.052869581715055826,
+              "nll": 0.042837339690294705,
+              "ppl": 1.0437681013990252,
+              "ppl_ratio": 0.9485037066428162,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": true,
+          "tokens_changed": true
+        }
+      ],
+      "effective": 9,
+      "health": [
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "public": "lm_head.vocabulary_collapse",
+      "requested": 12,
+      "row": 12,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.10326060962038372,
+          "ppl": 1.1087803302475083,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 1.191659030445134,
+          "nll": 1.2949196400655176,
+          "ppl": 3.6507025921322316,
+          "ppl_ratio": 3.292539101336061,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.006910963516335883,
+          "nll": 0.1101715731367196,
+          "ppl": 1.11646961021994,
+          "ppl_ratio": 1.006934899332779,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "3.0.0",
+      "stages": [
+        {
+          "file": "device/attempt-0/vocabulary_int8-dcat/base",
+          "raw": "36ca858d951b3b84fcf30c035cc37ceb573048b467a9154c6e7025d60c51c25e",
+          "record": "631063b24526a30f18afc4449f3c276ddbbffe3647c80fc71d36df5bcc1e952d",
+          "request_id_sha256": "0d47016c2b0fc87a5cdb90994efcf235c58785e1c11380a5e48dafc66c265a4a",
+          "steps": [
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ]
+        },
+        {
+          "file": "device/attempt-0/vocabulary_int8-dcat/work-3",
+          "raw": "8170af114e4c1acaf3bfac6ba76306d124a35b01b532ce98edb860ab593d09e8",
+          "record": "346057e9b72ecc856bc2f2d82633557e2aaa3788a9b54d911e839ec1651dd299",
+          "request_id_sha256": "0138d030b94da4539b8903271025a37d7e33f7a0db48fe4f6512957f7ec62463",
+          "steps": [
+            45,
+            46,
+            47,
+            48,
+            49,
+            50
+          ]
+        },
+        {
+          "file": "device/attempt-0/vocabulary_int8-dcat/restored",
+          "raw": "66ddd0174bda569b72e3792fa71a5abf6763143c2783c33c1a0277ff466ef4b9",
+          "record": "da6274720697f51e0071fe8dee7a5e5ac4f93257e9fcfc0f289afd1c8213f459",
+          "request_id_sha256": "82ba75b9f1b7cba05bafed4832a95581da3d299ace7dc0dc690945e56e6134fd",
+          "steps": [
+            51,
+            52,
+            53,
+            54,
+            55,
+            56
+          ]
+        }
+      ],
+      "trace": [
+        "COMPLETE",
+        "COMPLETE",
+        "COMPLETE"
+      ]
+    }
+  ],
+  "sample": false,
+  "tag": "qhe27",
+  "trace_index": [
+    "55ccf39061d175c8e4ed7396a474421e131f4e43066b265a1de3b393c48b8f63",
+    "55ccf39061d175c8e4ed7396a474421e131f4e43066b265a1de3b393c48b8f63"
+  ],
+  "wheel": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec"
+}

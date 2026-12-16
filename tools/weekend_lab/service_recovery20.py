@@ -27,6 +27,12 @@ def check_clean(close, end, persistent, *, vocabulary=False):
                                     'leases','bindings','owners','hooks')), 'WORKER_RESOURCES')
         snapshots=r['final'].get('physical_recovery',[])
         local_persistent=persistent
+        if r['final'].get('role')=='head_reduction':
+            from service_trial21 import reduction_checks
+            profile=end['identity'][0]['profile']
+            check(not persistent and not vocabulary and profile in BLUE and group=={0,1} and
+                  all(x['profile']==profile for x in end['identity']),'ORDER_RECOVERY_SCOPE')
+            reduction_checks().recovery(r['final'],r['rank'],profile=='v41-tp2-ep2')
         if vocabulary:
             from vocabulary_trial75 import recovery
             profile=end['identity'][0]['profile']

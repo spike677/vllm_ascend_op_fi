@@ -1,0 +1,776 @@
+{
+  "artifact": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec",
+  "environment_sha256": "cfe27bb9480077a3d65c49032c484e72d0714375fc367aed5dc83653c9e0a791",
+  "formal": "qh27",
+  "formal_archive": "3c62e87b65d66ac77b203b718cf75baa5f5f0890bef80ed928a5dd04598f92ca",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "install": {
+    "sha256": "7536e873eff89685311b84239890a6f46d766b94b7dc5f3752eed7f937073f7c",
+    "version": "0.5.0.dev2026121616"
+  },
+  "measured": "qhe27",
+  "measured_logits": {
+    "0": {
+      "calls": 56,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "55ccf39061d175c8e4ed7396a474421e131f4e43066b265a1de3b393c48b8f63",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    },
+    "1": {
+      "calls": 56,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "55ccf39061d175c8e4ed7396a474421e131f4e43066b265a1de3b393c48b8f63",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    }
+  },
+  "measurement_archive": "cb7a6ca9c0a90b250604552291ecd93bd0f60a8423330b05bc5d5c8043e28d6e",
+  "measurement_environment_sha256": "820528766746b219595dd1889e6ee69f2b953746471e033ac684598089434e51",
+  "measurement_only": {
+    "fault_injection/b3/service_logits.py": "aa91d3c52c6a65771af28d15f1aef0158b3c8e8c4c2844718a8d6d4aa9ff45d8"
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "lm_head.vocabulary_collapse": {
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "consumer": "torch.nn.functional.linear",
+            "gather": "all_gather",
+            "group": [
+              0,
+              1
+            ],
+            "mode": "STANDARD",
+            "owner": 0,
+            "sources": {
+              "vllm.model_executor.layers.logits_processor": "e1fac869aef80f6c398b92d61444186d1921740dab7df41b95a260b08b4c25d2",
+              "vllm.model_executor.layers.utils": "d53561bf97e6582707fd25a8108ad0c8b4106d12a409b732ccedccc5a74e08f7",
+              "vllm.model_executor.layers.vocab_parallel_embedding": "0d781e812fbaa4d37373d48dffdc1afaa5a4fe2585791f51dda83017ba4edc53",
+              "vllm_ascend.ops.vocab_parallel_embedding": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+            },
+            "storage_format": 2,
+            "tokens": [
+              10,
+              11,
+              12
+            ]
+          },
+          "method": "Q4Vocabulary",
+          "operands": {
+            "weight": {
+              "dtype": "torch.bfloat16",
+              "local_rows": [
+                10,
+                11,
+                12
+              ],
+              "sha256": "c9a2271936515213bef7880f0e0ad5f803d13404a742e1fdde09aa13b54d1db7",
+              "shape": [
+                124160,
+                2048
+              ]
+            }
+          },
+          "ownership": {
+            "local_rows": [
+              10,
+              11,
+              12
+            ],
+            "partition": {
+              "local_rank": 0,
+              "members": [
+                0,
+                1
+              ],
+              "org_vocab_size": 248320,
+              "org_vocab_size_padded": 248320,
+              "rank": 0,
+              "shard": {
+                "added_vocab_end_index": 248320,
+                "added_vocab_start_index": 248320,
+                "org_vocab_end_index": 124160,
+                "org_vocab_start_index": 0,
+                "padded_added_vocab_end_index": 248320,
+                "padded_added_vocab_start_index": 248320,
+                "padded_org_vocab_end_index": 124160,
+                "padded_org_vocab_start_index": 0
+              },
+              "tp_size": 2,
+              "vocab_size": 248320,
+              "vocab_size_padded": 248320,
+              "weight_rows": 124160
+            }
+          },
+          "replica": null,
+          "role": "vocabulary",
+          "site": "language_model.lm_head"
+        },
+        "1": {
+          "dispatch": {
+            "consumer": "torch.nn.functional.linear",
+            "gather": "all_gather",
+            "group": [
+              0,
+              1
+            ],
+            "mode": "STANDARD",
+            "owner": 0,
+            "sources": {
+              "vllm.model_executor.layers.logits_processor": "e1fac869aef80f6c398b92d61444186d1921740dab7df41b95a260b08b4c25d2",
+              "vllm.model_executor.layers.utils": "d53561bf97e6582707fd25a8108ad0c8b4106d12a409b732ccedccc5a74e08f7",
+              "vllm.model_executor.layers.vocab_parallel_embedding": "0d781e812fbaa4d37373d48dffdc1afaa5a4fe2585791f51dda83017ba4edc53",
+              "vllm_ascend.ops.vocab_parallel_embedding": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+            },
+            "storage_format": 2,
+            "tokens": [
+              10,
+              11,
+              12
+            ]
+          },
+          "method": "Q4Vocabulary",
+          "operands": {
+            "weight": {
+              "dtype": "torch.bfloat16",
+              "local_rows": [],
+              "sha256": null,
+              "shape": [
+                124160,
+                2048
+              ]
+            }
+          },
+          "ownership": {
+            "local_rows": [],
+            "partition": {
+              "local_rank": 1,
+              "members": [
+                0,
+                1
+              ],
+              "org_vocab_size": 248320,
+              "org_vocab_size_padded": 248320,
+              "rank": 1,
+              "shard": {
+                "added_vocab_end_index": 248320,
+                "added_vocab_start_index": 248320,
+                "org_vocab_end_index": 248320,
+                "org_vocab_start_index": 124160,
+                "padded_added_vocab_end_index": 248320,
+                "padded_added_vocab_start_index": 248320,
+                "padded_org_vocab_end_index": 248320,
+                "padded_org_vocab_start_index": 124160
+              },
+              "tp_size": 2,
+              "vocab_size": 248320,
+              "vocab_size_padded": 248320,
+              "weight_rows": 124160
+            }
+          },
+          "replica": null,
+          "role": "vocabulary",
+          "site": "language_model.lm_head"
+        }
+      },
+      "inputs": "ba32505e036f32a17e381cecedb40b441812ff2c3caf1a88e4f5d3b5d4f39ff3",
+      "measurement": {
+        "audit": true,
+        "counts": {
+          "0": {
+            "attempts": 19,
+            "consumed": 19,
+            "failed": 0,
+            "hits": 19,
+            "skips": 0
+          },
+          "1": {
+            "attempts": 19,
+            "consumed": 19,
+            "failed": 0,
+            "hits": 0,
+            "skips": 19
+          }
+        },
+        "off_change": false,
+        "proof": "ef7dc419bb69c71ab5dd44466c2a1786399ce4c0c13303921c02f704ce17b15e",
+        "query": "8495b5a4d2fe51f578314413756cc74d4f084f9fd7de0560a70a7f5e5a0c7229",
+        "recovery": "state_verified",
+        "text_change": true,
+        "token_change": true,
+        "vocabulary": {
+          "0": {
+            "joined": 19,
+            "member": 0,
+            "output_rows": 28,
+            "owner": 0,
+            "partition": {
+              "local_rank": 0,
+              "members": [
+                0,
+                1
+              ],
+              "org_vocab_size": 248320,
+              "org_vocab_size_padded": 248320,
+              "rank": 0,
+              "shard": {
+                "added_vocab_end_index": 248320,
+                "added_vocab_start_index": 248320,
+                "org_vocab_end_index": 124160,
+                "org_vocab_start_index": 0,
+                "padded_added_vocab_end_index": 248320,
+                "padded_added_vocab_start_index": 248320,
+                "padded_org_vocab_end_index": 124160,
+                "padded_org_vocab_start_index": 0
+              },
+              "tp_size": 2,
+              "vocab_size": 248320,
+              "vocab_size_padded": 248320,
+              "weight_rows": 124160
+            },
+            "patch": {
+              "changed_codes": 6135,
+              "changed_elements": 6121,
+              "codes": "606fd03131275c04839bb389d03412de1cb9dfdf8db9117ff530a733b4d5b4d4",
+              "dtype": "torch.bfloat16",
+              "equal_rows": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "fault_codes": "fd9243e1ba57263ed469c3bdbd7ade6ec5254e7ed924a9f5737fa44749933cc0",
+              "fault_step": "6037d9b7bc7a6c656d88f3e3cf2e4644c0170ce04b0b6e63b1e9bb1db362071b",
+              "gain": 256,
+              "origin": "70b903d6156b338ae6ab0deb1ffdde2cba343db2404c3c96e546b1475e552ca3",
+              "reference": "b4ab7acf5636f89e230c1a31f6eee3389274e5462af0fcdad98ebd8c847612c2",
+              "result": "e4b05032345deb9d6938a3b6454efc33af025d62c39e6e9209de9227c337844f",
+              "shape": [
+                3,
+                2048
+              ],
+              "source": "c9a2271936515213bef7880f0e0ad5f803d13404a742e1fdde09aa13b54d1db7",
+              "step": "83cf8c7f047f2e2145b1352ef2d7cecf804eefca1fbb2625ac9318c5005aec2c"
+            },
+            "rank": 0
+          },
+          "1": {
+            "joined": 19,
+            "member": 1,
+            "output_rows": 28,
+            "owner": 0,
+            "partition": {
+              "local_rank": 1,
+              "members": [
+                0,
+                1
+              ],
+              "org_vocab_size": 248320,
+              "org_vocab_size_padded": 248320,
+              "rank": 1,
+              "shard": {
+                "added_vocab_end_index": 248320,
+                "added_vocab_start_index": 248320,
+                "org_vocab_end_index": 248320,
+                "org_vocab_start_index": 124160,
+                "padded_added_vocab_end_index": 248320,
+                "padded_added_vocab_start_index": 248320,
+                "padded_org_vocab_end_index": 248320,
+                "padded_org_vocab_start_index": 124160
+              },
+              "tp_size": 2,
+              "vocab_size": 248320,
+              "vocab_size_padded": 248320,
+              "weight_rows": 124160
+            },
+            "patch": null,
+            "rank": 1
+          }
+        }
+      },
+      "recipe": {
+        "adapter_version": "vocabulary.1",
+        "consumer": "torch.nn.functional.linear",
+        "gain": 256,
+        "handler": "vocabulary_int8",
+        "invariant": "仅持有分片原址写入，保留未选词表行、填充、输入嵌入和其余分片",
+        "kind": "weight",
+        "legacy_scope": "decoder.lm_head",
+        "metric": "核正确编码可区分、错误编码与还原行碰撞、真实线性投影和词表汇聚、逐位恢复",
+        "mode": "vocabulary_int8",
+        "name": "b3.row12.vocabulary_collapse",
+        "relation": "以目标词表行的逐特征均值为中心，将有符号 INT8 步长放大 256 倍并重新编码、反量化",
+        "restore": "排空并原址恢复所有快照",
+        "role": "vocabulary",
+        "row": 12,
+        "scope": "language_model.lm_head",
+        "semantic_version": "3.0.0",
+        "snapshot_cap_bytes": 1048576,
+        "timing": "排空后一次写入",
+        "token_ids": [
+          10,
+          11,
+          12
+        ]
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 0,
+              "skips": 19
+            }
+          },
+          "off_change": true,
+          "proof": "0b1e5cf1148b36243c93d7011f2c7fe3d13099df8e9cfedf58aeeda90a2048de",
+          "query": "a59e8f52078c6a6f5e67445bd6ee4c30561e8adb0f83acfcd9b576bfad49e6bf",
+          "recovery": "state_verified",
+          "text_change": true,
+          "token_change": true,
+          "vocabulary": {
+            "0": {
+              "joined": 19,
+              "member": 0,
+              "output_rows": 28,
+              "owner": 0,
+              "partition": {
+                "local_rank": 0,
+                "members": [
+                  0,
+                  1
+                ],
+                "org_vocab_size": 248320,
+                "org_vocab_size_padded": 248320,
+                "rank": 0,
+                "shard": {
+                  "added_vocab_end_index": 248320,
+                  "added_vocab_start_index": 248320,
+                  "org_vocab_end_index": 124160,
+                  "org_vocab_start_index": 0,
+                  "padded_added_vocab_end_index": 248320,
+                  "padded_added_vocab_start_index": 248320,
+                  "padded_org_vocab_end_index": 124160,
+                  "padded_org_vocab_start_index": 0
+                },
+                "tp_size": 2,
+                "vocab_size": 248320,
+                "vocab_size_padded": 248320,
+                "weight_rows": 124160
+              },
+              "patch": {
+                "changed_codes": 6135,
+                "changed_elements": 6121,
+                "codes": "606fd03131275c04839bb389d03412de1cb9dfdf8db9117ff530a733b4d5b4d4",
+                "dtype": "torch.bfloat16",
+                "equal_rows": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "fault_codes": "fd9243e1ba57263ed469c3bdbd7ade6ec5254e7ed924a9f5737fa44749933cc0",
+                "fault_step": "6037d9b7bc7a6c656d88f3e3cf2e4644c0170ce04b0b6e63b1e9bb1db362071b",
+                "gain": 256,
+                "origin": "70b903d6156b338ae6ab0deb1ffdde2cba343db2404c3c96e546b1475e552ca3",
+                "reference": "b4ab7acf5636f89e230c1a31f6eee3389274e5462af0fcdad98ebd8c847612c2",
+                "result": "e4b05032345deb9d6938a3b6454efc33af025d62c39e6e9209de9227c337844f",
+                "shape": [
+                  3,
+                  2048
+                ],
+                "source": "c9a2271936515213bef7880f0e0ad5f803d13404a742e1fdde09aa13b54d1db7",
+                "step": "83cf8c7f047f2e2145b1352ef2d7cecf804eefca1fbb2625ac9318c5005aec2c"
+              },
+              "rank": 0
+            },
+            "1": {
+              "joined": 19,
+              "member": 1,
+              "output_rows": 28,
+              "owner": 0,
+              "partition": {
+                "local_rank": 1,
+                "members": [
+                  0,
+                  1
+                ],
+                "org_vocab_size": 248320,
+                "org_vocab_size_padded": 248320,
+                "rank": 1,
+                "shard": {
+                  "added_vocab_end_index": 248320,
+                  "added_vocab_start_index": 248320,
+                  "org_vocab_end_index": 248320,
+                  "org_vocab_start_index": 124160,
+                  "padded_added_vocab_end_index": 248320,
+                  "padded_added_vocab_start_index": 248320,
+                  "padded_org_vocab_end_index": 248320,
+                  "padded_org_vocab_start_index": 124160
+                },
+                "tp_size": 2,
+                "vocab_size": 248320,
+                "vocab_size_padded": 248320,
+                "weight_rows": 124160
+              },
+              "patch": null,
+              "rank": 1
+            }
+          }
+        },
+        "dcat": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 0,
+              "skips": 19
+            }
+          },
+          "off_change": false,
+          "proof": "248c9674232311472cec29bd36a907c36d4ca251847b8ab35f135c87ca7730ae",
+          "query": "9ae413fc229b06a8c279ab626cda046eec9ecf493108934c255d791c3b1a2519",
+          "recovery": "state_verified",
+          "text_change": true,
+          "token_change": true,
+          "vocabulary": {
+            "0": {
+              "joined": 19,
+              "member": 0,
+              "output_rows": 28,
+              "owner": 0,
+              "partition": {
+                "local_rank": 0,
+                "members": [
+                  0,
+                  1
+                ],
+                "org_vocab_size": 248320,
+                "org_vocab_size_padded": 248320,
+                "rank": 0,
+                "shard": {
+                  "added_vocab_end_index": 248320,
+                  "added_vocab_start_index": 248320,
+                  "org_vocab_end_index": 124160,
+                  "org_vocab_start_index": 0,
+                  "padded_added_vocab_end_index": 248320,
+                  "padded_added_vocab_start_index": 248320,
+                  "padded_org_vocab_end_index": 124160,
+                  "padded_org_vocab_start_index": 0
+                },
+                "tp_size": 2,
+                "vocab_size": 248320,
+                "vocab_size_padded": 248320,
+                "weight_rows": 124160
+              },
+              "patch": {
+                "changed_codes": 6135,
+                "changed_elements": 6121,
+                "codes": "606fd03131275c04839bb389d03412de1cb9dfdf8db9117ff530a733b4d5b4d4",
+                "dtype": "torch.bfloat16",
+                "equal_rows": [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "fault_codes": "fd9243e1ba57263ed469c3bdbd7ade6ec5254e7ed924a9f5737fa44749933cc0",
+                "fault_step": "6037d9b7bc7a6c656d88f3e3cf2e4644c0170ce04b0b6e63b1e9bb1db362071b",
+                "gain": 256,
+                "origin": "70b903d6156b338ae6ab0deb1ffdde2cba343db2404c3c96e546b1475e552ca3",
+                "reference": "b4ab7acf5636f89e230c1a31f6eee3389274e5462af0fcdad98ebd8c847612c2",
+                "result": "e4b05032345deb9d6938a3b6454efc33af025d62c39e6e9209de9227c337844f",
+                "shape": [
+                  3,
+                  2048
+                ],
+                "source": "c9a2271936515213bef7880f0e0ad5f803d13404a742e1fdde09aa13b54d1db7",
+                "step": "83cf8c7f047f2e2145b1352ef2d7cecf804eefca1fbb2625ac9318c5005aec2c"
+              },
+              "rank": 0
+            },
+            "1": {
+              "joined": 19,
+              "member": 1,
+              "output_rows": 28,
+              "owner": 0,
+              "partition": {
+                "local_rank": 1,
+                "members": [
+                  0,
+                  1
+                ],
+                "org_vocab_size": 248320,
+                "org_vocab_size_padded": 248320,
+                "rank": 1,
+                "shard": {
+                  "added_vocab_end_index": 248320,
+                  "added_vocab_start_index": 248320,
+                  "org_vocab_end_index": 248320,
+                  "org_vocab_start_index": 124160,
+                  "padded_added_vocab_end_index": 248320,
+                  "padded_added_vocab_start_index": 248320,
+                  "padded_org_vocab_end_index": 248320,
+                  "padded_org_vocab_start_index": 124160
+                },
+                "tp_size": 2,
+                "vocab_size": 248320,
+                "vocab_size_padded": 248320,
+                "weight_rows": 124160
+              },
+              "patch": null,
+              "rank": 1
+            }
+          }
+        }
+      },
+      "samples": {
+        "0": {
+          "1": {
+            "columns": [
+              [
+                5.34375,
+                5.34375,
+                5.34375
+              ]
+            ],
+            "hidden": "b17ecb1d9fc3b1ff04b7a389d709e243e9597552e886594b1f97b9016d01e2b6",
+            "local_rows": [
+              10,
+              11,
+              12
+            ],
+            "owner": true,
+            "rows": 1,
+            "selected": "d42f3e704d7ce53b01d4b6bb1c8feecb537fad1d0c00a3a7f4643aa7a4309454",
+            "tokens": [
+              10,
+              11,
+              12
+            ],
+            "valid": [
+              0
+            ],
+            "valid_rows": 1
+          },
+          "2": {
+            "columns": [
+              [
+                6.3125,
+                6.3125,
+                6.3125
+              ],
+              [
+                5.375,
+                5.375,
+                5.375
+              ]
+            ],
+            "hidden": "5c11914242a9d1a7fe2c2ec732a6f55434e9a7bd2dc2682bc7dfbe6766dad57a",
+            "local_rows": [
+              10,
+              11,
+              12
+            ],
+            "owner": true,
+            "rows": 2,
+            "selected": "8b7c592672a2e368af14eaa43ce805b579903a194ded0a2520f985de22cb13e1",
+            "tokens": [
+              10,
+              11,
+              12
+            ],
+            "valid": [
+              0,
+              1
+            ],
+            "valid_rows": 2
+          },
+          "3": {
+            "columns": [
+              [
+                16.5,
+                16.5,
+                16.5
+              ],
+              [
+                6.5,
+                6.5,
+                6.5
+              ],
+              [
+                5.875,
+                5.875,
+                5.875
+              ]
+            ],
+            "hidden": "97baf06365cb7cf385669bda8cb692ceb653cba10b51ec2ed3fef1447cdbac5b",
+            "local_rows": [
+              10,
+              11,
+              12
+            ],
+            "owner": true,
+            "rows": 3,
+            "selected": "b5de015a92d581b1c3b807e5692b0f262c5c7ec2a6d5b4901ed744b648e38088",
+            "tokens": [
+              10,
+              11,
+              12
+            ],
+            "valid": [
+              0,
+              1,
+              2
+            ],
+            "valid_rows": 3
+          }
+        },
+        "1": {
+          "1": {
+            "columns": [
+              [
+                5.34375,
+                5.34375,
+                5.34375
+              ]
+            ],
+            "hidden": "b17ecb1d9fc3b1ff04b7a389d709e243e9597552e886594b1f97b9016d01e2b6",
+            "local_rows": [],
+            "owner": false,
+            "rows": 1,
+            "selected": "d42f3e704d7ce53b01d4b6bb1c8feecb537fad1d0c00a3a7f4643aa7a4309454",
+            "tokens": [
+              10,
+              11,
+              12
+            ],
+            "valid": [
+              0
+            ],
+            "valid_rows": 1
+          },
+          "2": {
+            "columns": [
+              [
+                6.3125,
+                6.3125,
+                6.3125
+              ],
+              [
+                5.375,
+                5.375,
+                5.375
+              ]
+            ],
+            "hidden": "5c11914242a9d1a7fe2c2ec732a6f55434e9a7bd2dc2682bc7dfbe6766dad57a",
+            "local_rows": [],
+            "owner": false,
+            "rows": 2,
+            "selected": "8b7c592672a2e368af14eaa43ce805b579903a194ded0a2520f985de22cb13e1",
+            "tokens": [
+              10,
+              11,
+              12
+            ],
+            "valid": [
+              0,
+              1
+            ],
+            "valid_rows": 2
+          },
+          "3": {
+            "columns": [
+              [
+                16.5,
+                16.5,
+                16.5
+              ],
+              [
+                6.5,
+                6.5,
+                6.5
+              ],
+              [
+                5.875,
+                5.875,
+                5.875
+              ]
+            ],
+            "hidden": "97baf06365cb7cf385669bda8cb692ceb653cba10b51ec2ed3fef1447cdbac5b",
+            "local_rows": [],
+            "owner": false,
+            "rows": 3,
+            "selected": "b5de015a92d581b1c3b807e5692b0f262c5c7ec2a6d5b4901ed744b648e38088",
+            "tokens": [
+              10,
+              11,
+              12
+            ],
+            "valid": [
+              0,
+              1,
+              2
+            ],
+            "valid_rows": 3
+          }
+        }
+      }
+    }
+  }
+}

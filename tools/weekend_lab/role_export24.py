@@ -27,6 +27,12 @@ def binding(review,proof):
           'REVIEW_CONTRACT')
     check(review['grade'] in ('原机理一致','部分机理一致','效果代理','证据不足') and
           review['finding'] and review['counterexample'],'MANUAL_DECISION')
+    if recipe['role']=='head_reduction' and review['grade']=='原机理一致':
+        for route in [*proof['routes'].values(),proof['measurement']]:
+            result=route['reduction']['comparison']
+            check(result['order_deltas']>0 and result['order_sensitive'],'ORDER_UNPROVEN')
+            check(result['output_deltas']>0 and result['reverse_received']
+                  and result['output_affected'],'ORDER_OUTPUT_UNPROVEN')
     return dict(**review,role=recipe['role'],site=recipe['scope'],adapter=recipe['adapter_version'],
                 writes_and_consumption=True,routes=proof['routes'],
                 measurement=proof['measurement'],comparison=proof.get('comparison'),

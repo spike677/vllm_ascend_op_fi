@@ -118,3 +118,35 @@ class RankEvidence(unittest.TestCase):
                     reduction.wave({0:b[0]},a,micro=micro)
                 with self.assertRaises(ValueError):
                     reduction.wave(b,b,micro=micro)
+
+    def test_gate_requires_two_separate_claims(self):
+        from copy import deepcopy
+        from fault_injection.b3.service_catalogue import describe, ORDER_NAME
+        from role_export24 import binding
+        from tools.service_validation import reduction
+        recipe = describe(ORDER_NAME,'q4','language_model.lm_head')
+        reduction.recipe_check(recipe)
+        record = dict(order_deltas=0, baseline_deltas=2, output_deltas=2, tree_deltas=1)
+        ranks = {str(rank):dict(reduction.compare(record, elements=4, received=True),
+                               valid_rows=1, valid_batches=1, consumed=1,hits=1,failed=0)
+                 for rank in range(2)}
+        route = dict(reduction=dict(by_rank=ranks,verified=True,comparison=reduction.compare(
+                         {k:v*2 for k,v in record.items()},elements=8,received=True)),
+                     audit=True, recovery='state_verified', proof='a'*64, query='b'*64,
+                     counts={str(i):dict(hits=1,consumed=1) for i in range(2)})
+        case = dict(recipe=recipe, routes=dict(dcat=route,cfe=deepcopy(route)),
+                    measurement=deepcopy(route))
+        joined = dict(variants={reduction.PUBLIC:case}, formal='f', measured='m',
+                      formal_archive='0'*64, measurement_archive='1'*64, artifact='2'*64)
+        doc = reduction.report(joined)
+        self.assertFalse(doc['order_sensitive_in_all'])
+        self.assertTrue(doc['output_affected_in_all'])
+        self.assertIn('| dcat | 8 | 0 | 4 | 4 | 2 | 未证实 | 已证实 |',reduction.markdown(doc))
+        claim = dict(grade='原机理一致',gain='32',row='19',version='3.0.0',
+                     reader=reduction.READER,finding='test',counterexample='control')
+        with self.assertRaisesRegex((RuntimeError,ValueError),'ORDER_UNPROVEN'):
+            binding(claim,case)
+        wrong = deepcopy(joined)
+        wrong['variants'][reduction.PUBLIC]['measurement']['reduction']['by_rank']['1']['reverse_received']=False
+        with self.assertRaises(ValueError):
+            reduction.report(wrong)

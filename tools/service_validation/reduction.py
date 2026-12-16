@@ -159,3 +159,58 @@ def wave(reports, previous, *, micro):
                     elements=sum(p['elements'] for p in proof.values()), received=True)
     # Transport, order sensitivity, and output effect remain independent.
     return dict(verified=True, by_rank=proof, comparison=total)
+
+def report(joined):
+    """Derive a separate row-19 comparison per entry, without granting a grade."""
+    require(set(joined['variants']) == {PUBLIC}, 'ORDER_VARIANTS')
+    case = joined['variants'][PUBLIC]
+    recipe_check(case['recipe'])
+    require(set(case['routes']) == {'dcat','cfe'}, 'ORDER_ROUTES')
+    require(joined['formal'] != joined['measured'] and
+            joined['formal_archive'] != joined['measurement_archive'] and
+            all(digest(joined[k]) for k in ('artifact','formal_archive','measurement_archive')),
+            'ORDER_ARCHIVES')
+    routes = {}
+    for entry,row in [*case['routes'].items(),('measurement',case['measurement'])]:
+        require(row['audit'] and row['recovery'] == 'state_verified'
+                and digest(row['proof']) and digest(row['query']), 'ORDER_CLEAN_EVIDENCE')
+        r = row['reduction']
+        ranks = {str(i):p for i,p in r['by_rank'].items()}
+        require(r['verified'] and len(r['by_rank']) == 2 and set(ranks) == {'0','1'},
+                'ORDER_DISJOINT_RANKS')
+        for rank, p in ranks.items():
+            rec = compare(p, elements=p['elements'], received=p['reverse_received'])
+            require(p['reverse_received'] and all(p[k] == v for k,v in rec.items())
+                    and p['valid_rows'] > 0 and p['valid_batches'] > 0
+                    and row['counts'][rank]['consumed'] == p['consumed']
+                    and row['counts'][rank]['hits'] == p['hits']
+                    and not p['failed'], 'ORDER_RANK_COMPARISON')
+        total = compare({k:sum(p[k] for p in ranks.values()) for k in DELTAS},
+                        elements=sum(p['elements'] for p in ranks.values()), received=True)
+        require(r['comparison'] == total, 'ORDER_AGGREGATE')
+        routes[entry] = dict(comparison=total, ranks=ranks,
+                             query_sha256=row['query'], proof_sha256=row['proof'])
+    return dict(artifact=joined['artifact'], formal_archive=joined['formal_archive'],
+                measurement_archive=joined['measurement_archive'], groups=GROUPS,
+                partial_dtype=BF16, accumulator_dtype=BF16, entries=routes,
+                order_sensitive_in_all=all(o['comparison']['order_sensitive'] for o in routes.values()),
+                output_affected_in_all=all(o['comparison']['output_affected'] for o in routes.values()),
+                original_gemm_order_known=False, historical_reproduction=False,
+                qualification_granted=False)
+
+
+def markdown(doc):
+    lines = ['# 第 19 行词表投影的累加顺序与分段对照', '',
+             '制品 SHA256 为 `'+doc['artifact']+'`。有效行沿 K 均分 32 段，三条归约使用同一份 BF16 部分积，每次相加后保持 BF16。表内为不同的有限元素个数，两秩的词表分片互不重叠。',
+             '', '| 入口 | 有效元素 | 正序与逆序 | 正序与原矩乘 | 逆序与原矩乘 | 二分树与正序 | 顺序敏感 | 汇聚输出受影响 |',
+             '|---|---:|---:|---:|---:|---:|---|---|']
+    for key,label in (('dcat','dcat'),('cfe','CFE'),('measurement','独立测量')):
+        r = doc['entries'][key]['comparison']
+        values = [str(r[k]) for k in ('elements',*DELTAS)]
+        values += ['已证实' if r[k] else '未证实' for k in ('order_sensitive','output_affected')]
+        lines.append('| '+' | '.join([label,*values])+' |')
+    lines.extend(['', '正逆序不同才能证明顺序敏感。逆序与原矩乘不同、且汇聚实收逆序结果，才能证明输出受影响。正序分段与原矩乘之间的差异单列。以上比较无法确定原始 GEMM 的内部累加顺序或将全部输出变化归因于顺序。',
+                  '', '原件可按以下 SHA256 复核。',
+                  '', '- 正式入口 `'+doc['formal_archive']+'`',
+                  '- 独立测量 `'+doc['measurement_archive']+'`'])
+    return '\n'.join(lines)+'\n'

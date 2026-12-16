@@ -61,6 +61,11 @@ def check_role_reader(recipe, report, name, micro):
         check((role,recipe['mode'],recipe['gain']) in (
             ('expert_capacity','expert_overflow',1),('expert_routing','router_round',3)),
             'LOAD_EXPERT_ROLE')
+    if role=='head_reduction':
+        from service_trial21 import reduction_checks
+        reviewer=reduction_checks()
+        reviewer.recipe_check(recipe)
+        expected[role]=reviewer.READER
     if role=='vocabulary':
         from vocabulary_trial75 import recipe_check,READER
         recipe_check(recipe)
@@ -80,7 +85,7 @@ def check_role_reader(recipe, report, name, micro):
           and recipe['consumer']==report['reader']==expected[role]
           and report['readers']==sum(int(k.split('-')[0])*n for k,n in report['batches'].items())>0,
           'LOAD_ROLE_READER')
-    if micro or role in ('vocabulary','mlp_output','expert_capacity','expert_routing'):
+    if micro or role in ('head_reduction','vocabulary','mlp_output','expert_capacity','expert_routing'):
         check('fused_steps' not in report, 'LOAD_UNEXPECTED_FUSION_FIELD')
     else:
         check(type(report.get('fused_steps')) is int and report['fused_steps']==0, 'LOAD_QSA_DISPATCH')
@@ -222,6 +227,12 @@ def review_load(read,hashes,info):
                 prior[x['rank']]=report
             check(len({x['membership'] for x in ranks})==1,'MEMBERSHIP')
             role=view['ranks'][0]['value']['recipe'].get('role') if role_load else None
+            if role=='head_reduction':
+                from service_trial21 import reduction_checks
+                checker=reduction_checks()
+                proof=checker.wave(prior,before,micro=micro)
+                for x in ranks:
+                    x['reduction']=proof['by_rank'][x['rank']]
             if vocab:
                 from vocabulary_trial75 import wave as vocab_wave
                 joined=vocab_wave(prior,before,micro=micro)
@@ -260,6 +271,9 @@ def review_load(read,hashes,info):
             from alias_review29 import q4_wave
             for r in closed['ranks']:
                 q4_wave(r['final'],prior[r['rank']])
+        if role=='head_reduction':
+            final={r['rank']:r['final'] for r in closed['ranks']}
+            terminal=checker.wave(final,prior,micro=micro)
         if vocab:
             final={r['rank']:r['final'] for r in closed['ranks']}
             terminal=vocab_wave(final,prior,micro=micro)
@@ -274,7 +288,7 @@ def review_load(read,hashes,info):
         conditions=dict(under_load=all(i['inflight'] and i['wait']>0 for i in switches),
                         intervals=all(v['concurrent'] is not False for v in stats.values()),
                         consumer=all(x['matched'] for v in stats.values() for x in v['ranks']))
-        if role in ('expert_capacity','expert_routing','shared_gate','vocabulary'):
+        if role in ('expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction'):
             conditions['last_computation']=terminal['verified']
         if micro:
             conditions['cache_disabled']=proof['mode']=='disabled_control'

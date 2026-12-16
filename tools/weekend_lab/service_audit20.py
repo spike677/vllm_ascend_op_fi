@@ -114,11 +114,14 @@ def route(data, root, public):
 def reader_metrics(recipe, records, snapshots, *, native_measure, rank=None):
     # The normal product path has no sample collector. Keep its empty result
     # distinct from missing or invalid samples in an isolated measurement.
-    if recipe.get('role') in ('mlp_output','expert_capacity','expert_routing','shared_gate','vocabulary'):
+    if recipe.get('role') in ('mlp_output','expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction'):
         if native_measure is False:
             check(records=={},'UNEXPECTED_PRODUCT_SAMPLE')
             return {}
         check(bool(records),'MISSING_READER_SAMPLE')
+    if recipe.get('role')=='head_reduction':
+        from service_trial21 import reduction_checks
+        return reduction_checks().samples(recipe,records,snapshots,rank)
     if recipe.get('role')=='vocabulary':
         from vocabulary_trial75 import samples
         return samples(recipe,records,snapshots,rank)
@@ -197,6 +200,12 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
         from cache_review34 import cache_boundary
         for change in (opened,close):
             cache_boundary(change,identity[0]['prefix'],group)
+    reduction=recipe.get('role')=='head_reduction'
+    if reduction:
+        from service_trial21 import reduction_checks
+        order_checker=reduction_checks()
+        order_checker.recipe_check(recipe)
+        check(public==order_checker.PUBLIC,'ORDER_PUBLIC')
     vocabulary=recipe.get('role')=='vocabulary'
     persistent = recipe['mode'] in ('weight','weight_scale','vocabulary_int8')
     if vocabulary:
@@ -211,7 +220,7 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
             v = members(reply,group)[rank]['value']
             check(v['recipe']==recipe and v['owner']==owner, 'ACTIVE')
             rpt = v['report']
-            if recipe.get('role') in ('norm','rotary','alias','main_cache','mlp_output','expert_capacity','expert_routing','shared_gate','vocabulary'):
+            if recipe.get('role') in ('norm','rotary','alias','main_cache','mlp_output','expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction'):
                 check(recipe['scope']==key['site'] and rpt['role']==recipe['role'] and
                       rpt['reader']==recipe['consumer'] and not rpt.get('fused_steps'),'ROLE_READER')
             check(rpt['persistent_writes']==int(local_persistent), 'PHYSICAL_WRITES')
@@ -266,6 +275,12 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
     earlier={r:{} for r in group}
     for index in range(len(work)):
         check(len({r['waves'][index]['membership'] for r in ranks})==1, 'JOIN')
+        if reduction:
+            current={i:v['value']['report'] for i,v in members(views[index],group).items()}
+            proof=order_checker.wave(current,earlier,micro=identity[0]['profile']=='v41-tp2-ep2')
+            for r in ranks:
+                r['waves'][index]['reduction']=proof['by_rank'][r['rank']]
+            earlier=current
         if vocabulary:
             current={i:v['value']['report'] for i,v in members(views[index],group).items()}
             proof=vocab_wave(current,earlier,micro=identity[0]['profile']=='v41-tp2-ep2')
@@ -294,7 +309,9 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
                 pair.append(one)
             cross_check(pair,joined)
     for rank,rpt in earlier.items():
-        if vocabulary:
+        if reduction:
+            check(closed[rank]['final']['reduction']==rpt['reduction'],'ORDER_DETACH_PROOF')
+        elif vocabulary:
             check(closed[rank]['final']['vocabulary']==rpt['vocabulary'],'VOCAB_DETACH_PROOF')
         elif rpt and recipe.get('role')=='shared_gate':
             check(closed[rank]['final']['gate']==rpt['gate'],'GATE_DETACH_PROOF')
