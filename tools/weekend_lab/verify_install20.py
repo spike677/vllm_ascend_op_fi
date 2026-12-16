@@ -45,6 +45,25 @@ else:
 """
 
 
+def save_report(filename,result):
+    data=pack(result)
+    if filename.exists():
+        check(filename.read_bytes()==data,'PRESERVE_ORIGINAL')
+    else:
+        with filename.open('xb') as out:
+            out.write(data)
+
+
+def archive_report(folder,dest):
+    """Always derive the tested report from this exact build directory."""
+    build=read(folder/'build.json')
+    report=read(folder.with_name(folder.name+'-tested.json'))
+    check(all(report.get(k)==v for k,v in build.items()) and
+          sha((folder/build['wheel']).read_bytes())==build['sha256'] and
+          report['fresh']['files']==build['verified_sources'],'MIXED_INSTALLATION_REPORT')
+    save_report(dest,report)
+
+
 def main(folder):
     result=read(folder/'build.json')
     wheel=folder/result['wheel']
@@ -113,7 +132,7 @@ except ValueError as e:print(e)
         install('--force-reinstall',wheel)
         check(verify(wheel)==result['fresh'],'RECOVERY')
         cli()
-    (folder.parent/(folder.name+'-tested.json')).write_bytes(pack(result))
+    save_report(folder.with_name(folder.name+'-tested.json'),result)
     print(result['sha256'],result['fresh']['files'],result['residue'])
 
 

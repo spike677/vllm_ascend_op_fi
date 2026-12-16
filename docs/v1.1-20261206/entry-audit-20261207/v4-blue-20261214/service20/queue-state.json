@@ -17,7 +17,8 @@
     "qml18",
     "vm18",
     "vme18",
-    "vml18"
+    "vml18",
+    "qr21b"
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
@@ -1270,8 +1271,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qm17",
-    "next_action": "构建后续的独立开发制品。原镜像恢复结束后优先复核 dev1607 qm18。",
-    "updated_at": "2026-12-16T13:00:22+08:00",
+    "next_action": "保持第一设备窗 qm18。补 MoE 回执反例，再做同制品其余无设备预检。V4.1 A3 等到镜像可用再做。",
+    "updated_at": "2026-12-16T13:28:33+08:00",
     "manual_queue": [
       "qm18",
       "qme18",
@@ -1643,20 +1644,38 @@
         "operation": "roles-load"
       },
       "auto_start": false
+    },
+    "qr21b": {
+      "inputs": "8ce7ffc8b112b7cc35914ab6c75d1285ec833a0486540e6b1e52602ff525453f",
+      "wheel": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+      "profile": {
+        "model": "q4",
+        "operation": "roles"
+      },
+      "auto_start": false
     }
   },
   "handoff": {
-    "at": "2026-12-16T13:00:22+08:00",
-    "head_at_check": "208424118d11a88837a90a7195977d061cfb512e",
+    "at": "2026-12-16T13:28:33+08:00",
+    "head_at_check": "de1f0eca3336105130e840f3edfe1f429245c318",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "构建后续的独立开发制品。原镜像恢复结束后优先复核 dev1607 qm18。",
-    "status": "第 7 行单专家与第 13 行共用真实反排列入口，303 个 CPU 检查 301 通过、2 跳过。设备验证尚未开始，A3 7 层复用，4 层拉取完成，另 1 层下载完待解压。",
+    "action": "保持第一设备窗 qm18。补 MoE 回执反例，再做同制品其余无设备预检。V4.1 A3 等到镜像可用再做。",
+    "status": "13:28:17 原 PID 979287 正在拉取，/home 83.19 GiB。dev1610 Qwen4 两镜像、V4.1 A2（实际 40 层配置）各 20 项 CFE 及静态拒绝通过，未绑定模型。已从各自独立环境原件修正两份安装记录并核对同目录全部已配对 SHA。",
     "image_restore": {
       "path": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "state": "PULLING_PID_979287_RECONFIRMED",
       "minimum_bytes": 67236119493,
       "devices": false
+    },
+    "dev1610": {
+      "sha256": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+      "preflight": [
+        "q2",
+        "q3",
+        "v2"
+      ],
+      "devices_used": false
     },
     "latest_verified": {
       "name": "qm17",
@@ -1718,28 +1737,30 @@
       "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
     },
     "changed_at_check": {
-      "dcatpfi_tools/b3_cli.py": "0d2aac377fd19ba1e737f2fbde06cdfb20c7e83a35e177a2715e03de3ee2a1ca",
-      "dcatpfi_tools/b3_display.py": "bdbb7bfcdcde5ec901b859b8cf579084836f6a220a270fc37ddaacacf845be1f",
-      "dcatpfi_tools/b3_public_names.py": "6150eaea806eb57344a337bbb1d7f66d33f1d9ba565813ecb508d8ad3e32f494",
-      "dcatpfi_tools/b3_registry.py": "86d308a710461384d4896a432eaffcbb9c3815376115330666fb7983ea5609c5",
-      "dcatpfi_tools/service_entry.py": "c93f4dbffb62e6ad4d3e6e62110e4e68e7e5e29019940149144a5d969307fd27",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "5afe598c1566f140b320ddb0a4e19de39bfdb88c5f4bf0e09e45c1101fe8455e",
-      "fault_injection/b3/service_catalogue.py": "3235d709efab9ec647ecd92ad5d057a3a9ffccaf7f9b78bfad707249a4237ceb",
-      "fault_injection/b3/service_worker.py": "89f2fd07458622e41eb30f0e6c6af757ebc4bd5e362bdb9014e80235050e51a1",
-      "pyproject.toml": "a49924f0741408363dcfac934b596997a0252c5f9aeb813f4f744b8e9f46a553",
-      "tools/weekend_lab/gates_admission21.py": "478d6199a44e61954a3c3d20b2ba1d24c868e00cb4b0b4c80ffc2ba4248b46c8",
-      "tools/weekend_lab/service_cpu20.py": "d5e91e2c091b78a3dd700baacdfd3d4e7f2c1628adf7f2267b8916ffcd073627",
-      "tools/weekend_lab/service_executor20.py": "deb285f993b1c045639c953f6499ea228f8ec1d58e65c26a8d82ee9f5faf3a7e",
-      "tools/weekend_lab/service_load20.py": "6e35906bb67ca3a9abaa699b188aca89969c1374e389de70242796f3b3473780",
-      "tools/weekend_lab/service_matrix20.py": "55f4e154df0a1a47154072f369bfe760f7a56c378b36a79aa4773d72a2f798d3",
-      "tools/weekend_lab/service_probe20.py": "cb3585339ace3f7e2af47601dd8b704284589203106ce5c77ea781f337b6d6d2",
-      "tools/weekend_lab/tp8_preflight21.py": "443b3dc517d85edebe2a09af259471d33e4388b690f29a3986d26f3e40e84b28",
-      "fault_injection/b3/service_dispatch_ops.py": "684b0380674668e7810da9778d1dc7c8e62d0cbd09b1789d9ed57e57c23e1ce7",
-      "fault_injection/b3/service_moe.py": "6568a67e0d41b7b456f76280091b1947b4bf784f18851c22c417f7e215054208",
-      "fault_injection/b3/service_moe_call.py": "2961fb0749dee717d1172a6a04e05565190d6327878ecaf3c2e857ca5d5d85f9",
-      "fault_injection/b3/service_moe_sources.py": "312cf5d545165c60d082439ca36041b49a825f15aad005c0237b53d801d82f79",
-      "tools/weekend_lab/test_service_dispatch47.py": "be2e4fdf6b42446f6d5fcfa2e55bc69923968f979a0c3b4a262ccf04e2759ec1",
-      "tools/weekend_lab/test_service_moe47.py": "b28a8920bb8fbccf537d8e49217e8a72710ad685c00989b83e55fe77988387f8"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "384910e3ac3a26b38cbf9ff2a0b35a10a2ce183882ff55469c5b68012c04b9dd",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/install-dev20.json": "718f5feb50e9668bf5d09851ed1c7bd9a043c94f586d5dd6a3e129b00931b41b",
+      "tools/weekend_lab/role_controls24.py": "8fea688204bbfe05b5f627ee7af3da25786c699b486b3ecfbe5d0a963dc950c2",
+      "tools/weekend_lab/role_gates24.py": "1202ca6e957563cd7c0d6af440524fea4d28e31b0e05e89fc666728f3a849d52",
+      "tools/weekend_lab/role_join24.py": "e861916a62cb83fc807e379e2ea4962afe8894167835716c0f31bd0fa1813664",
+      "tools/weekend_lab/role_review24.py": "1aa24d6fff91c449a7da6ebaa12bfdec3b0411c48f6afe5c825c16af6f56b11d",
+      "tools/weekend_lab/service_audit20.py": "94ed0df2d80f266e83dad8432f39c7ae0453c839b50281a8b837fae3aa9557a1",
+      "tools/weekend_lab/service_executor20.py": "2f0f74bc767953825f43a5881751116346b37d189cfb1c4b356f8db8a459d00b",
+      "tools/weekend_lab/service_load_review20.py": "5673378d51cf793a404a34c4b6511946282bdce929081be6ade8b97619ee7b7a",
+      "tools/weekend_lab/service_plain_review20.py": "29bd6571c4100167677450d521195e19cad061eac57612408c566b00724606bb",
+      "tools/weekend_lab/service_review20.py": "ade5bc7694e5f50137faa795ff1035b24a6263438a1ca9f0c84a4215804f6de7",
+      "tools/weekend_lab/service_trial21.py": "513d9630289ab459247a256245eab2f1fbdab12042105367ab3cc3d4739967b1",
+      "tools/weekend_lab/verify_install20.py": "6ed05b50c20d920b9989af3446cc678ae5e2080f279464d2cc72768b7b6ca224",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev21.json": "4fe2b09b3490c5cb766cc96cdc7e3cfc5e7ac65b0bb99761fd49f81a3e625907",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/catalogue-dev21.json": "62cb8ef4195f50dfeba9a8ffbf8aa8ddbc1c4da7a8facf4fe97ce8ce0166cc72",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev21-groups.json": "5ac880efe1dd1031f51a4c6e78fc517a4b02bee3207a20ad77607cd12342d91d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev21.json": "515bb7ede3f456e8bc9ccc7e6ab102cbbdb162131df89b539a6e2522edd451aa",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/install-dev21.json": "9f92921a1de22941aaae20e874c0f827b2987b4f51db8e4b95c96e8093db2965",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/native-dev21.md": "ff82ca5cc6acc68d01ba7fff314bc1b66c65226f4e43910bd2bbaa78338b929e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-q2-dev21.json": "86fef07baa52e9755bd9824cc993e86171e05ddbcdafea90fded60a142a1be0e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-q3-dev21.json": "0b1b16e2269430923d641011e0e9ff4b05d3001d4960358772ffce4befda4647",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/tp8-v2-dev21.json": "76edc76ebd1b13efd577fa321b7f0f3973c5e63ad8e0cd97be2a45a05b3d9316",
+      "tools/weekend_lab/moe_review50.py": "2c294e9702f99161f5d8447933532ddae098080a47e1e101b8b76ca1e6c54eb6",
+      "tools/weekend_lab/test_moe_trial50.py": "fd457801ad6d1176efefc44e9cd1dc75067b6ba7ea7f033a7322d823750a2b24"
     },
     "preflight_only": [
       "qkl12",
@@ -1751,7 +1772,8 @@
       "qml18",
       "vm18",
       "vme18",
-      "vml18"
+      "vml18",
+      "qr21b"
     ]
   }
 }
