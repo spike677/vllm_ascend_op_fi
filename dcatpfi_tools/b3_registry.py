@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 from .b3_cli import main as cli_main
 from .records import section,unsection
-from .b3_public_names import PUBLIC,row_filter
+from .b3_public_names import PUBLIC,row_filter,service_public_names
 
 NAMES=frozenset(PUBLIC)
 
@@ -47,7 +47,7 @@ def main(argv=None, *, names=NAMES, transport=None):
     verb={'list':'list','show':'show','enable':'inject','status':'query','disable':'clean'}[a.action]
     filters=[]
     if getattr(a,'row_class',None):
-        try:row=row_filter(a.row_class)
+        try:row=row_filter(a.row_class,{p:v for p,v in service_public_names().items() if p in names})
         except ValueError as error:print(str(error));return 4
         filters=['--row',str(row)]
     for attr,flag in (('layers','--layers'),('module_glob','--module-glob')):

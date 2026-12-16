@@ -3,6 +3,8 @@ import re
 
 
 HANDLERS = {
+    'expert_overflow': ('单专家超额贡献丢失', '保留其余路由的原始权重'),
+    'router_round': ('路由分数量化', '改变非哈希选择器读取的门控分数'),
     'weight_requant': ('权重量化偏移', '改写量化权重值'),
     'weight_sign': ('权重符号翻转', '翻转选中权重的符号位'),
     'mantissa0': ('激活精度降低', '截去 SwiGLU 输出的尾数位'),
@@ -91,7 +93,12 @@ def description(definition):
 
 def location(definition, rank_values):
     """Count observed target paths, never infer layer count from a recipe."""
-    label = '量化投影' if 'semantic_version' in definition else SCOPES[definition['scope']]
+    if 'semantic_version' in definition:
+        label = {'expert_capacity':'专家合并', 'expert_routing':'专家路由', 'mlp_output':'MLP 输出',
+                 'main_cache':'主缓存', 'alias':'状态视图', 'norm':'归一化', 'rotary':'旋转位置'
+                 }.get(definition.get('role'),'量化投影')
+    else:
+        label = SCOPES[definition['scope']]
     paths = [tuple(sorted(t['name'] for t in row.get('targets', []))) for row in rank_values]
     if not paths or not paths[0]:
         return label + '；位置数量未提供'

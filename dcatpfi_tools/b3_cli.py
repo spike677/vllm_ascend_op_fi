@@ -10,7 +10,7 @@ import urllib.request
 import urllib.error
 import uuid
 from .b3_display import description,location
-from .b3_public_names import PUBLIC,internal_name,row_filter
+from .b3_public_names import PUBLIC,internal_name,row_filter,service_public_names
 from fault_injection.b3.environment import aggregate
 
 
@@ -145,7 +145,7 @@ def _render(values,result):
         rows=result['ranks'];recipes=rows[0]['value']['recipes'];lines=[]
         for title,kind in (('故障库配方','library'),('通用能力（不对应故障库行）','generic')):
             lines.append(title)
-            for name,e in sorted(PUBLIC.items()):
+            for name,e in sorted(result.get('public_catalogue',PUBLIC).items()):
                 key=e['internal_name']
                 if e['kind']!=kind or key not in recipes:continue
                 if values.row is not None and values.row not in e['source_rows']:continue
@@ -164,7 +164,7 @@ def _render(values,result):
         unverified=any(r.get('applicability',{}).get('environment')=='UNVERIFIED_ENVIRONMENT' for r in rows)
         identity=first.get('environment',{}).get('environment_sha256','未提供')
         state='状态：'+label+'；环境 '+identity[:12]
-        metadata=PUBLIC.get(name,{})
+        metadata=result.get('source_metadata') or PUBLIC.get(name,{})
         sources=metadata.get('source_rows',[])
         suffix=('（库行 '+','.join(map(str,sources))+'）') if sources else ('（通用能力）' if metadata else '')
         if metadata.get('limits'):effect+='；最多 '+str(metadata['limits']['max_actual_token_rows'])+' 个有效 token 行，超出整次拒绝'
@@ -185,9 +185,12 @@ def main(argv=None, *, transport=None, names=None):
     values=parse(sys.argv[1:] if argv is None else argv)
     base=os.environ.get('DCAT_B3_URL','http://127.0.0.1:18949')
     try:
-        if values.row is not None:row_filter('row'+str(values.row))
+        catalogue=PUBLIC
+        if names is not None:
+            catalogue={k:v for k,v in service_public_names().items() if k in names}
+        if values.row is not None:row_filter('row'+str(values.row),catalogue)
         routed=argparse.Namespace(**vars(values))
-        if values.name:routed.name=internal_name(values.name)
+        if values.name:routed.name=internal_name(values.name,catalogue)
     except ValueError as error:
         result=dict(exit_code=4,code=str(error),state_unchanged=True)
     else:
@@ -203,8 +206,8 @@ def main(argv=None, *, transport=None, names=None):
             else:result=dict(exit_code=5,code=str(error),control_transport_error=True)
         except Exception as error:result=dict(exit_code=5,code=str(error),control_transport_error=True)
         result['public_name']=values.name
-        result['source_metadata']=PUBLIC.get(values.name)
-        if values.verb=='list':result['public_catalogue']={n:e for n,e in PUBLIC.items() if (names is None or n in names) and (values.row is None or values.row in e['source_rows'])}
+        result['source_metadata']=catalogue.get(values.name)
+        if values.verb=='list':result['public_catalogue']={n:e for n,e in catalogue.items() if values.row is None or values.row in e['source_rows']}
     try:
         if not (os.environ.get('DCAT_CAPABILITY_DEPLOYMENT') and values.verb in ('list','show')):
             result['ledger_view']=record_result(values,result)

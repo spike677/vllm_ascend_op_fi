@@ -13,7 +13,7 @@ from service_window_controller import EVIDENCE, idle, receipt_id, sha, activate
 
 REPRESENTATIVES=(B8,'quant.scale_overestimate','weight.scale_corruption')
 if trial.OPERATION in ('roles-load','roles-long-load'):
-    from dcatpfi_tools.b3_public_names import PUBLIC
+    PUBLIC=trial.installed_public()
     from service_trial21 import load_targets
     ROLE_STRESS=load_targets(json.loads(Path('/trial/build.json').read_bytes())['sha256'],'v41' if trial.V41 else 'q4')
     names={v['internal_name']:k for k,v in PUBLIC.items()}
@@ -82,7 +82,7 @@ def sequence(prefix):
 
 
 def run(name,session):
-    from dcatpfi_tools.b3_public_names import PUBLIC
+    PUBLIC=trial.installed_public()
     internal=PUBLIC[name]['internal_name']
     meta=dict(public=name,deployment=session,folder=trial.OUT.relative_to(EVIDENCE).as_posix())
     step('idle',meta)
@@ -147,7 +147,7 @@ def main():
     idle(status(),deployment)
     if trial.OPERATION in ('admission-load','multi-load','roles-load','roles-long-load'):
         from service_trial21 import revoke
-        from dcatpfi_tools.b3_public_names import PUBLIC
+        PUBLIC=trial.installed_public()
         trial.OUT=parent
         permit,={identity['sites'][PUBLIC[p]['internal_name']]['permit'] for p in REPRESENTATIVES}
         revoke(permit)

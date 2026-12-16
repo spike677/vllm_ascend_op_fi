@@ -401,12 +401,25 @@ PUBLIC = {'weight.requant_bias': {'internal_name': 'b3.row2.weight_requant',
 
 INTERNAL_TO_PUBLIC = {n:p for p,e in PUBLIC.items() for n in e["internal_names"]}
 
-def internal_name(name):
-    if name not in PUBLIC:raise ValueError("B3_UNKNOWN_PUBLIC_NAME")
-    return PUBLIC[name]["internal_name"]
+def service_public_names():
+    """Public service additions never expand the frozen B.3 registry."""
+    from fault_injection.b3.service_catalogue import SERVICE_ONLY
+    result = PUBLIC.copy()
+    for key, entry in SERVICE_ONLY.items():
+        public = entry['public']
+        if public in result or key in INTERNAL_TO_PUBLIC:
+            raise ValueError('SERVICE_DUPLICATE_PUBLIC_NAME')
+        result[public] = dict(internal_name=key, internal_names=[key], source_rows=[entry['row']],
+                              kind='library', group='文本', b2_old_names=[])
+    return result
 
-def row_filter(value):
+
+def internal_name(name, catalogue=PUBLIC):
+    if name not in catalogue:raise ValueError("B3_UNKNOWN_PUBLIC_NAME")
+    return catalogue[name]["internal_name"]
+
+def row_filter(value, catalogue=PUBLIC):
     if not re.fullmatch(r"row[1-9][0-9]*",value):raise ValueError("B3_ROW_FILTER_INVALID")
     row=int(value[3:])
-    if not any(row in e["source_rows"] for e in PUBLIC.values()):raise ValueError("B3_ROW_FILTER_UNKNOWN")
+    if not any(row in e["source_rows"] for e in catalogue.values()):raise ValueError("B3_ROW_FILTER_UNKNOWN")
     return row

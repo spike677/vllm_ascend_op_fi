@@ -12,10 +12,10 @@ from q4_preflight19 import O, D, sha, read, check
 from q4_compare19 import pack
 ROOT=D.parents[1]
 sys.path.insert(0,str(ROOT))
-from dcatpfi_tools.b3_public_names import PUBLIC
+from dcatpfi_tools.b3_public_names import service_public_names
 from fault_injection.b3.catalogue import LIBRARY
 from fault_injection.b3.generic_catalogue import MODES
-from fault_injection.b3.service_catalogue import CONTRACTS,describe,PROJECTION
+from fault_injection.b3.service_catalogue import CONTRACTS,describe,PROJECTION,SERVICE_ONLY
 from fault_injection.b3.service_profiles import Q4,V41
 
 OUT=O/'service20'
@@ -35,10 +35,11 @@ def catalog(build,folder,*,output='catalogue.json'):
             check(all(sha(z.read(p))==h for p,h in frozen['installed_files'].items()),'FROZEN_SOURCE')
         return frozen['public']
     generic={'generic.'+k+'.'+v for k,modes in MODES.items() for v in modes}
-    internal=[i for v in PUBLIC.values() for i in v['internal_names']]
-    check(len(internal)==len(set(internal))==len(LIBRARY)+len(generic) and
-          set(internal)==set(LIBRARY)|generic,'INTERNAL_ROUTES')
-    check(len(PUBLIC)==65 and len(LIBRARY)==47 and len(generic)==20,'B3_COUNT')
+    public=service_public_names()
+    internal=[i for v in public.values() for i in v['internal_names']]
+    check(len(internal)==len(set(internal))==len(LIBRARY)+len(generic)+len(SERVICE_ONLY) and
+          set(internal)==set(LIBRARY)|generic|SERVICE_ONLY.keys(),'INTERNAL_ROUTES')
+    check(len(public)==65+len(SERVICE_ONLY) and len(LIBRARY)==47 and len(generic)==20,'B3_COUNT')
     with ZipFile(folder/build['wheel']) as z:
         for part in ('fault_injection/b3/catalogue','fault_injection/b3/generic_catalogue',
                      'fault_injection/b3/service_catalogue','fault_injection/b3/service_profiles',
@@ -49,11 +50,13 @@ def catalog(build,folder,*,output='catalogue.json'):
                        'fault_injection/b3/quant_squeeze','dcatpfi_tools/service_')) or
                        name.endswith(('physical_storage_witness.py','primitives.py','storage.py')))}
     variants={}
-    for name,v in PUBLIC.items():
+    for name,v in public.items():
         source=v['internal_name']
         check(source in v['internal_names'],'MISSING_CANONICAL')
         item=dict(source=source,sources=v['internal_names'],source_rows=v['source_rows'],
                   legacy=[LIBRARY.get(n,dict(handler='generic',name=n)) for n in v['internal_names']])
+        if source in SERVICE_ONLY:
+            item.update(service_only=True,legacy=[])
         if source in CONTRACTS:
             contract=CONTRACTS[source]
             selected=describe(source)
@@ -66,6 +69,9 @@ def catalog(build,folder,*,output='catalogue.json'):
                                  method='fault_injection.b3.service_text.text_candidate',
                                  role_reader=contract.role.reader(m),site=None,requires_discovery=True)
                           for m in ('q4','v41')}
+            if contract.role.key in ('expert_capacity','expert_routing'):
+                for detail in profiles.values():
+                    detail['method']='fault_injection.b3.service_moe.moe_candidate'
             if contract.role.key=='mlp_output':
                 for detail in profiles.values():
                     detail['method']='fault_injection.b3.service_mlp.mlp_candidate'

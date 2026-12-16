@@ -181,9 +181,17 @@ def stream_checks():
         save('cancel' if cancel else 'stream', dict(frames=frames, inflight=post['inflight']))
 
 
+def installed_public():
+    from dcatpfi_tools import b3_public_names
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    if 'b3.row13.router_round' in CONTRACTS:
+        return b3_public_names.service_public_names()
+    return b3_public_names.PUBLIC
+
+
 def cfe_catalogue():
     import configparser
-    from dcatpfi_tools.b3_public_names import PUBLIC
+    PUBLIC=installed_public()
     from dcatpfi_tools.records import section
     from fault_injection.b3.service_catalogue import CONTRACTS
     path = OUT/'candidate.cfe'

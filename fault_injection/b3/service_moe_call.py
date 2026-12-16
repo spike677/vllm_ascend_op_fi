@@ -1,0 +1,237 @@
+"""Follow a single real MoE invocation through dispatch, inverse permutation and finalize."""
+import sys
+
+import torch
+
+from .quant import same
+from .quant_squeeze_v2 import _hash, require
+from .service_dispatch_ops import checked_dispatch, overflow_weights, quantize_scores
+from .service_moe import PREFIX, owning_range
+from .service_prepared_text import TextOperand
+
+
+class Forward(TextOperand):
+    def install(self):
+        x=self.live
+        x._bind(x.module,'forward',self.forward)
+        if x.run.is_internal_router:
+            for method in ('_apply_router_linear','_compute_router_logits'):
+                x._bind(x.run,method,self.gate)
+        else:
+            x._bind(torch.nn.functional,'linear',self.linear)
+        x._bind(x.router,'_compute_routing',self.route)
+        x._bind(x.dispatcher,'token_dispatch',self.dispatch)
+        x._bind(x.dispatcher,'token_combine',self.combine)
+        x._bind(x.ops,'npu_moe_token_unpermute',self.unpermute)
+        x._bind(x.comm,'finalize',self.finalize)
+
+    def fail(self,exc):
+        x=self.live
+        if x.pending is not None:
+            reason=str(exc)[:144] if str(exc).startswith(('MOE_','D032_')) else type(exc).__name__
+            x.first_failure=x.first_failure or reason
+            x.stats.record('FAILED',error=reason)
+            x.pending=None
+
+    def current(self):
+        return self.live.pending if self.in_step() else None
+
+    def forward(self,base,*args,**kw):
+        if not self.in_step():
+            return base(*args,**kw)
+        x=self.live
+        if x.pending is not None:
+            self.fail(ValueError('MOE_REENTRY'))
+            return base(*args,**kw)
+        x.pending={}
+        try:
+            result=base(*args,**kw)
+            step=x.pending
+            if step is not None:
+                try:
+                    require(step.get('done') and x.bound(),'MOE_INCOMPLETE_FORWARD')
+                    info,m=step['frame'],step['metrics']
+                    require(result.shape==(step['rows'],x.width),'MOE_OUTPUT_SHAPE')
+                    if info[-1]:
+                        m.update(reader=x.spec.role.reader(x.model),producer=step['producer'],
+                                 dispatch=type(x.dispatcher).__name__,**step['hashes'])
+                    self.record_read(info,len(result),result,m,step.get('source'))
+                except Exception as exc:
+                    self.fail(exc)
+            return result
+        finally:
+            x.pending=None
+
+    def produced(self,output,method):
+        step=self.current()
+        if step is not None:
+            try:
+                require('score' not in step and output.ndim==2 and output.dtype==torch.float32 and
+                        output.shape[1]==self.live.experts,'MOE_GATE')
+                step.update(score=output,producer=method)
+            except Exception as exc:
+                self.fail(exc)
+
+    def gate(self,base,*args,**kw):
+        result=base(*args,**kw)
+        self.produced(result,base.__name__)
+        return result
+
+    def linear(self,base,*args,**kw):
+        result=base(*args,**kw)
+        if self.current() is not None and same(args[1] if len(args)>1 else kw.get('weight'),self.live.gate):
+            self.produced(result,'gate.weight:F.linear')
+        return result
+
+    def route(self,base,*args,**kw):
+        step=self.current()
+        if step is None:
+            return base(*args,**kw)
+        x=self.live
+        try:
+            ctx=sys.modules[PREFIX+'moe_comm_method']._EXTRA_CTX
+            path=type(ctx.moe_comm_method).__name__
+            x.paths[path]=x.paths.get(path,0)+1
+            require(ctx.moe_comm_method is x.comm and not ctx.in_profile_run and x.bound(),
+                    'MOE_UNSUPPORTED_DISPATCH:'+path)
+            require(len(args)>=2 and 'router_logits' not in kw and 'score' in step and
+                    'frame' not in step and same(args[1],step['score']),'MOE_UNPROVEN_SCORES')
+            scores=args[1]
+            info=self.frame(len(scores))
+            replacement=scores
+            metrics={}
+            if self.mode=='router_round':
+                replacement,metrics=quantize_scores(scores,info[0],x.spec)
+            step.update(frame=info,rows=len(scores),metrics=metrics,hashes={})
+            if info[-1]:
+                step['hashes'].update(before_scores=_hash(scores),selector_input=_hash(replacement))
+                if self.mode=='router_round':
+                    step['source']=step['hashes']['before_scores']
+            args=(args[0],replacement,*args[2:])
+        except Exception as exc:
+            self.fail(exc)
+            return base(*args,**kw)
+        result=base(*args,**kw)
+        try:
+            weights,logical=result
+            require(logical.shape==weights.shape and len(logical)==len(scores),'MOE_SELECTION')
+            # Preserve logical ids *before* BaseRouter applies EPLB, dtype conversion,
+            # optional log2phy or any appended shared expert.
+            step.update(logical=logical.clone(),selected_weights=weights.clone())
+        except Exception as exc:
+            self.fail(exc)
+        return result
+
+    def dispatch(self,base,*args,**kw):
+        step=self.current()
+        if step is None:
+            return base(*args,**kw)
+        result=base(*args,**kw)
+        x=self.live
+        try:
+            p=kw['token_dispatch_input']
+            r=p.routing
+            require(not args and 'logical' in step and 'plan' not in step and
+                    r.expert_map is x.mapped and not r.apply_router_weight_on_input and
+                    not r.global_redundant_expert_num and result.group_list_type==1,
+                    'MOE_DISPATCH_PROTOCOL')
+            if r.expert_map is None:
+                size,idx=1,0
+            else:
+                ep=sys.modules[PREFIX+'token_dispatcher'].get_ep_group()
+                size,idx=ep.world_size,ep.rank_in_group
+            start,end=owning_range(x.module,x.dispatcher,size,idx)
+            md=result.combine_metadata
+            require(result.group_list.numel()==end-start,'MOE_COUNT_GEOMETRY')
+            plan=checked_dispatch(step['logical'],p.topk_ids,md.expanded_row_idx,
+                    result.group_list,step['frame'][0],experts=x.experts,local_start=start,
+                    shared=x.shared,log2phy=x.log2phy)
+            k=step['logical'].shape[1]
+            w=p.topk_weights
+            require(w.shape==p.topk_ids.shape and torch.equal(w[:,:k],step['selected_weights'])
+                    and (not x.shared or bool((w[:,k:]==1).all().item())),'MOE_SELECTION_WEIGHTS')
+            actual=w if r.expert_map is None else w*(r.expert_map[p.topk_ids]!=-1)
+            require(torch.equal(md.topk_weights,actual),'MOE_EP_WEIGHTS')
+            step.update(plan=plan,md=md)
+            if step['frame'][-1]:
+                valid=torch.tensor(plan.valid,device=w.device,dtype=torch.int64)
+                ids=step['logical'].index_select(0,valid)
+                step['hashes'].update(logical=_hash(ids),logical_sets=_hash(ids.sort(dim=1).values),
+                    first_ids=ids[0].tolist(),physical=_hash(p.topk_ids),permutation=_hash(md.expanded_row_idx),
+                    dispatch_ids=_hash(p.topk_ids[:,:k]),selected_weights=_hash(w),
+                    group_list=_hash(result.group_list),local=[start,end],shared=x.shared,
+                    sorted_input=_hash(result.hidden_states),first_physical=p.topk_ids[plan.valid[0]].tolist())
+        except Exception as exc:
+            self.fail(exc)
+        return result
+
+    def combine(self,base,*args,**kw):
+        step=self.current()
+        if step is None:
+            return base(*args,**kw)
+        try:
+            hidden=kw['hidden_states']
+            require('plan' in step and 'expert_result' not in step and
+                    step['md'] is kw['combine_metadata'] and hidden.ndim==2 and
+                    len(hidden)>=len(step['plan'].local_order),'MOE_MLP_RESULT')
+            step['expert_result']=hidden
+        except Exception as exc:
+            self.fail(exc)
+            return base(*args,**kw)
+        result=base(*args,**kw)
+        if self.current() is not None:
+            try:
+                require(step.get('unpermuted') is not None and
+                        same(result,step['unpermuted']),'MOE_COMBINE_READ')
+                step['combined']=result
+            except Exception as exc:
+                self.fail(exc)
+        return result
+
+    def unpermute(self,base,*args,**kw):
+        step=self.current()
+        if step is None or 'expert_result' not in step or 'unpermuted' in step:
+            return base(*args,**kw)
+        try:
+            md,hidden=step['md'],step['expert_result']
+            original=kw['probs']
+            require(not args and same(kw['permuted_tokens'],hidden) and
+                    torch.equal(kw['sorted_indices'],torch.abs(md.expanded_row_idx)) and
+                    torch.equal(original,md.topk_weights.to(hidden.dtype)), 'MOE_UNPERMUTE_ARGUMENTS')
+            operand=original
+            if self.mode=='expert_overflow':
+                operand,step['metrics']=overflow_weights(step['plan'],original,self.live.spec)
+            if step['frame'][-1]:
+                step['hashes'].update(expert_result=_hash(hidden),abs_indices=_hash(kw['sorted_indices']),
+                                      before_weights=_hash(original),probs=_hash(operand))
+                if self.mode=='expert_overflow':
+                    step['source']=step['hashes']['before_weights']
+            kw['probs']=operand
+        except Exception as exc:
+            self.fail(exc)
+            return base(*args,**kw)
+        out=base(*args,**kw)
+        step['unpermuted']=out
+        return out
+
+    def finalize(self,base,*args,**kw):
+        step=self.current()
+        if step is None:
+            return base(*args,**kw)
+        try:
+            require('combined' in step and same(kw['hidden_states'],step['combined'])
+                    and 'done' not in step,'MOE_FINALIZE_SOURCE')
+            if step['frame'][-1]:
+                step['hashes'].update(combined=_hash(kw['hidden_states']))
+        except Exception as exc:
+            self.fail(exc)
+            return base(*args,**kw)
+        out=base(*args,**kw)
+        try:
+            require(len(out)==step['rows'],'MOE_FINALIZED_ROWS')
+            if step['frame'][-1]:
+                step['hashes'].update(finalized=_hash(out))
+            step['done']=True
+        except Exception as exc:
+            self.fail(exc)
+        return out

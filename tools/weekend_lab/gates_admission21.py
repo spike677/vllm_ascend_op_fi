@@ -94,7 +94,10 @@ def installed_evidence(wheel,version,folder,rows_expected,targets):
             check(needed.items()<={t['case']:t['exit'] for t in rows}.items()
                   and all(t.get('isolated') for t in rows if t['exit']==5),'CPU_FAILURES')
     names={p:x for p,x in catalog['public'].items() if x.get('semantic')}
-    check(len(catalog['public'])==65 and Counter(x['semantic']['row'] for x in names.values())==rows_expected,'CATALOGUE')
+    service_only={k for k,v in catalog['public'].items() if v.get('service_only')}
+    check(len(catalog['public'])==65+len(service_only) and service_only<=names.keys() and
+          all(not names[k]['legacy'] and names[k]['status']=='development' for k in service_only)
+          and Counter(x['semantic']['row'] for x in names.values())==rows_expected,'CATALOGUE')
     usage=(ROOT/f'native-{version}.md').read_text(encoding='utf-8')
     check(wheel in usage and build['wheel'] in usage and 'DCAT_SERVICE_TRIAL_FILE' in usage,'USAGE')
     images=read(ROOT/'source-index21.json')['images']

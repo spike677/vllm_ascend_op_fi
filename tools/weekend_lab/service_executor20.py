@@ -19,7 +19,7 @@ def step(name, payload):
 def revoke_target():
     if trial.ROLES:
         chosen=json.loads((EVIDENCE/'scoped-trial.json').read_bytes())['targets']
-        from dcatpfi_tools.b3_public_names import PUBLIC
+        PUBLIC=trial.installed_public()
         # The final eligible target tests cleanup after removing the actual trial permit.
         order=['norm.output_gain','norm.variance_over','norm.variance_under',
                'rope.position_row_swap','rope.position_clip','attention.alias_write_loss',
@@ -38,7 +38,7 @@ def revoke_target():
 def run(public, route, selected, deployment, phase):
     use_multi = not V41 or trial.MULTI
     cfe = phase == 'cfe'
-    from dcatpfi_tools.b3_public_names import PUBLIC
+    PUBLIC=trial.installed_public()
     from fault_injection.b3.service_catalogue import CONTRACTS, describe
     internal = PUBLIC[public]['internal_name']
     spec = CONTRACTS[internal]
@@ -153,7 +153,7 @@ def main():
     routes=trial.cfe_catalogue()
     listing=command('catalogue','list fault')
     check(receipt_id(listing)==deployment and listing['sites']==session['sites'],'RECONNECT')
-    from dcatpfi_tools.b3_public_names import PUBLIC
+    PUBLIC=trial.installed_public()
     from fault_injection.b3.service_catalogue import CONTRACTS
     results={}
     priority=['quant.scale_overestimate','weight.scale_corruption','quant.scale_transfer_corruption',

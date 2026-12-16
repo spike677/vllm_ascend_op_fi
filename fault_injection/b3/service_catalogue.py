@@ -29,6 +29,13 @@ NORM = Role('norm','norm.1','归一化完成后、下游读取前',
 ROTARY = Role('rotary','rotary.1','根据本次有效位置读取旋转表时',
               '归还原表，撤销包装，隔离受影响的缓存','_forward_prepared','npu_sparse_flash_mla')
 
+ROUTING = Role('expert_routing','expert_routing.1','非哈希门控分数生成后、逻辑专家选择前',
+               '排空前向，撤销选择与消费绑定，隔离派生缓存',
+               'npu_moe_token_unpermute','npu_moe_token_unpermute')
+OVERFLOW = Role('expert_capacity','expert_capacity.1','实际派发与专家计算完成后，反排列合并读取权重前',
+                '释放临时合并权重，撤销绑定并隔离派生缓存',
+                'npu_moe_token_unpermute','npu_moe_token_unpermute')
+
 MLP = Role('mlp_output','mlp_output.1','完成专家合并后，下一次残差合并读取前',
            '撤销读者绑定，释放私有输出并失效受影响的缓存',
            'attn_hyper_connection','npu_hc_post')
@@ -55,6 +62,10 @@ class Contract:
     def __post_init__(self):
         if type(self.gain) not in (int, float) or not isfinite(self.gain) or self.gain<=0:
             raise ValueError('SERVICE_INTENSITY')
+        if self.role==ROUTING and (self.mode!='router_round' or type(self.gain) is not int or self.gain>127):
+            raise ValueError('SERVICE_ROUTER_LEVELS')
+        if self.role==OVERFLOW and (self.mode!='expert_overflow' or type(self.gain) is not int):
+            raise ValueError('SERVICE_EXPERT_CAPACITY')
         if self.role==MLP and (self.mode!='mlp_rows' or type(self.gain) is not int or self.gain<2):
             raise ValueError('SERVICE_MLP_STRIDE')
         if self.role==MAIN_CACHE and not ((self.mode=='key_post_int4' and self.gain>=1) or
@@ -152,6 +163,27 @@ CONTRACTS[MLP_NAME] = Contract('mlp_rows',2,'3.0.0',
     '有效位置、置零行、非目标行和残差合并读回',MLP)
 
 
+# These names exist only for the installed service. Keep the historical library intact.
+ROUTING_NAME = 'b3.row13.router_round'
+OVERFLOW_NAME = 'b3.row7.expert_overflow'
+SERVICE_ONLY = {
+    OVERFLOW_NAME: dict(public='moe.expert_overflow', row=7, handler='expert_overflow',
+                        scope='decoder.moe.combine', kind='transient'),
+    ROUTING_NAME: dict(public='moe.router_round', row=13, handler='router_round',
+                       scope='decoder.moe.router', kind='transient'),
+}
+if SERVICE_ONLY.keys() & (LIBRARY.keys() | CONTRACTS.keys()):
+    raise ValueError('SERVICE_SHADOWED_NAME')
+CONTRACTS[OVERFLOW_NAME] = Contract('expert_overflow',1,'1.0.0',
+    '在有效路由最多的单个专家，按实际派发顺序丢失超出容量的贡献。容量取平均路由数上整的 {gain} 倍，并列选最小逻辑编号',
+    '保留额度内、其他专家、共享贡献和原始派发，不重新归一化',
+    '派发顺序、所属分片、容量边界、合并实参和结果',OVERFLOW)
+CONTRACTS[ROUTING_NAME] = Contract('router_round',3,'1.0.0',
+    '将每个有效位置的非哈希门控分数按该行绝对最大值除以 {gain} 的步长取整并还原',
+    '保留填充、原始分数和选择器，单列逻辑专家、映射与共享支路',
+    '门控分数、逻辑专家集合、实际分发、反排列和最终合并结果',ROUTING)
+
+
 def model_contract(c, model):
     """Only the deployed reader determines whether an independent V is available."""
     if model!='v41' or c.role!=MAIN_CACHE:
@@ -181,8 +213,9 @@ def describe(name, model=None, site=None):
 
 
 def description(name, c, model, *, unresolved=False):
-    return dict(name=name, row=LIBRARY[name]['row'], handler=LIBRARY[name]['handler'],
-                scope=LIBRARY[name]['scope'], kind=LIBRARY[name]['kind'],
+    entry = SERVICE_ONLY[name] if name in SERVICE_ONLY else LIBRARY[name]
+    return dict(name=name, row=entry['row'], handler=entry['handler'],
+                scope=entry['scope'], kind=entry['kind'],
                 semantic_version=c.version, mode=c.mode, gain=c.gain, relation=c.relation,
                 invariant=c.invariant, metric=c.metric, adapter_version=c.role.version,
                 consumer=None if unresolved else c.role.reader(model),
